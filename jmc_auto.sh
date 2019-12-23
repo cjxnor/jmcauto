@@ -4,14 +4,14 @@
 #                   Utils
 #=================================================
 
-function source_jmcauto_base() {
+function source_jmc_auto_base() {
   DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
   cd "${DIR}"
 
-  source "${DIR}/scripts/jmcauto_base.sh"
+  source "${DIR}/scripts/jmc_auto_base.sh"
 }
 
-function jmcauto_check_system_config() {
+function jmc_auto_check_system_config() {
   # check operating system
   OP_SYSTEM=$(uname -s)
   case $OP_SYSTEM in
@@ -22,7 +22,7 @@ function jmcauto_check_system_config() {
       DEFAULT_MEM_SIZE="2.0"
       MEM_SIZE=$(free | grep Mem | awk '{printf("%0.2f", $2 / 1024.0 / 1024.0)}')
       if (( $(echo "$MEM_SIZE < $DEFAULT_MEM_SIZE" | bc -l) )); then
-         warning "System memory [${MEM_SIZE}G] is lower than minimum required memory size [2.0G]. Apollo build could fail."
+         warning "System memory [${MEM_SIZE}G] is lower than minimum required memory size [2.0G]. Build could fail."
       fi
       ;;
     "Darwin")
@@ -114,10 +114,10 @@ function build() {
   # Clear KV DB and update commit_id after compiling.
   rm -fr data/kv_db
   python modules/tools/common/kv_db.py put \
-      "apollo:data:commit_id" "$(git rev-parse HEAD)"
+      "jmc_auto:data:commit_id" "$(git rev-parse HEAD)"
 
-  if [ -d /apollo-simulator ] && [ -e /apollo-simulator/build.sh ]; then
-    cd /apollo-simulator && bash build.sh build
+  if [ -d /jmc_auto-simulator ] && [ -e /jmc_auto-simulator/build.sh ]; then
+    cd /jmc_auto-simulator && bash build.sh build
     if [ $? -ne 0 ]; then
       fail 'Build failed!'
     fi
@@ -148,11 +148,11 @@ function cibuild() {
   fi
 }
 
-function apollo_build_dbg() {
+function jmc_auto_build_dbg() {
   build "dbg" $@
 }
 
-function apollo_build_opt() {
+function jmc_auto_build_opt() {
   build "opt" $@
 }
 
@@ -178,91 +178,6 @@ function check() {
     fail 'Check failed!'
     return 1
   fi
-}
-
-function warn_proprietary_sw() {
-  echo -e "${RED}The release built contains proprietary software provided by other parties.${NO_COLOR}"
-  echo -e "${RED}Make sure you have obtained proper licensing agreement for redistribution${NO_COLOR}"
-  echo -e "${RED}if you intend to publish the release package built.${NO_COLOR}"
-  echo -e "${RED}Such licensing agreement is solely between you and the other parties,${NO_COLOR}"
-  echo -e "${RED}and is not covered by the license terms of the apollo project${NO_COLOR}"
-  echo -e "${RED}(see file license).${NO_COLOR}"
-}
-
-function release() {
-  RELEASE_DIR="${HOME}/.cache/apollo_release"
-  if [ -d "${RELEASE_DIR}" ]; then
-    rm -rf "${RELEASE_DIR}"
-  fi
-  APOLLO_RELEASE_DIR="${RELEASE_DIR}/apollo"
-  mkdir -p "${APOLLO_RELEASE_DIR}"
-
-  # Find binaries and convert from //path:target to path/target
-  BINARIES=$(bazel query "kind(cc_binary, //...)" | sed 's/^\/\///' | sed 's/:/\//')
-  # Copy binaries to release dir.
-  for BIN in ${BINARIES}; do
-    SRC_PATH="bazel-bin/${BIN}"
-    DST_PATH="${APOLLO_RELEASE_DIR}/${BIN}"
-    if [ -e "${SRC_PATH}" ]; then
-      mkdir -p "$(dirname "${DST_PATH}")"
-      cp "${SRC_PATH}" "${DST_PATH}"
-    fi
-  done
-
-  # modules data and conf
-  CONFS=$(find modules/ -name "conf")
-  DATAS=$(find modules/ -name "data")
-  OTHER=("modules/tools"
-         "modules/perception/model")
-  rm -rf test/*
-  for conf in $CONFS; do
-    mkdir -p $APOLLO_RELEASE_DIR/$conf
-    rsync -a $conf/* $APOLLO_RELEASE_DIR/$conf
-  done
-  for data in $DATAS; do
-    mkdir -p $APOLLO_RELEASE_DIR/$data
-    if [ $data != "modules/map/data" ]; then
-      rsync -a $data/* $APOLLO_RELEASE_DIR/$data
-    fi
-  done
-  # Other
-  for path in "${OTHER[@]}"; do
-    mkdir -p $APOLLO_RELEASE_DIR/$path
-    rsync -a $path/* $APOLLO_RELEASE_DIR/$path
-  done
-
-  # dreamview frontend
-  cp -a modules/dreamview/frontend $APOLLO_RELEASE_DIR/modules/dreamview
-
-  # remove all pyc file in modules/
-  find modules/ -name "*.pyc" | xargs -I {} rm {}
-
-  # scripts
-  cp -r scripts ${APOLLO_RELEASE_DIR}
-
-  # remove mounted models
-  rm -rf ${APOLLO_RELEASE_DIR}/modules/perception/model/yolo_camera_detector/
-
-  # lib
-  LIB_DIR="${APOLLO_RELEASE_DIR}/lib"
-  mkdir "${LIB_DIR}"
-  if $USE_ESD_CAN; then
-    warn_proprietary_sw
-  fi
-  cp -r third_party/can_card_library/*/lib/* $LIB_DIR
-  cp -r bazel-genfiles/external $LIB_DIR
-  cp -r py_proto/modules $LIB_DIR
-  cp modules/perception/cuda_util/cmake_build/libcuda_util.so $LIB_DIR
-
-  # doc
-  cp LICENSE "${APOLLO_RELEASE_DIR}"
-  cp third_party/ACKNOWLEDGEMENT.txt "${APOLLO_RELEASE_DIR}"
-
-  # release info
-  META="${APOLLO_RELEASE_DIR}/meta.ini"
-  echo "git_commit: $(git rev-parse HEAD)" >> $META
-  echo "car_type: LINCOLN.MKZ" >> $META
-  echo "arch: ${MACHINE_ARCH}" >> $META
 }
 
 function gen_coverage() {
@@ -347,7 +262,7 @@ function run_cpp_lint() {
 }
 
 function run_bash_lint() {
-  FILES=$(find "${APOLLO_ROOT_DIR}" -type f -name "*.sh" | grep -v ros)
+  FILES=$(find "${JMC_AUTO_ROOT_DIR}" -type f -name "*.sh" | grep -v ros)
   echo "${FILES}" | xargs shellcheck
 }
 
@@ -393,7 +308,7 @@ function build_fe() {
 
 function gen_doc() {
   rm -rf docs/doxygen
-  doxygen apollo.doxygen
+  doxygen jmc_auto.doxygen
 }
 
 function version() {
@@ -463,7 +378,7 @@ function build_lslidar() {
   source "${ROS_PATH}/setup.bash"
 
   cd modules
-  catkin_make_isolated --install --source drivers/lslidar_apollo \
+  catkin_make_isolated --install --source drivers/lslidar_jmc_auto\
     --install-space "${ROS_PATH}" -DCMAKE_BUILD_TYPE=Release \
     --cmake-args --no-warn-unused-cli
   find "${ROS_PATH}" -name "*.pyc" -print0 | xargs -0 rm -rf
@@ -522,7 +437,7 @@ function build_usbcam() {
 }
 
 function config() {
-  ${APOLLO_ROOT_DIR}/scripts/configurator.sh
+  ${JMC_AUTO_ROOT_DIR}/scripts/configurator.sh
 }
 
 function print_usage() {
@@ -532,7 +447,7 @@ function print_usage() {
   NONE='\033[0m'
 
   echo -e "\n${RED}Usage${NONE}:
-  .${BOLD}/apollo.sh${NONE} [OPTION]"
+  .${BOLD}/jmc_auto.sh${NONE} [OPTION]"
 
   echo -e "\n${RED}Options${NONE}:
   ${BLUE}build${NONE}: run build only
@@ -555,16 +470,15 @@ function print_usage() {
   ${BLUE}doc${NONE}: generate doxygen document
   ${BLUE}lint${NONE}: run code style check
   ${BLUE}usage${NONE}: print this menu
-  ${BLUE}release${NONE}: build release version
   ${BLUE}test${NONE}: run all unit tests
   ${BLUE}version${NONE}: display current commit and date
   "
 }
 
 function main() {
-  source_apollo_base
+  source_jmc_auto_base
   check_machine_arch
-  apollo_check_system_config
+  jmc_auto_check_system_config
   check_esd_files
 
   DEFINES="--define ARCH=${MACHINE_ARCH} --define CAN_CARD=${CAN_CARD} --cxxopt=-DUSE_ESD_CAN=${USE_ESD_CAN}"
@@ -584,21 +498,21 @@ function main() {
       ;;
     build)
       DEFINES="${DEFINES} --cxxopt=-DCPU_ONLY"
-      apollo_build_dbg $@
+      jmc_auto_build_dbg $@
       ;;
     build_prof)
       DEFINES="${DEFINES} --config=cpu_prof --cxxopt=-DCPU_ONLY"
-      apollo_build_dbg $@
+      jmc_auto_build_dbg $@
       ;;
     build_no_perception)
       DEFINES="${DEFINES} --cxxopt=-DCPU_ONLY"
       NOT_BUILD_PERCEPTION=true
       if [ "$1" == "opt" ]; then
         shift
-        apollo_build_opt $@
+        jmc_auto_build_opt $@
       elif [ "$1" == "dbg" ]; then
         shift
-        apollo_build_dbg $@
+        jmc_auto_build_dbg $@
       fi
       ;;
     cibuild)
@@ -607,15 +521,15 @@ function main() {
       ;;
     build_opt)
       DEFINES="${DEFINES} --cxxopt=-DCPU_ONLY"
-      apollo_build_opt $@
+      jmc_auto_build_opt $@
       ;;
     build_gpu)
       DEFINES="${DEFINES} --cxxopt=-DUSE_CAFFE_GPU"
-      apollo_build_dbg $@
+      jmc_auto_build_dbg $@
       ;;
     build_opt_gpu)
       DEFINES="${DEFINES} --cxxopt=-DUSE_CAFFE_GPU"
-      apollo_build_opt $@
+      jmc_auto_build_opt $@
       ;;
     build_fe)
       build_fe
@@ -662,12 +576,6 @@ function main() {
       DEFINES="${DEFINES} --cxxopt=-DUSE_CAFFE_GPU"
       USE_GPU="1"
       run_test $@
-      ;;
-    release)
-      release 1
-      ;;
-    release_noproprietary)
-      release 0
       ;;
     coverage)
       gen_coverage $@

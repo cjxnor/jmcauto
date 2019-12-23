@@ -1,22 +1,6 @@
 #!/usr/bin/env bash
 
-###############################################################################
-# Copyright 2017 The Apollo Authors. All Rights Reserved.
-#
-# Licensed under the Apache License, Version 2.0 (the "License");
-# you may not use this file except in compliance with the License.
-# You may obtain a copy of the License at
-#
-# http://www.apache.org/licenses/LICENSE-2.0
-#
-# Unless required by applicable law or agreed to in writing, software
-# distributed under the License is distributed on an "AS IS" BASIS,
-# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-# See the License for the specific language governing permissions and
-# limitations under the License.
-###############################################################################
-
-APOLLO_ROOT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )/.." && pwd )"
+JMC_AUTO_ROOT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )/.." && pwd )"
 
 RED='\033[0;31m'
 YELLOW='\e[33m'
@@ -70,29 +54,29 @@ function fail() {
 
 function check_in_docker() {
   if [ -f /.dockerenv ]; then
-    APOLLO_IN_DOCKER=true
+    JMC_AUTO_IN_DOCKER=true
   else
-    APOLLO_IN_DOCKER=false
+    JMC_AUTO_IN_DOCKER=false
   fi
-  export APOLLO_IN_DOCKER
+  export JMC_AUTO_IN_DOCKER
 }
 
 function set_lib_path() {
   if [ "$RELEASE_DOCKER" == 1 ];then
-    source /apollo/ros/setup.bash
-    export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/apollo/lib:/usr/local/apollo/local_integ/lib:/home/caros/secure_upgrade/depend_lib
-    PY_LIB_PATH=/apollo/lib
-    PY_TOOLS_PATH=/apollo/modules/tools
+    source /jmc_auto/ros/setup.bash
+    export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/jmc_auto/lib:/usr/local/jmc_auto/local_integ/lib:/home/caros/secure_upgrade/depend_lib
+    PY_LIB_PATH=/jmc_auto/lib
+    PY_TOOLS_PATH=/jmc_auto/modules/tools
   else
     local ROS_SETUP="/home/tmp/ros/setup.bash"
     if [ -e "${ROS_SETUP}" ]; then
       source "${ROS_SETUP}"
     fi
-    PY_LIB_PATH=${APOLLO_ROOT_DIR}/py_proto
-    PY_TOOLS_PATH=${APOLLO_ROOT_DIR}/modules/tools
-    export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/apollo/lib:/apollo/bazel-genfiles/external/caffe/lib:/home/caros/secure_upgrade/depend_lib
+    PY_LIB_PATH=${JMC_AUTO_ROOT_DIR}/py_proto
+    PY_TOOLS_PATH=${JMC_AUTO_ROOT_DIR}/modules/tools
+    export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/jmc_auto/lib:/jmc_auto/bazel-genfiles/external/caffe/lib:/home/caros/secure_upgrade/depend_lib
   fi
-  PY_LIB_PATH=${PY_LIB_PATH}:/usr/local/apollo/snowboy/Python
+  PY_LIB_PATH=${PY_LIB_PATH}:/usr/local/jmc_auto/snowboy/Python
   export PYTHONPATH=/usr/local/lib/python2.7/dist-packages:${PY_LIB_PATH}:${PY_TOOLS_PATH}:${PYTHONPATH}
   if [ -e /usr/local/cuda-8.0/ ];then
     export PATH=/usr/local/cuda-8.0/bin:$PATH
@@ -105,7 +89,7 @@ function set_lib_path() {
 function create_data_dir() {
   local DATA_DIR=""
   if [ "$RELEASE_DOCKER" != "1" ];then
-    DATA_DIR="${APOLLO_ROOT_DIR}/data"
+    DATA_DIR="${JMC_AUTO_ROOT_DIR}/data"
   else
     DATA_DIR="${HOME}/data"
   fi
@@ -116,11 +100,11 @@ function create_data_dir() {
 }
 
 function determine_bin_prefix() {
-  APOLLO_BIN_PREFIX=$APOLLO_ROOT_DIR
-  if [ -e "${APOLLO_ROOT_DIR}/bazel-bin" ]; then
-    APOLLO_BIN_PREFIX="${APOLLO_ROOT_DIR}/bazel-bin"
+  JMC_AUTO_BIN_PREFIX=$JMC_AUTO_ROOT_DIR
+  if [ -e "${JMC_AUTO_ROOT_DIR}/bazel-bin" ]; then
+    JMC_AUTO_BIN_PREFIX="${JMC_AUTO_ROOT_DIR}/bazel-bin"
   fi
-  export APOLLO_BIN_PREFIX
+  export JMC_AUTO_BIN_PREFIX
 }
 
 function find_device() {
@@ -195,8 +179,8 @@ function decide_task_dir() {
   fi
 
   if [ -z "${DISK}" ]; then
-    echo "Cannot find portable disk. Fallback to apollo data dir."
-    DISK="/apollo"
+    echo "Cannot find portable disk. Fallback to jmc_auto data dir."
+    DISK="/jmc_auto"
   fi
 
   # Create task dir.
@@ -226,12 +210,12 @@ function start_customized_path() {
   MODULE=$2
   shift 2
 
-  LOG="${APOLLO_ROOT_DIR}/data/log/${MODULE}.out"
+  LOG="${JMC_AUTO_ROOT_DIR}/data/log/${MODULE}.out"
   is_stopped_customized_path "${MODULE_PATH}" "${MODULE}"
   if [ $? -eq 1 ]; then
-    eval "nohup ${APOLLO_BIN_PREFIX}/modules/${MODULE_PATH}/${MODULE} \
+    eval "nohup ${JMC_AUTO_BIN_PREFIX}/modules/${MODULE_PATH}/${MODULE} \
         --flagfile=modules/${MODULE_PATH}/conf/${MODULE}.conf \
-        --log_dir=${APOLLO_ROOT_DIR}/data/log $@ </dev/null >${LOG} 2>&1 &"
+        --log_dir=${JMC_AUTO_ROOT_DIR}/data/log $@ </dev/null >${LOG} 2>&1 &"
     sleep 0.5
     is_stopped_customized_path "${MODULE_PATH}" "${MODULE}"
     if [ $? -eq 0 ]; then
@@ -259,16 +243,16 @@ function start_prof_customized_path() {
   MODULE=$2
   shift 2
 
-  echo "Make sure you have built with 'bash apollo.sh build_prof'"
-  LOG="${APOLLO_ROOT_DIR}/data/log/${MODULE}.out"
+  echo "Make sure you have built with 'bash jmc_auto.sh build_prof'"
+  LOG="${JMC_AUTO_ROOT_DIR}/data/log/${MODULE}.out"
   is_stopped_customized_path "${MODULE_PATH}" "${MODULE}"
   if [ $? -eq 1 ]; then
     PROF_FILE="/tmp/$MODULE.prof"
     rm -rf $PROF_FILE
-    BINARY=${APOLLO_BIN_PREFIX}/modules/${MODULE_PATH}/${MODULE}
+    BINARY=${JMC_AUTO_BIN_PREFIX}/modules/${MODULE_PATH}/${MODULE}
     eval "CPUPROFILE=$PROF_FILE $BINARY \
         --flagfile=modules/${MODULE_PATH}/conf/${MODULE}.conf \
-        --log_dir=${APOLLO_ROOT_DIR}/data/log $@ </dev/null >${LOG} 2>&1 &"
+        --log_dir=${JMC_AUTO_ROOT_DIR}/data/log $@ </dev/null >${LOG} 2>&1 &"
     sleep 0.5
     is_stopped_customized_path "${MODULE_PATH}" "${MODULE}"
     if [ $? -eq 0 ]; then
@@ -297,9 +281,9 @@ function start_fe_customized_path() {
   MODULE=$2
   shift 2
 
-  eval "${APOLLO_BIN_PREFIX}/modules/${MODULE_PATH}/${MODULE} \
+  eval "${JMC_AUTO_BIN_PREFIX}/modules/${MODULE_PATH}/${MODULE} \
       --flagfile=modules/${MODULE_PATH}/conf/${MODULE}.conf \
-      --alsologtostderr --log_dir=${APOLLO_ROOT_DIR}/data/log $@"
+      --alsologtostderr --log_dir=${JMC_AUTO_ROOT_DIR}/data/log $@"
 }
 
 function start_fe() {
@@ -314,9 +298,9 @@ function start_gdb_customized_path() {
   MODULE=$2
   shift 2
 
-  eval "gdb --args ${APOLLO_BIN_PREFIX}/modules/${MODULE_PATH}/${MODULE} \
+  eval "gdb --args ${JMC_AUTO_BIN_PREFIX}/modules/${MODULE_PATH}/${MODULE} \
       --flagfile=modules/${MODULE_PATH}/conf/${MODULE}.conf \
-      --log_dir=${APOLLO_ROOT_DIR}/data/log $@"
+      --log_dir=${JMC_AUTO_ROOT_DIR}/data/log $@"
 }
 
 function start_gdb() {
@@ -347,7 +331,7 @@ function stop() {
 # TODO: add a command to query known modules.
 function help() {
 cat <<EOF
-Invoke ". scripts/apollo_base.sh" within docker to add the following commands to the environment:
+Invoke ". scripts/jmc_auto_base.sh" within docker to add the following commands to the environment:
 Usage: COMMAND [<module_name>]
 
 COMMANDS:
@@ -423,8 +407,8 @@ function run() {
 check_in_docker
 create_data_dir
 
-if [ -z $APOLLO_BASE_SOURCED ]; then
+if [ -z $JMC_AUTO_BASE_SOURCED ]; then
   set_lib_path
   determine_bin_prefix
-  export APOLLO_BASE_SOURCED=1
+  export JMC_AUTO_BASE_SOURCED=1
 fi
