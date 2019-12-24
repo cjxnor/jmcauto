@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -31,10 +31,10 @@
 #include "modules/common/math/matrix_operations.h"
 
 /**
- * @namespace apollo::common::math
- * @brief apollo::common::math
+ * @namespace jmc_auto::common::math
+ * @brief jmc_auto::common::math
  */
-namespace apollo {
+namespace jmc_auto {
 namespace common {
 namespace math {
 
@@ -61,12 +61,6 @@ class KalmanFilter {
     H_.setIdentity();
     R_.setZero();
     B_.setZero();
-
-    x_.setZero();
-    P_.setZero();
-    y_.setZero();
-    S_.setZero();
-    K_.setZero();
   }
 
   /**
@@ -75,8 +69,8 @@ class KalmanFilter {
    * @param x Mean of the state belief distribution
    * @param P Covariance of the state belief distribution
    */
-  void SetStateEstimate(const Eigen::Matrix<T, XN, 1> &x,
-                        const Eigen::Matrix<T, XN, XN> &P) {
+  void SetStateEstimate(const Eigen::Matrix<T, XN, 1>& x,
+                        const Eigen::Matrix<T, XN, XN>& P) {
     x_ = x;
     P_ = P;
     is_initialized_ = true;
@@ -87,8 +81,8 @@ class KalmanFilter {
    * @param x Mean of the state belief distribution
    * @param P Covariance of the state belief distribution
    */
-  KalmanFilter(const Eigen::Matrix<T, XN, 1> &x,
-               const Eigen::Matrix<T, XN, XN> &P)
+  KalmanFilter(const Eigen::Matrix<T, XN, 1>& x,
+               const Eigen::Matrix<T, XN, XN>& P)
       : KalmanFilter() {
     SetStateEstimate(x, P);
   }
@@ -103,77 +97,35 @@ class KalmanFilter {
    *
    * @param F New transition matrix
    */
-  void SetTransitionMatrix(const Eigen::Matrix<T, XN, XN> &F) { F_ = F; }
+  void SetTransitionMatrix(const Eigen::Matrix<T, XN, XN>& F) { F_ = F; }
 
   /**
    * @brief Changes the covariance matrix of the transition noise.
    *
    * @param Q New covariance matrix
    */
-  void SetTransitionNoise(const Eigen::Matrix<T, XN, XN> &Q) { Q_ = Q; }
+  void SetTransitionNoise(const Eigen::Matrix<T, XN, XN>& Q) { Q_ = Q; }
 
   /**
    * @brief Changes the observation matrix, which maps states to observations.
    *
    * @param H New observation matrix
    */
-  void SetObservationMatrix(const Eigen::Matrix<T, ZN, XN> &H) { H_ = H; }
+  void SetObservationMatrix(const Eigen::Matrix<T, ZN, XN>& H) { H_ = H; }
 
   /**
    * @brief Changes the covariance matrix of the observation noise.
    *
    * @param R New covariance matrix
    */
-  void SetObservationNoise(const Eigen::Matrix<T, ZN, ZN> &R) { R_ = R; }
-
-  /**
-   * @brief Changes the covariance matrix of current state belief distribution.
-   *
-   * @param P New state covariance matrix
-   */
-  void SetStateCovariance(const Eigen::Matrix<T, XN, XN> &P) { P_ = P; }
+  void SetObservationNoise(const Eigen::Matrix<T, ZN, ZN>& R) { R_ = R; }
 
   /**
    * @brief Changes the control matrix in the state transition rule.
    *
    * @param B New control matrix
    */
-  void SetControlMatrix(const Eigen::Matrix<T, XN, UN> &B) { B_ = B; }
-
-  /**
-   * @brief Get the system transition function under zero control.
-   *
-   * @return Transition matrix.
-   */
-  const Eigen::Matrix<T, XN, XN> &GetTransitionMatrix() const { return F_; }
-
-  /**
-   * @brief Get the covariance matrix of the transition noise.
-   *
-   * @return Covariance matrix
-   */
-  const Eigen::Matrix<T, XN, XN> &GetTransitionNoise() const { return Q_; }
-
-  /**
-   * @brief Get the observation matrix, which maps states to observations.
-   *
-   * @return Observation matrix
-   */
-  const Eigen::Matrix<T, ZN, XN> &GetObservationMatrix() const { return H_; }
-
-  /**
-   * @brief Get the covariance matrix of the observation noise.
-   *
-   * @return Covariance matrix
-   */
-  const Eigen::Matrix<T, ZN, ZN> &GetObservationNoise() const { return R_; }
-
-  /**
-   * @brief Get the control matrix in the state transition rule.
-   *
-   * @return Control matrix
-   */
-  const Eigen::Matrix<T, XN, UN> &GetControlMatrix() const { return B_; }
+  void SetControlMatrix(const Eigen::Matrix<T, XN, UN>& B) { B_ = B; }
 
   /**
    * @brief Updates the state belief distribution given the control input u.
@@ -181,14 +133,14 @@ class KalmanFilter {
    * @param u Control input (by default, zero)
    */
   void Predict(
-      const Eigen::Matrix<T, UN, 1> &u = Eigen::Matrix<T, UN, 1>::Zero());
+      const Eigen::Matrix<T, UN, 1>& u = Eigen::Matrix<T, UN, 1>::Zero());
 
   /**
    * @brief Updates the state belief distribution given an observation z.
    *
    * @param z Observation
    */
-  void Correct(const Eigen::Matrix<T, ZN, 1> &z);
+  void Correct(const Eigen::Matrix<T, ZN, 1>& z);
 
   /**
    * @brief Gets mean of our current state belief distribution
@@ -210,12 +162,6 @@ class KalmanFilter {
    * @return Debug string
    */
   std::string DebugString() const;
-
-  /**
-   * @brief Get initialization state of the filter
-   * @return True if the filter is initialized
-   */
-  bool IsInitialized() { return is_initialized_; }
 
  private:
   // Mean of current state belief distribution
@@ -254,17 +200,15 @@ class KalmanFilter {
 
 template <typename T, unsigned int XN, unsigned int ZN, unsigned int UN>
 inline void KalmanFilter<T, XN, ZN, UN>::Predict(
-    const Eigen::Matrix<T, UN, 1> &u) {
+    const Eigen::Matrix<T, UN, 1>& u) {
   CHECK(is_initialized_);
-
   x_ = F_ * x_ + B_ * u;
-
   P_ = F_ * P_ * F_.transpose() + Q_;
 }
 
 template <typename T, unsigned int XN, unsigned int ZN, unsigned int UN>
 inline void KalmanFilter<T, XN, ZN, UN>::Correct(
-    const Eigen::Matrix<T, ZN, 1> &z) {
+    const Eigen::Matrix<T, ZN, 1>& z) {
   CHECK(is_initialized_);
   y_ = z - H_ * x_;
 
@@ -280,19 +224,19 @@ inline void KalmanFilter<T, XN, ZN, UN>::Correct(
 template <typename T, unsigned int XN, unsigned int ZN, unsigned int UN>
 inline std::string KalmanFilter<T, XN, ZN, UN>::DebugString() const {
   Eigen::IOFormat clean_fmt(4, 0, ", ", " ", "[", "]");
-  std::stringstream ss;
-  ss << "F = " << F_.format(clean_fmt) << "\n"
-     << "B = " << B_.format(clean_fmt) << "\n"
-     << "H = " << H_.format(clean_fmt) << "\n"
-     << "Q = " << Q_.format(clean_fmt) << "\n"
-     << "R = " << R_.format(clean_fmt) << "\n"
-     << "x = " << x_.format(clean_fmt) << "\n"
-     << "P = " << P_.format(clean_fmt) << "\n";
-  return ss.str();
+  std::ostringstream strs;
+  strs << "F = " << F_.format(clean_fmt) << "\n";
+  strs << "B = " << B_.format(clean_fmt) << "\n";
+  strs << "H = " << H_.format(clean_fmt) << "\n";
+  strs << "Q = " << Q_.format(clean_fmt) << "\n";
+  strs << "R = " << R_.format(clean_fmt) << "\n";
+  strs << "x = " << x_.format(clean_fmt) << "\n";
+  strs << "P = " << P_.format(clean_fmt) << "\n";
+  return strs.str();
 }
 
 }  // namespace math
 }  // namespace common
-}  // namespace apollo
+}  // namespace jmc_auto
 
-#endif  // MODULES_COMMON_MATH_KALMAN_FILTER_H_
+#endif /* MODULES_COMMON_MATH_KALMAN_FILTER_H_ */

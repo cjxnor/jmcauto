@@ -1,23 +1,3 @@
-/******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- * http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- *****************************************************************************/
-
-/**
- * @file
- */
-
 #ifndef MODULES_COMMON_STATUS_STATUS_H_
 #define MODULES_COMMON_STATUS_STATUS_H_
 
@@ -26,12 +6,8 @@
 #include "google/protobuf/descriptor.h"
 #include "modules/common/proto/error_code.pb.h"
 
-/**
- * @namespace apollo::common
- * @brief apollo::common
- */
-namespace apollo {
-namespace common {
+namespace jmc_auto {
+namespace common{
 
 /**
  * @class Status
@@ -54,13 +30,7 @@ class Status {
    * @param code the error code.
    * @param msg the message associated with the error.
    */
-  Status(ErrorCode code, const std::string &msg) : code_(code), msg_(msg) {}
-
-  /**
-   * @brief Create a status with the specified error code and empty msg
-   * @param code the error code.
-   */
-  explicit Status(ErrorCode code) : code_(code), msg_("") {}
+  Status(ErrorCode code, const std::string& msg) : code_(code), msg_(msg) {}
 
   /**
    * @brief generate a success status.
@@ -84,20 +54,21 @@ class Status {
   /**
    * @brief defines the logic of testing if two Status are equal
    */
-  bool operator==(const Status &rh) const {
+  bool operator==(const Status& rh) const {
     return (this->code_ == rh.code_) && (this->msg_ == rh.msg_);
   }
 
   /**
    * @brief defines the logic of testing if two Status are unequal
    */
-  bool operator!=(const Status &rh) const { return !(*this == rh); }
+  bool operator!=(const Status& rh) const { return !(*this == rh); }
 
   /**
-   * @brief returns the error message of the status, empty if the status is OK.
+   * @brief returns the error message of the status, empty if the status is
+   * OK.
    * @returns the error message
    */
-  const std::string &error_message() const { return msg_; }
+  const std::string& error_message() const { return msg_; }
 
   /**
    * @brief returns a string representation in a readable format.
@@ -115,7 +86,7 @@ class Status {
    * @brief save the error_code and error message to protobuf
    * @param the Status protobuf that will store the message.
    */
-  void Save(StatusPb *status_pb) {
+  void Save(StatusPb* status_pb) {
     if (!status_pb) {
       return;
     }
@@ -130,12 +101,13 @@ class Status {
   std::string msg_;
 };
 
-inline std::ostream &operator<<(std::ostream &os, const Status &s) {
+inline std::ostream& operator<<(std::ostream& os, const Status& s) {
   os << s.ToString();
   return os;
 }
 
-}  // namespace common
-}  // namespace apollo
+}   
+}
 
-#endif  // MODULES_COMMON_STATUS_STATUS_H_
+
+#endif  

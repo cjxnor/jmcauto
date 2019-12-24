@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -31,10 +31,10 @@
 #include "modules/common/math/math_utils.h"
 
 /**
- * @namespace apollo::common::math
- * @brief apollo::common::math
+ * @namespace jmc_auto::common::math
+ * @brief jmc_auto::common::math
  */
-namespace apollo {
+namespace jmc_auto {
 namespace common {
 namespace math {
 
@@ -75,6 +75,8 @@ class EulerAnglesZXY {
     * @brief Constructs a rotation using only yaw (i.e., around the z-axis).
     *
     * @param yaw The yaw of the car
+    * @param pitch The pitch of the car
+    * @param roll The roll of the car
     */
   explicit EulerAnglesZXY(T yaw) : roll_(0), pitch_(0), yaw_(yaw) {}
 
@@ -94,7 +96,7 @@ class EulerAnglesZXY {
    * @param qw Quaternion w-coordinate
    * @param qx Quaternion x-coordinate
    * @param qy Quaternion y-coordinate
-   * @param qz Quaternion z-coordinate
+   * @param qzQuaternion z-coordinate
    */
   EulerAnglesZXY(T qw, T qx, T qy, T qz)
       : roll_(std::atan2(2.0 * (qw * qy - qx * qz),
@@ -107,7 +109,7 @@ class EulerAnglesZXY {
    * @brief Constructs a rotation from quaternion.
    * @param q Quaternion
    */
-  explicit EulerAnglesZXY(const Eigen::Quaternion<T> &q)
+  explicit EulerAnglesZXY(const Eigen::Quaternion<T>& q)
       : EulerAnglesZXY(q.w(), q.x(), q.y(), q.z()) {}
 
   /**
@@ -182,6 +184,6 @@ using EulerAnglesZXYd = EulerAnglesZXY<double>;
 
 }  // namespace math
 }  // namespace common
-}  // namespace apollo
+}  // namespace jmc_auto
 
 #endif /* MODULES_COMMON_MATH_EULER_ANGLES_ZXY_H_ */

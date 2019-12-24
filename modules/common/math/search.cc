@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,11 +17,11 @@
 #include "modules/common/math/search.h"
 #include <cmath>
 
-namespace apollo {
+namespace jmc_auto {
 namespace common {
 namespace math {
 
-double GoldenSectionSearch(const std::function<double(double)> &func,
+double GoldenSectionSearch(const std::function<double(double)>& func,
                            const double lower_bound, const double upper_bound,
                            const double tol) {
   constexpr double gr = 1.618033989;  // (sqrt(5) + 1) / 2
@@ -48,4 +48,4 @@ double GoldenSectionSearch(const std::function<double(double)> &func,
 
 }  // namespace math
 }  // namespace common
-}  // namespace apollo
+}  // namespace jmc_auto

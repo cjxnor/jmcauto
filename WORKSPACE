@@ -1,4 +1,4 @@
-workspace(name = "apollo")
+workspace(name = "jmc_auto")
 
 # googletest (GTest and GMock)
 new_http_archive(
