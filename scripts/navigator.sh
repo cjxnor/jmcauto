@@ -19,13 +19,13 @@
 # Get the absolute path.
 i=0;
 for file_name in $@
-do    
+do
     DIR=$(cd "$(dirname ${file_name} )" && pwd)
     FILE_NAME=$(basename ${file_name})
-    PATH_NAME[i++]="${DIR}/${FILE_NAME}"    
+    PATH_NAME[i++]="${DIR}/${FILE_NAME}"
 done
 
 #echo "${PATH_NAME[@]}"
 cd /apollo
-./bazel-bin/modules/map/relative_map/tools/navigator "${PATH_NAME[@]}" 
+./bazel-bin/modules/map/relative_map/tools/navigator "${PATH_NAME[@]}"
 
