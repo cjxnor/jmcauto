@@ -16,10 +16,10 @@
 # limitations under the License.
 ###############################################################################
 
-APOLLO_ROOT="$( cd "$( dirname "${BASH_SOURCE[0]}" )/.." && pwd )"
+JMC_AUTO_ROOT="$( cd "$( dirname "${BASH_SOURCE[0]}" )/.." && pwd )"
 
 function update() {
-  UPDATE_TAG=$(python ${APOLLO_ROOT}/modules/tools/ota/query_client.py)
+  UPDATE_TAG=$(python ${JMC_AUTO_ROOT}/modules/tools/ota/query_client.py)
   if [ "$?" != "0" ]; then
     echo $UPDATE_TAG
     exit 1
@@ -31,9 +31,9 @@ function update() {
   if [ "$user_agreed" != "y" ] && [ "$user_agreed" != "Y" ]; then
     exit 1
   fi
-  cp ${APOLLO_ROOT}/scripts/ota.sh /home/$DOCKER_USER/.cache/
+  cp ${JMC_AUTO_ROOT}/scripts/ota.sh /home/$DOCKER_USER/.cache/
   ssh $DOCKER_USER@localhost  bash /home/$DOCKER_USER/.cache/ota.sh download $UPDATE_TAG
-  python ${APOLLO_ROOT}/modules/tools/ota/verify_client.py
+  python ${JMC_AUTO_ROOT}/modules/tools/ota/verify_client.py
   if [ "$?" != "0" ]; then
     exit 1
   fi
@@ -45,7 +45,7 @@ function update() {
   NEW_TAG="${UPDATE_TAG}-local"
 
   ssh $DOCKER_USER@localhost  bash /home/$DOCKER_USER/.cache/ota.sh setup $NEW_TAG
-  python ${APOLLO_ROOT}/modules/tools/ota/update_client.py ${UPDATE_TAG}
+  python ${JMC_AUTO_ROOT}/modules/tools/ota/update_client.py ${UPDATE_TAG}
 }
 
 function clean() {

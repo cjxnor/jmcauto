@@ -24,7 +24,7 @@ cd "${DIR}/.."
 source "${DIR}/jmc_auto_base.sh"
 
 function start() {
-    LOG="${APOLLO_ROOT_DIR}/data/log/gnss.out"
+    LOG="${JMC_AUTO_ROOT_DIR}/data/log/gnss.out"
     CMD="roslaunch gnss jmc_gnss_driver.launch"
     NUM_PROCESSES="$(pgrep -c -f "gnss_nodelet_manager")"
     if [ "${NUM_PROCESSES}" -eq 0 ]; then

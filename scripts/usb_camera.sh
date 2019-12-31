@@ -24,7 +24,7 @@ cd "${DIR}/.."
 source "${DIR}/jmc_auto_base.sh"
 
 function start() {
-    LOG="${APOLLO_ROOT_DIR}/data/log/usb_cam.out"
+    LOG="${JMC_AUTO_ROOT_DIR}/data/log/usb_cam.out"
     CMD="roslaunch usb_cam start_leopard.launch"
     NUM_PROCESSES="$(pgrep -c -f "camera_nodelet_manager")"
     if [ "${NUM_PROCESSES}" -eq 0 ]; then

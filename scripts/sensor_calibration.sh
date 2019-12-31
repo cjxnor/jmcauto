@@ -21,7 +21,7 @@ DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 source "${DIR}/jmc_auto_base.sh"
 
 function calibrate_camera_camera() {
-  LOG="${APOLLO_ROOT_DIR}/data/log/camera_camera_calibrator.out"
+  LOG="${JMC_AUTO_ROOT_DIR}/data/log/camera_camera_calibrator.out"
   MODULE="camera_camera_calibrator"
 
   # check if the module has started
@@ -29,15 +29,15 @@ function calibrate_camera_camera() {
   
   if [ "${NUM_PROCESSES}" -eq 0 ]; then
     echo "Start to calibrate Camera-Camera extrinsics, Ctrl+C to exit."
-    eval "${APOLLO_ROOT_DIR}/modules/calibration/${MODULE}/${MODULE} \
-      --flagfile=${APOLLO_ROOT_DIR}/modules/calibration/${MODULE}/conf/${MODULE}.conf \
+    eval "${JMC_AUTO_ROOT_DIR}/modules/calibration/${MODULE}/${MODULE} \
+      --flagfile=${JMC_AUTO_ROOT_DIR}/modules/calibration/${MODULE}/conf/${MODULE}.conf \
       2>&1 | tee ${LOG}"
 
   fi
 }
 
 function calibrate_lidar_camera() {
-  LOG="${APOLLO_ROOT_DIR}/data/log/camera_lidar_calibrator.out"
+  LOG="${JMC_AUTO_ROOT_DIR}/data/log/camera_lidar_calibrator.out"
   MODULE="lidar_camera_calibrator"
 
   # check if the module has started
@@ -45,14 +45,14 @@ function calibrate_lidar_camera() {
   
   if [ "${NUM_PROCESSES}" -eq 0 ]; then
     echo "Start to calibrate LiDAR-Camera extrinsics, Ctrl+C to exit."
-    eval "${APOLLO_ROOT_DIR}/modules/calibration/${MODULE}/${MODULE} \
-      --flagfile=${APOLLO_ROOT_DIR}/modules/calibration/${MODULE}/conf/${MODULE}.conf \
+    eval "${JMC_AUTO_ROOT_DIR}/modules/calibration/${MODULE}/${MODULE} \
+      --flagfile=${JMC_AUTO_ROOT_DIR}/modules/calibration/${MODULE}/conf/${MODULE}.conf \
       2>&1 | tee ${LOG}"
   fi
 }
 
 function calibrate_radar_camera() {
-  LOG="${APOLLO_ROOT_DIR}/data/log/camera_radar_calibrator.out"
+  LOG="${JMC_AUTO_ROOT_DIR}/data/log/camera_radar_calibrator.out"
   MODULE="radar_camera_calibrator"
 
   # check if the module has started
@@ -60,14 +60,14 @@ function calibrate_radar_camera() {
   
   if [ "${NUM_PROCESSES}" -eq 0 ]; then
     echo "Start to calibrate Radar-Camera extrinsics, Ctrl+C to exit."
-    eval "${APOLLO_ROOT_DIR}/modules/calibration/${MODULE}/${MODULE} \
-      --flagfile=${APOLLO_ROOT_DIR}/modules/calibration/${MODULE}/conf/${MODULE}.conf \
+    eval "${JMC_AUTO_ROOT_DIR}/modules/calibration/${MODULE}/${MODULE} \
+      --flagfile=${JMC_AUTO_ROOT_DIR}/modules/calibration/${MODULE}/conf/${MODULE}.conf \
       2>&1 | tee ${LOG}"
   fi
 }
 
 function visualize_radar_lidar() {
-  LOG="${APOLLO_ROOT_DIR}/data/log/radar_lidar_visualizer.out"
+  LOG="${JMC_AUTO_ROOT_DIR}/data/log/radar_lidar_visualizer.out"
   MODULE="radar_lidar_visualizer"
 
   # check if the module has started
@@ -75,8 +75,8 @@ function visualize_radar_lidar() {
   
   if [ "${NUM_PROCESSES}" -eq 0 ]; then
     echo "Visualize Radar and LiDAR data, Ctrl+C to exit."
-    eval "${APOLLO_ROOT_DIR}/modules/calibration/${MODULE}/${MODULE} \
-      --flagfile=${APOLLO_ROOT_DIR}/modules/calibration/${MODULE}/conf/${MODULE}.conf \
+    eval "${JMC_AUTO_ROOT_DIR}/modules/calibration/${MODULE}/${MODULE} \
+      --flagfile=${JMC_AUTO_ROOT_DIR}/modules/calibration/${MODULE}/conf/${MODULE}.conf \
       2>&1 |tee ${LOG}"
   fi
 }

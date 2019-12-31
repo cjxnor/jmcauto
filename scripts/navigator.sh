@@ -16,6 +16,13 @@
 # limitations under the License.
 ###############################################################################
 
+
+DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
+
+cd "${DIR}/.."
+
+source "$DIR/jmc_auto_base.sh"
+
 # Get the absolute path.
 i=0;
 for file_name in $@
@@ -26,6 +33,4 @@ do
 done
 
 #echo "${PATH_NAME[@]}"
-cd /apollo
-./bazel-bin/modules/map/relative_map/tools/navigator "${PATH_NAME[@]}"
-
+${JMC_AUTO_BIN_PREFIX}/modules/map/relative_map/tools/navigator "${PATH_NAME[@]}"

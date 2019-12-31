@@ -24,7 +24,7 @@ source "${DIR}/jmc_auto_base.sh"
 
 function start() {
     echo "Start roscore..."
-    ROSCORELOG="${APOLLO_ROOT_DIR}/data/log/roscore.out"
+    ROSCORELOG="${JMC_AUTO_ROOT_DIR}/data/log/roscore.out"
     nohup roscore </dev/null >"${ROSCORELOG}" 2>&1 &
 }
 

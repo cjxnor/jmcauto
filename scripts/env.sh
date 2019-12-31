@@ -17,13 +17,13 @@
 ###############################################################################
 
 if [ -f /.dockerenv ]; then
-    APOLLO_IN_DOCKER=true
+    JMC_AUTO_IN_DOCKER=true
 else
-    APOLLO_IN_DOCKER=false
+    JMC_AUTO_IN_DOCKER=false
 fi
 
 hostname
-if $APOLLO_IN_DOCKER; then
+if $JMC_AUTO_IN_DOCKER; then
   set -x
   echo "Inside docker"
   uname -a

@@ -25,7 +25,7 @@ IN_FOLDER=$1
 function data_exporter() {
   local BAG_FILE=$1
   local OUT_FOLDER=$2
-  $APOLLO_BIN_PREFIX/modules/localization/msf/local_tool/data_extraction/monitor_data_exporter \
+  $JMC_AUTO_BIN_PREFIX/modules/localization/msf/local_tool/data_extraction/monitor_data_exporter \
     --bag_file $BAG_FILE \
     --out_folder $OUT_FOLDER \
     --cloud_topic $CLOUD_TOPIC \

@@ -16,23 +16,23 @@
 ###############################################################################
 
 ##Install
-#$APOLLO_ROOT/scripts/deploy_local_sanity_check.sh
+#$JMC_AUTO_ROOT/scripts/deploy_local_sanity_check.sh
 
 ##Uninstall
-#$APOLLO_ROOT/scripts/deploy_local_sanity_check.sh -u
+#$JMC_AUTO_ROOT/scripts/deploy_local_sanity_check.sh -u
 
-APOLLO_ROOT=$(cd $(dirname $0)/.. && pwd)
-APOLLO_FILE="modules/dreamview"
+JMC_AUTO_ROOT=$(cd $(dirname $0)/.. && pwd)
+JMC_AUTO_FILE="modules/dreamview"
 
-. $APOLLO_ROOT/scripts/jmc_auto_base.sh
+. $JMC_AUTO_ROOT/scripts/jmc_auto_base.sh
 
-if [ ! -e "$APOLLO_FILE" ];then
+if [ ! -e "$JMC_AUTO_FILE" ];then
     warning "Please run this script under Apollo source root dir."
     exit 1
 fi
 
-if [ ! -e "$APOLLO_ROOT/.git" ];then
-    warning "$APOLLO_ROOT seems not a git repo."
+if [ ! -e "$JMC_AUTO_ROOT/.git" ];then
+    warning "$JMC_AUTO_ROOT seems not a git repo."
     exit 1
 fi
 
@@ -41,8 +41,8 @@ type perl >/dev/null 2>&1 || { error >&2 "command perl not found, please install
 
 function uninstall()
 {
-    if [ -L "$APOLLO_ROOT/.git/hooks/post-commit" ];then
-        pushd $APOLLO_ROOT/.git/hooks >/dev/null
+    if [ -L "$JMC_AUTO_ROOT/.git/hooks/post-commit" ];then
+        pushd $JMC_AUTO_ROOT/.git/hooks >/dev/null
         rm post-commit
         popd >/dev/null
         ok "sanity check was removed."
@@ -59,7 +59,7 @@ do
 done
 
 HOOKS_URL="http://code.qt.io/cgit/qt/qtrepotools.git/plain/git-hooks"
-HOOKS_DIR=$APOLLO_ROOT/tools/git-hooks
+HOOKS_DIR=$JMC_AUTO_ROOT/tools/git-hooks
 HOOK_SCRITPS="git_post_commit_hook sanitize-commit"
 
 if [ ! -e $HOOKS_DIR ];then
@@ -82,8 +82,8 @@ done
 
 popd >/dev/null
 
-if [ ! -e "$APOLLO_ROOT/.git/hooks/post-commit" ];then
-    pushd $APOLLO_ROOT/.git/hooks >/dev/null || error "Enter target dir failed. "
+if [ ! -e "$JMC_AUTO_ROOT/.git/hooks/post-commit" ];then
+    pushd $JMC_AUTO_ROOT/.git/hooks >/dev/null || error "Enter target dir failed. "
     #info "deploy hooks..."
     ln -s $HOOKS_DIR/git_post_commit_hook post-commit
     if [ $? -eq 0 ];then
@@ -92,8 +92,8 @@ if [ ! -e "$APOLLO_ROOT/.git/hooks/post-commit" ];then
         error "Failed to deploy sannity check."
     fi
     popd >/dev/null
-elif [ -L "$APOLLO_ROOT/.git/hooks/post-commit" ];then
+elif [ -L "$JMC_AUTO_ROOT/.git/hooks/post-commit" ];then
     info "Sanity check seems already deployed."
-elif [ -f "$APOLLO_ROOT/.git/hooks/post-commit" ];then
-    info "$APOLLO_ROOT/.git/hooks/post-commit hook seems already exists, please backup it and run this script again."
+elif [ -f "$JMC_AUTO_ROOT/.git/hooks/post-commit" ];then
+    info "$JMC_AUTO_ROOT/.git/hooks/post-commit hook seems already exists, please backup it and run this script again."
 fi

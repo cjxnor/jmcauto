@@ -31,7 +31,7 @@ source "${DIR}/jmc_auto_base.sh"
 
 VEHICLE_PATH=$1
 if [ -d ${VEHICLE_PATH} ]; then
-  ${APOLLO_BIN_PREFIX}/modules/dreamview/backend/hmi/vehicle_manager_main \
+  ${JMC_AUTO_BIN_PREFIX}/modules/dreamview/backend/hmi/vehicle_manager_main \
       --vehicle_data_path="${VEHICLE_PATH}"
 else
   error "Cannot open directory: ${VEHICLE_PATH}"

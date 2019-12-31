@@ -24,7 +24,7 @@ cd "${DIR}/.."
 source "${DIR}/jmc_auto_base.sh"
 
 function start_driver() {
-    LOG="${APOLLO_ROOT_DIR}/data/log/pandora.out"
+    LOG="${JMC_AUTO_ROOT_DIR}/data/log/pandora.out"
     CMD="roslaunch pandora_driver pandora_driver.launch"
     NUM_PROCESSES="$(pgrep -c -f "pandora_node")"
     if [ "${NUM_PROCESSES}" -eq 0 ]; then
@@ -33,7 +33,7 @@ function start_driver() {
 }
 
 function start_compensator() {
-    LOG="${APOLLO_ROOT_DIR}/data/log/pandora.out"
+    LOG="${JMC_AUTO_ROOT_DIR}/data/log/pandora.out"
     CMD="roslaunch pandora_pointcloud compensator_node.launch"
     NUM_PROCESSES="$(pgrep -c -f "compensator_node")"
     if [ "${NUM_PROCESSES}" -eq 0 ]; then

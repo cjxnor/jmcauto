@@ -28,7 +28,7 @@ ODOMETRY_LOC_FILE="odometry_loc.txt"
 function data_exporter() {
   local BAG_FILE=$1
   local OUT_FOLDER=$2
-  $APOLLO_BIN_PREFIX/modules/localization/msf/local_tool/data_extraction/monitor_data_exporter \
+  $JMC_AUTO_BIN_PREFIX/modules/localization/msf/local_tool/data_extraction/monitor_data_exporter \
     --bag_file $BAG_FILE \
     --out_folder $OUT_FOLDER \
     --cloud_topic $CLOUD_TOPIC \
@@ -43,7 +43,7 @@ function poses_interpolation() {
   local REF_TIMESTAMPS_PATH=$2
   local EXTRINSIC_PATH=$3
   local OUTPUT_POSES_PATH=$4
-  $APOLLO_BIN_PREFIX/modules/localization/msf/local_tool/map_creation/poses_interpolator \
+  $JMC_AUTO_BIN_PREFIX/modules/localization/msf/local_tool/map_creation/poses_interpolator \
    --input_poses_path $INPUT_POSES_PATH \
    --ref_timestamps_path $REF_TIMESTAMPS_PATH \
    --extrinsic_path $EXTRINSIC_PATH \
@@ -51,7 +51,7 @@ function poses_interpolation() {
 }
 
 function create_lossless_map() {
-  $APOLLO_BIN_PREFIX/modules/localization/msf/local_tool/map_creation/lossless_map_creator \
+  $JMC_AUTO_BIN_PREFIX/modules/localization/msf/local_tool/map_creation/lossless_map_creator \
       --use_plane_inliers_only true \
       --pcd_folders $1 \
       --pose_files $2 \
@@ -62,7 +62,7 @@ function create_lossless_map() {
 }
 
 function create_lossy_map() {
-  $APOLLO_BIN_PREFIX/modules/localization/msf/local_tool/map_creation/lossless_map_to_lossy_map \
+  $JMC_AUTO_BIN_PREFIX/modules/localization/msf/local_tool/map_creation/lossless_map_to_lossy_map \
     --srcdir $IN_FOLDER/lossless_map \
     --dstdir $IN_FOLDER \
 

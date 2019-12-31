@@ -32,7 +32,7 @@ ODOMETRY_LOC_FILE="odometry_loc.txt"
 function data_exporter() {
   local BAG_FILE=$1
   local OUT_FOLDER=$2
-  $APOLLO_BIN_PREFIX/modules/localization/msf/local_tool/data_extraction/monitor_data_exporter \
+  $JMC_AUTO_BIN_PREFIX/modules/localization/msf/local_tool/data_extraction/monitor_data_exporter \
     --bag_file $BAG_FILE \
     --out_folder $OUT_FOLDER \
     --cloud_topic $CLOUD_TOPIC \
@@ -44,20 +44,20 @@ function data_exporter() {
 
 function compare_poses() {
   local IN_FOLDER=$1
-  $APOLLO_BIN_PREFIX/modules/localization/msf/local_tool/data_extraction/compare_poses \
+  $JMC_AUTO_BIN_PREFIX/modules/localization/msf/local_tool/data_extraction/compare_poses \
     --in_folder $IN_FOLDER \
     --loc_file_a $GNSS_LOC_FILE \
     --loc_file_b $ODOMETRY_LOC_FILE \
     --imu_to_ant_offset_file "$ANT_IMU_FILE" \
     --compare_file "compare_gnss_odometry.txt"
 
-  $APOLLO_BIN_PREFIX/modules/localization/msf/local_tool/data_extraction/compare_poses \
+  $JMC_AUTO_BIN_PREFIX/modules/localization/msf/local_tool/data_extraction/compare_poses \
     --in_folder $IN_FOLDER \
     --loc_file_a $LIDAR_LOC_FILE \
     --loc_file_b $ODOMETRY_LOC_FILE \
     --compare_file "compare_lidar_odometry.txt"
 
-  $APOLLO_BIN_PREFIX/modules/localization/msf/local_tool/data_extraction/compare_poses \
+  $JMC_AUTO_BIN_PREFIX/modules/localization/msf/local_tool/data_extraction/compare_poses \
     --in_folder $IN_FOLDER \
     --loc_file_a $FUSION_LOC_FILE \
     --loc_file_b $ODOMETRY_LOC_FILE \
@@ -99,15 +99,15 @@ done
 
 echo ""
 echo "Fusion localization result:"
-python ${APOLLO_ROOT_DIR}/modules/tools/localization/evaluate_compare.py compare_fusion_odometry_all.txt
+python ${JMC_AUTO_ROOT_DIR}/modules/tools/localization/evaluate_compare.py compare_fusion_odometry_all.txt
 
 echo ""
 echo "Lidar localization result:"
-python ${APOLLO_ROOT_DIR}/modules/tools/localization/evaluate_compare.py compare_lidar_odometry_all.txt
+python ${JMC_AUTO_ROOT_DIR}/modules/tools/localization/evaluate_compare.py compare_lidar_odometry_all.txt
 
 if [ $# -eq 2 ]; then
   echo ""
   echo "GNSS localization result:"
-  python ${APOLLO_ROOT_DIR}/modules/tools/localization/evaluate_compare.py\
+  python ${JMC_AUTO_ROOT_DIR}/modules/tools/localization/evaluate_compare.py\
     compare_gnss_odometry_all.txt distance_only
 fi

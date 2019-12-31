@@ -20,11 +20,11 @@ DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 
 source "${DIR}/jmc_auto_base.sh"
 
-if [ ! -d "${APOLLO_ROOT_DIR}/data/bag" ]; then
-  mkdir -p "${APOLLO_ROOT_DIR}/data/bag"
+if [ ! -d "${JMC_AUTO_ROOT_DIR}/data/bag" ]; then
+  mkdir -p "${JMC_AUTO_ROOT_DIR}/data/bag"
 fi
 
-cd "${APOLLO_ROOT_DIR}/data/bag"
+cd "${JMC_AUTO_ROOT_DIR}/data/bag"
 
 function check_bag() {
   INFO=`rosbag info lidar_calib.bag`
@@ -55,7 +55,7 @@ function check_bag() {
 }
 
 function pack() {
-  LOG="${APOLLO_ROOT_DIR}/data/log/lidar_calibration.out"
+  LOG="${JMC_AUTO_ROOT_DIR}/data/log/lidar_calibration.out"
 
   md5sum lidar_calib.bag > bag_md5
   tar -czvf lidar_calib_data.tar.gz ./lidar_calib.bag ./bag_md5 \
@@ -71,15 +71,15 @@ function pack() {
 }
 
 function start_record() {
-  LOG="${APOLLO_ROOT_DIR}/data/log/lidar_calibration.out"
+  LOG="${JMC_AUTO_ROOT_DIR}/data/log/lidar_calibration.out"
   MODULE="republish_msg"
   
   # check if the module has started
   NUM_PROCESSES="$(pgrep -c -f "modules/calibration/${MODULE}")"
   if [ "${NUM_PROCESSES}" -eq 0 ]; then
-    eval "nohup ${APOLLO_BIN_PREFIX}/modules/calibration/${MODULE}/${MODULE} \
-      --flagfile=${APOLLO_ROOT_DIR}/modules/calibration/${MODULE}/conf/${MODULE}.conf \
-      --log_dir=${APOLLO_ROOT_DIR}/data/log $@ </dev/null >${LOG} 2>&1 &"
+    eval "nohup ${JMC_AUTO_BIN_PREFIX}/modules/calibration/${MODULE}/${MODULE} \
+      --flagfile=${JMC_AUTO_ROOT_DIR}/modules/calibration/${MODULE}/conf/${MODULE}.conf \
+      --log_dir=${JMC_AUTO_ROOT_DIR}/data/log $@ </dev/null >${LOG} 2>&1 &"
   fi
 
   sleep 1
@@ -119,16 +119,16 @@ function stop_record() {
 }
 
 function start_check_extrin() {
-  LOG="${APOLLO_ROOT_DIR}/data/log/lidar_calibration.out"
+  LOG="${JMC_AUTO_ROOT_DIR}/data/log/lidar_calibration.out"
   MODULE="lidar_ex_checker"
   
   # check if the module has started
   NUM_PROCESSES="$(pgrep -c -f "modules/calibration/${MODULE}")"
   if [ "${NUM_PROCESSES}" -eq 0 ]; then
     echo "Start program, Ctrl+C to exit."
-    eval "${APOLLO_BIN_PREFIX}/modules/calibration/${MODULE}/${MODULE} \
-      --flagfile=${APOLLO_ROOT_DIR}/modules/calibration/${MODULE}/conf/${MODULE}.conf \
-      --log_dir=${APOLLO_ROOT_DIR}/data/log $@ 2>${LOG}"
+    eval "${JMC_AUTO_BIN_PREFIX}/modules/calibration/${MODULE}/${MODULE} \
+      --flagfile=${JMC_AUTO_ROOT_DIR}/modules/calibration/${MODULE}/conf/${MODULE}.conf \
+      --log_dir=${JMC_AUTO_ROOT_DIR}/data/log $@ 2>${LOG}"
   fi
 }
 

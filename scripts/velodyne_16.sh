@@ -27,7 +27,7 @@ source "${DIR}/jmc_auto_base.sh"
 # things. We need to select their processes precisely in 'pgrep', 'pkill' and
 # the monitor module.
 function start() {
-    LOG="${APOLLO_ROOT_DIR}/data/log/velodyne16.out"
+    LOG="${JMC_AUTO_ROOT_DIR}/data/log/velodyne16.out"
     CMD="roslaunch velodyne start_velodyne_16.launch"
     NUM_PROCESSES="$(pgrep -c -f "sensor_velodyne16")"
     if [ "${NUM_PROCESSES}" -eq 0 ]; then

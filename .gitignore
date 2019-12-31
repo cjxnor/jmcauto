@@ -32,7 +32,6 @@ bazel-testlogs
 *.stdout
 *.stderr
 nohup.out
-*.bak
 *.csv.result
 
 # Editor configs

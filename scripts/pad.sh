@@ -23,8 +23,8 @@ cd "${DIR}/.."
 source "$DIR/jmc_auto_base.sh"
 
 function start() {
-    eval "${APOLLO_BIN_PREFIX}/modules/control/tools/pad_terminal  \
-        --log_dir=${APOLLO_ROOT_DIR}/data/log"
+    eval "${JMC_AUTO_BIN_PREFIX}/modules/control/tools/pad_terminal  \
+        --log_dir=${JMC_AUTO_ROOT_DIR}/data/log"
 }
 
 function stop() {
