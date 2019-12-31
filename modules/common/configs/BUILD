@@ -32,7 +32,7 @@ cc_library(
     deps = [
         ":config_gflags",
         "//modules/common:common",
-        "//modules/control/proto:vehicle_config_proto",
+       "//modules/common/configs/proto:vehicle_config_proto",
         "//modules/common/util:file",
         "@glog//:glog",
     ],

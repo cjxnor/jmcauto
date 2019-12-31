@@ -9,12 +9,12 @@ cc_library(
         "monitor_buffer.cc",
     ],
     hdrs = [
-        "monitor.h",
+        "monitor.h", 
         "monitor_buffer.h",
     ],
     deps = [
         "//modules/common:log",
-        "//modules/common/adapter:adapter_manager",
+        "//modules/common/adapters:adapter_manager",
         "//modules/common/monitor/proto:monitor_proto",
         "//modules/common/proto:common_proto",
         "//modules/common/time:time",

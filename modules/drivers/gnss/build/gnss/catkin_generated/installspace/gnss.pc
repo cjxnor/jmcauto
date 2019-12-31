@@ -1,0 +1,8 @@
+prefix=/home/caros/jmc_master/modules/drivers/ws/install
+
+Name: gnss
+Description: Description of gnss
+Version: 0.0.0
+Cflags: 
+Libs: -L/home/caros/jmc_master/modules/drivers/ws/install/lib 
+Requires: 

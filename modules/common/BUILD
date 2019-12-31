@@ -30,7 +30,7 @@ cc_library(
 )
 
 cc_library(
-    name = "jmc_auto",
+    name = "jmc_auto_app",
     srcs = [
         "jmc_auto_app.cc",
     ],

@@ -62,3 +62,30 @@ proto_library(
         ":geometry_proto_lib",
     ],
 )
+cc_proto_library(
+    name = "vehicle_signal_proto",
+    deps = [
+        ":vehicle_signal_proto_lib",
+    ],
+)
+
+proto_library(
+    name = "vehicle_signal_proto_lib",
+    srcs = [
+        "vehicle_signal.proto",
+    ],
+)
+
+proto_library(
+    name = "drive_state_proto_lib",
+    srcs = [
+        "drive_state.proto",
+    ],
+)
+
+cc_proto_library(
+    name = "drive_state_proto",
+    deps = [
+        ":drive_state_proto_lib",
+    ],
+)

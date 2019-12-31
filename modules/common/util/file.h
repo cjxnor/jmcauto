@@ -1,3 +1,23 @@
+/******************************************************************************
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *****************************************************************************/
+
+/**
+ * @file
+ */
+
 #ifndef MODULES_COMMON_UTIL_FILE_H_
 #define MODULES_COMMON_UTIL_FILE_H_
 
@@ -13,6 +33,7 @@
 #include <google/protobuf/text_format.h>
 #include "modules/common/log.h"
 #include "modules/common/util/util.h"
+
 
 /**
  * @namespace jmc_auto::common::util
@@ -81,11 +102,11 @@ bool GetProtoFromASCIIFile(const std::string &file_name, MessageType *message) {
  * @param message The proto to carry the parsed content in the specified file.
  * @return If the action is successful.
  */
-template <typename MessageType> //函数模板，数据类型为MessageType
+template <typename MessageType>
 bool GetProtoFromBinaryFile(const std::string &file_name,
                             MessageType *message) {
-  std::fstream input(file_name, std::ios::in | std::ios::binary);//以二进制方式打开一个输入文件
-  return message->ParseFromIstream(&input);//判断从给定的输入文件中解析出消息
+  std::fstream input(file_name, std::ios::in | std::ios::binary);
+  return message->ParseFromIstream(&input);
 }
 
 /**
@@ -97,21 +118,15 @@ bool GetProtoFromBinaryFile(const std::string &file_name,
  * @return If the action is successful.
  */
 template <typename MessageType>
-bool GetProtoFromFile(const std::string &file_name, MessageType *message) 
-{
-  if (EndWith(file_name, ".bin")) 
-  {
+bool GetProtoFromFile(const std::string &file_name, MessageType *message) {
+  if (EndWith(file_name, ".bin")) {
     if (!GetProtoFromBinaryFile(file_name, message) &&
-        !GetProtoFromASCIIFile(file_name, message)) 
-    {
+        !GetProtoFromASCIIFile(file_name, message)) {
       return false;
     }
-  } 
-  else 
-  {
+  } else {
     if (!GetProtoFromASCIIFile(file_name, message) &&
-        !GetProtoFromBinaryFile(file_name, message)) 
-    {
+        !GetProtoFromBinaryFile(file_name, message)) {
       return false;
     }
   }

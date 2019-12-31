@@ -1,0 +1,20 @@
+<library path="lib/libdata_nodelet">
+  <class name="jmc_auto/drivers/gnss/DataNodelet"
+         type="jmc_auto::drivers::gnss::DataNodelet"
+         base_class_type="nodelet::Nodelet">
+    <description>
+    Publish gnss raw data
+    </description>
+  </class>
+</library>
+
+<library path="lib/libanalysis_nodelet">
+  <class name="jmc_auto/drivers/gnss/AnalysisNodelet"
+         type="jmc_auto::drivers::gnss::AnalysisNodelet"
+         base_class_type="nodelet::Nodelet">
+    <description>
+    Receive gnss raw data, and parse raw data, publish gnss message.
+   </description>
+  </class>
+</library>
+

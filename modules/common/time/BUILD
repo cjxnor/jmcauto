@@ -10,5 +10,6 @@ cc_library(
 
    deps = [
         "//modules/common:macro",
+       "//modules/common:log",#3.0中添加
     ],
 )

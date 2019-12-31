@@ -14,7 +14,8 @@ cc_library(
         "//modules/canbus/proto:canbus_proto",
         "//modules/common:log",
         "//modules/common/math:quaternion",
-        "//modules/localization/common:localization_common",
+        #"//modules/localization/common:localization_common",
+        "//modules/localization/common:localization_gflag",
         "@eigen//:eigen",
     ],
 )

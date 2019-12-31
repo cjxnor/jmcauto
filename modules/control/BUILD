@@ -1,0 +1,41 @@
+load("//tools:cpplint.bzl", "cpplint")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+    name = "control_lib",
+    srcs = [
+        "control.cc",
+    ],
+    hdrs = [
+        "control.h",
+    ],
+    deps = [
+        "//modules/canbus/proto:canbus_proto",
+        "//modules/common",
+        "//modules/common:jmc_auto_app",
+        "//modules/common/adapters:adapter_manager",
+        "//modules/common/monitor",
+        "//modules/common/time",
+        "//modules/common/util",
+        "//modules/control/common:common",
+        "//modules/control/controller",
+        "//modules/control/proto:control_proto",
+       # "//modules/decision/proto:decision_proto",
+        "//modules/localization/proto:localization_proto",
+       # "//modules/perception/proto:perception_proto",
+        "//modules/planning/proto:planning_proto",
+       # "//modules/prediction/proto:prediction_proto",
+        "@ros//:ros_common",
+    ],
+)
+
+cc_binary(
+    name = "control",
+    srcs = ["main.cc"],
+    deps = [
+        ":control_lib",
+        "//external:gflags",
+        "//modules/control/common:control_gflags",
+    ],
+)
