@@ -16,6 +16,6 @@
 # limitations under the License.
 ###############################################################################
 DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
-source "$DIR/apollo_base.sh"
+source "$DIR/jmc_auto_base.sh"
 
 ${DIR}/../bazel-bin/modules/map/tools/map_xysl --flagfile=${DIR}/../modules/common/data/global_flagfile.txt $@

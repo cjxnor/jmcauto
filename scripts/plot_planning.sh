@@ -21,6 +21,6 @@ DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 
 cd "${DIR}/.."
 
-source "${DIR}/apollo_base.sh"
+source "${DIR}/jmc_auto_base.sh"
 
 python modules/tools/mapshow/plot_planning.py $@

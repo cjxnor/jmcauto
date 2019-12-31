@@ -21,7 +21,7 @@ DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 
 cd "${DIR}/.."
 
-source "${DIR}/apollo_base.sh"
+source "${DIR}/jmc_auto_base.sh"
 
 # TODO(all): This is just an initial commit. Velodyne 64 and 16 share lots of
 # things. We need to select their processes precisely in 'pgrep', 'pkill' and

@@ -19,9 +19,9 @@
 
 DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 
-source "${DIR}/apollo_base.sh"
+source "${DIR}/jmc_auto_base.sh"
 
-# run function from apollo_base.sh
+# run function from jmc_auto_base.sh
 # run command_name module_name
 function start() {
 	echo "start"

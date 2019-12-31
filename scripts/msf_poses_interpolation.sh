@@ -7,7 +7,7 @@ fi
 DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 cd "${DIR}/.."
 
-source "${DIR}/apollo_base.sh"
+source "${DIR}/jmc_auto_base.sh"
 
 $APOLLO_BIN_PREFIX/modules/localization/msf/local_tool/map_creation/poses_interpolator \
     --input_poses_path $1 \

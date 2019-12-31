@@ -21,8 +21,8 @@ DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 
 cd "${DIR}/.."
 
-source "$DIR/apollo_base.sh"
+source "$DIR/jmc_auto_base.sh"
 
-# run function from apollo_base.sh
+# run function from jmc_auto_base.sh
 # run command_name module_name
 run third_party_perception "$@" --use_navigation_mode

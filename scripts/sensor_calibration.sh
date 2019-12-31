@@ -18,7 +18,7 @@
 
 DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 
-source "${DIR}/apollo_base.sh"
+source "${DIR}/jmc_auto_base.sh"
 
 function calibrate_camera_camera() {
   LOG="${APOLLO_ROOT_DIR}/data/log/camera_camera_calibrator.out"

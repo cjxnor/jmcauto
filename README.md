@@ -14,3 +14,5 @@ git add <代码文件夹> <文件> ... #多个文件夹或文件之间以空格�
 git commit #添加注释和版本号
 git push origin <分支名> #请勿push master分支
 ```
+
+# 工控机及环境配置步骤见[Apollo漫游指南](./Apollo漫游指南.md)

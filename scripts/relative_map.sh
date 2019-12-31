@@ -21,9 +21,9 @@ DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 
 cd "${DIR}/.."
 
-source "${DIR}/apollo_base.sh"
+source "${DIR}/jmc_auto_base.sh"
 
-# run_customized_path function from apollo_base.sh
+# run_customized_path function from jmc_auto_base.sh
 # run_customized_path module_path module_name
 
 # FIXME(all): temporary enable --use_navigation_mode in this script to make

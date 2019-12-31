@@ -21,9 +21,9 @@ DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 
 cd "${DIR}/.."
 
-source "${DIR}/apollo_base.sh"
+source "${DIR}/jmc_auto_base.sh"
 
-# run function from apollo_base.sh
+# run function from jmc_auto_base.sh
 # run command_name module_name
 run control  "$@"  --control_conf_file=modules/control/conf/navigation_lincoln.pb.txt \
  --use_navigation_mode=true

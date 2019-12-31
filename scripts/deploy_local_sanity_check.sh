@@ -24,7 +24,7 @@
 APOLLO_ROOT=$(cd $(dirname $0)/.. && pwd)
 APOLLO_FILE="modules/dreamview"
 
-. $APOLLO_ROOT/scripts/apollo_base.sh
+. $APOLLO_ROOT/scripts/jmc_auto_base.sh
 
 if [ ! -e "$APOLLO_FILE" ];then
     warning "Please run this script under Apollo source root dir."

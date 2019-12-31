@@ -44,7 +44,7 @@ DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 
 cd "${DIR}/.."
 
-source "${DIR}/apollo_base.sh"
+source "${DIR}/jmc_auto_base.sh"
 
 MODULE_NAME=$1
 PORT_NUM=$2
@@ -69,7 +69,7 @@ if [ -z ${PROCESS_ID} ]; then
   #echo "The '${MODULE_NAME}' module is not started, please start it in the dreamview first. "  
   #exit 1
 
-  # run function from apollo_base.sh
+  # run function from jmc_auto_base.sh
   # run command_name module_name
   run ${MODULE_NAME} "$@"
 

@@ -18,7 +18,7 @@
 
 DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 
-source "${DIR}/apollo_base.sh"
+source "${DIR}/jmc_auto_base.sh"
 
 if [ ! -d "${APOLLO_ROOT_DIR}/data/bag" ]; then
   mkdir -p "${APOLLO_ROOT_DIR}/data/bag"
