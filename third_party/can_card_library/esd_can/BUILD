@@ -10,5 +10,5 @@ cc_library(
     hdrs = [
         "include/ntcan.h",
     ],
-    include_prefix = "esd_can",
+    #include_prefix = "esd_can",
 )
