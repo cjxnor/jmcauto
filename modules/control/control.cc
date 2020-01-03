@@ -67,10 +67,10 @@ if (!AdapterManager::GetLocalization())
   {
     AERROR << "Planning is not initialized.";
   }
-  // if (AdapterManager::GetPad())
-  // {
-  //   AERROR << "Pad is not initialized.";
-  // }
+  if (AdapterManager::GetPad())
+  {
+    AERROR << "Pad is not initialized.";
+  }
   if (!AdapterManager::GetMonitor())
   {
     AERROR << "Monitor is not initialized.";
@@ -79,7 +79,7 @@ if (!AdapterManager::GetLocalization())
   {
     AERROR << "ControlCommand publisher is not initialized.";
   }
-  // AdapterManager::SetPadCallback(&Control::OnPad, this);
+  AdapterManager::SetPadCallback(&Control::OnPad, this);
   AdapterManager::SetMonitorCallback(&Control::OnMonitor, this);
 
   return Status::OK();
@@ -103,20 +103,20 @@ Status Control::Start()
   return Status::OK();
 }
 
-// void Control::OnPad(const jmc_auto::control::PadMessage& pad) {
-//   pad_msg_ = pad;
-//   AINFO << "Received Pad Msg:" << pad.DebugString();
+void Control::OnPad(const jmc_auto::control::PadMessage& pad) {
+  pad_msg_ = pad;
+  AINFO << "Received Pad Msg:" << pad.DebugString();
 
-//   if (!CheckPad().ok()) {
-//     AERROR << "pad message check failed!";
-//   }
-//   // do something according to pad message
-//   if (pad_msg_.action() == ::jmc_auto::control::DrivingAction::RESET) {
-//     AINFO << "Control received RESET action!";
-//     estop_ = false;
-//   }
-//   pad_received_ = true;
-// }
+  if (!CheckPad().ok()) {
+    AERROR << "pad message check failed!";
+  }
+  // do something according to pad message
+  if (pad_msg_.action() == ::jmc_auto::control::DrivingAction::RESET) {
+    AINFO << "Control received RESET action!";
+    estop_ = false;
+  }
+  pad_received_ = true;
+}
 
 void Control::OnMonitor(const jmc_auto::common::monitor::MonitorMessage& monitor_message) 
 {
@@ -206,10 +206,10 @@ void Control::OnTimer(const ros::TimerEvent&)
     AERROR << "Failed to produce control command:" << status.error_message();
   }
   double end_timestamp = jmc_auto::common::time::ToSecond(Clock::Now());
-  // if (pad_received_) {
-  //   control_command.mutable_pad_msg()->CopyFrom(pad_msg_);
-  //   pad_received_ = false;
-  // }
+  if (pad_received_) {
+    control_command.mutable_pad_msg()->CopyFrom(pad_msg_);
+    pad_received_ = false;
+  }
 
   control_command.mutable_latency_stats()->set_total_time_ms((end_timestamp - start_timestamp) * 1000);
   AINFO << "control cycle time is: " << (end_timestamp - start_timestamp) * 1000 << " ms.";
@@ -298,10 +298,10 @@ void Control::SendCmd(ControlCommand* control_command) {
   AdapterManager::PublishControlCommand(*control_command);
 }
 
-// Status Control::CheckPad() {
-//   CHECK_PROTO(pad_msg_, action)
-//   return Status::OK();
-// }
+Status Control::CheckPad() {
+  CHECK_PROTO(pad_msg_, action)
+  return Status::OK();
+}
 
 void Control::Alert() {
   // do not alert too frequently
