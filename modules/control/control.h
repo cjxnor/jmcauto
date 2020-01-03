@@ -31,6 +31,7 @@ class Control : public jmc_auto::common::JmcAutoApp {
   virtual ~Control() = default;
 
  private:
+ void OnPad(const jmc_auto::control::PadMessage& pad);
   // Upon receiving monitor message
   void OnMonitor(const jmc_auto::common::monitor::MonitorMessage& monitor_message);
   // Watch dog timer
