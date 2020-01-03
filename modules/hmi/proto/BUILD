@@ -23,7 +23,7 @@ proto_library(
 cc_proto_library(
     name = "ros_node_proto",
     deps = [
-        ":ros_node_protoo_lib",
+        ":ros_node_proto_lib",
     ],
 )
 

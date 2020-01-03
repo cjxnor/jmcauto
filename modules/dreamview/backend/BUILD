@@ -13,7 +13,7 @@ cc_library(
     deps = [
         "//modules/common:log",
         "//third_party/json",
-       # "@websocketpp//:websocketpp",
+        "@websocketpp//:websocketpp",
     ],
 )
 

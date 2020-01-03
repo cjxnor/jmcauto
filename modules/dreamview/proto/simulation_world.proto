@@ -3,7 +3,7 @@ syntax = "proto2";
 package jmc_auto.dreamview;
 
 import "modules/common/monitor/proto/monitor.proto";
-import "modules/decision/proto/decision.proto";
+//import "modules/decision/proto/decision.proto";
 import "modules/planning/proto/planning.proto";
 
 // Next-id: 4
@@ -14,7 +14,7 @@ message PolygonPoint {
 }
 
 // Next-id: 3
-message Prediction {
+/*message Prediction {
   optional double probability = 1;
   repeated PolygonPoint predicted_trajectory = 2;
 }
@@ -62,7 +62,7 @@ message Decision {
   }
   optional StopReasonCode stopReason = 11;
 }
-
+*/
 // Next-id: 32
 message Object {
   // ID
@@ -100,9 +100,9 @@ message Object {
   optional double timestamp_sec = 19;
 
   // Decision Info
-  repeated Decision decision = 20;
+  //repeated Decision decision = 20;
   // ADC decision results
-  optional .jmc_auto.decision.DecisionResult adc_decision_result = 29;
+  //optional .jmc_auto.decision.DecisionResult adc_decision_result = 29;
   // ADC planning trajectory
   optional .jmc_auto.planning.ADCTrajectory adc_trajectory = 31;
 
@@ -130,7 +130,7 @@ message Object {
   };
 
   optional Type type = 25;  // obstacle type
-  repeated Prediction prediction = 26;
+  //repeated Prediction prediction = 26;
 }
 
 message DelayItem {
