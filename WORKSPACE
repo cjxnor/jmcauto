@@ -203,3 +203,10 @@ new_local_repository(
     build_file = "third_party/adv_plat.BUILD",
     path = "/usr/local/apollo/adv_plat",
 )
+# websocket++/websocketpp
+new_http_archive(
+    name = "websocketpp",
+    url = "file:///home/tmp/websocketpp-0.7.0.tar.gz",
+    build_file = "third_party/websocketpp.BUILD",
+    strip_prefix = "websocketpp-0.7.0",
+)
