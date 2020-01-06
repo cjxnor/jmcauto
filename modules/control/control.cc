@@ -94,7 +94,7 @@ Status Control::Start()
   // trigger control
 
   AINFO << "Control default driving action is " << DrivingAction_Name(control_conf_.action());
-  // pad_msg_.set_action(control_conf_.action());
+  pad_msg_.set_action(control_conf_.action());
   timer_ = AdapterManager::CreateTimer(ros::Duration(control_conf_.control_period()), &Control::OnTimer, this);
   AINFO << "Control init done!";
   jmc_auto::common::monitor::MonitorBuffer buffer(&monitor_);
