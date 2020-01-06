@@ -12,7 +12,7 @@
 #include "modules/control/controller/controller_agent.h"
 #include "modules/control/proto/control_cmd.pb.h"
 #include "modules/control/proto/control_conf.pb.h"
-//#include "modules/control/proto/pad_msg.pb.h"
+#include "modules/control/proto/pad_msg.pb.h"
 #include "modules/planning/proto/planning.pb.h"
 #include "std_msgs/String.h"
 
@@ -31,6 +31,7 @@ class Control : public jmc_auto::common::JmcAutoApp {
   virtual ~Control() = default;
 
  private:
+ void OnPad(const jmc_auto::control::PadMessage& pad);
   // Upon receiving monitor message
   void OnMonitor(const jmc_auto::common::monitor::MonitorMessage& monitor_message);
   // Watch dog timer
@@ -38,7 +39,7 @@ class Control : public jmc_auto::common::JmcAutoApp {
   Status ProduceControlCommand(ControlCommand* control_command);
   Status CheckInput();
   Status CheckTimestamp();
-  // Status CheckPad();
+  Status CheckPad();
   void Alert();
   void SendCmd(ControlCommand* control_command);
 
@@ -46,10 +47,10 @@ class Control : public jmc_auto::common::JmcAutoApp {
   ::jmc_auto::localization::LocalizationEstimate localization_;
   ::jmc_auto::canbus::Chassis chassis_;
   ::jmc_auto::planning::ADCTrajectory trajectory_;
-  // ::jmc_auto::control::PadMessage pad_msg_;
+  ::jmc_auto::control::PadMessage pad_msg_;
   ControllerAgent controller_agent_;
   bool estop_ = false;
-  // bool pad_received_ = false;
+  bool pad_received_ = false;
 
   // unsigned int status_lost_ = 0;
   // unsigned int status_sanity_check_failed_ = 0;
