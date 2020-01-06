@@ -1,0 +1,6 @@
+new_local_repository(
+    name = "lib_usb",
+    path = "/usr/lib/x86_64-linux-gnu",
+    build_file = "third_party/lib_usb.BUILD"
+)
+
