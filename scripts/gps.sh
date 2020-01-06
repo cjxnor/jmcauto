@@ -24,6 +24,7 @@ cd "${DIR}/.."
 source "${DIR}/jmc_auto_base.sh"
 
 function start() {
+    sudo chown ${USER} /dev/ttyACM0
     LOG="${JMC_AUTO_ROOT_DIR}/data/log/gnss.out"
     CMD="roslaunch gnss jmc_gnss_driver.launch"
     NUM_PROCESSES="$(pgrep -c -f "gnss_nodelet_manager")"
@@ -33,7 +34,7 @@ function start() {
 }
 
 function stop() {
-    pkill -f gnss_driver
+    pkill -f gnss
 }
 
 # run command_name module_name
