@@ -3,6 +3,13 @@ load("//tools:cpplint.bzl", "cpplint")
 package(default_visibility = ["//visibility:public"])
 
 cc_library(
+    name = "lib_pad_terminal",
+    deps = [
+        "//modules/control/common",
+    ],
+)
+
+cc_library(
     name = "control_lib",
     srcs = [
         "control.cc",
