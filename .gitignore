@@ -35,7 +35,7 @@ nohup.out
 *.csv.result
 
 # Editor configs
-.ycm_extra_conf.py
+#.ycm_extra_conf.py
 
 # ROS
 ros_param_server.pid
