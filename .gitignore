@@ -1,10 +1,5 @@
 # Bazel
-bazel-apollo
-bazel-apollo_dev
-bazel-bin
-bazel-genfiles
-bazel-out
-bazel-testlogs
+bazel-*
 /Debug/
 *.pyc
 *genrule.log

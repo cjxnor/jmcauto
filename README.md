@@ -13,7 +13,7 @@ git config --global push.default simple
 ```shell
 #clone需输入caros账号的密码
 git clone ssh://caros@10.89.114.243//mnt/jmcauto.git
-cd jmcauto
+cd jmcauto #一定要进入该git文件夹
 git checkout -b <模块名>
 ```
 3. 拷贝代码到git文件夹下时，一般拷到modules文件夹下，不要删除原文件，而是合并或修改。
