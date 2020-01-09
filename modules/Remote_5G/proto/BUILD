@@ -7,7 +7,7 @@ cc_library(
     srcs = ["remote_control.pb.cc"],
     hdrs = ["remote_control.pb.h"],
     deps = [
-           "@proto//:proto_buf",
+           #"@proto//:proto_buf",
            ]
 )
 
@@ -16,6 +16,6 @@ cc_library(
     srcs = ["vehicle_chassis.pb.cc"],
     hdrs = ["vehicle_chassis.pb.h"],
     deps = [
-           "@proto//:proto_buf",
+           #"@proto//:proto_buf",
            ]
 )

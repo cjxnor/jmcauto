@@ -68,7 +68,11 @@ function check_esd_files() {
 
 function generate_build_targets() {
   if [ -z $NOT_BUILD_PERCEPTION ] ; then
-    BUILD_TARGETS=`bazel query //...`
+    if [ "$1" ] ; then
+        BUILD_TARGETS=`bazel query $(echo "//modules/$1:all")`
+        shift
+    else BUILD_TARGETS=`bazel query //...`
+    fi
   else
     info 'Skip building perception module!'
     BUILD_TARGETS=`bazel query //... except //modules/perception/... except //modules/calibration/lidar_ex_checker/...`
@@ -78,10 +82,6 @@ function generate_build_targets() {
     fail 'Build failed!'
   fi
 
-  #only build modified modules
-  if [ "$@" ] ; then
-    BUILD_TARGETS=$(echo $BUILD_TARGETS |tr ' ' '\n' | grep $@)
-  fi
   if ! $USE_ESD_CAN; then
     BUILD_TARGETS=$(echo $BUILD_TARGETS |tr ' ' '\n' | grep -v "esd")
   fi
@@ -105,18 +105,20 @@ function build() {
   if [ "$MACHINE_ARCH" == 'aarch64' ]; then
     JOB_ARG="--jobs=3"
   fi
-  echo "$BUILD_TARGETS" | xargs bazel build $JOB_ARG $DEFINES -c $@
+
+  echo "$BUILD_TARGETS" | xargs bazel build $JOB_ARG $DEFINES -c $BUILD_CMD
+
   if [ $? -ne 0 ]; then
     fail 'Build failed!'
   fi
 
   # Build python proto
-  build_py_proto $@
+  build_py_proto $1
 
   # Clear KV DB and update commit_id after compiling.
-  rm -fr data/kv_db
-  python modules/tools/common/kv_db.py put \
-      "jmc_auto:data:commit_id" "$(git rev-parse HEAD)"
+  #rm -fr data/kv_db
+  #python modules/tools/common/kv_db.py put \
+  #    "jmc_auto:data:commit_id" "$(git rev-parse HEAD)"
 
   if [ $? -eq 0 ]; then
     success 'Build passed!'
@@ -124,11 +126,13 @@ function build() {
 }
 
 function jmc_auto_build_dbg() {
-  build "dbg" $@
+  BUILD_CMD="dbg"
+  build $@
 }
 
 function jmc_auto_build_opt() {
-  build "opt" $@
+  BUILD_CMD="opt"
+  build $@
 }
 
 function build_py_proto() {
@@ -137,10 +141,18 @@ function build_py_proto() {
   fi
   mkdir py_proto
   PROTOC='./bazel-out/host/bin/external/com_google_protobuf/protoc'
-  find modules/ -name "*.proto" \
-      | grep -v node_modules \
-      | grep $@ \
-      | xargs ${PROTOC} --python_out=py_proto
+  if [ "$1" ] ; then
+    find modules/common -name "*.proto" \
+        | grep -v node_modules \
+        | xargs ${PROTOC} --python_out=py_proto
+    find modules/$1 -name "*.proto" \
+        | grep -v node_modules \
+        | xargs ${PROTOC} --python_out=py_proto
+  else
+    find modules/ -name "*.proto" \
+        | grep -v node_modules \
+        | xargs ${PROTOC} --python_out=py_proto
+  fi
   find py_proto/* -type d -exec touch "{}/__init__.py" \;
 }
 
