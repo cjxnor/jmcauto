@@ -25,9 +25,6 @@ function jmc_auto_check_system_config() {
          warning "System memory [${MEM_SIZE}G] is lower than minimum required memory size [2.0G]. Build could fail."
       fi
       ;;
-    "Darwin")
-      warning "Mac OS is not officially supported in the current version. Build could fail. We recommend using Ubuntu 14.04."
-      ;;
     *)
       error "Unsupported system: ${OP_SYSTEM}."
       error "Please use Linux, we recommend Ubuntu 14.04."
@@ -80,12 +77,17 @@ function generate_build_targets() {
   if [ $? -ne 0 ]; then
     fail 'Build failed!'
   fi
+
+  #only build modified modules
+  if [ "$@" ] ; then
+    BUILD_TARGETS=$(echo $BUILD_TARGETS |tr ' ' '\n' | grep $@)
+  fi
   if ! $USE_ESD_CAN; then
-     BUILD_TARGETS=$(echo $BUILD_TARGETS |tr ' ' '\n' | grep -v "esd")
+    BUILD_TARGETS=$(echo $BUILD_TARGETS |tr ' ' '\n' | grep -v "esd")
   fi
   #skip msf for non x86_64 platforms
   if [ ${MACHINE_ARCH} != "x86_64" ]; then
-     BUILD_TARGETS=$(echo $BUILD_TARGETS |tr ' ' '\n' | grep -v "msf")
+    BUILD_TARGETS=$(echo $BUILD_TARGETS |tr ' ' '\n' | grep -v "msf")
   fi
 }
 
@@ -95,7 +97,7 @@ function generate_build_targets() {
 
 function build() {
   info "Start building, please wait ..."
-  generate_build_targets
+  generate_build_targets $@
   info "Building on $MACHINE_ARCH..."
 
   MACHINE_ARCH=$(uname -m)
@@ -109,42 +111,15 @@ function build() {
   fi
 
   # Build python proto
-  build_py_proto
+  build_py_proto $@
 
   # Clear KV DB and update commit_id after compiling.
   rm -fr data/kv_db
   python modules/tools/common/kv_db.py put \
       "jmc_auto:data:commit_id" "$(git rev-parse HEAD)"
 
-  if [ -d /jmc_auto-simulator ] && [ -e /jmc_auto-simulator/build.sh ]; then
-    cd /jmc_auto-simulator && bash build.sh build
-    if [ $? -ne 0 ]; then
-      fail 'Build failed!'
-    fi
-  fi
   if [ $? -eq 0 ]; then
     success 'Build passed!'
-  fi
-}
-
-function cibuild() {
-  echo "Start building, please wait ..."
-  generate_build_targets
-  echo "Building on $MACHINE_ARCH..."
-  BUILD_TARGETS="
-  //modules/control
-  //modules/dreamview
-  //modules/localization
-  //modules/perception
-  //modules/planning
-  //modules/prediction
-  //modules/routing
-  "
-  bazel build $DEFINES $@ $BUILD_TARGETS
-  if [ $? -eq 0 ]; then
-    success 'Build passed!'
-  else
-    fail 'Build failed!'
   fi
 }
 
@@ -164,6 +139,7 @@ function build_py_proto() {
   PROTOC='./bazel-out/host/bin/external/com_google_protobuf/protoc'
   find modules/ -name "*.proto" \
       | grep -v node_modules \
+      | grep $@ \
       | xargs ${PROTOC} --python_out=py_proto
   find py_proto/* -type d -exec touch "{}/__init__.py" \;
 }
@@ -177,110 +153,6 @@ function check() {
   else
     fail 'Check failed!'
     return 1
-  fi
-}
-
-function gen_coverage() {
-  bazel clean
-  generate_build_targets
-  echo "$BUILD_TARGETS" | grep -v "cnn_segmentation_test" | xargs bazel test $DEFINES -c dbg --config=coverage $@
-  if [ $? -ne 0 ]; then
-    fail 'run test failed!'
-  fi
-
-  COV_DIR=data/cov
-  rm -rf $COV_DIR
-  files=$(find bazel-out/local-dbg/bin/modules/ -iname "*.gcda" -o -iname "*.gcno" | grep -v external)
-  for f in $files; do
-    target="$COV_DIR/objs/modules/${f##*modules}"
-    mkdir -p "$(dirname "$target")"
-    cp "$f" "$target"
-  done
-
-  files=$(find bazel-out/local-opt/bin/modules/ -iname "*.gcda" -o -iname "*.gcno" | grep -v external)
-  for f in $files; do
-    target="$COV_DIR/objs/modules/${f##*modules}"
-    mkdir -p "$(dirname "$target")"
-    cp "$f" "$target"
-  done
-
-  lcov --rc lcov_branch_coverage=1 --capture --directory "$COV_DIR/objs" --output-file "$COV_DIR/conv.info"
-  if [ $? -ne 0 ]; then
-    fail 'lcov failed!'
-  fi
-  lcov --rc lcov_branch_coverage=1 --remove "$COV_DIR/conv.info" \
-      "external/*" \
-      "/usr/*" \
-      "bazel-out/*" \
-      "*third_party/*" \
-      "tools/*" \
-      -o $COV_DIR/stripped_conv.info
-  genhtml $COV_DIR/stripped_conv.info --output-directory $COV_DIR/report
-  echo "Generated coverage report in $COV_DIR/report/index.html"
-}
-
-function run_test() {
-  generate_build_targets
-  if [ "$USE_GPU" == "1" ]; then
-    echo -e "${RED}Need GPU to run the tests.${NO_COLOR}"
-    echo "$BUILD_TARGETS" | xargs bazel test $DEFINES --config=unit_test -c dbg --test_verbose_timeout_warnings $@
-  else
-    echo "$BUILD_TARGETS" | grep -v "cnn_segmentation_test" | grep -v "yolo_camera_detector_test" | xargs bazel test $DEFINES --config=unit_test -c dbg --test_verbose_timeout_warnings $@
-  fi
-  if [ $? -ne 0 ]; then
-    fail 'Test failed!'
-    return 1
-  fi
-
-  if [ $? -eq 0 ]; then
-    success 'Test passed!'
-    return 0
-  fi
-}
-
-function citest() {
-  BUILD_TARGETS="
-  //modules/planning/integration_tests:garage_test
-  //modules/planning/integration_tests:sunnyvale_loop_test
-  //modules/control/integration_tests:simple_control_test
-  //modules/prediction/container/obstacles:obstacle_test
-  //modules/dreamview/backend/simulation_world:simulation_world_service_test
-  "
-  bazel test $DEFINES --config=unit_test --test_verbose_timeout_warnings $@ $BUILD_TARGETS
-  if [ $? -eq 0 ]; then
-    success 'Test passed!'
-    return 0
-  else
-    fail 'Test failed!'
-    return 1
-  fi
-}
-
-function run_cpp_lint() {
-  generate_build_targets
-  echo "$BUILD_TARGETS" | xargs bazel test --config=cpplint -c dbg
-}
-
-function run_bash_lint() {
-  FILES=$(find "${JMC_AUTO_ROOT_DIR}" -type f -name "*.sh" | grep -v ros)
-  echo "${FILES}" | xargs shellcheck
-}
-
-function run_lint() {
-  # Add cpplint rule to BUILD files that do not contain it.
-  for file in $(find modules -name BUILD |  grep -v gnss/third_party | \
-    xargs grep -l -E 'cc_library|cc_test|cc_binary' | xargs grep -L 'cpplint()')
-  do
-    sed -i '1i\load("//tools:cpplint.bzl", "cpplint")\n' $file
-    sed -i -e '$a\\ncpplint()' $file
-  done
-
-  run_cpp_lint
-
-  if [ $? -eq 0 ]; then
-    success 'Lint passed!'
-  else
-    fail 'Lint failed!'
   fi
 }
 
@@ -318,6 +190,52 @@ function version() {
   echo "Date: ${date}"
 }
 
+function buildgnss() {
+  CURRENT_PATH=$(pwd)
+  if [ -d "${ROS_ROOT}" ]; then
+    ROS_PATH="${ROS_ROOT}/../.."
+  else
+    warning "ROS not found. Run apolllo.sh build first."
+    exit 1
+  fi
+
+  source "${ROS_PATH}/setup.bash"
+
+
+  protoc modules/common/proto/error_code.proto --cpp_out=./
+  protoc modules/common/proto/header.proto --cpp_out=./
+  protoc modules/common/proto/geometry.proto --cpp_out=./
+
+  protoc modules/localization/proto/imu.proto --cpp_out=./
+  protoc modules/localization/proto/gps.proto --cpp_out=./
+  protoc modules/localization/proto/pose.proto --cpp_out=./
+
+  protoc modules/drivers/gnss/proto/gnss.proto --cpp_out=./
+  protoc modules/drivers/gnss/proto/imu.proto --cpp_out=./
+  protoc modules/drivers/gnss/proto/ins.proto --cpp_out=./
+  protoc modules/drivers/gnss/proto/config.proto --cpp_out=./
+  protoc modules/drivers/gnss/proto/gnss_status.proto --cpp_out=./
+  protoc modules/drivers/gnss/proto/gpgga.proto --cpp_out=./
+
+  cd modules
+  catkin_make_isolated --install --source drivers \
+    --install-space "${ROS_PATH}" -DCMAKE_BUILD_TYPE=Release \
+    --cmake-args --no-warn-unused-cli
+  find "${ROS_PATH}" -name "*.pyc" -print0 | xargs -0 rm -rf
+  cd -
+
+  rm -rf modules/common/proto/*.pb.cc
+  rm -rf modules/common/proto/*.pb.h
+  rm -rf modules/drivers/gnss/proto/*.pb.cc
+  rm -rf modules/drivers/gnss/proto/*.pb.h
+  rm -rf modules/localization/proto/*.pb.cc
+  rm -rf modules/localization/proto/*.pb.h
+
+  rm -rf modules/.catkin_workspace
+  rm -rf modules/build_isolated/
+  rm -rf modules/devel_isolated/
+}
+
 function build_velodyne() {
   CURRENT_PATH=$(pwd)
   if [ -d "${ROS_ROOT}" ]; then
@@ -340,31 +258,6 @@ function build_velodyne() {
   rm -rf modules/build_isolated/
   rm -rf modules/devel_isolated/
 }
-
-function build_velodyne_vls128() {
-  CURRENT_PATH=$(pwd)
-  if [ -d "${ROS_ROOT}" ]; then
-    ROS_PATH="${ROS_ROOT}/../.."
-  else
-    warning "ROS not found. Run apolllo.sh build first."
-    exit 1
-  fi
-
-  source "${ROS_PATH}/setup.bash"
-
-  cd modules
-  catkin_make_isolated --install --source drivers/velodyne_vls \
-    --install-space "${ROS_PATH}" -DCMAKE_BUILD_TYPE=Release \
-    --cmake-args --no-warn-unused-cli
-  find "${ROS_PATH}" -name "*.pyc" -print0 | xargs -0 rm -rf
-  cd -
-
-  rm -rf modules/.catkin_workspace
-  rm -rf modules/build_isolated/
-  rm -rf modules/devel_isolated/
-}
-
-
 
 function build_lslidar() {
   CURRENT_PATH=$(pwd)
@@ -412,7 +305,6 @@ function build_rslidar() {
   rm -rf modules/devel_isolated/
 }
 
-
 function build_usbcam() {
   CURRENT_PATH=$(pwd)
   if [ -d "${ROS_ROOT}" ]; then
@@ -436,10 +328,6 @@ function build_usbcam() {
   rm -rf modules/devel_isolated/
 }
 
-function config() {
-  ${JMC_AUTO_ROOT_DIR}/scripts/configurator.sh
-}
-
 function print_usage() {
   RED='\033[0;31m'
   BLUE='\033[0;34m'
@@ -453,8 +341,8 @@ function print_usage() {
   ${BLUE}build${NONE}: run build only
   ${BLUE}build_opt${NONE}: build optimized binary for the code
   ${BLUE}build_gpu${NONE}: run build only with Caffe GPU mode support
+  ${BLUE}build_gnss${NONE}: build gnss driver
   ${BLUE}build_velodyne${NONE}: build velodyne driver
-  ${BLUE}build_velodyne_vls128${NONE}: build velodyne vls-128 driver
   ${BLUE}build_lslidar${NONE}: build lslidar driver
   ${BLUE}build_rslidar${NONE}: build rslidar driver
   ${BLUE}build_usbcam${NONE}: build usb camera driver
@@ -463,14 +351,9 @@ function print_usage() {
   ${BLUE}build_no_perception [dbg|opt]${NONE}: run build build skip building perception module, useful when some perception dependencies are not satisified, e.g., CUDA, CUDNN, LIDAR, etc.
   ${BLUE}build_prof${NONE}: build for gprof support.
   ${BLUE}buildify${NONE}: fix style of BUILD files
-  ${BLUE}check${NONE}: run build/lint/test, please make sure it passes before checking in new code
   ${BLUE}clean${NONE}: run Bazel clean
-  ${BLUE}config${NONE}: run configurator tool
-  ${BLUE}coverage${NONE}: generate test coverage report
   ${BLUE}doc${NONE}: generate doxygen document
-  ${BLUE}lint${NONE}: run code style check
   ${BLUE}usage${NONE}: print this menu
-  ${BLUE}test${NONE}: run all unit tests
   ${BLUE}version${NONE}: display current commit and date
   "
 }
@@ -492,10 +375,6 @@ function main() {
 
   START_TIME=$(get_now)
   case $cmd in
-    check)
-      DEFINES="${DEFINES} --cxxopt=-DCPU_ONLY"
-      check $@
-      ;;
     build)
       DEFINES="${DEFINES} --cxxopt=-DCPU_ONLY"
       jmc_auto_build_dbg $@
@@ -509,15 +388,11 @@ function main() {
       NOT_BUILD_PERCEPTION=true
       if [ "$1" == "opt" ]; then
         shift
-        jmc_auto_build_opt $@
+        apollo_build_opt $@
       elif [ "$1" == "dbg" ]; then
         shift
-        jmc_auto_build_dbg $@
+        apollo_build_dbg $@
       fi
-      ;;
-    cibuild)
-      DEFINES="${DEFINES} --cxxopt=-DCPU_ONLY"
-      cibuild $@
       ;;
     build_opt)
       DEFINES="${DEFINES} --cxxopt=-DCPU_ONLY"
@@ -540,11 +415,11 @@ function main() {
     build_py)
       build_py_proto
       ;;
+    build_gnss)
+      build_gnss
+      ;;
     build_velodyne)
       build_velodyne
-      ;;
-    build_velodyne_vls128)
-      build_velodyne_vls128
       ;;
     build_lslidar)
       build_lslidar
@@ -555,30 +430,8 @@ function main() {
     build_usbcam)
       build_usbcam
       ;;
-    config)
-      config
-      ;;
     doc)
       gen_doc
-      ;;
-    lint)
-      run_lint
-      ;;
-    test)
-      DEFINES="${DEFINES} --cxxopt=-DCPU_ONLY"
-      run_test $@
-      ;;
-    citest)
-      DEFINES="${DEFINES} --cxxopt=-DCPU_ONLY"
-      citest $@
-      ;;
-    test_gpu)
-      DEFINES="${DEFINES} --cxxopt=-DUSE_CAFFE_GPU"
-      USE_GPU="1"
-      run_test $@
-      ;;
-    coverage)
-      gen_coverage $@
       ;;
     clean)
       clean
