@@ -67,7 +67,7 @@ if (!AdapterManager::GetLocalization())
   {
     AERROR << "Planning is not initialized.";
   }
-  if (AdapterManager::GetPad())
+  if (!AdapterManager::GetPad())
   {
     AERROR << "Pad is not initialized.";
   }
