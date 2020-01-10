@@ -16,7 +16,7 @@ cc_library(
         "//modules/common:log",
         "//modules/common/adapters:adapter_manager",
         "//modules/common/vehicle_state",
-       # "//modules/decision/proto:decision_proto",
+        #"//modules/decision/proto:decision_proto",
         #"//modules/perception/proto:perception_proto",
         "//modules/planning/common:lib_planning_common",
         "//modules/planning/planner:lib_planner",

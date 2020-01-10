@@ -18,19 +18,19 @@ cc_library(
     ],
 )
 
-cc_test(
-    name = "rtk_replay_planner_test",
-    size = "small",
-    srcs = [
-        "rtk_replay_planner_test.cc",
-    ],
-    data = ["//modules/planning:planning_testdata"],
-    deps = [
-        ":lib_planner",
-        "//modules/common:log",
-        "//modules/common/time",
-        "//modules/common/util:string_tokenizer",
-        "//modules/planning/common:lib_planning_common",
-        "@gtest//:main",
-    ],
-)
+#cc_test(
+#    name = "rtk_replay_planner_test",
+#    size = "small",
+#    srcs = [
+#        "rtk_replay_planner_test.cc",
+#    ],
+#    data = ["//modules/planning:planning_testdata"],
+#    deps = [
+#        ":lib_planner",
+#        "//modules/common:log",
+#        "//modules/common/time",
+#        "//modules/common/util:string_tokenizer",
+#        "//modules/planning/common:lib_planning_common",
+#        "@gtest//:main",
+#    ],
+#)

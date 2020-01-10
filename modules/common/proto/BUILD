@@ -95,12 +95,14 @@ proto_library(
     srcs = [
         "gnss_status.proto",
     ],
+    deps = [
+        ":header_proto_lib",
+    ],
 )
 
 cc_proto_library(
     name = "gnss_status_proto",
     deps = [
         ":gnss_status_proto_lib",
-        ":header_proto_lib",
     ],
 )
