@@ -97,7 +97,11 @@ function generate_build_targets() {
 
 function build() {
   info "Start building, please wait ..."
-  generate_build_targets $@
+  if [ "$1" == "gnss" ]; then
+    build_gnss
+    return 0
+  fi
+  generate_build_targets $1
   info "Building on $MACHINE_ARCH..."
 
   MACHINE_ARCH=$(uname -m)
@@ -202,7 +206,7 @@ function version() {
   echo "Date: ${date}"
 }
 
-function buildgnss() {
+function build_gnss() {
   CURRENT_PATH=$(pwd)
   if [ -d "${ROS_ROOT}" ]; then
     ROS_PATH="${ROS_ROOT}/../.."
@@ -228,6 +232,7 @@ function buildgnss() {
   protoc modules/drivers/gnss/proto/config.proto --cpp_out=./
   protoc modules/drivers/gnss/proto/gnss_status.proto --cpp_out=./
   protoc modules/drivers/gnss/proto/gpgga.proto --cpp_out=./
+  protoc modules/drivers/gnss/proto/gnss_best_pose.proto --cpp_out=./
 
   cd modules
   catkin_make_isolated --install --source drivers \
@@ -353,7 +358,6 @@ function print_usage() {
   ${BLUE}build${NONE}: run build only
   ${BLUE}build_opt${NONE}: build optimized binary for the code
   ${BLUE}build_gpu${NONE}: run build only with Caffe GPU mode support
-  ${BLUE}build_gnss${NONE}: build gnss driver
   ${BLUE}build_velodyne${NONE}: build velodyne driver
   ${BLUE}build_lslidar${NONE}: build lslidar driver
   ${BLUE}build_rslidar${NONE}: build rslidar driver
@@ -426,9 +430,6 @@ function main() {
       ;;
     build_py)
       build_py_proto
-      ;;
-    build_gnss)
-      build_gnss
       ;;
     build_velodyne)
       build_velodyne

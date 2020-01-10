@@ -1,2 +1,0 @@
-gnss
--DCATKIN_DEVEL_PREFIX=/home/caros/jmc_master/modules/drivers/ws/devel -DCMAKE_INSTALL_PREFIX=/home/caros/jmc_master/modules/drivers/ws/install -G Unix Makefiles
