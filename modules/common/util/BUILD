@@ -6,11 +6,9 @@ package(default_visibility = ["//visibility:public"])
 #     name = "util",
 #     srcs = [
 #         ":util.cc",
-       
 #     ],
 #     hdrs = [
 #         ":util.h",
-        
 #     ],
 # )
 

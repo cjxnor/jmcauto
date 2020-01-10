@@ -89,3 +89,18 @@ cc_proto_library(
         ":drive_state_proto_lib",
     ],
 )
+
+proto_library(
+    name = "gnss_status_proto_lib",
+    srcs = [
+        "gnss_status.proto",
+    ],
+)
+
+cc_proto_library(
+    name = "gnss_status_proto",
+    deps = [
+        ":gnss_status_proto_lib",
+        ":header_proto_lib",
+    ],
+)

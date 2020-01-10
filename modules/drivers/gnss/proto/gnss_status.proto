@@ -3,7 +3,6 @@ syntax = "proto2";
 package jmc_auto.common.gnss_status;
 
 import "modules/common/proto/header.proto";
-import "modules/common/proto/geometry.proto";
 
 message StreamStatus {
     optional jmc_auto.common.Header header = 1;
