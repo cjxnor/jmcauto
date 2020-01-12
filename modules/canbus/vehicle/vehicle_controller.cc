@@ -128,28 +128,28 @@ ErrorCode VehicleController::Update(const ControlCommand &command)
   ControlCommand control_command;
   control_command.CopyFrom(command);
 
-  // Execute action to transform driving mode
-  // if (control_command.has_pad_msg() && control_command.pad_msg().has_action()) {
-  //   AINFO << "Canbus received pad msg: "
-  //         << control_command.pad_msg().ShortDebugString();
-  //   Chassis::DrivingMode mode = Chassis::COMPLETE_MANUAL;
-  //   switch (control_command.pad_msg().action()) {
-  //     case control::DrivingAction::START: {
-  //       mode = Chassis::COMPLETE_AUTO_DRIVE;
-  //       break;
-  //     }
-  //     case control::DrivingAction::STOP:
-  //     case control::DrivingAction::RESET: {
-  //       // In COMPLETE_MANUAL mode
-  //       break;
-  //     }
-  //     default: {
-  //       AERROR << "No response for this action.";
-  //       break;
-  //     }
-  //   }
-  //   SetDrivingMode(mode);
-  // }
+  //Execute action to transform driving mode
+  if (control_command.has_pad_msg() && control_command.pad_msg().has_action()) {
+    AINFO << "Canbus received pad msg: "
+          << control_command.pad_msg().ShortDebugString();
+    Chassis::DrivingMode mode = Chassis::COMPLETE_MANUAL;
+    switch (control_command.pad_msg().action()) {
+      case control::DrivingAction::START: {
+        mode = Chassis::COMPLETE_AUTO_DRIVE;
+        break;
+      }
+      case control::DrivingAction::STOP:
+      case control::DrivingAction::RESET: {
+        // In COMPLETE_MANUAL mode
+        break;
+      }
+      default: {
+        AERROR << "No response for this action.";
+        break;
+      }
+    }
+    SetDrivingMode(mode);
+  }
   SetDrivingMode(control_command.driving_mode());
   if (driving_mode_ == Chassis::COMPLETE_AUTO_DRIVE ||
       driving_mode_ == Chassis::AUTO_SPEED_ONLY)
