@@ -70,17 +70,23 @@ function generate_build_targets() {
   if [ -z $NOT_BUILD_PERCEPTION ] ; then
     if [ "$1" ] ; then
         BUILD_TARGETS=`bazel query $(echo "//modules/$1:all")`
+        if [ $? -ne 0 ]; then
+          fail 'Build failed!'
+        fi
         shift
     else BUILD_TARGETS=`bazel query //...`
+        if [ $? -ne 0 ]; then
+          fail 'Build failed!'
+        fi
     fi
   else
     info 'Skip building perception module!'
     BUILD_TARGETS=`bazel query //... except //modules/perception/... except //modules/calibration/lidar_ex_checker/...`
+    if [ $? -ne 0 ]; then
+      fail 'Build failed!'
+    fi
   fi
 
-  if [ $? -ne 0 ]; then
-    fail 'Build failed!'
-  fi
 
   if ! $USE_ESD_CAN; then
     BUILD_TARGETS=$(echo $BUILD_TARGETS |tr ' ' '\n' | grep -v "esd")
@@ -107,13 +113,15 @@ function build() {
 
   if [ "$1" == "gnss" ]; then
     build_gnss
+    if [ $? -ne 0 ]; then
+      fail 'Build failed!'
+    fi
   else
     generate_build_targets $1
     echo "$BUILD_TARGETS" | xargs bazel build $JOB_ARG $DEFINES -c $BUILD_CMD
-  fi
-
-  if [ $? -ne 0 ]; then
-    fail 'Build failed!'
+    if [ $? -ne 0 ]; then
+      fail 'Build failed!'
+    fi
   fi
 
   # Build python proto

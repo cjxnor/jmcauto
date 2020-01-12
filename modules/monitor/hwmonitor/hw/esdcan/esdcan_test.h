@@ -17,7 +17,7 @@
 #ifndef MODULES_PLATFORM_HW_ESDCAN_TEST_H_
 #define MODULES_PLATFORM_HW_ESDCAN_TEST_H_
 
-#include "esd_can/include/ntcan.h"
+#include "third_party/can_card_library/esd_can/include/ntcan.h"
 
 /**
  * @namespace apollo::platform::hw
