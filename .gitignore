@@ -3,10 +3,13 @@ bazel-*
 /Debug/
 *.pyc
 *genrule.log
+WORKSPACE
 
 # temporary files
 *.swp
 *.swo
+.DS_Store
+*~
 
 # Eclipse IDE files
 .project

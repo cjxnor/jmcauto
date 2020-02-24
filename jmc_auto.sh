@@ -69,24 +69,27 @@ function check_esd_files() {
 function generate_build_targets() {
   if [ -z $NOT_BUILD_PERCEPTION ] ; then
     if [ "$1" ] ; then
-        BUILD_TARGETS=`bazel query $(echo "//modules/$1:all")`
+        BUILD_TARGETS=`bazel query $(echo "//modules/$1/...")`
         if [ $? -ne 0 ]; then
-          fail 'Build failed!'
+          ISFAIL=1
         fi
         shift
     else BUILD_TARGETS=`bazel query //...`
         if [ $? -ne 0 ]; then
-          fail 'Build failed!'
+          ISFAIL=1
         fi
     fi
   else
     info 'Skip building perception module!'
     BUILD_TARGETS=`bazel query //... except //modules/perception/... except //modules/calibration/lidar_ex_checker/...`
     if [ $? -ne 0 ]; then
-      fail 'Build failed!'
+      ISTAIL=1
     fi
   fi
 
+  if [ "${ISFAIL}" == 1 ]; then
+    fail 'Build failed!'
+  fi
 
   if ! $USE_ESD_CAN; then
     BUILD_TARGETS=$(echo $BUILD_TARGETS |tr ' ' '\n' | grep -v "esd")
@@ -105,7 +108,7 @@ function build() {
   info "Start building, please wait ..."
   MACHINE_ARCH=$(uname -m)
   info "Building on $MACHINE_ARCH..."
-
+  ISFAIL=0
   JOB_ARG=""
   if [ "$MACHINE_ARCH" == 'aarch64' ]; then
     JOB_ARG="--jobs=3"
@@ -113,9 +116,6 @@ function build() {
 
   if [ "$1" == "gnss" ]; then
     build_gnss
-    if [ $? -ne 0 ]; then
-      fail 'Build failed!'
-    fi
   else
     generate_build_targets $1
     echo "$BUILD_TARGETS" | xargs bazel build $JOB_ARG $DEFINES -c $BUILD_CMD
@@ -155,8 +155,8 @@ function build_py_proto() {
     mkdir py_proto
   fi
 
-  if [ -e './bazel-out/host/bin/external/com_google_protobuf/protoc' ]; then
-    PROTOC='./bazel-out/host/bin/external/com_google_protobuf/protoc'
+  if [ -e './bazel-out/host/bin/external/com_github_google_protobuf/protoc' ]; then
+    PROTOC='./bazel-out/host/bin/external/com_github_google_protobuf/protoc'
   else
   PROTOC='protoc'
   fi
@@ -240,28 +240,39 @@ function build_gnss() {
   fi
 
   source "${ROS_PATH}/setup.bash"
+  if [ -e './bazel-out/host/bin/external/com_github_google_protobuf/protoc' ]; then
+    PROTOC='./bazel-out/host/bin/external/com_github_google_protobuf/protoc'
+  elif [ -e './bazel-out/host/bin/external/com_google_protobuf/protoc' ]; then
+    PROTOC='./bazel-out/host/bin/external/com_google_protobuf/protoc'
+  else
+  PROTOC='protoc'
+  fi
 
+  ${PROTOC} modules/common/proto/error_code.proto --cpp_out=./
+  ${PROTOC} modules/common/proto/header.proto --cpp_out=./
+  ${PROTOC} modules/common/proto/geometry.proto --cpp_out=./
+  ${PROTOC} modules/common/proto/gnss_status.proto --cpp_out=./
 
-  protoc modules/common/proto/error_code.proto --cpp_out=./
-  protoc modules/common/proto/header.proto --cpp_out=./
-  protoc modules/common/proto/geometry.proto --cpp_out=./
+  ${PROTOC} modules/localization/proto/imu.proto --cpp_out=./
+  ${PROTOC} modules/localization/proto/gps.proto --cpp_out=./
+  ${PROTOC} modules/localization/proto/pose.proto --cpp_out=./
 
-  protoc modules/localization/proto/imu.proto --cpp_out=./
-  protoc modules/localization/proto/gps.proto --cpp_out=./
-  protoc modules/localization/proto/pose.proto --cpp_out=./
-
-  protoc modules/drivers/gnss/proto/gnss.proto --cpp_out=./
-  protoc modules/drivers/gnss/proto/imu.proto --cpp_out=./
-  protoc modules/drivers/gnss/proto/ins.proto --cpp_out=./
-  protoc modules/drivers/gnss/proto/config.proto --cpp_out=./
-  protoc modules/drivers/gnss/proto/gnss_status.proto --cpp_out=./
-  protoc modules/drivers/gnss/proto/gpgga.proto --cpp_out=./
-  protoc modules/drivers/gnss/proto/gnss_best_pose.proto --cpp_out=./
+  ${PROTOC} modules/drivers/gnss/proto/gnss.proto --cpp_out=./
+  ${PROTOC} modules/drivers/gnss/proto/imu.proto --cpp_out=./
+  ${PROTOC} modules/drivers/gnss/proto/ins.proto --cpp_out=./
+  ${PROTOC} modules/drivers/gnss/proto/config.proto --cpp_out=./
+  ${PROTOC} modules/drivers/gnss/proto/gpgga.proto --cpp_out=./
+  ${PROTOC} modules/drivers/gnss/proto/gnss_best_pose.proto --cpp_out=./
 
   cd modules
   catkin_make_isolated --install --source drivers \
     --install-space "${ROS_PATH}" -DCMAKE_BUILD_TYPE=Release \
     --cmake-args --no-warn-unused-cli
+
+  if [ $? -ne 0 ]; then
+    ISFAIL=1
+  fi
+
   find "${ROS_PATH}" -name "*.pyc" -print0 | xargs -0 rm -rf
   cd -
 
@@ -275,6 +286,10 @@ function build_gnss() {
   rm -rf modules/.catkin_workspace
   rm -rf modules/build_isolated/
   rm -rf modules/devel_isolated/
+
+  if [ "${ISFAIL}" == 1 ]; then
+    fail 'Build failed!'
+  fi
 }
 
 function build_velodyne() {
