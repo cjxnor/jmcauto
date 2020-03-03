@@ -22,15 +22,14 @@
 #define MODULES_COMMON_LOG_H_
 
 #include "glog/logging.h"
+#include "glog/raw_logging.h"
 
 #define ADEBUG VLOG(4) << "[DEBUG] "
-#define AINFO VLOG(3) << "[INFO] "
+#define AINFO LOG(INFO)
 #define AWARN LOG(WARNING)
 #define AERROR LOG(ERROR)
 #define AFATAL LOG(FATAL)
 
-
-//3.0
 // LOG_IF
 #define AINFO_IF(cond) LOG_IF(INFO, cond)
 #define AERROR_IF(cond) LOG_IF(ERROR, cond)
@@ -64,4 +63,5 @@
         AWARN << #condition << " is not met."; \
         return val;                            \
     }
+
 #endif  // MODULES_COMMON_LOG_H_

@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2017 The Apollo Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,7 +18,7 @@
 
 #include "gtest/gtest.h"
 
-namespace jmc_auto {
+namespace apollo {
 namespace common {
 namespace math {
 
@@ -53,6 +53,7 @@ TEST(MathUtilsTest, WrapAngle) {
 
 TEST(MathUtilsTest, NormalizeAngle) {
   EXPECT_DOUBLE_EQ(1.5, NormalizeAngle(1.5));
+  EXPECT_DOUBLE_EQ(1.5 - M_PI, NormalizeAngle(1.5 + M_PI));
   EXPECT_DOUBLE_EQ(1.5, NormalizeAngle(1.5 + M_PI * 2));
   EXPECT_DOUBLE_EQ(1.5, NormalizeAngle(1.5 - M_PI * 2));
   EXPECT_DOUBLE_EQ(-1.5, NormalizeAngle(-1.5));
@@ -72,19 +73,6 @@ TEST(MathUtilsTest, Square) {
   EXPECT_EQ(-2147479015, Square(46341));  // Overflow!
 }
 
-TEST(MathUtilsTest, Double) {
-  EXPECT_EQ(double_compare(234.32, 93.9), 1);
-  EXPECT_EQ(double_compare({234.32}, {93.9}), 1);
-  EXPECT_EQ(double_compare(234.32, 93.9, 1e-5), 1);
-  EXPECT_EQ(double_compare({234.32}, {93.9}, 1e-5), 1);
-
-  EXPECT_EQ(double_compare(23.32, 93.9), -1);
-  EXPECT_EQ(double_compare(4.32, 4.32), 0);
-  EXPECT_EQ(double_compare(2.1, 2.0009, 1e-5), 1);
-  EXPECT_EQ(double_compare(1.1, 2.0009, 1e-5), -1);
-  EXPECT_EQ(double_compare(2.1, 2.0009, 1), 0);
-}
-
 }  // namespace math
 }  // namespace common
-}  // namespace jmc_auto
+}  // namespace apollo

@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2017 The Apollo Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,35 +14,53 @@
  * limitations under the License.
  *****************************************************************************/
 
-#include "modules/common/configs/config_gflags.h"
 #include "modules/common/configs/vehicle_config_helper.h"
+
+#include <algorithm>
+#include <cmath>
+
+#include "modules/common/configs/config_gflags.h"
 #include "modules/common/util/file.h"
 
-namespace jmc_auto {
+namespace apollo {
 namespace common {
-namespace config {
 
 VehicleConfig VehicleConfigHelper::vehicle_config_;
+bool VehicleConfigHelper::is_init_ = false;
 
 VehicleConfigHelper::VehicleConfigHelper() {}
 
 void VehicleConfigHelper::Init() { Init(FLAGS_vehicle_config_path); }
 
-void VehicleConfigHelper::Init(const std::string& config_file) {
+void VehicleConfigHelper::Init(const std::string &config_file) {
   VehicleConfig params;
-  CHECK(jmc_auto::common::util::GetProtoFromFile(config_file, &params))
-      << "Unable to parse adapter config file " << config_file;
+  CHECK(apollo::common::util::GetProtoFromFile(config_file, &params))
+      << "Unable to parse vehicle config file " << config_file;
   Init(params);
 }
 
-void VehicleConfigHelper::Init(const VehicleConfig& vehicle_params) {
+void VehicleConfigHelper::Init(const VehicleConfig &vehicle_params) {
   vehicle_config_ = vehicle_params;
+  is_init_ = true;
 }
 
-const VehicleConfig& VehicleConfigHelper::GetConfig() {
+const VehicleConfig &VehicleConfigHelper::GetConfig() {
+  if (!is_init_) {
+    Init();
+  }
   return vehicle_config_;
 }
 
-}  // namespace config
+double VehicleConfigHelper::MinSafeTurnRadius() {
+  const auto &param = vehicle_config_.vehicle_param();
+  double lat_edge_to_center =
+      std::max(param.left_edge_to_center(), param.right_edge_to_center());
+  double lon_edge_to_center =
+      std::max(param.front_edge_to_center(), param.back_edge_to_center());
+  return std::sqrt((lat_edge_to_center + param.min_turn_radius()) *
+                       (lat_edge_to_center + param.min_turn_radius()) +
+                   lon_edge_to_center * lon_edge_to_center);
+}
+
 }  // namespace common
-}  // namespace jmc_auto
+}  // namespace apollo

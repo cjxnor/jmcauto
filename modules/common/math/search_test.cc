@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2017 The Apollo Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,7 +20,7 @@
 
 #include "gtest/gtest.h"
 
-namespace jmc_auto {
+namespace apollo {
 namespace common {
 namespace math {
 
@@ -30,9 +30,7 @@ double LinearFunc(double x) { return 2.0 * x; }
 
 double SquareFunc(double x) { return x * x; }
 
-double CubicFunc(double x) {
-  return (x - 1.0) * (x - 2.0) * (x - 3.0);
-}
+double CubicFunc(double x) { return (x - 1.0) * (x - 2.0) * (x - 3.0); }
 
 double SinFunc(double x) { return std::sin(x); }
 
@@ -55,4 +53,4 @@ TEST(SearchTest, GoldenSectionSearch) {
 
 }  // namespace math
 }  // namespace common
-}  // namespace jmc_auto
+}  // namespace apollo

@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2017 The Apollo Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -21,16 +21,17 @@
 #ifndef MODULES_CONFIGS_VEHICLE_CONFIG_H_
 #define MODULES_CONFIGS_VEHICLE_CONFIG_H_
 
+#include <string>
+
 #include "modules/common/configs/proto/vehicle_config.pb.h"
 #include "modules/common/macro.h"
 
 /**
- * @namespace jmc_auto::common::config
- * @brief jmc_auto::common::config
+ * @namespace apollo::common
+ * @brief apollo::common
  */
-namespace jmc_auto {
+namespace apollo {
 namespace common {
-namespace config {
 
 /**
  * @class VehicleConfigHelper
@@ -44,7 +45,7 @@ class VehicleConfigHelper {
   /**
    * @brief Initialize vehicle configurations with default configuration file
    * pointed by gflags FLAGS_vehicle_config_path. The code will crash if
-   * FLAGS_vehicle_config_path does not exit or it points to a file with invalid
+   * FLAGS_vehicle_config_path does not exist or it points to a file with invalid
    * format.
    */
   static void Init();
@@ -54,7 +55,7 @@ class VehicleConfigHelper {
    * @param config A VehicleConfig class instance. The VehicleConfig class is
    * defined by modules/common/configs/proto/vehicle_config.proto.
    */
-  static void Init(const VehicleConfig& config);
+  static void Init(const VehicleConfig &config);
 
   /**
    * @brief Initialize vehicle configurations with \p config_file.
@@ -64,21 +65,55 @@ class VehicleConfigHelper {
    * defined by protobuf file
    * modules/common/configs/proto/vehicle_config.proto.
    */
-  static void Init(const std::string& config_file);
+  static void Init(const std::string &config_file);
 
   /**
    * @brief Get the current vehicle configuration.
    * @return the current VehicleConfig instance reference.
    */
-  static const VehicleConfig& GetConfig();
+  static const VehicleConfig &GetConfig();
+
+  /**
+   * @brief Get the safe turning radius when the vehicle is turning with
+   * maximum steering angle.
+   *
+   * The calculation is described by the following figure.
+   *  <pre>
+   *
+   *
+   *    front of car
+   * A +----------+ B
+   *   |          |
+   *   /          / turn with maximum steering angle
+   *   |          |
+   *   |          |
+   *   |          |
+   *   |    X     |                                       O
+   *   |<-->.<----|-------------------------------------->* (turn center)
+   *   |          |   VehicleParam.min_turn_radius()
+   *   |          |
+   * D +----------+ C
+   *    back of car
+   *
+   *  </pre>
+   *
+   *  In the above figure, The four corner points of the vehicle is A, B, C, and
+   * D. XO is VehicleParam.min_turn_radius(), X to AD is left_edge_to_center,
+   * X to AB is VehicleParam.front_edge_to_center(). Then
+   *     AO = sqrt((XO +  left_edge_to_center) ^2 + front_edge_to_center^2).
+   * @return AO in the above figure, which is the maximum turn radius when the
+   * vehicle turns with maximum steering angle
+   */
+
+  static double MinSafeTurnRadius();
 
  private:
   static VehicleConfig vehicle_config_;
+  static bool is_init_;
   DECLARE_SINGLETON(VehicleConfigHelper);
 };
 
-}  // namespace config
 }  // namespace common
-}  // namespace jmc_auto
+}  // namespace apollo
 
 #endif  // MODULES_CONFIGS_VEHICLE_CONFIG_H_

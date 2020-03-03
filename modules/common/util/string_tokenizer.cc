@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2017 The Apollo Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,12 +16,12 @@
 
 #include "modules/common/util/string_tokenizer.h"
 
-namespace jmc_auto {
+namespace apollo {
 namespace common {
 namespace util {
 
-StringTokenizer::StringTokenizer(const std::string& s,
-                                 const std::string& delims) {
+StringTokenizer::StringTokenizer(const std::string &s,
+                                 const std::string &delims) {
   s_ = s;
   delims_ = delims;
 
@@ -29,8 +29,8 @@ StringTokenizer::StringTokenizer(const std::string& s,
   index_ = s_.find_first_of(delims, last_index_);
 }
 
-std::vector<std::string> StringTokenizer::Split(const std::string& str,
-                                                const std::string& delims) {
+std::vector<std::string> StringTokenizer::Split(const std::string &str,
+                                                const std::string &delims) {
   std::vector<std::string> tokens;
   std::string::size_type last_index = str.find_first_not_of(delims, 0);
   std::string::size_type index = str.find_first_of(delims, last_index);
@@ -55,4 +55,4 @@ std::string StringTokenizer::Next() {
 
 }  // namespace util
 }  // namespace common
-}  // namespace jmc_auto
+}  // namespace apollo

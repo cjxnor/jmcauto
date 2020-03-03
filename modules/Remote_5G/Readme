@@ -1,4 +1,0 @@
-1. 第三库需添加（libusb库，文件在workspace third_party）
-2. proto文件的build格式可能需要修改（不修改需添加protobuf第三方库编译,建议更换，不然需手动编译生成proto.h  proto.cc文件）
-3. Control_Transmit节点的proto包含路径可能需要修改（我不是很确定是否需要修改）
-

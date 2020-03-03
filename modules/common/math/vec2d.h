@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2017 The Apollo Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -26,10 +26,10 @@
 #include <string>
 
 /**
- * @namespace jmc_auto::common::math
- * @brief jmc_auto::common::math
+ * @namespace apollo::common::math
+ * @brief apollo::common::math
  */
-namespace jmc_auto {
+namespace apollo {
 namespace common {
 namespace math {
 
@@ -38,8 +38,7 @@ constexpr double kMathEpsilon = 1e-10;
 /**
  * @class Vec2d
  *
- * @brief Implements a class of 2-dimensional vectors,
- * similar to Eigen::Vector2d.
+ * @brief Implements a class of 2-dimensional vectors.
  */
 class Vec2d {
  public:
@@ -77,22 +76,25 @@ class Vec2d {
   void Normalize();
 
   //! Returns the distance to the given vector
-  double DistanceTo(const Vec2d& other) const;
+  double DistanceTo(const Vec2d &other) const;
 
   //! Returns the squared distance to the given vector
-  double DistanceSquareTo(const Vec2d& other) const;
+  double DistanceSquareTo(const Vec2d &other) const;
 
   //! Returns the "cross" product between these two Vec2d (non-standard).
-  double CrossProd(const Vec2d& other) const;
+  double CrossProd(const Vec2d &other) const;
 
   //! Returns the inner product between these two Vec2d.
-  double InnerProd(const Vec2d& other) const;
+  double InnerProd(const Vec2d &other) const;
+
+  //! rotate the vector by angle.
+  Vec2d rotate(const double angle) const;
 
   //! Sums two Vec2d
-  Vec2d operator+(const Vec2d& other) const;
+  Vec2d operator+(const Vec2d &other) const;
 
   //! Subtracts two Vec2d
-  Vec2d operator-(const Vec2d& other) const;
+  Vec2d operator-(const Vec2d &other) const;
 
   //! Multiplies Vec2d by a scalar
   Vec2d operator*(const double ratio) const;
@@ -101,19 +103,19 @@ class Vec2d {
   Vec2d operator/(const double ratio) const;
 
   //! Sums another Vec2d to the current one
-  Vec2d& operator+=(const Vec2d& other);
+  Vec2d &operator+=(const Vec2d &other);
 
   //! Subtracts another Vec2d to the current one
-  Vec2d& operator-=(const Vec2d& other);
+  Vec2d &operator-=(const Vec2d &other);
 
   //! Multiplies this Vec2d by a scalar
-  Vec2d& operator*=(const double ratio);
+  Vec2d &operator*=(const double ratio);
 
   //! Divides this Vec2d by a scalar
-  Vec2d& operator/=(const double ratio);
+  Vec2d &operator/=(const double ratio);
 
   //! Compares two Vec2d
-  bool operator==(const Vec2d& other) const;
+  bool operator==(const Vec2d &other) const;
 
   //! Returns a human-readable string representing this object
   std::string DebugString() const;
@@ -124,10 +126,10 @@ class Vec2d {
 };
 
 //! Multiplies the given Vec2d by a given scalar
-Vec2d operator*(const double ratio, const Vec2d& vec);
+Vec2d operator*(const double ratio, const Vec2d &vec);
 
 }  // namespace math
 }  // namespace common
-}  // namespace jmc_auto
+}  // namespace apollo
 
 #endif /* MODULES_COMMON_MATH_VEC2D_H_ */

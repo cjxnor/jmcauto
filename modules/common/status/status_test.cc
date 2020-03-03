@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2017 The Apollo Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,7 +18,7 @@
 
 #include "gtest/gtest.h"
 
-namespace jmc_auto {
+namespace apollo {
 namespace common {
 
 TEST(Status, OK) {
@@ -64,7 +64,7 @@ TEST(Status, EqualsDifferentCode) {
 
 TEST(Status, EqualsDifferentMessage) {
   const Status a(ErrorCode::CONTROL_ERROR, "Error message1");
-  const Status b(ErrorCode::CONTROL_ERROR, "Error message2");
+  const Status b(ErrorCode::CONTROL_COMPUTE_ERROR, "Error message2");
   EXPECT_NE(a, b);
 }
 
@@ -76,4 +76,4 @@ TEST(Status, ToString) {
 }
 
 }  // namespace common
-}  // namespace jmc_auto
+}  // namespace apollo

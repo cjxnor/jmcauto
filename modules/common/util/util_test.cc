@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2017 The Apollo Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,20 +14,60 @@
  * limitations under the License.
  *****************************************************************************/
 
-#include "gtest/gtest.h"
 #include "modules/common/util/util.h"
 
-namespace jmc_auto {
+#include <vector>
+
+#include "gtest/gtest.h"
+
+namespace apollo {
 namespace common {
 namespace util {
 
-TEST(UtilTest, EndWith) {
-  EXPECT_TRUE(EndWith("abc.def", "def"));
-  EXPECT_TRUE(EndWith("abc.def", ".def"));
-  EXPECT_FALSE(EndWith("abc.def", "abc"));
-  EXPECT_FALSE(EndWith("abc.def", "de"));
+TEST(Util, MaxElement) {
+  EXPECT_EQ(3, MaxElement(std::vector<int>{1, 2, 3}));
+  EXPECT_FLOAT_EQ(3.3, MaxElement(std::vector<float>{1.1, 2.2, 3.3}));
+}
+
+TEST(Util, MinElement) {
+  EXPECT_EQ(1, MinElement(std::vector<int>{1, 2, 3}));
+  EXPECT_FLOAT_EQ(1.1, MinElement(std::vector<float>{1.1, 2.2, 3.3}));
+}
+
+TEST(Util, DistanceXY) {
+  class TestPoint {
+   public:
+    TestPoint(double x, double y) : x_(x), y_(y) {}
+    double x() const { return x_; }
+    double y() const { return y_; }
+
+   private:
+    double x_ = 0.0;
+    double y_ = 0.0;
+  };
+  EXPECT_FLOAT_EQ(0.0, DistanceXY(TestPoint(0, 0), TestPoint(0, 0)));
+  EXPECT_FLOAT_EQ(1.0, DistanceXY(TestPoint(1, 0), TestPoint(0, 0)));
+  EXPECT_FLOAT_EQ(1.0, DistanceXY(TestPoint(0, 0), TestPoint(1, 0)));
+  EXPECT_FLOAT_EQ(0.0, DistanceXY(TestPoint(1, 0), TestPoint(1, 0)));
+}
+
+TEST(Util, uniform_slice) {
+  std::vector<double> result;
+  uniform_slice(0.0, 10.0, 3, &result);
+  ASSERT_EQ(4, result.size());
+  EXPECT_FLOAT_EQ(0.0, result[0]);
+  EXPECT_FLOAT_EQ(3.3333333, result[1]);
+  EXPECT_FLOAT_EQ(6.6666666, result[2]);
+  EXPECT_FLOAT_EQ(10.0, result[3]);
+
+  uniform_slice(0.0, -10.0, 3, &result);
+  ASSERT_EQ(4, result.size());
+  EXPECT_FLOAT_EQ(0.0, result[0]);
+  EXPECT_FLOAT_EQ(-3.3333333, result[1]);
+  EXPECT_FLOAT_EQ(-6.6666666, result[2]);
+  EXPECT_FLOAT_EQ(-10.0, result[3]);
 }
 
 }  // namespace util
 }  // namespace common
-}  // namespace jmc_auto
+}  // namespace apollo

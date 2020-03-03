@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2017 The Apollo Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -26,10 +26,10 @@
 #include <vector>
 
 /**
- * @namespace jmc_auto::common::util
- * @brief jmc_auto::common::util
+ * @namespace apollo::common::util
+ * @brief apollo::common::util
  */
-namespace jmc_auto {
+namespace apollo {
 namespace common {
 namespace util {
 
@@ -44,7 +44,8 @@ class StringTokenizer {
    * @param s String to be split
    * @param delims Delimiters where the string should be split
    */
-  StringTokenizer(const std::string& s, const std::string& delims = " ");
+  explicit StringTokenizer(const std::string &s,
+                           const std::string &delims = " ");
 
   /**
    * Destructor
@@ -59,8 +60,8 @@ class StringTokenizer {
    * @return A vector of tokens, each a substring of str
    * surrounded by delimiters.
    */
-  static std::vector<std::string> Split(const std::string& str,
-                                        const std::string& delims);
+  static std::vector<std::string> Split(const std::string &str,
+                                        const std::string &delims);
 
   /**
    * @brief The i-th time Next() is called, it returns the i-th token obtained
@@ -82,6 +83,6 @@ class StringTokenizer {
 
 }  // namespace util
 }  // namespace common
-}  // namespace jmc_auto
+}  // namespace apollo
 
 #endif /* MODULES_COMMON_UTIL_STRING_TOKENIZER_H_ */

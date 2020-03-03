@@ -1,7 +1,0 @@
-syntax = "proto2";
-
-package jmc_auto.drivers.gnss.gpgga;
-
-message GPGGA {
-    required string gpgga = 1;
-}

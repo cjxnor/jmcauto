@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2017 The Apollo Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -25,10 +25,10 @@
 #include <functional>
 
 /**
- * @namespace jmc_auto::common::math
- * @brief jmc_auto::common::math
+ * @namespace apollo::common::math
+ * @brief apollo::common::math
  */
-namespace jmc_auto {
+namespace apollo {
 namespace common {
 namespace math {
 
@@ -42,12 +42,12 @@ namespace math {
  * @param tol The tolerance of error.
  * @return The value that minimize the function fun.
  */
-double GoldenSectionSearch(const std::function<double(double)>& func,
+double GoldenSectionSearch(const std::function<double(double)> &func,
                            const double lower_bound, const double upper_bound,
                            const double tol = 1e-6);
 
 }  // namespace math
 }  // namespace common
-}  // namespace jmc_auto
+}  // namespace apollo
 
 #endif /* MODULES_COMMON_MATH_SEARCH_H_ */

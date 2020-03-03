@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2017 The Apollo Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,12 +16,12 @@
 
 #include "modules/common/math/euler_angles_zxy.h"
 
-#include <Eigen/Geometry>
 #include <cmath>
 
+#include "Eigen/Geometry"
 #include "gtest/gtest.h"
 
-namespace jmc_auto {
+namespace apollo {
 namespace common {
 namespace math {
 
@@ -86,4 +86,4 @@ TEST(EulerAnglesZXYTest, IsValid) {
 
 }  // namespace math
 }  // namespace common
-}  // namespace jmc_auto
+}  // namespace apollo

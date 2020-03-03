@@ -1,6 +1,6 @@
 syntax = "proto2";
 
-package jmc_auto.common;
+package apollo.common;
 
 message VehicleSignal {
   enum TurnSignal {

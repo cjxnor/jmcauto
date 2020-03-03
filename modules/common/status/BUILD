@@ -12,3 +12,17 @@ cc_library(
         "@com_google_protobuf//:protobuf",
     ],
 )
+
+cc_test(
+    name = "status_test",
+    size = "small",
+    srcs = [
+        "status_test.cc",
+    ],
+    deps = [
+        ":status",
+        "@gtest//:main",
+    ],
+)
+
+cpplint()

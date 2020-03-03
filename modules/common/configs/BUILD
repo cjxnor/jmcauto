@@ -11,7 +11,7 @@ cc_library(
         "config_gflags.h",
     ],
     data = [
-        "//modules/common/data:vehicle_config_data",
+        "//modules/common/data:global_flagfile",
     ],
     deps = [
         "//external:gflags",
@@ -31,9 +31,23 @@ cc_library(
     ],
     deps = [
         ":config_gflags",
-        "//modules/common:common",
-       "//modules/common/configs/proto:vehicle_config_proto",
-        "//modules/common/util:file",
+        "//modules/common",
+        "//modules/common/configs/proto:vehicle_config_proto",
+        "//modules/common/util",
         "@glog//:glog",
     ],
 )
+
+cc_test(
+    name = "vehicle_config_helper_test",
+    size = "small",
+    srcs = [
+        "vehicle_config_helper_test.cc",
+    ],
+    deps = [
+        "vehicle_config_helper",
+        "@gtest//:main",
+    ],
+)
+
+cpplint()

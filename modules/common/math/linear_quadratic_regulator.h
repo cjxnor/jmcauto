@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2017 The Apollo Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -25,10 +25,10 @@
 #include "Eigen/Core"
 
 /**
- * @namespace jmc_auto::common::math
- * @brief jmc_auto::common::math
+ * @namespace apollo::common::math
+ * @brief apollo::common::math
  */
-namespace jmc_auto {
+namespace apollo {
 namespace common {
 namespace math {
 
@@ -50,6 +50,6 @@ void SolveLQRProblem(const Eigen::MatrixXd &A, const Eigen::MatrixXd &B,
 
 }  // namespace math
 }  // namespace common
-}  // namespace jmc_auto
+}  // namespace apollo
 
-#endif /* MODULES_COMMON_MATH_LINEAR_QUADRATIC_REGULATOR_H_ */
+#endif  // MODULES_COMMON_MATH_LINEAR_QUADRATIC_REGULATOR_H_

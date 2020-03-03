@@ -8,21 +8,20 @@ cc_library(
         ":log",
         ":macro",
         "@ros//:ros_common",
-        "@glog//:glog",
     ],
 )
 
 cc_library(
     name = "macro",
     hdrs = [
-        ":macro.h",
+        "macro.h",
     ],
 )
 
 cc_library(
     name = "log",
     hdrs = [
-        ":log.h",
+        "log.h",
     ],
     deps = [
         "@glog//:glog",
@@ -30,18 +29,19 @@ cc_library(
 )
 
 cc_library(
-    name = "jmc_auto_app",
+    name = "apollo_app",
     srcs = [
-        "jmc_auto_app.cc",
+        "apollo_app.cc",
     ],
     hdrs = [
-        "jmc_auto_app.h",
+        "apollo_app.h",
     ],
     deps = [
-        "//modules/common/status:status",
-        "//modules/hmi/utils:hmi_status_helper",
-        "@ros//:ros_common",
-        "@glog//:glog",
         ":log",
+        "//modules/common/status",
+        "//modules/common/util:string_util",
+        "@ros//:ros_common",
     ],
 )
+
+cpplint()
