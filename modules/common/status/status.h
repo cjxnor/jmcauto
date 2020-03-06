@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -27,10 +27,10 @@
 #include "modules/common/proto/error_code.pb.h"
 
 /**
- * @namespace apollo::common
- * @brief apollo::common
+ * @namespace jmc_auto::common
+ * @brief jmc_auto::common
  */
-namespace apollo {
+namespace jmc_auto {
 namespace common {
 
 /**
@@ -136,6 +136,6 @@ inline std::ostream &operator<<(std::ostream &os, const Status &s) {
 }
 
 }  // namespace common
-}  // namespace apollo
+}  // namespace jmc_auto
 
 #endif  // MODULES_COMMON_STATUS_STATUS_H_

@@ -3,8 +3,8 @@ import React from "react";
 import classNames from "classnames";
 
 import RENDERER from "renderer";
-import loaderImg from "assets/images/logo_apollo.png";
-import loaderGif from "assets/images/loader_apollo.gif";
+import loaderImg from "assets/images/logo_jmc_auto.png";
+import loaderGif from "assets/images/loader_jmc_auto.gif";
 
 
 export default class Loader extends React.Component {

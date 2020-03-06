@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -27,15 +27,15 @@
 
 #include "modules/dreamview/backend/common/dreamview_gflags.h"
 
-namespace apollo {
+namespace jmc_auto {
 namespace dreamview {
 
-using apollo::common::Status;
-using apollo::common::VehicleConfigHelper;
-using apollo::common::adapter::AdapterManager;
-using apollo::common::time::Clock;
-using apollo::common::util::PathExists;
-using apollo::hdmap::BaseMapFile;
+using jmc_auto::common::Status;
+using jmc_auto::common::VehicleConfigHelper;
+using jmc_auto::common::adapter::AdapterManager;
+using jmc_auto::common::time::Clock;
+using jmc_auto::common::util::PathExists;
+using jmc_auto::hdmap::BaseMapFile;
 
 std::string Dreamview::Name() const { return FLAGS_dreamview_module_name; }
 
@@ -128,7 +128,7 @@ Status Dreamview::Init() {
   server_->addWebSocketHandler("/pointcloud", *point_cloud_ws_);
   server_->addHandler("/image", *image_);
 
-  ApolloApp::SetCallbackThreadNumber(FLAGS_dreamview_worker_num);
+  JmcAutoApp::SetCallbackThreadNumber(FLAGS_dreamview_worker_num);
 
   return Status::OK();
 }
@@ -146,4 +146,4 @@ void Dreamview::Stop() {
 }
 
 }  // namespace dreamview
-}  // namespace apollo
+}  // namespace jmc_auto

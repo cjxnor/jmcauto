@@ -1,7 +1,7 @@
 {
     "name": "dreamview",
     "version": "2.0.0",
-    "description": "Visiualization of the Apollo simulator.",
+    "description": "Visiualization of the JmcAuto simulator.",
     "main": "app.js",
     "author": "adu-sim",
     "license": "Apache 2.0",

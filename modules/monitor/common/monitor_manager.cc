@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -26,21 +26,21 @@
 DEFINE_string(monitor_conf_path, "modules/monitor/conf/monitor_conf.pb.txt",
               "Path of the monitor config file.");
 
-namespace apollo {
+namespace jmc_auto {
 namespace monitor {
 
-using apollo::canbus::Chassis;
-using apollo::common::adapter::AdapterManager;
-using apollo::common::util::LookupOrInsert;
+using jmc_auto::canbus::Chassis;
+using jmc_auto::common::adapter::AdapterManager;
+using jmc_auto::common::util::LookupOrInsert;
 
 MonitorManager::MonitorManager() :
-  logger_(apollo::common::monitor::MonitorMessageItem::MONITOR),
+  logger_(jmc_auto::common::monitor::MonitorMessageItem::MONITOR),
   log_buffer_(&logger_) {
-  CHECK(apollo::common::util::GetProtoFromASCIIFile(FLAGS_monitor_conf_path,
+  CHECK(jmc_auto::common::util::GetProtoFromASCIIFile(FLAGS_monitor_conf_path,
                                                     &config_));
 }
 
-apollo::common::monitor::MonitorLogBuffer &MonitorManager::LogBuffer() {
+jmc_auto::common::monitor::MonitorLogBuffer &MonitorManager::LogBuffer() {
   return instance()->log_buffer_;
 }
 
@@ -91,4 +91,4 @@ bool MonitorManager::IsInAutonomousDriving() {
 }
 
 }  // namespace monitor
-}  // namespace apollo
+}  // namespace jmc_auto

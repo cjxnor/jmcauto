@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -28,10 +28,10 @@
 #include <vector>
 
 /**
- * @namespace apollo::common
- * @brief The apollo::common namespace contains the code of the common module.
+ * @namespace jmc_auto::common
+ * @brief The jmc_auto::common namespace contains the code of the common module.
  */
-namespace apollo {
+namespace jmc_auto {
 namespace common {
 
 /**
@@ -84,6 +84,6 @@ class MeanFilter {
 };
 
 }  // namespace common
-}  // namespace apollo
+}  // namespace jmc_auto
 
 #endif  // MODULES_COMMON_FILTERS_MEAN_FILTER_H_

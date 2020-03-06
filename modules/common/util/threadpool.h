@@ -20,7 +20,7 @@
  *   3. This notice may not be removed or altered from any source
  *   distribution.
  *
- *  Modifications Copyright 2018 The Apollo Authors. All Rights Reserved.
+ *  Modifications Copyright 2018 The JmcAuto Authors. All Rights Reserved.
  *
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -53,7 +53,7 @@
 #include <utility>
 #include <vector>
 
-namespace apollo {
+namespace jmc_auto {
 namespace common {
 namespace util {
 
@@ -140,6 +140,6 @@ inline ThreadPool::~ThreadPool() {
 
 }  // namespace util
 }  // namespace common
-}  // namespace apollo
+}  // namespace jmc_auto
 
 #endif  // MODULES_COMMON_UTIL_THREADPOOL_H_

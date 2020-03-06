@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -26,7 +26,7 @@ const double kDoubleEpsilon = 1.0e-6;
 
 }  // namespace
 
-namespace apollo {
+namespace jmc_auto {
 namespace common {
 
 DigitalFilter::DigitalFilter(const std::vector<double> &denominators,
@@ -121,4 +121,4 @@ const std::vector<double> &DigitalFilter::numerators() const {
 double DigitalFilter::dead_zone() const { return dead_zone_; }
 
 }  // namespace common
-}  // namespace apollo
+}  // namespace jmc_auto

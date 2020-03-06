@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,10 +20,10 @@
 #include "esd_can/include/ntcan.h"
 
 /**
- * @namespace apollo::monitor::hw
- * @brief apollo::monitor::hw
+ * @namespace jmc_auto::monitor::hw
+ * @brief jmc_auto::monitor::hw
  */
-namespace apollo {
+namespace jmc_auto {
 namespace monitor {
 namespace hw {
 
@@ -32,6 +32,6 @@ const char *esdcan_err_to_str(NTCAN_RESULT ntstatus);
 
 }  // namespace hw
 }  // namespace monitor
-}  // namespace apollo
+}  // namespace jmc_auto
 
 #endif  // MODULES_MONITOR_HARDWARE_CAN_ESDCAN_ESDCAN_ERR_STR_H_

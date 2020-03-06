@@ -1,4 +1,4 @@
-/* Copyright 2017 The Apollo Authors. All Rights Reserved.
+/* Copyright 2017 The JmcAuto Authors. All Rights Reserved.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -24,11 +24,11 @@ limitations under the License.
 #include "modules/common/util/map_util.h"
 #include "modules/common/util/string_util.h"
 
-namespace apollo {
+namespace jmc_auto {
 namespace dreamview {
 
-using apollo::common::util::ContainsKey;
-using apollo::common::util::StrCat;
+using jmc_auto::common::util::ContainsKey;
+using jmc_auto::common::util::StrCat;
 
 void WebSocketHandler::handleReadyState(CivetServer *server, Connection *conn) {
   {
@@ -232,4 +232,4 @@ bool WebSocketHandler::handleBinaryData(Connection *conn,
 }
 
 }  // namespace dreamview
-}  // namespace apollo
+}  // namespace jmc_auto

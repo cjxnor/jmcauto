@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -28,12 +28,12 @@
  * @file: can_checker_factory.h
  */
 
-namespace apollo {
+namespace jmc_auto {
 namespace monitor {
 
 class CanCheckerFactory
-    : public apollo::common::util::Factory<
-          ::apollo::drivers::canbus::CANCardParameter::CANCardBrand,
+    : public jmc_auto::common::util::Factory<
+          ::jmc_auto::drivers::canbus::CANCardParameter::CANCardBrand,
           HwCheckerInterface> {
  public:
   /**
@@ -47,14 +47,14 @@ class CanCheckerFactory
    * @return A pointer to the created can checker
    */
   std::unique_ptr<HwCheckerInterface> CreateCanChecker(
-      const ::apollo::drivers::canbus::CANCardParameter &parameter);
+      const ::jmc_auto::drivers::canbus::CANCardParameter &parameter);
 
  private:
   DECLARE_SINGLETON(CanCheckerFactory);
 };
 
 }  // namespace monitor
-}  // namespace apollo
+}  // namespace jmc_auto
 
 #endif  // MODULES_MONITOR_HARDWARE_CAN_CAN_CHECKER_FACTORY_H_
 

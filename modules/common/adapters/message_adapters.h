@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -57,22 +57,22 @@
 
 /**
  * @file message_adapters.h
- * @namespace apollo::common::adapter
+ * @namespace jmc_auto::common::adapter
  * @brief This is an agglomeration of all the message adapters supported that
  * specializes the adapter template.
  */
-namespace apollo {
+namespace jmc_auto {
 namespace common {
 namespace adapter {
 
-using ChassisAdapter = Adapter<::apollo::canbus::Chassis>;
-using ChassisDetailAdapter = Adapter<::apollo::canbus::ChassisDetail>;
+using ChassisAdapter = Adapter<::jmc_auto::canbus::Chassis>;
+using ChassisDetailAdapter = Adapter<::jmc_auto::canbus::ChassisDetail>;
 using ControlCommandAdapter = Adapter<control::ControlCommand>;
-using GpsAdapter = Adapter<apollo::localization::Gps>;
+using GpsAdapter = Adapter<jmc_auto::localization::Gps>;
 using ImuAdapter = Adapter<localization::CorrectedImu>;
-using RawImuAdapter = Adapter<apollo::drivers::gnss::Imu>;
-using LocalizationAdapter = Adapter<apollo::localization::LocalizationEstimate>;
-using MonitorAdapter = Adapter<apollo::common::monitor::MonitorMessage>;
+using RawImuAdapter = Adapter<jmc_auto::drivers::gnss::Imu>;
+using LocalizationAdapter = Adapter<jmc_auto::localization::LocalizationEstimate>;
+using MonitorAdapter = Adapter<jmc_auto::common::monitor::MonitorMessage>;
 using PadAdapter = Adapter<control::PadMessage>;
 using PerceptionObstaclesAdapter = Adapter<perception::PerceptionObstacles>;
 using PlanningAdapter = Adapter<planning::ADCTrajectory>;
@@ -92,31 +92,31 @@ using RelativeOdometryAdapter =
 using InsStatAdapter = Adapter<drivers::gnss::InsStat>;
 using InsStatusAdapter = Adapter<drivers::gnss_status::InsStatus>;
 using GnssStatusAdapter = Adapter<drivers::gnss_status::GnssStatus>;
-using SystemStatusAdapter = Adapter<apollo::monitor::SystemStatus>;
-using StaticInfoAdapter = Adapter<apollo::data::StaticInfo>;
+using SystemStatusAdapter = Adapter<jmc_auto::monitor::SystemStatus>;
+using StaticInfoAdapter = Adapter<jmc_auto::data::StaticInfo>;
 using MobileyeAdapter = Adapter<drivers::Mobileye>;
 using DelphiESRAdapter = Adapter<drivers::DelphiESR>;
 using ContiRadarAdapter = Adapter<drivers::ContiRadar>;
 using RacobitRadarAdapter = Adapter<drivers::RacobitRadar>;
 using UltrasonicAdapter = Adapter<drivers::Ultrasonic>;
 using CompressedImageAdapter = Adapter<sensor_msgs::CompressedImage>;
-using GnssRtkObsAdapter = Adapter<apollo::drivers::gnss::EpochObservation>;
-using GnssRtkEphAdapter = Adapter<apollo::drivers::gnss::GnssEphemeris>;
-using GnssBestPoseAdapter = Adapter<apollo::drivers::gnss::GnssBestPose>;
+using GnssRtkObsAdapter = Adapter<jmc_auto::drivers::gnss::EpochObservation>;
+using GnssRtkEphAdapter = Adapter<jmc_auto::drivers::gnss::GnssEphemeris>;
+using GnssBestPoseAdapter = Adapter<jmc_auto::drivers::gnss::GnssBestPose>;
 using LocalizationMsfGnssAdapter =
-    Adapter<apollo::localization::LocalizationEstimate>;
+    Adapter<jmc_auto::localization::LocalizationEstimate>;
 using LocalizationMsfLidarAdapter =
-    Adapter<apollo::localization::LocalizationEstimate>;
+    Adapter<jmc_auto::localization::LocalizationEstimate>;
 using LocalizationMsfSinsPvaAdapter =
-    Adapter<apollo::localization::IntegSinsPva>;
+    Adapter<jmc_auto::localization::IntegSinsPva>;
 using LocalizationMsfStatusAdapter =
-    Adapter<apollo::localization::LocalizationStatus>;
-using RelativeMapAdapter = Adapter<apollo::relative_map::MapMsg>;
-using NavigationAdapter = Adapter<apollo::relative_map::NavigationInfo>;
+    Adapter<jmc_auto::localization::LocalizationStatus>;
+using RelativeMapAdapter = Adapter<jmc_auto::relative_map::MapMsg>;
+using NavigationAdapter = Adapter<jmc_auto::relative_map::NavigationInfo>;
 using VoiceDetectionRequestAdapter =
-    Adapter<apollo::dreamview::VoiceDetectionRequest>;
+    Adapter<jmc_auto::dreamview::VoiceDetectionRequest>;
 using VoiceDetectionResponseAdapter =
-    Adapter<apollo::dreamview::VoiceDetectionResponse>;
+    Adapter<jmc_auto::dreamview::VoiceDetectionResponse>;
 // for pandora
 using PandoraPointCloudAdapter = Adapter<::sensor_msgs::PointCloud2>;
 using PandoraCameraFrontColorAdapter = Adapter<::sensor_msgs::Image>;
@@ -124,7 +124,7 @@ using PandoraCameraRightGrayAdapter = Adapter<::sensor_msgs::Image>;
 using PandoraCameraLeftGrayAdapter = Adapter<::sensor_msgs::Image>;
 using PandoraCameraFrontGrayAdapter = Adapter<::sensor_msgs::Image>;
 using PandoraCameraBackGrayAdapter = Adapter<::sensor_msgs::Image>;
-using GuardianAdapter = Adapter<apollo::guardian::GuardianCommand>;
+using GuardianAdapter = Adapter<jmc_auto::guardian::GuardianCommand>;
 using GnssRawDataAdapter = Adapter<std_msgs::String>;
 using StreamStatusAdapter = Adapter<drivers::gnss_status::StreamStatus>;
 using GnssHeadingAdapter = Adapter<drivers::gnss::Heading>;
@@ -132,6 +132,6 @@ using RtcmDataAdapter = Adapter<std_msgs::String>;
 
 }  // namespace adapter
 }  // namespace common
-}  // namespace apollo
+}  // namespace jmc_auto
 
 #endif  // MODULES_ADAPTERS_MESSAGE_ADAPTERS_H_

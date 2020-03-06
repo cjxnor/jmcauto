@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2018 The Apollo Authors. All Rights Reserved.
+ * Copyright 2018 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -27,7 +27,7 @@
 #include "glog/logging.h"
 #include "modules/common/math/linear_interpolation.h"
 
-namespace apollo {
+namespace jmc_auto {
 namespace common {
 namespace math {
 
@@ -119,4 +119,4 @@ PathPoint PathMatcher::FindProjectionPoint(const PathPoint& p0,
 
 }  // namespace math
 }  // namespace common
-}  // namespace apollo
+}  // namespace jmc_auto

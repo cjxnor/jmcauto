@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -23,28 +23,28 @@
 #include "modules/common/util/string_util.h"
 #include "modules/map/hdmap/hdmap_util.h"
 
-namespace apollo {
+namespace jmc_auto {
 namespace dreamview {
 
-using apollo::common::PointENU;
-using apollo::common::util::JsonUtil;
-using apollo::hdmap::ClearAreaInfoConstPtr;
-using apollo::hdmap::CrosswalkInfoConstPtr;
-using apollo::hdmap::HDMapUtil;
-using apollo::hdmap::Id;
-using apollo::hdmap::JunctionInfoConstPtr;
-using apollo::hdmap::LaneInfoConstPtr;
-using apollo::hdmap::Map;
-using apollo::hdmap::Path;
-using apollo::hdmap::PncMap;
-using apollo::hdmap::RoadInfoConstPtr;
-using apollo::hdmap::RouteSegments;
-using apollo::hdmap::SignalInfoConstPtr;
-using apollo::hdmap::SimMapFile;
-using apollo::hdmap::StopSignInfoConstPtr;
-using apollo::hdmap::YieldSignInfoConstPtr;
-using apollo::routing::RoutingRequest;
-using apollo::routing::RoutingResponse;
+using jmc_auto::common::PointENU;
+using jmc_auto::common::util::JsonUtil;
+using jmc_auto::hdmap::ClearAreaInfoConstPtr;
+using jmc_auto::hdmap::CrosswalkInfoConstPtr;
+using jmc_auto::hdmap::HDMapUtil;
+using jmc_auto::hdmap::Id;
+using jmc_auto::hdmap::JunctionInfoConstPtr;
+using jmc_auto::hdmap::LaneInfoConstPtr;
+using jmc_auto::hdmap::Map;
+using jmc_auto::hdmap::Path;
+using jmc_auto::hdmap::PncMap;
+using jmc_auto::hdmap::RoadInfoConstPtr;
+using jmc_auto::hdmap::RouteSegments;
+using jmc_auto::hdmap::SignalInfoConstPtr;
+using jmc_auto::hdmap::SimMapFile;
+using jmc_auto::hdmap::StopSignInfoConstPtr;
+using jmc_auto::hdmap::YieldSignInfoConstPtr;
+using jmc_auto::routing::RoutingRequest;
+using jmc_auto::routing::RoutingResponse;
 using google::protobuf::RepeatedPtrField;
 
 namespace {
@@ -375,7 +375,7 @@ bool MapService::ConstructLaneWayPoint(
   return true;
 }
 
-bool MapService::GetStartPoint(apollo::common::PointENU *start_point) const {
+bool MapService::GetStartPoint(jmc_auto::common::PointENU *start_point) const {
   // Start from origin to find a lane from the map.
   double s, l;
   LaneInfoConstPtr lane;
@@ -431,4 +431,4 @@ size_t MapService::CalculateMapHash(const MapElementIds &ids) const {
 }
 
 }  // namespace dreamview
-}  // namespace apollo
+}  // namespace jmc_auto

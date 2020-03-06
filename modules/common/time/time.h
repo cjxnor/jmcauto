@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -35,10 +35,10 @@
 #include "ros/include/ros/ros.h"
 
 /**
- * @namespace apollo::common::time
- * @brief apollo::common::time
+ * @namespace jmc_auto::common::time
+ * @brief jmc_auto::common::time
  */
-namespace apollo {
+namespace jmc_auto {
 namespace common {
 namespace time {
 
@@ -256,7 +256,7 @@ inline Clock::Clock()
 #define PERF_BLOCK_NO_THRESHOLD(message) PERF_BLOCK_WITH_THRESHOLD(message, 0)
 
 #define PERF_BLOCK_WITH_THRESHOLD(message, threshold)                         \
-  using apollo::common::time::Clock;                                          \
+  using jmc_auto::common::time::Clock;                                          \
   for (double block_start_time = 0;                                           \
        (block_start_time == 0 ? (block_start_time = Clock::NowInSeconds())    \
                               : false);                                       \
@@ -269,6 +269,6 @@ inline Clock::Clock()
        }())
 }  // namespace time
 }  // namespace common
-}  // namespace apollo
+}  // namespace jmc_auto
 
 #endif  // MODULES_COMMON_TIME_CLOCK_H_

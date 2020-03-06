@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2018 The Apollo Authors. All Rights Reserved.
+ * Copyright 2018 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,7 +20,7 @@
 
 #include "modules/dreamview/proto/hmi_config.pb.h"
 
-namespace apollo {
+namespace jmc_auto {
 namespace monitor {
 
 // Check if we need to switch to safety mode, and then
@@ -34,10 +34,10 @@ class SafetyManager {
  private:
   bool ShouldTriggerSafeMode(const double current_time);
 
-  apollo::dreamview::HMIConfig hmi_config_;
+  jmc_auto::dreamview::HMIConfig hmi_config_;
 };
 
 }  // namespace monitor
-}  // namespace apollo
+}  // namespace jmc_auto
 
 #endif  // MODULES_MONITOR_SOFTWARE_SAFETY_MANAGER_H_

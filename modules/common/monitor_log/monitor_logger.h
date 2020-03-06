@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -29,10 +29,10 @@
 #include "modules/common/monitor_log/proto/monitor_log.pb.h"
 
 /**
- * @namespace apollo::common::monitor
- * @brief apollo::common::monitor
+ * @namespace jmc_auto::common::monitor
+ * @brief jmc_auto::common::monitor
  */
-namespace apollo {
+namespace jmc_auto {
 namespace common {
 namespace monitor {
 
@@ -71,6 +71,6 @@ class MonitorLogger {
 
 }  // namespace monitor
 }  // namespace common
-}  // namespace apollo
+}  // namespace jmc_auto
 
 #endif  // MODULES_COMMON_MONITOR_LOG_MONITOR_LOGGER_H_

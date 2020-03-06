@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -26,10 +26,10 @@
 #include "modules/monitor/proto/system_status.pb.h"
 
 /**
- * @namespace apollo::monitor
- * @brief apollo::monitor
+ * @namespace jmc_auto::monitor
+ * @brief jmc_auto::monitor
  */
-namespace apollo {
+namespace jmc_auto {
 namespace monitor {
 
 static const int HW_CLASS_UNDEF = 0;
@@ -83,6 +83,6 @@ class HwCheckerInterface {
 };
 
 }  // namespace monitor
-}  // namespace apollo
+}  // namespace jmc_auto
 
 #endif  // MODULES_MONITOR_HARDWARE_HARDWARE_CHECKER_H_

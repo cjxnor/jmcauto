@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -31,7 +31,7 @@ DEFINE_string(vehicle_state_reporter_name, "VehicleStateReporter",
 DEFINE_double(vehicle_state_report_interval, 5,
               "Vehicle state reporting interval (s).");
 
-namespace apollo {
+namespace jmc_auto {
 namespace monitor {
 
 VehicleStateReporter::VehicleStateReporter()
@@ -42,16 +42,16 @@ VehicleStateReporter::VehicleStateReporter()
 void VehicleStateReporter::RunOnce(const double current_time) {
   VehicleStateReport report;
   *report.mutable_vehicle_info() =
-      apollo::data::InfoCollector::GetVehicleInfo();
+      jmc_auto::data::InfoCollector::GetVehicleInfo();
   *report.mutable_vehicle_state() =
-      apollo::common::VehicleStateProvider::instance()->vehicle_state();
+      jmc_auto::common::VehicleStateProvider::instance()->vehicle_state();
 
-  const nlohmann::json json = apollo::common::util::JsonUtil::ProtoToTypedJson(
+  const nlohmann::json json = jmc_auto::common::util::JsonUtil::ProtoToTypedJson(
       "VehicleStateReport", report);
 
   const auto &endpoint = MonitorManager::GetConfig().online_report_endpoint();
   CHECK(!endpoint.empty()) << "No remote endpoint to report to.";
-  const auto status = apollo::common::util::HttpClient::Post(endpoint, json);
+  const auto status = jmc_auto::common::util::HttpClient::Post(endpoint, json);
   if (status.ok()) {
     AINFO_EVERY(100) << "Reported vehicle state to " << endpoint;
   } else {
@@ -60,4 +60,4 @@ void VehicleStateReporter::RunOnce(const double current_time) {
 }
 
 }  // namespace monitor
-}  // namespace apollo
+}  // namespace jmc_auto

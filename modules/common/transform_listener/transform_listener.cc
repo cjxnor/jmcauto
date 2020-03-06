@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -21,10 +21,10 @@
 #include "modules/common/log.h"
 #include "modules/common/time/time.h"
 
-namespace apollo {
+namespace jmc_auto {
 namespace common {
 
-using apollo::common::time::Clock;
+using jmc_auto::common::time::Clock;
 using tf2_msgs::TFMessage;
 using std::placeholders::_1;
 
@@ -115,4 +115,4 @@ void TransformListener::DedicatedListenerThread() {
 }
 
 }  // namespace common
-}  // namespace apollo
+}  // namespace jmc_auto

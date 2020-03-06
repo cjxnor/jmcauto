@@ -7,7 +7,7 @@ cc_library(
     srcs = ["monitor.cc"],
     hdrs = ["monitor.h"],
     deps = [
-        "//modules/common:apollo_app",
+        "//modules/common:jmc_auto_app",
         "//modules/common/adapters:adapter_manager",
         "//modules/monitor/common:recurrent_runner",
         "//modules/monitor/hardware/can:can_monitor",

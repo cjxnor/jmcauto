@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -25,10 +25,10 @@
 #include "modules/dreamview/backend/map/map_service.h"
 
 /**
- * @namespace apollo::dreamview
- * @brief apollo::dreamview
+ * @namespace jmc_auto::dreamview
+ * @brief jmc_auto::dreamview
  */
-namespace apollo {
+namespace jmc_auto {
 namespace dreamview {
 
 class HMI {
@@ -54,10 +54,10 @@ class HMI {
   bool need_broadcast_ = false;
   std::mutex need_broadcast_mutex_;
 
-  apollo::common::monitor::MonitorLogger logger_;
+  jmc_auto::common::monitor::MonitorLogger logger_;
 };
 
 }  // namespace dreamview
-}  // namespace apollo
+}  // namespace jmc_auto
 
 #endif  // MODULES_DREAMVIEW_BACKEND_HMI_HMI_H_

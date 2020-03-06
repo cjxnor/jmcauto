@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2018 The Apollo Authors. All Rights Reserved.
+ * Copyright 2018 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -37,10 +37,10 @@
 #include "sensor_msgs/PointCloud2.h"
 
 /**
- * @namespace apollo::dreamview
- * @brief apollo::dreamview
+ * @namespace jmc_auto::dreamview
+ * @brief jmc_auto::dreamview
  */
-namespace apollo {
+namespace jmc_auto {
 namespace dreamview {
 
 /**
@@ -72,7 +72,7 @@ class PointCloudUpdater {
   void FilterPointCloud(pcl::PointCloud<pcl::PointXYZ>::Ptr pcl_ptr);
 
   void UpdateLocalizationTime(
-      const apollo::localization::LocalizationEstimate &localization);
+      const jmc_auto::localization::LocalizationEstimate &localization);
 
   WebSocketHandler *websocket_;
 
@@ -92,6 +92,6 @@ class PointCloudUpdater {
 };
 
 }  // namespace dreamview
-}  // namespace apollo
+}  // namespace jmc_auto
 
 #endif  // MODULES_DREAMVIEW_BACKEND_POINT_CLOUD_POINT_CLOUD_UPDATER_H_

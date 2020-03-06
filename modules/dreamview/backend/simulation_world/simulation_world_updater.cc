@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -22,16 +22,16 @@
 #include "modules/dreamview/backend/common/dreamview_gflags.h"
 #include "modules/map/hdmap/hdmap_util.h"
 
-namespace apollo {
+namespace jmc_auto {
 namespace dreamview {
 
-using apollo::common::adapter::AdapterManager;
-using apollo::common::monitor::MonitorMessageItem;
-using apollo::common::util::ContainsKey;
-using apollo::common::util::GetProtoFromASCIIFile;
-using apollo::common::util::JsonUtil;
-using apollo::hdmap::EndWayPointFile;
-using apollo::routing::RoutingRequest;
+using jmc_auto::common::adapter::AdapterManager;
+using jmc_auto::common::monitor::MonitorMessageItem;
+using jmc_auto::common::util::ContainsKey;
+using jmc_auto::common::util::GetProtoFromASCIIFile;
+using jmc_auto::common::util::JsonUtil;
+using jmc_auto::hdmap::EndWayPointFile;
+using jmc_auto::routing::RoutingRequest;
 using Json = nlohmann::json;
 using google::protobuf::util::JsonStringToMessage;
 using google::protobuf::util::MessageToJsonString;
@@ -93,7 +93,7 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
       "Binary",
       [this](const std::string &data, WebSocketHandler::Connection *conn) {
         // Navigation info in binary format
-        apollo::relative_map::NavigationInfo navigation_info;
+        jmc_auto::relative_map::NavigationInfo navigation_info;
         if (navigation_info.ParseFromString(data)) {
           AdapterManager::FillNavigationHeader(FLAGS_dreamview_module_name,
                                                &navigation_info);
@@ -366,4 +366,4 @@ bool SimulationWorldUpdater::LoadPOI() {
 }
 
 }  // namespace dreamview
-}  // namespace apollo
+}  // namespace jmc_auto

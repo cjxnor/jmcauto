@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -28,10 +28,10 @@
 #include "modules/common/math/vec2d.h"
 
 /**
- * @namespace apollo::common::util
- * @brief apollo::common::util
+ * @namespace jmc_auto::common::util
+ * @brief jmc_auto::common::util
  */
-namespace apollo {
+namespace jmc_auto {
 namespace common {
 namespace util {
 
@@ -134,7 +134,7 @@ std::vector<int> DownsampleByDistance(const Points &points,
     return sampled_indices;
   }
 
-  using apollo::common::math::Vec2d;
+  using jmc_auto::common::math::Vec2d;
   Vec2d v_start =
       Vec2d(points[1].x() - points[0].x(), points[1].y() - points[0].y());
   Vec2d v_end =
@@ -166,6 +166,6 @@ std::vector<int> DownsampleByDistance(const Points &points,
 
 }  // namespace util
 }  // namespace common
-}  // namespace apollo
+}  // namespace jmc_auto
 
 #endif  // MODULES_COMMON_UTIL_POINTS_DOWNSAMPLER_H_

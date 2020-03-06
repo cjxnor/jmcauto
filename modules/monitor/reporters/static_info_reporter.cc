@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -27,7 +27,7 @@ DEFINE_string(static_info_reporter_name, "StaticInfoReporter",
 DEFINE_double(static_info_report_interval, 40,
               "Static info reporting interval (s).");
 
-namespace apollo {
+namespace jmc_auto {
 namespace monitor {
 
 StaticInfoReporter::StaticInfoReporter()
@@ -37,9 +37,9 @@ StaticInfoReporter::StaticInfoReporter()
 
 void StaticInfoReporter::RunOnce(const double current_time) {
   AINFO << "Reported static info.";
-  apollo::common::adapter::AdapterManager::PublishStaticInfo(
-      apollo::data::InfoCollector::GetStaticInfo());
+  jmc_auto::common::adapter::AdapterManager::PublishStaticInfo(
+      jmc_auto::data::InfoCollector::GetStaticInfo());
 }
 
 }  // namespace monitor
-}  // namespace apollo
+}  // namespace jmc_auto

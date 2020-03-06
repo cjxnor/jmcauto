@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,45 +17,68 @@
 #include "modules/common/jmc_auto_app.h"
 
 #include <csignal>
+#include <memory>
 #include <string>
+#include <vector>
 
 #include "gflags/gflags.h"
 #include "modules/common/log.h"
 #include "modules/common/status/status.h"
-#include "modules/hmi/utils/hmi_status_helper.h"
+#include "modules/common/util/string_util.h"
 
 #include "ros/include/ros/ros.h"
+
+DECLARE_string(log_dir);
 
 namespace jmc_auto {
 namespace common {
 
-void JmcAutoApp::ReportModuleStatus(
-    const jmc_auto::hmi::ModuleStatus::Status status) {
-  status_.set_name(Name());
-  status_.set_status(status);
-  ::jmc_auto::hmi::HMIStatusHelper::ReportModuleStatus(status_);
+void JmcAutoApp::SetCallbackThreadNumber(uint32_t callback_thread_num) {
+  CHECK_GE(callback_thread_num, 1);
+  callback_thread_num_ = callback_thread_num;
+}
+
+void JmcAutoApp::ExportFlags() const {
+  const auto export_file = util::StrCat(FLAGS_log_dir, "/", Name(), ".flags");
+  std::ofstream fout(export_file);
+  CHECK(fout) << "Cannot open file " << export_file;
+
+  std::vector<gflags::CommandLineFlagInfo> flags;
+  gflags::GetAllFlags(&flags);
+  for (const auto& flag : flags) {
+    fout << "# " << flag.type << ", default=" << flag.default_value << "\n"
+         << "# " << flag.description << "\n"
+         << "--" << flag.name << "=" << flag.current_value << "\n"
+         << std::endl;
+  }
 }
 
 int JmcAutoApp::Spin() {
-  ros::AsyncSpinner spinner(1);
   auto status = Init();
   if (!status.ok()) {
     AERROR << Name() << " Init failed: " << status;
-    ReportModuleStatus(jmc_auto::hmi::ModuleStatus::UNINITIALIZED);
     return -1;
   }
-  ReportModuleStatus(jmc_auto::hmi::ModuleStatus::INITIALIZED);
+
+  std::unique_ptr<ros::AsyncSpinner> spinner;
+  if (callback_thread_num_ > 1) {
+    spinner = std::unique_ptr<ros::AsyncSpinner>(
+        new ros::AsyncSpinner(callback_thread_num_));
+  }
+
   status = Start();
   if (!status.ok()) {
     AERROR << Name() << " Start failed: " << status;
-    ReportModuleStatus(jmc_auto::hmi::ModuleStatus::STOPPED);
     return -2;
   }
-  ReportModuleStatus(jmc_auto::hmi::ModuleStatus::STARTED);
-  spinner.start();
+  ExportFlags();
+  if (spinner) {
+    spinner->start();
+  } else {
+    ros::spin();
+  }
   ros::waitForShutdown();
   Stop();
-  ReportModuleStatus(jmc_auto::hmi::ModuleStatus::STOPPED);
   AINFO << Name() << " exited.";
   return 0;
 }

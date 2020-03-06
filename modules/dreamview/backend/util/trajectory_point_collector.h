@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -26,10 +26,10 @@
 #include "modules/dreamview/proto/simulation_world.pb.h"
 
 /**
- * @namespace apollo::dreamview::util
- * @brief apollo::dreamview::util
+ * @namespace jmc_auto::dreamview::util
+ * @brief jmc_auto::dreamview::util
  */
-namespace apollo {
+namespace jmc_auto {
 namespace dreamview {
 namespace util {
 
@@ -78,6 +78,6 @@ class TrajectoryPointCollector {
 
 }  // namespace util
 }  // namespace dreamview
-}  // namespace apollo
+}  // namespace jmc_auto
 
 #endif  // MODULES_DREAMVIEW_BACKEND_UTIL_TRAJECTORY_POINT_COLLECTOR_H_

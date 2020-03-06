@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -29,21 +29,21 @@
 #include "modules/dreamview/backend/hmi/hmi_worker.h"
 #include "modules/monitor/proto/system_status.pb.h"
 
-namespace apollo {
+namespace jmc_auto {
 namespace dreamview {
 
-using apollo::canbus::Chassis;
-using apollo::common::VehicleConfigHelper;
-using apollo::common::adapter::AdapterManager;
-using apollo::common::time::Clock;
-using apollo::common::util::JsonUtil;
+using jmc_auto::canbus::Chassis;
+using jmc_auto::common::VehicleConfigHelper;
+using jmc_auto::common::adapter::AdapterManager;
+using jmc_auto::common::time::Clock;
+using jmc_auto::common::util::JsonUtil;
 using Json = WebSocketHandler::Json;
 using RLock = boost::shared_lock<boost::shared_mutex>;
 
 HMI::HMI(WebSocketHandler *websocket, MapService *map_service)
     : websocket_(websocket),
       map_service_(map_service),
-      logger_(apollo::common::monitor::MonitorMessageItem::HMI) {
+      logger_(jmc_auto::common::monitor::MonitorMessageItem::HMI) {
   // Register websocket message handlers.
   if (websocket_) {
     RegisterMessageHandlers();
@@ -77,7 +77,7 @@ void HMI::RegisterMessageHandlers() {
         if (JsonUtil::GetStringFromJson(json, "data", &data)) {
           VoiceDetectionRequest request;
           request.set_id(reinterpret_cast<uint64_t>(conn));
-          request.set_wav_stream(apollo::common::util::Base64Decode(data));
+          request.set_wav_stream(jmc_auto::common::util::Base64Decode(data));
           AdapterManager::PublishVoiceDetectionRequest(request);
         } else {
           AERROR << "Truncated voice piece.";
@@ -217,7 +217,7 @@ void HMI::RegisterMessageHandlers() {
         // json should contain event_time_ms and event_msg.
         uint64_t event_time_ms;
         std::string event_msg;
-        apollo::common::monitor::MonitorLogBuffer log_buffer(&logger_);
+        jmc_auto::common::monitor::MonitorLogBuffer log_buffer(&logger_);
         if (JsonUtil::GetNumberFromJson(json, "event_time_ms",
                                         &event_time_ms) &&
             JsonUtil::GetStringFromJson(json, "event_msg", &event_msg)) {
@@ -255,7 +255,7 @@ void HMI::RegisterMessageHandlers() {
   // Received VoiceDetection response.
   AdapterManager::AddVoiceDetectionResponseCallback(
       [this](const VoiceDetectionResponse &response) {
-        apollo::common::monitor::MonitorLogBuffer log_buffer(&logger_);
+        jmc_auto::common::monitor::MonitorLogBuffer log_buffer(&logger_);
         log_buffer.INFO() << "Triggered action by voice: "
                           << HMIAction_Name(response.action());
         HMIWorker::instance()->Trigger(response.action());
@@ -284,7 +284,7 @@ void HMI::StartBroadcastHMIStatusThread() {
           JsonUtil::ProtoToTypedJson("HMIStatus", status).dump());
 
       // Broadcast messages.
-      apollo::common::monitor::MonitorLogBuffer log_buffer(&logger_);
+      jmc_auto::common::monitor::MonitorLogBuffer log_buffer(&logger_);
       if (status.current_map().empty()) {
         log_buffer.WARN("You haven't select map yet!");
       }
@@ -317,4 +317,4 @@ void HMI::SendVehicleParam(WebSocketHandler::Connection *conn) {
 }
 
 }  // namespace dreamview
-}  // namespace apollo
+}  // namespace jmc_auto

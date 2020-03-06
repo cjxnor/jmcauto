@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2018 The Apollo Authors. All Rights Reserved.
+ * Copyright 2018 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -31,10 +31,10 @@
 #include "modules/monitor/proto/system_status.pb.h"
 
 /**
- * @namespace apollo::dreamview
- * @brief apollo::dreamview
+ * @namespace jmc_auto::dreamview
+ * @brief jmc_auto::dreamview
  */
-namespace apollo {
+namespace jmc_auto {
 namespace dreamview {
 
 using ChangeModeHandler = std::function<void(const std::string&)>;
@@ -58,7 +58,7 @@ class HMIWorker {
   int RunToolCommand(const std::string& tool, const std::string& command);
 
   // Update system status.
-  void UpdateSystemStatus(const apollo::monitor::SystemStatus& system_status);
+  void UpdateSystemStatus(const jmc_auto::monitor::SystemStatus& system_status);
 
   // Register event handlers.
   void RegisterChangeModeHandler(ChangeModeHandler handler) {
@@ -75,7 +75,7 @@ class HMIWorker {
   void ChangeToMap(const std::string& map_name);
   void ChangeToVehicle(const std::string& vehicle_name);
   static bool ChangeToDrivingMode(
-      const apollo::canbus::Chassis::DrivingMode mode);
+      const jmc_auto::canbus::Chassis::DrivingMode mode);
 
   // Submit a DriveEvent.
   static void SubmitDriveEvent(const uint64_t event_time_ms,
@@ -102,6 +102,6 @@ class HMIWorker {
 };
 
 }  // namespace dreamview
-}  // namespace apollo
+}  // namespace jmc_auto
 
 #endif  // MODULES_DREAMVIEW_BACKEND_HMI_HMI_WORKER_H_

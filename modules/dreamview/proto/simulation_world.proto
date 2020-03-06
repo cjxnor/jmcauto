@@ -1,6 +1,6 @@
 syntax = "proto2";
 
-package apollo.dreamview;
+package jmc_auto.dreamview;
 
 import "modules/common/monitor_log/proto/monitor_log.proto";
 import "modules/planning/proto/planning_internal.proto";
@@ -63,7 +63,7 @@ message Decision {
     STOP_REASON_NOT_READY = 106;
   }
   optional StopReasonCode stopReason = 11;
-  optional apollo.routing.ChangeLaneType change_lane_type = 12;
+  optional jmc_auto.routing.ChangeLaneType change_lane_type = 12;
 }
 
 // Next-id: 33
@@ -217,7 +217,7 @@ message SimulationWorld {
   // Module delays
   optional DelaysInMs delay = 11;
 
-  optional apollo.common.monitor.MonitorMessage monitor = 12;
+  optional jmc_auto.common.monitor.MonitorMessage monitor = 12;
 
   // Engage advice from planning
   optional string engage_advice = 13;
@@ -231,17 +231,17 @@ message SimulationWorld {
 
   // Planning data
   optional double planning_time = 18;
-  optional apollo.planning_internal.PlanningData planning_data = 19;
+  optional jmc_auto.planning_internal.PlanningData planning_data = 19;
 
   // GPS
   optional Object gps = 20;
 
   // Lane Markers from perception
-  optional apollo.perception.LaneMarkers lane_marker = 21;
+  optional jmc_auto.perception.LaneMarkers lane_marker = 21;
 
   // Control data
   optional ControlData control_data = 22;
 
   // Relative Map
-  repeated apollo.common.Path navigation_path = 23;
+  repeated jmc_auto.common.Path navigation_path = 23;
 }

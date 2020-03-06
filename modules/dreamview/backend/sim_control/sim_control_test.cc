@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -29,15 +29,15 @@
 #include "modules/common/adapters/adapter_manager.h"
 #include "modules/common/math/quaternion.h"
 
-using apollo::canbus::Chassis;
-using apollo::common::adapter::AdapterManager;
-using apollo::common::adapter::AdapterManagerConfig;
-using apollo::common::math::HeadingToQuaternion;
-using apollo::common::time::Clock;
-using apollo::localization::LocalizationEstimate;
-using apollo::routing::RoutingResponse;
+using jmc_auto::canbus::Chassis;
+using jmc_auto::common::adapter::AdapterManager;
+using jmc_auto::common::adapter::AdapterManagerConfig;
+using jmc_auto::common::math::HeadingToQuaternion;
+using jmc_auto::common::time::Clock;
+using jmc_auto::localization::LocalizationEstimate;
+using jmc_auto::routing::RoutingResponse;
 
-namespace apollo {
+namespace jmc_auto {
 namespace dreamview {
 
 class SimControlTest : public ::testing::Test {
@@ -54,39 +54,39 @@ class SimControlTest : public ::testing::Test {
     {
       auto *sub_config = config.add_config();
       sub_config->set_mode(
-          apollo::common::adapter::AdapterConfig::PUBLISH_ONLY);
-      sub_config->set_type(apollo::common::adapter::AdapterConfig::CHASSIS);
+          jmc_auto::common::adapter::AdapterConfig::PUBLISH_ONLY);
+      sub_config->set_type(jmc_auto::common::adapter::AdapterConfig::CHASSIS);
     }
 
     {
       auto *sub_config = config.add_config();
       sub_config->set_mode(
-          apollo::common::adapter::AdapterConfig::PUBLISH_ONLY);
+          jmc_auto::common::adapter::AdapterConfig::PUBLISH_ONLY);
       sub_config->set_type(
-          apollo::common::adapter::AdapterConfig::LOCALIZATION);
+          jmc_auto::common::adapter::AdapterConfig::LOCALIZATION);
     }
 
     {
       auto *sub_config = config.add_config();
       sub_config->set_mode(
-          apollo::common::adapter::AdapterConfig::RECEIVE_ONLY);
+          jmc_auto::common::adapter::AdapterConfig::RECEIVE_ONLY);
       sub_config->set_type(
-          apollo::common::adapter::AdapterConfig::PLANNING_TRAJECTORY);
+          jmc_auto::common::adapter::AdapterConfig::PLANNING_TRAJECTORY);
     }
 
     {
       auto *sub_config = config.add_config();
       sub_config->set_mode(
-          apollo::common::adapter::AdapterConfig::RECEIVE_ONLY);
+          jmc_auto::common::adapter::AdapterConfig::RECEIVE_ONLY);
       sub_config->set_type(
-          apollo::common::adapter::AdapterConfig::ROUTING_RESPONSE);
+          jmc_auto::common::adapter::AdapterConfig::ROUTING_RESPONSE);
     }
 
     {
       auto *sub_config = config.add_config();
       sub_config->set_mode(
-          apollo::common::adapter::AdapterConfig::RECEIVE_ONLY);
-      sub_config->set_type(apollo::common::adapter::AdapterConfig::NAVIGATION);
+          jmc_auto::common::adapter::AdapterConfig::RECEIVE_ONLY);
+      sub_config->set_type(jmc_auto::common::adapter::AdapterConfig::NAVIGATION);
     }
 
     AdapterManager::Init(config);
@@ -150,7 +150,7 @@ TEST_F(SimControlTest, Test) {
 
   {
     Clock::SetMode(Clock::MOCK);
-    const auto timestamp = apollo::common::time::From(100.01);
+    const auto timestamp = jmc_auto::common::time::From(100.01);
     Clock::SetNow(timestamp.time_since_epoch());
     sim_control_->RunOnce();
 
@@ -201,4 +201,4 @@ TEST_F(SimControlTest, Test) {
 }
 
 }  // namespace dreamview
-}  // namespace apollo
+}  // namespace jmc_auto

@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -24,7 +24,7 @@
 #include "modules/common/log.h"
 #include "modules/common/util/string_util.h"
 
-namespace apollo {
+namespace jmc_auto {
 namespace common {
 namespace util {
 
@@ -81,4 +81,4 @@ Status HttpClient::Post(const std::string &url, const Json &json,
 
 }  // namespace util
 }  // namespace common
-}  // namespace apollo
+}  // namespace jmc_auto

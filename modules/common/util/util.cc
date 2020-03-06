@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,7 +19,7 @@
 #include <cmath>
 #include <vector>
 
-namespace apollo {
+namespace jmc_auto {
 namespace common {
 namespace util {
 
@@ -54,7 +54,7 @@ PointENU MakePointENU(const math::Vec2d& xy) {
   return point_enu;
 }
 
-apollo::perception::Point MakePerceptionPoint(const double x, const double y,
+jmc_auto::perception::Point MakePerceptionPoint(const double x, const double y,
                                               const double z) {
   perception::Point point3d;
   point3d.set_x(x);
@@ -105,4 +105,4 @@ PathPoint GetWeightedAverageOfTwoPathPoints(const PathPoint& p1,
 
 }  // namespace util
 }  // namespace common
-}  // namespace apollo
+}  // namespace jmc_auto

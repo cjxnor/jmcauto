@@ -1,6 +1,6 @@
 syntax = "proto2";
 
-package apollo.dreamview;
+package jmc_auto.dreamview;
 
 message PointCloud {
   repeated float num = 1;

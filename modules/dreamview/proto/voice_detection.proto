@@ -1,12 +1,12 @@
 syntax = "proto2";
 
-package apollo.dreamview;
+package jmc_auto.dreamview;
 
 import "modules/dreamview/proto/hmi_config.proto";
 
 message VoiceDetectionConf {
   optional string snowboy_resource = 1
-      [default = "/usr/local/apollo/snowboy/resources/common.res"];
+      [default = "/usr/local/jmc_auto/snowboy/resources/common.res"];
   optional float audio_gain = 2 [default = 1];
   optional float sensitivity = 3 [default = 0.75];
 

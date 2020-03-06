@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -27,7 +27,7 @@ int main(int argc, char **argv) {
   google::InitGoogleLogging(argv[0]);
   google::ParseCommandLineFlags(&argc, &argv, true);
 
-  apollo::dreamview::VehicleManager::instance()->UseVehicle(
+  jmc_auto::dreamview::VehicleManager::instance()->UseVehicle(
       FLAGS_vehicle_data_path);
   AINFO << "Switched to vehicle with data from " << FLAGS_vehicle_data_path;
 

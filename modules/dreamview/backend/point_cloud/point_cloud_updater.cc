@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2018 The Apollo Authors. All Rights Reserved.
+ * Copyright 2018 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -27,12 +27,12 @@
 #include "pcl_conversions/pcl_conversions.h"
 #include "third_party/json/json.hpp"
 
-namespace apollo {
+namespace jmc_auto {
 namespace dreamview {
 
-using apollo::common::adapter::AdapterManager;
-using apollo::common::time::Clock;
-using apollo::localization::LocalizationEstimate;
+using jmc_auto::common::adapter::AdapterManager;
+using jmc_auto::common::time::Clock;
+using jmc_auto::localization::LocalizationEstimate;
 using sensor_msgs::PointCloud2;
 using Json = nlohmann::json;
 
@@ -155,4 +155,4 @@ void PointCloudUpdater::UpdateLocalizationTime(
 }
 
 }  // namespace dreamview
-}  // namespace apollo
+}  // namespace jmc_auto

@@ -4,10 +4,10 @@
 Contains code that is not module-specific.
 ```
 
-## apollo_app
+## jmc_auto_app
 ```
-The "apollo_app" build target defines the abstract class ApolloApp,
-which is implemented by all modules, as well as the macro APOLLO_MAIN,
+The "jmc_auto_app" build target defines the abstract class JmcAutoApp,
+which is implemented by all modules, as well as the macro JMC_AUTO_MAIN,
 used to launch each module.
 ```
 
@@ -28,7 +28,7 @@ Adapters are used by the different modules to communicate with one another.
 The AdapterManager class hosts all the specific adapters and manages them.
 Adapters need to be registered with the macro REGISTER_ADAPTER.
 The Adapter class serves as a layer of abstraction between
-Apollo modules and I/O mechanisms (e.g. ROS).
+JmcAuto modules and I/O mechanisms (e.g. ROS).
 ```
 
 

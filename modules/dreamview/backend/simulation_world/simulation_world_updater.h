@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -35,10 +35,10 @@
 #include "modules/routing/proto/poi.pb.h"
 
 /**
- * @namespace apollo::dreamview
- * @brief apollo::dreamview
+ * @namespace jmc_auto::dreamview
+ * @brief jmc_auto::dreamview
  */
-namespace apollo {
+namespace jmc_auto {
 namespace dreamview {
 
 /**
@@ -87,7 +87,7 @@ class SimulationWorldUpdater {
    */
   bool ConstructRoutingRequest(
       const nlohmann::json &json,
-      apollo::routing::RoutingRequest *routing_request);
+      jmc_auto::routing::RoutingRequest *routing_request);
 
   bool ValidateCoordinate(const nlohmann::json &json);
 
@@ -129,7 +129,7 @@ class SimulationWorldUpdater {
   SimControl *sim_control_ = nullptr;
 
   // End point for requesting default route
-  apollo::routing::POI poi_;
+  jmc_auto::routing::POI poi_;
 
   // The simulation_world in wire format to be pushed to frontend, which is
   // updated by timer.
@@ -145,6 +145,6 @@ class SimulationWorldUpdater {
 };
 
 }  // namespace dreamview
-}  // namespace apollo
+}  // namespace jmc_auto
 
 #endif  // MODULES_DREAMVIEW_BACKEND_SIMULATION_WORLD_SIM_WORLD_UPDATER_H_

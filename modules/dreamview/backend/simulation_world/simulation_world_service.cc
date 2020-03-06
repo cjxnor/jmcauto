@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -41,42 +41,42 @@
 #include "modules/planning/proto/planning_internal.pb.h"
 #include "modules/prediction/proto/prediction_obstacle.pb.h"
 
-namespace apollo {
+namespace jmc_auto {
 namespace dreamview {
 
-using apollo::canbus::Chassis;
-using apollo::common::DriveEvent;
-using apollo::common::PathPoint;
-using apollo::common::Point3D;
-using apollo::common::PointENU;
-using apollo::common::TrajectoryPoint;
-using apollo::common::VehicleConfigHelper;
-using apollo::common::adapter::AdapterManager;
-using apollo::common::monitor::MonitorMessage;
-using apollo::common::monitor::MonitorMessageItem;
-using apollo::common::time::Clock;
-using apollo::common::time::ToSecond;
-using apollo::common::time::millis;
-using apollo::common::util::DownsampleByAngle;
-using apollo::common::util::GetProtoFromFile;
-using apollo::control::ControlCommand;
-using apollo::hdmap::Curve;
-using apollo::hdmap::Map;
-using apollo::hdmap::Path;
-using apollo::localization::Gps;
-using apollo::localization::LocalizationEstimate;
-using apollo::perception::PerceptionObstacle;
-using apollo::perception::PerceptionObstacles;
-using apollo::perception::TrafficLightDetection;
-using apollo::planning::ADCTrajectory;
-using apollo::planning::DecisionResult;
-using apollo::planning::StopReasonCode;
-using apollo::planning_internal::PlanningData;
-using apollo::prediction::PredictionObstacle;
-using apollo::prediction::PredictionObstacles;
-using apollo::relative_map::MapMsg;
-using apollo::relative_map::NavigationInfo;
-using apollo::routing::RoutingResponse;
+using jmc_auto::canbus::Chassis;
+using jmc_auto::common::DriveEvent;
+using jmc_auto::common::PathPoint;
+using jmc_auto::common::Point3D;
+using jmc_auto::common::PointENU;
+using jmc_auto::common::TrajectoryPoint;
+using jmc_auto::common::VehicleConfigHelper;
+using jmc_auto::common::adapter::AdapterManager;
+using jmc_auto::common::monitor::MonitorMessage;
+using jmc_auto::common::monitor::MonitorMessageItem;
+using jmc_auto::common::time::Clock;
+using jmc_auto::common::time::ToSecond;
+using jmc_auto::common::time::millis;
+using jmc_auto::common::util::DownsampleByAngle;
+using jmc_auto::common::util::GetProtoFromFile;
+using jmc_auto::control::ControlCommand;
+using jmc_auto::hdmap::Curve;
+using jmc_auto::hdmap::Map;
+using jmc_auto::hdmap::Path;
+using jmc_auto::localization::Gps;
+using jmc_auto::localization::LocalizationEstimate;
+using jmc_auto::perception::PerceptionObstacle;
+using jmc_auto::perception::PerceptionObstacles;
+using jmc_auto::perception::TrafficLightDetection;
+using jmc_auto::planning::ADCTrajectory;
+using jmc_auto::planning::DecisionResult;
+using jmc_auto::planning::StopReasonCode;
+using jmc_auto::planning_internal::PlanningData;
+using jmc_auto::prediction::PredictionObstacle;
+using jmc_auto::prediction::PredictionObstacles;
+using jmc_auto::relative_map::MapMsg;
+using jmc_auto::relative_map::NavigationInfo;
+using jmc_auto::routing::RoutingResponse;
 
 using Json = nlohmann::json;
 using ::google::protobuf::util::MessageToJsonString;
@@ -184,12 +184,12 @@ void SetStopReason(const StopReasonCode &reason_code, Decision *decision) {
   }
 }
 
-void UpdateTurnSignal(const apollo::common::VehicleSignal &signal,
+void UpdateTurnSignal(const jmc_auto::common::VehicleSignal &signal,
                       Object *auto_driving_car) {
-  if (signal.turn_signal() == apollo::common::VehicleSignal::TURN_LEFT) {
+  if (signal.turn_signal() == jmc_auto::common::VehicleSignal::TURN_LEFT) {
     auto_driving_car->set_current_signal("LEFT");
   } else if (signal.turn_signal() ==
-             apollo::common::VehicleSignal::TURN_RIGHT) {
+             jmc_auto::common::VehicleSignal::TURN_RIGHT) {
     auto_driving_car->set_current_signal("RIGHT");
   } else if (signal.emergency_light()) {
     auto_driving_car->set_current_signal("EMERGENCY");
@@ -295,7 +295,7 @@ void SimulationWorldService::Update() {
   UpdateDelays();
 
   world_.set_sequence_num(world_.sequence_num() + 1);
-  world_.set_timestamp(apollo::common::time::AsInt64<millis>(Clock::Now()));
+  world_.set_timestamp(jmc_auto::common::time::AsInt64<millis>(Clock::Now()));
 }
 
 void SimulationWorldService::UpdateDelays() {
@@ -331,7 +331,7 @@ Json SimulationWorldService::GetUpdateAsJson(double radius) const {
 
   Json update;
   update["type"] = "SimWorldUpdate";
-  update["timestamp"] = apollo::common::time::AsInt64<millis>(Clock::Now());
+  update["timestamp"] = jmc_auto::common::time::AsInt64<millis>(Clock::Now());
   update["world"] = sim_world_json_string;
 
   return update;
@@ -340,7 +340,7 @@ Json SimulationWorldService::GetUpdateAsJson(double radius) const {
 void SimulationWorldService::GetMapElementIds(double radius,
                                               MapElementIds *ids) const {
   // Gather required map element ids based on current location.
-  apollo::common::PointENU point;
+  jmc_auto::common::PointENU point;
   const auto &adc = world_.auto_driving_car();
   point.set_x(adc.position_x() + map_service_->GetXOffset());
   point.set_y(adc.position_y() + map_service_->GetYOffset());
@@ -422,7 +422,7 @@ void SimulationWorldService::UpdateSimulationWorld(const Gps &gps) {
   gps_position->set_position_y(pose.position().y() +
                                map_service_->GetYOffset());
 
-  double heading = apollo::common::math::QuaternionToHeading(
+  double heading = jmc_auto::common::math::QuaternionToHeading(
       pose.orientation().qw(), pose.orientation().qx(), pose.orientation().qy(),
       pose.orientation().qz());
   gps_position->set_heading(heading);
@@ -462,7 +462,7 @@ Object &SimulationWorldService::CreateWorldObjectIfAbsent(
   const std::string id = std::to_string(obstacle.id());
   // Create a new world object and put it into object map if the id does not
   // exist in the map yet.
-  if (!apollo::common::util::ContainsKey(obj_map_, id)) {
+  if (!jmc_auto::common::util::ContainsKey(obj_map_, id)) {
     Object &world_obj = obj_map_[id];
     SetObstacleInfo(obstacle, &world_obj);
     SetObstaclePolygon(obstacle, &world_obj);
@@ -500,7 +500,7 @@ void SimulationWorldService::SetObstaclePolygon(
     return;
   }
 
-  using apollo::common::util::PairHash;
+  using jmc_auto::common::util::PairHash;
   std::unordered_set<std::pair<double, double>, PairHash> seen_points;
   world_object->clear_polygon_point();
   for (const auto &point : obstacle.polygon_point()) {
@@ -538,7 +538,7 @@ void SimulationWorldService::UpdateSimulationWorld(
   if (traffic_light_detection.traffic_light_size() > 0) {
     const auto &traffic_light = traffic_light_detection.traffic_light(0);
     signal->set_current_signal(
-        apollo::perception::TrafficLight_Color_Name(traffic_light.color()));
+        jmc_auto::perception::TrafficLight_Color_Name(traffic_light.color()));
   } else {
     signal->set_current_signal("");
   }
@@ -580,9 +580,9 @@ void SimulationWorldService::UpdatePlanningTrajectory(
 }
 
 void SimulationWorldService::UpdateMainStopDecision(
-    const apollo::planning::MainDecision &main_decision,
+    const jmc_auto::planning::MainDecision &main_decision,
     double update_timestamp_sec, Object *world_main_decision) {
-  apollo::common::math::Vec2d stop_pt;
+  jmc_auto::common::math::Vec2d stop_pt;
   double stop_heading = 0.0;
   auto decision = world_main_decision->add_decision();
   decision->set_type(Decision::STOP);
@@ -603,7 +603,7 @@ void SimulationWorldService::UpdateMainStopDecision(
     world_.mutable_auto_driving_car()->set_current_signal("EMERGENCY");
   } else {
     // Normal stop.
-    const apollo::planning::MainStop &stop = main_decision.stop();
+    const jmc_auto::planning::MainStop &stop = main_decision.stop();
     stop_pt.set_x(stop.stop_point().x());
     stop_pt.set_y(stop.stop_point().y());
     stop_heading = stop.stop_heading();
@@ -626,8 +626,8 @@ template <typename MainDecision>
 void SimulationWorldService::UpdateMainChangeLaneDecision(
     const MainDecision &decision, Object *world_main_decision) {
   if (decision.has_change_lane_type() &&
-      (decision.change_lane_type() == apollo::routing::ChangeLaneType::LEFT ||
-       decision.change_lane_type() == apollo::routing::ChangeLaneType::RIGHT)) {
+      (decision.change_lane_type() == jmc_auto::routing::ChangeLaneType::LEFT ||
+       decision.change_lane_type() == jmc_auto::routing::ChangeLaneType::RIGHT)) {
     auto *change_lane_decision = world_main_decision->add_decision();
     change_lane_decision->set_change_lane_type(decision.change_lane_type());
     change_lane_decision->set_position_x(
@@ -639,9 +639,9 @@ void SimulationWorldService::UpdateMainChangeLaneDecision(
 }
 
 bool SimulationWorldService::LocateMarker(
-    const apollo::planning::ObjectDecisionType &decision,
+    const jmc_auto::planning::ObjectDecisionType &decision,
     Decision *world_decision) {
-  apollo::common::PointENU fence_point;
+  jmc_auto::common::PointENU fence_point;
   double heading;
   if (decision.has_stop() && decision.stop().has_stop_point()) {
     world_decision->set_type(Decision_Type_STOP);
@@ -670,17 +670,17 @@ bool SimulationWorldService::LocateMarker(
 }
 
 void SimulationWorldService::FindNudgeRegion(
-    const apollo::planning::ObjectDecisionType &decision,
+    const jmc_auto::planning::ObjectDecisionType &decision,
     const Object &world_obj, Decision *world_decision) {
-  std::vector<apollo::common::math::Vec2d> points;
+  std::vector<jmc_auto::common::math::Vec2d> points;
   for (auto &polygon_pt : world_obj.polygon_point()) {
     points.emplace_back(polygon_pt.x() + map_service_->GetXOffset(),
                         polygon_pt.y() + map_service_->GetYOffset());
   }
-  const apollo::common::math::Polygon2d obj_polygon(points);
-  const apollo::common::math::Polygon2d &nudge_polygon =
+  const jmc_auto::common::math::Polygon2d obj_polygon(points);
+  const jmc_auto::common::math::Polygon2d &nudge_polygon =
       obj_polygon.ExpandByDistance(std::fabs(decision.nudge().distance_l()));
-  const std::vector<apollo::common::math::Vec2d> &nudge_points =
+  const std::vector<jmc_auto::common::math::Vec2d> &nudge_points =
       nudge_polygon.points();
   for (auto &nudge_pt : nudge_points) {
     PolygonPoint *poly_pt = world_decision->add_polygon_point();
@@ -739,7 +739,7 @@ void SimulationWorldService::UpdateDecision(const DecisionResult &decision_res,
             // flag yielded obstacles
             for (auto obstacle_id : decision.stop().wait_for_obstacle()) {
               std::vector<std::string> id_segments;
-              apollo::common::util::split(obstacle_id, '_', &id_segments);
+              jmc_auto::common::util::split(obstacle_id, '_', &id_segments);
               if (id_segments.size() > 0) {
                 obj_map_[id_segments[0]].set_yielded_obstacle(true);
               }
@@ -1074,4 +1074,4 @@ void SimulationWorldService::UpdateSimulationWorld(const MapMsg &map_msg) {
 }
 
 }  // namespace dreamview
-}  // namespace apollo
+}  // namespace jmc_auto

@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -21,7 +21,7 @@
 #include "modules/common/log.h"
 #include "modules/monitor/hardware/can/esdcan/esdcan_err_str.h"
 
-namespace apollo {
+namespace jmc_auto {
 namespace monitor {
 namespace hw {
 
@@ -124,4 +124,4 @@ void EsdCanDetails::print_test_result(std::ostream &os) {
 
 }  // namespace hw
 }  // namespace monitor
-}  // namespace apollo
+}  // namespace jmc_auto

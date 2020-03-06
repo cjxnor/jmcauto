@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -27,10 +27,10 @@ DEFINE_string(can_hardware_name, "CAN", "Name of the CAN hardware.");
 DEFINE_string(can_monitor_name, "CanMonitor", "Name of the CAN monitor.");
 DEFINE_double(can_monitor_interval, 3, "CAN status checking interval (s).");
 
-namespace apollo {
+namespace jmc_auto {
 namespace monitor {
 
-using apollo::canbus::CanbusConf;
+using jmc_auto::canbus::CanbusConf;
 
 CanMonitor::CanMonitor() : RecurrentRunner(FLAGS_can_monitor_name,
                                            FLAGS_can_monitor_interval) {
@@ -41,7 +41,7 @@ void CanMonitor::RunOnce(const double current_time) {
       FLAGS_can_hardware_name);
 
   CanbusConf canbus_conf;
-  CHECK(apollo::common::util::GetProtoFromFile(FLAGS_canbus_conf_file,
+  CHECK(jmc_auto::common::util::GetProtoFromFile(FLAGS_canbus_conf_file,
                                                &canbus_conf));
 
   auto *can_chk_factory = CanCheckerFactory::instance();
@@ -64,4 +64,4 @@ void CanMonitor::RunOnce(const double current_time) {
 }
 
 }  // namespace monitor
-}  // namespace apollo
+}  // namespace jmc_auto

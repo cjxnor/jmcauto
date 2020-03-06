@@ -1,7 +1,7 @@
 # Customize Your Own HMI
 
 HMIWorker is a standalone singleton which processes HMI actions. If you want to
-have a customized HMI instead the one integrated with Apollo Dreamview, just
+have a customized HMI instead the one integrated with JmcAuto Dreamview, just
 develope a frontend and send operations to the backend which delegates to
 HMIWorker.
 

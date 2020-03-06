@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -82,10 +82,10 @@ inline typename _MakeUniq<_Tp>::__invalid_type make_unique(_Args&&...) = delete;
 #endif
 
 /**
- * @namespace apollo::common::util
- * @brief apollo::common::util
+ * @namespace jmc_auto::common::util
+ * @brief jmc_auto::common::util
  */
-namespace apollo {
+namespace jmc_auto {
 namespace common {
 namespace util {
 template <typename ProtoA, typename ProtoB>
@@ -124,7 +124,7 @@ PointENU operator+(const PointENU enu, const math::Vec2d& xy);
 
 PointENU MakePointENU(const math::Vec2d& xy);
 
-apollo::perception::Point MakePerceptionPoint(const double x, const double y,
+jmc_auto::perception::Point MakePerceptionPoint(const double x, const double y,
                                               const double z);
 
 SpeedPoint MakeSpeedPoint(const double s, const double t, const double v,
@@ -255,7 +255,7 @@ void QuaternionToRotationMatrix(const T* quat, T* R) {
 
 }  // namespace util
 }  // namespace common
-}  // namespace apollo
+}  // namespace jmc_auto
 
 template <typename A, typename B>
 std::ostream& operator<<(std::ostream& os, std::pair<A, B>& p) {

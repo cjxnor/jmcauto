@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -28,7 +28,7 @@ DEFINE_string(process_monitor_name, "ProcessMonitor",
 DEFINE_double(process_monitor_interval, 1.5,
               "Process status checking interval (s).");
 
-namespace apollo {
+namespace jmc_auto {
 namespace monitor {
 namespace {
 
@@ -84,7 +84,7 @@ void ProcessMonitor::UpdateModule(
 
   if (status->process_status().running()) {
     // The process stopped. Send monitor log.
-    const std::string msg = apollo::common::util::StrCat(
+    const std::string msg = jmc_auto::common::util::StrCat(
         module_name, " process stopped!");
     // In autonomous driving mode, it's a critical error. Or else just warn.
     if (MonitorManager::IsInAutonomousDriving()) {
@@ -98,4 +98,4 @@ void ProcessMonitor::UpdateModule(
 }
 
 }  // namespace monitor
-}  // namespace apollo
+}  // namespace jmc_auto

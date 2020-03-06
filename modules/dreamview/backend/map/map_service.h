@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -32,10 +32,10 @@
 #include "third_party/json/json.hpp"
 
 /**
- * @namespace apollo::dreamview
- * @brief apollo::dreamview
+ * @namespace jmc_auto::dreamview
+ * @brief jmc_auto::dreamview
  */
-namespace apollo {
+namespace jmc_auto {
 namespace dreamview {
 
 class MapService {
@@ -49,11 +49,11 @@ class MapService {
     return y_offset_;
   }
 
-  void CollectMapElementIds(const apollo::common::PointENU &point,
+  void CollectMapElementIds(const jmc_auto::common::PointENU &point,
                             double raidus, MapElementIds *ids) const;
 
-  bool GetPathsFromRouting(const apollo::routing::RoutingResponse &routing,
-                           std::vector<apollo::hdmap::Path> *paths) const;
+  bool GetPathsFromRouting(const jmc_auto::routing::RoutingResponse &routing,
+                           std::vector<jmc_auto::hdmap::Path> *paths) const;
 
   // The returned value is of a hdmap::Map proto. This
   // makes it easy to convert to a JSON object and to send to the
@@ -64,7 +64,7 @@ class MapService {
                                double *s) const;
 
   // Get a point on the map to serve as dummy start point of SimControl
-  bool GetStartPoint(apollo::common::PointENU *start_point) const;
+  bool GetStartPoint(jmc_auto::common::PointENU *start_point) const;
 
   /**
    * @brief The function fills out proper routing lane waypoint
@@ -85,14 +85,14 @@ class MapService {
  private:
   void UpdateOffsets();
   bool GetNearestLane(const double x, const double y,
-                      apollo::hdmap::LaneInfoConstPtr *nearest_lane,
+                      jmc_auto::hdmap::LaneInfoConstPtr *nearest_lane,
                       double *nearest_s, double *nearest_l) const;
 
   bool CreatePathsFromRouting(const routing::RoutingResponse &routing,
-                              std::vector<apollo::hdmap::Path> *paths) const;
+                              std::vector<jmc_auto::hdmap::Path> *paths) const;
 
   bool AddPathFromPassageRegion(const routing::Passage &passage_region,
-                                std::vector<apollo::hdmap::Path> *paths) const;
+                                std::vector<jmc_auto::hdmap::Path> *paths) const;
 
   static const char kMetaFileName[];
 
@@ -110,6 +110,6 @@ class MapService {
 };
 
 }  // namespace dreamview
-}  // namespace apollo
+}  // namespace jmc_auto
 
 #endif  // MODULES_DREAMVIEW_BACKEND_MAP_MAP_SERVICE_H_

@@ -7,7 +7,7 @@ cc_library(
     srcs = ["guardian.cc"],
     hdrs = ["guardian.h"],
     deps = [
-        "//modules/common:apollo_app",
+        "//modules/common:jmc_auto_app",
         "//modules/common:log",
         "//modules/common/adapters:adapter_manager",
         "//modules/guardian/common:guardian_gflags",

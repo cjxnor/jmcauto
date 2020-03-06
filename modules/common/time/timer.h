@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -23,7 +23,7 @@
 
 #include "modules/common/macro.h"
 
-namespace apollo {
+namespace jmc_auto {
 namespace common {
 namespace time {
 
@@ -65,13 +65,13 @@ class TimerWrapper {
 
 }  // namespace time
 }  // namespace common
-}  // namespace apollo
+}  // namespace jmc_auto
 
 #define PERF_FUNCTION(function_name) \
-  apollo::common::time::TimerWrapper _timer_wrapper_(function_name)
+  jmc_auto::common::time::TimerWrapper _timer_wrapper_(function_name)
 
 #define PERF_BLOCK_START()             \
-  apollo::common::time::Timer _timer_; \
+  jmc_auto::common::time::Timer _timer_; \
   _timer_.Start()
 
 #define PERF_BLOCK_END(msg) _timer_.End(msg)

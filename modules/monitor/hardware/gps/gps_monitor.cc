@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -33,11 +33,11 @@ DEFINE_double(acceptable_gnss_best_pose_std_dev, 0.5,
 DEFINE_double(acceptable_gnss_best_pose_unstable_duration, 120,
               "Acceptable Gnss BestPose unstable duration in seconds.");
 
-namespace apollo {
+namespace jmc_auto {
 namespace monitor {
 
-using apollo::common::adapter::AdapterManager;
-using apollo::drivers::gnss_status::InsStatus;
+using jmc_auto::common::adapter::AdapterManager;
+using jmc_auto::drivers::gnss_status::InsStatus;
 
 GpsMonitor::GpsMonitor() : RecurrentRunner(FLAGS_gps_monitor_name,
                                            FLAGS_gps_monitor_interval) {
@@ -123,4 +123,4 @@ void GpsMonitor::RunOnce(const double current_time) {
 }
 
 }  // namespace monitor
-}  // namespace apollo
+}  // namespace jmc_auto

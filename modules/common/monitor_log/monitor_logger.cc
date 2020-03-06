@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,11 +17,11 @@
 
 #include "modules/common/adapters/adapter_manager.h"
 
-namespace apollo {
+namespace jmc_auto {
 namespace common {
 namespace monitor {
 
-using apollo::common::adapter::AdapterManager;
+using jmc_auto::common::adapter::AdapterManager;
 
 void MonitorLogger::Publish(const std::vector<MessageItem> &messages) const {
   // compose a monitor message
@@ -52,4 +52,4 @@ void MonitorLogger::DoPublish(MonitorMessage *message) const {
 
 }  // namespace monitor
 }  // namespace common
-}  // namespace apollo
+}  // namespace jmc_auto

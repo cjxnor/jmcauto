@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -33,10 +33,10 @@
 #include "modules/dreamview/backend/sim_control/sim_control_interface.h"
 
 /**
- * @namespace apollo::dreamview
- * @brief apollo::dreamview
+ * @namespace jmc_auto::dreamview
+ * @brief jmc_auto::dreamview
  */
-namespace apollo {
+namespace jmc_auto {
 namespace dreamview {
 
 /**
@@ -81,23 +81,23 @@ class SimControl : SimControlInterface {
   void RunOnce() override;
 
  private:
-  void OnPlanning(const apollo::planning::ADCTrajectory &trajectory);
-  void OnRoutingResponse(const apollo::routing::RoutingResponse &routing);
+  void OnPlanning(const jmc_auto::planning::ADCTrajectory &trajectory);
+  void OnRoutingResponse(const jmc_auto::routing::RoutingResponse &routing);
   void OnReceiveNavigationInfo(
       const relative_map::NavigationInfo &navigation_info);
 
   /**
    * @brief Predict the next trajectory point using perfect control model
    */
-  bool PerfectControlModel(apollo::common::TrajectoryPoint *point);
+  bool PerfectControlModel(jmc_auto::common::TrajectoryPoint *point);
 
   void PublishChassis(double cur_speed);
 
-  void PublishLocalization(const apollo::common::TrajectoryPoint &point);
+  void PublishLocalization(const jmc_auto::common::TrajectoryPoint &point);
 
   // Reset the start point, which can be a dummy point on the map or received
   // from the routing module.
-  void SetStartPoint(const apollo::common::TrajectoryPoint &point);
+  void SetStartPoint(const jmc_auto::common::TrajectoryPoint &point);
 
   void Freeze();
 
@@ -114,7 +114,7 @@ class SimControl : SimControlInterface {
   static constexpr double kSimControlInterval = 0.01;
 
   // The latest received planning trajectory.
-  apollo::planning::ADCTrajectory current_trajectory_;
+  jmc_auto::planning::ADCTrajectory current_trajectory_;
   // The index of the previous and next point with regard to the
   // current_trajectory.
   int prev_point_index_ = 0;
@@ -133,10 +133,10 @@ class SimControl : SimControlInterface {
   bool inited_ = false;
 
   // The header of the routing planning is following.
-  apollo::common::Header current_routing_header_;
+  jmc_auto::common::Header current_routing_header_;
 
-  apollo::common::TrajectoryPoint prev_point_;
-  apollo::common::TrajectoryPoint next_point_;
+  jmc_auto::common::TrajectoryPoint prev_point_;
+  jmc_auto::common::TrajectoryPoint next_point_;
 
   common::PathPoint adc_position_;
 
@@ -152,6 +152,6 @@ class SimControl : SimControlInterface {
 };
 
 }  // namespace dreamview
-}  // namespace apollo
+}  // namespace jmc_auto
 
 #endif  // MODULES_DREAMVIEW_BACKEND_SIM_CONTROL_SIM_CONTROL_H_

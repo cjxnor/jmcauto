@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2018 The Apollo Authors. All Rights Reserved.
+ * Copyright 2018 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -26,7 +26,7 @@
 
 #include "modules/common/log.h"
 
-namespace apollo {
+namespace jmc_auto {
 namespace common {
 namespace math {
 
@@ -203,6 +203,6 @@ inline T HermiteSpline<T, N>::Evaluate(const std::uint32_t order,
 
 }  // namespace math
 }  // namespace common
-}  // namespace apollo
+}  // namespace jmc_auto
 
 #endif  // MODULES_COMMON_MATH_HERMITE_SPLINE_H_

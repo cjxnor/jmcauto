@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2018 The Apollo Authors. All Rights Reserved.
+ * Copyright 2018 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -22,9 +22,9 @@
 
 DECLARE_string(vehicle_data_config_filename);
 
-namespace apollo {
+namespace jmc_auto {
 namespace dreamview {
-using apollo::common::util::StrCat;
+using jmc_auto::common::util::StrCat;
 
 static const char kTestVehicle[] =
     "modules/dreamview/backend/hmi/testdata/vehicle";
@@ -45,14 +45,14 @@ TEST_F(VehicleManagerTest, Failure) {
 }
 
 TEST_F(VehicleManagerTest, Success) {
-  ASSERT_TRUE(apollo::common::util::EnsureDirectory(kTargetDir));
+  ASSERT_TRUE(jmc_auto::common::util::EnsureDirectory(kTargetDir));
 
   EXPECT_TRUE(VehicleManager::instance()->UseVehicle(kTestVehicle));
-  EXPECT_TRUE(apollo::common::util::PathExists(
+  EXPECT_TRUE(jmc_auto::common::util::PathExists(
       StrCat(kTargetDir, "/vehicle_data.pb.txt")));
 
-  ASSERT_TRUE(apollo::common::util::RemoveAllFiles(kTargetDir));
+  ASSERT_TRUE(jmc_auto::common::util::RemoveAllFiles(kTargetDir));
 }
 
 }  // namespace dreamview
-}  // namespace apollo
+}  // namespace jmc_auto

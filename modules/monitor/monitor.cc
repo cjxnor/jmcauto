@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -31,11 +31,11 @@ DEFINE_string(monitor_adapter_config_filename,
 
 DEFINE_double(monitor_running_interval, 0.5, "Monitor running interval.");
 
-namespace apollo {
+namespace jmc_auto {
 namespace monitor {
 
-using apollo::common::Status;
-using apollo::common::adapter::AdapterManager;
+using jmc_auto::common::Status;
+using jmc_auto::common::adapter::AdapterManager;
 using std::make_unique;
 
 Monitor::Monitor() : monitor_thread_(FLAGS_monitor_running_interval) {
@@ -87,4 +87,4 @@ void Monitor::Stop() {
 }
 
 }  // namespace monitor
-}  // namespace apollo
+}  // namespace jmc_auto

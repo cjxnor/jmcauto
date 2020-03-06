@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -31,17 +31,17 @@ DEFINE_bool(enable_safety_mode, true,
             "Whether to enable safety mode which may take over the vehicle on "
             "system failures.");
 
-namespace apollo {
+namespace jmc_auto {
 namespace monitor {
 namespace {
 
-using apollo::common::adapter::AdapterBase;
-using apollo::common::adapter::AdapterConfig;
-using apollo::common::adapter::AdapterManager;
-using apollo::common::util::StrCat;
-using apollo::common::util::StringPrintf;
+using jmc_auto::common::adapter::AdapterBase;
+using jmc_auto::common::adapter::AdapterConfig;
+using jmc_auto::common::adapter::AdapterManager;
+using jmc_auto::common::util::StrCat;
+using jmc_auto::common::util::StringPrintf;
 
-// Status has a *summary* field which is apollo::monitor::Summary.
+// Status has a *summary* field which is jmc_auto::monitor::Summary.
 template <class Status>
 void UpdateStatusSummary(const Summary new_summary, const std::string &new_msg,
                          Status *status) {
@@ -169,4 +169,4 @@ void SummaryMonitor::SummarizeHardware() {
 }
 
 }  // namespace monitor
-}  // namespace apollo
+}  // namespace jmc_auto

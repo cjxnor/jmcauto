@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -21,14 +21,14 @@
 #include "modules/common/util/string_util.h"
 
 DEFINE_string(vehicle_data_config_filename,
-              "/apollo/modules/dreamview/conf/vehicle_data.pb.txt",
+              "/jmc_auto/modules/dreamview/conf/vehicle_data.pb.txt",
               "Vehicle data config file.");
 
-namespace apollo {
+namespace jmc_auto {
 namespace dreamview {
 
-using apollo::common::util::GetProtoFromFile;
-using apollo::common::util::StrCat;
+using jmc_auto::common::util::GetProtoFromFile;
+using jmc_auto::common::util::StrCat;
 
 VehicleManager::VehicleManager() {
   CHECK(GetProtoFromFile(FLAGS_vehicle_data_config_filename, &vehicle_data_))
@@ -36,12 +36,12 @@ VehicleManager::VehicleManager() {
       << FLAGS_vehicle_data_config_filename;
   for (auto &data_file : *vehicle_data_.mutable_data_files()) {
     data_file.set_dest_path(
-        apollo::common::util::TranslatePath(data_file.dest_path()));
+        jmc_auto::common::util::TranslatePath(data_file.dest_path()));
   }
 }
 
 bool VehicleManager::UseVehicle(const std::string &vehicle_data_path) {
-  if (!apollo::common::util::DirectoryExists(vehicle_data_path)) {
+  if (!jmc_auto::common::util::DirectoryExists(vehicle_data_path)) {
     AERROR << "Cannot find vehicle data: " << vehicle_data_path;
     return false;
   }
@@ -51,7 +51,7 @@ bool VehicleManager::UseVehicle(const std::string &vehicle_data_path) {
         StrCat(vehicle_data_path, "/", data_file.source_path());
     const auto &dest_path = data_file.dest_path();
 
-    const bool ret = apollo::common::util::Copy(source_path, dest_path);
+    const bool ret = jmc_auto::common::util::Copy(source_path, dest_path);
     AINFO_IF(ret) << "Copied " << source_path << " to " << dest_path;
   }
 
@@ -65,4 +65,4 @@ bool VehicleManager::UseVehicle(const std::string &vehicle_data_path) {
 }
 
 }  // namespace dreamview
-}  // namespace apollo
+}  // namespace jmc_auto

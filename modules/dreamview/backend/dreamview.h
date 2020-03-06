@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -22,7 +22,7 @@
 
 #include "CivetServer.h"
 
-#include "modules/common/apollo_app.h"
+#include "modules/common/jmc_auto_app.h"
 
 #include "modules/dreamview/backend/handlers/image_handler.h"
 #include "modules/dreamview/backend/handlers/websocket_handler.h"
@@ -33,17 +33,17 @@
 #include "modules/dreamview/backend/simulation_world/simulation_world_updater.h"
 
 /**
- * @namespace apollo::dreamview
- * @brief apollo::dreamview
+ * @namespace jmc_auto::dreamview
+ * @brief jmc_auto::dreamview
  */
-namespace apollo {
+namespace jmc_auto {
 namespace dreamview {
 
-class Dreamview : public apollo::common::ApolloApp {
+class Dreamview : public jmc_auto::common::JmcAutoApp {
  public:
   std::string Name() const override;
-  apollo::common::Status Init() override;
-  apollo::common::Status Start() override;
+  jmc_auto::common::Status Init() override;
+  jmc_auto::common::Status Start() override;
   void Stop() override;
   virtual ~Dreamview() = default;
 
@@ -66,6 +66,6 @@ class Dreamview : public apollo::common::ApolloApp {
 };
 
 }  // namespace dreamview
-}  // namespace apollo
+}  // namespace jmc_auto
 
 #endif  // MODULES_DREAMVIEW_BACKEND_DREAMVIEW_H_

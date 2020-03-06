@@ -2,7 +2,7 @@
  *
  *  Copyright (C) 2014 by Vitaliy Vitsentiy
  *
- *  Modifications Copyright 2017 The Apollo Authors. All Rights Reserved.
+ *  Modifications Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -43,7 +43,7 @@
  * ret is some return type
  */
 
-namespace apollo {
+namespace jmc_auto {
 namespace common {
 namespace util {
 
@@ -285,6 +285,6 @@ class ThreadPool {
 
 }  // namespace util
 }  // namespace common
-}  // namespace apollo
+}  // namespace jmc_auto
 
 #endif  // MODULES_COMMON_UTIL_CTPL_STL_H_

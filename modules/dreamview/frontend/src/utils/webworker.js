@@ -2,12 +2,12 @@ const protobuf = require("protobufjs/light");
 const simWorldRoot = protobuf.Root.fromJSON(
     require("proto_bundle/sim_world_proto_bundle.json")
 );
-const SimWorldMessage = simWorldRoot.lookupType("apollo.dreamview.SimulationWorld");
-const mapMessage = simWorldRoot.lookupType("apollo.hdmap.Map");
+const SimWorldMessage = simWorldRoot.lookupType("jmc_auto.dreamview.SimulationWorld");
+const mapMessage = simWorldRoot.lookupType("jmc_auto.hdmap.Map");
 const pointCloudRoot = protobuf.Root.fromJSON(
     require("proto_bundle/point_cloud_proto_bundle.json")
 );
-const pointCloudMessage = pointCloudRoot.lookupType("apollo.dreamview.PointCloud");
+const pointCloudMessage = pointCloudRoot.lookupType("jmc_auto.dreamview.PointCloud");
 
 self.addEventListener("message", event => {
     let message = null;

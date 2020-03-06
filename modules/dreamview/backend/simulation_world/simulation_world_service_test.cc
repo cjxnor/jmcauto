@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -25,23 +25,23 @@
 
 #include "modules/dreamview/backend/common/dreamview_gflags.h"
 
-using apollo::canbus::Chassis;
-using apollo::common::TrajectoryPoint;
-using apollo::common::monitor::MonitorMessage;
-using apollo::localization::LocalizationEstimate;
-using apollo::perception::PerceptionObstacle;
-using apollo::perception::PerceptionObstacles;
-using apollo::planning::ADCTrajectory;
-using apollo::planning::DecisionResult;
-using apollo::prediction::PredictionObstacle;
-using apollo::prediction::PredictionObstacles;
+using jmc_auto::canbus::Chassis;
+using jmc_auto::common::TrajectoryPoint;
+using jmc_auto::common::monitor::MonitorMessage;
+using jmc_auto::localization::LocalizationEstimate;
+using jmc_auto::perception::PerceptionObstacle;
+using jmc_auto::perception::PerceptionObstacles;
+using jmc_auto::planning::ADCTrajectory;
+using jmc_auto::planning::DecisionResult;
+using jmc_auto::prediction::PredictionObstacle;
+using jmc_auto::prediction::PredictionObstacles;
 
-using apollo::common::adapter::AdapterConfig;
-using apollo::common::adapter::AdapterManager;
-using apollo::common::adapter::AdapterManagerConfig;
-using apollo::common::util::StrCat;
+using jmc_auto::common::adapter::AdapterConfig;
+using jmc_auto::common::adapter::AdapterManager;
+using jmc_auto::common::adapter::AdapterManagerConfig;
+using jmc_auto::common::util::StrCat;
 
-namespace apollo {
+namespace jmc_auto {
 namespace dreamview {
 
 const float kEpsilon = 0.01;
@@ -72,7 +72,7 @@ class SimulationWorldServiceTest : public ::testing::Test {
 
     FLAGS_routing_response_file =
         "modules/dreamview/backend/testdata/routing.pb.txt";
-    apollo::common::VehicleConfigHelper::Init();
+    jmc_auto::common::VehicleConfigHelper::Init();
     sim_world_service_.reset(new SimulationWorldService(map_service_.get()));
   }
 
@@ -160,7 +160,7 @@ TEST_F(SimulationWorldServiceTest, UpdateChassisInfo) {
   chassis.set_brake_percentage(10);
   chassis.set_steering_percentage(25);
   chassis.mutable_signal()->set_turn_signal(
-      apollo::common::VehicleSignal::TURN_RIGHT);
+      jmc_auto::common::VehicleSignal::TURN_RIGHT);
 
   // Commit the update.
   sim_world_service_->UpdateSimulationWorld(chassis);
@@ -189,7 +189,7 @@ TEST_F(SimulationWorldServiceTest, UpdateLocalization) {
   localization.mutable_pose()->mutable_orientation()->set_qw(0.0);
 
   auto pose = localization.pose();
-  auto heading = apollo::common::math::QuaternionToHeading(
+  auto heading = jmc_auto::common::math::QuaternionToHeading(
       pose.orientation().qw(), pose.orientation().qx(), pose.orientation().qy(),
       pose.orientation().qz());
   localization.mutable_pose()->set_heading(heading);
@@ -202,7 +202,7 @@ TEST_F(SimulationWorldServiceTest, UpdateLocalization) {
   EXPECT_DOUBLE_EQ(1.0, car.position_x());
   EXPECT_DOUBLE_EQ(1.5, car.position_y());
   EXPECT_DOUBLE_EQ(
-      apollo::common::math::QuaternionToHeading(0.0, 0.0, 0.0, 0.0),
+      jmc_auto::common::math::QuaternionToHeading(0.0, 0.0, 0.0, 0.0),
       car.heading());
 }
 
@@ -210,23 +210,23 @@ TEST_F(SimulationWorldServiceTest, UpdatePerceptionObstacles) {
   PerceptionObstacles obstacles;
   PerceptionObstacle* obstacle1 = obstacles.add_perception_obstacle();
   obstacle1->set_id(1);
-  apollo::perception::Point* point1 = obstacle1->add_polygon_point();
+  jmc_auto::perception::Point* point1 = obstacle1->add_polygon_point();
   point1->set_x(0.0);
   point1->set_y(0.0);
-  apollo::perception::Point* point2 = obstacle1->add_polygon_point();
+  jmc_auto::perception::Point* point2 = obstacle1->add_polygon_point();
   point2->set_x(0.0);
   point2->set_y(1.0);
-  apollo::perception::Point* point3 = obstacle1->add_polygon_point();
+  jmc_auto::perception::Point* point3 = obstacle1->add_polygon_point();
   point3->set_x(-1.0);
   point3->set_y(0.0);
-  apollo::perception::Point* point4 = obstacle1->add_polygon_point();
+  jmc_auto::perception::Point* point4 = obstacle1->add_polygon_point();
   point4->set_x(-1.0);
   point4->set_y(0.0);
   obstacle1->set_timestamp(1489794020.123);
-  obstacle1->set_type(apollo::perception::PerceptionObstacle_Type_UNKNOWN);
+  obstacle1->set_type(jmc_auto::perception::PerceptionObstacle_Type_UNKNOWN);
   PerceptionObstacle* obstacle2 = obstacles.add_perception_obstacle();
   obstacle2->set_id(2);
-  apollo::perception::Point* point = obstacle2->mutable_position();
+  jmc_auto::perception::Point* point = obstacle2->mutable_position();
   point->set_x(1.0);
   point->set_y(2.0);
   obstacle2->set_theta(3.0);
@@ -235,7 +235,7 @@ TEST_F(SimulationWorldServiceTest, UpdatePerceptionObstacles) {
   obstacle2->set_height(6.0);
   obstacle2->mutable_velocity()->set_x(3.0);
   obstacle2->mutable_velocity()->set_y(4.0);
-  obstacle2->set_type(apollo::perception::PerceptionObstacle_Type_VEHICLE);
+  obstacle2->set_type(jmc_auto::perception::PerceptionObstacle_Type_VEHICLE);
 
   sim_world_service_->UpdateSimulationWorld(obstacles);
   sim_world_service_->world_.clear_object();
@@ -305,22 +305,22 @@ TEST_F(SimulationWorldServiceTest, UpdateDecision) {
   DecisionResult decision_res;
 
   decision_res.mutable_vehicle_signal()->set_turn_signal(
-      apollo::common::VehicleSignal::TURN_RIGHT);
+      jmc_auto::common::VehicleSignal::TURN_RIGHT);
 
-  apollo::planning::MainDecision* main_decision =
+  jmc_auto::planning::MainDecision* main_decision =
       decision_res.mutable_main_decision();
   main_decision->add_target_lane()->set_speed_limit(35);
-  apollo::planning::MainStop* main_stop = main_decision->mutable_stop();
+  jmc_auto::planning::MainStop* main_stop = main_decision->mutable_stop();
   main_stop->mutable_stop_point()->set_x(45678.9);
   main_stop->mutable_stop_point()->set_y(1234567.8);
   main_stop->set_stop_heading(1.234);
   main_stop->set_reason_code(
-      apollo::planning::StopReasonCode::STOP_REASON_CROSSWALK);
+      jmc_auto::planning::StopReasonCode::STOP_REASON_CROSSWALK);
 
-  apollo::planning::ObjectDecisions* obj_decisions =
+  jmc_auto::planning::ObjectDecisions* obj_decisions =
       decision_res.mutable_object_decision();
   // The 1st obstacle is from perception and has 2 decisions: nudge or sidepass.
-  apollo::planning::ObjectDecision* obj_decision1 =
+  jmc_auto::planning::ObjectDecision* obj_decision1 =
       obj_decisions->add_decision();
   obj_decision1->set_perception_id(1);
   Object& perception1 = sim_world_service_->obj_map_["1"];
@@ -345,12 +345,12 @@ TEST_F(SimulationWorldServiceTest, UpdateDecision) {
   obj_decision1->add_object_decision()->mutable_nudge()->set_distance_l(1.8);
   obj_decision1->add_object_decision()->mutable_sidepass();
   // The 2nd obstacle is virtual and has only 1 decision: yield.
-  apollo::planning::ObjectDecision* obj_decision2 =
+  jmc_auto::planning::ObjectDecision* obj_decision2 =
       obj_decisions->add_decision();
   obj_decision2->set_perception_id(2);
-  apollo::planning::ObjectYield* yield =
+  jmc_auto::planning::ObjectYield* yield =
       obj_decision2->add_object_decision()->mutable_yield();
-  apollo::common::PointENU* fence_point = yield->mutable_fence_point();
+  jmc_auto::common::PointENU* fence_point = yield->mutable_fence_point();
   fence_point->set_x(-1859.98);
   fence_point->set_y(-3000.03);
   yield->set_fence_heading(1.3);
@@ -480,4 +480,4 @@ TEST_F(SimulationWorldServiceTest, UpdateRouting) {
 }
 
 }  // namespace dreamview
-}  // namespace apollo
+}  // namespace jmc_auto

@@ -1,6 +1,6 @@
 syntax = "proto2";
 
-package apollo.monitor;
+package jmc_auto.monitor;
 
 import "modules/common/proto/header.proto";
 import "modules/monitor/proto/monitor_conf.proto";
@@ -59,7 +59,7 @@ message ModuleStatus {
 }
 
 message SystemStatus {
-  optional apollo.common.Header header = 1;
+  optional jmc_auto.common.Header header = 1;
   map<string, ModuleStatus> modules = 2;
   map<string, HardwareStatus> hardware = 3;
 

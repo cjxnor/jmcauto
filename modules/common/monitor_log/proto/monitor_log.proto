@@ -1,6 +1,6 @@
 syntax = "proto2";
 
-package apollo.common.monitor;
+package jmc_auto.common.monitor;
 
 import "modules/common/proto/header.proto";
 
@@ -36,7 +36,7 @@ message MonitorMessageItem {
 }
 
 message MonitorMessage {
-  optional apollo.common.Header header = 1;
+  optional jmc_auto.common.Header header = 1;
 
   repeated MonitorMessageItem item = 2;
 }

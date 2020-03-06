@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -24,8 +24,8 @@
 DEFINE_bool(details, false, "prints detailed stats if true, default is false");
 DEFINE_int32(can_id, 0, "can device id, default is 0");
 
-using apollo::monitor::hw::EsdCanDetails;
-namespace _hw = apollo::monitor::hw;
+using jmc_auto::monitor::hw::EsdCanDetails;
+namespace _hw = jmc_auto::monitor::hw;
 
 int main(int argc, char *argv[]) {
   google::SetUsageMessage(

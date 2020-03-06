@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -47,10 +47,10 @@
 #include "std_msgs/String.h"
 
 /**
- * @namespace apollo::common::adapter
- * @brief apollo::common::adapter
+ * @namespace jmc_auto::common::adapter
+ * @brief jmc_auto::common::adapter
  */
-namespace apollo {
+namespace jmc_auto {
 namespace common {
 namespace adapter {
 
@@ -105,9 +105,9 @@ class AdapterBase {
 /**
  * @class Adapter
  * @brief this class serves as the interface and a layer of
- * abstraction for Apollo modules to interact with various I/O (e.g.
+ * abstraction for JmcAuto modules to interact with various I/O (e.g.
  * ROS). The adapter will also store history data, so that other
- * Apollo modules can get access to both the current and the past data
+ * JmcAuto modules can get access to both the current and the past data
  * without having to handle communication protocols directly.
  *
  * \par
@@ -152,12 +152,12 @@ class Adapter : public AdapterBase {
         enable_dump_(FLAGS_enable_adapter_dump),
         dump_path_(dump_dir + "/" + adapter_name) {
     if (HasSequenceNumber<D>()) {
-      if (!apollo::common::util::EnsureDirectory(dump_path_)) {
+      if (!jmc_auto::common::util::EnsureDirectory(dump_path_)) {
         AERROR << "Cannot enable dumping for '" << adapter_name
                << "' adapter because the path " << dump_path_
                << " cannot be created or is not a directory.";
         enable_dump_ = false;
-      } else if (!apollo::common::util::RemoveAllFiles(dump_path_)) {
+      } else if (!jmc_auto::common::util::RemoveAllFiles(dump_path_)) {
         AERROR << "Cannot enable dumping for '" << adapter_name
                << "' adapter because the path " << dump_path_
                << " contains files that cannot be removed.";
@@ -317,7 +317,7 @@ class Adapter : public AdapterBase {
     static_assert(std::is_base_of<google::protobuf::Message, D>::value,
                   "Can only fill header to proto messages!");
     auto* header = data->mutable_header();
-    double timestamp = apollo::common::time::Clock::NowInSeconds();
+    double timestamp = jmc_auto::common::time::Clock::NowInSeconds();
     header->set_module_name(module_name);
     header->set_timestamp_sec(timestamp);
     header->set_sequence_num(++seq_num_);
@@ -338,7 +338,7 @@ class Adapter : public AdapterBase {
     if (last_receive_time_ == 0) {
       return -1;
     } else {
-      return apollo::common::time::Clock::NowInSeconds() - last_receive_time_;
+      return jmc_auto::common::time::Clock::NowInSeconds() - last_receive_time_;
     }
   }
 
@@ -373,7 +373,7 @@ class Adapter : public AdapterBase {
   template <class T>
   bool FeedFile(const std::string& message_file, IdentifierType<T>) {
     D data;
-    if (!apollo::common::util::GetProtoFromFile(message_file, &data)) {
+    if (!jmc_auto::common::util::GetProtoFromFile(message_file, &data)) {
       AERROR << "Unable to parse input pb file " << message_file;
       return false;
     }
@@ -469,7 +469,7 @@ class Adapter : public AdapterBase {
    * @param message the newly received message.
    */
   void RosCallback(DataPtr message) {
-    last_receive_time_ = apollo::common::time::Clock::NowInSeconds();
+    last_receive_time_ = jmc_auto::common::time::Clock::NowInSeconds();
     EnqueueData(message);
     FireCallbacks(*message);
   }
@@ -546,6 +546,6 @@ class Adapter : public AdapterBase {
 
 }  // namespace adapter
 }  // namespace common
-}  // namespace apollo
+}  // namespace jmc_auto
 
 #endif  // MODULES_ADAPTERS_ADAPTER_H_

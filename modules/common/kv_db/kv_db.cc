@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -22,9 +22,9 @@
 #include "modules/common/util/file.h"
 #include "modules/common/util/util.h"
 
-DEFINE_string(kv_db_path, "/apollo/data/kv_db", "Path to param DB file.");
+DEFINE_string(kv_db_path, "/jmc_auto/data/kv_db", "Path to param DB file.");
 
-namespace apollo {
+namespace jmc_auto {
 namespace common {
 namespace {
 
@@ -53,7 +53,7 @@ leveldb::Options DBOptions() {
 }  // namespace
 
 std::unique_ptr<leveldb::DB> KVDB::GetDB() {
-  if (!apollo::common::util::EnsureDirectory(FLAGS_kv_db_path)) {
+  if (!jmc_auto::common::util::EnsureDirectory(FLAGS_kv_db_path)) {
     AERROR << "Cannot create KV DB directory: " << FLAGS_kv_db_path;
     return nullptr;
   }
@@ -127,4 +127,4 @@ std::string KVDB::Get(const std::string &key,
 }
 
 }  // namespace common
-}  // namespace apollo
+}  // namespace jmc_auto

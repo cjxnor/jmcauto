@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -23,7 +23,7 @@
 #include "modules/common/adapters/adapter_gflags.h"
 #include "modules/localization/proto/localization.pb.h"
 
-namespace apollo {
+namespace jmc_auto {
 namespace common {
 namespace adapter {
 
@@ -151,13 +151,13 @@ TEST(AdapterTest, Dump) {
 
   msg.mutable_header()->set_sequence_num(17);
   adapter.OnReceive(msg);
-  apollo::common::util::GetProtoFromASCIIFile(temp_dir + "/local/17.pb.txt",
+  jmc_auto::common::util::GetProtoFromASCIIFile(temp_dir + "/local/17.pb.txt",
                                               &loaded);
   EXPECT_EQ(17, loaded.header().sequence_num());
 
   msg.mutable_header()->set_sequence_num(23);
   adapter.OnReceive(msg);
-  apollo::common::util::GetProtoFromASCIIFile(temp_dir + "/local/23.pb.txt",
+  jmc_auto::common::util::GetProtoFromASCIIFile(temp_dir + "/local/23.pb.txt",
                                               &loaded);
   EXPECT_EQ(23, loaded.header().sequence_num());
   adapter.Observe();
@@ -166,4 +166,4 @@ TEST(AdapterTest, Dump) {
 
 }  // namespace adapter
 }  // namespace common
-}  // namespace apollo
+}  // namespace jmc_auto

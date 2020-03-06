@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2018 The Apollo Authors. All Rights Reserved.
+ * Copyright 2018 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -23,16 +23,16 @@
 #include "modules/guardian/common/guardian_gflags.h"
 #include "ros/include/ros/ros.h"
 
-namespace apollo {
+namespace jmc_auto {
 namespace guardian {
 
-using apollo::canbus::Chassis;
-using apollo::common::ErrorCode;
-using apollo::common::Status;
-using apollo::common::adapter::AdapterManager;
-using apollo::control::ControlCommand;
-using apollo::guardian::GuardianCommand;
-using apollo::monitor::SystemStatus;
+using jmc_auto::canbus::Chassis;
+using jmc_auto::common::ErrorCode;
+using jmc_auto::common::Status;
+using jmc_auto::common::adapter::AdapterManager;
+using jmc_auto::control::ControlCommand;
+using jmc_auto::guardian::GuardianCommand;
+using jmc_auto::monitor::SystemStatus;
 
 std::string Guardian::Name() const { return FLAGS_module_name; }
 
@@ -150,4 +150,4 @@ void Guardian::TriggerSafetyMode() {
 }
 
 }  // namespace guardian
-}  // namespace apollo
+}  // namespace jmc_auto

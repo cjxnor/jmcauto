@@ -1,6 +1,6 @@
 syntax = "proto2";
 
-package apollo.common;
+package jmc_auto.common;
 
 import "modules/canbus/proto/chassis.proto";
 import "modules/localization/proto/pose.proto";
@@ -18,7 +18,7 @@ message VehicleState {
   optional double linear_velocity = 10 [default =0.0];
   optional double angular_velocity = 11 [default =0.0];
   optional double linear_acceleration = 12 [default =0.0];
-  optional apollo.canbus.Chassis.GearPosition gear = 13;
-  optional apollo.canbus.Chassis.DrivingMode driving_mode = 14;
-  optional apollo.localization.Pose pose = 15;
+  optional jmc_auto.canbus.Chassis.GearPosition gear = 13;
+  optional jmc_auto.canbus.Chassis.DrivingMode driving_mode = 14;
+  optional jmc_auto.localization.Pose pose = 15;
 }

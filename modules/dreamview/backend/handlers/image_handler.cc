@@ -1,4 +1,4 @@
-/* Copyright 2017 The Apollo Authors. All Rights Reserved.
+/* Copyright 2017 The JmcAuto Authors. All Rights Reserved.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -25,10 +25,10 @@ limitations under the License.
 
 #include "opencv2/opencv.hpp"
 
-namespace apollo {
+namespace jmc_auto {
 namespace dreamview {
 
-using apollo::common::adapter::AdapterManager;
+using jmc_auto::common::adapter::AdapterManager;
 
 constexpr double ImageHandler::kImageScale;
 
@@ -45,7 +45,7 @@ void ImageHandler::OnImage(const sensor_msgs::Image &image) {
 
   unsigned char *yuv = (unsigned char *)&(image.data[0]);
   auto mat = cv::Mat(image.height, image.width, CV_8UC3);
-  apollo::perception::traffic_light::Yuyv2rgb(yuv, mat.data,
+  jmc_auto::perception::traffic_light::Yuyv2rgb(yuv, mat.data,
                                               image.height * image.width);
 
   cv::cvtColor(mat, mat, CV_RGB2BGR);
@@ -131,4 +131,4 @@ bool ImageHandler::handleGet(CivetServer *server, struct mg_connection *conn) {
 }
 
 }  // namespace dreamview
-}  // namespace apollo
+}  // namespace jmc_auto

@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -40,10 +40,10 @@
 #include "modules/common/proto/pnc_point.pb.h"
 
 /**
- * @namespace apollo::dreamview
- * @brief apollo::dreamview
+ * @namespace jmc_auto::dreamview
+ * @brief jmc_auto::dreamview
  */
-namespace apollo {
+namespace jmc_auto {
 namespace dreamview {
 
 /**
@@ -126,15 +126,15 @@ class SimulationWorldService {
    *        modules/common/monitor_log/proto/monitor_log.proto
    */
   void PublishMonitorMessage(
-      apollo::common::monitor::MonitorMessageItem::LogLevel log_level,
+      jmc_auto::common::monitor::MonitorMessageItem::LogLevel log_level,
       const std::string &msg) {
-    apollo::common::monitor::MonitorLogBuffer buffer(&monitor_logger_);
+    jmc_auto::common::monitor::MonitorLogBuffer buffer(&monitor_logger_);
     buffer.AddMonitorMsgItem(log_level, msg);
   }
 
   void GetMapElementIds(double radius, MapElementIds *ids) const;
 
-  const apollo::hdmap::Map &GetRelativeMap() const;
+  const jmc_auto::hdmap::Map &GetRelativeMap() const;
 
   nlohmann::json GetRoutePathAsJson() const;
 
@@ -147,35 +147,35 @@ class SimulationWorldService {
   void UpdateSimulationWorld(const DataType &data);
 
   Object &CreateWorldObjectIfAbsent(
-      const apollo::perception::PerceptionObstacle &obstacle);
-  void SetObstacleInfo(const apollo::perception::PerceptionObstacle &obstacle,
+      const jmc_auto::perception::PerceptionObstacle &obstacle);
+  void SetObstacleInfo(const jmc_auto::perception::PerceptionObstacle &obstacle,
                        Object *world_object);
   void SetObstaclePolygon(
-      const apollo::perception::PerceptionObstacle &obstacle,
+      const jmc_auto::perception::PerceptionObstacle &obstacle,
       Object *world_object);
   void UpdatePlanningTrajectory(
-      const apollo::planning::ADCTrajectory &trajectory);
-  bool LocateMarker(const apollo::planning::ObjectDecisionType &decision,
+      const jmc_auto::planning::ADCTrajectory &trajectory);
+  bool LocateMarker(const jmc_auto::planning::ObjectDecisionType &decision,
                     Decision *world_decision);
-  void FindNudgeRegion(const apollo::planning::ObjectDecisionType &decision,
+  void FindNudgeRegion(const jmc_auto::planning::ObjectDecisionType &decision,
                        const Object &world_obj, Decision *world_decision);
-  void UpdateDecision(const apollo::planning::DecisionResult &decision_res,
+  void UpdateDecision(const jmc_auto::planning::DecisionResult &decision_res,
                       double header_time);
   void UpdateMainStopDecision(
-      const apollo::planning::MainDecision &main_decision,
+      const jmc_auto::planning::MainDecision &main_decision,
       double update_timestamp_sec, Object *world_main_stop);
   template <typename MainDecision>
   void UpdateMainChangeLaneDecision(const MainDecision &decision,
                                     Object *world_main_decision);
 
   void CreatePredictionTrajectory(
-      const apollo::prediction::PredictionObstacle &obstacle,
+      const jmc_auto::prediction::PredictionObstacle &obstacle,
       Object *world_object);
 
-  void DownsamplePath(const apollo::common::Path &paths,
-                      apollo::common::Path *downsampled_path);
+  void DownsamplePath(const jmc_auto::common::Path &paths,
+                      jmc_auto::common::Path *downsampled_path);
 
-  void UpdatePlanningData(const apollo::planning_internal::PlanningData &data);
+  void UpdatePlanningData(const jmc_auto::planning_internal::PlanningData &data);
 
   void PopulateMapInfo(double radius);
 
@@ -222,14 +222,14 @@ class SimulationWorldService {
   std::unordered_map<std::string, Object> obj_map_;
 
   // The SIMULATOR monitor for publishing messages.
-  apollo::common::monitor::MonitorLogger monitor_logger_;
+  jmc_auto::common::monitor::MonitorLogger monitor_logger_;
 
   // Whether to clear the SimulationWorld in the next timer cycle, set by
   // frontend request.
   bool to_clear_ = false;
 
   // Relative map used/retrieved in navigation mode
-  apollo::hdmap::Map relative_map_;
+  jmc_auto::hdmap::Map relative_map_;
 
   // Whether the sim_world is ready to push to frontend
   std::atomic<bool> ready_to_push_;
@@ -247,6 +247,6 @@ class SimulationWorldService {
 };
 
 }  // namespace dreamview
-}  // namespace apollo
+}  // namespace jmc_auto
 
 #endif  // MODULES_DREAMVIEW_BACKEND_SIMULATION_WORLD_SIM_WORLD_H_

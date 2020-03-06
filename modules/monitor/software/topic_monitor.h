@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -22,7 +22,7 @@
 #include "modules/monitor/common/recurrent_runner.h"
 #include "modules/monitor/proto/monitor_conf.pb.h"
 
-namespace apollo {
+namespace jmc_auto {
 namespace monitor {
 
 class TopicMonitor : public RecurrentRunner {
@@ -36,6 +36,6 @@ class TopicMonitor : public RecurrentRunner {
 };
 
 }  // namespace monitor
-}  // namespace apollo
+}  // namespace jmc_auto
 
 #endif  // MODULES_MONITOR_SOFTWARE_TOPIC_MONITOR_H_

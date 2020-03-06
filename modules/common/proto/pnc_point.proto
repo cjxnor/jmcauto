@@ -2,7 +2,7 @@ syntax = "proto2";
 
 // Defined Point types that are commonly used in PnC (Planning and Control) modules.
 
-package apollo.common;
+package jmc_auto.common;
 
 message SLPoint {
     optional double s = 1;

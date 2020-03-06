@@ -444,10 +444,10 @@ function main() {
       NOT_BUILD_PERCEPTION=true
       if [ "$1" == "opt" ]; then
         shift
-        apollo_build_opt $@
+        jmc_auto_build_opt $@
       elif [ "$1" == "dbg" ]; then
         shift
-        apollo_build_dbg $@
+        jmc_auto_build_dbg $@
       fi
       ;;
     build_opt)

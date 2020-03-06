@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -22,17 +22,17 @@
 #include <string>
 
 /**
- * @namespace apollo::common
- * @brief apollo::common
+ * @namespace jmc_auto::common
+ * @brief jmc_auto::common
  */
-namespace apollo {
+namespace jmc_auto {
 namespace common {
 
 /**
  * @class KVDB
  *
  * @brief Lightweight key-value database to store system-wide parameters.
- *        We prefer keys like "apollo:data:commit_id".
+ *        We prefer keys like "jmc_auto:data:commit_id".
  */
 class KVDB {
  public:
@@ -62,6 +62,6 @@ class KVDB {
 };
 
 }  // namespace common
-}  // namespace apollo
+}  // namespace jmc_auto
 
 #endif  // MODULES_COMMON_KV_DB_KV_DB_H_

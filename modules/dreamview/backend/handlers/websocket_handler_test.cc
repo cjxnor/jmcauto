@@ -1,4 +1,4 @@
-/* Copyright 2017 The Apollo Authors. All Rights Reserved.
+/* Copyright 2017 The JmcAuto Authors. All Rights Reserved.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -23,7 +23,7 @@ limitations under the License.
 
 using ::testing::ElementsAre;
 
-namespace apollo {
+namespace jmc_auto {
 namespace dreamview {
 
 class MockClient {
@@ -83,4 +83,4 @@ TEST(WebSocketTest, IntegrationTest) {
 }
 
 }  // namespace dreamview
-}  // namespace apollo
+}  // namespace jmc_auto

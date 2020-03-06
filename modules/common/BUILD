@@ -29,12 +29,12 @@ cc_library(
 )
 
 cc_library(
-    name = "apollo_app",
+    name = "jmc_auto_app",
     srcs = [
-        "apollo_app.cc",
+        "jmc_auto_app.cc",
     ],
     hdrs = [
-        "apollo_app.h",
+        "jmc_auto_app.h",
     ],
     deps = [
         ":log",

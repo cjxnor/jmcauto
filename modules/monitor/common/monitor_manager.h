@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -25,10 +25,10 @@
 #include "modules/monitor/proto/system_status.pb.h"
 
 /**
- * @namespace apollo::monitor
- * @brief apollo::monitor
+ * @namespace jmc_auto::monitor
+ * @brief jmc_auto::monitor
  */
-namespace apollo {
+namespace jmc_auto {
 namespace monitor {
 
 class MonitorManager {
@@ -38,21 +38,21 @@ class MonitorManager {
   static SystemStatus *GetStatus();
   static HardwareStatus *GetHardwareStatus(const std::string &hardware_name);
   static ModuleStatus *GetModuleStatus(const std::string &module_name);
-  static apollo::common::monitor::MonitorLogBuffer &LogBuffer();
+  static jmc_auto::common::monitor::MonitorLogBuffer &LogBuffer();
 
   static bool IsInAutonomousDriving();
 
  private:
   MonitorConf config_;
   SystemStatus status_;
-  apollo::common::monitor::MonitorLogger logger_;
-  apollo::common::monitor::MonitorLogBuffer log_buffer_;
+  jmc_auto::common::monitor::MonitorLogger logger_;
+  jmc_auto::common::monitor::MonitorLogBuffer log_buffer_;
   bool in_autonomous_driving_ = false;
 
   DECLARE_SINGLETON(MonitorManager);
 };
 
 }  // namespace monitor
-}  // namespace apollo
+}  // namespace jmc_auto
 
 #endif  // MODULES_MONITOR_COMMON_MONITOR_MANAGER_H_

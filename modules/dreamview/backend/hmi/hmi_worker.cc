@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2018 The Apollo Authors. All Rights Reserved.
+ * Copyright 2018 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -30,21 +30,21 @@
 #include "modules/dreamview/backend/common/dreamview_gflags.h"
 #include "modules/dreamview/backend/hmi/vehicle_manager.h"
 
-DEFINE_string(map_data_path, "/apollo/modules/map/data", "Path to map data.");
+DEFINE_string(map_data_path, "/jmc_auto/modules/map/data", "Path to map data.");
 
-DEFINE_string(vehicle_data_path, "/apollo/modules/calibration/data",
+DEFINE_string(vehicle_data_path, "/jmc_auto/modules/calibration/data",
               "Path to vehicle data.");
 
-namespace apollo {
+namespace jmc_auto {
 namespace dreamview {
 namespace {
 
-using apollo::canbus::Chassis;
-using apollo::common::adapter::AdapterManager;
-using apollo::common::util::ContainsKey;
-using apollo::common::util::FindOrNull;
-using apollo::common::util::StringTokenizer;
-using apollo::control::DrivingAction;
+using jmc_auto::canbus::Chassis;
+using jmc_auto::common::adapter::AdapterManager;
+using jmc_auto::common::util::ContainsKey;
+using jmc_auto::common::util::FindOrNull;
+using jmc_auto::common::util::StringTokenizer;
+using jmc_auto::control::DrivingAction;
 using google::protobuf::Map;
 using RLock = boost::shared_lock<boost::shared_mutex>;
 using WLock = boost::unique_lock<boost::shared_mutex>;
@@ -62,16 +62,16 @@ std::string TitleCase(const std::string &origin,
     }
   }
 
-  return apollo::common::util::PrintIter(parts);
+  return jmc_auto::common::util::PrintIter(parts);
 }
 
 // List subdirs and return a dict of {subdir_title: subdir_path}.
 Map<std::string, std::string> ListDirAsDict(const std::string &dir) {
   Map<std::string, std::string> result;
-  const auto subdirs = apollo::common::util::ListSubPaths(dir);
+  const auto subdirs = jmc_auto::common::util::ListSubPaths(dir);
   for (const auto &subdir : subdirs) {
     const auto subdir_title = TitleCase(subdir);
-    const auto subdir_path = apollo::common::util::StrCat(dir, "/", subdir);
+    const auto subdir_path = jmc_auto::common::util::StrCat(dir, "/", subdir);
     result.insert({subdir_title, subdir_path});
   }
   return result;
@@ -102,7 +102,7 @@ template <class FlagType, class ValueType>
 void SetGlobalFlag(const std::string &flag_name, const ValueType &value,
                    FlagType *flag) {
   static constexpr char kGlobalFlagfile[] =
-      "/apollo/modules/common/data/global_flagfile.txt";
+      "/jmc_auto/modules/common/data/global_flagfile.txt";
   if (*flag != value) {
     *flag = value;
     // Overwrite global flagfile.
@@ -118,7 +118,7 @@ HMIWorker::HMIWorker() {
   // Init HMIConfig.
   CHECK(common::util::GetProtoFromFile(FLAGS_hmi_config_filename, &config_))
       << "Unable to parse HMI config file " << FLAGS_hmi_config_filename;
-  config_.set_docker_image(apollo::data::InfoCollector::GetDockerImage());
+  config_.set_docker_image(jmc_auto::data::InfoCollector::GetDockerImage());
 
   // If the module path doesn't exist, remove it from list.
   auto *modules = config_.mutable_modules();
@@ -148,7 +148,7 @@ HMIWorker::HMIWorker() {
     // If the default mode is unavailable, select the first one.
     status_.set_current_mode(modes.begin()->first);
   }
-  apollo::common::KVDB::Put("apollo:dreamview:mode", status_.current_mode());
+  jmc_auto::common::KVDB::Put("jmc_auto:dreamview:mode", status_.current_mode());
 
   // If the FLAGS_map_dir is set, set it in HMIStatus.
   if (!FLAGS_map_dir.empty()) {
@@ -156,7 +156,7 @@ HMIWorker::HMIWorker() {
       // entry is (map_name, map_path)
       if (entry.second == FLAGS_map_dir) {
         status_.set_current_map(entry.first);
-        apollo::common::KVDB::Put("apollo:dreamview:map", entry.first);
+        jmc_auto::common::KVDB::Put("jmc_auto:dreamview:map", entry.first);
         break;
       }
     }
@@ -199,7 +199,7 @@ int HMIWorker::RunToolCommand(const std::string &tool,
 
 void HMIWorker::SubmitDriveEvent(const uint64_t event_time_ms,
                                  const std::string &event_msg) {
-  apollo::common::DriveEvent drive_event;
+  jmc_auto::common::DriveEvent drive_event;
   AdapterManager::FillDriveEventHeader("HMI", &drive_event);
   drive_event.mutable_header()->set_timestamp_sec(event_time_ms / 1000.0);
   drive_event.set_event(event_msg);
@@ -280,7 +280,7 @@ void HMIWorker::ChangeToMap(const std::string &map_name) {
     }
     status_.set_current_map(map_name);
   }
-  apollo::common::KVDB::Put("apollo:dreamview:map", map_name);
+  jmc_auto::common::KVDB::Put("jmc_auto:dreamview:map", map_name);
 
   SetGlobalFlag("map_dir", *map_dir, &FLAGS_map_dir);
   RunModeCommand("stop");
@@ -306,7 +306,7 @@ void HMIWorker::ChangeToVehicle(const std::string &vehicle_name) {
     }
     status_.set_current_vehicle(vehicle_name);
   }
-  apollo::common::KVDB::Put("apollo:dreamview:vehicle", vehicle_name);
+  jmc_auto::common::KVDB::Put("jmc_auto:dreamview:vehicle", vehicle_name);
 
   CHECK(VehicleManager::instance()->UseVehicle(*vehicle));
   RunModeCommand("stop");
@@ -333,7 +333,7 @@ void HMIWorker::ChangeToMode(const std::string &mode_name) {
     }
     status_.set_current_mode(mode_name);
   }
-  apollo::common::KVDB::Put("apollo:dreamview:mode", mode_name);
+  jmc_auto::common::KVDB::Put("jmc_auto:dreamview:mode", mode_name);
 
   const auto &old_modules = config_.modes().at(old_mode).live_modules();
   const bool use_navigation_mode = (mode_name == kNavigationModeName);
@@ -356,4 +356,4 @@ void HMIWorker::UpdateSystemStatus(const monitor::SystemStatus &system_status) {
 }
 
 }  // namespace dreamview
-}  // namespace apollo
+}  // namespace jmc_auto

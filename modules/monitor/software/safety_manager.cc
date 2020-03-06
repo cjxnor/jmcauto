@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2018 The Apollo Authors. All Rights Reserved.
+ * Copyright 2018 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -27,14 +27,14 @@
 DEFINE_double(safety_mode_seconds_before_estop, 10.0,
               "Interval before sending estop after we found critical errors.");
 
-namespace apollo {
+namespace jmc_auto {
 namespace monitor {
 
-using apollo::common::KVDB;
-using apollo::common::util::ContainsKey;
-using apollo::common::util::GetProtoFromFile;
-using apollo::common::util::FindOrNull;
-using apollo::common::util::StrCat;
+using jmc_auto::common::KVDB;
+using jmc_auto::common::util::ContainsKey;
+using jmc_auto::common::util::GetProtoFromFile;
+using jmc_auto::common::util::FindOrNull;
+using jmc_auto::common::util::StrCat;
 
 SafetyManager::SafetyManager() {
   CHECK(GetProtoFromFile(FLAGS_hmi_config_filename, &hmi_config_))
@@ -75,17 +75,17 @@ bool SafetyManager::ShouldTriggerSafeMode(const double current_time) {
     return false;
   }
 
-  const std::string mode_name = KVDB::Get("apollo:dreamview:mode");
+  const std::string mode_name = KVDB::Get("jmc_auto:dreamview:mode");
   auto& log = MonitorManager::LogBuffer();
   if (mode_name.empty()) {
-    log.ERROR("Cannot get apollo mode");
+    log.ERROR("Cannot get jmc_auto mode");
     return true;
   }
 
-  const apollo::dreamview::Mode *mode_conf =
+  const jmc_auto::dreamview::Mode *mode_conf =
       FindOrNull(hmi_config_.modes(), mode_name);
   if (mode_conf == nullptr) {
-    log.ERROR(StrCat("Cannot find configuration for apollo mode: ", mode_name));
+    log.ERROR(StrCat("Cannot find configuration for jmc_auto mode: ", mode_name));
     return true;
   }
 
@@ -125,4 +125,4 @@ bool SafetyManager::ShouldTriggerSafeMode(const double current_time) {
 }
 
 }  // namespace monitor
-}  // namespace apollo
+}  // namespace jmc_auto

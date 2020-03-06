@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -24,24 +24,24 @@
 #include "modules/common/time/time.h"
 #include "modules/common/util/file.h"
 
-namespace apollo {
+namespace jmc_auto {
 namespace dreamview {
 
-using apollo::canbus::Chassis;
-using apollo::common::Header;
-using apollo::common::Point3D;
-using apollo::common::Quaternion;
-using apollo::common::TrajectoryPoint;
-using apollo::common::adapter::AdapterManager;
-using apollo::common::math::HeadingToQuaternion;
-using apollo::common::math::InverseQuaternionRotate;
-using apollo::common::math::InterpolateUsingLinearApproximation;
-using apollo::common::math::NormalizeAngle;
-using apollo::common::math::QuaternionToHeading;
-using apollo::common::time::Clock;
-using apollo::common::util::GetProtoFromFile;
-using apollo::localization::LocalizationEstimate;
-using apollo::routing::RoutingResponse;
+using jmc_auto::canbus::Chassis;
+using jmc_auto::common::Header;
+using jmc_auto::common::Point3D;
+using jmc_auto::common::Quaternion;
+using jmc_auto::common::TrajectoryPoint;
+using jmc_auto::common::adapter::AdapterManager;
+using jmc_auto::common::math::HeadingToQuaternion;
+using jmc_auto::common::math::InverseQuaternionRotate;
+using jmc_auto::common::math::InterpolateUsingLinearApproximation;
+using jmc_auto::common::math::NormalizeAngle;
+using jmc_auto::common::math::QuaternionToHeading;
+using jmc_auto::common::time::Clock;
+using jmc_auto::common::util::GetProtoFromFile;
+using jmc_auto::localization::LocalizationEstimate;
+using jmc_auto::routing::RoutingResponse;
 
 namespace {
 
@@ -78,7 +78,7 @@ void SimControl::Init(bool set_start_point, double start_velocity,
       ros::Duration(kSimControlInterval), &SimControl::TimerCallback, this);
 
   if (set_start_point && !FLAGS_use_navigation_mode) {
-    apollo::common::PointENU start_point;
+    jmc_auto::common::PointENU start_point;
     if (!map_service_->GetStartPoint(&start_point)) {
       AWARN << "Failed to get a dummy start point from map!";
       return;
@@ -176,7 +176,7 @@ void SimControl::Stop() {
   }
 }
 
-void SimControl::OnPlanning(const apollo::planning::ADCTrajectory& trajectory) {
+void SimControl::OnPlanning(const jmc_auto::planning::ADCTrajectory& trajectory) {
   if (!enabled_) {
     return;
   }
@@ -348,4 +348,4 @@ void SimControl::PublishLocalization(const TrajectoryPoint& point) {
 }
 
 }  // namespace dreamview
-}  // namespace apollo
+}  // namespace jmc_auto

@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,8 +18,8 @@
  * @file
  */
 
-#ifndef MODULES_JMC_AUTO_APP_H_
-#define MODULES_JMC_AUTO_APP_H_
+#ifndef MODULES_COMMON_JMC_AUTO_APP_H_
+#define MODULES_COMMON_JMC_AUTO_APP_H_
 
 #include <csignal>
 #include <string>
@@ -27,7 +27,6 @@
 #include "gflags/gflags.h"
 #include "modules/common/log.h"
 #include "modules/common/status/status.h"
-#include "modules/hmi/utils/hmi_status_helper.h"
 
 #include "ros/include/ros/ros.h"
 
@@ -39,12 +38,12 @@ namespace jmc_auto {
 namespace common {
 
 /**
- * @class jmc_autoApp
+ * @class JmcAutoApp
  *
- * @brief The base module class to define the interface of an jmc_auto app.
- * An jmc_auto app runs infinitely until being shutdown by SIGINT or ROS. Many
- * essential components in jmc_auto, such as localization and control are examples
- * of jmc_auto apps. The jmc_auto_MAIN macro helps developer to setup glog, gflag
+ * @brief The base module class to define the interface of an JmcAuto app.
+ * An JmcAuto app runs infinitely until being shutdown by SIGINT or ROS. Many
+ * essential components in JmcAuto, such as localization and control are examples
+ * of JmcAuto apps. The JMC_AUTO_MAIN macro helps developer to setup glog, gflag
  * and ROS in one line.
  */
 class JmcAutoApp {
@@ -55,7 +54,7 @@ class JmcAutoApp {
   virtual std::string Name() const = 0;
 
   /**
-   * @brief this is the entry point of an jmc_auto App. It initializes the app,
+   * @brief this is the entry point of an JmcAuto App. It initializes the app,
    * starts the app, and stop the app when the ros has shutdown.
    */
   virtual int Spin();
@@ -64,6 +63,12 @@ class JmcAutoApp {
    * The default destructor.
    */
   virtual ~JmcAutoApp() = default;
+
+  /**
+   * @brief set the number of threads to handle ros message callbacks.
+   * The default thread number is 1
+   */
+  void SetCallbackThreadNumber(uint32_t callback_thread_num);
 
  protected:
   /**
@@ -75,7 +80,7 @@ class JmcAutoApp {
   virtual jmc_auto::common::Status Init() = 0;
 
   /**
-   * @brief The module start function. jmc_auto app usually triggered to execute
+   * @brief The module start function. JmcAuto app usually triggered to execute
    * in two ways: 1. Triggered by upstream messages, or 2. Triggered by timer.
    * If an app is triggered by upstream messages, the Start() function usually
    * register a call back function that will be called when an upstream message
@@ -87,19 +92,20 @@ class JmcAutoApp {
 
   /**
    * @brief The module stop function. This function will be called when
-   * after ros::shutdown() has finished. In the default jmc_auto_MAIN macro,
+   * after ros::shutdown() has finished. In the default JMC_AUTO_MAIN macro,
    * ros::shutdown() is called when SIGINT is received.
    */
   virtual void Stop() = 0;
 
-  /**
-   * @brief report module status to HMI
-   * @param status HMI status
+  /** The callback thread number
    */
-  virtual void ReportModuleStatus(
-      const jmc_auto::hmi::ModuleStatus::Status status);
+  uint32_t callback_thread_num_ = 1;
 
-  jmc_auto::hmi::ModuleStatus status_;
+ private:
+  /**
+   * @brief Export flag values to <FLAGS_log_dir>/<name>.flags.
+   */
+  void ExportFlags() const;
 };
 
 void jmc_auto_app_sigint_handler(int signal_num);
@@ -118,4 +124,4 @@ void jmc_auto_app_sigint_handler(int signal_num);
     return 0;                                                  \
   }
 
-#endif  // MODULES_jmc_auto_APP_H_
+#endif  // MODULES_COMMON_JMC_AUTO_APP_H_

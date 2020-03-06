@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,7 +20,7 @@
 
 #include "gtest/gtest.h"
 
-namespace apollo {
+namespace jmc_auto {
 namespace common {
 namespace math {
 
@@ -47,7 +47,7 @@ TEST(QuaternionTest, QuaternionToHeading) {
 }
 
 TEST(QuaternionTest, QuaternionRotate) {
-  apollo::common::Quaternion q;
+  jmc_auto::common::Quaternion q;
   q.set_qx(0.016590540978116377);
   q.set_qy(0.012968083311103572);
   q.set_qz(-0.99256254167039326);
@@ -63,7 +63,7 @@ TEST(QuaternionTest, QuaternionRotate) {
 }
 
 TEST(QuaternionTest, InverseQuaternionRotate) {
-  apollo::common::Quaternion q;
+  jmc_auto::common::Quaternion q;
   q.set_qx(0.016590540978116377);
   q.set_qy(0.012968083311103572);
   q.set_qz(-0.99256254167039326);
@@ -78,4 +78,4 @@ TEST(QuaternionTest, InverseQuaternionRotate) {
 
 }  // namespace math
 }  // namespace common
-}  // namespace apollo
+}  // namespace jmc_auto

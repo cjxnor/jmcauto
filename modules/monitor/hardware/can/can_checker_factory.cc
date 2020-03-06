@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -25,10 +25,10 @@
 #endif
 #include "modules/monitor/hardware/can/socketcan/socketcan_checker.h"
 
-namespace apollo {
+namespace jmc_auto {
 namespace monitor {
 
-using apollo::drivers::canbus::CANCardParameter;
+using jmc_auto::drivers::canbus::CANCardParameter;
 
 CanCheckerFactory::CanCheckerFactory() {}
 
@@ -52,4 +52,4 @@ std::unique_ptr<HwCheckerInterface> CanCheckerFactory::CreateCanChecker(
 }
 
 }  // namespace monitor
-}  // namespace apollo
+}  // namespace jmc_auto

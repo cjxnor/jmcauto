@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2018 The Apollo Authors. All Rights Reserved.
+ * Copyright 2018 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -25,11 +25,11 @@
 #include "modules/common/proto/pnc_point.pb.h"
 
 /**
- * @namespace apollo::common::math
- * @brief apollo::common::math
+ * @namespace jmc_auto::common::math
+ * @brief jmc_auto::common::math
  */
 
-namespace apollo {
+namespace jmc_auto {
 namespace common {
 namespace math {
 
@@ -42,6 +42,6 @@ TrajectoryPoint SplineInterpolate(const TrajectoryPoint &tp0,
 
 }  // namespace math
 }  // namespace common
-}  // namespace apollo
+}  // namespace jmc_auto
 
 #endif  // MODULES_COMMON_MATH_NONLINEAR_INTERPOLATION_H_
