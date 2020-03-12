@@ -17,7 +17,7 @@
 #ifndef MODULES_MONITOR_HARDWARE_CAN_ESDCAN_ESDCAN_ERR_STR_H_
 #define MODULES_MONITOR_HARDWARE_CAN_ESDCAN_ESDCAN_ERR_STR_H_
 
-#include "esd_can/include/ntcan.h"
+#include "third_party/can_card_library/esd_can/include/ntcan.h"
 
 /**
  * @namespace jmc_auto::monitor::hw

@@ -20,7 +20,7 @@
 #include <ostream>
 #include <string>
 
-#include "esd_can/include/ntcan.h"
+#include "third_party/can_card_library/esd_can/include/ntcan.h"
 #include "modules/monitor/hardware/hardware_checker.h"
 
 /**
