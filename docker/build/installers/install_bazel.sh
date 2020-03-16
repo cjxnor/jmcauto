@@ -39,7 +39,7 @@ update-alternatives --config java
 
 # Install Bazel.
 cd "$(dirname "${BASH_SOURCE[0]}")"
-#wget https://github.com/bazelbuild/bazel/releases/download/0.5.3/bazel-0.5.3-installer-linux-x86_64.sh
+wget https://github.com/bazelbuild/bazel/releases/download/0.5.3/bazel-0.5.3-installer-linux-x86_64.sh
 bash bazel-0.5.3-installer-linux-x86_64.sh
 
 # Clean up.

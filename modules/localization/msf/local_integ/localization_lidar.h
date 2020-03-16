@@ -33,6 +33,8 @@ namespace jmc_auto {
 namespace localization {
 namespace msf {
 
+using namespace apollo::localization::msf;
+
 struct LidarFrame {
   LidarFrame() : measurement_time(0.0) {}
   double measurement_time;  // unix time

@@ -41,6 +41,8 @@ namespace jmc_auto {
 namespace localization {
 namespace msf {
 
+using namespace apollo::localization::msf;
+
 union LeverArm {
   double arm[3];
   struct {

@@ -46,6 +46,8 @@ namespace jmc_auto {
 namespace localization {
 namespace msf {
 
+using namespace apollo::localization::msf;
+
 enum class ForcastState {
     NOT_VALID = 0,
     INITIAL,

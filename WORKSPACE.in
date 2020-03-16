@@ -164,7 +164,7 @@ new_local_repository(
 new_local_repository(
     name = "local_integ",
     build_file = "third_party/local_integ.BUILD",
-    path = "/usr/local/jmc_auto/local_integ",
+    path = "third_party/local_integ",
 )
 
 # Proj.4

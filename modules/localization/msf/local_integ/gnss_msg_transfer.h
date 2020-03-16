@@ -33,6 +33,8 @@ namespace jmc_auto {
 namespace localization {
 namespace msf {
 
+using namespace apollo::localization::msf;
+
 class GnssMagTransfer {
  public:
   static void Transfer(const jmc_auto::drivers::gnss::BandObservation &in,

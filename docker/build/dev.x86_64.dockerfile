@@ -1,9 +1,11 @@
 FROM nvidia/cuda:8.0-cudnn7-devel-ubuntu14.04
 
 ENV DEBIAN_FRONTEND=noninteractive
+ENV LANG C.UTF-8
 
 # Run installers.
 COPY installers /tmp/installers
+ADD installers/sources.list /etc/apt/
 RUN bash /tmp/installers/pre_install.sh
 RUN bash /tmp/installers/install_adv_plat.sh
 RUN bash /tmp/installers/install_bazel.sh
@@ -21,7 +23,7 @@ RUN bash /tmp/installers/install_pcl.sh
 RUN bash /tmp/installers/install_protobuf.sh
 RUN bash /tmp/installers/install_python_modules.sh
 RUN bash /tmp/installers/install_qp_oases.sh
-#RUN bash /tmp/installers/install_ros.sh
+RUN bash /tmp/installers/install_ros.sh
 RUN bash /tmp/installers/install_snowboy.sh
 RUN bash /tmp/installers/install_supervisor.sh
 RUN bash /tmp/installers/install_undistort.sh

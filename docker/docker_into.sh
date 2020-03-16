@@ -1,0 +1,147 @@
+JMC_AUTO_ROOT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )/.." && pwd )"
+
+if [ ! -e /jmcauto ]; then
+    sudo ln -sf ${JMC_AUTO_ROOT_DIR} /jmcauto
+fi
+
+if [ -e /proc/sys/kernel ]; then
+    echo "/jmcauto/data/core/core_%e.%p" | sudo tee /proc/sys/kernel/core_pattern > /dev/null
+fi
+
+source ${JMC_AUTO_ROOT_DIR}/scripts/jmc_auto_base.sh
+
+DOCKER_REPO=jmc/jmcauto
+ARCH=$(uname -m)
+JMC_AUTO_VOLUME=jmc_auto_dev
+
+function local_volumes() {
+    volumes="-v $HOME/install_drivers:${DOCKER_HOME}/install_drivers \
+	     -v $JMC_AUTO_ROOT_DIR:/jmcauto \
+             -v $HOME/.cache:${DOCKER_HOME}/.cache \
+	     -v /home/tmp:/home/tmp \
+             -v /dev:/dev \
+             -v /media:/media \
+             -v /tmp/.X11-unix:/tmp/.X11-unix:rw \
+             -v /etc/localtime:/etc/localtime:ro \
+             -v /usr/src:/usr/src \
+             -v /lib/modules:/lib/modules"
+    echo "${volumes}"
+}
+
+function start(){
+    info "Start docker container \"${JMC_AUTO_VOLUME}\""
+    local display=""
+    if [[ -z ${DISPLAY} ]];then
+        display=":0"
+    else
+        display="${DISPLAY}"
+    fi
+
+    USER_ID=$(id -u)
+    GRP=$(id -g -n)
+    GRP_ID=$(id -g)
+    LOCAL_HOST=`hostname`
+    DOCKER_HOME="/home/$USER"
+    if [ "$USER" == "root" ];then
+        DOCKER_HOME="/root"
+    fi
+    if [ ! -d "$HOME/.cache" ];then
+        mkdir "$HOME/.cache"
+    fi
+
+    LOCALIZATION_VOLUME=localization_volume
+    docker stop ${LOCALIZATION_VOLUME} > /dev/null 2>&1
+
+    LOCALIZATION_VOLUME_IMAGE=${DOCKER_REPO}:localization_volume-${ARCH}
+    docker run -it -d --rm --name ${LOCALIZATION_VOLUME} ${LOCALIZATION_VOLUME_IMAGE}
+
+    YOLO3D_VOLUME=yolo3d_volume
+    docker stop ${YOLO3D_VOLUME} > /dev/null 2>&1
+
+    YOLO3D_VOLUME_IMAGE=${DOCKER_REPO}:yolo3d_volume-${ARCH}
+    docker run -it -d --rm --name ${YOLO3D_VOLUME} ${YOLO3D_VOLUME_IMAGE}
+
+    docker run -it \
+        -d \
+        --privileged \
+        --name ${JMC_AUTO_VOLUME} \
+        --volumes-from ${LOCALIZATION_VOLUME} \
+        --volumes-from ${YOLO3D_VOLUME} \
+        -e DISPLAY=$display \
+        -e DOCKER_USER=$USER \
+        -e USER=$USER \
+        -e DOCKER_USER_ID=$USER_ID \
+        -e DOCKER_GRP="$GRP" \
+        -e DOCKER_GRP_ID=$GRP_ID \
+        -e DOCKER_IMG=${DOCKER_REPO}:dev-${ARCH} \
+        $(local_volumes) \
+        --net host \
+        -w /jmcauto \
+        --add-host in_dev_docker:127.0.0.1 \
+        --add-host ${LOCAL_HOST}:127.0.0.1 \
+        --hostname in_dev_docker \
+        --shm-size 2G \
+        --pid=host \
+        ${DOCKER_REPO}:dev-${ARCH} \
+        /bin/bash
+
+    if [ $? -ne 0 ];then
+        error "Failed to start docker container \"${JMC_AUTO_VOLUME}\""
+        exit 1
+    else
+	ok "Successfully start"
+    fi
+
+    into
+
+}
+
+function into(){
+
+    info "Into..."
+    xhost +local:root 1>/dev/null 2>&1
+    docker exec \
+    	-u $USER \
+    	-it ${JMC_AUTO_VOLUME} \
+    	/bin/bash
+    if [ $? -ne 0 ];then
+	error "Failed to start docker container \"${JMC_AUTO_VOLUME}\""
+	info "Try to restart ${JMC_AUTO_VOLUME}..."
+	sleep 3
+	stop
+	start
+    fi
+
+    xhost -local:root 1>/dev/null 2>&1
+
+}
+
+function stop(){
+
+    info "Stop docker container \"${JMC_AUTO_VOLUME}\""
+    docker ps -a --format "{{.Names}}" | grep '${JMC_AUTO_VOLUME}' 1>/dev/null
+    if [ $? == 0 ]; then
+        docker stop ${JMC_AUTO_VOLUME} 1>/dev/null
+        docker rm -f ${JMC_AUTO_VOLUME} 1>/dev/null
+    fi
+
+}
+
+case $1 in
+    start)
+	start
+	;;
+    into)
+	into
+	;;
+    stop)
+	stop
+	;;
+    *)
+	docker ps -a --format "{{.Names}}" | grep '${JMC_AUTO_VOLUME}' 1>/dev/null
+	if [ $? == 0 ]; then
+    		into
+	else
+    		start
+	fi
+esac

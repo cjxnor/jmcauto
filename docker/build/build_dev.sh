@@ -23,11 +23,11 @@ DOCKERFILE=$1
 
 CONTEXT="$(dirname "${BASH_SOURCE[0]}")"
 
-REPO=jmcauto/jmc
+REPO=jmc/jmcauto
 ARCH=$(uname -m)
 TIME=$(date +%Y%m%d_%H%M)
 
-TAG="${REPO}:dev-${ARCH}-${TIME}"
+TAG="${REPO}:dev-${ARCH}"
 
 # Fail on first error.
 set -e

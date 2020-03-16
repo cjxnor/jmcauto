@@ -41,6 +41,8 @@ namespace jmc_auto {
 namespace localization {
 namespace msf {
 
+using namespace apollo::localization::msf;
+
 enum class IntegState { NOT_INIT = 0, NOT_STABLE, OK, VALID };
 
 /**
