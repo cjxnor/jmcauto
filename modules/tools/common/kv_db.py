@@ -21,7 +21,7 @@ import sys
 import gflags
 import plyvel
 
-gflags.DEFINE_string("kv_db_path", "/jmc_auto/data/kv_db", "Path to KV DB.")
+gflags.DEFINE_string("kv_db_path", "/jmcauto/data/kv_db", "Path to KV DB.")
 
 
 class KVDB(object):

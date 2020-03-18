@@ -22,7 +22,7 @@
 #include "modules/common/util/file.h"
 #include "modules/common/util/util.h"
 
-DEFINE_string(kv_db_path, "/jmc_auto/data/kv_db", "Path to param DB file.");
+DEFINE_string(kv_db_path, "/jmcauto/data/kv_db", "Path to param DB file.");
 
 namespace jmc_auto {
 namespace common {

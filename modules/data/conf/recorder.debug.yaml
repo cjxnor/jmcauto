@@ -39,7 +39,7 @@ task:
       if_record: true
       record_method: rsync
       data_property:
-        src: "/home/jmc_auto/.ros/log"
+        src: "/home/jmcauto/.ros/log"
         dst: "roslog/log/"
       action_args:
         trigger_interval: 900
@@ -49,7 +49,7 @@ task:
       if_record: true
       record_method: rsync
       data_property:
-        src: "/jmc_auto/data/log"
+        src: "/jmcauto/data/log"
         dst: "otherlog/log/"
       action_args:
         trigger_interval: 900
@@ -59,7 +59,7 @@ task:
       if_record: true
       record_method: rsync
       data_property:
-        src: "/home/jmc_auto/ros/share/params/"
+        src: "/home/jmcauto/ros/share/params/"
         dst: "carprm/"
       action_args:
         trigger_interval: 900
@@ -69,7 +69,7 @@ task:
       if_record: true
       record_method: rsync
       data_property:
-        src: "/home/jmc_auto/version/"
+        src: "/home/jmcauto/version/"
         dst: "carversion/"
       action_args:
         trigger_interval: 900

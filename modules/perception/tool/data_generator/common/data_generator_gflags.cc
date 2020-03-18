@@ -18,16 +18,16 @@
 
 DEFINE_string(
     data_generator_adapter_config_filename,
-    "/jmc_auto/modules/perception/tool/data_generator/conf/adapter.conf",
+    "/jmcauto/modules/perception/tool/data_generator/conf/adapter.conf",
     "The data generator adapter config filename.");
 
 DEFINE_string(
     data_generator_config_file,
-    "/jmc_auto/modules/perception/tool/data_generator/conf/config.pb.txt",
+    "/jmcauto/modules/perception/tool/data_generator/conf/config.pb.txt",
     "The data generator config file.");
 
 DEFINE_string(data_file_prefix,
-              "/jmc_auto/modules/perception/tool/data_generator/data/",
+              "/jmcauto/modules/perception/tool/data_generator/data/",
               "The collected data file location.");
 DEFINE_string(data_file_name, "sensor_data", "The data file name.");
 

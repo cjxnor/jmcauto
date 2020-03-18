@@ -6,13 +6,13 @@
 # Flags from tool/export_sensor_data/export_sensor_data.cc
 # pcd path
 # type: string
-# default: /jmc_auto/data/lidar/
---lidar_path=/jmc_auto/data/lidar/
+# default: /jmcauto/data/lidar/
+--lidar_path=/jmcauto/data/lidar/
 
 # radar path
 # type: string
-# default: /jmc_auto/data/radar/
---radar_path=/jmc_auto/data/radar/
+# default: /jmcauto/data/radar/
+--radar_path=/jmcauto/data/radar/
 
 # child frame id when querying localization pose in ros tf
 # type: string

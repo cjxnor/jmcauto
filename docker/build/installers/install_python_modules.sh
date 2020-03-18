@@ -31,4 +31,11 @@ apt-get install -y \
    python-software-properties \
    python3-psutil
 
-pip install -r py27_requirements.txt
+#python -m pip install --upgrade --user pip
+#export PROJ_DIR=/usr/local
+#pip install -r py27_requirements.txt
+pip install -i https://pypi.tuna.tsinghua.edu.cn/simple pip -U
+#pip config set global.index-url https://pypi.tuna.tsinghua.edu.cn/simple
+pip install -i https://pypi.tuna.tsinghua.edu.cn/simple -r py27_requirements.txt
+
+echo_supervisord_conf > /etc/supervisord.conf

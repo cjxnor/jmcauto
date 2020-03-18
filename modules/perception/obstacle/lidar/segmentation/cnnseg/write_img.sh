@@ -16,8 +16,8 @@
 # limitations under the License.
 ###############################################################################
 
-ROOT_DIR="/jmc_auto/modules/perception/obstacle/lidar/segmentation/cnnseg"
-DATA_DIR="/jmc_auto/modules/perception/data/cnnseg_test"
+ROOT_DIR="/jmcauto/modules/perception/obstacle/lidar/segmentation/cnnseg"
+DATA_DIR="/jmcauto/modules/perception/data/cnnseg_test"
 DEFAULT_PCD_NAME="uscar_12_1470770225_1470770492_1349"
 
 # build write_img tool

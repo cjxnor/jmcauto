@@ -21,7 +21,7 @@
 #include "modules/common/util/string_util.h"
 
 DEFINE_string(vehicle_data_config_filename,
-              "/jmc_auto/modules/dreamview/conf/vehicle_data.pb.txt",
+              "/jmcauto/modules/dreamview/conf/vehicle_data.pb.txt",
               "Vehicle data config file.");
 
 namespace jmc_auto {

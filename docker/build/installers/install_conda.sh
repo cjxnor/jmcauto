@@ -24,7 +24,12 @@ cd "$(dirname "${BASH_SOURCE[0]}")"
 # Install Miniconda2.
 CONDA_PATH=/usr/local/miniconda2
 wget https://repo.continuum.io/miniconda/Miniconda2-latest-Linux-x86_64.sh
-bash Miniconda2-latest-Linux-x86_64.sh -u -b -p ${CONDA_PATH}
+bash Miniconda2-latest-Linux-x86_64.sh -b -p ${CONDA_PATH}
+
+# Set Chinese sources
+${CONDA_PATH}/bin/conda config --add channels https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/free/
+${CONDA_PATH}/bin/conda config --add channels https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main/
+${CONDA_PATH}/bin/conda config --set show_channel_urls yes
 
 # Init python 2.7 environment.
 ${CONDA_PATH}/bin/conda env update -f py27_conda.yml

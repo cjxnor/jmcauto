@@ -63,10 +63,10 @@ function check_in_docker() {
 
 function set_lib_path() {
   if [ "$RELEASE_DOCKER" == 1 ];then
-    source /jmc_auto/ros/setup.bash
-    export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/jmc_auto/lib:/usr/local/jmc_auto/local_integ/lib:/home/caros/secure_upgrade/depend_lib
-    PY_LIB_PATH=/jmc_auto/lib
-    PY_TOOLS_PATH=/jmc_auto/modules/tools
+    source /jmcauto/ros/setup.bash
+    export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/jmcauto/lib:/usr/local/jmc_auto/local_integ/lib:/home/caros/secure_upgrade/depend_lib
+    PY_LIB_PATH=/jmcauto/lib
+    PY_TOOLS_PATH=/jmcauto/modules/tools
   else
     local ROS_SETUP="/home/tmp/ros/setup.bash"
     if [ -e "${ROS_SETUP}" ]; then
@@ -74,7 +74,7 @@ function set_lib_path() {
     fi
     PY_LIB_PATH=${JMC_AUTO_ROOT_DIR}/py_proto
     PY_TOOLS_PATH=${JMC_AUTO_ROOT_DIR}/modules/tools
-    export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/jmc_auto/lib:/jmc_auto/bazel-genfiles/external/caffe/lib:/home/caros/secure_upgrade/depend_lib
+    export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/jmcauto/lib:/jmcauto/bazel-genfiles/external/caffe/lib:/home/caros/secure_upgrade/depend_lib
   fi
   PY_LIB_PATH=${PY_LIB_PATH}:/usr/local/jmc_auto/snowboy/Python
   export PYTHONPATH=/usr/local/lib/python2.7/dist-packages:${PY_LIB_PATH}:${PY_TOOLS_PATH}:${PYTHONPATH}
@@ -179,8 +179,8 @@ function decide_task_dir() {
   fi
 
   if [ -z "${DISK}" ]; then
-    echo "Cannot find portable disk. Fallback to jmc_auto data dir."
-    DISK="/jmc_auto"
+    echo "Cannot find portable disk. Fallback to jmcauto data dir."
+    DISK="/jmcauto"
   fi
 
   # Create task dir.

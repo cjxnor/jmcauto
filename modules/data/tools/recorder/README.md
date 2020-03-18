@@ -16,9 +16,9 @@ vehicle_id: VIN001
 ```
 
 ```
-# If a portable hard disk is mounted on /media/jmc_auto/data_storage, execute sudo chown -R jmc_auto:jmc_auto /media/jmc_auto/data_storage, and set output_path as below:
+# If a portable hard disk is mounted on /media/jmcauto/data_storage, execute sudo chown -R jmcauto:jmcauto /media/jmcauto/data_storage, and set output_path as below:
 
-output_path: /media/jmc_auto/data_storage
+output_path: /media/jmcauto/data_storage
 ```
 
 ```modules/data/conf/debug.global.yaml```</br>

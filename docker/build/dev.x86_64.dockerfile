@@ -1,7 +1,6 @@
 FROM nvidia/cuda:8.0-cudnn7-devel-ubuntu14.04
 
 ENV DEBIAN_FRONTEND=noninteractive
-ENV LANG C.UTF-8
 
 # Run installers.
 COPY installers /tmp/installers
@@ -25,7 +24,7 @@ RUN bash /tmp/installers/install_python_modules.sh
 RUN bash /tmp/installers/install_qp_oases.sh
 RUN bash /tmp/installers/install_ros.sh
 RUN bash /tmp/installers/install_snowboy.sh
-RUN bash /tmp/installers/install_supervisor.sh
+#RUN bash /tmp/installers/install_supervisor.sh
 RUN bash /tmp/installers/install_undistort.sh
 RUN bash /tmp/installers/install_user.sh
 RUN bash /tmp/installers/install_yarn.sh
@@ -59,3 +58,4 @@ RUN apt-get install -y \
 
 WORKDIR /jmcauto
 USER caros
+ENV LANG C.UTF-8

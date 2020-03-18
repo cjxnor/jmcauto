@@ -15,8 +15,7 @@ ARCH=$(uname -m)
 JMC_AUTO_VOLUME=jmc_auto_dev
 
 function local_volumes() {
-    volumes="-v $HOME/install_drivers:${DOCKER_HOME}/install_drivers \
-	     -v $JMC_AUTO_ROOT_DIR:/jmcauto \
+    volumes="-v $JMC_AUTO_ROOT_DIR:/jmcauto \
              -v $HOME/.cache:${DOCKER_HOME}/.cache \
 	     -v /home/tmp:/home/tmp \
              -v /dev:/dev \
@@ -49,11 +48,11 @@ function start(){
         mkdir "$HOME/.cache"
     fi
 
-    LOCALIZATION_VOLUME=localization_volume
-    docker stop ${LOCALIZATION_VOLUME} > /dev/null 2>&1
+    #LOCALIZATION_VOLUME=localization_volume
+    #docker stop ${LOCALIZATION_VOLUME} > /dev/null 2>&1
 
-    LOCALIZATION_VOLUME_IMAGE=${DOCKER_REPO}:localization_volume-${ARCH}
-    docker run -it -d --rm --name ${LOCALIZATION_VOLUME} ${LOCALIZATION_VOLUME_IMAGE}
+    #LOCALIZATION_VOLUME_IMAGE=${DOCKER_REPO}:localization_volume-${ARCH}
+    #docker run -it -d --rm --name ${LOCALIZATION_VOLUME} ${LOCALIZATION_VOLUME_IMAGE}
 
     YOLO3D_VOLUME=yolo3d_volume
     docker stop ${YOLO3D_VOLUME} > /dev/null 2>&1
@@ -65,7 +64,6 @@ function start(){
         -d \
         --privileged \
         --name ${JMC_AUTO_VOLUME} \
-        --volumes-from ${LOCALIZATION_VOLUME} \
         --volumes-from ${YOLO3D_VOLUME} \
         -e DISPLAY=$display \
         -e DOCKER_USER=$USER \
@@ -119,7 +117,7 @@ function into(){
 function stop(){
 
     info "Stop docker container \"${JMC_AUTO_VOLUME}\""
-    docker ps -a --format "{{.Names}}" | grep '${JMC_AUTO_VOLUME}' 1>/dev/null
+    docker ps -a --format "{{.Names}}" | grep "${JMC_AUTO_VOLUME}" 1>/dev/null
     if [ $? == 0 ]; then
         docker stop ${JMC_AUTO_VOLUME} 1>/dev/null
         docker rm -f ${JMC_AUTO_VOLUME} 1>/dev/null
@@ -138,7 +136,7 @@ case $1 in
 	stop
 	;;
     *)
-	docker ps -a --format "{{.Names}}" | grep '${JMC_AUTO_VOLUME}' 1>/dev/null
+	docker ps -a --format "{{.Names}}" | grep "${JMC_AUTO_VOLUME}" 1>/dev/null
 	if [ $? == 0 ]; then
     		into
 	else

@@ -24,5 +24,5 @@ DEFINE_int32(capture_cloud_count, 3, "the number of cloud count to capture");
 DEFINE_double(capture_distance, 15.0, "the distance between two clouds");
 
 DEFINE_string(adapter_config_filename,
-              "/jmc_auto/modules/calibration/lidar_ex_checker/conf/adapter.conf",
+              "/jmcauto/modules/calibration/lidar_ex_checker/conf/adapter.conf",
               "The adapter config file");

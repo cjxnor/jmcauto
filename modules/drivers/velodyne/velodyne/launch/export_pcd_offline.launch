@@ -13,7 +13,7 @@
   <arg name="model" default="64E_S3D_STRONGEST" />
   <!-- 100ms -->
   <arg name="tf_query_timeout" default="0.1"/>
-  <arg name="pcd_folder" value="/jmc_auto/data/pcd" />
+  <arg name="pcd_folder" value="/jmcauto/data/pcd" />
   <arg name="nodelet_manager_name" default="velodyne_nodelet_manager" />
 
   <include file="$(find velodyne_pointcloud)/launch/nodelet_manager.launch">

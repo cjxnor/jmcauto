@@ -35,7 +35,7 @@
 DECLARE_string(yolo_config_filename);
 
 DEFINE_string(test_dir,
-              "/jmc_auto/modules/perception/data/yolo_camera_detector_test/",
+              "/jmcauto/modules/perception/data/yolo_camera_detector_test/",
               "test data directory");
 
 namespace jmc_auto {
@@ -56,7 +56,7 @@ class YoloCameraDetectorTest : public ::testing::Test {
 
 TEST_F(YoloCameraDetectorTest, model_init_test) {
   const std::string yolo_config =
-      "/jmc_auto/modules/perception/model/yolo_camera_detector/config.pt";
+      "/jmcauto/modules/perception/model/yolo_camera_detector/config.pt";
 
   YoloParam yolo_param;
   CHECK(GetProtoFromASCIIFile(yolo_config, &yolo_param));

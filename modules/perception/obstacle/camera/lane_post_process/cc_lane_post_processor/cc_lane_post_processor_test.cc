@@ -37,7 +37,7 @@ using std::string;
 using std::vector;
 
 DEFINE_string(test_dir,
-              "/jmc_auto/modules/perception/data/cc_lane_post_processor_test/",
+              "/jmcauto/modules/perception/data/cc_lane_post_processor_test/",
               "test data directory");
 
 static const cv::Scalar lane_mask_color(0, 255, 255);  // yellow

@@ -30,9 +30,9 @@
 #include "modules/dreamview/backend/common/dreamview_gflags.h"
 #include "modules/dreamview/backend/hmi/vehicle_manager.h"
 
-DEFINE_string(map_data_path, "/jmc_auto/modules/map/data", "Path to map data.");
+DEFINE_string(map_data_path, "/jmcauto/modules/map/data", "Path to map data.");
 
-DEFINE_string(vehicle_data_path, "/jmc_auto/modules/calibration/data",
+DEFINE_string(vehicle_data_path, "/jmcauto/modules/calibration/data",
               "Path to vehicle data.");
 
 namespace jmc_auto {
@@ -102,7 +102,7 @@ template <class FlagType, class ValueType>
 void SetGlobalFlag(const std::string &flag_name, const ValueType &value,
                    FlagType *flag) {
   static constexpr char kGlobalFlagfile[] =
-      "/jmc_auto/modules/common/data/global_flagfile.txt";
+      "/jmcauto/modules/common/data/global_flagfile.txt";
   if (*flag != value) {
     *flag = value;
     // Overwrite global flagfile.

@@ -29,8 +29,8 @@
 #include "modules/perception/obstacle/onboard/obstacle_perception.h"
 
 DECLARE_string(flagfile);
-DEFINE_string(lidar_path, "/jmc_auto/data/lidar/", "lidar path");
-DEFINE_string(radar_path, "/jmc_auto/data/radar/", "radar path");
+DEFINE_string(lidar_path, "/jmcauto/data/lidar/", "lidar path");
+DEFINE_string(radar_path, "/jmcauto/data/radar/", "radar path");
 DEFINE_int32(start_frame, 0, "start frame");
 
 namespace jmc_auto {

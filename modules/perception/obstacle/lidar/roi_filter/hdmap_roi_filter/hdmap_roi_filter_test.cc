@@ -31,9 +31,9 @@ namespace jmc_auto {
 namespace perception {
 
 const char polygon_file_name[] =
-    "/jmc_auto/modules/perception/data/hdmap_roi_filter_test/poly_mask_ut.poly";
+    "/jmcauto/modules/perception/data/hdmap_roi_filter_test/poly_mask_ut.poly";
 const char pcd_file_name[] =
-    "/jmc_auto/modules/perception/data/hdmap_roi_filter_test/poly_mask_ut.pcd";
+    "/jmcauto/modules/perception/data/hdmap_roi_filter_test/poly_mask_ut.pcd";
 
 bool LoadPolygonFile(const std::string& absolute_file_name,
                      std::vector<PolygonType>* polygons_ptr) {
@@ -86,7 +86,7 @@ class HdmapROIFilterTest : public testing::Test, HdmapROIFilter {
 };
 
 void HdmapROIFilterTest::init() {
-  FLAGS_work_root = "/jmc_auto/modules/perception/data";
+  FLAGS_work_root = "/jmcauto/modules/perception/data";
   FLAGS_config_manager_path = "config_manager_test/config_manager.config";
   ASSERT_TRUE(Init());
 }

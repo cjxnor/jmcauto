@@ -21,6 +21,6 @@ dir=$(cd "$(dirname "$1" )" && pwd)
 filename=$(basename $1)
 pathname="${dir}/${filename}" 
 #echo ${pathname}
-cd /jmc_auto
+cd /jmcauto
 ./bazel-bin/modules/planning/reference_line/smoother_util --input_file ${pathname} --smooth_length $2
 

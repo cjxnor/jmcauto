@@ -13,10 +13,10 @@ usb_cam包是基于V4L USB相机设备实现的ROS nodelet封装，提供图像�
 
 ```bash
 # in dev docker
-cd /jmc_auto
+cd /jmcauto
 bash jmc_auto.sh build_usbcam
 ```
-产出会覆盖`/jmc_auto/bazel-jmc_auto/external/ros/`中原有的camera驱动相关文件
+产出会覆盖`/jmcauto/bazel-jmcauto/external/ros/`中原有的camera驱动相关文件
 
 ### 配置usb_cam驱动
 
@@ -29,7 +29,7 @@ ls -l /dev/video*
 进行设备挂载。
 ```bash 
 # in dev docker
-bash /jmc_auto/docker/setup_host/setup_host.sh
+bash /jmcauto/docker/setup_host/setup_host.sh
 ```
 
 其次需要根据相机类型，进行设备固化。红绿灯检测短焦相机设备固定为/dev/camera/obstacle；红绿灯检测长焦相机，设备固定为/dev/camera/trafficlights；车道线保持相机固定为/dev/camera/lanemark。示例：
@@ -54,14 +54,14 @@ ln -s /dev/video1  /dev/camera/lanemark
 ```bash
 roslaunch usb_cam start_leopard.launch
 # or
-bash /jmc_auto/scripts/usb_camera.sh
+bash /jmcauto/scripts/usb_camera.sh
 ```
 使用JmcAuto2.5视觉感知方案，请执行 
 
 ```bash
 roslaunch usb_cam start_obstacle_camera.launch
 # or
-bash /jmc_auto/scripts/navigation_usb_camera.sh
+bash /jmcauto/scripts/navigation_usb_camera.sh
 
 ### 常见问题
 1. 如果出现报错“sh: 1: v4l2-ctl: not found”，需要安装v4l2库。

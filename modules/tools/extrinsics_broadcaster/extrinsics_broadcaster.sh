@@ -25,7 +25,7 @@ function print_usage() {
 
 case $1 in
   publish)
-    nohup python /jmc_auto/modules/tools/extrinsics_broadcaster/extrinsics_broadcaster.py $2 &
+    nohup python /jmcauto/modules/tools/extrinsics_broadcaster/extrinsics_broadcaster.py $2 &
     ;;
   clean)
     ps -ef | grep static_transform_publisher | awk '{print $2}' | xargs kill -2

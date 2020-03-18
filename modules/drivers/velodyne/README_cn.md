@@ -61,12 +61,12 @@ bash jmc_auto.sh build_velodyne
 ```bash
 roslaunch velodyne start_velodyne.launch
 # or
-bash /jmc_auto/scripts/velodyne.sh
+bash /jmcauto/scripts/velodyne.sh
 ```
 
 ### 导出pcd
 **请先修改并确认launch文件中的参数与实际车辆相对应**
-默认导出的目录：/jmc_auto/data/pcd
+默认导出的目录：/jmcauto/data/pcd
 ```bash
 roslaunch velodyne export_pcd.launch
 ```
@@ -75,7 +75,7 @@ roslaunch velodyne export_pcd.launch
 ```bash
 roslaunch velodyne velodyne_check.launch
 ```
-在`/jmc_auto/data/log/`目录生成`velodyne_hz.yyyy-mm-dd-HH-MM-SS.log`和`velodyne_hz.yyyy-mm-dd-HH-MM-SS.log.err`两种方式命名的文件。`.log`文件记录了运动补偿后点云的每一帧之间的时间间隔和频率，`.log.err`记录了频率低于9Hz的点云的时间戳和对应时间间隔
+在`/jmcauto/data/log/`目录生成`velodyne_hz.yyyy-mm-dd-HH-MM-SS.log`和`velodyne_hz.yyyy-mm-dd-HH-MM-SS.log.err`两种方式命名的文件。`.log`文件记录了运动补偿后点云的每一帧之间的时间间隔和频率，`.log.err`记录了频率低于9Hz的点云的时间戳和对应时间间隔
 
 ### 常见问题
 1. "velodyne port 2368 poll() timeout"

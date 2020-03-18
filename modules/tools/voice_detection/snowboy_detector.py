@@ -34,7 +34,7 @@ class SnowboyDetector(object):
         https://github.com/Kitt-AI/snowboy
     """
     def __init__(self):
-        CONF_FILE = '/jmc_auto/modules/tools/voice_detection/voice_detection.conf'
+        CONF_FILE = '/jmcauto/modules/tools/voice_detection/voice_detection.conf'
         config = proto_utils.get_pb_from_text_file(
             CONF_FILE, voice_detection_pb2.VoiceDetectionConf())
 

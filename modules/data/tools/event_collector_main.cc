@@ -28,7 +28,7 @@
 #include "modules/common/util/string_util.h"
 
 DEFINE_string(adapter_config_filename,
-              "/jmc_auto/modules/data/conf/event_collector_adapter.conf",
+              "/jmcauto/modules/data/conf/event_collector_adapter.conf",
               "Path for adapter configuration.");
 
 DEFINE_string(events_filename, "events.txt", "File to save event list.");

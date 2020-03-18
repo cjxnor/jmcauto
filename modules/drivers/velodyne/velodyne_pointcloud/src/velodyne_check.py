@@ -15,8 +15,8 @@ EXCEPT_LOG_FILE = None
 
 def create_log_file():
     data_time = time.strftime('%Y-%m-%d-%H-%M-%S', time.localtime(time.time()))
-    file_name = '/jmc_auto/data/log/velodyne_hz.' + data_time + '.log'
-    except_file_name = '/jmc_auto/data/log/velodyne_hz.' + data_time + '.log.err'
+    file_name = '/jmcauto/data/log/velodyne_hz.' + data_time + '.log'
+    except_file_name = '/jmcauto/data/log/velodyne_hz.' + data_time + '.log.err'
     global LOG_FILE
     global EXCEPT_LOG_FILE
     LOG_FILE = open(file_name, 'a+')

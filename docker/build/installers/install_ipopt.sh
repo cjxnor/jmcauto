@@ -26,8 +26,17 @@ apt-get install -y libblas-dev liblapack-dev gfortran
 wget https://www.coin-or.org/download/source/Ipopt/Ipopt-3.12.8.zip -O Ipopt-3.12.8.zip
 unzip Ipopt-3.12.8.zip
 
+#mv MUMPS_4.10.0.tar.gz ./Ipopt-3.12.8/ThirdParty/Mumps/
 pushd Ipopt-3.12.8/ThirdParty/Mumps
 bash get.Mumps
+#gunzip -f MUMPS_4.10.0.tar.gz
+#tar xf MUMPS_4.10.0.tar
+#rm MUMPS_4.10.0.tar
+#rm -rf MUMPS
+#mv MUMPS_4.10.0 MUMPS
+#patch -p0 < mumps.patch
+#patch -p0 < mumps_mpi.patch
+#mv MUMPS/libseq/mpi.h MUMPS/libseq/mumps_mpi.h
 popd
 
 pushd Ipopt-3.12.8

@@ -19,6 +19,8 @@
 # Fail on first error.
 set -e
 
+cd "$(dirname "${BASH_SOURCE[0]}")"
+
 JMC_AUTO_LIB_PATH=/usr/local/jmc_auto
 # Expected file structure:
 #  ${JMC_AUTO_LIB_PATH}/
@@ -29,15 +31,16 @@ JMC_AUTO_LIB_PATH=/usr/local/jmc_auto
 #      - lib/*.a
 
 mkdir -p ${JMC_AUTO_LIB_PATH}
-cd ${JMC_AUTO_LIB_PATH}
 
 # Install jsoncpp.
 wget https://apollocache.blob.core.windows.net/apollo-cache/jsoncpp.zip
 unzip jsoncpp.zip
+mv jsoncpp ${JMC_AUTO_LIB_PATH}
 
 # Install adv plat.
 wget https://apollocache.blob.core.windows.net/apollo-cache/adv_plat.zip
 unzip adv_plat.zip
+mv adv_plat ${JMC_AUTO_LIB_PATH}
 
 # Clean up.
 rm -fr jsoncpp.zip adv_plat.zip

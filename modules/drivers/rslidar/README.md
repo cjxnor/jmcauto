@@ -15,7 +15,7 @@ rslidar driver runs as nodelet, including:
 
 ```bash
 # in dev docker
-cd /jmc_auto
+cd /jmcauto
 bash jmc_auto.sh build_rslidar
 ```
 The output will overwrite the rslidar driver in `/home/tmp/ros/`.
@@ -39,7 +39,7 @@ The output will overwrite the rslidar driver in `/home/tmp/ros/`.
 ```bash
 roslaunch rslidar start_rslidar.launch
 # or
-bash /jmc_auto/scripts/start_rslidar.sh # this file has no effect in reality
+bash /jmcauto/scripts/start_rslidar.sh # this file has no effect in reality
 ```
 
 ### FAQ

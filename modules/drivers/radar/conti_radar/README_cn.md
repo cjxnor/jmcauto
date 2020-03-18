@@ -9,7 +9,7 @@ radar启动时，会先根据上述配置文件，向can卡发送指令，对rad
 该驱动需要在jmc_auto docker环境中运行。
 ```bash
 # in docker
-cd /jmc_auto
+cd /jmcauto
 source scripts/jmc_auto_base.sh
 # 启动
 ./scripts/conti_radar.sh start

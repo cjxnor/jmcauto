@@ -23,7 +23,7 @@ DEFINE_string(perception_adapter_config_filename,
 /// lib/config_manager/config_manager.cc
 DEFINE_string(config_manager_path, "./conf/config_manager.config",
               "The ModelConfig config paths file.");
-DEFINE_string(work_root, "/jmc_auto/modules/perception/",
+DEFINE_string(work_root, "/jmcauto/modules/perception/",
               "perception work root direcotry.");
 
 /// obstacle/base/object.cc
@@ -75,7 +75,7 @@ DEFINE_string(short_camera_extrinsic_file,
               "short_camera extrinsic file");
 
 /// obstacle/onboard/camera_process_subnode.cc
-// Ex: /jmc_auto/modules/perception/data/yolo_camera_detector_test/test.jpg
+// Ex: /jmcauto/modules/perception/data/yolo_camera_detector_test/test.jpg
 DEFINE_string(image_file_path, "", "Debug image file");
 DEFINE_bool(image_file_debug, false, "Debug ROS to CV image");
 

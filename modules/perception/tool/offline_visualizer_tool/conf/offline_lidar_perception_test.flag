@@ -6,19 +6,19 @@
 # Flags from obstacle/lidar/test/offline_lidar_perception_test.cpp
 # pcd path
 # type: string
-# default: /jmc_auto/data/pcd/
---pcd_path=/jmc_auto/data/pcd/
+# default: /jmcauto/data/pcd/
+--pcd_path=/jmcauto/data/pcd/
 
 # pose path
 # type: string
-# default: /jmc_auto/data/pose/
---pose_path=/jmc_auto/data/pose/
+# default: /jmcauto/data/pose/
+--pose_path=/jmcauto/data/pose/
 
 # output path
 # type: string
-# default: /jmc_auto/data/output/
+# default: /jmcauto/data/output/
 --save_obstacles=false
---output_path=/jmc_auto/data/output/
+--output_path=/jmcauto/data/output/
 
 # enable visualization
 # type: bool

@@ -5,7 +5,7 @@
 该驱动需要在jmc_auto docker环境中运行。
 ```bash
 # in docker
-cd /jmc_auto
+cd /jmcauto
 source scripts/jmc_auto_base.sh
 # 启动
 ./scripts/ultrasonic_radar.sh start

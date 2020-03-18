@@ -22,12 +22,12 @@ source ${ROS_PATH}/setup.bash
 cd /tmp
 
 catkin_make_isolated --install \
-    --source /jmc_auto/modules/drivers/pandora/pandora_driver \
+    --source /jmcauto/modules/drivers/pandora/pandora_driver \
     --install-space ${ROS_PATH} -DCMAKE_BUILD_TYPE=Release \
     --cmake-args --no-warn-unused-cli
 
 catkin_make_isolated --install \
-    --source /jmc_auto/modules/drivers/pandora/pandora_pointcloud \
+    --source /jmcauto/modules/drivers/pandora/pandora_pointcloud \
     --install-space ${ROS_PATH} -DCMAKE_BUILD_TYPE=Release \
     --cmake-args --no-warn-unused-cli
 

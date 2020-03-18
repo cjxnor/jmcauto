@@ -29,7 +29,7 @@ DEFINE_string(static_info_conf_file,
               "modules/data/conf/static_info_conf.pb.txt",
               "Path of the StaticInfo config file.");
 
-DEFINE_string(container_meta_ini, "/jmc_auto/meta.ini",
+DEFINE_string(container_meta_ini, "/jmcauto/meta.ini",
               "Container meta info file.");
 
 namespace jmc_auto {

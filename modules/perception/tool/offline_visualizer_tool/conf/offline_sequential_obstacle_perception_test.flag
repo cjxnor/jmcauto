@@ -7,13 +7,13 @@
 # /offline_sequential_obstacle_perception_test.cc
 # lidar data path
 # type: string
-# default: /jmc_auto/data/lidar/
---lidar_path=/jmc_auto/data/lidar/
+# default: /jmcauto/data/lidar/
+--lidar_path=/jmcauto/data/lidar/
 
 # radar data path
 # type: string
-# default: /jmc_auto/data/radar/
---radar_path=/jmc_auto/data/radar/
+# default: /jmcauto/data/radar/
+--radar_path=/jmcauto/data/radar/
 
 # the radar detector for onboard
 # type: string

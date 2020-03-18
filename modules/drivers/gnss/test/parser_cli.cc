@@ -69,7 +69,7 @@ void Parse(const char* filename, const char* file_type) {
   std::string type = std::string(file_type);
   config::Config config;
   if (!common::util::GetProtoFromFile(
-          std::string("/jmc_auto/modules/drivers/gnss/conf/gnss_conf.pb.txt"),
+          std::string("/jmcauto/modules/drivers/gnss/conf/gnss_conf.pb.txt"),
           &config)) {
     std::cout << "Unable to load gnss conf file";
   }

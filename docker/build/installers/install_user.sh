@@ -26,6 +26,7 @@ usermod -aG sudo ${USER_NAME}
 echo '%sudo ALL=(ALL) NOPASSWD:ALL' >> /etc/sudoers
 
 echo """
-ulimit -c unlimited
+export PATH=/jmcauto/scripts:/usr/local/miniconda2/bin/:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 source /jmcauto/scripts/jmc_auto_base.sh
+ulimit -c unlimited
 """ >> /home/${USER_NAME}/.bashrc

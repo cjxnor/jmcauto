@@ -4,7 +4,7 @@ import os
 
 def main(argv):
     assert len(argv) <= 2, "The number of input parameter should be empty or only one"
-    pcd_dir = "/jmc_auto/data/pcd"   # default PCD file directory
+    pcd_dir = "/jmcauto/data/pcd"   # default PCD file directory
     if len(argv) == 2:
         pcd_dir = argv[1]
 

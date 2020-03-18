@@ -61,7 +61,7 @@ def query():
     brand = VehicleInfo.Brand.Name(vehicle_info.brand)
     model = VehicleInfo.Model.Name(vehicle_info.model)
     vin = vehicle_info.license.vin
-    META_FILE = '/jmc_auto/meta.ini'
+    META_FILE = '/jmcauto/meta.ini'
     config.read(META_FILE)
     car_info = {
         "car_type" : brand + "." + model,

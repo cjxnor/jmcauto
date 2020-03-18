@@ -27,7 +27,7 @@ is required to run the pandora driver.
 
 ```bash
 # in dev docker
-bash /jmc_auto/modules/drivers/pandora/build_and_install.sh
+bash /jmcauto/modules/drivers/pandora/build_and_install.sh
 ```
 
 The output will overwrite the pandora driver in `/home/tmp/ros/`.
@@ -61,7 +61,7 @@ read from device :
 **Please change the parameters in the launch file for cars when you start**
 
 ```bash
-bash /jmc_auto/scripts/pandora.sh
+bash /jmcauto/scripts/pandora.sh
 # or
 roslaunch pandora_driver pandora_driver.launch
 roslaunch pandora_pointcloud compensator_node.launch

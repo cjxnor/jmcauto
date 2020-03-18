@@ -28,5 +28,5 @@ DEFINE_string(sensor_conf_file, "modules/drivers/gnss/conf/gnss_conf.pb.txt",
 // System gflags
 DEFINE_string(sensor_node_name, "gnss", "Sensor node name.");
 
-DEFINE_string(gpsbin_folder, "/jmc_auto/data/gpsbin",
+DEFINE_string(gpsbin_folder, "/jmcauto/data/gpsbin",
               "gpsbin rawdata folder name.");

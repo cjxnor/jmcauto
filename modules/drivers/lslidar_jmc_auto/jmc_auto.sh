@@ -142,8 +142,8 @@ function build() {
   python modules/tools/common/kv_db.py put \
       "jmc_auto:data:commit_id" "$(git rev-parse HEAD)"
 
-  if [ -d /jmc_auto-simulator ] && [ -e /jmc_auto-simulator/build.sh ]; then
-    cd /jmc_auto-simulator && bash build.sh build
+  if [ -d /jmcauto-simulator ] && [ -e /jmcauto-simulator/build.sh ]; then
+    cd /jmcauto-simulator && bash build.sh build
     if [ $? -ne 0 ]; then
       fail 'Build failed!'
     fi
@@ -226,7 +226,7 @@ function release() {
   if [ -d "${RELEASE_DIR}" ]; then
     rm -rf "${RELEASE_DIR}"
   fi
-  JMC_AUTO_RELEASE_DIR="${RELEASE_DIR}/jmc_auto"
+  JMC_AUTO_RELEASE_DIR="${RELEASE_DIR}/jmcauto"
   mkdir -p "${JMC_AUTO_RELEASE_DIR}"
 
   # Find binaries and convert from //path:target to path/target
@@ -284,7 +284,7 @@ function release() {
   fi
   cp -r bazel-genfiles/external $LIB_DIR
   cp -r py_proto/modules $LIB_DIR
-  cp /jmc_auto/modules/perception/cuda_util/cmake_build/libcuda_util.so $LIB_DIR
+  cp /jmcauto/modules/perception/cuda_util/cmake_build/libcuda_util.so $LIB_DIR
 
   # doc
   cp -r docs "${JMC_AUTO_RELEASE_DIR}"
@@ -352,8 +352,8 @@ function run_test() {
     return 1
   fi
 
-  if [ -d /jmc_auto-simulator ] && [ -e /jmc_auto-simulator/build.sh ]; then
-      cd /jmc_auto-simulator && bash build.sh test
+  if [ -d /jmcauto-simulator ] && [ -e /jmcauto-simulator/build.sh ]; then
+      cd /jmcauto-simulator && bash build.sh test
       if [ $? -ne 0 ]; then
         fail 'Test failed!'
         return 1

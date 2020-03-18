@@ -49,7 +49,7 @@ namespace jmc_auto {
 namespace perception {
 namespace test {
 
-DEFINE_string(test_dir, "/jmc_auto/modules/perception/data/cnnseg_test/",
+DEFINE_string(test_dir, "/jmcauto/modules/perception/data/cnnseg_test/",
               "test data directory");
 DEFINE_string(pcd_name, "uscar_12_1470770225_1470770492_1349",
               "poind cloud data name");

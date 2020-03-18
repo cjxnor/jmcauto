@@ -11,7 +11,7 @@
     <arg name="model" default="HDL32E" />
     <!-- 100ms -->
     <arg name="tf_query_timeout" default="0.1"/>
-    <arg name="pcd_folder" value="/jmc_auto/data/pcd" />
+    <arg name="pcd_folder" value="/jmcauto/data/pcd" />
     <arg name="nodelet_manager_name" value="velodyne32_nodelet_manager"/>
 
 

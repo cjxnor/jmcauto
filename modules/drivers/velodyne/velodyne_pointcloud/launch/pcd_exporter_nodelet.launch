@@ -1,5 +1,5 @@
 <launch>
-    <arg name="pcd_folder" default="/jmc_auto/data/pcd"/>
+    <arg name="pcd_folder" default="/jmcauto/data/pcd"/>
     <arg name="skip_static_frames" default="false"/>
     <arg name="child_frame_id" default="velodyne64"/>
     <arg name="stamp_file" default="$(arg pcd_folder)/stamp.txt"/>

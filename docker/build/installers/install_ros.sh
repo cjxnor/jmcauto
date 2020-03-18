@@ -20,14 +20,16 @@
 set -e
 
 # Install dependencies.
-echo "deb http://packages.ros.org/ros/ubuntu $(lsb_release -sc) main" \
+#echo "deb http://packages.ros.org/ros/ubuntu $(lsb_release -sc) main" \
+#    > /etc/apt/sources.list.d/ros-latest.list
+echo "deb http://mirrors.tuna.tsinghua.edu.cn/ros/ubuntu/ $(lsb_release -sc) main" \
     > /etc/apt/sources.list.d/ros-latest.list
 apt-key adv --keyserver hkp://ha.pool.sks-keyservers.net:80 \
     --recv-key 421C365BD9FF1F717815A3895523BAEEB01FA116
 
+#apt-get install libceres-dev
 apt-get update -y && apt-get install -y --force-yes \
     libbz2-dev \
-    libceres-dev \
     libconsole-bridge-dev \
     libeigen3-dev \
     libgstreamer-plugins-base0.10-dev \

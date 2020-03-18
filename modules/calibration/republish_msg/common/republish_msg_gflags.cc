@@ -20,5 +20,5 @@ DEFINE_string(node_name, "republish_msg",
               "The republish message module name in proto");
 
 DEFINE_string(adapter_config_filename,
-              "/jmc_auto/modules/calibration/republish_msg/conf/adapter.conf",
+              "/jmcauto/modules/calibration/republish_msg/conf/adapter.conf",
               "The adapter config file");

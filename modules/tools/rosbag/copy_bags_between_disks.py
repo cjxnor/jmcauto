@@ -188,7 +188,7 @@ def main():
 
     # TODO(xiaoxq): We always try to make data structurized, such as putting
     # them into rosbag, instead of copying raw files around.
-    other_data_dirs = {'/jmc_auto/data/gpsbin': 'data/gpsbin'}
+    other_data_dirs = {'/jmcauto/data/gpsbin': 'data/gpsbin'}
     for src, dst in other_data_dirs.iteritems():
         if os.path.exists(src):
             print('Copying ', src)

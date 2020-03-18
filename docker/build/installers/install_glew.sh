@@ -27,7 +27,8 @@ echo "deb http://ppa.launchpad.net/keithw/glfw3/ubuntu trusty main" | \
 echo "deb-src http://ppa.launchpad.net/keithw/glfw3/ubuntu trusty main" | \
     sudo tee -a /etc/apt/sources.list.d/fillwave_ext.list
 apt-get update -y
-apt-get install -y --force-yes libglfw3 libglfw3-dev freeglut3-dev
+apt-get install -y --force-yes libglfw3 libglfw3-dev freeglut3-dev libxmu-dev libxi-dev libgl1-mesa-dev libosmesa-dev
+ln -s /usr/lib/libGL.so.1 /usr/lib/libGL.so
 
 # Install GLEW
 wget https://github.com/nigels-com/glew/releases/download/glew-2.0.0/glew-2.0.0.zip

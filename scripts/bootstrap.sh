@@ -25,10 +25,10 @@ source "${DIR}/jmc_auto_base.sh"
 function start() {
     # Setup supervisord.
     if [ "$HOSTNAME" == "in_release_docker" ]; then
-        supervisord -c modules/tools/supervisord/release.conf >& /tmp/supervisord.start.log
+        supervisord -c /jmcauto/modules/tools/supervisord/release.conf >& /tmp/supervisord.start.log
         echo "Started supervisord with release conf"
     else
-        supervisord -c modules/tools/supervisord/dev.conf >& /tmp/supervisord.start.log
+        supervisord -c /jmcauto/modules/tools/supervisord/dev.conf >& /tmp/supervisord.start.log
         echo "Started supervisord with dev conf"
     fi
 
@@ -48,7 +48,7 @@ function start() {
 function stop() {
     # Stop modules in reverse order of the starting procedure.
     supervisorctl stop dreamview
-    bash scripts/voice_detector.sh stop
+    #bash scripts/voice_detector.sh stop
     supervisorctl stop monitor
     source scripts/roscore.sh stop
 }
