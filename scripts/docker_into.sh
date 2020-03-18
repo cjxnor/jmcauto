@@ -71,7 +71,7 @@ function start(){
         -e DOCKER_USER_ID=$USER_ID \
         -e DOCKER_GRP="$GRP" \
         -e DOCKER_GRP_ID=$GRP_ID \
-        -e DOCKER_IMG=${DOCKER_REPO}:dev-${ARCH} \
+        -e DOCKER_IMG=${DOCKER_REPO}:latest \
         $(local_volumes) \
         --net host \
         -w /jmcauto \
@@ -80,7 +80,7 @@ function start(){
         --hostname in_dev_docker \
         --shm-size 2G \
         --pid=host \
-        ${DOCKER_REPO}:dev-${ARCH} \
+        ${DOCKER_REPO}:latest \
         /bin/bash
 
     if [ $? -ne 0 ];then
@@ -102,13 +102,13 @@ function into(){
     	-u $USER \
     	-it ${JMC_AUTO_VOLUME} \
     	/bin/bash
-    if [ $? -ne 0 ];then
-	error "Failed to start docker container \"${JMC_AUTO_VOLUME}\""
-	info "Try to restart ${JMC_AUTO_VOLUME}..."
-	sleep 3
-	stop
-	start
-    fi
+#    if [ $? -ne 0 ];then
+#	error "Failed to start docker container \"${JMC_AUTO_VOLUME}\""
+#	info "Try to restart ${JMC_AUTO_VOLUME}..."
+#	sleep 3
+#	stop
+#	start
+#    fi
 
     xhost -local:root 1>/dev/null 2>&1
 
@@ -116,9 +116,9 @@ function into(){
 
 function stop(){
 
-    info "Stop docker container \"${JMC_AUTO_VOLUME}\""
     docker ps -a --format "{{.Names}}" | grep "${JMC_AUTO_VOLUME}" 1>/dev/null
     if [ $? == 0 ]; then
+        info "Stop docker container \"${JMC_AUTO_VOLUME}\""
         docker stop ${JMC_AUTO_VOLUME} 1>/dev/null
         docker rm -f ${JMC_AUTO_VOLUME} 1>/dev/null
     fi
@@ -136,10 +136,11 @@ case $1 in
 	stop
 	;;
     *)
-	docker ps -a --format "{{.Names}}" | grep "${JMC_AUTO_VOLUME}" 1>/dev/null
+	docker ps | grep "${JMC_AUTO_VOLUME}" 1>/dev/null
 	if [ $? == 0 ]; then
     		into
 	else
+		stop
     		start
 	fi
 esac
