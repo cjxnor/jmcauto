@@ -14,7 +14,7 @@ git config --global push.default simple
 #clone需输入caros账号的密码
 git clone ssh://caros@10.89.114.243//mnt/jmcauto.git
 cd jmcauto #一定要进入该git文件夹
-git checkout -b <模块名>
+git checkout -b <模块名> #带-b参数时为新建分支
 ```
 3. 拷贝代码到git文件夹下时，一般拷到modules文件夹下，不要删除原文件，而是合并或修改。
 4. 提交修改
@@ -36,4 +36,4 @@ git merge master #合并远程上master的更新到自己分支上
 git push origin <分支名>
 ```
 
-# 工控机及环境配置步骤见[Apollo漫游指南](./Apollo漫游指南.md)
+# 工控机及环境配置步骤见[漫游指南](./漫游指南.md)
