@@ -12,10 +12,12 @@ source ${JMC_AUTO_ROOT_DIR}/scripts/jmc_auto_base.sh
 USER_FILE="${JMC_AUTO_ROOT_DIR}/.USER_NAME"
 if [ ! -e ${USER_FILE} ]; then
     info "请输入用户名,用以区分docker镜像:"
-    read -n 1 user_name
+    read user_name
     echo "$user_name" > $USER_FILE
+    JMC_AUTO_VOLUME=$(cat $USER_FILE)
 else
-    JMC_AUTO_VOLUME=$(echo $USER_FILE)
+    JMC_AUTO_VOLUME=$(cat $USER_FILE)
+fi
 DOCKER_REPO=jmc/jmcauto
 ARCH=$(uname -m)
 #JMC_AUTO_VOLUME=jmc_auto_dev
