@@ -83,9 +83,9 @@ function start(){
         $(local_volumes) \
         --net host \
         -w /jmcauto \
-        --add-host in_dev_docker:127.0.0.1 \
+        --add-host in_${JMC_AUTO_VOLUME}_docker:127.0.0.1 \
         --add-host ${LOCAL_HOST}:127.0.0.1 \
-        --hostname in_dev_docker \
+        --hostname in_${JMC_AUTO_VOLUME}_docker \
         --shm-size 2G \
         --pid=host \
         ${DOCKER_REPO}:latest \
