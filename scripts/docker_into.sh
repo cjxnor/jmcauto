@@ -9,10 +9,16 @@ if [ -e /proc/sys/kernel ]; then
 fi
 
 source ${JMC_AUTO_ROOT_DIR}/scripts/jmc_auto_base.sh
-
+USER_FILE="${JMC_AUTO_ROOT_DIR}/.USER_NAME"
+if [ ! -e ${USER_FILE} ]; then
+    info "请输入用户名,用以区分docker镜像:"
+    read -n 1 user_name
+    echo "$user_name" > $USER_FILE
+else
+    JMC_AUTO_VOLUME=$(echo $USER_FILE)
 DOCKER_REPO=jmc/jmcauto
 ARCH=$(uname -m)
-JMC_AUTO_VOLUME=jmc_auto_dev
+#JMC_AUTO_VOLUME=jmc_auto_dev
 
 function local_volumes() {
     volumes="-v $JMC_AUTO_ROOT_DIR:/jmcauto \
