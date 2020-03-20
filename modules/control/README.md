@@ -19,10 +19,7 @@
 # Output
   control command (steering, throttle, brake) to chassis.
 *******
-## control.h
+## jmcauto_3.0
 *******
-注释：69，78,85,88
+删除暂时还没用到的MPC控制器以及没用到的函数
 *******
-## control.cc
-******
-注释：50,53,67
