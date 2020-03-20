@@ -20,3 +20,4 @@ message PadMessage {
   // action in the driving_mode
   optional DrivingAction action = 3;
 }
+

@@ -41,7 +41,7 @@
  * @namespace jmc_auto::control
  * @brief jmc_auto::control
  */
-namespace jmc_auto {
+namespace jmc_auto{
 namespace control {
 
 /**
@@ -236,6 +236,7 @@ class LatController : public Controller {
 };
 
 }  // namespace control
-}  // namespace jmc_auto
+}  // namespace 
+
 
 #endif  // MODULES_CONTROL_CONTROLLER_LATERAL_CONTROLLER_H_

@@ -16,7 +16,7 @@
 
 #include "modules/control/common/control_gflags.h"
 
-DEFINE_string(control_conf_file, "modules/control/conf/lincoln.pb.txt",
+DEFINE_string(control_conf_file, "modules/control/conf/jmc_auto.pb.txt",
               "default control conf data file");
 
 DEFINE_string(control_adapter_config_filename,

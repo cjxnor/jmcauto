@@ -15,7 +15,6 @@
  *****************************************************************************/
 
 #include "modules/control/controller/controller_agent.h"
-
 #include <utility>
 
 #include "modules/common/log.h"
@@ -23,7 +22,6 @@
 #include "modules/control/common/control_gflags.h"
 #include "modules/control/controller/lat_controller.h"
 #include "modules/control/controller/lon_controller.h"
-#include "modules/control/controller/mpc_controller.h"
 
 namespace jmc_auto {
 namespace control {
@@ -33,14 +31,9 @@ using jmc_auto::common::Status;
 using jmc_auto::common::time::Clock;
 
 void ControllerAgent::RegisterControllers(const ControlConf *control_conf) {
-  AINFO << "Only support MPC controller or Lat + Lon controllers as of now";
+  AINFO << "Only support Lat + Lon controllers as of now";
   for (auto active_controller : control_conf->active_controllers()) {
     switch (active_controller) {
-      case ControlConf::MPC_CONTROLLER:
-        controller_factory_.Register(
-            ControlConf::MPC_CONTROLLER,
-            []() -> Controller * { return new MPCController(); });
-        break;
       case ControlConf::LAT_CONTROLLER:
         controller_factory_.Register(
             ControlConf::LAT_CONTROLLER,
@@ -78,7 +71,7 @@ Status ControllerAgent::InitializeConf(const ControlConf *control_conf) {
 }
 
 Status ControllerAgent::Init(const ControlConf *control_conf) {
-  RegisterControllers(control_conf);
+  RegisterControllers(control_conf);//control_conf存的是control_conf_的地址，注册控制器
   CHECK(InitializeConf(control_conf).ok()) << "Fail to initialize config.";
   for (auto &controller : controller_list_) {
     if (controller == NULL || !controller->Init(control_conf_).ok()) {
@@ -102,11 +95,10 @@ Status ControllerAgent::ComputeControlCommand(
     control::ControlCommand *cmd) {
   for (auto &controller : controller_list_) {
     ADEBUG << "controller:" << controller->Name() << " processing ...";
-    double start_timestamp = Clock::NowInSeconds();
+    double start_timestamp = Clock::NowInSeconds();//strat time
     controller->ComputeControlCommand(localization, chassis, trajectory, cmd);
-    double end_timestamp = Clock::NowInSeconds();
-    const double time_diff_ms = (end_timestamp - start_timestamp) * 1000;
-
+    double end_timestamp = Clock::NowInSeconds(); //compute end time
+    const double time_diff_ms = (end_timestamp - start_timestamp) * 1000; //compute time
     ADEBUG << "controller: " << controller->Name()
            << " calculation time is: " << time_diff_ms << " ms.";
     cmd->mutable_latency_stats()->add_controller_time_ms(time_diff_ms);

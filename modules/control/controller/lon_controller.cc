@@ -314,11 +314,6 @@ std::string LonController::Name() const { return name_; }
 void LonController::ComputeLongitudinalErrors(
     const TrajectoryAnalyzer *trajectory_analyzer, const double preview_time,
     SimpleLongitudinalDebug *debug) {
-  // the decomposed vehicle motion onto Frenet frame
-  // s: longitudinal accumulated distance along reference trajectory
-  // s_dot: longitudinal velocity along reference trajectory
-  // d: lateral distance w.r.t. reference trajectory
-  // d_dot: lateral distance change rate, i.e. dd/dt
   double s_matched = 0.0;
   double s_dot_matched = 0.0;
   double d_matched = 0.0;
