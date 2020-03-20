@@ -88,10 +88,10 @@ class Control : public jmc_auto::common::JmcAutoApp {
   jmc_auto::common::monitor::MonitorLogger monitor_logger_; 
   bool estop_ = false;
   bool pad_received_ = false;
-  unsigned int status_lost_ = 0;//状态丢失
-  unsigned int status_sanity_check_failed_ = 0;//状态完整性检查失败
-  unsigned int total_status_lost_ = 0;//??
-  unsigned int total_status_sanity_check_failed_ = 0;//
+ // unsigned int status_lost_ = 0;//状态丢失
+//  unsigned int status_sanity_check_failed_ = 0;//状态完整性检查失败
+ // unsigned int total_status_lost_ = 0;//??
+//  unsigned int total_status_sanity_check_failed_ = 0;//
   
   ros::Timer timer_;
 };

@@ -275,7 +275,12 @@ Status Control::CheckTimestamp() {
 void Control::SendCmd(ControlCommand *control_command) {
   // set header
   AdapterManager::FillControlCommandHeader(Name(), control_command);
-  AdapterManager::PublishControlCommand(*control_command);
+  ADEBUG << control_command->ShortDebugString();
+  if (FLAGS_is_control_test_mode) {
+    ADEBUG << "Skip publish control command in test mode";
+    return;
+  }  
+ AdapterManager::PublishControlCommand(*control_command);
 }
 
 void Control::Stop() {}
