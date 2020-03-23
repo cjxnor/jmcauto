@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-Domain=apollo.car
+Domain=jmc_auto.car
 IP=127.0.0.1
 KEYS_DIR="$(dirname $0)"/../modules/common/data/ssl_keys
 
@@ -13,14 +13,14 @@ function GenerateCAKeys() {
   echo "Generate CA keys..."
   openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out ca.key
   openssl req -new -x509 -sha256 -days 3650 -key ca.key \
-      -subj "/O=Apollo/CN=apollo.ca" -out ca.crt
+      -subj "/O=JmcAuto/CN=jmc_auto.ca" -out ca.crt
 }
 
 function GenerateServerKeys() {
   echo "Generate server keys..."
   openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out server.key
   openssl req -new -sha256 -key server.key \
-      -subj "/O=Apollo/OU=HMI/CN=${Domain}" -out server.csr
+      -subj "/O=JmcAuto/OU=HMI/CN=${Domain}" -out server.csr
 
   OPENSSL_CONF_FILE="./openssl.conf"
   echo "[req]req_extensions = v3_req
@@ -42,7 +42,7 @@ function GenerateServerKeys() {
 }
 
 function PrepareHost() {
-  sudo cp ca.crt /usr/local/share/ca-certificates/apollo_ca.crt
+  sudo cp ca.crt /usr/local/share/ca-certificates/jmc_auto_ca.crt
   sudo update-ca-certificates
 
   HOST_CONF="${IP} ${Domain}"

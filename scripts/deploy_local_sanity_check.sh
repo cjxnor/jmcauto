@@ -1,6 +1,6 @@
 #!/bin/bash
 ###############################################################################
-# Copyright 2017 The Apollo Authors. All Rights Reserved.
+# Copyright 2017 The JmcAuto Authors. All Rights Reserved.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -27,7 +27,7 @@ JMC_AUTO_FILE="modules/dreamview"
 . $JMC_AUTO_ROOT/scripts/jmc_auto_base.sh
 
 if [ ! -e "$JMC_AUTO_FILE" ];then
-    warning "Please run this script under Apollo source root dir."
+    warning "Please run this script under JmcAuto source root dir."
     exit 1
 fi
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 ###############################################################################
-# Copyright 2017 The Apollo Authors. All Rights Reserved.
+# Copyright 2017 The JmcAuto Authors. All Rights Reserved.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -31,21 +31,21 @@ function check_bag() {
 
   RESULT=0
   # check InsStat topic
-  FLAG=`echo ${INFO} | awk '{print match($0, "/apollo/sensor/gnss/ins_stat")}'`
+  FLAG=`echo ${INFO} | awk '{print match($0, "/jmc_auto/sensor/gnss/ins_stat")}'`
   if [ ${FLAG} -eq 0 ]; then
     echo "No InsStat topic. "
     RESULT=1
   fi
 
   # check VelodyneScan topic
-  FLAG=`echo ${INFO} | awk '{print match($0, "/apollo/sensor/velodyne64/VelodyneScanUnified")}'`
+  FLAG=`echo ${INFO} | awk '{print match($0, "/jmc_auto/sensor/velodyne64/VelodyneScanUnified")}'`
   if [ ${FLAG} -eq 0 ]; then
     echo "No VelodyneScan topic. "
     RESULT=1
   fi
 
   # check Relative Odometry topic
-  FLAG=`echo ${INFO} | awk '{print match($0, "/apollo/calibration/relative_odometry")}'`
+  FLAG=`echo ${INFO} | awk '{print match($0, "/jmc_auto/calibration/relative_odometry")}'`
   if [ ${FLAG} -eq 0 ]; then
     echo "No Relative Odometry topic. "
     RESULT=1
@@ -92,9 +92,9 @@ function start_record() {
   NUM_PROCESSES="$(pgrep -c -f "rosbag record")"
     if [ "${NUM_PROCESSES}" -eq 0 ]; then
       nohup rosbag record -b 2048 -O lidar_calib.bag  \
-        /apollo/sensor/gnss/ins_stat \
-        /apollo/sensor/velodyne64/VelodyneScanUnified \
-        /apollo/calibration/relative_odometry \
+        /jmc_auto/sensor/gnss/ins_stat \
+        /jmc_auto/sensor/velodyne64/VelodyneScanUnified \
+        /jmc_auto/calibration/relative_odometry \
         </dev/null >"${LOG}" 2>&1 &
     fi
 }

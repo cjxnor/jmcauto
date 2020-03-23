@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 ###############################################################################
-# Copyright 2017 The Apollo Authors. All Rights Reserved.
+# Copyright 2017 The JmcAuto Authors. All Rights Reserved.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -38,10 +38,10 @@ function update() {
     exit 1
   fi
 
-  if [ -e "$HOME/.cache/apollo_release" ]; then
-    rm -rf "$HOME/.cache/apollo_release"
+  if [ -e "$HOME/.cache/jmc_auto_release" ]; then
+    rm -rf "$HOME/.cache/jmc_auto_release"
   fi
-  tar xzf /home/$DOCKER_USER/.cache/apollo_release.tar.gz -C /home/$DOCKER_USER/.cache
+  tar xzf /home/$DOCKER_USER/.cache/jmc_auto_release.tar.gz -C /home/$DOCKER_USER/.cache
   NEW_TAG="${UPDATE_TAG}-local"
 
   ssh $DOCKER_USER@localhost  bash /home/$DOCKER_USER/.cache/ota.sh setup $NEW_TAG
@@ -49,16 +49,16 @@ function update() {
 }
 
 function clean() {
-  rm -rf $HOME/.cache/apollo_update
-  rm -rf $HOME/.cache/apollo_release.tar.gz
-  rm -rf $HOME/.cache/sec_apollo_release.tar.gz
+  rm -rf $HOME/.cache/jmc_auto_update
+  rm -rf $HOME/.cache/jmc_auto_release.tar.gz
+  rm -rf $HOME/.cache/sec_jmc_auto_release.tar.gz
   rm -rf $HOME/.cache/ota.sh
   docker stop test_container 1>/dev/null
   docker rm test_container 1>/dev/null
 }
 
 function setup() {
-  docker exec test_container cp -Lr /root/mnt/apollo_release/apollo /
+  docker exec test_container cp -Lr /root/mnt/jmc_auto_release/jmc_auto /
   docker commit test_container $1
   echo "Please restart release docker with new release image: $1"
   clean
@@ -79,7 +79,7 @@ function download() {
       docker rm -f test_container 1>/dev/null
   fi
   docker run -d -it --name test_container -v $HOME/.cache:/root/mnt $UPDATE_TAG
-  docker exec test_container cp /root/sec_apollo_release.tar.gz /root/mnt
+  docker exec test_container cp /root/sec_jmc_auto_release.tar.gz /root/mnt
 }
 
 case $1 in

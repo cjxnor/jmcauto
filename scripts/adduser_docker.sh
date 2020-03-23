@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 ###############################################################################
-# Copyright 2017 The Apollo Authors. All Rights Reserved.
+# Copyright 2017 The JmcAuto Authors. All Rights Reserved.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -23,8 +23,8 @@ adduser --disabled-password --force-badname --gecos '' "$DOCKER_USER" \
 usermod -aG sudo "$DOCKER_USER"
 echo '%sudo ALL=(ALL) NOPASSWD:ALL' >> /etc/sudoers
 cp -r /etc/skel/. /home/${DOCKER_USER}
-echo "export PATH=\$PATH:/apollo/scripts:/usr/local/miniconda2/bin/" >> /home/${DOCKER_USER}/.bashrc
-echo 'if [ -e "/apollo/scripts/jmc_auto_base.sh" ]; then source /apollo/scripts/apollo_base.sh; fi' >> "/home/${DOCKER_USER}/.bashrc"
+echo "export PATH=\$PATH:/jmcauto/scripts:/usr/local/miniconda2/bin/" >> /home/${DOCKER_USER}/.bashrc
+echo 'if [ -e "/jmcauto/scripts/jmc_auto_base.sh" ]; then source /jmcauto/scripts/jmc_auto_base.sh; fi' >> "/home/${DOCKER_USER}/.bashrc"
 echo "ulimit -c unlimited" >> /home/${DOCKER_USER}/.bashrc
 
 chown -R ${DOCKER_USER}:${DOCKER_GRP} "/home/${DOCKER_USER}"
@@ -55,8 +55,8 @@ fi
 if [ "$RELEASE_DOCKER" != "1" ];then
   # setup map data
   if [ -e /home/tmp/modules_data ]; then
-    cp -r /home/tmp/modules_data/* /apollo/modules/
-    chown -R ${DOCKER_USER}:${DOCKER_GRP} "/apollo/modules"
+    cp -r /home/tmp/modules_data/* /jmcauto/modules/
+    chown -R ${DOCKER_USER}:${DOCKER_GRP} "/jmcauto/modules"
   fi
 
   # setup ros package

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 ###############################################################################
-# Copyright 2017 The Apollo Authors. All Rights Reserved.
+# Copyright 2017 The JmcAuto Authors. All Rights Reserved.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -25,7 +25,7 @@ source "${DIR}/jmc_auto_base.sh"
 
 function start_driver() {
     LOG="${JMC_AUTO_ROOT_DIR}/data/log/pandora.out"
-    CMD="roslaunch pandora_driver pandora_driver_apollo.launch"
+    CMD="roslaunch pandora_driver pandora_driver_jmc_auto.launch"
     NUM_PROCESSES="$(pgrep -c -f "pandora_node")"
     if [ "${NUM_PROCESSES}" -eq 0 ]; then
        eval "nohup ${CMD} </dev/null >${LOG} 2>&1 &"
@@ -34,7 +34,7 @@ function start_driver() {
 
 function start_compensator() {
     LOG="${JMC_AUTO_ROOT_DIR}/data/log/pandora.out"
-    CMD="roslaunch pandora_pointcloud compensator_node_apollo.launch"
+    CMD="roslaunch pandora_pointcloud compensator_node_jmc_auto.launch"
     NUM_PROCESSES="$(pgrep -c -f "compensator_node")"
     if [ "${NUM_PROCESSES}" -eq 0 ]; then
        eval "nohup ${CMD} </dev/null >${LOG} 2>&1 &"

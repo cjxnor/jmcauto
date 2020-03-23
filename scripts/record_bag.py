@@ -29,7 +29,7 @@ It lists all available disks mounted under /media, and prioritize them in order:
 1. If we have NVME disk, it will be used to record all data.
 2. If we have Non-NVME disk, it will only record SMALL_TOPICS, unless '--all' is
    specified.
-3. If no external disks are available, we will take '/jmc_auto' as a
+3. If no external disks are available, we will take '/jmcauto' as a
    'Non-NVME disk' and follow the rule above.
 
 Run with '--help' to see more options.
@@ -66,7 +66,6 @@ SMALL_TOPICS = [
     '/jmc_auto/relative_map',
     '/jmc_auto/routing_request',
     '/jmc_auto/routing_response',
-    '/jmc_auto/sensor/camera/obstacle/front_6mm',
     '/jmc_auto/sensor/conti_radar',
     '/jmc_auto/sensor/delphi_esr',
     '/jmc_auto/sensor/gnss/best_pose',
@@ -86,6 +85,7 @@ SMALL_TOPICS = [
 LARGE_TOPICS = [
     '/jmc_auto/sensor/camera/traffic/image_short',
     '/jmc_auto/sensor/camera/traffic/image_long',
+    '/jmc_auto/sensor/camera/obstacle/front_6mm',
     '/jmc_auto/sensor/velodyne64/compensator/PointCloud2',
     '/jmc_auto/sensor/velodyne16/compensator/PointCloud2',
 ]
@@ -180,8 +180,8 @@ class Recorder(object):
         # 1. User requested with '--all' argument.
         # 2. Or we have a NVME disk.
         record_all = self.args.all or (len(disks) > 0 and disks[0]['is_nvme'])
-        # Use the best disk, or fallback '/jmc_auto' if none available.
-        disk_to_use = '/jmc_auto'
+        # Use the best disk, or fallback '/jmcauto' if none available.
+        disk_to_use = '/jmcauto'
         available_size = 0
         if len(disks) > 0:
             disk_to_use = disks[0]['mountpoint']
@@ -209,13 +209,13 @@ class Recorder(object):
         task_dir = os.path.join(disk, 'data/bag', task_id)
         print('Recording bag to {}'.format(task_dir))
 
-        log_file = '/jmc_auto/data/log/jmc_auto_record.out'
+        log_file = '/jmcauto/data/log/jmc_auto_record.out'
         topics_str = ' '.join(topics)
 
         os.makedirs(task_dir)
         cmd = '''
             cd "{}"
-            source /jmc_auto/scripts/jmc_auto_base.sh
+            source /jmcauto/scripts/jmc_auto_base.sh
             nohup rosbag record --split --duration={} -b 2048 {} >{} 2>&1 &
             nohup ${{JMC_AUTO_BIN_PREFIX}}/{} >/dev/null 2>&1 &
         '''.format(task_dir, self.args.split_duration, topics_str, log_file,

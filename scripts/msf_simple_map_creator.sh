@@ -14,11 +14,11 @@ EXTRINSIC_FILE=$2
 ZONE_ID=$3
 LIDAR_TYPE=${4:-64}
 
-GNSS_LOC_TOPIC="/apollo/localization/msf_gnss"
-LIDAR_LOC_TOPIC="/apollo/localization/msf_lidar"
-FUSION_LOC_TOPIC="/apollo/localization/pose"
-ODOMETRY_LOC_TOPIC="/apollo/sensor/gnss/odometry"
-CLOUD_TOPIC="/apollo/sensor/velodyne$LIDAR_TYPE/compensator/PointCloud2"
+GNSS_LOC_TOPIC="/jmc_auto/localization/msf_gnss"
+LIDAR_LOC_TOPIC="/jmc_auto/localization/msf_lidar"
+FUSION_LOC_TOPIC="/jmc_auto/localization/pose"
+ODOMETRY_LOC_TOPIC="/jmc_auto/sensor/gnss/odometry"
+CLOUD_TOPIC="/jmc_auto/sensor/velodyne$LIDAR_TYPE/compensator/PointCloud2"
 
 GNSS_LOC_FILE="gnss_loc.txt"
 LIDAR_LOC_FILE="lidar_loc.txt"
