@@ -642,6 +642,12 @@ bool NovatelParser::HandleCorrImuData(const novatel::CorrImuData* imu) {
              imu->z_angle_change * imu_measurement_hz_,
              ins_.mutable_angular_velocity());
 
+  double seconds = imu->gps_week * SECONDS_PER_WEEK + imu->gps_seconds;
+  if (ins_.measurement_time() != seconds) {
+    ins_.set_measurement_time(seconds);
+    return false;
+  }
+
   ins_.mutable_header()->set_timestamp_sec(ros::Time::now().toSec());
   return true;
 }
@@ -686,7 +692,11 @@ bool NovatelParser::HandleInsPva(const novatel::InsPva* pva) {
   }
 
   double seconds = pva->gps_week * SECONDS_PER_WEEK + pva->gps_seconds;
-  ins_.set_measurement_time(seconds);
+  if (ins_.measurement_time() != seconds) {
+    ins_.set_measurement_time(seconds);
+    return false;
+  }
+
   ins_.mutable_header()->set_timestamp_sec(ros::Time::now().toSec());
   return true;
 }
@@ -694,7 +704,7 @@ bool NovatelParser::HandleInsPva(const novatel::InsPva* pva) {
 bool NovatelParser::HandleInsPvax(const novatel::InsPvaX* pvax,
                                   uint16_t gps_week, uint32_t gps_millisecs) {
   double seconds = gps_week * SECONDS_PER_WEEK + gps_millisecs * 1e-3;
-  double unix_sec = jmc_auto::drivers::util::gps2unix(seconds);
+  double unix_sec = common::time::TimeUtil::Gps2unix(seconds);
   ins_stat_.mutable_header()->set_timestamp_sec(unix_sec);
   ins_stat_.set_ins_status(pvax->ins_status);
   ins_stat_.set_pos_type(pvax->pos_type);
@@ -707,7 +717,7 @@ bool NovatelParser::HandleRawImuX(const novatel::RawImuX* imu) {
           << imu->imuStatus;
   }
   if (is_zero(gyro_scale_)) {
-    config::ImuType imu_type = static_cast<config::ImuType>(imu->imu_type);
+    config::ImuType imu_type = imu_type_;
     novatel::ImuParameter param = novatel::GetImuParameter(imu_type);
     AINFO << "IMU type: " << config::ImuType_Name(imu_type) << "; "
           << "Gyro scale: " << param.gyro_scale << "; "
@@ -730,8 +740,8 @@ bool NovatelParser::HandleRawImuX(const novatel::RawImuX* imu) {
   if (imu_measurement_time_previous_ > 0.0 &&
       fabs(time - imu_measurement_time_previous_ - imu_measurement_span_) >
           1e-4) {
-    AWARN << "Unexpected delay between two IMU measurements at: "
-          << time - imu_measurement_time_previous_;
+    AWARN_EVERY(5) << "Unexpected delay between two IMU measurements at: "
+                   << time - imu_measurement_time_previous_;
   }
   imu_.set_measurement_time(time);
   switch (imu_frame_mapping_) {

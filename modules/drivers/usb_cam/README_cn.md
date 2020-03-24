@@ -27,7 +27,7 @@ bash jmc_auto.sh build_usbcam
 ls -l /dev/video*
 ```
 进行设备挂载。
-```bash 
+```bash
 # in dev docker
 bash /jmcauto/docker/setup_host/setup_host.sh
 ```
@@ -56,7 +56,7 @@ roslaunch usb_cam start_leopard.launch
 # or
 bash /jmcauto/scripts/usb_camera.sh
 ```
-使用JmcAuto2.5视觉感知方案，请执行 
+使用JmcAuto2.5视觉感知方案，请执行
 
 ```bash
 roslaunch usb_cam start_obstacle_camera.launch
