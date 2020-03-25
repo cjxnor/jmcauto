@@ -42,7 +42,6 @@ Status Control::Init() {
     buffer.ERROR(error_msg);
     return Status(ErrorCode::CONTROL_INIT_ERROR, error_msg);
   }//注册控制器，目前只支持LON/LAN/MPC
-
   // lock it in case for after sub, init_vehicle not ready, but msg trigger
   CHECK(AdapterManager::GetLocalization())<< "Localization is not initialized.";
   CHECK(AdapterManager::GetChassis()) << "Chassis is not initialized.";
@@ -81,6 +80,7 @@ void Control::OnPad(const PadMessage &pad) {
   if (pad_msg_.action() == DrivingAction::RESET) {
     AINFO << "Control received RESET action!";
     estop_ = false;
+    estop_reason_.clear();
   }
   pad_received_ = true;
 }
@@ -130,6 +130,7 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
     control_command->mutable_engage_advice()->set_reason(
         status.error_message());   //???
     estop_ = true;
+    estop_reason_ = status.error_message();
   } else {
     Status status_ts = CheckTimestamp();
     if (!status_ts.ok()) {
@@ -148,7 +149,15 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
           jmc_auto::common::EngageAdvice::READY_TO_ENGAGE);
     }
   }
-  estop_ = estop_ || trajectory_.estop().is_estop();
+  // check estop
+  estop_ = FLAGS_enable_persistent_estop ?
+    estop_ || trajectory_.estop().is_estop() : trajectory_.estop().is_estop();
+
+  if (trajectory_.estop().is_estop()) {
+    estop_reason_ = "estop from planning";
+  }
+
+  // if planning set estop, then no control process triggered
   if (!estop_) {
     if (chassis_.driving_mode() == Chassis::COMPLETE_MANUAL) {
       controller_agent_.Reset();//
@@ -171,6 +180,7 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
              << " with cmd: " << control_command->ShortDebugString()
              << " status:" << status_compute.error_message();
       estop_ = true;
+      estop_reason_ = status_compute.error_message();
       status = status_compute;
     }
   }
@@ -190,7 +200,6 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
   }
   return status;
 }
-
 
 Status Control::CheckInput() {
   AdapterManager::Observe();

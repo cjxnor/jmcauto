@@ -17,16 +17,15 @@
 #include "modules/drivers/gnss/parser/data_parser.h"
 
 #include <proj_api.h>
-#include <std_msgs/String.h>
-#include <Eigen/Geometry>
-#include <boost/array.hpp>
 #include <cmath>
 #include <memory>
 #include <string>
-#include "ros/include/ros/ros.h"
 
+#include "Eigen/Geometry"
+#include "boost/array.hpp"
 #include "modules/common/adapters/adapter_manager.h"
 #include "modules/drivers/gnss/gnss_gflags.h"
+#include "modules/drivers/gnss/parser/newtonm2_parser.h"
 #include "modules/drivers/gnss/parser/parser.h"
 #include "modules/drivers/gnss/proto/gnss.pb.h"
 #include "modules/drivers/gnss/proto/gnss_best_pose.pb.h"
@@ -36,24 +35,25 @@
 #include "modules/drivers/gnss/proto/ins.pb.h"
 #include "modules/drivers/gnss/util/time_conversion.h"
 #include "modules/drivers/gnss/util/utils.h"
-
 #include "modules/localization/proto/gps.pb.h"
 #include "modules/localization/proto/imu.pb.h"
+#include "ros/include/ros/ros.h"
+#include "std_msgs/String.h"
 
 namespace jmc_auto {
 namespace drivers {
 namespace gnss {
 
-using ::jmc_auto::drivers::gnss::InsStat;
+using ::jmc_auto::common::adapter::AdapterManager;
+using ::jmc_auto::drivers::gnss::EpochObservation;
 using ::jmc_auto::drivers::gnss::GnssBestPose;
 using ::jmc_auto::drivers::gnss::GnssEphemeris;
-using ::jmc_auto::drivers::gnss::EpochObservation;
 using ::jmc_auto::drivers::gnss::Heading;
 using ::jmc_auto::drivers::gnss::Imu;
-using ::jmc_auto::localization::CorrectedImu;
 using ::jmc_auto::drivers::gnss::Ins;
+using ::jmc_auto::drivers::gnss::InsStat;
+using ::jmc_auto::localization::CorrectedImu;
 using ::jmc_auto::localization::Gps;
-using ::jmc_auto::common::adapter::AdapterManager;
 
 namespace {
 
@@ -80,6 +80,9 @@ Parser *CreateParser(config::Config config, bool is_base_station = false) {
   switch (config.data().format()) {
     case config::Stream::NOVATEL_BINARY:
       return Parser::CreateNovatel(config);
+
+    case config::Stream::NEWTONM2_BINARY:
+      return Parser::CreateNewtonM2(config);
 
     default:
       return nullptr;
@@ -252,7 +255,7 @@ void DataParser::PublishOdometry(const MessagePtr message) {
   Ins *ins = As<Ins>(message);
   Gps gps;
 
-  double unix_sec = jmc_auto::drivers::util::gps2unix(ins->measurement_time());
+  double unix_sec = common::time::TimeUtil::Gps2unix(ins->measurement_time());
   gps.mutable_header()->set_timestamp_sec(unix_sec);
   auto *gps_msg = gps.mutable_localization();
 
@@ -293,7 +296,7 @@ void DataParser::PublishOdometry(const MessagePtr message) {
 void DataParser::PublishCorrimu(const MessagePtr message) {
   Ins *ins = As<Ins>(message);
   CorrectedImu imu;
-  double unix_sec = jmc_auto::drivers::util::gps2unix(ins->measurement_time());
+  double unix_sec = common::time::TimeUtil::Gps2unix(ins->measurement_time());
   imu.mutable_header()->set_timestamp_sec(unix_sec);
 
   auto *imu_msg = imu.mutable_imu();

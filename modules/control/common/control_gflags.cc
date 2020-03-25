@@ -16,7 +16,7 @@
 
 #include "modules/control/common/control_gflags.h"
 
-DEFINE_string(control_conf_file, "modules/control/conf/jmc_auto.pb.txt",
+DEFINE_string(control_conf_file, "modules/control/conf/lincoln.pb.txt",
               "default control conf data file");
 
 DEFINE_string(control_adapter_config_filename,
@@ -48,10 +48,17 @@ DEFINE_double(max_acceleration_when_stopped, 0.01,
 DEFINE_double(steer_angle_rate, 100.0,
               "Steer angle change rate in percentage.");
 DEFINE_bool(enable_gain_scheduler, false,
-            "Enable gain scheduler for higher vechile speed");
+            "Enable gain scheduler for higher vehicle speed");
 DEFINE_bool(set_steer_limit, false, "Set steer limit");
 
 DEFINE_bool(enable_slope_offset, false, "Enable slope offset compensation");
 
 DEFINE_double(lock_steer_speed, 0.081,
               "Minimum speed to lock the steer, in m/s");
+
+DEFINE_bool(enable_navigation_mode_handlilng, false,
+            "Enable special handling for navigation mode");
+
+DEFINE_bool(enable_persistent_estop, false,
+            "True to persistent keep estop status, "
+            "pad reset can reset the estop status.");

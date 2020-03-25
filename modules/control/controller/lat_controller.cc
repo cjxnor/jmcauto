@@ -29,6 +29,7 @@
 #include "modules/common/log.h"
 #include "modules/common/math/linear_quadratic_regulator.h"
 #include "modules/common/math/math_utils.h"
+#include "modules/common/math/quaternion.h"
 #include "modules/common/time/time.h"
 #include "modules/common/util/string_util.h"
 #include "modules/control/common/control_gflags.h"
@@ -118,12 +119,12 @@ bool LatController::LoadControlConf(const ControlConf *control_conf) {
 
   lf_ = wheelbase_ * (1.0 - mass_front / mass_);
   lr_ = wheelbase_ * (1.0 - mass_rear / mass_);
+
+  // moment of inertia
   iz_ = lf_ * lf_ * mass_front + lr_ * lr_ * mass_rear;
 
   lqr_eps_ = control_conf->lat_controller_conf().eps();
   lqr_max_iteration_ = control_conf->lat_controller_conf().max_iteration();
-
-  query_relative_time_ = control_conf->query_relative_time();
 
   minimum_speed_protection_ = control_conf->minimum_speed_protection();
 
@@ -185,6 +186,7 @@ Status LatController::Init(const ControlConf *control_conf) {
   matrix_a_ = Matrix::Zero(basic_state_size_, basic_state_size_);
   matrix_ad_ = Matrix::Zero(basic_state_size_, basic_state_size_);
   matrix_adc_ = Matrix::Zero(matrix_size, matrix_size);
+
   matrix_a_(0, 1) = 1.0;
   matrix_a_(1, 2) = (cf_ + cr_) / mass_;
   matrix_a_(2, 3) = 1.0;
@@ -268,20 +270,19 @@ Status LatController::ComputeControlCommand(
     const canbus::Chassis *chassis,
     const planning::ADCTrajectory *planning_published_trajectory,
     ControlCommand *cmd) {
+
   VehicleStateProvider::instance()->set_linear_velocity(chassis->speed_mps());
 //planning发布的轨迹
-  trajectory_analyzer_ =
-      std::move(TrajectoryAnalyzer(planning_published_trajectory));
+   trajectory_analyzer_ =
+      std::move(TrajectoryAnalyzer(planning_published_trajectory)); 
 
    SimpleLateralDebug *debug = cmd->mutable_debug()->mutable_simple_lat_debug();
   debug->Clear();
   // Update state = [Lateral Error, Lateral Error Rate, Heading Error, Heading
   // Error Rate, preview lateral error1 , preview lateral error2, ...]
-  UpdateStateAnalyticalMatching(debug);//1.0中的精确匹配
-  UpdateMatrix();//获取系数矩阵A，  matrix_a_，采用离散化公式获得matrix_ad_
-  // Compound discrete matrix with road preview model
-  UpdateMatrixCompound();//道路预览模型复合化离散矩阵 matrix_adc_
-
+  UpdateStateAnalyticalMatching(debug);    //1.0中的精确匹配
+  UpdateMatrix();    //获取系数矩阵A，  matrix_a_，采用离散化公式获得matrix_ad_
+  UpdateMatrixCompound(); //道路预览模型复合化离散矩阵 matrix_adc_
   // Add gain sheduler for higher speed steering增加增益sheduler以实现更高的转向速度，在原来的q矩阵的基础上乘以系数，速度越大，系数越小
   if (FLAGS_enable_gain_scheduler) {
     matrix_q_updated_(0, 0) =
@@ -377,8 +378,6 @@ Status LatController::ComputeControlCommand(
 }
 
 Status LatController::Reset() {
-  previous_heading_error_ = 0.0;
-  previous_lateral_error_ = 0.0;
   return Status::OK();
 }
 //更新状态匹配矩阵
@@ -441,7 +440,7 @@ void LatController::UpdateMatrixCompound() {
   matrix_bdc_.block(0, 0, basic_state_size_, 1) = matrix_bd_;
   if (preview_window_ > 0) {
     matrix_bdc_(matrix_bdc_.rows() - 1, 0) = 1;
-    // Update augument A matrix;
+    // Update A matrix;
     for (int i = 0; i < preview_window_ - 1; ++i) {
       matrix_adc_(basic_state_size_ + i, basic_state_size_ + 1 + i) = 1;
     }
@@ -468,8 +467,9 @@ void LatController::ComputeLateralErrors(
     const double x, const double y, const double theta, const double linear_v,
     const double angular_v, const TrajectoryAnalyzer &trajectory_analyzer,
     SimpleLateralDebug *debug) {
-  TrajectoryPoint target_point;//目标点
-  target_point = trajectory_analyzer.QueryNearestPointByPosition(x, y);//根据车当前位置匹配目标点
+  TrajectoryPoint target_point =
+      trajectory_analyzer.QueryNearestPointByPosition(x, y);
+
   const double dx = x - target_point.path_point().x();
   const double dy = y - target_point.path_point().y();
 

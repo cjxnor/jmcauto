@@ -22,9 +22,9 @@
 #include "modules/drivers/gnss/proto/config.pb.h"
 
 #include "modules/common/adapters/adapter_manager.h"
+#include "modules/common/math/euler_angles_zxy.h"
 #include "modules/common/math/math_utils.h"
 #include "modules/common/math/quaternion.h"
-#include "modules/common/math/euler_angles_zxy.h"
 #include "modules/common/time/time.h"
 #include "modules/common/util/file.h"
 #include "modules/common/util/string_tokenizer.h"
@@ -33,12 +33,12 @@
 namespace jmc_auto {
 namespace localization {
 
-using ::Eigen::Vector3d;
+using jmc_auto::common::Status;
 using jmc_auto::common::adapter::AdapterManager;
 using jmc_auto::common::adapter::ImuAdapter;
 using jmc_auto::common::monitor::MonitorMessageItem;
-using jmc_auto::common::Status;
 using jmc_auto::common::time::Clock;
+using ::Eigen::Vector3d;
 
 MSFLocalization::MSFLocalization()
     : monitor_logger_(MonitorMessageItem::LOCALIZATION),
@@ -75,6 +75,17 @@ Status MSFLocalization::Start() {
       return Status(common::LOCALIZATION_ERROR_MSG, "no PointCloud adapter");
     }
     AdapterManager::AddPointCloudCallback(&MSFLocalization::OnPointCloud, this);
+  }
+
+  if (FLAGS_enable_gps_heading) {
+    if (!AdapterManager::GetGnssHeading()) {
+      buffer.ERROR(
+          "GnssHeading input not initialized. Check your adapter.conf file!");
+      buffer.PrintLog();
+      return Status(common::LOCALIZATION_ERROR_MSG, "no gnss heading adapter");
+    }
+    AdapterManager::AddGnssHeadingCallback(&MSFLocalization::OnGnssHeading,
+      this);
   }
 
   if (FLAGS_gnss_mode == 1) {
@@ -157,7 +168,7 @@ void MSFLocalization::InitParams() {
   // try load zone id from local_map folder
   if (FLAGS_if_utm_zone_id_from_folder) {
     bool success = LoadZoneIdFromFolder(localizaiton_param_.map_path,
-                                      &localizaiton_param_.utm_zone_id);
+                                        &localizaiton_param_.utm_zone_id);
     if (!success) {
       AWARN << "Can't load utm zone id from map folder, use default value.";
     }
@@ -189,10 +200,8 @@ void MSFLocalization::InitParams() {
       AWARN << "Can't load imu vehicle quat from file, use default value.";
     }
   }
-  AINFO << "imu_vehicle_quat: "
-        << imu_vehicle_quat_.x() << " "
-        << imu_vehicle_quat_.y() << " "
-        << imu_vehicle_quat_.z() << " "
+  AINFO << "imu_vehicle_quat: " << imu_vehicle_quat_.x() << " "
+        << imu_vehicle_quat_.y() << " " << imu_vehicle_quat_.z() << " "
         << imu_vehicle_quat_.w();
 
   // common
@@ -222,7 +231,7 @@ void MSFLocalization::InitParams() {
     CHECK(LoadGnssAntennaExtrinsic(ant_imu_leverarm_file, &offset_x, &offset_y,
                                    &offset_z, &uncertainty_x, &uncertainty_y,
                                    &uncertainty_z));
-
+    localizaiton_param_.ant_imu_leverarm_file = ant_imu_leverarm_file;
     localizaiton_param_.imu_to_ant_offset.offset_x = offset_x;
     localizaiton_param_.imu_to_ant_offset.offset_y = offset_y;
     localizaiton_param_.imu_to_ant_offset.offset_z = offset_z;
@@ -294,28 +303,23 @@ void MSFLocalization::OnRawImu(const drivers::gnss::Imu &imu_msg) {
       // caculate orientation_vehicle_world
       LocalizationEstimate local_result = itr->localization();
       jmc_auto::localization::Pose *posepb_loc = local_result.mutable_pose();
-      const jmc_auto::common::Quaternion& orientation =
-          posepb_loc->orientation();
+      const jmc_auto::common::Quaternion &orientation = posepb_loc->orientation();
       const Eigen::Quaternion<double> quaternion(
-          orientation.qw(), orientation.qx(),
-          orientation.qy(), orientation.qz());
+          orientation.qw(), orientation.qx(), orientation.qy(),
+          orientation.qz());
       Eigen::Quaternion<double> quat_vehicle_world =
           quaternion * imu_vehicle_quat_;
 
       // set heading according to rotation of vehicle
-      posepb_loc->set_heading(
-          common::math::QuaternionToHeading(quat_vehicle_world.w(),
-                                            quat_vehicle_world.x(),
-                                            quat_vehicle_world.y(),
-                                            quat_vehicle_world.z()));
+      posepb_loc->set_heading(common::math::QuaternionToHeading(
+          quat_vehicle_world.w(), quat_vehicle_world.x(),
+          quat_vehicle_world.y(), quat_vehicle_world.z()));
 
       // set euler angles according to rotation of vehicle
-      jmc_auto::common::Point3D *eulerangles =
-          posepb_loc->mutable_euler_angles();
-      common::math::EulerAnglesZXYd euler_angle(quat_vehicle_world.w(),
-                                                quat_vehicle_world.x(),
-                                                quat_vehicle_world.y(),
-                                                quat_vehicle_world.z());
+      jmc_auto::common::Point3D *eulerangles = posepb_loc->mutable_euler_angles();
+      common::math::EulerAnglesZXYd euler_angle(
+          quat_vehicle_world.w(), quat_vehicle_world.x(),
+          quat_vehicle_world.y(), quat_vehicle_world.z());
       eulerangles->set_x(euler_angle.pitch());
       eulerangles->set_y(euler_angle.roll());
       eulerangles->set_z(euler_angle.yaw());
@@ -325,7 +329,7 @@ void MSFLocalization::OnRawImu(const drivers::gnss::Imu &imu_msg) {
     }
   }
 
-  if (integ_localization_list.size()) {
+  if (!integ_localization_list.empty()) {
     localization_state_ = integ_localization_list.back().state();
   }
 
@@ -400,6 +404,11 @@ void MSFLocalization::OnGnssRtkEph(
   return;
 }
 
+void MSFLocalization::OnGnssHeading(
+  const drivers::gnss::Heading &gnssheading_msg) {
+  localization_integ_.GnssHeadingProcess(gnssheading_msg);
+}
+
 bool MSFLocalization::LoadGnssAntennaExtrinsic(
     const std::string &file_path, double *offset_x, double *offset_y,
     double *offset_z, double *uncertainty_x, double *uncertainty_y,
@@ -425,9 +434,10 @@ bool MSFLocalization::LoadGnssAntennaExtrinsic(
   return false;
 }
 
-bool MSFLocalization::LoadImuVehicleExtrinsic(
-    const std::string &file_path, double *quat_qx, double *quat_qy,
-    double *quat_qz, double *quat_qw) {
+bool MSFLocalization::LoadImuVehicleExtrinsic(const std::string &file_path,
+                                              double *quat_qx, double *quat_qy,
+                                              double *quat_qz,
+                                              double *quat_qw) {
   if (!common::util::PathExists(file_path)) {
     return false;
   }
@@ -447,7 +457,7 @@ bool MSFLocalization::LoadImuVehicleExtrinsic(
 }
 
 bool MSFLocalization::LoadZoneIdFromFolder(const std::string &folder_path,
-                                         int *zone_id) {
+                                           int *zone_id) {
   std::string map_zone_id_folder;
   if (common::util::DirectoryExists(folder_path + "/map/000/north")) {
     map_zone_id_folder = folder_path + "/map/000/north";

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 ###############################################################################
-# Copyright 2017 The Apollo Authors. All Rights Reserved.
+# Copyright 2017 The JmcAuto Authors. All Rights Reserved.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -27,28 +27,28 @@ function start() {
 
   # Start recording.
   record_bag_env_log
-  LOG="/tmp/apollo_record.out"
+  LOG="/tmp/jmc_auto_record.out"
   NUM_PROCESSES="$(pgrep -c -f "rosbag record")"
   if [ "${NUM_PROCESSES}" -eq 0 ]; then
     nohup rosbag record --split --duration=1m -b 2048  \
-        /apollo/sensor/gnss/best_pose \
-        /apollo/sensor/gnss/corrected_imu \
-        /apollo/sensor/gnss/gnss_status \
-        /apollo/sensor/gnss/imu \
-        /apollo/sensor/gnss/ins_stat \
-        /apollo/sensor/gnss/odometry \
-        /apollo/sensor/gnss/rtk_eph \
-        /apollo/sensor/gnss/rtk_obs \
-        /apollo/sensor/velodyne64/compensator/PointCloud2 \
-        /apollo/localization/pose \
-        /apollo/localization/msf_gnss \
-        /apollo/localization/msf_lidar \
-        /apollo/localization/msf_status \
-        /apollo/drive_event \
+        /jmc_auto/sensor/gnss/best_pose \
+        /jmc_auto/sensor/gnss/corrected_imu \
+        /jmc_auto/sensor/gnss/gnss_status \
+        /jmc_auto/sensor/gnss/imu \
+        /jmc_auto/sensor/gnss/ins_stat \
+        /jmc_auto/sensor/gnss/odometry \
+        /jmc_auto/sensor/gnss/rtk_eph \
+        /jmc_auto/sensor/gnss/rtk_obs \
+        /jmc_auto/sensor/velodyne64/compensator/PointCloud2 \
+        /jmc_auto/localization/pose \
+        /jmc_auto/localization/msf_gnss \
+        /jmc_auto/localization/msf_lidar \
+        /jmc_auto/localization/msf_status \
+        /jmc_auto/drive_event \
         /tf \
         /tf_static \
-        /apollo/monitor \
-        /apollo/monitor/static_info </dev/null >"${LOG}" 2>&1 &
+        /jmc_auto/monitor \
+        /jmc_auto/monitor/static_info </dev/null >"${LOG}" 2>&1 &
     fi
 }
 

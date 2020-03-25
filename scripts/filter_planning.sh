@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 ###############################################################################
-# Copyright 2017 The Apollo Authors. All Rights Reserved.
+# Copyright 2017 The JmcAuto Authors. All Rights Reserved.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -28,36 +28,36 @@ function print_help() {
    echo "  -co filter out perception, prediction and planning, produces *.co.bag"
 }
 
-routing_topic="topic == '/apollo/routing_response'"
+routing_topic="topic == '/jmc_auto/routing_response'"
 
-perception_topic="topic == '/apollo/perception/obstacles' \
-   or topic == '/apollo/perception/traffic_light'"
+perception_topic="topic == '/jmc_auto/perception/obstacles' \
+   or topic == '/jmc_auto/perception/traffic_light'"
 
 perfect_control_topic="$perception_topic  \
    or $routing_topic \
-   or topic == '/apollo/perception/obstacles' \
-   or topic == '/apollo/prediction' \
-   or topic == '/apollo/control' \
-   or topic == '/apollo/perception/traffic_light'"
+   or topic == '/jmc_auto/perception/obstacles' \
+   or topic == '/jmc_auto/prediction' \
+   or topic == '/jmc_auto/control' \
+   or topic == '/jmc_auto/perception/traffic_light'"
 
 planning_deps="$perfect_control_topic \
-    or topic == '/apollo/canbus/chassis' \
-    or topic == '/apollo/localization/pose' \
-    or topic == '/apollo/navigation' \
-    or topic == '/apollo/guardian' \
-    or topic == '/apollo/monitor/system_status' \
-    or topic == '/apollo/relative_map'"
+    or topic == '/jmc_auto/canbus/chassis' \
+    or topic == '/jmc_auto/localization/pose' \
+    or topic == '/jmc_auto/navigation' \
+    or topic == '/jmc_auto/guardian' \
+    or topic == '/jmc_auto/monitor/system_status' \
+    or topic == '/jmc_auto/relative_map'"
 
-planning_topic="topic == '/apollo/planning'"
-prediction_topic="topic == '/apollo/prediction'"
+planning_topic="topic == '/jmc_auto/planning'"
+prediction_topic="topic == '/jmc_auto/prediction'"
 
-planning_all="topic == '/apollo/planning' \
-    or topic == '/apollo/drive_event' \
+planning_all="topic == '/jmc_auto/planning' \
+    or topic == '/jmc_auto/drive_event' \
     or $planning_deps"
 
-camera_only="topic != '/apollo/perception/obstacles' \
-    and topic != '/apollo/prediction' \
-    and topic != '/apollo/planning'"
+camera_only="topic != '/jmc_auto/perception/obstacles' \
+    and topic != '/jmc_auto/prediction' \
+    and topic != '/jmc_auto/planning'"
 
 #Three different filter mode
 #create perfect control mode bag

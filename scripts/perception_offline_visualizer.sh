@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 ###############################################################################
-# Copyright 2018 The Apollo Authors. All Rights Reserved.
+# Copyright 2018 The JmcAuto Authors. All Rights Reserved.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -24,5 +24,5 @@ cd "${DIR}/.."
 source "${DIR}/jmc_auto_base.sh"
 # run function from jmc_auto_base.sh
 # run command_name module_name
-run perception "$@" --dag_config_path=/apollo/modules/perception/conf/dag_camera_obstacle_vis.config \
+run perception "$@" --dag_config_path=/jmcauto/modules/perception/conf/dag_camera_obstacle_vis.config \
 --alsologtostderr=1 --v=4

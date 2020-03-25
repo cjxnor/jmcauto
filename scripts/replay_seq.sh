@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 ###############################################################################
-# Copyright 2017 The Apollo Authors. All Rights Reserved.
+# Copyright 2017 The JmcAuto Authors. All Rights Reserved.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -18,4 +18,4 @@
 
 # e.g. replay_seq.sh 11
 
-python /apollo/modules/tools/replay/replay_sequence.py $@
+python /jmcauto/modules/tools/replay/replay_sequence.py $@
