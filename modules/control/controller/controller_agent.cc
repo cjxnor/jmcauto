@@ -23,7 +23,6 @@
 #include "modules/control/common/control_gflags.h"
 #include "modules/control/controller/lat_controller.h"
 #include "modules/control/controller/lon_controller.h"
-#include "modules/control/controller/mpc_controller.h"
 
 namespace jmc_auto {
 namespace control {
@@ -32,15 +31,13 @@ using jmc_auto::common::ErrorCode;
 using jmc_auto::common::Status;
 using jmc_auto::common::time::Clock;
 
-void ControllerAgent::RegisterControllers(const ControlConf *control_conf) {
+void ControllerAgent::RegisterControllers(const ControlConf *control_conf) 
+{
   AINFO << "Only support MPC controller or Lat + Lon controllers as of now";
-  for (auto active_controller : control_conf->active_controllers()) {
-    switch (active_controller) {
-      case ControlConf::MPC_CONTROLLER:
-        controller_factory_.Register(
-            ControlConf::MPC_CONTROLLER,
-            []() -> Controller * { return new MPCController(); });
-        break;
+  for (auto active_controller : control_conf->active_controllers()) 
+  {
+    switch (active_controller) 
+    {
       case ControlConf::LAT_CONTROLLER:
         controller_factory_.Register(
             ControlConf::LAT_CONTROLLER,
@@ -57,16 +54,20 @@ void ControllerAgent::RegisterControllers(const ControlConf *control_conf) {
   }
 }
 
-Status ControllerAgent::InitializeConf(const ControlConf *control_conf) {
-  if (!control_conf) {
+Status ControllerAgent::InitializeConf(const ControlConf *control_conf) 
+{
+  if (!control_conf) 
+  {
     AERROR << "control_conf is null";
     return Status(ErrorCode::CONTROL_INIT_ERROR, "Failed to load config");
   }
   control_conf_ = control_conf;
-  for (auto controller_type : control_conf_->active_controllers()) {
+  for (auto controller_type : control_conf_->active_controllers()) 
+  {
     auto controller = controller_factory_.CreateObject(
         static_cast<ControlConf::ControllerType>(controller_type));
-    if (controller) {
+    if (controller) 
+    {
       controller_list_.emplace_back(std::move(controller));
     } else {
       AERROR << "Controller: " << controller_type << "is not supported";
@@ -77,18 +78,23 @@ Status ControllerAgent::InitializeConf(const ControlConf *control_conf) {
   return Status::OK();
 }
 
-Status ControllerAgent::Init(const ControlConf *control_conf) {
+Status ControllerAgent::Init(const ControlConf *control_conf) 
+{
   RegisterControllers(control_conf);
   CHECK(InitializeConf(control_conf).ok()) << "Fail to initialize config.";
-  for (auto &controller : controller_list_) {
-    if (controller == NULL || !controller->Init(control_conf_).ok()) {
-      if (controller != NULL) {
+  for (auto &controller : controller_list_) 
+  {
+    if (controller == NULL || !controller->Init(control_conf_).ok()) 
+    {
+      if (controller != NULL) 
+      {
         AERROR << "Controller <" << controller->Name() << "> init failed!";
         return Status(ErrorCode::CONTROL_INIT_ERROR,
                       "Failed to init Controller:" + controller->Name());
-      } else {
-        return Status(ErrorCode::CONTROL_INIT_ERROR,
-                      "Failed to init Controller");
+      } 
+      else 
+      {
+        return Status(ErrorCode::CONTROL_INIT_ERROR,"Failed to init Controller");
       }
     }
     AINFO << "Controller <" << controller->Name() << "> init done!";
@@ -99,8 +105,10 @@ Status ControllerAgent::Init(const ControlConf *control_conf) {
 Status ControllerAgent::ComputeControlCommand(
     const localization::LocalizationEstimate *localization,
     const canbus::Chassis *chassis, const planning::ADCTrajectory *trajectory,
-    control::ControlCommand *cmd) {
-  for (auto &controller : controller_list_) {
+    control::ControlCommand *cmd) 
+{
+  for (auto &controller : controller_list_) 
+  {
     ADEBUG << "controller:" << controller->Name() << " processing ...";
     double start_timestamp = Clock::NowInSeconds();
     controller->ComputeControlCommand(localization, chassis, trajectory, cmd);
@@ -114,8 +122,10 @@ Status ControllerAgent::ComputeControlCommand(
   return Status::OK();
 }
 
-Status ControllerAgent::Reset() {
-  for (auto &controller : controller_list_) {
+Status ControllerAgent::Reset() 
+{
+  for (auto &controller : controller_list_) 
+  {
     ADEBUG << "controller:" << controller->Name() << " reset...";
     controller->Reset();
   }

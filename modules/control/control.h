@@ -112,11 +112,6 @@ class Control : public jmc_auto::common::JmcAutoApp {
   std::string estop_reason_;
   bool pad_received_ = false;
 
-  unsigned int status_lost_ = 0;
-  unsigned int status_sanity_check_failed_ = 0;
-  unsigned int total_status_lost_ = 0;
-  unsigned int total_status_sanity_check_failed_ = 0;
-
   ControlConf control_conf_;
 
   jmc_auto::common::monitor::MonitorLogger monitor_logger_;

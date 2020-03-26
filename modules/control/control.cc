@@ -60,6 +60,7 @@ Status Control::Init() {
   if (!controller_agent_.Init(&control_conf_).ok()) {
     std::string error_msg = "Control init controller failed! Stopping...";
     buffer.ERROR(error_msg);
+    AINFO << error_msg;
     return Status(ErrorCode::CONTROL_INIT_ERROR, error_msg);
   }
 
@@ -113,6 +114,7 @@ Status Control::Start() {
 void Control::OnPad(const PadMessage &pad) {
   pad_msg_ = pad;
   ADEBUG << "Received Pad Msg:" << pad.DebugString();
+  AINFO << "Received Pad Msg:" << pad.DebugString();
   AERROR_IF(!pad_msg_.has_action()) << "pad message check failed!";
 
   // do something according to pad message
@@ -138,7 +140,8 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
   Status status = CheckInput();
   // check data
 
-  if (!status.ok()) {
+  if (!status.ok()) 
+  {
     AERROR_EVERY(100) << "Control input data failed: "
                       << status.error_message();
     control_command->mutable_engage_advice()->set_advice(
@@ -147,20 +150,27 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
         status.error_message());
     estop_ = true;
     estop_reason_ = status.error_message();
-  } else {
+  } 
+  else 
+  {
     Status status_ts = CheckTimestamp();
-    if (!status_ts.ok()) {
+    if (!status_ts.ok()) 
+    {
       AERROR << "Input messages timeout";
       // estop_ = true;
       status = status_ts;
       if (chassis_.driving_mode() !=
-          jmc_auto::canbus::Chassis::COMPLETE_AUTO_DRIVE) {
+          jmc_auto::canbus::Chassis::COMPLETE_AUTO_DRIVE) 
+      {
         control_command->mutable_engage_advice()->set_advice(
             jmc_auto::common::EngageAdvice::DISALLOW_ENGAGE);
         control_command->mutable_engage_advice()->set_reason(
             status.error_message());
+            AINFO << "chassis_.driving_mode() != jmc_auto::canbus::Chassis::COMPLETE_AUTO_DRIVE";
       }
-    } else {
+    } 
+    else 
+    {
       control_command->mutable_engage_advice()->set_advice(
           jmc_auto::common::EngageAdvice::READY_TO_ENGAGE);
     }
@@ -170,13 +180,16 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
   estop_ = FLAGS_enable_persistent_estop ?
     estop_ || trajectory_.estop().is_estop() : trajectory_.estop().is_estop();
 
-  if (trajectory_.estop().is_estop()) {
+  if (trajectory_.estop().is_estop()) 
+  {
     estop_reason_ = "estop from planning";
   }
 
   // if planning set estop, then no control process triggered
-  if (!estop_) {
-    if (chassis_.driving_mode() == Chassis::COMPLETE_MANUAL) {
+  if (!estop_) 
+  {
+    if (chassis_.driving_mode() == Chassis::COMPLETE_MANUAL) 
+    {
       controller_agent_.Reset();
       AINFO_EVERY(100) << "Reset Controllers in Manual Mode";
     }
@@ -189,7 +202,8 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
     Status status_compute = controller_agent_.ComputeControlCommand(
         &localization_, &chassis_, &trajectory_, control_command);
 
-    if (!status_compute.ok()) {
+    if (!status_compute.ok()) 
+    {
       AERROR << "Control main function failed"
              << " with localization: " << localization_.ShortDebugString()
              << " with chassis: " << chassis_.ShortDebugString()
@@ -201,8 +215,8 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
       status = status_compute;
     }
   }
-
-  if (estop_) {
+  else 
+  {
     AWARN_EVERY(100) << "Estop triggered! No control core method executed!";
     // set Estop command
     control_command->set_speed(0);
@@ -211,18 +225,21 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
     control_command->set_gear_location(Chassis::GEAR_DRIVE);
   }
   // check signal
-  if (trajectory_.decision().has_vehicle_signal()) {
+  if (trajectory_.decision().has_vehicle_signal()) 
+  {
     control_command->mutable_signal()->CopyFrom(
         trajectory_.decision().vehicle_signal());
   }
   return status;
 }
 
-void Control::OnTimer(const ros::TimerEvent &) {
+void Control::OnTimer(const ros::TimerEvent &) 
+{
   double start_timestamp = Clock::NowInSeconds();
 
   if (FLAGS_is_control_test_mode && FLAGS_control_test_duration > 0 &&
-      (start_timestamp - init_time_) > FLAGS_control_test_duration) {
+      (start_timestamp - init_time_) > FLAGS_control_test_duration) 
+  {
     AERROR << "Control finished testing. exit";
     ros::shutdown();
   }
@@ -235,7 +252,8 @@ void Control::OnTimer(const ros::TimerEvent &) {
 
   double end_timestamp = Clock::NowInSeconds();
 
-  if (pad_received_) {
+  if (pad_received_) 
+  {
     control_command.mutable_pad_msg()->CopyFrom(pad_msg_);
     pad_received_ = false;
   }
@@ -248,46 +266,58 @@ void Control::OnTimer(const ros::TimerEvent &) {
   status.Save(control_command.mutable_header()->mutable_status());
 
   // forward estop reason among following control frames.
-  if (estop_) {
+  if (estop_) 
+  {
     control_command.mutable_header()->mutable_status()->set_msg(estop_reason_);
   }
 
   SendCmd(&control_command);
 }
 
-Status Control::CheckInput() {
+Status Control::CheckInput() 
+{
   AdapterManager::Observe();
   auto localization_adapter = AdapterManager::GetLocalization();
-  if (localization_adapter->Empty()) {
+  if (localization_adapter->Empty()) 
+  {
     AWARN_EVERY(100) << "No Localization msg yet. ";
+    //AINFO << localization_adapter.ShortDebugString();
     return Status(ErrorCode::CONTROL_COMPUTE_ERROR, "No localization msg");
   }
   localization_ = localization_adapter->GetLatestObserved();
   ADEBUG << "Received localization:" << localization_.ShortDebugString();
+  AINFO << "Received localization:" << localization_.ShortDebugString();
 
   auto chassis_adapter = AdapterManager::GetChassis();
-  if (chassis_adapter->Empty()) {
+  if (chassis_adapter->Empty()) 
+  {
     AWARN_EVERY(100) << "No Chassis msg yet. ";
+    //AINFO << chassis_adapter.ShortDebugString();
     return Status(ErrorCode::CONTROL_COMPUTE_ERROR, "No chassis msg");
   }
   chassis_ = chassis_adapter->GetLatestObserved();
   ADEBUG << "Received chassis:" << chassis_.ShortDebugString();
+  AINFO << "Received chassis:" << chassis_.ShortDebugString();
 
   auto trajectory_adapter = AdapterManager::GetPlanning();
-  if (trajectory_adapter->Empty()) {
+  if (trajectory_adapter->Empty()) 
+  {
     AWARN_EVERY(100) << "No planning msg yet. ";
     return Status(ErrorCode::CONTROL_COMPUTE_ERROR, "No planning msg");
   }
   trajectory_ = trajectory_adapter->GetLatestObserved();
-  if (!trajectory_.estop().is_estop() &&
-      trajectory_.trajectory_point_size() == 0) {
+  if (!trajectory_.estop().is_estop() && trajectory_.trajectory_point_size() == 0) 
+  {
     AWARN_EVERY(100) << "planning has no trajectory point. ";
+    AINFO << "trajectory_: " << trajectory_.ShortDebugString();
     return Status(ErrorCode::CONTROL_COMPUTE_ERROR,
                   "planning has no trajectory point.");
   }
 
-  for (auto &trajectory_point : *trajectory_.mutable_trajectory_point()) {
-    if (trajectory_point.v() < control_conf_.minimum_speed_resolution()) {
+  for (auto &trajectory_point : *trajectory_.mutable_trajectory_point()) 
+  {
+    if (trajectory_point.v() < control_conf_.minimum_speed_resolution()) 
+    {
       trajectory_point.set_v(0.0);
       trajectory_point.set_a(0.0);
     }
@@ -298,8 +328,10 @@ Status Control::CheckInput() {
   return Status::OK();
 }
 
-Status Control::CheckTimestamp() {
-  if (!FLAGS_enable_input_timestamp_check || FLAGS_is_control_test_mode) {
+Status Control::CheckTimestamp() 
+{
+  if (!FLAGS_enable_input_timestamp_check || FLAGS_is_control_test_mode) 
+  {
     ADEBUG << "Skip input timestamp check by gflags.";
     return Status::OK();
   }
@@ -307,7 +339,8 @@ Status Control::CheckTimestamp() {
   double localization_diff =
       current_timestamp - localization_.header().timestamp_sec();
   if (localization_diff >
-      (FLAGS_max_localization_miss_num * control_conf_.localization_period())) {
+      (FLAGS_max_localization_miss_num * control_conf_.localization_period())) 
+  {
     AERROR << "Localization msg lost for " << std::setprecision(6)
            << localization_diff << "s";
     common::monitor::MonitorLogBuffer buffer(&monitor_logger_);
@@ -317,7 +350,8 @@ Status Control::CheckTimestamp() {
 
   double chassis_diff = current_timestamp - chassis_.header().timestamp_sec();
   if (chassis_diff >
-      (FLAGS_max_chassis_miss_num * control_conf_.chassis_period())) {
+      (FLAGS_max_chassis_miss_num * control_conf_.chassis_period())) 
+  {
     AERROR << "Chassis msg lost for " << std::setprecision(6) << chassis_diff
            << "s";
     common::monitor::MonitorLogBuffer buffer(&monitor_logger_);
@@ -325,10 +359,9 @@ Status Control::CheckTimestamp() {
     return Status(ErrorCode::CONTROL_COMPUTE_ERROR, "Chassis msg timeout");
   }
 
-  double trajectory_diff =
-      current_timestamp - trajectory_.header().timestamp_sec();
-  if (trajectory_diff >
-      (FLAGS_max_planning_miss_num * control_conf_.trajectory_period())) {
+  double trajectory_diff = current_timestamp - trajectory_.header().timestamp_sec();
+  if (trajectory_diff > (FLAGS_max_planning_miss_num * control_conf_.trajectory_period())) 
+  {
     AERROR << "Trajectory msg lost for " << std::setprecision(6)
            << trajectory_diff << "s";
     common::monitor::MonitorLogBuffer buffer(&monitor_logger_);

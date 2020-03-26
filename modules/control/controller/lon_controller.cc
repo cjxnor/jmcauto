@@ -78,9 +78,12 @@ LonController::LonController()
   }
 }
 
-void LonController::CloseLogFile() {
-  if (FLAGS_enable_csv_debug) {
-    if (speed_log_file_ != nullptr) {
+void LonController::CloseLogFile() 
+{
+  if (FLAGS_enable_csv_debug) 
+  {
+    if (speed_log_file_ != nullptr) 
+    {
       fclose(speed_log_file_);
       speed_log_file_ = nullptr;
     }
@@ -90,9 +93,11 @@ void LonController::Stop() { CloseLogFile(); }
 
 LonController::~LonController() { CloseLogFile(); }
 
-Status LonController::Init(const ControlConf *control_conf) {
+Status LonController::Init(const ControlConf *control_conf) 
+{
   control_conf_ = control_conf;
-  if (control_conf_ == nullptr) {
+  if (control_conf_ == nullptr) 
+  {
     controller_initialized_ = false;
     AERROR << "get_longitudinal_param() nullptr";
     return Status(ErrorCode::CONTROL_INIT_ERROR,
@@ -116,7 +121,8 @@ Status LonController::Init(const ControlConf *control_conf) {
 }
 
 void LonController::SetDigitalFilterPitchAngle(
-    const LonControllerConf &lon_controller_conf) {
+    const LonControllerConf &lon_controller_conf) 
+{
   double cutoff_freq =
       lon_controller_conf.pitch_angle_filter_conf().cutoff_freq();
   double ts = lon_controller_conf.ts();
@@ -124,7 +130,8 @@ void LonController::SetDigitalFilterPitchAngle(
 }
 
 void LonController::LoadControlCalibrationTable(
-    const LonControllerConf &lon_controller_conf) {
+    const LonControllerConf &lon_controller_conf) 
+{
   const auto &control_table = lon_controller_conf.calibration_table();
   AINFO << "Control calibration table loaded";
   AINFO << "Control calibration table size is "
@@ -204,14 +211,18 @@ Status LonController::ComputeControlCommand(
   speed_controller_input_limited =
       common::math::Clamp(speed_controller_input, -speed_controller_input_limit,
                           speed_controller_input_limit);
+  AINFO << "speed_controller_input_limited: "<< speed_controller_input_limited;
 
   double acceleration_cmd_closeloop = 0.0;
   if (VehicleStateProvider::instance()->linear_velocity() <=
-      lon_controller_conf.switch_speed()) {
+      lon_controller_conf.switch_speed()) 
+  {
     speed_pid_controller_.SetPID(lon_controller_conf.low_speed_pid_conf());
     acceleration_cmd_closeloop =
         speed_pid_controller_.Control(speed_controller_input_limited, ts);
-  } else {
+  } 
+  else 
+  {
     speed_pid_controller_.SetPID(lon_controller_conf.high_speed_pid_conf());
     acceleration_cmd_closeloop =
         speed_pid_controller_.Control(speed_controller_input_limited, ts);
@@ -220,7 +231,8 @@ Status LonController::ComputeControlCommand(
   double slope_offset_compenstaion = digital_filter_pitch_angle_.Filter(
       GRA_ACC * std::sin(VehicleStateProvider::instance()->pitch()));
 
-  if (isnan(slope_offset_compenstaion)) {
+  if (isnan(slope_offset_compenstaion)) 
+  {
       slope_offset_compenstaion = 0;
   }
 
@@ -248,16 +260,21 @@ Status LonController::ComputeControlCommand(
   if (FLAGS_use_preview_speed_for_table) {
     calibration_value = control_interpolation_->Interpolate(
         std::make_pair(debug->preview_speed_reference(), acceleration_cmd));
-  } else {
+  } 
+  else 
+  {
     calibration_value = control_interpolation_->Interpolate(
         std::make_pair(chassis_->speed_mps(), acceleration_cmd));
   }
 
-  if (calibration_value >= 0) {
+  if (calibration_value >= 0) 
+  {
     throttle_cmd = calibration_value > throttle_deadzone ? calibration_value
                                                          : throttle_deadzone;
     brake_cmd = 0.0;
-  } else {
+  } 
+  else 
+  {
     throttle_cmd = 0.0;
     brake_cmd = -calibration_value > brake_deadzone ? -calibration_value
                                                     : brake_deadzone;
@@ -289,7 +306,9 @@ Status LonController::ComputeControlCommand(
   }
 
   cmd->set_throttle(throttle_cmd);
+  AINFO << "throttle_cmd: " << throttle_cmd;
   cmd->set_brake(brake_cmd);
+  AINFO << "brake_cmd: " << brake_cmd;
 
   if (std::fabs(VehicleStateProvider::instance()->linear_velocity()) <=
           vehicle_param_.max_abs_speed_when_stopped() ||

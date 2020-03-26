@@ -31,24 +31,35 @@ double PIDController::Control(const double error, const double dt) {
   double diff = 0;
   double output = 0;
 
-  if (first_hit_) {
+  if (first_hit_) 
+  {
     first_hit_ = false;
-  } else {
+  } 
+  else 
+  {
     diff = (error - previous_error_) / dt;
   }
   // integral hold
-  if (!integrator_enabled_) {
+  if (!integrator_enabled_) 
+  {
     integral_ = 0;
-  } else if (!integrator_hold_) {
+  } 
+  else if (!integrator_hold_) 
+  {
     integral_ += error * dt * ki_;
     // apply Ki before integrating to avoid steps when change Ki at steady state
-    if (integral_ > integrator_saturation_high_) {
+    if (integral_ > integrator_saturation_high_) 
+    {
       integral_ = integrator_saturation_high_;
       integrator_saturation_status_ = 1;
-    } else if (integral_ < integrator_saturation_low_) {
+    } 
+    else if (integral_ < integrator_saturation_low_) 
+    {
       integral_ = integrator_saturation_low_;
       integrator_saturation_status_ = -1;
-    } else {
+    } 
+    else 
+    {
       integrator_saturation_status_ = 0;
     }
   }
