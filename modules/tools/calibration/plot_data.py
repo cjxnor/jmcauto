@@ -130,7 +130,7 @@ def main():
         file_path = sys.argv[1]
     else:
         file_path = tkFileDialog.askopenfilename(
-            initialdir="/home/caros/.ros",
+            initialdir="${HOME}/.ros",
             filetypes=(("csv files", ".csv"), ("all files", "*.*")))
     print 'File path:', file_path
     plotter = Plotter()
