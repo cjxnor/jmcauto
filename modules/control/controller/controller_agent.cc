@@ -93,16 +93,19 @@ Status ControllerAgent::ComputeControlCommand(
     const localization::LocalizationEstimate *localization,
     const canbus::Chassis *chassis, const planning::ADCTrajectory *trajectory,
     control::ControlCommand *cmd) {
+  const double control_compute_time_ = 0.0 ;
   for (auto &controller : controller_list_) {
-    ADEBUG << "controller:" << controller->Name() << " processing ...";
+    AINFO << "controller:" << controller->Name() << " processing ...";
     double start_timestamp = Clock::NowInSeconds();//strat time
     controller->ComputeControlCommand(localization, chassis, trajectory, cmd);
     double end_timestamp = Clock::NowInSeconds(); //compute end time
     const double time_diff_ms = (end_timestamp - start_timestamp) * 1000; //compute time
-    ADEBUG << "controller: " << controller->Name()
+    AINFO << "controller: " << controller->Name()
            << " calculation time is: " << time_diff_ms << " ms.";
+    control_compute_time_ += time_diff_ms ;
     cmd->mutable_latency_stats()->add_controller_time_ms(time_diff_ms);
   }
+ AINFO << "Control total compute time is " << control_compute_time_ ;
   return Status::OK();
 }
 

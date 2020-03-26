@@ -115,9 +115,13 @@ void Control::OnTimer(const ros::TimerEvent &) {
   control_command.mutable_latency_stats()->set_total_time_ms(time_diff_ms);
   control_command.mutable_latency_stats()->set_total_time_exceeded(
       time_diff_ms < control_conf_.control_period());
-  ADEBUG << "control cycle time is: " << time_diff_ms << " ms.";
+  AINFO << "control cycle time is: " << time_diff_ms << " ms.";
   status.Save(control_command.mutable_header()->mutable_status());
-  SendCmd(&control_command); 
+  if (estop_)
+    {
+      control_command.mutable_header()->mutable_status()->set_msg(estop_reason_);
+    }
+    SendCmd(&control_command); 
 }
 
 Status Control::ProduceControlCommand(ControlCommand *control_command) {
@@ -149,29 +153,21 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
           jmc_auto::common::EngageAdvice::READY_TO_ENGAGE);
     }
   }
-  // check estop
+  // check estop,if planning set estop, then no control process triggered
   estop_ = FLAGS_enable_persistent_estop ?
     estop_ || trajectory_.estop().is_estop() : trajectory_.estop().is_estop();
 
-  if (trajectory_.estop().is_estop()) {
-    estop_reason_ = "estop from planning";
-  }
-
-  // if planning set estop, then no control process triggered
   if (!estop_) {
     if (chassis_.driving_mode() == Chassis::COMPLETE_MANUAL) {
       controller_agent_.Reset();//
       AINFO_EVERY(100) << "Reset Controllers in Manual Mode";//手动模式下重置控制器
     }
-
     auto debug = control_command->mutable_debug()->mutable_input_debug();
     debug->mutable_localization_header()->CopyFrom(localization_.header());
     debug->mutable_canbus_header()->CopyFrom(chassis_.header());
     debug->mutable_trajectory_header()->CopyFrom(trajectory_.header());
-
     Status status_compute = controller_agent_.ComputeControlCommand(
         &localization_, &chassis_, &trajectory_, control_command);
-
     if (!status_compute.ok()) {
       AERROR << "Control main function failed"
              << " with localization: " << localization_.ShortDebugString()
@@ -186,12 +182,17 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
   }
   //急停模式
   if (estop_) {
+    if (trajectory_.estop().is_estop()) {
+    estop_reason_ = "estop from planning";
+    AINFO << estop_reason_ ;
+  }
     AWARN_EVERY(100) << "Estop triggered! No control core method executed!";
     // set Estop command
     control_command->set_speed(0);
     control_command->set_throttle(0);
     control_command->set_brake(control_conf_.soft_estop_brake());
     control_command->set_gear_location(Chassis::GEAR_DRIVE);
+    AINFO << control_command->ShortDebugString ;
   }
   // check signal
   if (trajectory_.decision().has_vehicle_signal()) {
@@ -209,7 +210,7 @@ Status Control::CheckInput() {
     return Status(ErrorCode::CONTROL_COMPUTE_ERROR, "No localization msg");
   }
   localization_ = localization_adapter->GetLatestObserved();//返回观察队列最新数据，调用之前需调用Empty()确定是否有数据
-  ADEBUG << "Received localization:" << localization_.ShortDebugString();//定位数据
+  AINFO << "Received localization:" << localization_.ShortDebugString();//定位数据
 
   auto chassis_adapter = AdapterManager::GetChassis();
   if (chassis_adapter->Empty()) {
@@ -217,7 +218,7 @@ Status Control::CheckInput() {
     return Status(ErrorCode::CONTROL_COMPUTE_ERROR, "No chassis msg");
   }
   chassis_ = chassis_adapter->GetLatestObserved();//底盘数据
-  ADEBUG << "Received chassis:" << chassis_.ShortDebugString();
+  AINFO << "Received chassis:" << chassis_.ShortDebugString();
 
   auto trajectory_adapter = AdapterManager::GetPlanning();
   if (trajectory_adapter->Empty()) {
@@ -225,6 +226,7 @@ Status Control::CheckInput() {
     return Status(ErrorCode::CONTROL_COMPUTE_ERROR, "No planning msg");
   }
   trajectory_ = trajectory_adapter->GetLatestObserved();//planning轨迹点
+  AINFO << "Received trajectory" ;
   if (!trajectory_.estop().is_estop() &&
       trajectory_.trajectory_point_size() == 0) {
     AWARN_EVERY(100) << "planning has no trajectory point. ";
@@ -236,6 +238,7 @@ Status Control::CheckInput() {
     if (trajectory_point.v() < control_conf_.minimum_speed_resolution()) {
       trajectory_point.set_v(0.0);
       trajectory_point.set_a(0.0);
+      AINFO << "There are trajectroy points with velocity zero!";
     }
   }
 
@@ -259,15 +262,24 @@ Status Control::CheckTimestamp() {
     common::monitor::MonitorLogBuffer buffer(&monitor_logger_);
     buffer.ERROR("Localization msg lost");
     return Status(ErrorCode::CONTROL_COMPUTE_ERROR, "Localization msg timeout");
+  } 
+  else
+  {
+    AINFO << "Localization msg timestamp is normal!" ; 
   }
-
+  
   double chassis_diff = current_timestamp - chassis_.header().timestamp_sec();
   if (chassis_diff >(FLAGS_max_chassis_miss_num * control_conf_.chassis_period())) {
     AERROR << "Chassis msg lost for " << std::setprecision(6) << chassis_diff << "s";
     common::monitor::MonitorLogBuffer buffer(&monitor_logger_);
     buffer.ERROR("Chassis msg lost");
     return Status(ErrorCode::CONTROL_COMPUTE_ERROR, "Chassis msg timeout");
+  } 
+  else
+  {
+    AINFO << "Chassis msg timestamp is normal!" ; 
   }
+
   double trajectory_diff =
       current_timestamp - trajectory_.header().timestamp_sec();
   if (trajectory_diff >
@@ -279,12 +291,15 @@ Status Control::CheckTimestamp() {
     return Status(ErrorCode::CONTROL_COMPUTE_ERROR, "Trajectory msg timeout");
   }
   return Status::OK();
-}
+} 
+ else{
+    AINFO << "Trajectory msg timestamp is normal!" ; 
+  }
 
 void Control::SendCmd(ControlCommand *control_command) {
   // set header
   AdapterManager::FillControlCommandHeader(Name(), control_command);
-  ADEBUG << control_command->ShortDebugString();
+  AINFO << control_command->ShortDebugString();
   if (FLAGS_is_control_test_mode) {
     ADEBUG << "Skip publish control command in test mode";
     return;
