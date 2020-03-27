@@ -57,5 +57,5 @@ RUN apt-get install -y \
    zip
 
 WORKDIR /jmcauto
-USER jmcauto
+USER caros
 ENV LANG C.UTF-8

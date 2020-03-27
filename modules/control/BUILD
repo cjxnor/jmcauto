@@ -46,24 +46,4 @@ cc_binary(
     ],
 )
 
-cc_test(
-    name = "control_test",
-    size = "small",
-    srcs = [
-        "control_test.cc",
-    ],
-    data = ["//modules/control:control_testdata"],
-    deps = [
-        ":control_lib",
-        "@gtest//:main",
-    ],
-)
-
-filegroup(
-    name = "control_testdata",
-    srcs = glob([
-        "testdata/**",
-    ]),
-)
-
 cpplint()

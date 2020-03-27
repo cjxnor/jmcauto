@@ -45,7 +45,7 @@ If you want to copy something from system to record data in portable hard disk, 
       if_record: true                 # if record.
       record_method: rsync            # record method, defalt value is rsync, do not modify.
       data_property:                  #
-        src: "/home/jmcauto/version/"  # the source directory of your system.
+        src: "/home/${USER}/version/"  # the source directory of your system.
         dst: "carversion/"            # the destination directory of record data.
       action_args:
         trigger_interval: 900         # copy interval(second).
