@@ -7,6 +7,21 @@ import "modules/common/proto/vehicle_signal.proto";
 import "modules/common/proto/drive_state.proto";
 import "modules/common/proto/geometry.proto";
 
+message Signal {
+  enum TurnSignal {
+    TURN_NONE = 0;
+    TURN_LEFT = 1;
+    TURN_RIGHT = 2;
+  };
+  optional TurnSignal turn_signal = 1;
+  // lights enable command
+  optional bool high_beam = 2;
+  optional bool low_beam = 3;
+  optional bool horn = 4;
+  optional bool emergency_light = 5;
+}
+
+
 // next id :31
 message Chassis {
   enum DrivingMode {
@@ -17,6 +32,7 @@ message Chassis {
 
     // security mode when manual intervention happens, only response status
     EMERGENCY_MODE = 4;
+    REMOTE_MODE=5;
   }
 
   enum ErrorCode {

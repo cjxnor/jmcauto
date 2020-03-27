@@ -142,3 +142,4 @@ DEFINE_string(heading_topic, "/jmc_auto/sensor/gnss/heading",
               "gnss heading topic name");
 DEFINE_string(rtcm_data_topic, "/jmc_auto/sensor/gnss/rtcm_data",
               "gnss rtcm data topic name");
+DEFINE_string(remote_control_topic, "/jmc_auto/remote/remote_control", "REMOTE CONTROL topic name");

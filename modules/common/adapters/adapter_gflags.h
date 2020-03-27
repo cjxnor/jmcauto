@@ -84,4 +84,6 @@ DECLARE_string(rtcm_data_topic);
 // Guardian topic
 DECLARE_string(guardian_topic);
 
+//for remotecontrol
+DECLARE_string(remote_control_topic);
 #endif  // MODULES_COMMON_ADAPTERS_ADAPTER_GFLAGS_H_

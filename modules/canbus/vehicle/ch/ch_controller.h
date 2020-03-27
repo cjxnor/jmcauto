@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2019 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2019 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -73,6 +73,7 @@ class ChController final : public VehicleController {
   ::jmc_auto::common::ErrorCode DisableAutoMode() override;
   ::jmc_auto::common::ErrorCode EnableSteeringOnlyMode() override;
   ::jmc_auto::common::ErrorCode EnableSpeedOnlyMode() override;
+  ::jmc_auto::common::ErrorCode EnableRemoteMode();
 
   // NEUTRAL, REVERSE, DRIVE
   void Gear(Chassis::GearPosition state) override;

@@ -15,6 +15,7 @@ proto_library(
         "chassis_detail.proto",
         "ch.proto",
         "vehicle_parameter.proto",
+	    "vehicle_chassis.proto",
     ],
     deps = [
         "//modules/common/proto:common_proto_lib",

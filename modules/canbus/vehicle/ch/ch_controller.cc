@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2019 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2019 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -29,7 +29,7 @@ namespace ch {
 using ::jmc_auto::common::ErrorCode;
 using ::jmc_auto::control::ControlCommand;
 using ::jmc_auto::drivers::canbus::ProtocolData;
-
+// using jmc_auto::common::config::VehicleConfigHelper;
 namespace {
 const int32_t kMaxFailAttempt = 10;
 const int32_t CHECK_RESPONSE_STEER_UNIT_FLAG = 1;
@@ -45,6 +45,7 @@ ErrorCode ChController::Init(
     AINFO << "ChController has already been initiated.";
     return ErrorCode::CANBUS_ERROR;
   }
+  // VehicleConfigHelper::Init();
 
   vehicle_params_.CopyFrom(
       common::VehicleConfigHelper::instance()->GetConfig().vehicle_param());
@@ -271,6 +272,7 @@ ErrorCode ChController::EnableAutoMode() {
       CHECK_RESPONSE_STEER_UNIT_FLAG | CHECK_RESPONSE_SPEED_UNIT_FLAG;
   if (!CheckResponse(flag, true)) {
     AERROR << "Failed to switch to COMPLETE_AUTO_DRIVE mode.";
+    AINFO<<"Failed to switch to COMPLETE_AUTO_DRIVE mode.";
     Emergency();
     set_chassis_error_code(Chassis::CHASSIS_ERROR);
     return ErrorCode::CANBUS_ERROR;
@@ -282,6 +284,12 @@ ErrorCode ChController::EnableAutoMode() {
 }
 
 ErrorCode ChController::DisableAutoMode() {
+  // brake_command_111_->set_brake_pedal_en_ctrl(
+  //     Brake_command_111::BRAKE_PEDAL_EN_CTRL_DISABLE);
+  // throttle_command_110_->set_throttle_pedal_en_ctrl(
+  //     Throttle_command_110::THROTTLE_PEDAL_EN_CTRL_DISABLE);
+  // steer_command_112_->set_steer_angle_en_ctrl(
+  //     Steer_command_112::STEER_ANGLE_EN_CTRL_DISABLE);
   ResetProtocol();
   can_sender_->Update();
   set_driving_mode(Chassis::COMPLETE_MANUAL);
@@ -296,14 +304,69 @@ ErrorCode ChController::EnableSteeringOnlyMode() {
 }
 
 ErrorCode ChController::EnableSpeedOnlyMode() {
-  AFATAL << "SpeedOnlyMode Not supported!";
-  return ErrorCode::OK;
+  if (driving_mode() == Chassis::AUTO_SPEED_ONLY) {
+    AINFO << "already in AUTO_SPEED_ONLY mode";
+    return ErrorCode::OK;
+  }
+  brake_command_111_->set_brake_pedal_en_ctrl(
+      Brake_command_111::BRAKE_PEDAL_EN_CTRL_ENABLE);
+  throttle_command_110_->set_throttle_pedal_en_ctrl(
+      Throttle_command_110::THROTTLE_PEDAL_EN_CTRL_ENABLE);
+  steer_command_112_->set_steer_angle_en_ctrl(
+      Steer_command_112::STEER_ANGLE_EN_CTRL_ENABLE);
+  AINFO << "\n\n\n set enable \n\n\n";
+  can_sender_->Update();
+   const int32_t flag =CHECK_RESPONSE_SPEED_UNIT_FLAG;
+   if (!CheckResponse(flag, false)) {
+     AERROR << "Failed to switch to AUTO_SPEED_ONLY mode.";
+     Emergency();
+     set_chassis_error_code(Chassis::CHASSIS_ERROR);
+     return ErrorCode::CANBUS_ERROR;
+   } else {
+    set_driving_mode(Chassis::AUTO_SPEED_ONLY);
+    AINFO << "Switch to SpeedOnlyMode OK!";
+    return ErrorCode::OK;
+    }    
 }
+ErrorCode ChController::EnableRemoteMode() {
+if (driving_mode() == Chassis::REMOTE_MODE) {
+    AINFO << "already in REMOTE_MODE mode";
+    return ErrorCode::OK;
+  }
+  // brake_command_111_->set_brake_pedal_en_ctrl(
+  //     Brake_command_111::BRAKE_PEDAL_EN_CTRL_DISABLE);
+  // throttle_command_110_->set_throttle_pedal_en_ctrl(
+  //     Throttle_command_110::THROTTLE_PEDAL_EN_CTRL_DISABLE);
+  // steer_command_112_->set_steer_angle_en_ctrl(
+  //     Steer_command_112::STEER_ANGLE_EN_CTRL_DISABLE);
 
+  brake_command_111_->set_brake_pedal_en_ctrl(
+      Brake_command_111::BRAKE_PEDAL_EN_CTRL_ENABLE);
+  throttle_command_110_->set_throttle_pedal_en_ctrl(
+      Throttle_command_110::THROTTLE_PEDAL_EN_CTRL_ENABLE);
+  steer_command_112_->set_steer_angle_en_ctrl(
+      Steer_command_112::STEER_ANGLE_EN_CTRL_ENABLE);
+  AINFO << "\n\n\n set enable \n\n\n";
+  can_sender_->Update();
+  const int32_t flag =
+      CHECK_RESPONSE_STEER_UNIT_FLAG | CHECK_RESPONSE_SPEED_UNIT_FLAG;
+  if (!CheckResponse(flag, true)) {
+    AERROR << "Failed to switch to REMOTE_MODE mode.";
+    Emergency();
+    set_chassis_error_code(Chassis::CHASSIS_ERROR);
+    return ErrorCode::CANBUS_ERROR;
+  } else {
+    set_driving_mode(Chassis::REMOTE_MODE);
+    AINFO << "Switch to REMOTE_MODE OK!";
+    return ErrorCode::OK;
+  }
+  
+}
 // NEUTRAL, REVERSE, DRIVE
 void ChController::Gear(Chassis::GearPosition gear_position) {
   if (!(driving_mode() == Chassis::COMPLETE_AUTO_DRIVE ||
-        driving_mode() == Chassis::AUTO_SPEED_ONLY)) {
+        driving_mode() == Chassis::AUTO_SPEED_ONLY||
+        driving_mode() == Chassis::REMOTE_MODE)) {
     AINFO << "this drive mode no need to set gear.";
     return;
   }
@@ -345,19 +408,23 @@ void ChController::Gear(Chassis::GearPosition gear_position) {
 void ChController::Brake(double pedal) {
   // Update brake value based on mode
   if (!(driving_mode() == Chassis::COMPLETE_AUTO_DRIVE ||
-        driving_mode() == Chassis::AUTO_SPEED_ONLY)) {
-    AINFO << "The current drive mode does not need to set acceleration.";
+        driving_mode() == Chassis::AUTO_SPEED_ONLY||
+        driving_mode() == Chassis::REMOTE_MODE)) {
+    AINFO << "Brake"<<pedal;
     return;
   }
   // ADD YOUR OWN CAR CHASSIS OPERATION
   brake_command_111_->set_brake_pedal_cmd(static_cast<int>(pedal));
+  AINFO << "The current drive mode does not need to set acceleration.";
+  
 }
 
 // drive with old acceleration
 // gas:0.00~99.99 unit:
 void ChController::Throttle(double pedal) {
   if (driving_mode() != Chassis::COMPLETE_AUTO_DRIVE &&
-      driving_mode() != Chassis::AUTO_SPEED_ONLY) {
+      driving_mode() != Chassis::AUTO_SPEED_ONLY&&
+      driving_mode() != Chassis::REMOTE_MODE) {
     AINFO << "The current drive mode does not need to set acceleration.";
     return;
   }
@@ -373,14 +440,15 @@ void ChController::Acceleration(double acc) {}
 // angle:-99.99~0.00~99.99, unit:, left:-, right:+
 void ChController::Steer(double angle) {
   if (!(driving_mode() == Chassis::COMPLETE_AUTO_DRIVE ||
-        driving_mode() == Chassis::AUTO_STEER_ONLY)) {
+        driving_mode() == Chassis::AUTO_STEER_ONLY||
+        driving_mode() == Chassis::REMOTE_MODE)) {
     AINFO << "The current driving mode does not need to set steer.";
     return;
   }
   const double real_angle = vehicle_params_.max_steer_angle() * angle / 100.0;
   // reverse sign
   // ADD YOUR OWN CAR CHASSIS OPERATION
-  steer_command_112_->set_steer_angle_cmd(real_angle);
+  steer_command_112_->set_steer_angle_cmd(static_cast<double>(real_angle));
 }
 
 // steering with new angle speed
@@ -388,7 +456,8 @@ void ChController::Steer(double angle) {
 // angle_spd:0.00~99.99, unit:deg/s
 void ChController::Steer(double angle, double angle_spd) {
   if (!(driving_mode() == Chassis::COMPLETE_AUTO_DRIVE ||
-        driving_mode() == Chassis::AUTO_STEER_ONLY)) {
+        driving_mode() == Chassis::AUTO_STEER_ONLY||
+        driving_mode() == Chassis::REMOTE_MODE)) {
     AINFO << "The current driving mode does not need to set steer.";
     return;
   }
@@ -448,73 +517,210 @@ bool ChController::CheckChassisError() {
   return false;
 }
 
-void ChController::SecurityDogThreadFunc() {
-  int32_t vertical_ctrl_fail = 0;
-  int32_t horizontal_ctrl_fail = 0;
 
-  if (can_sender_ == nullptr) {
-    AERROR << "Fail to run SecurityDogThreadFunc() because can_sender_ is "
-              "nullptr.";
-    return;
-  }
-  while (!can_sender_->IsRunning()) {
-    std::this_thread::yield();
-  }
+void ChController::SecurityDogThreadFunc()
+{
+	int32_t vertical_ctrl_fail = 0;
+	int32_t horizontal_ctrl_fail = 0;
+	bool IS_RESPONSE_STEER = false;
+	bool IS_RESPONSE_SPEED = false;
+	bool IS_CHASSIS_ERROR = false;
+	ChassisDetail chassis_detail;
 
-  std::chrono::duration<double, std::micro> default_period{50000};
-  int64_t start = 0;
-  int64_t end = 0;
-  while (can_sender_->IsRunning()) {
-    start = ::jmc_auto::common::time::AsInt64<::jmc_auto::common::time::micros>(
-        ::jmc_auto::common::time::Clock::Now());
-    const Chassis::DrivingMode mode = driving_mode();
-    bool emergency_mode = false;
+	if (can_sender_ == nullptr)
+	{
+		AERROR << "Fail to run SecurityDogThreadFunc() because can_sender_ is "
+			"nullptr.";
+		return;
+	}
+	while (!can_sender_->IsRunning())
+	{
+		std::this_thread::yield();
+	}
 
-    // 1. horizontal control check
-    if ((mode == Chassis::COMPLETE_AUTO_DRIVE ||
-         mode == Chassis::AUTO_STEER_ONLY) &&
-        CheckResponse(CHECK_RESPONSE_STEER_UNIT_FLAG, false) == false) {
-      ++horizontal_ctrl_fail;
-      if (horizontal_ctrl_fail >= kMaxFailAttempt) {
-        emergency_mode = true;
-        set_chassis_error_code(Chassis::MANUAL_INTERVENTION);
-      }
-    } else {
-      horizontal_ctrl_fail = 0;
-    }
+	std::chrono::duration<double, std::micro> default_period{ 50000 };
+	int64_t start = 0;
+	int64_t end = 0;
+	while (can_sender_->IsRunning())
+	{
+		start = ::jmc_auto::common::time::AsInt64<::jmc_auto::common::time::micros>(
+			::jmc_auto::common::time::Clock::Now());
+		const Chassis::DrivingMode mode = driving_mode();
+		bool emergency_mode = false;
+		message_manager_->GetSensorData(&chassis_detail);
+		// 1. horizontal control check
+		if ((mode == Chassis::COMPLETE_AUTO_DRIVE ||
+			mode == Chassis::AUTO_STEER_ONLY ||
+			mode == Chassis::REMOTE_MODE) &&
+			CheckResponse(CHECK_RESPONSE_STEER_UNIT_FLAG, false) == false)
+		{
+			++horizontal_ctrl_fail;
+			if (horizontal_ctrl_fail >= kMaxFailAttempt)
+			{
+				emergency_mode = true;
+				IS_RESPONSE_STEER = false;
+				set_chassis_error_code(Chassis::MANUAL_INTERVENTION);
+			}
+		}
+		else
+		{
+			horizontal_ctrl_fail = 0;
+			IS_RESPONSE_STEER = true;
+		}
 
-    // 2. vertical control check
-    if ((mode == Chassis::COMPLETE_AUTO_DRIVE ||
-         mode == Chassis::AUTO_SPEED_ONLY) &&
-        CheckResponse(CHECK_RESPONSE_SPEED_UNIT_FLAG, false) == false) {
-      ++vertical_ctrl_fail;
-      if (vertical_ctrl_fail >= kMaxFailAttempt) {
-        emergency_mode = true;
-        set_chassis_error_code(Chassis::MANUAL_INTERVENTION);
-      }
-    } else {
-      vertical_ctrl_fail = 0;
-    }
-    if (CheckChassisError()) {
-      set_chassis_error_code(Chassis::CHASSIS_ERROR);
-      emergency_mode = true;
-    }
+		// 2. vertical control check
+		if ((mode == Chassis::COMPLETE_AUTO_DRIVE ||
+			mode == Chassis::AUTO_SPEED_ONLY ||
+			mode == Chassis::REMOTE_MODE) &&
+			CheckResponse(CHECK_RESPONSE_SPEED_UNIT_FLAG, false) == false)
+		{
+			++vertical_ctrl_fail;
+			if (vertical_ctrl_fail >= kMaxFailAttempt)
+			{
+				emergency_mode = true;
+				IS_RESPONSE_SPEED = false;
+				set_chassis_error_code(Chassis::MANUAL_INTERVENTION);
+			}
+		}
+		else
+		{
+			vertical_ctrl_fail = 0;
+			IS_RESPONSE_SPEED = true;
+		}
+		if (CheckChassisError())
+		{
+			set_chassis_error_code(Chassis::CHASSIS_ERROR);
+			emergency_mode = true;
+			IS_CHASSIS_ERROR = true;
+		}
+		else
+		{
+			IS_CHASSIS_ERROR = false;
+		}
 
-    if (emergency_mode && mode != Chassis::EMERGENCY_MODE) {
-      set_driving_mode(Chassis::EMERGENCY_MODE);
-      message_manager_->ResetSendMessages();
-    }
-    end = ::jmc_auto::common::time::AsInt64<::jmc_auto::common::time::micros>(
-        ::jmc_auto::common::time::Clock::Now());
-    std::chrono::duration<double, std::micro> elapsed{end - start};
-    if (elapsed < default_period) {
-      std::this_thread::sleep_for(default_period - elapsed);
-    } else {
-      AERROR << "Too much time consumption in ChController looping process:"
-             << elapsed.count();
-    }
-  }
+    // if (chassis_detail.ch().ecu_status_1_515().speed() == 0&&chassis_detail.ch().brake_command_111().brake_pedal_en_ctrl() == Brake_command_111::BRAKE_PEDAL_EN_CTRL_DISABLE && chassis_detail.ch().brake_command_111().brake_pedal_cmd() != 0)
+		// 	{
+		// 		DisableAutoMode();
+		// 	}
+
+		if (mode== Chassis::EMERGENCY_MODE&&IS_RESPONSE_SPEED && IS_RESPONSE_STEER && !IS_CHASSIS_ERROR)
+		{
+			// if (chassis_detail.ch().brake_command_111().brake_pedal_en_ctrl() == Brake_command_111::BRAKE_PEDAL_EN_CTRL_DISABLE && chassis_detail.ch().brake_command_111().brake_pedal_cmd() != 0)
+			// {
+			// 	DisableAutoMode();
+			// }
+			// else
+			// {
+				if (EnableSpeedOnlyMode() == ErrorCode::OK) 
+				{
+					emergency_mode = false;
+					if (chassis_detail.ch().ecu_status_1_515().speed() == 0)
+					{
+						Brake(70);
+						Throttle(0);
+					}
+					else
+					{
+						Brake(0);
+						Throttle(0);
+						Gear(Chassis::GEAR_PARKING);
+					}
+				}
+				
+			// }
+		}
+
+		if (emergency_mode && !(mode == Chassis::EMERGENCY_MODE))
+		{
+			set_driving_mode(Chassis::EMERGENCY_MODE);
+			message_manager_->ResetSendMessages();
+			AERROR << "EMERGENCY_MODE:";
+		}
+
+		end = ::jmc_auto::common::time::AsInt64<::jmc_auto::common::time::micros>(
+			::jmc_auto::common::time::Clock::Now());
+		std::chrono::duration<double, std::micro> elapsed{ end - start };
+		if (elapsed < default_period)
+		{
+			std::this_thread::sleep_for(default_period - elapsed);
+		}
+		else
+		{
+			AERROR << "Too much time consumption in ChController looping process:"
+				<< elapsed.count();
+		}
+	}
 }
+//void ChController::SecurityDogThreadFunc() {
+//  int32_t vertical_ctrl_fail = 0;
+//  int32_t horizontal_ctrl_fail = 0;
+//
+//  if (can_sender_ == nullptr) {
+//    AERROR << "Fail to run SecurityDogThreadFunc() because can_sender_ is "
+//              "nullptr.";
+//    return;
+//  }
+//  while (!can_sender_->IsRunning()) {
+//    std::this_thread::yield();
+//  }
+//
+//  std::chrono::duration<double, std::micro> default_period{50000};
+//  int64_t start = 0;
+//  int64_t end = 0;
+//  while (can_sender_->IsRunning()) {
+//    start = ::jmc_auto::common::time::AsInt64<::jmc_auto::common::time::micros>(
+//        ::jmc_auto::common::time::Clock::Now());
+//    const Chassis::DrivingMode mode = driving_mode();
+//    bool emergency_mode = false;
+//
+//    // 1. horizontal control check
+//    if ((mode == Chassis::COMPLETE_AUTO_DRIVE ||
+//         mode == Chassis::AUTO_STEER_ONLY||
+//         mode == Chassis::REMOTE_MODE) &&
+//        CheckResponse(CHECK_RESPONSE_STEER_UNIT_FLAG, false) == false) {
+//      ++horizontal_ctrl_fail;
+//      if (horizontal_ctrl_fail >= kMaxFailAttempt) {
+//        emergency_mode = true;
+//        set_chassis_error_code(Chassis::MANUAL_INTERVENTION);
+//      }
+//    } else {
+//      horizontal_ctrl_fail = 0;
+//    }
+//
+//    // 2. vertical control check
+//    if ((mode == Chassis::COMPLETE_AUTO_DRIVE ||
+//         mode == Chassis::AUTO_SPEED_ONLY||
+//         mode == Chassis::REMOTE_MODE) &&
+//        CheckResponse(CHECK_RESPONSE_SPEED_UNIT_FLAG, false) == false) {
+//      ++vertical_ctrl_fail;
+//      if (vertical_ctrl_fail >= kMaxFailAttempt) {
+//        emergency_mode = true;
+//        set_chassis_error_code(Chassis::MANUAL_INTERVENTION);
+//      }
+//    } else {
+//      vertical_ctrl_fail = 0;
+//    }
+//    if (CheckChassisError()) {
+//      set_chassis_error_code(Chassis::CHASSIS_ERROR);
+//      emergency_mode = true;
+//    }
+//
+//    if (emergency_mode && !(mode == Chassis::EMERGENCY_MODE||mode == Chassis::AUTO_SPEED_ONLY)) {
+//      set_driving_mode(Chassis::EMERGENCY_MODE);
+//      message_manager_->ResetSendMessages();
+//      AERROR << "EMERGENCY_MODE:";
+//    }
+//    end = ::jmc_auto::common::time::AsInt64<::jmc_auto::common::time::micros>(
+//        ::jmc_auto::common::time::Clock::Now());
+//    std::chrono::duration<double, std::micro> elapsed{end - start};
+//    if (elapsed < default_period) {
+//      std::this_thread::sleep_for(default_period - elapsed);
+//    } else {
+//      AERROR << "Too much time consumption in ChController looping process:"
+//             << elapsed.count();
+//    }
+//  }
+//}
 bool ChController::CheckResponse(const int32_t flags, bool need_wait) {
   int32_t retry_num = 20;
   ChassisDetail chassis_detail;
@@ -544,6 +750,7 @@ bool ChController::CheckResponse(const int32_t flags, bool need_wait) {
                       chassis_detail.check_response().is_esp_online();
       check_ok = check_ok && is_vcu_online && is_esp_online;
     }
+    AINFO<<"check_ok."<<check_ok<<"  is_vcu_online."<<is_vcu_online<<"  is_esp_online."<<is_esp_online;
     if (check_ok) {
       return true;
     } else {
