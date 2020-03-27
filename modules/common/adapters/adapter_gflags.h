@@ -32,6 +32,9 @@ DECLARE_string(monitor_topic);
 DECLARE_string(pad_topic);
 DECLARE_string(control_command_topic);
 DECLARE_string(pointcloud_topic);
+DECLARE_string(pointcloud_raw_topic);
+DECLARE_string(velodyne_raw_topic);
+DECLARE_string(pointcloud_fusion_topic);
 DECLARE_string(vlp16_pointcloud_topic);
 DECLARE_string(prediction_topic);
 DECLARE_string(perception_obstacle_topic);
@@ -81,4 +84,6 @@ DECLARE_string(rtcm_data_topic);
 // Guardian topic
 DECLARE_string(guardian_topic);
 
+//for remotecontrol
+DECLARE_string(remote_control_topic);
 #endif  // MODULES_COMMON_ADAPTERS_ADAPTER_GFLAGS_H_

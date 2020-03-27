@@ -76,7 +76,7 @@ def main():
         file_path = sys.argv[1]
     else:
         file_path = tkFileDialog.askopenfilename(
-            initialdir="/home/caros/.ros",
+            initialdir="${HOME}/.ros",
             filetypes=(("csv files", ".csv"), ("all files", "*.*")))
     plotter = Plotter(file_path)
     plotter.process_data(file_path)

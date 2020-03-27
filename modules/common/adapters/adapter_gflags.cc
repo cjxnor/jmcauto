@@ -37,6 +37,14 @@ DEFINE_string(control_command_topic, "/jmc_auto/control",
 DEFINE_string(pointcloud_topic,
               "/jmc_auto/sensor/velodyne64/compensator/PointCloud2",
               "pointcloud topic name");
+DEFINE_string(pointcloud_raw_topic, "/jmc_auto/sensor/velodyne64/PointCloud2",
+              "pointcloud raw topic name");
+DEFINE_string(velodyne_raw_topic,
+              "/jmc_auto/sensor/velodyne64/VelodyneScanUnified",
+              "velodyne64 raw data topic name");
+DEFINE_string(pointcloud_fusion_topic,
+              "/jmc_auto/sensor/velodyne64/fusion/PointCloud2",
+              "pointcloud fusion topic name");
 DEFINE_string(vlp16_pointcloud_topic,
               "/jmc_auto/sensor/velodyne16/compensator/PointCloud2",
               "16 beam Lidar pointcloud topic name");
@@ -134,3 +142,4 @@ DEFINE_string(heading_topic, "/jmc_auto/sensor/gnss/heading",
               "gnss heading topic name");
 DEFINE_string(rtcm_data_topic, "/jmc_auto/sensor/gnss/rtcm_data",
               "gnss rtcm data topic name");
+DEFINE_string(remote_control_topic, "/jmc_auto/remote/remote_control", "REMOTE CONTROL topic name");

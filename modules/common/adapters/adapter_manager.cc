@@ -62,6 +62,15 @@ void AdapterManager::Init(const AdapterManagerConfig &configs) {
       case AdapterConfig::POINT_CLOUD:
         EnablePointCloud(FLAGS_pointcloud_topic, config);
         break;
+      case AdapterConfig::POINT_CLOUD_RAW:
+        EnablePointCloudRaw0(FLAGS_pointcloud_raw_topic, config);
+        break;
+      case AdapterConfig::VELODYNE_RAW:
+        EnableVelodyneRaw0(FLAGS_velodyne_raw_topic, config);
+        break;
+      case AdapterConfig::POINT_CLOUD_FUSION:
+        EnablePointCloudFusion(FLAGS_pointcloud_fusion_topic, config);
+        break;
       case AdapterConfig::VLP16_POINT_CLOUD:
         EnableVLP16PointCloud(FLAGS_vlp16_pointcloud_topic, config);
         break;
@@ -142,12 +151,12 @@ void AdapterManager::Init(const AdapterManagerConfig &configs) {
       case AdapterConfig::CONTI_RADAR:
         EnableContiRadar(FLAGS_conti_radar_topic, config);
         break;
-      case AdapterConfig::RACOBIT_RADAR:
-        EnableRacobitRadar(FLAGS_racobit_radar_topic, config);
-        break;
-      case AdapterConfig::ULTRASONIC_RADAR:
-        EnableUltrasonic(FLAGS_ultrasonic_radar_topic, config);
-        break;
+      // case AdapterConfig::RACOBIT_RADAR:
+      //   EnableRacobitRadar(FLAGS_racobit_radar_topic, config);
+      //   break;
+      // case AdapterConfig::ULTRASONIC_RADAR:
+      //   EnableUltrasonic(FLAGS_ultrasonic_radar_topic, config);
+      //   break;
       case AdapterConfig::COMPRESSED_IMAGE:
         EnableCompressedImage(FLAGS_compressed_image_topic, config);
         break;
@@ -235,6 +244,9 @@ void AdapterManager::Init(const AdapterManagerConfig &configs) {
         break;
       case AdapterConfig::RTCM_DATA:
         EnableRtcmData(FLAGS_rtcm_data_topic, config);
+        break;
+      case AdapterConfig::REMOTE_CONTROL:
+        EnableRemoteControl(FLAGS_remote_control_topic, config);
         break;
       default:
         AERROR << "Unknown adapter config type!";

@@ -36,7 +36,7 @@ apt-get update -y && apt-get install -y \
     libvtk5-qt4-dev \
     mpi-default-dev
 
-wget https://apollocache.blob.core.windows.net/apollo-docker/caffe_x86.tar.gz
+#wget https://apollocache.blob.core.windows.net/apollo-docker/caffe_x86.tar.gz
 tar xzf caffe_x86.tar.gz
 mv caffe_x86/output-GPU/include/caffe /usr/include/
 mv caffe_x86/output-GPU/lib/* /usr/lib/x86_64-linux-gnu/

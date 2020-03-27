@@ -5,5 +5,5 @@ cd "${DIR}/.."
 source "${DIR}/jmc_auto_base.sh"
 
 $JMC_AUTO_BIN_PREFIX/modules/localization/msf/local_tool/local_visualization/online_visual/online_local_visualizer \
-    --flagfile=/apollo/modules/localization/conf/localization.conf \
-    --log_dir=/apollo/data/log
+    --flagfile=/jmcauto/modules/localization/conf/localization.conf \
+    --log_dir=/jmcauto/data/log

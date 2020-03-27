@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 ###############################################################################
-# Copyright 2017 The Apollo Authors. All Rights Reserved.
+# Copyright 2017 The JmcAuto Authors. All Rights Reserved.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -22,6 +22,6 @@ DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 source "${DIR}/jmc_auto_base.sh"
 
 # generate routing_map.bin in map directory.
-/apollo/bazel-bin/modules/routing/topo_creator/topo_creator \
+/jmcauto/bazel-bin/modules/routing/topo_creator/topo_creator \
     --flagfile=modules/routing/conf/routing.conf \
     -alsologtostderr $@

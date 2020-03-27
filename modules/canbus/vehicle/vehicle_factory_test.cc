@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2018 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2018 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -25,12 +25,7 @@ namespace canbus {
 
 class VehicleFactoryTest : public ::testing::Test {
  public:
-  VehicleFactoryTest() : factory_() {}
-
-  virtual void SetUp() {
-    factory_.RegisterVehicleFactory();
-  }
-  virtual void TearDown() {}
+  virtual void SetUp() { factory_.RegisterVehicleFactory(); }
 
  protected:
   VehicleFactory factory_;
@@ -40,12 +35,14 @@ TEST_F(VehicleFactoryTest, CreateVehicle) {
   VehicleParameter parameter;
 
   parameter.set_brand(VehicleParameter::GEM);
-  EXPECT_TRUE(factory_.CreateVehicle(parameter) != nullptr);
+  EXPECT_NE(factory_.CreateVehicle(parameter), nullptr);
 
   parameter.set_brand(VehicleParameter::LINCOLN_MKZ);
-  EXPECT_TRUE(factory_.CreateVehicle(parameter) != nullptr);
+  EXPECT_NE(factory_.CreateVehicle(parameter), nullptr);
+
+  parameter.set_brand(VehicleParameter::CH);
+  EXPECT_NE(factory_.CreateVehicle(parameter), nullptr);
 }
 
 }  // namespace canbus
 }  // namespace jmc_auto
-

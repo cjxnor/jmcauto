@@ -16,18 +16,4 @@ cc_binary(
     ],
 )
 
-cc_binary(
-    name = "control_tester",
-    srcs = ["control_tester.cc"],
-    deps = [
-        "//modules/canbus/proto:canbus_proto",
-        "//modules/common:log",
-        "//modules/common/adapters:adapter_manager",
-        "//modules/control/common:control_gflags",
-        "//modules/localization/proto:localization_proto",
-        "//modules/planning/proto:planning_proto",
-        "@ros//:ros_common",
-    ],
-)
-
 cpplint()

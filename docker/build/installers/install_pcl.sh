@@ -21,7 +21,7 @@ set -e
 
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
-wget https://apollocache.blob.core.windows.net/apollo-docker/pcl-1.7_x86.tar.gz
+#wget https://apollocache.blob.core.windows.net/apollo-docker/pcl-1.7_x86.tar.gz
 tar xzf pcl-1.7_x86.tar.gz
 mkdir -p /usr/local/include/pcl-1.7
 mv pcl-1.7_x86/include/pcl /usr/local/include/pcl-1.7/

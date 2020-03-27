@@ -319,37 +319,4 @@ cc_library(
     ]
 )
 
-cc_test(
-    name = "hdmap_input_test",
-    size = "small",
-    srcs = [
-        "hdmap_input_test.cc",
-    ],
-    data = [
-        "//modules/map:map_data",
-        "//modules/perception:perception_data",
-    ],
-    deps = [
-        ":hdmapinput",
-        "//modules/common/configs:config_gflags",
-        "@gtest//:main",
-    ],
-)
-
-cc_test(
-    name = "lidar_process_test",
-    size = "small",
-    srcs = [
-        "lidar_process_test.cc",
-    ],
-    data = [
-        "//modules/map:map_data",
-        "//modules/perception:perception_data",
-    ],
-    deps = [
-        ":lidar_process",
-        "@gtest//:main",
-    ],
-)
-
 cpplint()

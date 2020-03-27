@@ -64,7 +64,7 @@ function check_in_docker() {
 function set_lib_path() {
   if [ "$RELEASE_DOCKER" == 1 ];then
     source /jmcauto/ros/setup.bash
-    export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/jmcauto/lib:/usr/local/jmc_auto/local_integ/lib:/home/caros/secure_upgrade/depend_lib
+    export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/jmcauto/lib:/usr/local/jmc_auto/local_integ/lib:${HOME}/secure_upgrade/depend_lib
     PY_LIB_PATH=/jmcauto/lib
     PY_TOOLS_PATH=/jmcauto/modules/tools
   else
@@ -74,7 +74,7 @@ function set_lib_path() {
     fi
     PY_LIB_PATH=${JMC_AUTO_ROOT_DIR}/py_proto
     PY_TOOLS_PATH=${JMC_AUTO_ROOT_DIR}/modules/tools
-    export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/jmcauto/lib:/jmcauto/bazel-genfiles/external/caffe/lib:/home/caros/secure_upgrade/depend_lib
+    export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/jmcauto/lib:/jmcauto/bazel-genfiles/external/caffe/lib:${HOME}/secure_upgrade/depend_lib
   fi
   PY_LIB_PATH=${PY_LIB_PATH}:/usr/local/jmc_auto/snowboy/Python
   export PYTHONPATH=/usr/local/lib/python2.7/dist-packages:${PY_LIB_PATH}:${PY_TOOLS_PATH}:${PYTHONPATH}
@@ -407,8 +407,8 @@ function run() {
 check_in_docker
 create_data_dir
 
-if [ -z $JMC_AUTO_BASE_SOURCED ]; then
+#if [ -z $JMC_AUTO_BASE_SOURCED ]; then
   set_lib_path
   determine_bin_prefix
   export JMC_AUTO_BASE_SOURCED=1
-fi
+#fi

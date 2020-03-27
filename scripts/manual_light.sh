@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 ###############################################################################
-# Copyright 2017 The Apollo Authors. All Rights Reserved.
+# Copyright 2017 The JmcAuto Authors. All Rights Reserved.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -22,7 +22,7 @@ DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 cd $DIR/..
 
 if [ "$RELEASE_DOCKER" == 1 ]; then
-  /apollo/modules/tools/manual_traffic_light/manual_traffic_light --flagfile=modules/common/data/global_flagfile.txt $@
+  /jmcauto/modules/tools/manual_traffic_light/manual_traffic_light --flagfile=modules/common/data/global_flagfile.txt $@
 else
   ./bazel-bin/modules/tools/manual_traffic_light/manual_traffic_light --flagfile=modules/common/data/global_flagfile.txt $@
 fi

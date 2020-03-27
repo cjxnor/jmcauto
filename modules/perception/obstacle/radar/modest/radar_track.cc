@@ -74,6 +74,8 @@ void RadarTrack::SetObsRadar(std::shared_ptr<Object> obs_radar) {
 
 void RadarTrack::IncreaseTrackedTimes() { tracked_times_++; }
 
+int RadarTrack::GetTrackedTimes(){return tracked_times_;}
+
 int RadarTrack::GetObsId() const { return obs_id_; }
 
 std::shared_ptr<Object> RadarTrack::GetObsRadar() { return obs_radar_; }

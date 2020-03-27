@@ -18,11 +18,11 @@ cd "${DIR}/.."
 
 source "${DIR}/jmc_auto_base.sh"
 
-GNSS_LOC_TOPIC="/apollo/localization/msf_gnss"
-LIDAR_LOC_TOPIC="/apollo/localization/msf_lidar" 
-FUSION_LOC_TOPIC="/apollo/localization/pose"
-ODOMETRY_LOC_TOPIC="/apollo/sensor/gnss/odometry"
-CLOUD_TOPIC="/apollo/sensor/velodyne64/compensator/PointCloud2"
+GNSS_LOC_TOPIC="/jmc_auto/localization/msf_gnss"
+LIDAR_LOC_TOPIC="/jmc_auto/localization/msf_lidar" 
+FUSION_LOC_TOPIC="/jmc_auto/localization/pose"
+ODOMETRY_LOC_TOPIC="/jmc_auto/sensor/gnss/odometry"
+CLOUD_TOPIC="/jmc_auto/sensor/velodyne64/compensator/PointCloud2"
 
 GNSS_LOC_FILE="gnss_loc.txt"
 LIDAR_LOC_FILE="lidar_loc.txt"

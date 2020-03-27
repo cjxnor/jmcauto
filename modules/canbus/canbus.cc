@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -33,20 +33,19 @@ using jmc_auto::common::adapter::AdapterManager;
 using jmc_auto::common::time::Clock;
 using jmc_auto::control::ControlCommand;
 using jmc_auto::drivers::canbus::CanClientFactory;
-using jmc_auto::guardian::GuardianCommand;
+// using jmc_auto::guardian::GuardianCommand;
 
 std::string Canbus::Name() const { return FLAGS_canbus_module_name; }
 
 Status Canbus::Init() {
   AdapterManager::Init(FLAGS_canbus_adapter_config_filename);
   AINFO << "The adapter manager is successfully initialized.";
-
   // load conf
   if (!common::util::GetProtoFromFile(FLAGS_canbus_conf_file, &canbus_conf_)) {
     return OnError("Unable to load canbus conf file: " +
                    FLAGS_canbus_conf_file);
   }
-
+  
   AINFO << "The canbus conf file is loaded: " << FLAGS_canbus_conf_file;
   ADEBUG << "Canbus_conf:" << canbus_conf_.ShortDebugString();
 
@@ -72,7 +71,6 @@ Status Canbus::Init() {
     return OnError("Failed to create message manager.");
   }
   AINFO << "Message manager is successfully created.";
-
   if (can_receiver_.Init(can_client_.get(), message_manager_.get(),
                          canbus_conf_.enable_receiver_log()) != ErrorCode::OK) {
     return OnError("Failed to init can receiver.");
@@ -98,12 +96,13 @@ Status Canbus::Init() {
   AINFO << "The vehicle controller is successfully initialized.";
 
   CHECK(AdapterManager::GetControlCommand()) << "Control is not initialized.";
-  CHECK(AdapterManager::GetGuardian()) << "Guardian is not initialized.";
+  // CHECK(AdapterManager::GetGuardian()) << "Guardian is not initialized.";
   // TODO(QiL) : depreacte this
   if (!FLAGS_receive_guardian) {
+    // AdapterManager::AddControlCommandCallback(&Canbus::OnControlCommand, this);
     AdapterManager::AddControlCommandCallback(&Canbus::OnControlCommand, this);
   } else {
-    AdapterManager::AddGuardianCallback(&Canbus::OnGuardianCommand, this);
+    // AdapterManager::AddGuardianCallback(&Canbus::OnGuardianCommand, this);
   }
 
   return Status::OK();
@@ -136,9 +135,10 @@ Status Canbus::Start() {
   const double duration = 1.0 / FLAGS_chassis_freq;
   timer_ = AdapterManager::CreateTimer(ros::Duration(duration),
                                        &Canbus::OnTimer, this);
-
+  sent_cmd_timer_=AdapterManager::CreateTimer(ros::Duration(0.01),
+                                       &Canbus::setControlcmd, this);
   // last step: publish monitor messages
-  jmc_auto::common::monitor::MonitorLogBuffer buffer(&monitor_logger_);
+  jmc_auto::common::monitor::MonitorLogBuffer buffer(&monitorger_);
   buffer.INFO("Canbus is started.");
 
   return Status::OK();
@@ -147,8 +147,24 @@ Status Canbus::Start() {
 void Canbus::PublishChassis() {
   Chassis chassis = vehicle_controller_->chassis();
   AdapterManager::FillChassisHeader(FLAGS_canbus_node_name, &chassis);
-
   AdapterManager::PublishChassis(chassis);
+  if (chassis.driving_mode()== Chassis::AUTO_SPEED_ONLY)
+  {
+	  IS_STOP_MODE = true;
+  }
+  else
+  {
+	  IS_STOP_MODE = false;
+  }
+  if (chassis.speed_mps() ==0)
+  {
+	  IS_VEHCILE_STOP = true;
+  }
+  else
+  {
+	  IS_VEHCILE_STOP = false;
+  }
+  AINFO << chassis.DebugString();
   ADEBUG << chassis.ShortDebugString();
 }
 
@@ -177,6 +193,7 @@ void Canbus::Stop() {
 }
 
 void Canbus::OnControlCommand(const ControlCommand &control_command) {
+  AINFO<<"control_command:"+control_command.DebugString();
   int64_t current_timestamp =
       jmc_auto::common::time::AsInt64<common::time::micros>(Clock::Now());
   // if command coming too soon, just ignore it.
@@ -187,29 +204,61 @@ void Canbus::OnControlCommand(const ControlCommand &control_command) {
            << current_timestamp - last_timestamp_ << "].";
     return;
   }
-
+  
   last_timestamp_ = current_timestamp;
   ADEBUG << "Control_sequence_number:"
          << control_command.header().sequence_num() << ", Time_of_delay:"
          << current_timestamp - control_command.header().timestamp_sec();
 
-  if (vehicle_controller_->Update(control_command) != ErrorCode::OK) {
+  control_command_.CopyFrom(control_command);
+  // setControlcmd();
+ /* if (vehicle_controller_->Update(control_command) != ErrorCode::OK) {
     AERROR << "Failed to process callback function OnControlCommand because "
               "vehicle_controller_->Update error.";
     return;
+  }*/
+  /*if (vehicle_controller_->Update(setControlcmd(control_command)) != ErrorCode::OK) {
+	  AERROR << "Failed to process callback function OnControlCommand because "
+		  "vehicle_controller_->Update error.";
+	  return;
   }
-  can_sender_.Update();
+  can_sender_.Update();*/
 }
 
-void Canbus::OnGuardianCommand(const GuardianCommand &guardian_command) {
-  jmc_auto::control::ControlCommand control_command;
-  control_command.CopyFrom(guardian_command.control_command());
-  OnControlCommand(control_command);
+void Canbus::setControlcmd(const ros::TimerEvent &event)
+{
+	if (IS_STOP_MODE)
+	{
+		if (IS_VEHCILE_STOP)
+		{
+			control_command_.set_throttle(0);
+			control_command_.set_brake(0);
+			control_command_.set_gear_location(Chassis::GEAR_PARKING);
+		}
+		else
+		{
+			control_command_.set_throttle(0);
+			control_command_.set_brake(70);
+		}
+	}
+	
+	if (vehicle_controller_->Update(control_command_) != ErrorCode::OK) {
+		AERROR << "Failed to process callback function OnControlCommand because "
+			"vehicle_controller_->Update error.";
+		return;
+	}
+  AINFO<<"control_command_:"<<control_command_.DebugString();
+	can_sender_.Update();
 }
+// void Canbus::OnGuardianCommand(const GuardianCommand &guardian_command) {
+//   jmc_auto::control::ControlCommand control_command;
+//   control_command.CopyFrom(guardian_command.control_command());
+//   OnControlCommand(control_command);
+// }
 
 // Send the error to monitor and return it
 Status Canbus::OnError(const std::string &error_msg) {
-  jmc_auto::common::monitor::MonitorLogBuffer buffer(&monitor_logger_);
+  jmc_auto::common::monitor::MonitorLogBuffer buffer(&monitorger_);
   buffer.ERROR(error_msg);
   return Status(ErrorCode::CANBUS_ERROR, error_msg);
 }

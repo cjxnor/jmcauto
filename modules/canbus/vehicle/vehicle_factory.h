@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,8 +18,7 @@
  * @file
  */
 
-#ifndef MODULES_CANBUS_VEHICLE_VEHICLE_FACTORY_H_
-#define MODULES_CANBUS_VEHICLE_VEHICLE_FACTORY_H_
+#pragma once
 
 #include <memory>
 
@@ -44,8 +43,8 @@ class VehicleFactory
                                    AbstractVehicleFactory> {
  public:
   /**
-  * @brief register supported vehicle factories.
-  */
+   * @brief register supported vehicle factories.
+   */
   void RegisterVehicleFactory();
 
   /**
@@ -58,5 +57,3 @@ class VehicleFactory
 
 }  // namespace canbus
 }  // namespace jmc_auto
-
-#endif  // MODULES_CANBUS_VEHICLE_VEHICLE_FACTORY_H_

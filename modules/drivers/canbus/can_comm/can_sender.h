@@ -272,6 +272,9 @@ int32_t SenderMessage<SensorType>::curr_period() const {
 template <typename SensorType>
 void CanSender<SensorType>::PowerSendThreadFunc() {
   CHECK_NOTNULL(can_client_);
+  sched_param sch;
+  sch.sched_priority = 99;
+  pthread_setschedparam(pthread_self(), SCHED_FIFO, &sch);
 
   const int32_t INIT_PERIOD = 5000;  // 5ms
   int32_t delta_period = INIT_PERIOD;
@@ -299,9 +302,13 @@ void CanSender<SensorType>::PowerSendThreadFunc() {
       std::vector<CanFrame> can_frames;
       CanFrame can_frame = message.CanFrame();
       can_frames.push_back(can_frame);
+       ADEBUG << "send start time" << common::time::AsInt64<common::time::micros>(
+        common::time::Clock::Now());
       if (can_client_->SendSingleFrame(can_frames) != common::ErrorCode::OK) {
         AERROR << "Send msg failed:" << can_frame.CanFrameString();
       }
+       ADEBUG << "send over time" << common::time::AsInt64<common::time::micros>(
+        common::time::Clock::Now());
       if (enable_log()) {
         ADEBUG << "send_can_frame#" << can_frame.CanFrameString();
       }

@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -39,7 +39,7 @@
 #include "modules/drivers/canbus/can_comm/can_sender.h"
 #include "modules/drivers/canbus/can_comm/message_manager.h"
 #include "modules/drivers/canbus/proto/can_card_parameter.pb.h"
-#include "modules/guardian/proto/guardian.pb.h"
+//#include "modules/guardian/proto/guardian.pb.h"
 
 /**
  * @namespace jmc_auto::canbus
@@ -57,7 +57,7 @@ namespace canbus {
 class Canbus : public jmc_auto::common::JmcAutoApp {
  public:
   Canbus()
-      : monitor_logger_(jmc_auto::common::monitor::MonitorMessageItem::CANBUS) {}
+      : monitorger_(jmc_auto::common::monitor::MonitorMessageItem::CANBUS) {}
 
   /**
    * @brief obtain module name
@@ -87,10 +87,12 @@ class Canbus : public jmc_auto::common::JmcAutoApp {
   void PublishChassisDetail();
   void OnTimer(const ros::TimerEvent &event);
   void OnControlCommand(const jmc_auto::control::ControlCommand &control_command);
-  void OnGuardianCommand(
-      const jmc_auto::guardian::GuardianCommand &guardian_command);
+
+//   void OnGuardianCommand(
+//       const jmc_auto::guardian::GuardianCommand &guardian_command);
   jmc_auto::common::Status OnError(const std::string &error_msg);
   void RegisterCanClients();
+  void setControlcmd(const ros::TimerEvent &event);
 
   CanbusConf canbus_conf_;
   std::unique_ptr<jmc_auto::drivers::canbus::CanClient> can_client_;
@@ -99,10 +101,14 @@ class Canbus : public jmc_auto::common::JmcAutoApp {
   std::unique_ptr<MessageManager<::jmc_auto::canbus::ChassisDetail>>
       message_manager_;
   std::unique_ptr<VehicleController> vehicle_controller_;
+  bool IS_STOP_MODE = false;
+  bool IS_VEHCILE_STOP = false;
+  jmc_auto::control::ControlCommand control_command_;
 
   int64_t last_timestamp_ = 0;
   ros::Timer timer_;
-  jmc_auto::common::monitor::MonitorLogger monitor_logger_;
+  ros::Timer sent_cmd_timer_;
+  jmc_auto::common::monitor::MonitorLogger monitorger_;
 };
 
 }  // namespace canbus

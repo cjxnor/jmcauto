@@ -142,8 +142,8 @@ function build() {
   python modules/tools/common/kv_db.py put \
       "jmc_auto:data:commit_id" "$(git rev-parse HEAD)"
 
-  if [ -d /jmcauto-simulator ] && [ -e /jmcauto-simulator/build.sh ]; then
-    cd /jmcauto-simulator && bash build.sh build
+  if [ -d /jmc_auto-simulator ] && [ -e /jmc_auto-simulator/build.sh ]; then
+    cd /jmc_auto-simulator && bash build.sh build
     if [ $? -ne 0 ]; then
       fail 'Build failed!'
     fi
@@ -352,8 +352,8 @@ function run_test() {
     return 1
   fi
 
-  if [ -d /jmcauto-simulator ] && [ -e /jmcauto-simulator/build.sh ]; then
-      cd /jmcauto-simulator && bash build.sh test
+  if [ -d /jmc_auto-simulator ] && [ -e /jmc_auto-simulator/build.sh ]; then
+      cd /jmc_auto-simulator && bash build.sh test
       if [ $? -ne 0 ]; then
         fail 'Test failed!'
         return 1

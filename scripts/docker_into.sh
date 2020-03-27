@@ -14,10 +14,9 @@ if [ ! -e ${USER_FILE} ]; then
     info "请输入用户名,用以区分docker镜像:"
     read user_name
     echo "$user_name" > $USER_FILE
-    JMC_AUTO_VOLUME=$(cat $USER_FILE)
-else
-    JMC_AUTO_VOLUME=$(cat $USER_FILE)
 fi
+JMC_AUTO_VOLUME=$(cat $USER_FILE)
+
 DOCKER_REPO=jmc/jmcauto
 ARCH=$(uname -m)
 #JMC_AUTO_VOLUME=jmc_auto_dev

@@ -29,9 +29,11 @@
 #include "modules/common/log.h"
 #include "modules/common/math/linear_quadratic_regulator.h"
 #include "modules/common/math/math_utils.h"
+#include "modules/common/math/quaternion.h"
 #include "modules/common/time/time.h"
 #include "modules/common/util/string_util.h"
 #include "modules/control/common/control_gflags.h"
+#include "modules/common/configs/config_gflags.h"
 
 namespace jmc_auto {
 namespace control {
@@ -111,21 +113,21 @@ bool LatController::LoadControlConf(const ControlConf *control_conf) {
   const double mass_fr = control_conf->lat_controller_conf().mass_fr();
   const double mass_rl = control_conf->lat_controller_conf().mass_rl();
   const double mass_rr = control_conf->lat_controller_conf().mass_rr();
-  const double mass_front = mass_fl + mass_fr;
+  const double mass_front = mass_fl + mass_fr;//
   const double mass_rear = mass_rl + mass_rr;
   mass_ = mass_front + mass_rear;
 
-  lf_ = wheelbase_ * (1.0 - mass_front / mass_);
+  lf_ = wheelbase_ * (1.0 - mass_front / mass_);// mass_front越大，Lf越小
   lr_ = wheelbase_ * (1.0 - mass_rear / mass_);
+
+  // moment of inertia
   iz_ = lf_ * lf_ * mass_front + lr_ * lr_ * mass_rear;
 
   lqr_eps_ = control_conf->lat_controller_conf().eps();
   lqr_max_iteration_ = control_conf->lat_controller_conf().max_iteration();
 
-  query_relative_time_ = control_conf->query_relative_time();
-
   minimum_speed_protection_ = control_conf->minimum_speed_protection();
-
+  AINFO << "Load lat control conf file succeed!" ;
   return true;
 }
 
@@ -171,6 +173,7 @@ void LatController::InitializeFilters(const ControlConf *control_conf) {
       control_conf->lat_controller_conf().mean_filter_window_size());
   heading_error_filter_ = common::MeanFilter(
       control_conf->lat_controller_conf().mean_filter_window_size());
+  AINFO << "LAT Filter init succeed!" ;
 }
 
 Status LatController::Init(const ControlConf *control_conf) {
@@ -184,6 +187,7 @@ Status LatController::Init(const ControlConf *control_conf) {
   matrix_a_ = Matrix::Zero(basic_state_size_, basic_state_size_);
   matrix_ad_ = Matrix::Zero(basic_state_size_, basic_state_size_);
   matrix_adc_ = Matrix::Zero(matrix_size, matrix_size);
+
   matrix_a_(0, 1) = 1.0;
   matrix_a_(1, 2) = (cf_ + cr_) / mass_;
   matrix_a_(2, 3) = 1.0;
@@ -217,7 +221,7 @@ Status LatController::Init(const ControlConf *control_conf) {
     return Status(ErrorCode::CONTROL_COMPUTE_ERROR, error_msg);
   }
   for (int i = 0; i < q_param_size; ++i) {
-    matrix_q_(i, i) = control_conf->lat_controller_conf().matrix_q(i);
+    matrix_q_(i, i) = control_conf->lat_controller_conf().matrix_q(i);//斜对角线上的元素值为linkon配置文件内的值
   }
 
   matrix_q_updated_ = matrix_q_;
@@ -226,6 +230,7 @@ Status LatController::Init(const ControlConf *control_conf) {
   LoadLatGainScheduler(lat_controller_conf);
   LogInitParameters();
   return Status::OK();
+  AINFO << "Lat init succeed!"
 }
 
 void LatController::CloseLogFile() {
@@ -256,6 +261,7 @@ void LatController::LoadLatGainScheduler(
   heading_err_interpolation_.reset(new Interpolation1D);
   CHECK(heading_err_interpolation_->Init(xy2))
       << "Fail to load heading error gain scheduler";
+  AINFO << "Load Lateral control gain scheduler succeed!";
 }
 
 void LatController::Stop() { CloseLogFile(); }
@@ -267,82 +273,85 @@ Status LatController::ComputeControlCommand(
     const canbus::Chassis *chassis,
     const planning::ADCTrajectory *planning_published_trajectory,
     ControlCommand *cmd) {
+
   VehicleStateProvider::instance()->set_linear_velocity(chassis->speed_mps());
+//planning发布的轨迹
+   trajectory_analyzer_ =
+      std::move(TrajectoryAnalyzer(planning_published_trajectory)); 
 
-  trajectory_analyzer_ =
-      std::move(TrajectoryAnalyzer(planning_published_trajectory));
-
-  SimpleLateralDebug *debug = cmd->mutable_debug()->mutable_simple_lat_debug();
+   SimpleLateralDebug *debug = cmd->mutable_debug()->mutable_simple_lat_debug();
   debug->Clear();
-
   // Update state = [Lateral Error, Lateral Error Rate, Heading Error, Heading
   // Error Rate, preview lateral error1 , preview lateral error2, ...]
-  UpdateStateAnalyticalMatching(debug);
-
-  UpdateMatrix();
-
-  // Compound discrete matrix with road preview model
-  UpdateMatrixCompound();
-
-  // Add gain sheduler for higher speed steering
+  UpdateState(debug);    //1.0中的精确匹配
+  UpdateMatrix();    //获取系数矩阵A，  matrix_a_，采用离散化公式获得matrix_ad_
+  UpdateMatrixCompound(); //道路预览模型复合化离散矩阵 matrix_adc_
+  // Add gain sheduler for higher speed steering增加增益sheduler以实现更高的转向速度，
+  //在原来的q矩阵的基础上乘以系数，速度越大，系数越小
   if (FLAGS_enable_gain_scheduler) {
     matrix_q_updated_(0, 0) =
         matrix_q_(0, 0) *
         lat_err_interpolation_->Interpolate(
-            VehicleStateProvider::instance()->linear_velocity());
+            VehicleStateProvider::instance()->linear_velocity());//车速越高ratio越小，q(0,0)越小
     matrix_q_updated_(2, 2) =
         matrix_q_(2, 2) *
         heading_err_interpolation_->Interpolate(
             VehicleStateProvider::instance()->linear_velocity());
+    AINFO << "Q(0) = " << matrix_q_updated(0,0) ;
+    AINFO << "Q(2) = " << matrix_q_updated(2,2) ;
     common::math::SolveLQRProblem(matrix_adc_, matrix_bdc_, matrix_q_updated_,
                                   matrix_r_, lqr_eps_, lqr_max_iteration_,
                                   &matrix_k_);
   } else {
+    AINFO << "Q(0) = " << matrix_q_updated(0,0) ;
+    AINFO << "Q(2) = " << matrix_q_updated(2,2) ;
     common::math::SolveLQRProblem(matrix_adc_, matrix_bdc_, matrix_q_,
                                   matrix_r_, lqr_eps_, lqr_max_iteration_,
                                   &matrix_k_);
   }
-
+  AINFO << "Solve LQR succeed!" ;
   // feedback = - K * state
   // Convert vehicle steer angle from rad to degree and then to steer degree
   // then to 100% ratio
   const double steer_angle_feedback = -(matrix_k_ * matrix_state_)(0, 0) * 180 /
                                       M_PI * steer_transmission_ratio_ /
                                       steer_single_direction_max_degree_ * 100;
-
+  AINFO << "steer_angle_feedback = " << steer_angle_feedback ;
   const double steer_angle_feedforward = ComputeFeedForward(debug->curvature());
-
+  
   // Clamp the steer angle to -100.0 to 100.0
   double steer_angle = common::math::Clamp(
       steer_angle_feedback + steer_angle_feedforward, -100.0, 100.0);
-
+   AINFO << "steer_angle = " << steer_angle ;
   if (FLAGS_set_steer_limit) {
+    AINFO << "Limited steer angle according to vehicle speed";
     const double steer_limit =
         std::atan(max_lat_acc_ * wheelbase_ /
                   (VehicleStateProvider::instance()->linear_velocity() *
                    VehicleStateProvider::instance()->linear_velocity())) *
         steer_transmission_ratio_ * 180 / M_PI /
-        steer_single_direction_max_degree_ * 100;
+        steer_single_direction_max_degree_ * 100;//根据车速限制车轮最大转向角
 
     // Clamp the steer angle
     double steer_angle_limited =
-        common::math::Clamp(steer_angle, -steer_limit, steer_limit);
-    steer_angle_limited = digital_filter_.Filter(steer_angle_limited);
+        common::math::Clamp(steer_angle, -steer_limit, steer_limit);//将计算出的车轮转角限制在最大转向角内
+    steer_angle_limited = digital_filter_.Filter(steer_angle_limited);//数字滤波，平滑处理
     steer_angle = steer_angle_limited;
     debug->set_steer_angle_limited(steer_angle_limited);
   } else {
     steer_angle = digital_filter_.Filter(steer_angle);
   }
-
+//车速<锁轮速度且D档且完全自动驾驶
   if (VehicleStateProvider::instance()->linear_velocity() <
           FLAGS_lock_steer_speed &&
       VehicleStateProvider::instance()->gear() == canbus::Chassis::GEAR_DRIVE &&
       chassis->driving_mode() == canbus::Chassis::COMPLETE_AUTO_DRIVE) {
     steer_angle = pre_steer_angle_;
+    AINFO << "vehicle speed <lock_steer_speed, Use pre_steer_angle!" ;
   }
   pre_steer_angle_ = steer_angle;
   cmd->set_steering_target(steer_angle);
-
+  AINFO << "Steering target is " << steer_angle ;
   cmd->set_steering_rate(FLAGS_steer_angle_rate);
   // compute extra information for logging and debugging
   const double steer_angle_lateral_contribution =
@@ -379,62 +388,53 @@ Status LatController::ComputeControlCommand(
 }
 
 Status LatController::Reset() {
-  previous_heading_error_ = 0.0;
-  previous_lateral_error_ = 0.0;
   return Status::OK();
 }
-
-void LatController::UpdateStateAnalyticalMatching(SimpleLateralDebug *debug) {
-  if (FLAGS_use_navigation_mode) {
-    ComputeLateralErrors(0.0, 0.0, VehicleStateProvider::instance()->heading(),
-                         VehicleStateProvider::instance()->linear_velocity(),
-                         VehicleStateProvider::instance()->angular_velocity(),
-                         trajectory_analyzer_, debug);
-  } else {
+//更新状态匹配矩阵
+void LatController::UpdateState(SimpleLateralDebug *debug) {
     const auto &com = VehicleStateProvider::instance()->ComputeCOMPosition(lr_);
     ComputeLateralErrors(com.x(), com.y(),
                          VehicleStateProvider::instance()->heading(),
                          VehicleStateProvider::instance()->linear_velocity(),
                          VehicleStateProvider::instance()->angular_velocity(),
                          trajectory_analyzer_, debug);
-  }
-
   // Reverse heading error if vehicle is going in reverse
   if (VehicleStateProvider::instance()->gear() ==
       canbus::Chassis::GEAR_REVERSE) {
     debug->set_heading_error(-debug->heading_error());
+    AINFO << "vehicle is going in reverse!" ;
   }
-
-  // State matrix update;
-  // First four elements are fixed;
+  // State matrix update;First four elements are fixed;
+  AINFO << "Lateral error is :" << debug->lateral_error() ;
+  AINFO << "Heading error is :" << debug->heading_error() ;
   matrix_state_(0, 0) = debug->lateral_error();
   matrix_state_(1, 0) = debug->lateral_error_rate();
   matrix_state_(2, 0) = debug->heading_error();
   matrix_state_(3, 0) = debug->heading_error_rate();
-
-  // Next elements are depending on preview window size;
+  // Next elements are depending on preview window size;后四个元素取决于预瞄窗口的大小，设置的preview_window=0 ;
   for (int i = 0; i < preview_window_; ++i) {
+    AINFO << "lat use preview_window, lat preview_window size is :" << preview_window_ ;
     const double preview_time = ts_ * (i + 1);
     const auto preview_point =
-        trajectory_analyzer_.QueryNearestPointByRelativeTime(preview_time);
-
+        trajectory_analyzer_.QueryNearestPointByRelativeTime(preview_time);//这应该是目标轨迹点
+    AINFO << "preview_point information:" << preview_point.ShortDebugString() ;
     const auto matched_point = trajectory_analyzer_.QueryNearestPointByPosition(
-        preview_point.path_point().x(), preview_point.path_point().y());
-
+        preview_point.path_point().x(), preview_point.path_point().y());//???matched point和preview——point为一个点？这应该是
+        //预瞄时间之后的车辆位置
+        AINFO << "matched_point information:" << matched_point.ShortDebugString() ;
     const double dx =
         preview_point.path_point().x() - matched_point.path_point().x();
     const double dy =
         preview_point.path_point().y() - matched_point.path_point().y();
-
     const double cos_matched_theta =
         std::cos(matched_point.path_point().theta());
     const double sin_matched_theta =
         std::sin(matched_point.path_point().theta());
     const double preview_d_error =
-        cos_matched_theta * dy - sin_matched_theta * dx;
-
-    matrix_state_(basic_state_size_ + i, 0) = preview_d_error;
+        cos_matched_theta * dy - sin_matched_theta * dx;//预瞄横向误差
+    matrix_state_(basic_state_size_ + i, 0) = preview_d_error;//在X的下一行增加预瞄横向误差
   }
+  AINFO << "Update state X succeed!"
 }
 
 void LatController::UpdateMatrix() {
@@ -447,6 +447,7 @@ void LatController::UpdateMatrix() {
   Matrix matrix_i = Matrix::Identity(matrix_a_.cols(), matrix_a_.cols());
   matrix_ad_ = (matrix_i - ts_ * 0.5 * matrix_a_).inverse() *
                (matrix_i + ts_ * 0.5 * matrix_a_);
+  AINFO << "Update Matrix A succeed!" ;
 }
 
 void LatController::UpdateMatrixCompound() {
@@ -455,11 +456,12 @@ void LatController::UpdateMatrixCompound() {
   matrix_bdc_.block(0, 0, basic_state_size_, 1) = matrix_bd_;
   if (preview_window_ > 0) {
     matrix_bdc_(matrix_bdc_.rows() - 1, 0) = 1;
-    // Update augument A matrix;
+    // Update A matrix;
     for (int i = 0; i < preview_window_ - 1; ++i) {
       matrix_adc_(basic_state_size_ + i, basic_state_size_ + 1 + i) = 1;
     }
   }
+  AINFO << "UpdateMatrixCompound succeed!" ;
 }
 
 double LatController::ComputeFeedForward(double ref_curvature) const {
@@ -475,89 +477,38 @@ double LatController::ComputeFeedForward(double ref_curvature) const {
             lf_ * mass_ * v * v * ref_curvature / 2 / cr_ / wheelbase_)) *
       180 / M_PI * steer_transmission_ratio_ /
       steer_single_direction_max_degree_ * 100;
+  AINFO << "ComputeFeedForward succeed!" ;
   return steer_angle_feedforwardterm;
-}
-
-/*
- * SL coordinate system:
- *  left to the ref_line, L is +
- * right to the ref_line, L is -
- */
-double LatController::GetLateralError(const common::math::Vec2d &point,
-                                      TrajectoryPoint *traj_point) const {
-  const auto closest =
-      trajectory_analyzer_.QueryNearestPointByPosition(point.x(), point.y());
-
-  const double point_angle = std::atan2(point.y() - closest.path_point().y(),
-                                        point.x() - closest.path_point().x());
-  const double point2path_angle = point_angle - closest.path_point().theta();
-  if (traj_point != nullptr) {
-    *traj_point = closest;
-  }
-
-  const double dx = closest.path_point().x() - point.x();
-  const double dy = closest.path_point().y() - point.y();
-  return std::sin(point2path_angle) * std::sqrt(dx * dx + dy * dy);
 }
 
 void LatController::ComputeLateralErrors(
     const double x, const double y, const double theta, const double linear_v,
     const double angular_v, const TrajectoryAnalyzer &trajectory_analyzer,
     SimpleLateralDebug *debug) {
-  // TODO(QiL): change this to conf.
-  TrajectoryPoint target_point;
-  if (FLAGS_use_navigation_mode) {
-    const double current_timestamp = Clock::NowInSeconds();
-    target_point = trajectory_analyzer.QueryNearestPointByAbsoluteTime(
-        current_timestamp + query_relative_time_);
-  } else {
-    target_point = trajectory_analyzer.QueryNearestPointByPosition(x, y);
-  }
-
+  TrajectoryPoint target_point = trajectory_analyzer.QueryNearestPointByPosition(x, y);
   const double dx = x - target_point.path_point().x();
   const double dy = y - target_point.path_point().y();
 
-  ADEBUG << "x point: " << x << " y point: " << y;
-  ADEBUG << "match point information : " << target_point.ShortDebugString();
+  AINFO << "x point: " << x << " y point: " << y;
+  AINFO << "match point information : " << target_point.ShortDebugString();
 
-  const double cos_matched_theta = std::cos(target_point.path_point().theta());
-  const double sin_matched_theta = std::sin(target_point.path_point().theta());
-  // d_error = cos_matched_theta * dy - sin_matched_theta * dx;
-  // lateral_error_ = lateral_rate_filter_.Filter(raw_lateral_error);
+  const double cos_target_heading = std::cos(target_point.path_point().theta());
+  const double sin_target_heading = std::sin(target_point.path_point().theta());
 
-  // TODO(QiL): Code reformat when done with test
-  const double raw_lateral_error =
-      cos_matched_theta * dy - sin_matched_theta * dx;
-  if (FLAGS_use_navigation_mode) {
-    double filtered_lateral_error =
-        lateral_error_filter_.Update(raw_lateral_error);
-    debug->set_lateral_error(filtered_lateral_error);
-  } else {
-    debug->set_lateral_error(raw_lateral_error);
-  }
-  const double delta_theta =
-      common::math::NormalizeAngle(theta - target_point.path_point().theta());
-  const double sin_delta_theta = std::sin(delta_theta);
-  // d_error_dot = linear_v * sin_delta_theta;
-  // theta_error = delta_theta
-  // TODO(QiL): Code reformat after test
-  debug->set_lateral_error_rate(linear_v * sin_delta_theta);
-  if (FLAGS_use_navigation_mode) {
-    debug->set_heading_error(heading_error_filter_.Update(delta_theta));
-  } else {
-    debug->set_heading_error(delta_theta);
-  }
+  const double lateral_error =cos_target_heading * dy - sin_target_heading * dx;
+  debug->set_lateral_error(lateral_error);
 
-  // theta_error_dot = angular_v - target_point.path_point().kappa() *
-  // target_point.v();
-  debug->set_heading_error_rate(angular_v - target_point.path_point().kappa() *
-                                                target_point.v());
+  const double heading_error = common::math::NormalizeAngle(theta - target_point.path_point().theta());
+  debug->set_heading_error(heading_error);
 
-  // matched_theta = 3.path_point().theta();
-  debug->set_ref_heading(target_point.path_point().theta());
-  // matched_kappa = target_point.path_point().kappa();
-  debug->set_curvature(target_point.path_point().kappa());
+  auto lateral_error_rate = linear_v * std::sin(heading_error);
+  debug->set_lateral_error_rate(lateral_error_rate);//横向误差变化率
+
+  auto heading_error_rate = angular_v - target_point.path_point().kappa() * target_point.v() ;
+  debug->set_heading_error_rate(heading_error_rate);//航向误差率
+
+  debug->set_ref_heading(target_point.path_point().theta());//参考航向
+  debug->set_curvature(target_point.path_point().kappa());//参考曲率
 }
-
 }  // namespace control
 }  // namespace jmc_auto

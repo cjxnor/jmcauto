@@ -49,15 +49,4 @@ cc_binary(
     ],
 )
 
-cc_test(
-    name = "can_client_factory_test",
-    size = "small",
-    srcs = ["can_client_factory_test.cc"],
-    deps = [
-        "//modules/drivers/canbus/can_client:can_client_factory",
-        "//modules/drivers/canbus/proto:canbus_proto",
-        "@gtest//:main",
-    ],
-)
-
 cpplint()

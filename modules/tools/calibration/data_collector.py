@@ -48,6 +48,9 @@ class DataCollector(object):
         self.canmsg_received = False
         self.localization_received = False
 
+        self.case = 'a'
+        self.in_session = False
+
         self.outfile = ""
 
     def run(self, cmd):
@@ -67,10 +70,10 @@ class DataCollector(object):
             out = out + 'b'
         out = out + str(int(self.cmd[2])) + 'r'
         i = 0
-        self.outfile = out + str(i) + '.csv'
+        self.outfile = out + str(i) + '_recorded.csv'
         while os.path.exists(self.outfile):
             i += 1
-            self.outfile = out + str(i) + '.csv'
+            self.outfile = out + str(i) + '_recorded.csv'
         self.file = open(self.outfile, 'w')
         self.file.write(
             "time,io,ctlmode,ctlbrake,ctlthrottle,ctlgear_location,vehicle_speed,"
@@ -158,7 +161,7 @@ class DataCollector(object):
                 self.controlcmd.brake = 0
             else:
                 self.controlcmd.throttle = 0
-                self.controlcmd.brake = -self.cmd[0]
+                self.controlcmd.brake = -self.cmd[2]
             if self.vehicle_speed == 0:
                 self.in_session = False
 
