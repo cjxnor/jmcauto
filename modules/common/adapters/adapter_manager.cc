@@ -245,6 +245,9 @@ void AdapterManager::Init(const AdapterManagerConfig &configs) {
       case AdapterConfig::RTCM_DATA:
         EnableRtcmData(FLAGS_rtcm_data_topic, config);
         break;
+      case AdapterConfig::REMOTE_CONTROL:
+        EnableRemoteControl(FLAGS_remote_control_topic, config);
+        break;
       default:
         AERROR << "Unknown adapter config type!";
         break;
