@@ -1,5 +1,11 @@
 # Docker image build process
 
+## Pre download
+
+```bash
+scp -r caros@10.89.114.243:/mnt/drivers/ /jmcauto/docker/build/
+```
+
 ## Usage
 
 Simply run

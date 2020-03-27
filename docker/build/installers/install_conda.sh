@@ -23,7 +23,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")"
 
 # Install Miniconda2.
 CONDA_PATH=/usr/local/miniconda2
-wget https://repo.continuum.io/miniconda/Miniconda2-latest-Linux-x86_64.sh
+#wget https://repo.continuum.io/miniconda/Miniconda2-latest-Linux-x86_64.sh
 bash Miniconda2-latest-Linux-x86_64.sh -b -p ${CONDA_PATH}
 
 # Set Chinese sources

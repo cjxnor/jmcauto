@@ -22,7 +22,7 @@ set -e
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
 # Install gflags.
-wget https://github.com/gflags/gflags/archive/v2.2.0.tar.gz
+#wget https://github.com/gflags/gflags/archive/v2.2.0.tar.gz
 tar xzf v2.2.0.tar.gz
 mkdir gflags-2.2.0/build
 pushd gflags-2.2.0/build
@@ -32,7 +32,7 @@ make install
 popd
 
 # Install glog which also depends on gflags.
-wget https://github.com/google/glog/archive/v0.3.5.tar.gz
+#wget https://github.com/google/glog/archive/v0.3.5.tar.gz
 tar xzf v0.3.5.tar.gz
 pushd glog-0.3.5
 ./configure

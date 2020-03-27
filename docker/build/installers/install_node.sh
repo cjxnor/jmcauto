@@ -21,7 +21,7 @@ set -e
 
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
-wget https://github.com/tj/n/archive/v2.1.0.tar.gz
+#wget https://github.com/tj/n/archive/v2.1.0.tar.gz
 tar xzf v2.1.0.tar.gz
 pushd n-2.1.0
 make install

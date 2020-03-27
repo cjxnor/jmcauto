@@ -4,8 +4,11 @@ ENV DEBIAN_FRONTEND=noninteractive
 
 # Run installers.
 COPY installers /tmp/installers
+COPY drivers/* /tmp/installers/
 ADD installers/sources.list /etc/apt/
 RUN bash /tmp/installers/pre_install.sh
+RUN bash /tmp/installers/install_cudnn.sh
+RUN bash /tmp/installers/install_nvidia.sh
 RUN bash /tmp/installers/install_adv_plat.sh
 RUN bash /tmp/installers/install_bazel.sh
 RUN bash /tmp/installers/install_conda.sh

@@ -21,7 +21,7 @@ set -e
 
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
-wget https://apollocache.blob.core.windows.net/apollo-docker/undistort.tar.gz
+#wget https://apollocache.blob.core.windows.net/apollo-docker/undistort.tar.gz
 tar xzf undistort.tar.gz
 mkdir -p /usr/local/jmc_auto
 mv undistort /usr/local/jmc_auto/
