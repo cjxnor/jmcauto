@@ -16,18 +16,4 @@ cc_library(
     ],
 )
 
-cc_test(
-    name = "esd_can_client_test",
-    size = "small",
-    srcs = [
-        "esd_can_client_test.cc",
-    ],
-    deps = [
-        "//modules/common:log",
-        "//modules/drivers/canbus/can_client/esd:esd_can_client",
-        "//modules/drivers/canbus/common:canbus_common",
-        "@gtest//:main",
-    ],
-)
-
 cpplint()

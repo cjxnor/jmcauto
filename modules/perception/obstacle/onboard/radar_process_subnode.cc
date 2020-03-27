@@ -224,6 +224,9 @@ void RadarProcessSubnode::OnRadar(const ContiRadar &radar_obs) {
          << end_latency << "]";
   ADEBUG << "radar process succ, there are " << (radar_objects->objects).size()
          << " objects.";
+  for (auto it : radar_objects->objects) {
+	      AINFO << "毫米波雷达探测目标：" << it->ToString();
+  }
   return;
 }
 
