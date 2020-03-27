@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2018 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2018 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -47,7 +47,6 @@ namespace localization {
 namespace msf {
 
 using namespace apollo::localization::msf;
-
 enum class ForcastState {
     NOT_VALID = 0,
     INITIAL,
@@ -163,7 +162,7 @@ class LocalizationLidarProcess {
 
   int out_map_count_;
 
-  /**@brief forcast integ pose, use to limit output of yaw */
+  /**@brief forcast integ pose, use to limit output of yaw */  //预测融合位置，用来限制航向角偏差
   ForcastState forcast_integ_state_;
   int64_t forcast_timer_;
 

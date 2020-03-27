@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -141,7 +141,7 @@ void DataParser::ParseRawData(const std_msgs::String::ConstPtr &msg) {
 }
 
 void DataParser::CheckInsStatus(::jmc_auto::drivers::gnss::Ins *ins) {
-  if (ins_status_record_ != static_cast<uint32_t>(ins->type())) {
+  //if (ins_status_record_ != static_cast<uint32_t>(ins->type())) {
     ins_status_record_ = static_cast<uint32_t>(ins->type());
     switch (ins->type()) {
       case jmc_auto::drivers::gnss::Ins::GOOD:
@@ -160,7 +160,7 @@ void DataParser::CheckInsStatus(::jmc_auto::drivers::gnss::Ins *ins) {
     }
     AdapterManager::FillInsStatusHeader(FLAGS_sensor_node_name, &ins_status_);
     AdapterManager::PublishInsStatus(ins_status_);
-  }
+  //}
 }
 
 void DataParser::CheckGnssStatus(::jmc_auto::drivers::gnss::Gnss *gnss) {
@@ -265,23 +265,23 @@ void DataParser::PublishOdometry(const MessagePtr message) {
   x *= DEG_TO_RAD_LOCAL;
   y *= DEG_TO_RAD_LOCAL;
 
-  pj_transform(wgs84pj_source_, utm_target_, 1, 1, &x, &y, NULL);
+  pj_transform(wgs84pj_source_, utm_target_, 1, 1, &x, &y, NULL);  //用utm投影坐标系唯一的表示地球表面上的点
 
   gps_msg->mutable_position()->set_x(x);
   gps_msg->mutable_position()->set_y(y);
-  gps_msg->mutable_position()->set_z(ins->position().height());
+  gps_msg->mutable_position()->set_z(ins->position().height()); //utm坐标系下的高度直接用wgs84坐标系的高度进行表示
 
   // 2. orientation
   Eigen::Quaterniond q =
       Eigen::AngleAxisd(ins->euler_angles().z() - 90 * DEG_TO_RAD_LOCAL,
                         Eigen::Vector3d::UnitZ()) *
       Eigen::AngleAxisd(-ins->euler_angles().y(), Eigen::Vector3d::UnitX()) *
-      Eigen::AngleAxisd(ins->euler_angles().x(), Eigen::Vector3d::UnitY());
+      Eigen::AngleAxisd(ins->euler_angles().x(), Eigen::Vector3d::UnitY());  //用欧拉角沿XYZ顺序进行旋转表示姿态
 
   gps_msg->mutable_orientation()->set_qx(q.x());
   gps_msg->mutable_orientation()->set_qy(q.y());
   gps_msg->mutable_orientation()->set_qz(q.z());
-  gps_msg->mutable_orientation()->set_qw(q.w());
+  gps_msg->mutable_orientation()->set_qw(q.w());   //gps姿态用四元素表示
 
   gps_msg->mutable_linear_velocity()->set_x(ins->linear_velocity().x());
   gps_msg->mutable_linear_velocity()->set_y(ins->linear_velocity().y());

@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2018 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2018 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -62,7 +62,7 @@ Status MeasureRepublishProcess::Init(
         << params.ant_imu_leverarm_file.c_str();
   if (imu_ant_fin) {
     bool success = LoadImuGnssAntennaExtrinsic(params.ant_imu_leverarm_file,
-                                               &imu_gnssant_extrinsic_);
+                                               &imu_gnssant_extrinsic_); //得到双gps天线与车身的偏航角
     if (!success) {
       AERROR << "IntegratedLocalization: Fail to access the lever arm "
                     "between imu and gnss extrinsic file: "
@@ -79,13 +79,13 @@ Status MeasureRepublishProcess::Init(
   } else {
     AINFO << "the ant_imu_leverarm_file does not existence!";
   }
-
+  //以下是将车辆车载坐标系转换为导航坐标系(也就是世界坐标系)，将天线相对于车身的偏移量转换成在世界坐标系下的偏移量
   double vehicle_to_imu_quatern[4] = {
       params.vehicle_to_imu_quatern.w, params.vehicle_to_imu_quatern.x,
       params.vehicle_to_imu_quatern.y, params.vehicle_to_imu_quatern.z};
 
   double dcm[3][3] = {0.0};
-  math::QuaternionToDcm(&vehicle_to_imu_quatern[0], dcm);
+  math::QuaternionToDcm(&vehicle_to_imu_quatern[0], dcm);  //四元素转换成旋转矩阵DCM，用于坐标转换
   double lever_arm_x = imu_gnssant_extrinsic_.transform_1.translation()[0];
   double lever_arm_y = imu_gnssant_extrinsic_.transform_1.translation()[1];
   double lever_arm_z = imu_gnssant_extrinsic_.transform_1.translation()[2];
@@ -114,6 +114,7 @@ Status MeasureRepublishProcess::Init(
       dcm[2][0] * lever_arm_x + dcm[2][1] * lever_arm_y +
       dcm[2][2] * lever_arm_z;
 
+
   AINFO << "gnss and imu lever arm in imu frame: "
         << " " << imu_gnssant_extrinsic_.ant_num << " "
         << imu_gnssant_extrinsic_.transform_1.translation()[0] << " "
@@ -139,24 +140,26 @@ bool MeasureRepublishProcess::NovatelBestgnssposProcess(
 
   if (!CheckBestgnssposeStatus(bestgnsspos_msg)) {
     AWARN << "Discard a bestgnsspose msg. "
-          << "The status of this msg is not OK.";
+          << "The status of this msg is not OK.";  //best_pose信号有问题
     return false;
   }
 
-  // check sins status
+  // check sins status  检查sins状态
   bool is_sins_align = IsSinsAlign();
+  AINFO <<"check sins status ,is align? sins status: " <<is_sins_align;
 
-  // If sins is align, we only need measure of xyz from bestgnsspos.
+  // If sins is align, we only need measure of xyz from bestgnsspos. 如果sins是校准的，我们仅需要测量来自最佳位置的XYZ
   // If sins is not align, in order to init sins, we need
   // (1) send a initial measure of xyz; (2) send measure of xyz and velocity.
   if (is_sins_align) {
-    TransferXYZFromBestgnsspose(bestgnsspos_msg, measure);
+    TransferXYZFromBestgnsspose(bestgnsspos_msg, measure); //将全球坐标系的besegnsspos值转为局部坐标系ENU的位置值，作为测量数据measure
   } else {
     if (!CheckBestgnssPoseXYStd(bestgnsspos_msg)) {
       AWARN << "Discard a bestgnsspose msg for large std.";
-      return false;
+      return false;  //检查bestgnsspos_msg的经纬度标准差是否超过设定的最大偏差
     }
-
+    
+    //然后发送xyz的初始度量值，来计算线速度
     if (!send_init_bestgnsspose_) {
       TransferFirstMeasureFromBestgnsspose(bestgnsspos_msg, measure);
       send_init_bestgnsspose_ = true;
@@ -171,7 +174,8 @@ bool MeasureRepublishProcess::NovatelBestgnssposProcess(
       double novatel_heading_time = novatel_heading_time_;
       novatel_heading_mutex_.unlock();
       double time_before_wait = ros::Time::now().toSec();
-
+      
+      //measure->time为bestgnsspos_msg的测量时间
       while (novatel_heading_time < measure->time) {
         ros::Duration(0.003).sleep();
 
@@ -214,7 +218,7 @@ void MeasureRepublishProcess::GnssLocalProcess(
 
   MeasureData measure_data = gnss_local_msg;
   if (is_trans_gpstime_to_utctime_) {
-    measure_data.time = TimeUtil::Gps2unix(measure_data.time);
+    measure_data.time = TimeUtil::Gps2unix(measure_data.time);  //将gps时间转换为utc时间
   }
 
   AINFO << "the gnss velocity: " << measure_data.gnss_vel.ve << " "
@@ -229,7 +233,7 @@ void MeasureRepublishProcess::GnssLocalProcess(
   pos_xyz[2] = measure_data.gnss_pos.height;
 
   Eigen::Vector3d pos_blh = Eigen::Vector3d::Zero();
-  jmc_auto::localization::msf::XYZToBlh(pos_xyz, &pos_blh);
+  jmc_auto::localization::msf::XYZToBlh(pos_xyz, &pos_blh); //将地理坐标系(gps广播星历采取的坐标系)WGS84坐标转化为大地坐标系
   measure_data.gnss_pos.longitude = pos_blh[0];
   measure_data.gnss_pos.latitude = pos_blh[1];
   measure_data.gnss_pos.height = pos_blh[2];
@@ -240,7 +244,7 @@ void MeasureRepublishProcess::GnssLocalProcess(
   AINFO << "the gnss velocity std: " << ve_std << " " << vn_std << " "
         << vu_std;
 
-  bool is_sins_align = IsSinsAlign();
+  bool is_sins_align = IsSinsAlign();  //对sins系统进行初始化并校准
 
   if (is_sins_align) {
     measure_data.measure_type = MeasureType::GNSS_POS_ONLY;
@@ -257,11 +261,11 @@ void MeasureRepublishProcess::GnssLocalProcess(
     static bool is_sent_init_pos = false;
     if (!is_sent_init_pos) {
       is_sent_init_pos = true;
-      measure_data.gnss_vel.ve = 0.0;
-      measure_data.gnss_vel.vn = 0.0;
-      measure_data.gnss_vel.vu = 0.0;
-      AINFO << "send sins init position using rtk-gnss position!";
-      *measure = measure_data;
+      measure_data.gnss_vel.ve = 0.0;  //朝东的速度
+      measure_data.gnss_vel.vn = 0.0;  //朝北的速度
+      measure_data.gnss_vel.vu = 0.0;  //朝上的速度（线速度采取的坐标系为ENU）
+      AINFO << "send sins init position using rtk-gnss position!";  //用rtk-gnss位置发送给sins作为初始位置
+      *measure = measure_data; 
       return;
     }
 
@@ -351,6 +355,7 @@ void MeasureRepublishProcess::GnssLocalProcess(
 
 void MeasureRepublishProcess::IntegPvaProcess(const InsPva& inspva_msg) {
   const InsPva& integ_pva = inspva_msg;
+  AINFO <<"sins has got integ_pva processed message.";
 
   integ_pva_mutex_.lock();
   if (integ_pva_list_.size() < pva_buffer_size_) {
@@ -650,7 +655,7 @@ bool MeasureRepublishProcess::GnssHeadingProcess(
   measure_data->time = heading_msg.measurement_time();
 
   if (is_trans_gpstime_to_utctime_) {
-    measure_data->time = common::time::TimeUtil::Gps2unix(measure_data->time);
+    measure_data->time = common::time::TimeUtil::Gps2unix(measure_data->time);  //将测量航向的gps时间转换为utc时间
   }
 
   novatel_heading_mutex_.lock();
@@ -706,12 +711,12 @@ bool MeasureRepublishProcess::GnssHeadingProcess(
     // the novatel yaw angle is 0-360deg
     gnss_yaw -= 360.0;
   }
-  gnss_yaw += imu_ant_yaw_angle;
+  gnss_yaw += imu_ant_yaw_angle;   //gnss_yaw航向角加imu杠杆臂值的航向角值
 
   if (gnss_yaw > 180) {
     gnss_yaw -= 360.0;
   }
-  measure_data->measure_type = MeasureType::GNSS_DOUBLE_ANT_YAW;
+  measure_data->measure_type = MeasureType::GNSS_DOUBLE_ANT_YAW;   //gnss为双天线
   measure_data->is_have_variance = true;
   // 3.046174197867086e-04 = (pi / 180)^2
   AINFO << "the novatel heading std: " << std::setprecision(15)
@@ -722,7 +727,7 @@ bool MeasureRepublishProcess::GnssHeadingProcess(
 
   AINFO << "measure data heading is: " << std::setprecision(15)
         << measure_data->time << " " << std::setprecision(6)
-        << measure_data->gnss_att.yaw;
+        << measure_data->gnss_att.yaw;  //gnss姿态偏航角
 
   return true;
 }

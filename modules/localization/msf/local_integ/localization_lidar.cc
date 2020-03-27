@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2018 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2018 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -26,7 +26,7 @@ LocalizationLidar::LocalizationLidar()
       node_size_x_(1024), node_size_y_(1024),
       resolution_(0.125), lidar_map_node_(nullptr),
       config_("lossy_map"), map_(&config_),
-      map_node_pool_(25, 8),
+      map_node_pool_(25, 8),  //地图节点内存池大小25,线程池大小8
       resolution_id_(0),
       is_map_loaded_(false),
       vehicle_lidar_height_(1.7),
@@ -58,6 +58,7 @@ bool LocalizationLidar::Init(const std::string& map_path,
     LOG(FATAL) << "Reflectance map folder is invalid!";
     return false;
   }
+  AINFO <<"Reflectance map folder is valid!";
   map_node_pool_.Initial(&(map_.GetConfig()));
   map_.InitThreadPool(1, 6);
   map_.InitMapNodeCaches(12, 24);
@@ -120,32 +121,32 @@ int LocalizationLidar::Update(const unsigned int frame_idx,
                               const Eigen::Affine3d& pose,
                               const Eigen::Vector3d velocity,
                               const LidarFrame& lidar_frame) {
-  // check whether loaded map
+  // check whether loaded map  是否加载反射地图(加载的是激光雷达滤光片直径大小的地图区域)
   if (is_map_loaded_ == false) {
     map_.LoadMapArea(pose.translation(), resolution_id_,
-                     zone_id_, search_range_x_, search_range_y_);
+                     zone_id_, search_range_x_, search_range_y_); //加载当前帧计算位置的地图节点，以及如果上帧预测的位置是对的，则覆盖的所有地图节点也加进去
     is_map_loaded_ = true;
-    AINFO << "Reflectance locator map first loading is done.";
+    AINFO << "Reflectance locator map first loading is done.";  //反射定位地图加载完成
   }
 
   Eigen::Affine3d imu_pose = pose;
-  RefineAltitudeFromMap(&imu_pose);
+  RefineAltitudeFromMap(&imu_pose); //从地图中提取海拔，然后更新imu_pose的海拔.
 
   // load all needed map
   Eigen::Vector3d pose_trans = imu_pose.translation();
   Eigen::Quaterniond pose_quat(imu_pose.linear());
   pose_quat.normalize();
   map_.LoadMapArea(pose_trans, resolution_id_,
-                   zone_id_, 0, 0);
+                   zone_id_, 0, 0);  //加载所需的地图(加载的是当前位置所包括的地图范围)
 
-  // preload map for next locate
+  // preload map for next locate  为下一个定位预加载地图
   map_.PreloadMapArea(pose_trans, velocity, resolution_id_,
-                      zone_id_);
+                      zone_id_);  //按照线速度的方向预加载一片地图范围
 
   // generate composed map for compare
-  ComposeMapNode(pose_trans);
+  ComposeMapNode(pose_trans);  //生成融合地图，得到反射地图lidar_map_node节点的反射强度intensity和海拔以及反射节点中的采样数
 
-  // pass map node to locator
+  // pass map node to locator  把该反射地图节点中的反射值和海拔传给定位器
   int node_width = lidar_map_node_->width;
   int node_height = lidar_map_node_->height;
   int node_level_num = 1;
@@ -155,13 +156,13 @@ int LocalizationLidar::Update(const unsigned int frame_idx,
   lidar_locator_->SetMapNodeLeftTopCorner(map_left_top_corner_(0),
                                           map_left_top_corner_(1));
 
-  // pass lidar points to locator
+  // pass lidar points to locator  把激光雷达的点云传给定位器
   int size = lidar_frame.pt_xs.size();
   lidar_locator_->SetPointCloudData(
       size, lidar_frame.pt_xs.data(), lidar_frame.pt_ys.data(),
       lidar_frame.pt_zs.data(), lidar_frame.intensities.data());
 
-  // compute
+  // compute 两者进行匹配
   int error = lidar_locator_->Compute(pose_trans(0),
                                      pose_trans(1),
                                      pose_trans(2),
@@ -238,7 +239,7 @@ void LocalizationLidar::RefineAltitudeFromMap(Eigen::Affine3d *pose) {
   MapNodeIndex index = MapNodeIndex::GetMapNodeIndex(
       map_.GetConfig(), lidar_trans, resolution_id_, zone_id_);
   LossyMapNode* node =
-      static_cast<LossyMapNode*>(map_.GetMapNodeSafe(index));
+      static_cast<LossyMapNode*>(map_.GetMapNodeSafe(index)); //将得到的地图节点强制转为2维地图节点
   LossyMapMatrix& matrix =
       static_cast<LossyMapMatrix&>(node->GetMapCellMatrix());
 
@@ -253,7 +254,7 @@ void LocalizationLidar::RefineAltitudeFromMap(Eigen::Affine3d *pose) {
   unsigned int x = 0;
   unsigned int y = 0;
   if (node->GetCoordinate(lidar_trans, &x, &y)) {
-    unsigned int count = matrix[y][x].count;
+    unsigned int count = matrix[y][x].count;  //通过给定全局坐标系的坐标，得到在二维地图节点的网格坐标 ，count表示网格样本数
     if (count > 0) {
       if (matrix[y][x].is_ground_useful) {
         vehicle_ground_alt = matrix[y][x].altitude_ground;
@@ -263,7 +264,7 @@ void LocalizationLidar::RefineAltitudeFromMap(Eigen::Affine3d *pose) {
     } else {
       vehicle_ground_alt = pre_vehicle_ground_height_;
     }
-  }
+  }  
 
   lidar_pose.translation()(2) = vehicle_ground_alt + height_diff;
   Eigen::Affine3d transform_tmp

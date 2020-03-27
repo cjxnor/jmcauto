@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -31,17 +31,17 @@ class LosslessMapConfig : public BaseMapConfig {
   explicit LosslessMapConfig(std::string map_version = "lossless_map");
   ~LosslessMapConfig() {}
 
-  /**@brief The threshold to split more layers in the map node. */
+  /**@brief The threshold to split more layers in the map node. */  //分割地图节点，出现更多地图图层的阀值
   float map_layer_alt_thres_;
   /**@brief When load map nodes, the maximum number of map nodes will be kept in
-   * memory. */
+   * memory. */  //地图缓冲池大小：当加载地图节点时，地图节点的最大数量将保存在内存中
   unsigned int map_cache_size_;
   /**@brief coordinate type. */
   std::string coordinate_type_;
 
   /**@brief During the visualization (for example, call the function get_image()
    * of map node layer), the maximum intensity value in the image. */
-  float max_intensity_value_;
+  float max_intensity_value_;  //在可视化区间，通过调用函数得到地图节点图层的图像，然后在图像中得到最大的强度
   /**@brief During the visualization (for example, call the function get_image()
    * of map node layer), the maximum intensity variance value in the image. */
   float max_intensity_var_value_;
