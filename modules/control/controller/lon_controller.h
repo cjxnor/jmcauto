@@ -122,7 +122,8 @@ class LonController : public Controller {
   std::unique_ptr<Interpolation2D> control_interpolation_;
   const planning::ADCTrajectory *trajectory_message_ = nullptr;
   std::unique_ptr<TrajectoryAnalyzer> trajectory_analyzer_;
-
+//unique $)AN*R;8vV8Uk@`D#0e#,=+TWwN*J5@};/4+Hk@`D#0eVPPN3IV8Uk@`#,44=(Ub
+//$)A8vV8Uk@`6TOstrajectory_analyzer_
   std::string name_;
   bool controller_initialized_ = false;
 
