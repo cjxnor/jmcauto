@@ -18,6 +18,7 @@
 #include "modules/canbus/proto/vehicle_parameter.pb.h"
 #include "modules/canbus/vehicle/ch/ch_vehicle_factory.h"
 #include "modules/canbus/vehicle/gem/gem_vehicle_factory.h"
+#include "modules/canbus/vehicle/jmc/jmc_vehicle_factory.h"
 #include "modules/canbus/vehicle/lincoln/lincoln_vehicle_factory.h"
 namespace jmc_auto {
 namespace canbus {
@@ -31,6 +32,10 @@ void VehicleFactory::RegisterVehicleFactory() {
   });
   Register(VehicleParameter::CH, []() -> AbstractVehicleFactory * {
     return new ChVehicleFactory();
+  });
+
+  Register(VehicleParameter::JMC, []() -> AbstractVehicleFactory * {
+    return new JmcVehicleFactory();
   });
 }
 

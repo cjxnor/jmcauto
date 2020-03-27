@@ -4,6 +4,7 @@ package jmc_auto.canbus;
 
 import "modules/canbus/proto/chassis.proto";
 import "modules/canbus/proto/ch.proto";
+import "modules/canbus/proto/jmc.proto";
 
 message ChassisDetail {
   enum Type {
@@ -29,6 +30,7 @@ message ChassisDetail {
   optional Surround surround = 17;          // Surround information
   optional Gem gem = 18;
   optional Ch ch = 19;       // vehicle
+  optional Jmc jmc = 20;
 }
 
 // CheckResponseSignal

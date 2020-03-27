@@ -9,6 +9,7 @@ message VehicleParameter {
     LINCOLN_MKZ = 0;
     GEM = 1;
     CH = 2;
+    JMC = 3;
   }
 
   optional VehicleBrand brand = 1;

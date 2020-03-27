@@ -51,6 +51,7 @@ cc_library(
         "//modules/canbus/vehicle/lincoln:lincoln_vehicle_factory",
         "//modules/canbus/vehicle/gem:gem_vehicle_factory",
 	"//modules/canbus/vehicle/ch:ch_vehicle_factory",
+        "//modules/canbus/vehicle/jmc:jmc_vehicle_factory",
         "//modules/common/util:factory",
     ],
 )
