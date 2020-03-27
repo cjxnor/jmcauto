@@ -11,17 +11,17 @@ message Gnss {
   optional jmc_auto.common.Header header = 1;
 
   // The time of position measurement, seconds since the GPS epoch (Jan 6, 1980).
-  optional double measurement_time = 2;  // In seconds.
+  optional double measurement_time = 2;  // In seconds.  从GPS纪元开始的当前位置的测量时间
 
   // When velocity is computed from differentiating successive position
   // computations, a non-zero latency is incurred. The velocity refers to the
   // time measurement_time - velocity_latency.
   // When velocity is computed using instantaneous Doppler frequency, there is
-  // no latency. We should have velocity_latency = 0.
+  // no latency. We should have velocity_latency = 0.  当线速度用瞬时多普勒频率计算是，则线速度延迟为0
   optional float velocity_latency = 3 [default = 0.0];  // In seconds.
 
-  // Position of the GNSS antenna phase center.
-  optional jmc_auto.common.PointLLH position = 4;
+  // Position of the GNSS antenna phase center. GNSS天线相位中心的位置
+  optional jmc_auto.common.PointLLH position = 4;  //经、纬度及海拔
 
   // East/north/up in meters.
   optional jmc_auto.common.Point3D position_std_dev = 5;
@@ -30,7 +30,7 @@ message Gnss {
   // East/north/up in meters per second.
   optional jmc_auto.common.Point3D linear_velocity_std_dev = 7;
 
-  optional int32 num_sats = 8;  // Number of satellites in position solution.
+  optional int32 num_sats = 8;  // Number of satellites in position solution. 在该位置的搜星数量
 
   // GNSS solution type.
   enum Type {
@@ -38,60 +38,60 @@ message Gnss {
     // or PROPAGATED.
     INVALID = 0;  // Invalid solution due to insufficient observations,
                   // integrity warning, etc.
-    PROPAGATED = 1;  // Propagated by a Kalman filter without new observations.
+    PROPAGATED = 1;  // Propagated by a Kalman filter without new observations. 在没有新观测值情况下，由卡尔曼滤波器传播
 
     // It is recommended using the following types of solution.
-    SINGLE = 2;  // Standard GNSS solution without any corrections.
+    SINGLE = 2;  // Standard GNSS solution without any corrections. 无需任何纠正标准的GNSS解决方式
     PSRDIFF = 3;  // Pseudorange differential solution, including WAAS/SBAS
-                  // solution.
-    PPP = 4;  // Precise Point Positioning (PPP) solution.
+                  // solution. 伪距差分解决方式
+    PPP = 4;  // Precise Point Positioning (PPP) solution.  精确点定位ppp解决方式
     RTK_FLOAT = 5;  // Real Time Kinematic (RTK) float solution.
-    RTK_INTEGER= 6;  // RTK integer solution.
+    RTK_INTEGER= 6;  // RTK integer solution.  RTK整数解
   }
   optional Type type = 9;
   optional uint32 solution_status= 10;
   optional uint32 position_type = 11;
 }
 
-// Range information for one GNSS satellite.
+// Range information for one GNSS satellite.  一颗全球导航卫星系统卫星的距离信息。
 message RangeInfo {
   enum Constellation {
     GPS = 0;
     GLONASS = 1;
-    SBAS = 2;
+    SBAS = 2;     //星基增强导航系统（可以对原始卫星发射的时钟误差、星历误差、电离层等误差进行纠正）
     GALILEO = 3;
     BEIDOU = 4;
-    QZSS = 5;
-  }
+    QZSS = 5;  //日本的准天顶卫星系统
+  }  //星座
   optional Constellation constellation = 1 [default = GPS];
 
-  optional int32 prn = 2;  // Satellite PRN number.
+  optional int32 prn = 2;  // Satellite PRN number.  卫星伪随机码
 
   // Carrier frequency of the signal used in this range measurement. Note that
   // GLONASS uses FDMA, so different satellites transmit signals on different
   // frequencies.
-  optional fixed32 carrier_frequency = 3;  // In Hz.
+  optional fixed32 carrier_frequency = 3;  // In Hz.  载波频率
+ 
+  optional double pseudorange = 4 [default = nan];  // In meters. 伪距
 
-  optional double pseudorange = 4 [default = nan];  // In meters.
+  optional float pseudorange_std_dev = 5 [default = nan];  // In meters.  伪距标准差
 
-  optional float pseudorange_std_dev = 5 [default = nan];  // In meters.
+  optional double carrier_phase = 6 [default = nan];  // In cycles. 载波相位
 
-  optional double carrier_phase = 6 [default = nan];  // In cycles.
+  optional float carrier_phase_std_dev = 7 [default = nan];  // In cycles. 载波相位标准差
 
-  optional float carrier_phase_std_dev = 7 [default = nan];  // In cycles.
+  optional float doppler = 8 [default = nan];  // In Hz.  多普勒频率
 
-  optional float doppler = 8 [default = nan];  // In Hz.
+  optional float doppler_std_dev = 9 [default = nan];  // In Hz.  多普勒频率标准差
 
-  optional float doppler_std_dev = 9 [default = nan];  // In Hz.
+  // Carrier-to-noise ratio (signal // strength) in dB-Hz. 
+  optional int32 cno = 10 [default = -1];  //载波噪声比（信号/强度），单位为分贝赫兹
 
-  // Carrier-to-noise ratio (signal // strength) in dB-Hz.
-  optional int32 cno = 10 [default = -1];
-
-  // Carrier phase lock time in seconds.
+  // Carrier phase lock time in seconds.  载波锁相时间
   optional int32 lock_time = 11 [default = -1];
 }
 
-// All range measurements at a time.
+// All range measurements at a time.  在某一时刻的距离测量值
 message GnssRange {
   optional jmc_auto.common.Header header = 1;
 

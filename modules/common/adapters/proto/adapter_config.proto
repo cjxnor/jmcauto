@@ -67,6 +67,8 @@ message AdapterConfig {
     POINT_CLOUD_RAW = 60;
     VELODYNE_RAW = 61;
     POINT_CLOUD_FUSION = 62;
+    REMOTE_CONTROL = 63;
+
   }
   enum Mode {
     RECEIVE_ONLY = 0;

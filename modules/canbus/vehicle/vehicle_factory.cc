@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,19 +17,19 @@
 #include "modules/canbus/vehicle/vehicle_factory.h"
 #include "modules/canbus/proto/vehicle_parameter.pb.h"
 #include "modules/canbus/vehicle/ch/ch_vehicle_factory.h"
-#include "modules/canbus/vehicle/gem/gem_vehicle_factory.h"
 #include "modules/canbus/vehicle/jmc/jmc_vehicle_factory.h"
-#include "modules/canbus/vehicle/lincoln/lincoln_vehicle_factory.h"
+// #include "modules/canbus/vehicle/gem/gem_vehicle_factory.h"
+// #include "modules/canbus/vehicle/lincoln/lincoln_vehicle_factory.h"
 namespace jmc_auto {
 namespace canbus {
 
 void VehicleFactory::RegisterVehicleFactory() {
-  Register(VehicleParameter::LINCOLN_MKZ, []() -> AbstractVehicleFactory * {
-    return new LincolnVehicleFactory();
-  });
-  Register(VehicleParameter::GEM, []() -> AbstractVehicleFactory * {
-    return new GemVehicleFactory();
-  });
+  // Register(VehicleParameter::LINCOLN_MKZ, []() -> AbstractVehicleFactory * {
+  //   return new LincolnVehicleFactory();
+  // });
+  // Register(VehicleParameter::GEM, []() -> AbstractVehicleFactory * {
+  //   return new GemVehicleFactory();
+  // });
   Register(VehicleParameter::CH, []() -> AbstractVehicleFactory * {
     return new ChVehicleFactory();
   });

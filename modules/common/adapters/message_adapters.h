@@ -41,8 +41,8 @@
 #include "modules/drivers/proto/conti_radar.pb.h"
 #include "modules/drivers/proto/delphi_esr.pb.h"
 #include "modules/drivers/proto/mobileye.pb.h"
-#include "modules/drivers/proto/racobit_radar.pb.h"
-#include "modules/drivers/proto/ultrasonic_radar.pb.h"
+// #include "modules/drivers/proto/racobit_radar.pb.h"
+// #include "modules/drivers/proto/ultrasonic_radar.pb.h"
 #include "modules/guardian/proto/guardian.pb.h"
 #include "modules/localization/proto/gps.pb.h"
 #include "modules/localization/proto/imu.pb.h"
@@ -55,6 +55,7 @@
 #include "modules/planning/proto/planning.pb.h"
 #include "modules/prediction/proto/prediction_obstacle.pb.h"
 #include "modules/routing/proto/routing.pb.h"
+#include "modules/remotecontrol/proto/remote_control.pb.h"
 
 #include "modules/common/adapters/adapter.h"
 
@@ -100,8 +101,8 @@ using StaticInfoAdapter = Adapter<jmc_auto::data::StaticInfo>;
 using MobileyeAdapter = Adapter<drivers::Mobileye>;
 using DelphiESRAdapter = Adapter<drivers::DelphiESR>;
 using ContiRadarAdapter = Adapter<drivers::ContiRadar>;
-using RacobitRadarAdapter = Adapter<drivers::RacobitRadar>;
-using UltrasonicAdapter = Adapter<drivers::Ultrasonic>;
+// using RacobitRadarAdapter = Adapter<drivers::RacobitRadar>;
+// using UltrasonicAdapter = Adapter<drivers::Ultrasonic>;
 using CompressedImageAdapter = Adapter<sensor_msgs::CompressedImage>;
 using GnssRtkObsAdapter = Adapter<jmc_auto::drivers::gnss::EpochObservation>;
 using GnssRtkEphAdapter = Adapter<jmc_auto::drivers::gnss::GnssEphemeris>;
@@ -139,7 +140,8 @@ using VelodyneRaw1Adapter = Adapter<velodyne_msgs::VelodyneScanUnified>;
 using PointCloudRaw0Adapter = Adapter<::sensor_msgs::PointCloud2>;
 using PointCloudRaw1Adapter = Adapter<::sensor_msgs::PointCloud2>;
 using PointCloudFusionAdapter = Adapter<::sensor_msgs::PointCloud2>;
-
+//for remotecontrol
+using RemoteControlAdapter = Adapter<::jmc_auto::remote::RemoteControl>;   
 }  // namespace adapter
 }  // namespace common
 }  // namespace jmc_auto

@@ -20,18 +20,6 @@ cc_library(
     ],
 )
 
-# cc_test(
-#     name = "conti_radar_message_manager_test",
-#     size = "small",
-#     srcs = [
-#         "conti_radar_message_manager_test.cc",
-#     ],
-#     deps = [
-#         "conti_radar_message_manager",
-#         "@gtest//:main",
-#     ],
-# )
-
 cc_library(
     name = "conti_radar_canbus_lib",
     srcs = [
@@ -53,18 +41,6 @@ cc_library(
         "//modules/drivers/radar/conti_radar/protocol:drivers_conti_radar_protocol",
     ],
 )
-
-# cc_test(
-#     name = "conti_radar_canbus_test",
-#     size = "small",
-#     srcs = ["conti_radar_canbus_test.cc"],
-#     deps = [
-#         ":conti_radar_canbus_lib",
-#         ":conti_radar_message_manager",
-#         "//modules/drivers/proto:sensor_proto",
-#         "@gtest//:main",
-#     ],
-# )
 
 cc_binary(
     name = "conti_radar",

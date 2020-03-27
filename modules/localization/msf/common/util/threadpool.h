@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -293,7 +293,7 @@ class ThreadPoolImpl : public std::enable_shared_from_this<ThreadPoolImpl> {
       }
     } else {  // decrease worker count
       locked_this->task_or_terminate_workers_event_
-          .notify_all();  // TODO(JmcAuto): Optimize number of notified workers
+          .notify_all();  // TODO(jmc_auto): Optimize number of notified workers
     }
 
     return true;

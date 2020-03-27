@@ -28,4 +28,5 @@ apt-get install -y \
     curl \
     software-properties-common \
     wget \
-    unzip
+    unzip \
+    silversearcher-ag

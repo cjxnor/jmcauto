@@ -20,12 +20,12 @@ message InsStatus {
   optional jmc_auto.common.Header header = 1;
 
   enum Type {
-    // Invalid solution due to insufficient observations, no initial GNSS, ...
+    // Invalid solution due to insufficient observations, no initial GNSS, ...  观测不足，GNSS没有初始化
     INVALID = 0;
 
     // Use with caution. The covariance matrix may be unavailable or incorrect.
-    // High-variance result due to aligning, insufficient vehicle dynamics, ...
-    CONVERGING = 1;
+    // High-variance result due to aligning, insufficient vehicle dynamics, ...  因对准，车辆动力不足
+    CONVERGING = 1;  
 
     // Safe to use. The INS has fully converged.
     GOOD = 2;
@@ -38,6 +38,6 @@ message GnssStatus {
   optional bool solution_completed = 2 [default = false];
   optional uint32 solution_status = 3 [default = 0];
   optional uint32 position_type = 4 [default = 0];
-  // Number of satellites in position solution.
+  // Number of satellites in position solution.  定位解算卫星数
   optional int32 num_sats = 5 [default = 0];
 }

@@ -99,12 +99,14 @@ class TrajectoryAnalyzer {
    * @param y value of y-coordination in the given position
    * @return a point on trajectory, the point may be a point of trajectory
    * or interpolated by two adjacent points of trajectory
+   $)A75;XR;8v5c?ID\JG9l<#IO5D5c#,R2SP?ID\JGO`AZA=8v5c5D2eV5
    */
   common::PathPoint QueryMatchedPathPoint(const double x, const double y) const;
 
   /**
    * @brief convert a position with theta and speed to trajectory frame,
    * - longitudinal and lateral direction to the trajectory
+   $)A=+4xSPtheta:MKY6H5DN;VCW*;;N*9l<#?r<\#,=+W]Or:M:aOr7=OrW*;;N*9l<#
    * @param x x-value of the position
    * @param y y-value of the position
    * @param theta heading angle on the position

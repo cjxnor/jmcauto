@@ -26,20 +26,5 @@ cc_library(
     ],
 )
 
-cc_test(
-    name = "rtk_localization_test",
-    size = "small",
-    srcs = [
-        "rtk_localization_test.cc",
-    ],
-    data = ["//modules/localization:localization_testdata"],
-    deps = [
-        "//modules/common:log",
-        "//modules/common/time",
-        "//modules/common/util",
-        "//modules/localization/rtk:rtk_localization",
-        "@gtest//:main",
-    ],
-)
 
 cpplint()

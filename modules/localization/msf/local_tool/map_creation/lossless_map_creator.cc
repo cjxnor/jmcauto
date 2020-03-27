@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -28,7 +28,7 @@
 const unsigned int CAR_SENSOR_LASER_NUMBER = 64;
 
 using jmc_auto::localization::msf::FeatureXYPlane;
-using jmc_auto::localization::msf::LosslessMap;
+using jmc_auto::localization::msf::LosslessMap;  //三维地图
 using jmc_auto::localization::msf::LosslessMapConfig;
 using jmc_auto::localization::msf::LosslessMapMatrix;
 using jmc_auto::localization::msf::LosslessMapNode;
@@ -36,8 +36,7 @@ using jmc_auto::localization::msf::LosslessMapNodePool;
 using jmc_auto::localization::msf::MapNodeIndex;
 typedef jmc_auto::localization::msf::FeatureXYPlane::PointT PclPointT;
 typedef jmc_auto::localization::msf::FeatureXYPlane::PointCloudT PclPointCloudT;
-typedef jmc_auto::localization::msf::FeatureXYPlane::PointCloudPtrT
-    PclPointCloudPtrT;
+typedef jmc_auto::localization::msf::FeatureXYPlane::PointCloudPtrT  PclPointCloudPtrT;
 
 bool ParseCommandLine(int argc, char* argv[],
                       boost::program_options::variables_map* vm) {
@@ -103,9 +102,9 @@ void VarianceOnline(double* mean, double* var, unsigned int* N, double x) {
 }
 
 int main(int argc, char** argv) {
-  FeatureXYPlane plane_extractor;
+  FeatureXYPlane plane_extractor;  //特征XY平面
 
-  boost::program_options::variables_map boost_args;
+  boost::program_options::variables_map boost_args;  //变量地图，派生自map
   if (!ParseCommandLine(argc, argv, &boost_args)) {
     std::cerr << "Parse input command line failed." << std::endl;
     return -1;
@@ -171,7 +170,7 @@ int main(int argc, char** argv) {
   for (std::size_t i = 0; i < pose_files.size(); ++i) {
     jmc_auto::localization::msf::velodyne::LoadPcdPoses(
         pose_files[i], &ieout_poses[i], &time_stamps[i], &pcd_indices[i]);
-  }
+  }  //加载带有时间戳和索引的点云pose,将激光雷达得到的pose进行旋转和平移，得到新坐标系的pose
 
   LosslessMapConfig conf;
   LosslessMap map(&conf);
@@ -183,7 +182,7 @@ int main(int argc, char** argv) {
   }
   map.SetMapFolderPath(map_folder_path);
   for (size_t i = 0; i < pcd_folder_pathes.size(); ++i) {
-    map.AddDataset(pcd_folder_pathes[i]);
+    map.AddDataset(pcd_folder_pathes[i]);  //将点云文件夹中的数据放进map_folder_path_ + "/config.xml"文件
   }
   if (strcasecmp(map_resolution_type.c_str(), "single") == 0) {
     loss_less_config.SetSingleResolutions(single_resolution_map);

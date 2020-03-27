@@ -18,18 +18,4 @@ cc_library(
     ],
 )
 
-cc_test(
-    name = "hermes_can_client_test",
-    size = "small",
-    srcs = [
-        "hermes_can_client_test.cc",
-    ],
-    deps = [
-        "//modules/common:log",
-        "//modules/drivers/canbus/can_client/hermes_can:hermes_can_client",
-        "//modules/drivers/canbus/common:canbus_common",
-        "@gtest//:main",
-    ],
-)
-
 cpplint()

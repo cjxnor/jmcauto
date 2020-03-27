@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -44,7 +44,7 @@ struct LossyMapCell2D {
   // inline unsigned int GetBinarySize() const;
   /**@brief Overloading the assign operator. */
   LossyMapCell2D& operator=(const LossyMapCell2D& ref);
-  /**@brief The number of samples in the cell. */
+  /**@brief The number of samples in the cell. */  //网格样本数
   unsigned int count;
   /**@brief The average intensity value. */
   float intensity;
@@ -55,7 +55,7 @@ struct LossyMapCell2D {
   /**@brief The ground altitude of the cell. */
   float altitude_ground;
   /**@brief is ground altitude usefu */
-  bool is_ground_useful;
+  bool is_ground_useful;  //地图地面海拔是否使用
 };
 
 class LossyMapMatrix2D : public BaseMapMatrix {

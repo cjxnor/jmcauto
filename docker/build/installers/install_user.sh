@@ -19,7 +19,7 @@
 # Fail on first error.
 set -e
 
-USER_NAME=jmcauto
+USER_NAME=caros
 
 adduser --disabled-password --gecos '' ${USER_NAME}
 usermod -aG sudo ${USER_NAME}

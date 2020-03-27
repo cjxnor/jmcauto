@@ -15,16 +15,4 @@ cc_library(
     ],
 )
 
-cc_test(
-    name = "byte_test",
-    size = "small",
-    srcs = [
-        "byte_test.cc",
-    ],
-    deps = [
-        "//modules/drivers/canbus/common:canbus_common",
-        "@gtest//:main",
-    ],
-)
-
 cpplint()

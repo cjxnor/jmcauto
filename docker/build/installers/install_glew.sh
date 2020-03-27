@@ -31,7 +31,7 @@ apt-get install -y --force-yes libglfw3 libglfw3-dev freeglut3-dev libxmu-dev li
 ln -s /usr/lib/libGL.so.1 /usr/lib/libGL.so
 
 # Install GLEW
-wget https://github.com/nigels-com/glew/releases/download/glew-2.0.0/glew-2.0.0.zip
+#wget https://github.com/nigels-com/glew/releases/download/glew-2.0.0/glew-2.0.0.zip
 unzip glew-2.0.0.zip
 pushd glew-2.0.0
 make -j8

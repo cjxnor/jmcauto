@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -54,7 +54,7 @@ int main(int argc, char **argv) {
 
   jmc_auto::localization::msf::PosesInterpolation pose_interpolation;
   bool success = pose_interpolation.Init(input_poses_path, ref_timestamps_path,
-                                         out_poses_path, extrinsic_path);
+                                         out_poses_path, extrinsic_path);   //加载激光雷达的外参数，放进extrinsic_path中
 
   if (success) {
     pose_interpolation.DoInterpolation();

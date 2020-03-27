@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2018 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2018 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -102,17 +102,18 @@ void LocalizationIntegProcess::RawImuProcess(const ImuData &imu_msg) {
            << cur_imu_time;
   }
 
-  // add imu msg and get current predict pose
-  sins_->AddImu(imu_msg);
-  sins_->GetPose(&ins_pva_, pva_covariance_);
+  // add imu msg and get current predict pose  增加imu消息，并且得到当前预测位置
+  sins_->AddImu(imu_msg);  //增加Imu消息
+  sins_->GetPose(&ins_pva_, pva_covariance_);  //得到ins_pva位置值
 
   if (sins_->IsSinsAligned()) {
     integ_state_ = IntegState::NOT_STABLE;
+    AINFO <<"integ sins delay_output_counter_ numbers: "<<delay_output_counter_;
     if (delay_output_counter_ < 3000) {
-      ++delay_output_counter_;
+      ++delay_output_counter_;  //延迟输出计时器
     } else {
       integ_state_ = IntegState::OK;
-      GetValidFromOK();
+      GetValidFromOK();  //如果集成状态OK的话，则通过检查pva值的协方差值，确认该集成状态是否有效
     }
 
     if (cur_imu_time - 0.5 > pre_imu_time) {
@@ -144,6 +145,7 @@ void LocalizationIntegProcess::GetValidFromOK() {
       && pva_covariance_[2][2] < 0.3 * 0.3
       && pva_covariance_[8][8] < 0.1 * 0.1) {
     integ_state_ = IntegState::VALID;
+    AINFO <<"When Raw_imu data processing, sins integ_state is :" <<static_cast<int>(integ_state_);
   }
   return;
 }
@@ -162,7 +164,8 @@ void LocalizationIntegProcess::GetResult(IntegState *state,
 
   // state
   *state = integ_state_;
-
+  
+  AINFO <<"After integ_localization ins integ_state: " <<static_cast<int>(*state);
   // // IntegSinsPva
   // *sins_pva = ins_pva_;
 
@@ -295,7 +298,7 @@ void LocalizationIntegProcess::MeasureDataThreadLoop() {
       measure = measure_data_queue_.front();
       measure_data_queue_.pop();
     }
-    MeasureDataProcessImpl(measure);
+    MeasureDataProcessImpl(measure);  //将measure_data的gnss经度、维度、高度(WGS-84坐标系下)、线速度(ENU坐标系也就是导航坐标系)以及姿态放进sins中
   }
   AINFO << "Exited measure data process thread";
 }
@@ -304,12 +307,13 @@ void LocalizationIntegProcess::MeasureDataProcessImpl(
     const MeasureData &measure_msg) {
   common::time::Timer timer;
   timer.Start();
-
-  if (!CheckIntegMeasureData(measure_msg)) {
+ 
+  //检查测量数据的类型是否符合要求
+  if (!CheckIntegMeasureData(measure_msg)) { 
     return;
   }
 
-  sins_->AddMeasurement(measure_msg);
+  sins_->AddMeasurement(measure_msg);  //将测量数据放进sins中
 
   timer.End("time of integrated navigation measure update");
   return;

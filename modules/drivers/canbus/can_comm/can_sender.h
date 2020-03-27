@@ -302,9 +302,13 @@ void CanSender<SensorType>::PowerSendThreadFunc() {
       std::vector<CanFrame> can_frames;
       CanFrame can_frame = message.CanFrame();
       can_frames.push_back(can_frame);
+       ADEBUG << "send start time" << common::time::AsInt64<common::time::micros>(
+        common::time::Clock::Now());
       if (can_client_->SendSingleFrame(can_frames) != common::ErrorCode::OK) {
         AERROR << "Send msg failed:" << can_frame.CanFrameString();
       }
+       ADEBUG << "send over time" << common::time::AsInt64<common::time::micros>(
+        common::time::Clock::Now());
       if (enable_log()) {
         ADEBUG << "send_can_frame#" << can_frame.CanFrameString();
       }
