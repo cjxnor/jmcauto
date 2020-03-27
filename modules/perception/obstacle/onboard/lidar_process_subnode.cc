@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -21,6 +21,7 @@
 #include "eigen_conversions/eigen_msg.h"
 #include "pcl_conversions/pcl_conversions.h"
 #include "ros/include/ros/ros.h"
+#include "sensor_msgs/PointCloud2.h"
 
 #include "modules/common/log.h"
 #include "modules/common/time/time_util.h"
@@ -78,6 +79,10 @@ bool LidarProcessSubnode::InitInternal() {
   }
   device_id_ = reserve_field_map["device_id"];
   AddMessageCallback();
+  //初始化新增节点
+  ros::NodeHandle nh;
+  roi_cloud_pub_ = nh.advertise<sensor_msgs::PointCloud2>
+                                  ("/jmc_auto/sensor/velodyne/roi/PointCloud2", 10);
 
   inited_ = true;
 
@@ -145,7 +150,7 @@ void LidarProcessSubnode::OnPointCloud(
     if (roi_filter_->Filter(point_cloud, roi_filter_options,
                             roi_indices.get())) {
       pcl::copyPointCloud(*point_cloud, *roi_indices, *roi_cloud);
-      roi_indices_ = roi_indices;
+      roi_indices_ = roi_indices; 
     } else {
       AERROR << "failed to call roi filter.";
       out_sensor_objects->error_code = common::PERCEPTION_ERROR_PROCESS;
@@ -153,6 +158,12 @@ void LidarProcessSubnode::OnPointCloud(
       return;
     }
   }
+  //发布ROI点云
+      sensor_msgs::PointCloud2 output;
+      pcl::toROSMsg(*roi_cloud, output);
+      output.header.frame_id = "velodyne";
+      roi_cloud_pub.publish(output);
+    //
   ADEBUG << "call roi_filter succ. The num of roi_cloud is: "
          << roi_cloud->points.size();
   PERF_BLOCK_END("lidar_roi_filter");
@@ -205,8 +216,8 @@ void LidarProcessSubnode::OnPointCloud(
       out_sensor_objects->error_code = common::PERCEPTION_ERROR_PROCESS;
       PublishDataAndEvent(timestamp_, out_sensor_objects);
       return;
-    }
-  }
+    }    
+  } 
   ADEBUG << "call object_builder succ.";
   PERF_BLOCK_END("lidar_object_builder");
 

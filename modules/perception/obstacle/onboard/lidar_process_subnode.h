@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -24,6 +24,7 @@
 #include "Eigen/Core"
 #include "gtest/gtest_prod.h"
 #include "sensor_msgs/PointCloud2.h"
+#include "ros/include/ros/ros.h"
 
 #include "modules/perception/proto/perception_obstacle.pb.h"
 
@@ -90,6 +91,9 @@ class LidarProcessSubnode : public Subnode {
   std::unique_ptr<BaseTracker> tracker_;
   std::unique_ptr<BaseTypeFuser> type_fuser_;
   pcl_util::PointIndicesPtr roi_indices_;
+
+  //增加节点
+  ros::Publisher roi_cloud_pub_;
 };
 
 class Lidar64ProcessSubnode : public LidarProcessSubnode {
