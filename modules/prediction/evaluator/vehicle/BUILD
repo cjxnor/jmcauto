@@ -46,25 +46,25 @@ cc_test(
     ],
 )
 
-cc_library(
-    name = "rnn_evaluator",
-    srcs = [
-        "rnn_evaluator.cc",
-    ],
-    hdrs = [
-        "rnn_evaluator.h",
-    ],
-    deps = [
-        "//modules/common/util",
-        "//modules/prediction/common:prediction_gflags",
-        "//modules/prediction/common:prediction_map",
-        "//modules/prediction/container/obstacles:obstacle",
-        "//modules/prediction/evaluator",
-        "//modules/prediction/network/rnn_model",
-        "//modules/prediction/proto:network_model_proto",
-        "@eigen",
-    ],
-)
+# cc_library(
+#     name = "rnn_evaluator",
+#     srcs = [
+#         "rnn_evaluator.cc",
+#     ],
+#     hdrs = [
+#         "rnn_evaluator.h",
+#     ],
+#     deps = [
+#         "//modules/common/util",
+#         "//modules/prediction/common:prediction_gflags",
+#         "//modules/prediction/common:prediction_map",
+#         "//modules/prediction/container/obstacles:obstacle",
+#         "//modules/prediction/evaluator",
+#         "//modules/prediction/network/rnn_model",
+#         "//modules/prediction/proto:network_model_proto",
+#         "@eigen",
+#     ],
+# )
 
 
 cc_library(
