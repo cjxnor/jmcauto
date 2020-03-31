@@ -61,17 +61,16 @@ function start(){
     #LOCALIZATION_VOLUME_IMAGE=${DOCKER_REPO}:localization_volume-${ARCH}
     #docker run -it -d --rm --name ${LOCALIZATION_VOLUME} ${LOCALIZATION_VOLUME_IMAGE}
 
-    YOLO3D_VOLUME=yolo3d_volume
-    docker stop ${YOLO3D_VOLUME} > /dev/null 2>&1
+    #YOLO3D_VOLUME=yolo3d_volume
+    #docker stop ${YOLO3D_VOLUME} > /dev/null 2>&1
 
-    YOLO3D_VOLUME_IMAGE=${DOCKER_REPO}:yolo3d_volume-${ARCH}
-    docker run -it -d --rm --name ${YOLO3D_VOLUME} ${YOLO3D_VOLUME_IMAGE}
+    #YOLO3D_VOLUME_IMAGE=${DOCKER_REPO}:yolo3d_volume-${ARCH}
+    #docker run -it -d --rm --name ${YOLO3D_VOLUME} ${YOLO3D_VOLUME_IMAGE}
 
     docker run -it \
         -d \
         --privileged \
         --name ${JMC_AUTO_VOLUME} \
-        --volumes-from ${YOLO3D_VOLUME} \
         -e DISPLAY=$display \
         -e DOCKER_USER=$USER \
         -e USER=$USER \
@@ -125,9 +124,14 @@ function stop(){
 
     docker ps -a --format "{{.Names}}" | grep "${JMC_AUTO_VOLUME}" 1>/dev/null
     if [ $? == 0 ]; then
-        info "Stop docker container \"${JMC_AUTO_VOLUME}\""
+        printf %-*s 50 "Stop docker container \"${JMC_AUTO_VOLUME}\" ..."
         docker stop ${JMC_AUTO_VOLUME} 1>/dev/null
-        docker rm -f ${JMC_AUTO_VOLUME} 1>/dev/null
+	if [ $? -eq 0 ];then
+	    printf "\033[32m[DONE]\033[0m\n"
+	    docker rm -f ${JMC_AUTO_VOLUME} 1>/dev/null
+	else
+	    printf "\033[31m[FAILED]\033[0m\n"
+	fi
     fi
 
 }
