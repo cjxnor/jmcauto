@@ -283,7 +283,7 @@ Status LatController::ComputeControlCommand(
   debug->Clear();
   // Update state = [Lateral Error, Lateral Error Rate, Heading Error, Heading
   // Error Rate, preview lateral error1 , preview lateral error2, ...]
-  UpdateState(debug);    //1.0中的精确匹配
+  UpdateState(debug);    //state matrix X
   UpdateMatrix();    //获取系数矩阵A，  matrix_a_，采用离散化公式获得matrix_ad_
   UpdateMatrixCompound(); //道路预览模型复合化离散矩阵 matrix_adc_
   // Add gain sheduler for higher speed steering增加增益sheduler以实现更高的转向速度，
@@ -390,7 +390,7 @@ Status LatController::ComputeControlCommand(
 Status LatController::Reset() {
   return Status::OK();
 }
-//更新状态匹配矩阵
+//更新状态矩阵
 void LatController::UpdateState(SimpleLateralDebug *debug) {
     const auto &com = VehicleStateProvider::instance()->ComputeCOMPosition(lr_);
     ComputeLateralErrors(com.x(), com.y(),

@@ -208,13 +208,13 @@ class LatController : public Controller {
 
   double minimum_speed_protection_ = 0.1;
 
-  double current_trajectory_timestamp_ = -1.0;
+  //double current_trajectory_timestamp_ = -1.0;
 
-  double init_vehicle_x_ = 0.0;
+  //double init_vehicle_x_ = 0.0;
 
-  double init_vehicle_y_ = 0.0;
+  //double init_vehicle_y_ = 0.0;
 
-  double init_vehicle_heading_ = 0.0;
+  //double init_vehicle_heading_ = 0.0;
 };
 
 }  // namespace control

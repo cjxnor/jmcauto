@@ -247,12 +247,11 @@ Status Control::CheckInput() {
   AINFO << "Received trajectory" ;
   if (!trajectory_.estop().is_estop() &&
       trajectory_.trajectory_point_size() == 0) {
-    AWARN_EVERY(100) << "planning has no trajectory point. ";
-    AINFO << "trajectory_: " << trajectory_.ShortDebugString();
+    AERROR_EVERY(100) << "planning has no trajectory point. ";
+    AERROR << "trajectory_: " << trajectory_.ShortDebugString();
     return Status(ErrorCode::CONTROL_COMPUTE_ERROR,
                   "planning has no trajectory point.");
   }
-
   for (auto &trajectory_point : *trajectory_.mutable_trajectory_point())
   {
     if (trajectory_point.v() < control_conf_.minimum_speed_resolution())
@@ -264,7 +263,7 @@ Status Control::CheckInput() {
   }
 
   VehicleStateProvider::instance()->Update(localization_, chassis_);
-
+  AINFO << "Input no problem!" ;
   return Status::OK();
 }
 
@@ -272,7 +271,7 @@ Status Control::CheckTimestamp()
 {
   if (!FLAGS_enable_input_timestamp_check || FLAGS_is_control_test_mode)
   {
-    ADEBUG << "Skip input timestamp check by gflags.";
+    AINFO << "Skip input timestamp check by gflags.";
     return Status::OK();
   }
   double current_timestamp = Clock::NowInSeconds();
@@ -313,21 +312,24 @@ Status Control::CheckTimestamp()
     buffer.ERROR("Trajectory msg lost");
     return Status(ErrorCode::CONTROL_COMPUTE_ERROR, "Trajectory msg timeout");
   }
-  return Status::OK();
-}
- else{
+   else
+  {
     AINFO << "Trajectory msg timestamp is normal!" ;
   }
+  return Status::OK();
+}
 
 void Control::SendCmd(ControlCommand *control_command) {
   // set header
   AdapterManager::FillControlCommandHeader(Name(), control_command);
-  AINFO << control_command->ShortDebugString();
+
   if (FLAGS_is_control_test_mode) {
     ADEBUG << "Skip publish control command in test mode";
     return;
   }
  AdapterManager::PublishControlCommand(*control_command);
+ AINFO << "Control command pubilsh succeed! Control command msg:" 
+       << control_command->ShortDebugString();
 }
 
 void Control::Stop() {}
