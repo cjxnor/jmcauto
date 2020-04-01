@@ -220,7 +220,7 @@ Status Control::CheckInput() {
   auto localization_adapter = AdapterManager::GetLocalization();
   if (localization_adapter->Empty())
   {
-    AWARN_EVERY(100) << "No Localization msg yet. ";
+    AERROR_EVERY(100) << "No Localization msg yet. ";
     //AINFO << localization_adapter.ShortDebugString();
     return Status(ErrorCode::CONTROL_COMPUTE_ERROR, "No localization msg");
   }
@@ -230,7 +230,7 @@ Status Control::CheckInput() {
   auto chassis_adapter = AdapterManager::GetChassis();
   if (chassis_adapter->Empty())
   {
-    AWARN_EVERY(100) << "No Chassis msg yet. ";
+    AERROR_EVERY(100) << "No Chassis msg yet. ";
     //AINFO << chassis_adapter.ShortDebugString();
     return Status(ErrorCode::CONTROL_COMPUTE_ERROR, "No chassis msg");
   }
@@ -240,11 +240,12 @@ Status Control::CheckInput() {
   auto trajectory_adapter = AdapterManager::GetPlanning();
   if (trajectory_adapter->Empty())
   {
-    AWARN_EVERY(100) << "No planning msg yet. ";
+    AERROR_EVERY(100) << "No planning msg yet. ";
     return Status(ErrorCode::CONTROL_COMPUTE_ERROR, "No planning msg");
   }
   trajectory_ = trajectory_adapter->GetLatestObserved();//planning轨迹点
   AINFO << "Received trajectory" ;
+  
   if (!trajectory_.estop().is_estop() &&
       trajectory_.trajectory_point_size() == 0) {
     AERROR_EVERY(100) << "planning has no trajectory point. ";
