@@ -3,7 +3,7 @@ syntax = "proto2";
 
 package jmc_auto.drivers.gnss;
 
-//pre-defined GNSS band frequency ID
+//pre-defined GNSS band frequency ID  定义全球四大定位系统的频段ID
 enum GnssBandID
 {
     BAND_UNKNOWN = 0;
@@ -38,16 +38,16 @@ enum GnssType
     GAL_SYS = 4;
 }
 
-//type of pseudo-range
-enum PseudoType
+//type of pseudo-range  伪距类型
+enum PseudoType  
 {
     CODE_UNKNOWN = 0;
-    CORSE_CODE = 1;
-    PRECISION_CODE = 2;
+    CORSE_CODE = 1;   // C/A码(粗码、捕捉码)，仅在L1载波上做调变，一般用于民间使用
+    PRECISION_CODE = 2;  // P码（精码），同时采用L1、L2载波变
 }
 
 //This message defines one band observation of a certain satellite
-message BandObservation
+message BandObservation  //某个卫星携带的频段观测值
 {
     //observation on a certain frequency band
     optional GnssBandID band_id = 1 [default = BAND_UNKNOWN];
@@ -56,26 +56,26 @@ message BandObservation
     //unit in meter
     optional double pseudo_range = 4;
     //unit in cycle
-    optional double carrier_phase = 5;
+    optional double carrier_phase = 5;   //载波相位
     //Indicator of losing tracking of the signal
-    optional uint32 loss_lock_index = 6;
+    optional uint32 loss_lock_index = 6;  //信号丢失跟踪指示器
     //unit in /s
     optional double doppler = 7;
     //Signal strength: signal noise ratio or carrier noise ratio
-    optional float snr = 8;
+    optional float snr = 8;    //信号强度：信噪比
 }
 
 //This message defines one satellite observation of a certain epoch
-message SatelliteObservation
+message SatelliteObservation  //在某一个时代一个卫星的观测值
 {
-    optional uint32 sat_prn = 1;
+    optional uint32 sat_prn = 1;  //卫星伪随机码
     optional GnssType sat_sys = 2 [default = GPS_SYS];
-    optional uint32 band_obs_num = 3;
-    repeated BandObservation band_obs = 4;
+    optional uint32 band_obs_num = 3;  //观测的频段数量
+    repeated BandObservation band_obs = 4;  //频段观测值，相当于是卫星携带的信号
 }
 
 //This message defines one epoch observation on a certain time of a receiver
-message EpochObservation
+message EpochObservation  //一个接收机在某一段时间里得到的一个时代观测值
 {
     //Unique id to a certain receiver
     //0 for rover, otherwise for baser, supporting multi-baser mode
@@ -93,17 +93,18 @@ message EpochObservation
     //Health indicator: 0 for healthy while 1 for bad observation
     optional uint32 health_flag = 8 [default = 0];
     //Number of observed satellites
-    optional uint32 sat_obs_num = 9;
+    optional uint32 sat_obs_num = 9;  //观测到的卫星数量
     //Group of observed satellite observation
-    repeated SatelliteObservation sat_obs = 10;
+    repeated SatelliteObservation sat_obs = 10;  //卫星组
 }
 
+//卫星星历：是描述卫星轨道的信息，以星历参数的形式提供。星历参数包括开普勒轨道6参数、轨道摄动9参数和时间2参数
 //This message defines main six keppler orbit parameters and perturbations,
 //designed for gps, beidou, (also supporting gnss, galileo)
 message KepplerOrbit
 {
     optional GnssType gnss_type = 1 [default = GPS_SYS];
-    optional uint32 sat_prn = 2;
+    optional uint32 sat_prn = 2;  //卫星伪随机燥声码，简称伪随机码或者伪码（pseudo random noice）
     optional GnssTimeType gnss_time_type = 3 [default = GPS_TIME];
     //TOC: time of clock
     optional uint32 year = 4;
@@ -113,35 +114,35 @@ message KepplerOrbit
     optional uint32 minute = 8;
     optional double second_s = 9;
     //GNSS week number
-    optional uint32 week_num = 10;
+    optional uint32 week_num = 10;  //GPS星期数（从1980年1月6日子夜零点（UTC）起算的星期数）
     optional double reserved = 11;
-    optional double af0 = 12;               //clock correction(sec)
+    optional double af0 = 12;               //clock correction(sec)  时钟校正
     optional double af1 = 13;               //clock correction(sec/sec)
     optional double af2 = 14;               //clock correction(sec/sec2)
-    optional double iode = 15;              //Issue Of Data, Ephemeris in subframes 2 and 3
-    optional double deltan = 16;            //mean anomaly correction semi-circles per sec*pi = rads
-    optional double m0 = 17;                //mean anomaly at ref time semi-circles*pi = rads
-    optional double e = 18;                 //eccentricity
-    optional double roota = 19;             //sqr root a ( meters 1/2 )
-    optional double toe = 20;               //ref time (sec) of ephemeris
-    optional double toc = 21;               //ref time (sec) of clock
-    optional double cic = 22;               //harmonic correction term(rads)
+    optional double iode = 15;              //Issue Of Data, Ephemeris in subframes 2 and 3  在子帧2和3数据之间的星历，卫星发射信号中的导航电文第二数据模块中的内容
+    optional double deltan = 16;            //mean anomaly correction semi-circles per sec*pi = rads  （这个和下面这个是开普勒6参数之一）
+    optional double m0 = 17;                //mean anomaly at ref time semi-circles*pi = rads  某个参考时间的平近点角（卫星以平均角速度运行的角度）
+    optional double e = 18;                 //eccentricity  偏心率 （开普勒6参数之一）
+    optional double roota = 19;             //sqr root a ( meters 1/2 )  方根a（开普勒6参数之一）
+    optional double toe = 20;               //ref time (sec) of ephemeris  某参考时间的星历  （时间二参数）
+    optional double toc = 21;               //ref time (sec) of clock  某参考时间的时钟
+    optional double cic = 22;               //harmonic correction term(rads)  谐波校正项目，属于轨道摄动九参数之一，下面5个都是
     optional double crc = 23;               //harmonic correction term(meters)
     optional double cis = 24;               //harmonic correction term(rads)
     optional double crs = 25;               //harmonic correction term(meters)
     optional double cuc = 26;               //harmonic correction term(rads)
     optional double cus = 27;               //harmonic correction term(rads)
-    optional double omega0 = 28;            //longitude  of ascending node semi-circles*pi = rads
-    optional double omega = 29;             //argument of perigee semi-circles*pi
-    optional double i0 = 30;                //inclination angle at ref time semi-circles*pi
-    optional double omegadot = 31;          //rate of right ascension semi-circles/sec*pi
-    optional double idot = 32;              //rate of inclination semi-circles/sec*pi
-    optional double codesonL2channel  = 33; //pseudo range codes on L2
-    optional uint32 L2Pdataflag = 34;       //data flag of L2P
-    optional uint32 accuracy = 35;          //user range accuracy
+    optional double omega0 = 28;            //longitude  of ascending node semi-circles*pi = rads  升交点经度：决定轨道平面的空间位置
+    optional double omega = 29;             //argument of perigee semi-circles*pi   近地点角距（开普勒6参数之一w):决定近地点在轨道上的位置
+    optional double i0 = 30;                //inclination angle at ref time semi-circles*pi   轨道平面倾斜角（开普勒6参数之一）：决定轨道平面的空间位置
+    optional double omegadot = 31;          //rate of right ascension semi-circles/sec*pi   赤经率（开普勒6参数之一）：决定轨道平面的空间位置
+    optional double idot = 32;              //rate of inclination semi-circles/sec*pi  轨道平面倾斜度
+    optional double codesonL2channel  = 33; //pseudo range codes on L2  在L2频道的伪距码
+    optional uint32 L2Pdataflag = 34;       //data flag of L2P  L2P数据标志
+    optional uint32 accuracy = 35;          //user range accuracy  用户测距精度
     optional uint32 health = 36;            //satellite health: 0=good,1=bad
-    optional double tgd = 37;               //group delay (s)
-    optional double iodc = 38;              //Issue Of Data, Clock
+    optional double tgd = 37;               //group delay (s)  群延时
+    optional double iodc = 38;              //Issue Of Data, Clock  时钟数据
 }
 
 //This message defines orbit parameters of GLONASS
@@ -191,7 +192,16 @@ message GlonassOrbit
 //This message encapsulates keppler orbit message and glonass message
 message GnssEphemeris
 {
-    optional GnssType gnss_type = 1 [default = GLO_SYS];
+    optional GnssType gnss_type = 1 [default = GLO_SYS];  //gnss广播星历类型默认为glonass(伽利略系统)
     optional KepplerOrbit keppler_orbit = 2;
     optional GlonassOrbit glonass_orbit = 3;
 }
+
+
+//2 GPS/GLONASS时空统一
+
+//GPS系统采用GPST，起算历元为1980年1月1日0时（UTC时间），为了保证GPST的连续性，它不进行跳秒调整，与国际原子时保持固定的整秒差19s。GLONASS的时间框架与GPS的定义不同，它采用GLONASST，该时间系统与莫斯科地区的世界协调时UTC（SU）保持一致，存在3小时的地方时差,与GPST不同的是，GLONASST与UTC(SU)同步跳秒，因而GLONASST与国际原子时没有固定的整秒差。实际上，接收机接收到的GLONASS导航文件中的参数信息并非建立在GLONASST下，而是UTC。通过文献[10]可得GPST与GLONASS系统的间转换关系：
+
+//(1)其中，n为国际UTC与AIT(原子时)之间的调整参数。然而，GLONASST的起算历元从UTC时1996年起，4年一周期。所以在解算时，顾及该条件，判断当前观测时间的起算历元，起算年后的闰秒不予考虑在内，即对于不同年份的观测数据，n的值不尽相同。
+
+//与卫星导航系统的时间系统的维持一样，各导航系统为保证系统独立性和产品一致性，均定义了各自的坐标参考框架，GPS系统广播星历基于WGS84坐标系，精密星历则采用IGS系列参考框架；GLONASS系统广播星历基于PZ90坐标系。在坐标统一方面，PZ-90到WGS-84的转化按MCC得到的目前国际最高精度的布尔萨七参数改正模型进行转化[11]，其七参数改正公式为：(2)

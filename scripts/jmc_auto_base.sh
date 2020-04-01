@@ -407,8 +407,8 @@ function run() {
 check_in_docker
 create_data_dir
 
-if [ -z $JMC_AUTO_BASE_SOURCED ]; then
+#if [ -z $JMC_AUTO_BASE_SOURCED ]; then
   set_lib_path
   determine_bin_prefix
   export JMC_AUTO_BASE_SOURCED=1
-fi
+#fi

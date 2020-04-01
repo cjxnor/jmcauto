@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2018 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2018 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -46,8 +46,8 @@ Status LocalizationInteg::Init(
 
 void LocalizationInteg::PcdProcess(const sensor_msgs::PointCloud2& message) {
   LidarFrame lidar_frame;
-  LidarMsgTransfer::Transfer(message, &lidar_frame);
-  localization_integ_impl_->PcdProcess(lidar_frame);
+  LidarMsgTransfer::Transfer(message, &lidar_frame); //将点云集的详细消息重新转化排列出来(比如x\y\z\intensity)
+  localization_integ_impl_->PcdProcess(lidar_frame);  //再将组织排列好的一帧点云数据，放进lidar_data队列中
   return;
 }
 
@@ -60,8 +60,8 @@ void LocalizationInteg::RawImuProcessFlu(const drivers::gnss::Imu& imu_msg) {
 
 void LocalizationInteg::RawImuProcessRfu(const drivers::gnss::Imu& imu_msg) {
   ImuData imu;
-  TransferImuRfu(imu_msg, &imu);
-  localization_integ_impl_->RawImuProcessRfu(imu);
+  TransferImuRfu(imu_msg, &imu); //将raw imu坐标系下的线加速度和角速度转为右前上坐标系下的值
+  localization_integ_impl_->RawImuProcessRfu(imu); //将imu数据放进imu_data队列中
   return;
 }
 

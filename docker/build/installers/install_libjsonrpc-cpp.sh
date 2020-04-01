@@ -21,7 +21,7 @@ set -e
 
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
-wget https://apollocache.blob.core.windows.net/apollo-cache/libjsonrpc-cpp.tar.gz
+#wget https://apollocache.blob.core.windows.net/apollo-cache/libjsonrpc-cpp.tar.gz
 tar zxf libjsonrpc-cpp.tar.gz
 mv libjsonrpc-cpp/bin/* /usr/local/bin/
 mv libjsonrpc-cpp/include/* /usr/local/include/

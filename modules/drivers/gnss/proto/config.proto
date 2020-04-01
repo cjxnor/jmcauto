@@ -57,7 +57,7 @@ message Stream {
 
 // Device-specific configuration.
 message NovatelConfig {
-  // See Page 75 of SPAN on OEM6 Firmware Reference Manual for details.
+  // See Page 75 of SPAN on OEM6 Firmware Reference Manual for details.  详见OEM6固件参考手册第75页
   optional int32 imu_orientation = 1 [default = 5];
 }
 

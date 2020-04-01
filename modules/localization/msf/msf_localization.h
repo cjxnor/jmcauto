@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -77,7 +77,7 @@ class MSFLocalization : public LocalizationBase {
  private:
   jmc_auto::common::Status Init();
   void InitParams();
-  void OnPointCloud(const sensor_msgs::PointCloud2 &message);
+  void OnVLP16PointCloud(const sensor_msgs::PointCloud2 &message);
   void OnRawImu(const drivers::gnss::Imu &imu_msg);
   void OnGnssRtkObs(const drivers::gnss::EpochObservation &raw_obs_msg);
   void OnGnssRtkEph(const drivers::gnss::GnssEphemeris &gnss_orbit_msg);
@@ -106,7 +106,7 @@ class MSFLocalization : public LocalizationBase {
 
   // FRIEND_TEST(MSFLocalizationTest, InitParams);
 
-  // rotation from the vehicle coord to imu coord
+  // rotation from the vehicle coord to imu coord  从车辆坐标到imu坐标的旋转
   Eigen::Quaternion<double> imu_vehicle_quat_;
 };
 

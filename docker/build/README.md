@@ -1,10 +1,18 @@
 # Docker image build process
 
+## Pre download
+
+```bash
+scp -r caros@10.89.114.243:/mnt/drivers/ /jmcauto/docker/build/
+scp -r caros@10.89.114.243:/mnt/yolo_camera_detector /jmcauto/docker/build/
+```
+
 ## Usage
 
 Simply run
 ```bash
 ./build_dev.sh ./dev.x86_64.dockerfile
+./build_dev.sh ./yolo.dockerfile
 ```
 
 ## Add new installer

@@ -27,7 +27,7 @@ add-apt-repository -y ppa:ubuntu-toolchain-r/test
 apt-get update -y
 apt-get install -y --only-upgrade libstdc++
 
-wget https://apollocache.blob.core.windows.net/apollo-docker/snowboy.tar.gz
+#wget https://apollocache.blob.core.windows.net/apollo-docker/snowboy.tar.gz
 tar xzf snowboy.tar.gz
 mkdir -p /usr/local/jmc_auto
 mv snowboy /usr/local/jmc_auto/

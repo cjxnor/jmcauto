@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -90,7 +90,7 @@ Rtcm3Parser::Rtcm3Parser(bool is_base_station) {
 }
 
 bool Rtcm3Parser::SetStationPosition() {
-  auto iter = station_location_.find(rtcm_.staid);
+  auto iter = station_location_.find(rtcm_.staid);  //找到站的ID号
   if (iter == station_location_.end()) {
     AWARN << "Station " << rtcm_.staid << " has no location info.";
     return false;
@@ -235,29 +235,29 @@ bool Rtcm3Parser::ProcessObservation() {
   }
 
   observation_.Clear();
-  SetStationPosition();
+  SetStationPosition();  //设置站位置坐标信息
   if (!is_base_station_) {
-    observation_.set_receiver_id(0);
+    observation_.set_receiver_id(0);  //如果不是基站，则观测值接收机ID为0
   } else {
-    observation_.set_receiver_id(rtcm_.staid + 0x80000000);
+    observation_.set_receiver_id(rtcm_.staid + 0x80000000);  //否则就有基站，基站的接收机的ID号
   }
 
   // set time
-  SetObservationTime();
+  SetObservationTime();   //设置观测值时间
 
   // set satellite obs
-  observation_.set_sat_obs_num(rtcm_.obs.n);
+  observation_.set_sat_obs_num(rtcm_.obs.n);  //设置观测的数据数量
   observation_.set_health_flag(rtcm_.stah);
 
   for (int i = 0; i < rtcm_.obs.n; ++i) {
     int prn = 0;
     int sys = 0;
 
-    sys = satsys(rtcm_.obs.data[i].sat, &prn);
+    sys = satsys(rtcm_.obs.data[i].sat, &prn);  //观测数据的卫星频段，是GPS还是BD或者是伽利略等
 
     jmc_auto::drivers::gnss::GnssType gnss_type;
 
-    // transform sys to local sys type
+    // transform sys to local sys type  转换卫星频段ID到当地的gnss型号
     if (!gnss_sys_type(sys, &gnss_type)) {
       return false;
     }

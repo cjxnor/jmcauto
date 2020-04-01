@@ -40,6 +40,8 @@ ros_param_server.pid
 .master_snapshot
 
 # third_party
+docker/build/drivers
+docker/build/yolo_camera_detector
 third_party/ros
 third_party/ros_aarch64/
 third_party/ros_x86_64/

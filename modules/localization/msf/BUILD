@@ -42,20 +42,6 @@ cc_library(
     ],
 )
 
-cc_test(
-    name = "msf_localization_test",
-    size = "small",
-    srcs = [
-        "msf_localization_test.cc",
-    ],
-    data = ["//modules/localization:localization_testdata"],
-    deps = [
-        ":msf_localization",
-        "//modules/common:log",
-        "//modules/common/time",
-        "//modules/common/util",
-        "@gtest//:main",
-    ],
-)
+
 
 cpplint()

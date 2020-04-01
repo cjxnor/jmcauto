@@ -309,7 +309,7 @@ extern int input_rtcm3(rtcm_t *rtcm, unsigned char data)
 {
     trace(5,"input_rtcm3: data=%02x\n",data);
     
-    /* synchronize frame */
+    /* synchronize frame */ //同步帧
     if (rtcm->nbyte==0) {
         if (data!=RTCM3PREAMB) return 0;
         rtcm->buff[rtcm->nbyte++]=data;
@@ -319,7 +319,7 @@ extern int input_rtcm3(rtcm_t *rtcm, unsigned char data)
     rtcm->buff[rtcm->nbyte++]=data;
 
     if (rtcm->nbyte==3) {
-        rtcm->len=getbitu(rtcm->buff,14,10)+3; /* length without parity */
+        rtcm->len=getbitu(rtcm->buff,14,10)+3; /* length without parity */  //无奇偶校验的长度
     }
     if (rtcm->nbyte<3||rtcm->nbyte<rtcm->len+3) return 0;
     rtcm->nbyte=0;

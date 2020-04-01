@@ -21,7 +21,7 @@ set -e
 
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
-wget http://ab-initio.mit.edu/nlopt/nlopt-2.4.2.tar.gz
+#wget http://ab-initio.mit.edu/nlopt/nlopt-2.4.2.tar.gz
 tar xzf nlopt-2.4.2.tar.gz
 pushd nlopt-2.4.2
 ./configure --enable-shared
