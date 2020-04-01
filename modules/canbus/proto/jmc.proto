@@ -1,6 +1,6 @@
 syntax = "proto2";
 
-package apollo.canbus;
+package jmc_auto.canbus;
 
 message Control_command_115 {
 // Control Message
@@ -233,7 +233,7 @@ message Ecu_status_2_516 {
   optional double battery_voltage = 2;
   // Current battery current (BMS status) [A] [-60|60]
   optional double battery_current = 3;
-  // Current battery temperature (BMS status) [¡É] [-40|110]
+  // Current battery temperature (BMS status) [ï¿½ï¿½] [-40|110]
   optional int32 battery_temperature = 4;
 }
 
