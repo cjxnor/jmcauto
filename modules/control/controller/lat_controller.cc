@@ -500,7 +500,6 @@ void LatController::ComputeLateralErrors(
 
   const double heading_error = common::math::NormalizeAngle(theta - target_point.path_point().theta());
   debug->set_heading_error(heading_error);
-
   auto lateral_error_rate = linear_v * std::sin(heading_error);
   debug->set_lateral_error_rate(lateral_error_rate);//横向误差变化率
 
