@@ -230,7 +230,7 @@ Status LatController::Init(const ControlConf *control_conf) {
   LoadLatGainScheduler(lat_controller_conf);
   LogInitParameters();
   return Status::OK();
-  AINFO << "Lat init succeed!"
+  AINFO << "Lat init succeed!";
 }
 
 void LatController::CloseLogFile() {
@@ -297,14 +297,14 @@ Status LatController::ComputeControlCommand(
         matrix_q_(2, 2) *
         heading_err_interpolation_->Interpolate(
             VehicleStateProvider::instance()->linear_velocity());
-    AINFO << "Q(0) = " << matrix_q_updated(0,0) ;
-    AINFO << "Q(2) = " << matrix_q_updated(2,2) ;
+    AINFO << "Q(0) = " << matrix_q_updated_(0, 0) ;
+    AINFO << "Q(2) = " << matrix_q_updated_(2, 2) ;
     common::math::SolveLQRProblem(matrix_adc_, matrix_bdc_, matrix_q_updated_,
                                   matrix_r_, lqr_eps_, lqr_max_iteration_,
                                   &matrix_k_);
   } else {
-    AINFO << "Q(0) = " << matrix_q_updated(0,0) ;
-    AINFO << "Q(2) = " << matrix_q_updated(2,2) ;
+    AINFO << "Q(0) = " << matrix_q_updated_(0, 0) ;
+    AINFO << "Q(2) = " << matrix_q_updated_(2, 2) ;
     common::math::SolveLQRProblem(matrix_adc_, matrix_bdc_, matrix_q_,
                                   matrix_r_, lqr_eps_, lqr_max_iteration_,
                                   &matrix_k_);
@@ -434,7 +434,7 @@ void LatController::UpdateState(SimpleLateralDebug *debug) {
         cos_matched_theta * dy - sin_matched_theta * dx;//预瞄横向误差
     matrix_state_(basic_state_size_ + i, 0) = preview_d_error;//在X的下一行增加预瞄横向误差
   }
-  AINFO << "Update state X succeed!"
+  AINFO << "Update state X succeed!";
 }
 
 void LatController::UpdateMatrix() {

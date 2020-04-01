@@ -165,7 +165,7 @@ void LidarProcessSubnode::OnPointCloud(
       sensor_msgs::PointCloud2 output;
       pcl::toROSMsg(*roi_cloud, output);
       output.header.frame_id = "velodyne";
-      roi_cloud_pub.publish(output);
+      roi_cloud_pub_.publish(output);
     //
   ADEBUG << "call roi_filter succ. The num of roi_cloud is: "
          << roi_cloud->points.size();

@@ -101,7 +101,8 @@ Status ControllerAgent::ComputeControlCommand(
     const localization::LocalizationEstimate *localization,
     const canbus::Chassis *chassis, const planning::ADCTrajectory *trajectory,
     control::ControlCommand *cmd) {
-  const double control_compute_time_ = 0.0 ;
+//  const double control_compute_time_ = 0.0 ;
+    double control_compute_time_ = 0.0 ;
   for (auto &controller : controller_list_) {
     AINFO << "controller:" << controller->Name() << " processing ...";
     double start_timestamp = Clock::NowInSeconds();//strat time
