@@ -204,7 +204,7 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
     control_command->set_throttle(0);
     control_command->set_brake(control_conf_.soft_estop_brake());
     control_command->set_gear_location(Chassis::GEAR_DRIVE);
-    AINFO << control_command->ShortDebugString ;
+    AINFO << control_command->ShortDebugString() ;
   }
   // check signal
   if (trajectory_.decision().has_vehicle_signal())
