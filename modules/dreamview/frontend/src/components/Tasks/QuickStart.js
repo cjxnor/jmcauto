@@ -32,7 +32,7 @@ export default class QuickStarter extends React.Component {
     constructor(props) {
         super(props);
 
-        this.utterance = window.speechSynthesis ? new SpeechSynthesisUtterance() : null;
+        // this.utterance = window.speechSynthesis ? new SpeechSynthesisUtterance() : null;
 
         this.rtKRecord = {
             "Start": () => {
@@ -79,17 +79,17 @@ export default class QuickStarter extends React.Component {
     }
 
     componentWillUpdate() {
-        if (this.utterance) {
-            window.speechSynthesis.cancel();
-        }
+        // if (this.utterance) {
+        //     window.speechSynthesis.cancel();
+        // }
     }
 
-    speechSynthesis(phrase) {
-        if (this.utterance) {
-            this.utterance.text = phrase;
-            window.speechSynthesis.speak(this.utterance);
-        }
-    }
+    // speechSynthesis(phrase) {
+    //     if (this.utterance) {
+    //         this.utterance.text = phrase;
+    //         // window.speechSynthesis.speak(this.utterance);
+    //     }
+    // }
 
     render() {
         const { hmi } = this.props.store;

@@ -46,7 +46,7 @@ options:
     showModuleController: false
     showMenu: false
     showPOI: false
-    enableVoiceCommand: false
+    # enableVoiceCommand: false
     showPNCMonitor: false
     showRouteEditingBar: false
     showDataRecorder: false
@@ -100,4 +100,4 @@ debug:
   autoMonitorMessage: false
   performanceMonitor: false
 server:
-  port: 8888
+  port: 8889

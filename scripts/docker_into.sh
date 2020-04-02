@@ -128,7 +128,7 @@ function stop(){
         docker stop ${JMC_AUTO_VOLUME} 1>/dev/null
 	if [ $? -eq 0 ];then
 	    printf "\033[32m[DONE]\033[0m\n"
-	    docker rm -f ${JMC_AUTO_VOLUME} 1>/dev/null
+	    docker rm -vf ${JMC_AUTO_VOLUME} 1>/dev/null
 	else
 	    printf "\033[31m[FAILED]\033[0m\n"
 	fi

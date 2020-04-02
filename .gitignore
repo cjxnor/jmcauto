@@ -46,6 +46,7 @@ third_party/ros
 third_party/ros_aarch64/
 third_party/ros_x86_64/
 modules/ros/third_party/fast-rtps
+modules/dreamview/fronted/node_modules
 
 # Data
 data/prediction

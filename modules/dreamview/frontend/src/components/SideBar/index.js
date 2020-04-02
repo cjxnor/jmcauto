@@ -30,11 +30,11 @@ export default class SideBar extends React.Component {
             <div className="side-bar">
                 <ButtonPanel settings={settings} />
                 <div className="sub-button-panel">
-                    <SecondaryButton
+                    {/* <SecondaryButton
                         panelLabel="Voice Command"
                         disabled={settings.enableVoiceCommand.disabled}
                         onClick={settings.enableVoiceCommand.onClick}
-                        active={settings.enableVoiceCommand.active} />
+                        active={settings.enableVoiceCommand.active} /> */}
                     <SecondaryButton
                         panelLabel="Default Routing"
                         disabled={settings.showPOI.disabled}
