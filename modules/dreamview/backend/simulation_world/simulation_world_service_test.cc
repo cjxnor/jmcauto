@@ -554,6 +554,10 @@ TEST_F(SimulationWorldServiceTest, UpdateControlCommandWithSimpleMpc) {
   const double lateral_error = 0.014176;
   control_command.mutable_header()->set_timestamp_sec(3000);
   auto* debug = control_command.mutable_debug();
+  auto* simple_mpc = debug->mutable_simple_mpc_debug();
+  simple_mpc->set_station_error(station_error);
+  simple_mpc->set_heading_error(heading_error);
+  simple_mpc->set_lateral_error(lateral_error);
   sim_world_service_->UpdateSimulationWorld(control_command);
 
   // Verify

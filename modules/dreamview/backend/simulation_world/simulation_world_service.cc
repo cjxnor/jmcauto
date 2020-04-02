@@ -984,6 +984,17 @@ void SimulationWorldService::UpdateSimulationWorld(
       if (simple_lat.has_lateral_error()) {
         control_data->set_lateral_error(simple_lat.lateral_error());
       }
+    } else if (debug.has_simple_mpc_debug()) {
+      auto &simple_mpc = debug.simple_mpc_debug();
+      if (simple_mpc.has_station_error()) {
+        control_data->set_station_error(simple_mpc.station_error());
+      }
+      if (simple_mpc.has_heading_error()) {
+        control_data->set_heading_error(simple_mpc.heading_error());
+      }
+      if (simple_mpc.has_lateral_error()) {
+        control_data->set_lateral_error(simple_mpc.lateral_error());
+      }
     }
   }
 }
