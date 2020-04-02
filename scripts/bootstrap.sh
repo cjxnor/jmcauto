@@ -41,7 +41,7 @@ function start() {
     supervisorctl start dreamview
     supervisorctl status dreamview | grep RUNNING > /dev/null
     if [ $? -eq 0 ]; then
-        echo "Dreamview is running at http://localhost:8888"
+        echo "Dreamview is running at http://localhost:8889"
     fi
 }
 
