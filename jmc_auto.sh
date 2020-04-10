@@ -121,14 +121,10 @@ function build() {
     JOB_ARG="--jobs=3"
   fi
 
-  if [ "$1" == "gnss" ]; then
-    build_gnss
-  else
-    generate_build_targets $1
-    echo "$BUILD_TARGETS" | xargs bazel build $JOB_ARG $DEFINES -c $BUILD_CMD
-    if [ $? -ne 0 ]; then
-      fail 'Build failed!'
-    fi
+  generate_build_targets $1
+  echo "$BUILD_TARGETS" | xargs bazel build $JOB_ARG $DEFINES -c $BUILD_CMD
+  if [ $? -ne 0 ]; then
+    fail 'Build failed!'
   fi
 
   # Build python proto
@@ -235,68 +231,6 @@ function version() {
   date=$(git log -1 --pretty=%cd)
   echo "Commit: ${commit}"
   echo "Date: ${date}"
-}
-
-function build_gnss() {
-  CURRENT_PATH=$(pwd)
-  if [ -d "${ROS_ROOT}" ]; then
-    ROS_PATH="${ROS_ROOT}/../.."
-  else
-    warning "ROS not found. Check /home/tmp/ros first."
-    exit 1
-  fi
-
-  source "${ROS_PATH}/setup.bash"
-  if [ -e './bazel-out/host/bin/external/com_github_google_protobuf/protoc' ]; then
-    PROTOC='./bazel-out/host/bin/external/com_github_google_protobuf/protoc'
-  elif [ -e './bazel-out/host/bin/external/com_google_protobuf/protoc' ]; then
-    PROTOC='./bazel-out/host/bin/external/com_google_protobuf/protoc'
-  else
-  PROTOC='protoc'
-  fi
-
-  ${PROTOC} modules/common/proto/error_code.proto --cpp_out=./
-  ${PROTOC} modules/common/proto/header.proto --cpp_out=./
-  ${PROTOC} modules/common/proto/geometry.proto --cpp_out=./
-  ${PROTOC} modules/common/proto/gnss_status.proto --cpp_out=./
-
-  ${PROTOC} modules/localization/proto/imu.proto --cpp_out=./
-  ${PROTOC} modules/localization/proto/gps.proto --cpp_out=./
-  ${PROTOC} modules/localization/proto/pose.proto --cpp_out=./
-
-  ${PROTOC} modules/drivers/gnss/proto/gnss.proto --cpp_out=./
-  ${PROTOC} modules/drivers/gnss/proto/imu.proto --cpp_out=./
-  ${PROTOC} modules/drivers/gnss/proto/ins.proto --cpp_out=./
-  ${PROTOC} modules/drivers/gnss/proto/config.proto --cpp_out=./
-  ${PROTOC} modules/drivers/gnss/proto/gpgga.proto --cpp_out=./
-  ${PROTOC} modules/drivers/gnss/proto/gnss_best_pose.proto --cpp_out=./
-
-  cd modules
-  catkin_make_isolated --install --source drivers \
-    --install-space "${ROS_PATH}" -DCMAKE_BUILD_TYPE=Release \
-    --cmake-args --no-warn-unused-cli
-
-  if [ $? -ne 0 ]; then
-    ISFAIL=1
-  fi
-
-  find "${ROS_PATH}" -name "*.pyc" -print0 | xargs -0 rm -rf
-  cd -
-
-  rm -rf modules/common/proto/*.pb.cc
-  rm -rf modules/common/proto/*.pb.h
-  rm -rf modules/drivers/gnss/proto/*.pb.cc
-  rm -rf modules/drivers/gnss/proto/*.pb.h
-  rm -rf modules/localization/proto/*.pb.cc
-  rm -rf modules/localization/proto/*.pb.h
-
-  rm -rf modules/.catkin_workspace
-  rm -rf modules/build_isolated/
-  rm -rf modules/devel_isolated/
-
-  if [ "${ISFAIL}" == 1 ]; then
-    fail 'Build failed!'
-  fi
 }
 
 function build_velodyne() {
