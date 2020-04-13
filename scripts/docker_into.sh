@@ -9,19 +9,6 @@ if [ -e /proc/sys/kernel ]; then
 fi
 
 source ${JMC_AUTO_ROOT_DIR}/scripts/jmc_auto_base.sh
-USER_FILE="${JMC_AUTO_ROOT_DIR}/.USER_NAME"
-if [ ! -e ${USER_FILE} ]; then
-    info "请输入用户名,用以区分docker镜像:"
-    read user_name
-    echo "$user_name" > $USER_FILE
-    JMC_AUTO_VOLUME=$(cat $USER_FILE)
-    stop
-fi
-JMC_AUTO_VOLUME=$(cat $USER_FILE)
-
-DOCKER_REPO=jmc/jmcauto
-ARCH=$(uname -m)
-#JMC_AUTO_VOLUME=jmc_auto_dev
 
 function local_volumes() {
     volumes="-v $JMC_AUTO_ROOT_DIR:/jmcauto \
@@ -36,7 +23,7 @@ function local_volumes() {
     echo "${volumes}"
 }
 
-function start(){
+function docker_start(){
     info "Start docker container \"${JMC_AUTO_VOLUME}\""
     local display=""
     if [[ -z ${DISPLAY} ]];then
@@ -73,7 +60,7 @@ function start(){
         -d \
         --privileged \
         --name ${JMC_AUTO_VOLUME} \
-        e DISPLAY=$display \
+        -e DISPLAY=$display \
         -e DOCKER_USER=$USER \
         -e USER=$USER \
         -e DOCKER_USER_ID=$USER_ID \
@@ -98,11 +85,11 @@ function start(){
 	ok "Successfully start"
     fi
 
-    into
+    docker_into
 
 }
 
-function into(){
+function docker_into(){
 
     info "Into..."
     xhost +local:root 1>/dev/null 2>&1
@@ -122,7 +109,7 @@ function into(){
 
 }
 
-function stop(){
+function docker_stop(){
 
     docker ps -a --format "{{.Names}}" | grep "${JMC_AUTO_VOLUME}" 1>/dev/null
     if [ $? == 0 ]; then
@@ -138,22 +125,36 @@ function stop(){
 
 }
 
+USER_FILE="${JMC_AUTO_ROOT_DIR}/.USER_NAME"
+if [ ! -e ${USER_FILE} ]; then
+    info "请输入用户名,用以区分docker镜像:"
+    read user_name
+    echo "$user_name" > $USER_FILE
+    JMC_AUTO_VOLUME=$(cat $USER_FILE)
+    docker_stop
+fi
+JMC_AUTO_VOLUME=$(cat $USER_FILE)
+
+DOCKER_REPO=jmc/jmcauto
+ARCH=$(uname -m)
+#JMC_AUTO_VOLUME=jmc_auto_dev
+
 case $1 in
     start)
-	start
+	docker_start
 	;;
     into)
-	into
+	docker_into
 	;;
     stop)
-	stop
+	docker_stop
 	;;
     *)
 	docker ps | grep "${JMC_AUTO_VOLUME}" 1>/dev/null
 	if [ $? == 0 ]; then
-    		into
+    		docker_into
 	else
-		stop
-    		start
+		docker_stop
+    		docker_start
 	fi
 esac
