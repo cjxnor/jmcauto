@@ -14,6 +14,8 @@ if [ ! -e ${USER_FILE} ]; then
     info "请输入用户名,用以区分docker镜像:"
     read user_name
     echo "$user_name" > $USER_FILE
+    JMC_AUTO_VOLUME=$(cat $USER_FILE)
+    stop
 fi
 JMC_AUTO_VOLUME=$(cat $USER_FILE)
 
@@ -71,7 +73,7 @@ function start(){
         -d \
         --privileged \
         --name ${JMC_AUTO_VOLUME} \
-        -e DISPLAY=$display \
+        e DISPLAY=$display \
         -e DOCKER_USER=$USER \
         -e USER=$USER \
         -e DOCKER_USER_ID=$USER_ID \
