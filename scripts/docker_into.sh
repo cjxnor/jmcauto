@@ -130,6 +130,7 @@ if [ ! -e ${USER_FILE} ]; then
     info "请输入用户名,用以区分docker镜像:"
     read user_name
     echo "$user_name" > $USER_FILE
+    echo "--dreamview_module_name=dreamview_$user_name" > ${JMC_AUTO_ROOT_DIR}/.DREAMVIEW.txt
     JMC_AUTO_VOLUME=$(cat $USER_FILE)
     docker_stop
 fi
