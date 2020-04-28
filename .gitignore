@@ -67,7 +67,7 @@ modules/tools/ota/vehicle_info.pb.txt
 docs/doxygen
 
 # Map data files
-#modules/map/data/*
+modules/map/data/*
 
 # python proto
 py_proto
