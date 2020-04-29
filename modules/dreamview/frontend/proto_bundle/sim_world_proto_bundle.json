@@ -233,7 +233,7 @@
                 },
                 "yieldedObstacle": {
                   "type": "bool",
-                  "id": 32,
+                  "id": 33,
                   "options": {
                     "default": false
                   }
@@ -277,6 +277,10 @@
                   "options": {
                     "default": 1
                   }
+                },
+                "disengageTypegear": {
+                  "type": "DisengageTypegear",
+                  "id": 32
                 }
               },
               "nested": {
@@ -301,6 +305,18 @@
                     "VEHICLE": 5,
                     "VIRTUAL": 6,
                     "CIPV": 7
+                  }
+                },
+                "DisengageTypegear": {
+                  "values": {
+                    "GEAR_NEUTRAL": 0,
+                    "GEAR_DRIVE": 1,
+                    "GEAR_REVERSE": 2,
+                    "GEAR_PARKING": 3,
+                    "GEAR_LOW": 4,
+                    "GEAR_INVALID": 5,
+                    "GEAR_NONE": 6,
+                    "GEAR_CHASSIS_ERROR": 7
                   }
                 }
               }
@@ -1022,7 +1038,8 @@
                         "MONITOR": 11,
                         "HMI": 12,
                         "RELATIVE_MAP": 13,
-                        "GNSS": 14
+                        "GNSS": 14,
+                        "REMOTECONTROL": 15
                       }
                     },
                     "LogLevel": {
@@ -1179,6 +1196,39 @@
         },
         "canbus": {
           "nested": {
+            "Signal": {
+              "fields": {
+                "turnSignal": {
+                  "type": "TurnSignal",
+                  "id": 1
+                },
+                "highBeam": {
+                  "type": "bool",
+                  "id": 2
+                },
+                "lowBeam": {
+                  "type": "bool",
+                  "id": 3
+                },
+                "horn": {
+                  "type": "bool",
+                  "id": 4
+                },
+                "emergencyLight": {
+                  "type": "bool",
+                  "id": 5
+                }
+              },
+              "nested": {
+                "TurnSignal": {
+                  "values": {
+                    "TURN_NONE": 0,
+                    "TURN_LEFT": 1,
+                    "TURN_RIGHT": 2
+                  }
+                }
+              }
+            },
             "Chassis": {
               "fields": {
                 "engineStarted": {
@@ -1353,7 +1403,8 @@
                     "COMPLETE_AUTO_DRIVE": 1,
                     "AUTO_STEER_ONLY": 2,
                     "AUTO_SPEED_ONLY": 3,
-                    "EMERGENCY_MODE": 4
+                    "EMERGENCY_MODE": 4,
+                    "REMOTE_MODE": 5
                   }
                 },
                 "ErrorCode": {

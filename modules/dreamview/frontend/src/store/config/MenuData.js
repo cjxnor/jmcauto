@@ -10,8 +10,7 @@ export default [
             4: 'Map'
         },
         supportInOfflineView: true,
-    },
-    {
+    },{
         id: 'perception',
         title: 'Perception',
         type: 'checkbox',

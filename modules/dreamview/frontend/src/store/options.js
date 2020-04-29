@@ -6,6 +6,7 @@ import MENU_DATA from 'store/config/MenuData';
 export default class Options {
     // Side Bar options
     @observable showModuleController = PARAMETERS.options.defaults.showModuleController;
+    @observable showRemote5G = PARAMETERS.options.defaults.showRemote5G;//曾体伟
     @observable showMenu = PARAMETERS.options.defaults.showMenu;
     @observable showRouteEditingBar = PARAMETERS.options.defaults.showRouteEditingBar;
     @observable showPOI = PARAMETERS.options.defaults.showPOI;
@@ -77,12 +78,13 @@ export default class Options {
 
     cameraAngleNames = null;
     mainSideBarOptions = ['showTasks', 'showModuleController',
-        'showMenu', 'showRouteEditingBar', 'showDataRecorder'];
+        'showMenu', 'showRouteEditingBar', 'showDataRecorder','showRemote5G'];//曾体伟
     // secondarySideBarOptions = ['showPOI', 'enableVoiceCommand'];
     secondarySideBarOptions = ['showPOI'];
     @computed get showTools() {
         return this.showTasks ||
                this.showModuleController ||
+               this.showRemote5G||//曾体伟
                this.showMenu ||
                this.showPOI ||
                this.showDataRecorder;
@@ -152,5 +154,47 @@ export default class Options {
 
     @action selectCamera(angleName) {
         this.cameraAngle = angleName;
+    }
+    //曾体伟
+    BatchAddToBasket() {
+        alert("diaoyongchenggong");
+        // let questionNums = '';
+        // const checkboxs = document.getElementsByName('question');
+        // for (let i = 0; i < checkboxs.length; i++) {
+        //     let isChecked = false;
+        //     if (checkboxs[i].checked) {
+        //         isChecked = true;
+        //         break;
+        //     }
+        // }
+        // if (!isChecked) {
+        //     alert('请至少选择一个选项');
+        //     return;
+        // }
+        // for (let i = 0; i < checkboxs.length; i++) {
+        //     if (checkboxs[i].checked) {
+        //         questionNums += checkboxs[i].id;
+        //         if (i < checkboxs.length - 1)
+        //         {
+        //             questionNums += ',';
+        //         }
+        //     }
+        // }
+        // alert('选项id：' + questionNums);
+    }
+
+    SelectAll(obj) {
+        alert("diaoyongchenggong");
+        if (obj.checked) {
+            const checkboxs = document.getElementsByName('question');
+            for (let i = 0; i < checkboxs.length; i++) {
+                checkboxs[i].checked = true;
+            }
+        } else {
+            const checkboxs = document.getElementsByName('question');
+            for (let i = 0; i < checkboxs.length; i++) {
+                checkboxs[i].checked = false;
+            }
+        }
     }
 }

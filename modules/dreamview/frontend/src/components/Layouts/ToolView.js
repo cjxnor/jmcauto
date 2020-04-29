@@ -6,11 +6,12 @@ import ModuleController from "components/ModuleController";
 import Menu from "components/SideBar/Menu";
 import POI from "components/SideBar/POI";
 import Tasks from "components/Tasks";
+import Remote5G from "components/Remote5G";
 
 @inject("store") @observer
 export default class ToolView extends React.Component {
     render() {
-        const { options, routeEditingManager, hmi } = this.props.store;
+        const { options, routeEditingManager, hmi,meters } = this.props.store;
 
         return (
             <div className="tools">
@@ -21,6 +22,7 @@ export default class ToolView extends React.Component {
                                          options={options}
                                          inNavigationMode={hmi.inNavigationMode} />}
                 {options.showDataRecorder && <DataRecorder />}
+                {options.showRemote5G && <Remote5G meters={meters} />}
             </div>
         );
     }

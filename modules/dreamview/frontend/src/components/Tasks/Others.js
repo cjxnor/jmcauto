@@ -3,7 +3,7 @@ import { inject, observer } from "mobx-react";
 
 import CheckboxItem from "components/common/CheckboxItem";
 import WS from "store/websocket";
-
+//5G按钮暂时没啥用
 @inject("store") @observer
 export default class Others extends React.Component {
     render() {
@@ -23,6 +23,10 @@ export default class Others extends React.Component {
                             onClick={() => {
                                 WS.dumpMessages();
                             }}>Dump Message</button>
+                    <button disabled={disablePanel}
+                            onClick={() => {
+                                WS.dumpMessages();
+                            }}>5G mode</button>
                     <CheckboxItem id={"showPNCMonitor"}
                                   title={"PNC Monitor"}
                                   isChecked={options.showPNCMonitor}

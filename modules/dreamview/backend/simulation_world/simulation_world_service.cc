@@ -121,6 +121,24 @@ Object::DisengageType DeduceDisengageType(const Chassis &chassis) {
   }
 }
 
+Object::DisengageTypegear DeduceDisengageTypegear(const Chassis &chassis) {
+  if (chassis.error_code() != Chassis::NO_ERROR) {
+    return Object::GEAR_CHASSIS_ERROR;
+  }
+  switch (chassis.gear_location()) {
+    case Chassis::GEAR_NEUTRAL:
+      return Object::GEAR_NEUTRAL;
+    case Chassis::GEAR_DRIVE:
+      return Object::GEAR_DRIVE;
+    case Chassis::GEAR_REVERSE:
+      return Object::GEAR_REVERSE;
+    case Chassis::GEAR_PARKING:
+      return Object::GEAR_PARKING;
+    default:
+      return Object::GEAR_NONE;
+  }
+}
+
 void SetObstacleType(const PerceptionObstacle &obstacle, Object *world_object) {
   if (world_object == nullptr) {
     return;
@@ -253,7 +271,7 @@ void SimulationWorldService::Update() {
     AdapterManager::GetRoutingResponse()->ClearData();
     AdapterManager::GetMonitor()->ClearData();
 
-    // Clears simulation world except for the car information.
+    // 清除除汽车信息之外的模拟世界。Clears simulation world except for the car information.
     auto car = world_.auto_driving_car();
     world_.Clear();
     *world_.mutable_auto_driving_car() = car;
@@ -444,10 +462,11 @@ void SimulationWorldService::UpdateSimulationWorld(const Chassis &chassis) {
   double kappa = std::tan(steering_angle / vehicle_param.steer_ratio()) /
                  vehicle_param.length();
   auto_driving_car->set_kappa(kappa);
-
+  auto_driving_car->set_disengage_typegear(DeduceDisengageTypegear(chassis));
   UpdateTurnSignal(chassis.signal(), auto_driving_car);
 
   auto_driving_car->set_disengage_type(DeduceDisengageType(chassis));
+  
 }
 
 Object &SimulationWorldService::CreateWorldObjectIfAbsent(
@@ -983,6 +1002,18 @@ void SimulationWorldService::UpdateSimulationWorld(
       }
       if (simple_lat.has_lateral_error()) {
         control_data->set_lateral_error(simple_lat.lateral_error());
+      }
+    } 
+    else if (debug.has_simple_mpc_debug()) {
+      auto &simple_mpc = debug.simple_mpc_debug();
+      if (simple_mpc.has_station_error()) {
+        control_data->set_station_error(simple_mpc.station_error());
+      }
+      if (simple_mpc.has_heading_error()) {
+        control_data->set_heading_error(simple_mpc.heading_error());
+      }
+      if (simple_mpc.has_lateral_error()) {
+        control_data->set_lateral_error(simple_mpc.lateral_error());
       }
     }
   }

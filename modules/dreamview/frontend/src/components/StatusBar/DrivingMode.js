@@ -4,7 +4,7 @@ import classNames from "classnames";
 export default class DrivingMode extends React.PureComponent {
     constructor(props) {
         super(props);
-        this.state={ };
+        this.state={ };//加的
 
         // this.utterance = window.speechSynthesis ? new SpeechSynthesisUtterance() : null;
     }
@@ -17,7 +17,7 @@ export default class DrivingMode extends React.PureComponent {
 
     render() {
         const { drivingMode, isAutoMode } = this.props;
-
+        // alert(drivingMode);
         // if (this.utterance) {
         //     this.utterance.text = `Entering to ${drivingMode} mode`;
         //     // window.speechSynthesis.speak(this.utterance);

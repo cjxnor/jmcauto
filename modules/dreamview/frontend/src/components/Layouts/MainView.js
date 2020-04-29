@@ -2,6 +2,7 @@ import React from "react";
 import { inject, observer } from "mobx-react";
 import Loadable from 'react-loadable';
 
+import Gifvehicle from "components/Gifvehicle";
 import RouteEditingBar from "components/RouteEditingBar";
 import StatusBar from "components/StatusBar";
 import Scene from "components/Scene";
@@ -26,7 +27,7 @@ class SensorCamera extends React.Component {
     }
 }
 
-@inject("store") @observer
+@inject("store") @observer//id进行定位
 class SceneView extends React.Component {
     render() {
         const { sceneDimension, meters, monitor,
@@ -35,14 +36,14 @@ class SceneView extends React.Component {
         return (
             <div className="main-view" style={{ height: sceneDimension.height }}>
                 <Scene  width={sceneDimension.width}
-                        height={sceneDimension.height}
-                        options={options}
-                        invisible={false} />
+                                height={sceneDimension.height}
+                                options={options}
+                                invisible={false} />
                 {options.showRouteEditingBar
                     ? <RouteEditingBar />
                     : <StatusBar meters={meters}
                                  trafficSignal={trafficSignal}
-                                 showNotification={!options.showTasks}
+                                 showNotification={!options.showTasks && !options.showRemote5G}
                                  monitor={monitor} />}
                 {options.showVideo && <SensorCamera />}
                 {OFFLINE_PLAYBACK && <PlaybackControls />}
@@ -67,3 +68,9 @@ export default class MainView extends React.Component {
     }
 }
 
+// {options.showRemote5G
+//     ? <Gifvehicle />
+//     : <Scene  width={sceneDimension.width}
+//                 height={sceneDimension.height}
+//                 options={options}
+//                 invisible={false} />}

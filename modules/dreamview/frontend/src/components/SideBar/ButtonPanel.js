@@ -7,7 +7,7 @@ import ModuleControllerIcon from "assets/images/sidebar/module_controller.png";
 import LayerMenuIcon from "assets/images/sidebar/layer_menu.png";
 import RouteEditingIcon from "assets/images/sidebar/route_editing.png";
 import DataRecorderIcon from "assets/images/sidebar/data_recorder.png";
-
+import Remote5GIcon from "assets/images/sidebar/data_recorder.png";
 class SideBarButton extends React.PureComponent {
     render() {
         const { disabled, onClick, active, label, extraClasses, iconSrc } = this.props;
@@ -56,6 +56,11 @@ export default class ButtonPanel extends React.PureComponent {
                                iconSrc={DataRecorderIcon}
                                onClick={settings.showDataRecorder.onClick}
                                active={settings.showDataRecorder.active} />
+                <SideBarButton label="5G remote"
+                               disabled={settings.showRemote5G.disabled}
+                               iconSrc={Remote5GIcon}
+                               onClick={settings.showRemote5G.onClick}
+                               active={settings.showRemote5G.active} />
             </div>
         );
     }

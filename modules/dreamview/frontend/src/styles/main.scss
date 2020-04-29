@@ -523,7 +523,74 @@ body {
             background-color: #30A5FF;
         }
     }
+    .Remote5G {
+        display: flex;
+        flex-flow: row nowrap;
+        align-items: stretch;
 
+        flex: 2 1 auto;
+
+        z-index: 10 !important;
+        margin-right: 3px;
+
+        overflow-y: hidden;
+        overflow-x: auto;
+        background: #1D2226;
+        color: #FFFFFF;
+        text-align: left;
+        white-space: nowrap;
+
+        .summary {
+            line-height: 50px;
+
+            @include small-screen {
+                line-height: 25px;
+            }
+
+            img {
+                position: relative;
+                width: 30px;
+                height: 30px;
+                transform: translate(-30%, 25%);
+
+                @include small-screen {
+                    width: 20px;
+                    height: 20px;
+                    transform: translate(-50%, 10%);
+                }
+            }
+
+            span {
+                padding-left: 10px;
+            }
+        }
+
+        /*  Radio button */
+        input[type="radio"] {
+            display: none;
+        }
+
+        .radio-selector-label {
+            display: inline-block;
+            position: relative;
+            transform: translate(65%, 30%);
+            box-sizing: border-box;
+            -webkit-box-sizing: border-box;
+            width: 25px;
+            height: 25px;
+            margin-right: 6px;
+            border-radius: 50%;
+            -webkit-border-radius: 50%;
+            background-color: #A0A0A0;
+            box-shadow: inset 1px 0 #A0A0A0;
+            border: 7px solid #3F4548;
+        }
+
+        input[type="radio"]:checked+.radio-selector-label {
+            border: 7px solid #0E3D62;
+            background-color: #30A5FF;
+        }
+    }
     .console {
         z-index: 10;
         position: relative;
@@ -953,6 +1020,179 @@ body {
                 right: 0px;
                 min-width: 70px;
                 text-align: right;
+            }
+
+            .warning {
+                color: rgb(180, 49, 49);
+            }
+        }
+    }
+
+    button {
+        flex: 1 1 0;
+
+        margin: 5px;
+        border: 0px;
+
+        min-width: 75px;
+        min-height: 40px;
+        max-height: 60px;
+
+        color: #999999;
+
+        border-bottom: 2px solid #1C9063;
+        background: linear-gradient(#000000, #111F1D);
+
+        outline: none;
+        cursor: pointer;
+    }
+
+    button:hover {
+        color: #FFFFFF;
+        background: #151E1B;
+    }
+
+    button:active {
+        background: rgba(35, 51, 45, 0.6);
+    }
+
+    button:disabled {
+        color: #999999;
+        border-color: #555555;
+        background: linear-gradient(rgba(0, 0, 0, 0.8), rgba(9, 17, 16, 0.8));
+        cursor: not-allowed
+    }
+
+    .disabled {
+        cursor: not-allowed;
+    }
+}
+
+.Remote5G {
+    display: flex;
+    flex-flow: row nowrap;
+    align-items: stretch;
+
+    flex: 1 1 auto;
+
+    z-index: 10;
+    margin-right: 3px;
+    overflow-x: auto;
+    overflow-y: hidden;
+
+
+    .command-group {
+        display: flex;
+        flex-flow: row nowrap;
+        justify-content: flex-start;
+
+        flex: 1 1 0;
+
+        min-height: 45px;
+        min-width: 130px;
+
+        .name {
+            width: 40px;
+            padding: 15px;
+        }
+    }
+
+    .start-auto-command {
+        flex: 2 2 0;
+
+        .start-auto-button {
+            max-height: unset;
+        }
+    }
+
+    .others {
+        min-width: 200px;//设置段落的最小宽度
+        max-width: 280px;//设置段落的最大宽度
+
+        @include small-screen {
+            min-width: 180px;
+            max-width: 260px;
+        }
+    }
+
+    .Carstatue {
+        flex: 1 1 auto;
+
+        border-right: 3px solid #000000;
+        padding: 15px 10px 25px 20px;
+        background: #1D2226;
+
+        @include small-screen {
+            padding: 15px 5px 15px 15px;
+        }
+
+        .card-header {
+            width: 100%;
+            padding-bottom: 15px;
+
+            span {
+                width: 200px;
+                border-bottom: 1px solid #999999;
+                padding: 10px 10px 10px 0px;
+
+                font-size: 18px;
+
+                @include small-screen {
+                    font-size: 16px;
+                }
+            }
+        }
+
+        .card-content-row {
+            display: flex;
+            flex-flow: row wrap;
+            align-content: flex-start;
+
+            overflow-x: hidden;
+            overflow-y: auto;
+            height: 85%;
+        }
+
+        .card-content-column {
+            display: flex;
+            flex-flow: column nowrap;
+
+            overflow-x: hidden;
+            overflow-y: auto;
+            height: 89%;
+        }
+        min-width: 265px;//宽度
+        line-height: 26px;//行高
+
+        .delay-item {
+            position: relative;
+            margin: 0px 10px;//外边距属性
+
+            .name {
+                display: inline-block;//设置段落生成一个行内框
+                
+                min-width: 140px;//宽度
+                color: #1C9063;
+                // text-align: left;//设置文本的对齐方式
+                font-size:200%;
+            }
+
+            .value {
+                display: inline-block;
+
+                position: absolute;
+                right: 0px;
+                min-width: 70px;
+                text-align: right;
+                font-size:200%;
+            }
+            .danwei {
+                display: inline-block;
+                position: absolute;
+                right: 0px;
+                min-width: 70px;
+                // text-align: right;
+                font-size:200%;
             }
 
             .warning {
