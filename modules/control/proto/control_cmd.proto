@@ -110,6 +110,7 @@ message SimpleLateralDebug {
   optional double steering_position = 15;
   optional double ref_speed = 16;
   optional double steer_angle_limited = 17;
+  optional double steer_targe_position_error = 18 ;
 }
 
 message InputDebug {

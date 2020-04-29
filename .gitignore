@@ -61,13 +61,12 @@ data/map_visual
 modules/data/conf/task_info_template.pb.txt
 modules/tools/ota/update.ini
 modules/tools/ota/vehicle_info.pb.txt
-.USER_NAME
 
 # Doxygen
 docs/doxygen
 
 # Map data files
-modules/map/data
+modules/map/data/*
 
 # python proto
 py_proto
