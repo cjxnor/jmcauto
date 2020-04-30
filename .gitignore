@@ -76,3 +76,7 @@ docs/demo_guide/*.bag
 
 # Cmake file
 modules/perception/cuda_util/cmake_build
+
+# User file
+.DREAMVIEW.txt
+.USER_NAME
