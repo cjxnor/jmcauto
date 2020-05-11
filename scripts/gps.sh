@@ -23,6 +23,8 @@ cd "${DIR}/.."
 
 source "${DIR}/jmc_auto_base.sh"
 
-# run function from jmc_auto_base.sh 
-# run command_name module_name 
-run_customized_path drivers/gnss gnss "$@" 
+setup_device
+
+# run function from jmc_auto_base.sh
+# run command_name module_name
+run_customized_path drivers/gnss gnss "$@"

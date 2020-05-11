@@ -165,6 +165,25 @@ function setup_device() {
   if [ ! -e /dev/nvidia-uvm-tools ];then
     sudo mknod -m 666 /dev/nvidia-uvm-tools c 243 1
   fi
+
+  #setup GPS device
+  if [ -e /dev/ttyUSB2 ]; then
+    chmod a+rw /dev/ttyUSB2
+  fi
+  if [ -e /dev/ttyUSB2 ]; then
+    chmod a+rw /dev/ttyUSB2
+    fi
+  if [ -e /dev/ttyUSB2 ]; then
+    chmod a+rw /dev/ttyUSB2
+  fi
+
+  # setup camera device
+  if [ -e /dev/camera/obstacle ]; then
+    chmod a+rw /dev/camera/obstacle
+  fi
+  if [ -e /dev/camera/trafficlights ]; then
+    chmod a+rw /dev/camera/trafficlights
+  fi
 }
 
 function decide_task_dir() {
