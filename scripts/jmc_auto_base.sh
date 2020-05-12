@@ -167,22 +167,22 @@ function setup_device() {
   fi
 
   #setup GPS device
-  if [ -e /dev/ttyUSB2 ]; then
-    chmod a+rw /dev/ttyUSB2
+  if [ -e /dev/ttyUSB0 ]; then
+    sudo chmod a+rw /dev/ttyUSB0
+  fi
+  if [ -e /dev/ttyUSB1 ]; then
+    sudo chmod a+rw /dev/ttyUSB1
   fi
   if [ -e /dev/ttyUSB2 ]; then
-    chmod a+rw /dev/ttyUSB2
-    fi
-  if [ -e /dev/ttyUSB2 ]; then
-    chmod a+rw /dev/ttyUSB2
+    sudo chmod a+rw /dev/ttyUSB2
   fi
 
   # setup camera device
   if [ -e /dev/camera/obstacle ]; then
-    chmod a+rw /dev/camera/obstacle
+    sudo chmod a+rw /dev/camera/obstacle
   fi
   if [ -e /dev/camera/trafficlights ]; then
-    chmod a+rw /dev/camera/trafficlights
+    sudo chmod a+rw /dev/camera/trafficlights
   fi
 }
 
