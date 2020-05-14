@@ -435,7 +435,7 @@ function main() {
     version)
       version
       ;;
-    usage)
+    help)
       print_usage
       ;;
     *)

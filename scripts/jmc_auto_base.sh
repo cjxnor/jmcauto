@@ -431,3 +431,31 @@ create_data_dir
   determine_bin_prefix
   export JMC_AUTO_BASE_SOURCED=1
 #fi
+
+#auto complete
+function _jmc_auto() {
+  cd ${JMC_AUTO_ROOT_DIR}/modules
+  COMPREPLY=()
+  local cur=${COMP_WORDS[COMP_CWORD]};
+  local com=${COMP_WORDS[COMP_CWORD-1]};
+  case $com in
+    build)
+      COMPREPLY=($(compgen -W '' -- $cur))
+      ;;
+    build_gpu)
+      ;;
+    build_py)
+      ;;
+    build_velodyne)
+      ;;
+    build_usbcam)
+      ;;
+    clean)
+      ;;
+    help)
+      ;;
+    esac
+    return 0
+}
+
+complete -o dirname -F _jmc_auto jmc_suto.sh
