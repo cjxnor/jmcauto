@@ -437,14 +437,14 @@ function _jmc_auto() {
   local cur=${COMP_WORDS[COMP_CWORD]};
   local prev=${COMP_WORDS[COMP_CWORD-1]};
 
-  if [[ ${prev} == "jmc_auto.sh" ]] ; then  
-    COMPREPLY=( $(compgen -W "build build_gpu build_velodyne build_usbcam clean help" -- ${cur}) )   
+  if [[ ${prev} == "jmc_auto.sh" ]] ; then
+    COMPREPLY=( $(compgen -W "build build_gpu build_velodyne build_usbcam clean help" -- ${cur}) )
     return 0
   fi
-  
+
   case $prev in
     build)
-      cd ${JMC_AUTO_ROOT_DIR}/modules 
+      cd ${JMC_AUTO_ROOT_DIR}/modules
       COMPREPLY=( $(compgen -o dirnames -- ${cur}) )
       ;;
     build_gpu)
@@ -473,3 +473,4 @@ function _jmc_auto() {
 }
 
 complete -o default -F _jmc_auto bash
+complete -F _jmc_auto jmc_auto.sh
