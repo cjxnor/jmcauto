@@ -446,14 +446,17 @@ function _jmc_auto() {
     build)
       cd ${JMC_AUTO_ROOT_DIR}/modules
       COMPREPLY=( $(compgen -o dirnames -- ${cur}) )
+      cd ${JMC_AUTO_ROOT_DIR}
       ;;
     build_gpu)
       cd ${JMC_AUTO_ROOT_DIR}/modules
       COMPREPLY=( $(compgen -o dirnames -- ${cur}) )
+      cd ${JMC_AUTO_ROOT_DIR}
       ;;
     build_py)
       cd ${JMC_AUTO_ROOT_DIR}/modules
       COMPREPLY=( $(compgen -o dirnames -- ${cur}) )
+      cd ${JMC_AUTO_ROOT_DIR}
       ;;
     build_velodyne)
       COMPREPLY=()
@@ -468,7 +471,6 @@ function _jmc_auto() {
       COMPREPLY=()
       ;;
     esac
-    cd ${JMC_AUTO_ROOT_DIR}
     return 0
 }
 
