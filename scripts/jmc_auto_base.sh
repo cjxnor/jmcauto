@@ -434,28 +434,42 @@ create_data_dir
 
 #auto complete
 function _jmc_auto() {
-  cd ${JMC_AUTO_ROOT_DIR}/modules
-  COMPREPLY=()
   local cur=${COMP_WORDS[COMP_CWORD]};
-  local com=${COMP_WORDS[COMP_CWORD-1]};
-  case $com in
+  local prev=${COMP_WORDS[COMP_CWORD-1]};
+
+  if [[ ${prev} == "jmc_auto.sh" ]] ; then  
+    COMPREPLY=( $(compgen -W "build build_gpu build_velodyne build_usbcam clean help" -- ${cur}) )   
+    return 0
+  fi
+  
+  case $prev in
     build)
-      COMPREPLY=($(compgen -W '' -- $cur))
+      cd ${JMC_AUTO_ROOT_DIR}/modules 
+      COMPREPLY=( $(compgen -o dirnames -- ${cur}) )
       ;;
     build_gpu)
+      cd ${JMC_AUTO_ROOT_DIR}/modules
+      COMPREPLY=( $(compgen -o dirnames -- ${cur}) )
       ;;
     build_py)
+      cd ${JMC_AUTO_ROOT_DIR}/modules
+      COMPREPLY=( $(compgen -o dirnames -- ${cur}) )
       ;;
     build_velodyne)
+      COMPREPLY=()
       ;;
     build_usbcam)
+      COMPREPLY=()
       ;;
     clean)
+      COMPREPLY=()
       ;;
     help)
+      COMPREPLY=()
       ;;
     esac
+    cd ${JMC_AUTO_ROOT_DIR}
     return 0
 }
 
-complete -o dirname -F _jmc_auto jmc_suto.sh
+complete -o default -F _jmc_auto bash
