@@ -135,8 +135,8 @@ Status Canbus::Start() {
   const double duration = 1.0 / FLAGS_chassis_freq;
   timer_ = AdapterManager::CreateTimer(ros::Duration(duration),
                                        &Canbus::OnTimer, this);
-  sent_cmd_timer_=AdapterManager::CreateTimer(ros::Duration(0.01),
-                                       &Canbus::setControlcmd, this);
+  // sent_cmd_timer_=AdapterManager::CreateTimer(ros::Duration(0.01),
+  //                                      &Canbus::setControlcmd, this);
   // last step: publish monitor messages
   jmc_auto::common::monitor::MonitorLogBuffer buffer(&monitorger_);
   buffer.INFO("Canbus is started.");
@@ -210,46 +210,46 @@ void Canbus::OnControlCommand(const ControlCommand &control_command) {
          << control_command.header().sequence_num() << ", Time_of_delay:"
          << current_timestamp - control_command.header().timestamp_sec();
 
-  control_command_.CopyFrom(control_command);
+  // control_command_.CopyFrom(control_command);
   // setControlcmd();
- /* if (vehicle_controller_->Update(control_command) != ErrorCode::OK) {
+ if (vehicle_controller_->Update(control_command) != ErrorCode::OK) {
     AERROR << "Failed to process callback function OnControlCommand because "
               "vehicle_controller_->Update error.";
     return;
-  }*/
+  }
   /*if (vehicle_controller_->Update(setControlcmd(control_command)) != ErrorCode::OK) {
 	  AERROR << "Failed to process callback function OnControlCommand because "
 		  "vehicle_controller_->Update error.";
 	  return;
-  }
-  can_sender_.Update();*/
+  }*/
+  can_sender_.Update();
 }
 
-void Canbus::setControlcmd(const ros::TimerEvent &event)
-{
-	if (IS_STOP_MODE)
-	{
-		if (IS_VEHCILE_STOP)
-		{
-			control_command_.set_throttle(0);
-			control_command_.set_brake(0);
-			control_command_.set_gear_location(Chassis::GEAR_PARKING);
-		}
-		else
-		{
-			control_command_.set_throttle(0);
-			control_command_.set_brake(70);
-		}
-	}
+// void Canbus::setControlcmd(const ros::TimerEvent &event)
+// {
+// 	if (IS_STOP_MODE)
+// 	{
+// 		if (IS_VEHCILE_STOP)
+// 		{
+// 			control_command_.set_throttle(0);
+// 			control_command_.set_brake(0);
+// 			control_command_.set_gear_location(Chassis::GEAR_PARKING);
+// 		}
+// 		else
+// 		{
+// 			control_command_.set_throttle(0);
+// 			control_command_.set_brake(70);
+// 		}
+// 	}
 	
-	if (vehicle_controller_->Update(control_command_) != ErrorCode::OK) {
-		AERROR << "Failed to process callback function OnControlCommand because "
-			"vehicle_controller_->Update error.";
-		return;
-	}
-  AINFO<<"control_command_:"<<control_command_.DebugString();
-	can_sender_.Update();
-}
+// 	if (vehicle_controller_->Update(control_command_) != ErrorCode::OK) {
+// 		AERROR << "Failed to process callback function OnControlCommand because "
+// 			"vehicle_controller_->Update error.";
+// 		return;
+// 	}
+//   AINFO<<"control_command_:"<<control_command_.DebugString();
+// 	can_sender_.Update();
+// }
 // void Canbus::OnGuardianCommand(const GuardianCommand &guardian_command) {
 //   jmc_auto::control::ControlCommand control_command;
 //   control_command.CopyFrom(guardian_command.control_command());

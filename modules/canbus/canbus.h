@@ -92,7 +92,7 @@ class Canbus : public jmc_auto::common::JmcAutoApp {
 //       const jmc_auto::guardian::GuardianCommand &guardian_command);
   jmc_auto::common::Status OnError(const std::string &error_msg);
   void RegisterCanClients();
-  void setControlcmd(const ros::TimerEvent &event);
+  // void setControlcmd(const ros::TimerEvent &event);
 
   CanbusConf canbus_conf_;
   std::unique_ptr<jmc_auto::drivers::canbus::CanClient> can_client_;
@@ -103,7 +103,7 @@ class Canbus : public jmc_auto::common::JmcAutoApp {
   std::unique_ptr<VehicleController> vehicle_controller_;
   bool IS_STOP_MODE = false;
   bool IS_VEHCILE_STOP = false;
-  jmc_auto::control::ControlCommand control_command_;
+  // jmc_auto::control::ControlCommand control_command_;
 
   int64_t last_timestamp_ = 0;
   ros::Timer timer_;

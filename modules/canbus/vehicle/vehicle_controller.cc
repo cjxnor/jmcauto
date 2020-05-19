@@ -103,7 +103,7 @@ ErrorCode VehicleController::SetDrivingMode(
     }
     break;
   }
-  case Chassis::REMOTE_MODE:
+  /*case Chassis::REMOTE_MODE:
   {
     if (EnableRemoteMode() != ErrorCode::OK)
     {
@@ -111,7 +111,7 @@ ErrorCode VehicleController::SetDrivingMode(
       return ErrorCode::CANBUS_ERROR;
     }
     break;
-  }
+  }*/
   default:
     break;
   }
@@ -152,11 +152,11 @@ ErrorCode VehicleController::Update(const ControlCommand &command)
     SetDrivingMode(mode);
   }
   
-  if (control_command.has_driving_mode())
-  {
-    SetDrivingMode(control_command.driving_mode());
-    AINFO<<"driving_mode."<<control_command.driving_mode();
-  }
+  // if (control_command.has_driving_mode())
+  // {
+  //   SetDrivingMode(control_command.driving_mode());
+  //   AINFO<<"driving_mode."<<control_command.driving_mode();
+  // }
   
   
 
@@ -170,15 +170,18 @@ ErrorCode VehicleController::Update(const ControlCommand &command)
     Brake(control_command.brake());
     SetEpbBreak(control_command);
     SetLimits();
+	AINFO << "Gear(control_command.gear_location()):" << control_command.gear_location();
   }
+  AINFO << "driving_mode_:" << driving_mode_;
 
   if (driving_mode_ == Chassis::COMPLETE_AUTO_DRIVE ||
       driving_mode_ == Chassis::AUTO_STEER_ONLY ||
       driving_mode_ == Chassis::AUTO_SPEED_ONLY||
       driving_mode_ == Chassis::REMOTE_MODE)
   {
-    const double steering_rate_threshold = 1.0;
-    if (control_command.steering_rate() > steering_rate_threshold)
+    const double steering_rate_threshold = 100;
+	Steer(control_command.steering_target(), steering_rate_threshold);
+    /*if (control_command.steering_rate() > steering_rate_threshold)
     {
 
       Steer(control_command.steering_target(), control_command.steering_rate());
@@ -188,7 +191,7 @@ ErrorCode VehicleController::Update(const ControlCommand &command)
       AINFO << "get steering_target()"<<control_command.steering_target();
       Steer(control_command.steering_target());
       
-    }
+    }*/
   }
 
   if ((driving_mode_ == Chassis::COMPLETE_AUTO_DRIVE ||

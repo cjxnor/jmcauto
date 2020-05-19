@@ -19,15 +19,15 @@ cc_library(
     ],
 )
 
-cc_test(
-    name = "canbus_test",
-    size = "small",
-    srcs = ["canbus_test.cc"],
-    deps = [
-        ":canbus_lib",
-        "@gtest//:main",
-    ],
-)
+#cc_test(
+#    name = "canbus_test",
+#    size = "small",
+#    srcs = ["canbus_test.cc"],
+#    deps = [
+#        ":canbus_lib",
+#        "@gtest//:main",
+#    ],
+#)
 
 cc_binary(
     name = "canbus",

@@ -17,9 +17,10 @@
 #include "modules/canbus/vehicle/vehicle_factory.h"
 #include "modules/canbus/proto/vehicle_parameter.pb.h"
 #include "modules/canbus/vehicle/ch/ch_vehicle_factory.h"
-//#include "modules/canbus/vehicle/jmc/jmc_vehicle_factory.h"
+#include "modules/canbus/vehicle/teshun/teshun_vehicle_factory.h"
 // #include "modules/canbus/vehicle/gem/gem_vehicle_factory.h"
 // #include "modules/canbus/vehicle/lincoln/lincoln_vehicle_factory.h"
+
 namespace jmc_auto {
 namespace canbus {
 
@@ -34,9 +35,9 @@ void VehicleFactory::RegisterVehicleFactory() {
     return new ChVehicleFactory();
   });
 
- // Register(VehicleParameter::JMC, []() -> AbstractVehicleFactory * {
- //   return new JmcVehicleFactory();
-  //});
+  Register(VehicleParameter::TESHUN, []() -> AbstractVehicleFactory * {
+    return new TeshunVehicleFactory();
+  });
 }
 
 std::unique_ptr<AbstractVehicleFactory> VehicleFactory::CreateVehicle(

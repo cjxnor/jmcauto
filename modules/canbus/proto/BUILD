@@ -14,6 +14,7 @@ proto_library(
         "chassis.proto",
         "chassis_detail.proto",
         "ch.proto",
+        "teshun.proto",
         "vehicle_parameter.proto",
 	    "vehicle_chassis.proto",
     ],
