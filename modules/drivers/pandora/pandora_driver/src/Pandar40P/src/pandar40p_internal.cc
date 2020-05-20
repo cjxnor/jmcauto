@@ -16,6 +16,7 @@
 
 #include <algorithm>
 #include <sstream>
+#include <iostream>
 
 #include "src/input.h"
 #include "src/pandar40p_internal.h"
@@ -234,15 +235,21 @@ void Pandar40P_Internal::RecvTask() {
     PandarPacket pkt;
     int rc = input_->getPacket(&pkt);
     if (rc == -1) {
+      std::cout << "Get PandarPacket error" <<std::endl;
       continue;
     }
+
+    //std::cout << "Get PandarPacket successed,size of packet is :"<< pkt.size << std::endl;
 
     if (pkt.size == GPS_PACKET_SIZE) {
       PandarGPS gpsMsg;
       ret = ParseGPS(&gpsMsg, pkt.data, pkt.size);
       if (ret == 0) {
         ProcessGps(gpsMsg);
+        std::cout<<"Get GPS msg successed,gpsMsg is"<<gpsMsg.year<<"-"<<gpsMsg.month<<"-"
+                  <<gpsMsg.day<<"-"<<gpsMsg.hour<<"-"<<gpsMsg.minute<<"-"<<gpsMsg.second<<std::endl;
       }
+      else{std::cout<<"Get GPS_MSG error"<<std::endl;}
       continue;
     }
 

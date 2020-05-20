@@ -262,6 +262,7 @@ void DataParser::PublishOdometry(const MessagePtr message) {
   // 1. pose xyz
   double x = ins->position().lon();
   double y = ins->position().lat();
+  //AINFO <<"inspva lat and lon: " <<y<<" "<<x<<"\n";
   x *= DEG_TO_RAD_LOCAL;
   y *= DEG_TO_RAD_LOCAL;
 

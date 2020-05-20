@@ -1,6 +1,6 @@
 <launch>
-	<arg name="pandora_ip" default="192.168.20.51"/>
-	<arg name="lidar_recv_port"  default="2368"/>
+	<arg name="pandora_ip" default="192.168.10.14"/>
+	<arg name="lidar_recv_port"  default="2369"/>
 	<arg name="gps_recv_port"  default="10110"/>
 	<arg name="start_angle"  default="135"/>
 	<arg name="pandora_camera_port"  default="9870"/>

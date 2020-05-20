@@ -528,7 +528,7 @@ bool NovatelParser::HandleGnssBestpos(const novatel::BestPos* pos,
 
   double seconds = gps_week * SECONDS_PER_WEEK + gps_millisecs * 1e-3;
   bestpos_.set_measurement_time(seconds);
-  AINFO << "Best gnss pose:\r\n" << bestpos_.DebugString();
+  //AINFO << "Best gnss pose:\r\n" << bestpos_.DebugString();
   return true;
 }
 
@@ -668,7 +668,7 @@ bool NovatelParser::HandleInsCov(const novatel::InsCov* cov) {
 }
 
 bool NovatelParser::HandleInsPva(const novatel::InsPva* pva) {
-  AINFO <<"raw ins pva status: "<< static_cast<int>(pva->status);
+  //AINFO <<"raw ins pva status: "<< static_cast<int>(pva->status);
   if (ins_status_ != pva->status) {
     ins_status_ = pva->status;
     AINFO << "INS status: " << static_cast<int>(ins_status_);
@@ -719,7 +719,7 @@ bool NovatelParser::HandleInsPvax(const novatel::InsPvaX* pvax,
 
 bool NovatelParser::HandleRawImuX(const novatel::RawImuX* imu) {
   
-  AINFO <<"Just Receive IMU message,current IMU Status: " << imu->imuStatus;
+ // AINFO <<"Just Receive IMU message,current IMU Status: " << imu->imuStatus;
   if (imu->imu_error != 0) {
     AWARN << "IMU error. Status: " << std::hex << std::showbase
           << imu->imuStatus;
@@ -1053,7 +1053,7 @@ bool NovatelParser::DecodeGnssObservation(const uint8_t* obs_data,
           }
           sat_obs->set_band_obs_num(j);
         }
-        AINFO << "GnssObservation:\r\n" << gnss_observation_.DebugString();
+        //AINFO << "GnssObservation:\r\n" << gnss_observation_.DebugString();
         return true;
 
       default:
