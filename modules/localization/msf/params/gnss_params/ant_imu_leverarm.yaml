@@ -4,18 +4,18 @@ leverarm:
   primary:
     offset:
       x: 0.00
-      y: -0.093
-      z: 0.58
+      y:  -0.27
+      z: 1.65
     uncertainty:
-      x: 0.05
-      y: 0.05
-      z: 0.08
+      x: 0.03
+      y: 0.03
+      z: 0.03
   secondary:
     offset:
       x: 0.00
-      y: 1.10866
-      z: 1.14165
+      y: -1.86
+      z: 1.65
     uncertainty:
-      x: 0.05
-      y: 0.05
-      z: 0.08
+      x: 0.03
+      y: 0.03
+      z: 0.03

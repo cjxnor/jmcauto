@@ -18,6 +18,8 @@
 
 #include <yaml-cpp/yaml.h>
 #include <list>
+#include <fstream>
+#include <iomanip>
 
 #include "modules/drivers/gnss/proto/config.pb.h"
 
@@ -40,12 +42,72 @@ using jmc_auto::common::monitor::MonitorMessageItem;
 using jmc_auto::common::time::Clock;
 using ::Eigen::Vector3d;
 
+namespace {
+  
+  std::string GetLogFileName(const std::string& filename) {
+  time_t raw_time;
+  char name_buffer[80];
+  std::time(&raw_time);
+  std::string catalog="data/localization/";
+  std::string Refilename=catalog;
+  Refilename.append(filename.substr(18));
+  strftime(name_buffer, 80, std::strcat((char*)Refilename.c_str(),"%F_%H%M%S.csv"),
+           localtime(&raw_time));
+  return std::string(name_buffer);
+}
+
+void WriteHeaders(std::ofstream &file_stream) {
+  file_stream << "timestamp_sec,"
+              << "x,"
+              << "y,"
+              << "z," 
+              << "yaw" <<std::endl;
+
+}
+}
+
 MSFLocalization::MSFLocalization()
     : monitor_logger_(MonitorMessageItem::LOCALIZATION),
       localization_state_(msf::LocalizationMeasureState::OK),
       pcd_msg_index_(-1),
       latest_lidar_localization_status_(MeasureState::NOT_VALID),
-      latest_gnss_localization_status_(MeasureState::NOT_VALID) {}
+      latest_gnss_localization_status_(MeasureState::NOT_VALID),
+      latest_heading_localization_status_(MeasureState::NOT_VALID)
+      {
+        if (FLAGS_enable_csv_log) {
+       msf_gnss_log_file_.open(GetLogFileName(FLAGS_localization_msf_gnss_filename));
+       msf_gnss_log_file_ << std::setprecision(12);
+       WriteHeaders(msf_gnss_log_file_);
+       msf_lidar_log_file_.open(GetLogFileName(FLAGS_localization_msf_lidar_filename));
+       msf_lidar_log_file_ << std::setprecision(12);
+       WriteHeaders(msf_lidar_log_file_);
+       pose_log_file_.open(GetLogFileName(FLAGS_localization_pose_filename));
+       pose_log_file_ << std::setprecision(12);
+       WriteHeaders(pose_log_file_);
+       heading_log_file_.open(GetLogFileName(FLAGS_localization_heading_filename));
+       heading_log_file_ << std::setprecision(16);
+       WriteHeaders(heading_log_file_);
+
+     }
+    
+    }
+
+MSFLocalization::~MSFLocalization() { CloseLogFile(); }
+// void MSFLocalization::SaveLocalizationFile(const std::string& filename, LocalizationEstimate &local_result)
+// {  
+//    //std::ofstream file(filename.c_str(),ofstream::out | ios_base::trunc);
+//   time_t raw_time;
+//   char name_buffer[80];
+//   std::time(&raw_time);
+//   strftime(name_buffer, 80, std::strcat((char*)filename.c_str(),"%F_%H%M%S.csv"),
+//            localtime(&raw_time));
+//   std::ofstream File(name_buffer);
+//    if (File)
+//   {
+//     File << local_result.header().timestamp_sec() << "," << local_result.pose().position().x() << "," << local_result.pose().position().y() << "," << local_result.pose().position().z() << "\n";
+//   }
+//    File.close();
+// }
 
 Status MSFLocalization::Start() {
   AdapterManager::Init(FLAGS_msf_adapter_config_file);
@@ -68,13 +130,13 @@ Status MSFLocalization::Start() {
 
   // Point Cloud
   if (FLAGS_enable_lidar_localization) {
-    if (!AdapterManager::GetVLP16PointCloud()) {
+    if (!AdapterManager::GetPointCloud()) {
       buffer.ERROR(
           "PointCloud input not initialized. Check your adapter.conf file!");
       buffer.PrintLog();
       return Status(common::LOCALIZATION_ERROR_MSG, "no PointCloud adapter");
     }
-    AdapterManager::AddVLP16PointCloudCallback(&MSFLocalization::OnVLP16PointCloud, this);
+    AdapterManager::AddPointCloudCallback(&MSFLocalization::OnPointCloud, this);
   }
 
   if (FLAGS_enable_gps_heading) {
@@ -125,6 +187,29 @@ Status MSFLocalization::Start() {
 
 Status MSFLocalization::Stop() { return Status::OK(); }
 
+void MSFLocalization::CloseLogFile() {
+  if (FLAGS_enable_csv_log && msf_gnss_log_file_.is_open()) 
+  {
+    msf_gnss_log_file_.close();
+  }
+
+  if (FLAGS_enable_csv_log && msf_lidar_log_file_.is_open()) 
+  {
+    msf_lidar_log_file_.close();
+  }
+
+  if (FLAGS_enable_csv_log && pose_log_file_.is_open()) 
+  {
+    pose_log_file_.close();
+  }
+
+  if (FLAGS_enable_csv_log && heading_log_file_.is_open()) 
+  {
+    heading_log_file_.close();
+  }
+
+}
+
 Status MSFLocalization::Init() {
   InitParams();  //初始化，将各种外部参数导进去(加载定位地图、utm区域号、加载gnss双天线外参、imu车辆外参)
 
@@ -149,7 +234,7 @@ void MSFLocalization::InitParams() {
   localizaiton_param_.enable_ins_aid_rtk = FLAGS_enable_ins_aid_rtk;
 
   // lidar module
-  localizaiton_param_.map_path = FLAGS_map_dir + "/" + FLAGS_local_map_name;
+  /*localizaiton_param_.map_path = FLAGS_map_dir + "/" + FLAGS_local_map_name;
   localizaiton_param_.lidar_extrinsic_file = FLAGS_lidar_extrinsics_file;
   localizaiton_param_.lidar_height_file = FLAGS_lidar_height_file;
   localizaiton_param_.lidar_height_default = FLAGS_lidar_height_default;
@@ -160,12 +245,12 @@ void MSFLocalization::InitParams() {
   localizaiton_param_.map_coverage_theshold = FLAGS_lidar_map_coverage_theshold;
   localizaiton_param_.imu_lidar_max_delay_time = FLAGS_lidar_imu_max_delay_time;
 
-  AERROR << "map: " << localizaiton_param_.map_path;
-  AERROR << "lidar_extrin: " << localizaiton_param_.lidar_extrinsic_file;
-  AERROR << "lidar_height: " << localizaiton_param_.lidar_height_file;
+  AINFO << "map: " << localizaiton_param_.map_path;
+  AINFO << "lidar_extrin: " << localizaiton_param_.lidar_extrinsic_file;
+  AINFO << "lidar_height: " << localizaiton_param_.lidar_height_file; */
 
   localizaiton_param_.utm_zone_id = FLAGS_local_utm_zone_id;  //当前utm区域ID号
-  // try load zone id from local_map folder  从定位地图文件中加载区域ID 
+  // try load zone id from local_map folder  从点云地图文件中加载区域ID 
   if (FLAGS_if_utm_zone_id_from_folder) {
     bool success = LoadZoneIdFromFolder(localizaiton_param_.map_path,
                                         &localizaiton_param_.utm_zone_id);
@@ -175,7 +260,7 @@ void MSFLocalization::InitParams() {
   }
   AINFO << "utm zone id: " << localizaiton_param_.utm_zone_id;
 
-  // vehicle imu extrinsic  加载imu车辆参数，完成imu惯导到车辆坐标系的换算
+  // vehicle imu extrinsic  加载imu车辆参数，完成车辆坐标到imu的旋转
   imu_vehicle_quat_.x() = FLAGS_imu_vehicle_qx;
   imu_vehicle_quat_.y() = FLAGS_imu_vehicle_qy;
   imu_vehicle_quat_.z() = FLAGS_imu_vehicle_qz;
@@ -248,7 +333,7 @@ void MSFLocalization::InitParams() {
   }
 }
 
-void MSFLocalization::OnVLP16PointCloud(const sensor_msgs::PointCloud2 &message) {
+void MSFLocalization::OnPointCloud(const sensor_msgs::PointCloud2 &message) {
   
   ++pcd_msg_index_;
   if (pcd_msg_index_ % FLAGS_point_cloud_step != 0) {
@@ -268,21 +353,39 @@ void MSFLocalization::OnVLP16PointCloud(const sensor_msgs::PointCloud2 &message)
           itr->state() == msf::LocalizationMeasureState::VALID){ 
         // publish lidar message to debug
         AdapterManager::PublishLocalizationMsfLidar(itr->localization());   //发布MsfLidar定位消息
-      }
-    else
-    {
-      AERROR <<"latest_lidar_localization_status is NOT_VALID or NOT_STABLE,"
-             <<"latest_lidar_localization_status:" <<static_cast<int>(itr->state());
-    }
+        LocalizationEstimate local_result = itr->localization();
+        Eigen::Quaterniond MsfLidar_quat(local_result.pose().orientation().qw(),
+                               local_result.pose().orientation().qx(),
+                               local_result.pose().orientation().qy(),
+                               local_result.pose().orientation().qz());
+        
+        common::math::EulerAnglesZXYd lidar_euler(MsfLidar_quat.w(),
+                                      MsfLidar_quat.x(),
+                                      MsfLidar_quat.y(),
+                                      MsfLidar_quat.z());
+
+        if (FLAGS_enable_csv_log) {
+        msf_lidar_log_file_ << local_result.header().timestamp_sec() << "," << local_result.pose().position().x() 
+                            << "," << local_result.pose().position().y() << "," << local_result.pose().position().z()
+                            << "," <<lidar_euler.yaw()*RAD_TO_DEG << "\n";
+        
+        //SaveLocalizationFile(FLAGS_localization_msf_lidar_filename, local_result);
+        }
+    // else
+    // {
+    //   AERROR <<"latest_lidar_localization_status is NOT_VALID or NOT_STABLE,"
+    //          <<"latest_lidar_localization_status:" <<static_cast<int>(itr->state());
+    // }
     }
   }
-
+  }
   return;
+
 }
 
 void MSFLocalization::OnRawImu(const drivers::gnss::Imu &imu_msg) {
   
-  AINFO <<"MSF localization has received Imu msg:" <<imu_msg.DebugString();
+ // AINFO <<"MSF localization has received Imu msg:" <<imu_msg.DebugString();
   if (FLAGS_imu_coord_rfu) {
     localization_integ_.RawImuProcessRfu(imu_msg);  //将原始的imu数据值(坐标系为IMU坐标系)，转为右前上坐标系，然后放进imu_data队列中
   } else {
@@ -309,6 +412,7 @@ void MSFLocalization::OnRawImu(const drivers::gnss::Imu &imu_msg) {
         itr->state() == msf::LocalizationMeasureState::VALID) {
       // caculate orientation_vehicle_world  按照车辆坐标计算航向
       LocalizationEstimate local_result = itr->localization();
+      LocalizationEstimate pose_result = itr->localization();
       jmc_auto::localization::Pose *posepb_loc = local_result.mutable_pose();
       const jmc_auto::common::Quaternion &orientation = posepb_loc->orientation();
       const Eigen::Quaternion<double> quaternion(
@@ -330,15 +434,21 @@ void MSFLocalization::OnRawImu(const drivers::gnss::Imu &imu_msg) {
       eulerangles->set_x(euler_angle.pitch());
       eulerangles->set_y(euler_angle.roll());
       eulerangles->set_z(euler_angle.yaw());
-
+      
       PublishPoseBroadcastTF(local_result);
       AdapterManager::PublishLocalization(local_result);   //发布最后融合sins的定位结果
+      if (FLAGS_enable_csv_log) {
+        pose_log_file_ << pose_result.header().timestamp_sec() << "," << pose_result.pose().position().x() 
+                            << "," << pose_result.pose().position().y() << "," << pose_result.pose().position().z() 
+                            << "," << pose_result.pose().euler_angles().z() * RAD_TO_DEG<< "\n";
+        }
+      //SaveLocalizationFile(FLAGS_localization_pose_filename, local_result);
     }
-    else
-    {
-      AERROR <<"The last msf localization_status is NOT_VALID or NOT_STABLE,"
-             <<"The last msf localization_status:" <<static_cast<int>(itr->state());
-    }
+    // else
+    // {
+    //   AERROR <<"The last msf localization_status is NOT_VALID or NOT_STABLE,"
+    //          <<"The last msf localization_status:" <<static_cast<int>(itr->state());
+    // }
     
   }
 
@@ -347,12 +457,12 @@ void MSFLocalization::OnRawImu(const drivers::gnss::Imu &imu_msg) {
   }
 
   return;
-}  // namespace localization
+}  
 
 void MSFLocalization::OnGnssBestPose(
     const drivers::gnss::GnssBestPose &bestgnsspos_msg) {
   
-  AINFO <<"MSF localization has received GnssBestPose msg:" <<bestgnsspos_msg.DebugString();
+  //AINFO <<"MSF localization has received GnssBestPose msg:" <<bestgnsspos_msg.DebugString();
   if ((localization_state_ == msf::LocalizationMeasureState::OK ||
        localization_state_ == msf::LocalizationMeasureState::VALID) &&
       FLAGS_gnss_only_init) {
@@ -373,12 +483,19 @@ void MSFLocalization::OnGnssBestPose(
       if (itr->state() == msf::LocalizationMeasureState::OK ||
           itr->state() == msf::LocalizationMeasureState::VALID) {
         AdapterManager::PublishLocalizationMsfGnss(itr->localization());
+        LocalizationEstimate local_result = itr->localization();
+        if (FLAGS_enable_csv_log) {
+        msf_gnss_log_file_ << local_result.header().timestamp_sec() << "," << local_result.pose().position().x() 
+                            << "," << local_result.pose().position().y() << "," << local_result.pose().position().z() 
+                            << "," << "0" << "\n";
+        }
+        //SaveLocalizationFile(FLAGS_localization_msf_gnss_filename, local_result);
       }
-      else
-      {
-        AERROR <<"The latest msf gnss_status is NOT_VALID or NOT_STABLE,"
-             <<"The latest msf gnss_status:" <<static_cast<int>(itr->state());
-      }
+      // else
+      // {
+      //   AERROR <<"The latest msf gnss_status is NOT_VALID or NOT_STABLE,"
+      //        <<"The latest msf gnss_status:" <<static_cast<int>(itr->state());
+      // }
       
     }
   }
@@ -428,8 +545,36 @@ void MSFLocalization::OnGnssRtkEph(
 
 void MSFLocalization::OnGnssHeading(
   const drivers::gnss::Heading &gnssheading_msg) {
-  AINFO <<"MSF localization has received GnssHeading msg:" <<gnssheading_msg.DebugString();
+  //AINFO <<"MSF localization has received GnssHeading msg:" <<gnssheading_msg.DebugString();
+  if ((localization_state_ == msf::LocalizationMeasureState::OK ||
+       localization_state_ == msf::LocalizationMeasureState::VALID) &&
+      FLAGS_gnss_only_init) {
+    return;
+  }
+  
   localization_integ_.GnssHeadingProcess(gnssheading_msg);  //通过朝向，求得gnss_att.yaw放进measure_data中
+  
+  if (FLAGS_heading_debug_log_flag) {
+    std::list<msf::LocalizationResult> heading_localization_list;
+    localization_integ_.GetHeadingLocalizationList(&heading_localization_list);
+
+    for (auto itr = heading_localization_list.begin();
+         itr != heading_localization_list.end(); ++itr) {
+      latest_heading_localization_status_ =
+          static_cast<MeasureState>(itr->state());
+      if (itr->state() == msf::LocalizationMeasureState::OK ||
+          itr->state() == msf::LocalizationMeasureState::VALID) {
+        //AdapterManager::PublishLocalizationMsfGnss(itr->localization());
+        LocalizationEstimate local_result = itr->localization();
+        if (FLAGS_enable_csv_log) {
+        heading_log_file_ << local_result.header().timestamp_sec() << "," << "0" 
+                            << "," << "0" << "," << "0"
+                            << "," << local_result.pose().euler_angles().z() * RAD_TO_DEG<< "\n";
+
+      }
+    }
+  }
+}
 }
 
 bool MSFLocalization::LoadGnssAntennaExtrinsic(
@@ -497,6 +642,7 @@ bool MSFLocalization::LoadZoneIdFromFolder(const std::string &folder_path,
   }
   return false;
 }
+
 
 }  // namespace localization
 }  // namespace jmc_auto

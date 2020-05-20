@@ -39,12 +39,12 @@ class BaseMapConfig {
   /**@brief Load the map option from a XML file. */
   bool Load(const std::string file_path);
   /**@brief Resize map range by range and resolutions. */
-  void ResizeMapRange();
+  void ResizeMapRange(); //根据范围和像素重新调整地图范围
   /**@brief Set single resolutions. */
-  void SetSingleResolutions(float resolution = 0.125);
+  void SetSingleResolutions(float resolution = 0.125);  //设置单个像素点
   /**@brief Set multi resolutions. */
-  void SetMultiResolutions();
-
+  void SetMultiResolutions();  //设置多个像素
+  
   /**@brief The version of map. */
   std::string map_version_;
   /**@brief The pixel resolutions in the map in meters. */
@@ -58,7 +58,7 @@ class BaseMapConfig {
    * The x direction is the easting in UTM coordinate.
    * The y direction is the northing in UTM coordinate.
    */
-  Rect2D<double> map_range_;
+  Rect2D<double> map_range_;  //在地图上最小和最大的UTM坐标系值范围
 
   /**@brief Velodyne's height to the ground. Estimate the Velodyne's height
    * based on the ground height. */

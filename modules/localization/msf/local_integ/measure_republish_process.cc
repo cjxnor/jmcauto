@@ -114,7 +114,7 @@ Status MeasureRepublishProcess::Init(
       dcm[2][0] * lever_arm_x + dcm[2][1] * lever_arm_y +
       dcm[2][2] * lever_arm_z;
 
-
+  //从以车辆坐标系量测到的gnss偏移量，转换为以IMU惯导坐标系下的gnss偏移量
   AINFO << "gnss and imu lever arm in imu frame: "
         << " " << imu_gnssant_extrinsic_.ant_num << " "
         << imu_gnssant_extrinsic_.transform_1.translation()[0] << " "
@@ -122,7 +122,7 @@ Status MeasureRepublishProcess::Init(
         << imu_gnssant_extrinsic_.transform_1.translation()[2] << " "
         << imu_gnssant_extrinsic_.transform_2.translation()[0] << " "
         << imu_gnssant_extrinsic_.transform_2.translation()[1] << " "
-        << imu_gnssant_extrinsic_.transform_2.translation()[2];
+        << imu_gnssant_extrinsic_.transform_2.translation()[2];  
 
   is_using_novatel_heading_ = params.is_using_novatel_heading;
   if (imu_gnssant_extrinsic_.ant_num == 1) {
@@ -728,7 +728,7 @@ bool MeasureRepublishProcess::GnssHeadingProcess(
   AINFO << "measure data heading is: " << std::setprecision(15)
         << measure_data->time << " " << std::setprecision(6)
         << measure_data->gnss_att.yaw;  //gnss姿态偏航角
-
+  
   return true;
 }
 

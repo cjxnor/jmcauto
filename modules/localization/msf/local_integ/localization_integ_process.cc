@@ -47,11 +47,11 @@ LocalizationIntegProcess::~LocalizationIntegProcess() {
 Status LocalizationIntegProcess::Init(
     const LocalizationIntegParam &param) {
   // sins init
-  sins_->Init(param.is_ins_can_self_align);
+  sins_->Init(param.is_ins_can_self_align);  //sins初始化自我校准对齐
   sins_->SetSinsAlignFromVel(param.is_sins_align_with_vel);
 
-  sins_->SetResetSinsPoseStd(param.sins_state_pos_std);
-  sins_->SetResetSinsMeasSpanTime(param.sins_state_span_time);
+  sins_->SetResetSinsPoseStd(param.sins_state_pos_std);  //重置sins状态位置方差
+  sins_->SetResetSinsMeasSpanTime(param.sins_state_span_time); //重置sins状态测量范围时间
 
   if (param.is_using_raw_gnsspos) {
     gnss_antenna_extrinsic_.translation()(0) = param.imu_to_ant_offset.offset_x;
@@ -324,7 +324,7 @@ bool LocalizationIntegProcess::CheckIntegMeasureData(
   if (measure_data.measure_type == MeasureType::ODOMETER_VEL_ONLY) {
     AERROR << "receive a new odometry measurement!!!\n";
   }
-
+   
   if (debug_log_flag_) {
     AINFO << std::setprecision(16)
               << "IntegratedLocalization Debug Log: measure data: "
@@ -345,7 +345,7 @@ bool LocalizationIntegProcess::CheckIntegMeasureData(
               << "]"
               << "[measure type:" << int(measure_data.measure_type) << "]";
   }
-
+  AINFO << "Receive a new MeasureData, and IntegMeasureData is checked no problem! ";
   return true;
 }
 

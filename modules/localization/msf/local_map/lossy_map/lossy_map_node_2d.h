@@ -26,7 +26,7 @@ namespace msf {
 
 class LossyMapNode2D : public BaseMapNode {
  public:
-  LossyMapNode2D() : BaseMapNode(new LossyMapMatrix2D(), new ZlibStrategy()) {}
+  LossyMapNode2D() : BaseMapNode(new LossyMapMatrix2D(), new ZlibStrategy()) {}  //构建二维的点云地图节点矩阵，以及地图节点压缩策略
   ~LossyMapNode2D() {}
 };
 

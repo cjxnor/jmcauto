@@ -79,9 +79,9 @@ struct LidarHeight {
  */
 class LocalizationLidarProcess {
  public:
-  typedef Eigen::Affine3d TransformD;
-  typedef Eigen::Vector3d Vector3D;
-  typedef Eigen::Matrix3d Matrix3D;
+  typedef Eigen::Affine3d TransformD;   //变换矩阵4×4
+  typedef Eigen::Vector3d Vector3D;   //平移向量3×1
+  typedef Eigen::Matrix3d Matrix3D;   //旋转矩阵3×3
 
   LocalizationLidarProcess();
   ~LocalizationLidarProcess();
@@ -168,6 +168,8 @@ class LocalizationLidarProcess {
 
   static constexpr double DEG_TO_RAD = 0.017453292519943;
   static constexpr double DEG_TO_RAD2 = DEG_TO_RAD * DEG_TO_RAD;
+  static constexpr double RAD_TO_DEG = 57.295779513082323;
+  //Eigen::Quaternion<double> lidar_imu_quat_;
 };
 
 }  // namespace msf

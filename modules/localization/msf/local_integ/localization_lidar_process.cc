@@ -18,6 +18,7 @@
 
 #include "yaml-cpp/yaml.h"
 
+#include "modules/common/math/euler_angles_zxy.h"
 #include "modules/common/log.h"
 #include "modules/common/time/time.h"
 #include "modules/common/time/timer.h"
@@ -99,14 +100,14 @@ Status LocalizationLidarProcess::Init(const LocalizationIntegParam& params) {
   out_map_count_ = 0;
 
   is_get_first_lidar_msg_ = false;
-  cur_predict_location_ = TransformD::Identity();  //4×4齐次矩阵初始化
+  cur_predict_location_ = TransformD::Identity();  //用单位矩阵对cur_predict_location_进行初始化
   pre_predict_location_ = TransformD::Identity();
   pre_location_ = TransformD::Identity();
   velocity_ = Vector3D::Zero();
   location_ = TransformD::Identity();
   location_covariance_ = Matrix3D::Zero();
 
-  bool sucess = LoadLidarExtrinsic(lidar_extrinsic_file_, &lidar_extrinsic_);  //将激光雷达外参文件参数进行旋转、平移转换
+  bool sucess = LoadLidarExtrinsic(lidar_extrinsic_file_, &lidar_extrinsic_);  //通过加载激光雷达外参中的四元素，得到旋转矩阵赋值给lidar_extrinsic_.linear
   if (!sucess) {
     AERROR << "LocalizationLidar: Fail to access the lidar"
               " extrinsic file: "
@@ -114,7 +115,7 @@ Status LocalizationLidarProcess::Init(const LocalizationIntegParam& params) {
     return Status(common::LOCALIZATION_ERROR_LIDAR,
                   "Fail to access the lidar extrinsic file");
   }
-  AINFO << "lidar localization init ,success to load lidar_extrin_file.";  //单独添加的是否加载激光雷达外参成功
+  AINFO << "lidar localization init ,success to load lidar_extrin_file! ";  //单独添加的是否加载激光雷达外参成功
 
   sucess = LoadLidarHeight(lidar_height_file_, &lidar_height_);  //将激光雷达外参文件中的高度进行转换加载
   if (!sucess) {
@@ -124,7 +125,7 @@ Status LocalizationLidarProcess::Init(const LocalizationIntegParam& params) {
     lidar_height_.height = params.lidar_height_default;
   }
   
- AINFO << "lidar localization init ,success to load lidar height_file.";  //单独添加的是否加载激光雷达高度成功
+  AINFO << "lidar localization init ,success to load lidar height_file!";  //单独添加的是否加载激光雷达高度成功
 
   if (!locator_->Init(map_path_, lidar_filter_size_, lidar_filter_size_,
                       utm_zone_id_)) {
@@ -420,6 +421,19 @@ bool LocalizationLidarProcess::LoadLidarExtrinsic(const std::string& file_path,
         double qw = config["transform"]["rotation"]["w"].as<double>();
         lidar_extrinsic->linear() =
             Eigen::Quaterniond(qw, qx, qy, qz).toRotationMatrix();
+        /*lidar_imu_quat_.x() = qx;
+        lidar_imu_quat_.y() = qy;
+        lidar_imu_quat_.z() = qz;
+        lidar_imu_quat_.w() = qw;
+        AINFO << "lidar_extrinsic_quat: " << lidar_imu_quat_.x() << " "
+        << lidar_imu_quat_.y() << " " << lidar_imu_quat_.z() << " "
+        << lidar_imu_quat_.w();
+       common::math::EulerAnglesZXYd lidar_imu_euler(lidar_imu_quat_.w(),
+                                      lidar_imu_quat_.x(),
+                                      lidar_imu_quat_.y(),
+                                      lidar_imu_quat_.z());
+        AINFO <<"from lidar_extrinsic,get lidar_imu_enler:"
+              <<lidar_imu_euler.roll()*RAD_TO_DEG << " " <<lidar_imu_euler.pitch()*RAD_TO_DEG << " " <<lidar_imu_euler.yaw()*RAD_TO_DEG <<"\n";*/
         return true;
       }
     }

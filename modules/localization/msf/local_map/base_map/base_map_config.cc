@@ -41,7 +41,7 @@ bool BaseMapConfig::Save(const std::string file_path) {
 }
 
 bool BaseMapConfig::Load(const std::string file_path) {
-  boost::property_tree::ptree config;
+  boost::property_tree::ptree config;  //bootst::property_tree主要用来解析xml和json文件
   boost::property_tree::read_xml(file_path, config);
 
   std::string map_version = config.get<std::string>("map.map_config.version");

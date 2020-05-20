@@ -20,6 +20,7 @@
 #include <queue>
 
 #include "modules/common/time/timer.h"
+#include "modules/common/time/time.h"
 #include "modules/common/log.h"
 #include "modules/localization/msf/common/util/frame_transform.h"
 
@@ -28,7 +29,7 @@ namespace localization {
 namespace msf {
 
 using common::Status;
-
+using jmc_auto::common::time::Clock;
 LocalizationIntegImpl::LocalizationIntegImpl()
     : republish_process_(new MeasureRepublishProcess()),
       integ_process_(new LocalizationIntegProcess()),
@@ -37,11 +38,13 @@ LocalizationIntegImpl::LocalizationIntegImpl()
       lidar_localization_list_max_size_(10),
       integ_localization_list_max_size_(50),
       gnss_localization_list_max_size_(10),
+      heading_localization_list_max_size_(10),
       is_use_gnss_bestpose_(true), keep_lidar_running_(false),
       lidar_queue_max_size_(5), imu_altitude_from_lidar_localization_(0.0),
       imu_altitude_from_lidar_localization_available_(false),
       keep_imu_running_(false), imu_queue_max_size_(200),
       keep_gnss_running_(false), gnss_queue_max_size_(100),
+      keep_gnss_heading_running_(false),gnss_heading_queue_max_size_(100),
       debug_log_flag_(true), enable_lidar_localization_(true),
       gnss_antenna_extrinsic_(Eigen::Affine3d::Identity()) {}
 
@@ -58,13 +61,13 @@ Status LocalizationIntegImpl::Init(
     const LocalizationIntegParam& params) {
   enable_lidar_localization_ = params.enable_lidar_localization;
   if (params.enable_lidar_localization == true) {
-    auto state = lidar_process_->Init(params);  //加载激光雷达外参，以及初始化反射值地图、定位器localtor以及位置预测器pose_forcastor初始化设置
+    auto state = lidar_process_->Init(params);  //加载激光雷达外参，以及加载点云地图、定位器localtor以及位置预测器pose_forcastor初始化设置
     if (!state.ok()) {
       return state;
     }
   }
 
-  auto state = republish_process_->Init(params);  //初始化测量数据的参数，将gps时间转化成utcm时间，以及得到双天线与车身的偏航角、双天线在导航坐标系下的偏移量
+  auto state = republish_process_->Init(params);  //初始化测量数据的参数，将gps时间转化成utcm时间，以及得到双天线与车身的偏航角、双天线偏移量在导航坐标系下的偏移量
   if (!state.ok()) {
     return state;
   }
@@ -207,10 +210,21 @@ void LocalizationIntegImpl::PcdProcessImpl(const LidarFrame& pcd_data) {
   state = lidar_process_->GetResult(&lidar_localization); //得到定位pose、pose协方差及方向、方向偏差，并返回相应激光雷达状态
   
   MeasureData lidar_measure;
-  AINFO <<"Lidar localization state is :" <<state;
+  AINFO <<"Current Lidar localization state is :" <<state;
   if (state == 2) {  // only state OK republish lidar msg  仅激光雷达状态后发布激光雷达消息
     republish_process_->LidarLocalProcess(lidar_localization, &lidar_measure); //将激光雷达得到的结果，赋值给测量数据中的gnss_pose的经度、纬度及高度及航向角以及其方差
     integ_process_->MeasureDataProcess(lidar_measure); //将测量数据放进测量数据队列中
+    if (debug_log_flag_) {
+    AINFO << std::setprecision(16)
+          << "MeasureDataRepublish Tranfer utm coordinate Debug Log: lidarLocal msg: "
+          << "[time:" << lidar_localization.header().timestamp_sec() << "]"
+          << "[x:" << lidar_localization.pose().position().x() << "]"
+          << "[y:" << lidar_localization.pose().position().y() << "]"
+          << "[z:" << lidar_localization.pose().position().z() << "]"
+          << "[std_x:" << lidar_localization.uncertainty().position_std_dev().x() << "]"
+          << "[std_y:" << lidar_localization.uncertainty().position_std_dev().y() << "]"
+          << "[std_z:" << lidar_localization.uncertainty().position_std_dev().z() << "]";
+  } 
 
     imu_altitude_from_lidar_localization_ =
         lidar_localization.pose().position().z();
@@ -277,7 +291,7 @@ void LocalizationIntegImpl::ImuProcessImpl(const ImuData& imu_data) {
   if (enable_lidar_localization_) {
     lidar_process_->RawImuProcess(imu_data); //将imu数据放进激光雷达位置预测器中
   }
-  integ_process_->RawImuProcess(imu_data); //将原始imu数据增加进sins系统中，得到ins_pva位置值,放进ins_pva中
+  integ_process_->RawImuProcess(imu_data); //将原始imu数据增加进sins系统中，得到ins_pva位置值,放进ins_pva中,并检验sins是否校准
 
   // integ
   IntegState state;
@@ -291,7 +305,18 @@ void LocalizationIntegImpl::ImuProcessImpl(const ImuData& imu_data) {
     jmc_auto::common::PointENU* position = posepb_loc->mutable_position();  //从激光雷达定位中获取到的Imu海拔
     position->set_z(imu_altitude_from_lidar_localization_);
   }
-
+  
+  if (debug_log_flag_) {
+    AINFO << std::setprecision(16)
+          << "MeasureDataRepublish Tranfer utm coordinate Debug Log: integ_localization msg: "
+          << "[time:" << integ_localization.header().timestamp_sec() << "]"
+          << "[x:" << integ_localization.pose().position().x() << "]"
+          << "[y:" << integ_localization.pose().position().y() << "]"
+          << "[z:" << integ_localization.pose().position().z() << "]"
+          << "[std_x:" << integ_localization.uncertainty().position_std_dev().x() << "]"
+          << "[std_y:" << integ_localization.uncertainty().position_std_dev().y() << "]"
+          << "[std_z:" << integ_localization.uncertainty().position_std_dev().z() << "]";
+  }
   // set linear acceleration  设置线加速度
   Eigen::Vector3d orig_acceleration(imu_data.fb[0], imu_data.fb[1],
                                     imu_data.fb[2]);
@@ -424,7 +449,7 @@ void LocalizationIntegImpl::GnssHeadingThreadLoop() {
   while (keep_gnss_heading_running_.load()) {
     {
       std::unique_lock<std::mutex> lock(gnss_heading_function_queue_mutex_);
-      int size = gnss_heading_function_queue_.size();
+      size_t size = gnss_heading_function_queue_.size();
       while (size > gnss_heading_queue_max_size_) {
         gnss_heading_function_queue_.pop();
         --size;
@@ -460,8 +485,31 @@ void LocalizationIntegImpl::GnssHeadingProcessImpl(
   if (republish_process_->GnssHeadingProcess(gnssheading_msg, &measure,
                                              &heading_status)) {
     integ_process_->MeasureDataProcess(measure);
+    LocalizationEstimate heading_localization;
+    TransferHeadingMeasureToLocalization(measure, &heading_localization);
+    heading_localization_mutex_.lock();
+    heading_localization_list_.push_back(
+        LocalizationResult(LocalizationMeasureState::OK, heading_localization));
+    if (heading_localization_list_.size() > heading_localization_list_max_size_) {
+      heading_localization_list_.pop_front();
+    }
+    heading_localization_mutex_.unlock();
   }
+  return;
 }
+
+void LocalizationIntegImpl::TransferHeadingMeasureToLocalization(
+    const MeasureData& measure, LocalizationEstimate *localization){
+    CHECK_NOTNULL(localization);
+    jmc_auto::common::Header* headerpb = localization->mutable_header();
+    jmc_auto::localization::Pose* posepb = localization->mutable_pose();
+    double timestamp = measure.time;
+    localization->set_measurement_time(timestamp);
+    headerpb->set_timestamp_sec(Clock::NowInSeconds());
+    jmc_auto::common::Point3D *eulerangles = posepb->mutable_euler_angles();
+    eulerangles->set_z(measure.gnss_att.yaw);
+    return;
+    }
 
 void LocalizationIntegImpl::GnssThreadLoop() {
   AINFO << "Started gnss process thread";
@@ -542,7 +590,18 @@ void LocalizationIntegImpl::GnssBestPoseProcessImpl(
 
     LocalizationEstimate gnss_localization;
     TransferGnssMeasureToLocalization(measure, &gnss_localization);  //将GNSS测量值转换为utm坐标系的position和orientation值，放进gnss_localization中
-
+    
+    if (debug_log_flag_) {
+    AINFO << std::setprecision(16)
+          << "MeasureDataRepublish Tranfer utm coordinate Debug Log: bestgnsspos msg: "
+          << "[time:" << gnss_localization.header().timestamp_sec() << "]"
+          << "[x:" << gnss_localization.pose().position().x() << "]"
+          << "[y:" << gnss_localization.pose().position().y() << "]"
+          << "[z:" << gnss_localization.pose().position().z() << "]"
+          << "[std_x:" << gnss_localization.uncertainty().position_std_dev().x() << "]"
+          << "[std_y:" << gnss_localization.uncertainty().position_std_dev().y() << "]"
+          << "[std_z:" << gnss_localization.uncertainty().position_std_dev().z() << "]";
+  }
     gnss_localization_mutex_.lock();
     gnss_localization_list_.push_back(
         LocalizationResult(LocalizationMeasureState::OK, gnss_localization));
@@ -659,6 +718,24 @@ void LocalizationIntegImpl::GetLastestGnssLocalization(
   return;
 }
 
+void LocalizationIntegImpl::GetLastestHeadingLocalization(
+    LocalizationMeasureState *state,
+    LocalizationEstimate *heading_localization) {
+  CHECK_NOTNULL(state);
+  CHECK_NOTNULL(heading_localization);
+
+  heading_localization_mutex_.lock();
+  if (heading_localization_list_.size()) {
+    *state = heading_localization_list_.front().state();
+    *heading_localization = heading_localization_list_.front().localization();
+    heading_localization_list_.clear();
+  } else {
+    *state = LocalizationMeasureState::NOT_VALID;
+  }
+  heading_localization_mutex_.unlock();
+  return;
+}
+
 void LocalizationIntegImpl::GetLidarLocalizationList(
     std::list<LocalizationResult> *results) {
   CHECK_NOTNULL(results);
@@ -687,6 +764,17 @@ void LocalizationIntegImpl::GetGnssLocalizationList(
   *results = gnss_localization_list_;
   gnss_localization_list_.clear();
   gnss_localization_mutex_.unlock();
+  return;
+}
+
+void LocalizationIntegImpl::GetHeadingLocalizationList(
+    std::list<LocalizationResult> *results) {
+  CHECK_NOTNULL(results);
+
+  heading_localization_mutex_.lock();
+  *results = heading_localization_list_;
+  heading_localization_list_.clear();
+  heading_localization_mutex_.unlock();
   return;
 }
 

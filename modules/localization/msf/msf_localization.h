@@ -26,7 +26,7 @@
 #include <string>
 #include <utility>
 #include <vector>
-
+#include <fstream>
 #include "gtest/gtest_prod.h"
 
 #include "ros/include/ros/ros.h"
@@ -61,7 +61,7 @@ namespace localization {
 class MSFLocalization : public LocalizationBase {
  public:
   MSFLocalization();
-
+  virtual ~MSFLocalization();
   /**
    * @brief module start function
    * @return start status
@@ -73,11 +73,14 @@ class MSFLocalization : public LocalizationBase {
    * @return stop status
    */
   jmc_auto::common::Status Stop() override;
+  
+  //void SaveLocalizationFile(const std::string& filename, LocalizationEstimate &local_result);
 
  private:
   jmc_auto::common::Status Init();
+  void CloseLogFile();
   void InitParams();
-  void OnVLP16PointCloud(const sensor_msgs::PointCloud2 &message);
+  void OnPointCloud(const sensor_msgs::PointCloud2 &message);
   void OnRawImu(const drivers::gnss::Imu &imu_msg);
   void OnGnssRtkObs(const drivers::gnss::EpochObservation &raw_obs_msg);
   void OnGnssRtkEph(const drivers::gnss::GnssEphemeris &gnss_orbit_msg);
@@ -103,11 +106,17 @@ class MSFLocalization : public LocalizationBase {
 
   MeasureState latest_lidar_localization_status_;
   MeasureState latest_gnss_localization_status_;
+  MeasureState latest_heading_localization_status_;
 
+  static constexpr double RAD_TO_DEG = 57.295779513082323;
   // FRIEND_TEST(MSFLocalizationTest, InitParams);
 
   // rotation from the vehicle coord to imu coord  从车辆坐标到imu坐标的旋转
   Eigen::Quaternion<double> imu_vehicle_quat_;
+  std::ofstream msf_gnss_log_file_;
+  std::ofstream msf_lidar_log_file_;
+  std::ofstream pose_log_file_;
+  std::ofstream heading_log_file_;
 };
 
 }  // namespace localization

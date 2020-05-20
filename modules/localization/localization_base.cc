@@ -19,6 +19,7 @@
 #include "modules/common/configs/config_gflags.h"
 #include "modules/common/log.h"
 #include "modules/localization/common/localization_gflags.h"
+#include "modules/common/math/euler_angles_zxy.h"
 
 namespace jmc_auto {
 namespace localization {
@@ -44,6 +45,10 @@ void LocalizationBase::PublishPoseBroadcastTF(
   tf2_msg.transform.rotation.y = localization.pose().orientation().qy();
   tf2_msg.transform.rotation.z = localization.pose().orientation().qz();
   tf2_msg.transform.rotation.w = localization.pose().orientation().qw();
+  //AINFO << "localization tf2_msg transXYZ:" <<tf2_msg.transform.translation.x << " " <<tf2_msg.transform.translation.y
+                                             //<< " " <<tf2_msg.transform.translation.z <<"\n";
+  //AINFO << "localization tf2_msg rotationXYZW:" << tf2_msg.transform.rotation.x << " " << tf2_msg.transform.rotation.y
+                                              //<< " " << tf2_msg.transform.rotation.z <<" "<< tf2_msg.transform.rotation.w <<"\n";                                 
 
   tf2_broadcaster_->sendTransform(tf2_msg);
 }

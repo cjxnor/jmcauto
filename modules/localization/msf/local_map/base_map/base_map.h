@@ -113,7 +113,7 @@ class BaseMap {
   /**@brief The cache for map node preload. */
   MapNodeCacheL1<MapNodeIndex, BaseMapNode>* map_node_cache_lvl1_;  //预加载的地图阶段缓存
   /**brief The dynamic map node preloading thread pool pointer. */
-  MapNodeCacheL2<MapNodeIndex, BaseMapNode>* map_node_cache_lvl2_;  
+  MapNodeCacheL2<MapNodeIndex, BaseMapNode>* map_node_cache_lvl2_;  //动态地图节点预加载线程池指针
   /**@brief The map node memory pool pointer. */
   BaseMapNodePool* map_node_pool_;  //地图节点内存池指针
   /**@brief The dynamic map node loading thread pool pointer. */

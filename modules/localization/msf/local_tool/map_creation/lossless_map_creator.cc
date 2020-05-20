@@ -104,7 +104,7 @@ void VarianceOnline(double* mean, double* var, unsigned int* N, double x) {
 int main(int argc, char** argv) {
   FeatureXYPlane plane_extractor;  //特征XY平面
 
-  boost::program_options::variables_map boost_args;  //变量地图，派生自map
+  boost::program_options::variables_map boost_args;  
   if (!ParseCommandLine(argc, argv, &boost_args)) {
     std::cerr << "Parse input command line failed." << std::endl;
     return -1;
@@ -170,7 +170,7 @@ int main(int argc, char** argv) {
   for (std::size_t i = 0; i < pose_files.size(); ++i) {
     jmc_auto::localization::msf::velodyne::LoadPcdPoses(
         pose_files[i], &ieout_poses[i], &time_stamps[i], &pcd_indices[i]);
-  }  //加载带有时间戳和索引的点云pose,将激光雷达得到的pose进行旋转和平移，得到新坐标系的pose
+  }  //加载带有时间戳和索引的点云pose,得到点云pose位姿
 
   LosslessMapConfig conf;
   LosslessMap map(&conf);
