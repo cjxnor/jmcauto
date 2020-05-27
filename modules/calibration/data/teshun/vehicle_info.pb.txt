@@ -1,6 +1,6 @@
-name : "CH"
-brand : CH
-model : CH
+name : "TESHUN"
+brand : TESHUN
+model : TESHUN
 license {
     vin : "<VIN>"
 }
