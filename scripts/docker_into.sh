@@ -20,6 +20,9 @@ function local_volumes() {
              -v /etc/localtime:/etc/localtime:ro \
              -v /usr/src:/usr/src \
              -v /lib/modules:/lib/modules"
+    if [ -e /home/gpu_jmc ]; then
+        volumes="${volumes} -v /home/gpu_jmc:/home/gpu_jmc"
+    fi
     echo "${volumes}"
 }
 
