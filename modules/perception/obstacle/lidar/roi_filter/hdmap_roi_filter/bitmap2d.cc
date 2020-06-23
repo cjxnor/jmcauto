@@ -40,8 +40,9 @@ void Bitmap2D::Set(const size_t x_id, const size_t min_y_id,
 
   size_t right_block_id = max_y_id >> 6;  // max_y_id / 64
   size_t right_bit_id = max_y_id & 63;    // max_y_id % 64
-
+  AINFO<<"left_block_id:"<<left_block_id<<"left_bit_id:"<<left_bit_id<<"right_block_id:"<<right_block_id<<"right_bit_id:"<<right_bit_id;
   auto& blocks = bitmap_[x_id];
+  AINFO<<"x_id:"<<x_id<<"min_y_id:"<<min_y_id<<"max_y_id:"<<max_y_id;
   if (left_block_id == right_block_id) {
     SetUint64RangeBits(left_bit_id, right_bit_id, &blocks[left_block_id]);
   } else {
@@ -56,7 +57,9 @@ void Bitmap2D::Set(const size_t x_id, const size_t min_y_id,
 
 inline void Bitmap2D::SetUint64RangeBits(const size_t head, const size_t tail,
                                          uint64_t* block) {
+  AINFO<<"all_ones:"<<all_ones<<"block:"<<block<<"head:"<<head<<"tail"<<tail;
   *block |= (all_ones >> head) & (~(all_ones >> tail));
+  AINFO<<"block:"<<block;
 }
 
 inline void Bitmap2D::SetUint64HeadBits(const size_t head, uint64_t* block) {
@@ -109,7 +112,7 @@ void Bitmap2D::BuildMap() {
       ((max_p_ - min_p_).array() / grid_size_.array()).cast<size_t>();
   size_t rows = dims[dir_major_];
   size_t cols = (dims[op_dir_major_] >> 6) + 1;
-
+  AINFO<<"Bitmap2D rows:"<<rows<<" Bitmap2D cols:"<<cols;
   bitmap_ =
       std::vector<std::vector<uint64_t>>(rows, std::vector<uint64_t>(cols, 0));
 }

@@ -15,7 +15,6 @@
  *****************************************************************************/
 
 #include "modules/perception/obstacle/radar/modest/radar_track_manager.h"
-#include "modules/common/log.h"
 
 #include <memory>
 #include <utility>
@@ -65,7 +64,6 @@ void RadarTrackManager::AssignTrackObsIdMatch(
         track_used[i] = true;
         obs_used[j] = true;
         obs_tracks_[i].IncreaseTrackedTimes();
-        AINFO << "ObsId" << obs_tracks_[i].GetObsId() << " TrackTimes:" << obs_tracks_[i].GetTrackedTimes();
       }
     }
   }

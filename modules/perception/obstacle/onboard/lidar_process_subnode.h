@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -25,6 +25,8 @@
 #include "gtest/gtest_prod.h"
 #include "sensor_msgs/PointCloud2.h"
 #include "ros/include/ros/ros.h"
+#include "ros/include/jsk_recognition_msgs/BoundingBox.h"
+#include "ros/include/jsk_recognition_msgs/BoundingBoxArray.h"
 
 #include "modules/perception/proto/perception_obstacle.pb.h"
 
@@ -92,8 +94,11 @@ class LidarProcessSubnode : public Subnode {
   std::unique_ptr<BaseTypeFuser> type_fuser_;
   pcl_util::PointIndicesPtr roi_indices_;
 
-  //增加节点
+ //增加节点
   ros::Publisher roi_cloud_pub_;
+  ros::Publisher pub_bounding_boxs_;
+  jsk_recognition_msgs::BoundingBox bounding_box_;
+  jsk_recognition_msgs::BoundingBoxArray bbox_array;
 };
 
 class Lidar64ProcessSubnode : public LidarProcessSubnode {

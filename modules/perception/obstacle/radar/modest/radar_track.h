@@ -49,8 +49,6 @@ class RadarTrack {
 
   void IncreaseTrackedTimes();
 
-  int GetTrackedTimes();
-
   int GetObsId() const;
 
   std::shared_ptr<Object> GetObsRadar();

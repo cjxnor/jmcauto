@@ -46,7 +46,6 @@ bool YoloCameraDetector::Init(const CameraDetectorInitOptions &options) {
 
   const string lane_config = jmc_auto::common::util::GetAbsolutePath(
       yolo_root, "lane.pt");
-
   CHECK(jmc_auto::common::util::GetProtoFromASCIIFile(yolo_config, &yolo_param_));
   CHECK(jmc_auto::common::util::GetProtoFromASCIIFile(lane_config, &lane_param_));
   load_intrinsic(options);
