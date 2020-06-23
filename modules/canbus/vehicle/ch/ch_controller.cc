@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2019 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2019 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -46,9 +46,10 @@ ErrorCode ChController::Init(
     return ErrorCode::CANBUS_ERROR;
   }
   // VehicleConfigHelper::Init();
-
-  vehicle_params_.CopyFrom(
-      common::VehicleConfigHelper::instance()->GetConfig().vehicle_param());
+  // vehicle_params_.CopyFrom(
+  //     common::VehicleConfigHelper::instance()->GetConfig().vehicle_param());
+      vehicle_params_.set_max_steer_angle(0.52359877559);
+     
   params_.CopyFrom(params);
   if (!params_.has_driving_mode()) {
     AERROR << "Vehicle conf pb not set driving_mode.";
@@ -398,7 +399,9 @@ void ChController::Gear(Chassis::GearPosition gear_position) {
       gear_command_114_->set_gear_cmd(Gear_command_114::GEAR_CMD_NEUTRAL);
       break;
     }
+   
   }
+   AINFO << "gear_command_114_."<<gear_position;
 }
 
 // brake with new acceleration
@@ -624,6 +627,8 @@ void ChController::SecurityDogThreadFunc()
 						Brake(0);
 						Throttle(0);
 						Gear(Chassis::GEAR_PARKING);
+            AINFO<<"在底盘恢复时，汽车有速度，跳出紧急模式";
+
 					}
 				}
 				

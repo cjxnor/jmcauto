@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -29,6 +29,7 @@
 #include "ros/include/ros/ros.h"
 
 #include "modules/canbus/proto/chassis_detail.pb.h"
+
 #include "modules/canbus/vehicle/vehicle_controller.h"
 #include "modules/common/jmc_auto_app.h"
 #include "modules/common/macro.h"
@@ -39,6 +40,8 @@
 #include "modules/drivers/canbus/can_comm/can_sender.h"
 #include "modules/drivers/canbus/can_comm/message_manager.h"
 #include "modules/drivers/canbus/proto/can_card_parameter.pb.h"
+
+#include "modules/remotecontrol/proto/remote_control.pb.h"
 //#include "modules/guardian/proto/guardian.pb.h"
 
 /**
@@ -88,11 +91,14 @@ class Canbus : public jmc_auto::common::JmcAutoApp {
   void OnTimer(const ros::TimerEvent &event);
   void OnControlCommand(const jmc_auto::control::ControlCommand &control_command);
 
+
+void OnRemoteControlCommand(const jmc_auto::remote::RemoteControl &RemoteControlCommand);
+  jmc_auto::control::ControlCommand RemoteCmdToControlCmd(const jmc_auto::remote::RemoteControl &RemoteControlCommand);
 //   void OnGuardianCommand(
 //       const jmc_auto::guardian::GuardianCommand &guardian_command);
   jmc_auto::common::Status OnError(const std::string &error_msg);
   void RegisterCanClients();
-  // void setControlcmd(const ros::TimerEvent &event);
+  void setControlcmd(const ros::TimerEvent &event);
 
   CanbusConf canbus_conf_;
   std::unique_ptr<jmc_auto::drivers::canbus::CanClient> can_client_;
@@ -103,8 +109,9 @@ class Canbus : public jmc_auto::common::JmcAutoApp {
   std::unique_ptr<VehicleController> vehicle_controller_;
   bool IS_STOP_MODE = false;
   bool IS_VEHCILE_STOP = false;
-  // jmc_auto::control::ControlCommand control_command_;
+  jmc_auto::control::ControlCommand control_command_;
 
+  bool IS_Remote_MODE=false;
   int64_t last_timestamp_ = 0;
   ros::Timer timer_;
   ros::Timer sent_cmd_timer_;

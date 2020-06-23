@@ -16,6 +16,7 @@ cc_library(
         "//modules/drivers/canbus/can_client:can_client_factory",
         "//modules/drivers/canbus/can_comm:can_receiver",
         "//modules/drivers/canbus/can_comm:can_sender",
+        "//modules/remotecontrol/proto:remotecontrol_proto",
     ],
 )
 
