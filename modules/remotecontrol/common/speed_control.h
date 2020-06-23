@@ -104,7 +104,7 @@ class SpeedControl {
 
   common::DigitalFilter digital_filter_pitch_angle_;
 
-  ControlConf control_conf_;
+  control::ControlConf control_conf_;
   control::LonControllerConf lon_controller_conf;
 
   // vehicle parameter

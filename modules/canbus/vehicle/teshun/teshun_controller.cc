@@ -318,7 +318,27 @@ ErrorCode TeshunController::EnableSteeringOnlyMode() {
   }
   */
 }
+ErrorCode TeshunController::EnableRemoteMode() {
+if (driving_mode() == Chassis::REMOTE_MODE) {
+    AINFO << "already in REMOTE_MODE mode";
+    return ErrorCode::OK;
+  }
+ adu_controleps2_0x100_100_->set_adu_controepsenable(
+		Adu_controleps2_0x100_100::ADU_CONTROEPSENABLE_DISABLE);
+	adu_controlbrake_0x110_110_->set_adu_controbrk_enable(
+		Adu_controlbrake_0x110_110::ADU_CONTROBRK_ENABLE_DISABLE);
+	adu_controldrive_0x120_120_->set_adu_controtorque_enable(
+		Adu_controldrive_0x120_120::ADU_CONTROTORQUE_ENABLE_DISABLE);
+	adu_controldrive_0x120_120_->set_adu_targetgear_enable(
+		Adu_controldrive_0x120_120::ADU_TARGETGEAR_ENABLE_DISABLE);
+  ResetProtocol();
+  can_sender_->Update();
+  set_driving_mode(Chassis::COMPLETE_MANUAL);
+  set_chassis_error_code(Chassis::NO_ERROR);
+  AINFO << "Switch to COMPLETE_MANUAL ok.";
+  return ErrorCode::OK;
 
+}
 ErrorCode TeshunController::EnableSpeedOnlyMode() {
  // if (driving_mode() == Chassis::COMPLETE_AUTO_DRIVE ||
  //     driving_mode() == Chassis::AUTO_SPEED_ONLY) {

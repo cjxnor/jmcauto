@@ -70,7 +70,7 @@ class TeshunController final : public VehicleController {
   ::jmc_auto::common::ErrorCode DisableAutoMode() override;
   ::jmc_auto::common::ErrorCode EnableSteeringOnlyMode() override;
   ::jmc_auto::common::ErrorCode EnableSpeedOnlyMode() override;
-
+  ::jmc_auto::common::ErrorCode EnableRemoteMode();
   // NEUTRAL, REVERSE, DRIVE
   void Gear(Chassis::GearPosition state) override;
 

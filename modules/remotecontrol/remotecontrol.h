@@ -7,6 +7,7 @@
 #include <vector>
 #include <sstream>
 #include <thread>
+#include <mutex>
 #include "ros/include/ros/ros.h"
 
 #include "modules/common/jmc_auto_app.h"
@@ -102,7 +103,7 @@ private:
   jmc_auto::remote::RemoteControlConf Remote_Control_Conf_;
   SpeedControl speed_control;
   jmc_auto::canbus::Chassis chassis_;
-  mutex chassis_mutex;
+  std::mutex chassis_mutex;
   std::unique_ptr<std::thread> thread_;
   int64_t last_timestamp_ = 0;
   ros::Timer timer_;

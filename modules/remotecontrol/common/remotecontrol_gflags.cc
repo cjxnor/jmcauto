@@ -27,7 +27,7 @@ DEFINE_double(remotecontrol_freq, 100, "remotecontrol feedback timer frequency."
 //             "Enable receiving guardian message on canbus side");
 DEFINE_bool(enable_csv_debug, false,
             "Enable save speed_log.csv");
-DEFINE_string(speed_control_conf_file, "modules/control/conf/lincoln.pb.txt",
+DEFINE_string(speed_control_conf_file, "modules/control/conf/vehicle.pb.txt",
               "Default remotecontrol conf file");
 DEFINE_double(Target_speed_high_limit, 0.2, " target speed Maximum limit.");
 DEFINE_double(Target_speed_low_limit, 0.2, "target speed Minimum limit.");

@@ -51,7 +51,7 @@ SpeedControl::~SpeedControl() { CloseLogFile(); }
 Status SpeedControl::Init() {
   CHECK(common::util::GetProtoFromFile(FLAGS_speed_control_conf_file, &control_conf_))
       << "Unable to load control conf file: " + FLAGS_speed_control_conf_file;     
-  lon_controller_conf= control_conf_->lon_controller_conf();
+  lon_controller_conf= control_conf_.lon_controller_conf();
   speed_pid_controller_.Init(lon_controller_conf.low_speed_pid_conf());
 
   vehicle_param_.CopyFrom(
