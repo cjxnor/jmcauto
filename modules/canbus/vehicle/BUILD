@@ -50,6 +50,7 @@ cc_library(
     deps = [
 	"//modules/canbus/vehicle/ch:ch_vehicle_factory",
 	"//modules/canbus/vehicle/teshun:teshun_vehicle_factory",
+    "//modules/canbus/vehicle/cx75:cx75_vehicle_factory",
         "//modules/common/util:factory",
     ],
 )

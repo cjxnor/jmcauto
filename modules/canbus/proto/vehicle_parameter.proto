@@ -10,6 +10,7 @@ message VehicleParameter {
     GEM = 1;
     CH = 2;
     TESHUN = 3;
+    CX75 = 4;
   }
 
   optional VehicleBrand brand = 1;

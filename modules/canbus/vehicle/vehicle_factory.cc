@@ -18,6 +18,8 @@
 #include "modules/canbus/proto/vehicle_parameter.pb.h"
 #include "modules/canbus/vehicle/ch/ch_vehicle_factory.h"
 #include "modules/canbus/vehicle/teshun/teshun_vehicle_factory.h"
+#include "modules/canbus/vehicle/cx75/cx75_vehicle_factory.h"
+// #include "modules/canbus/vehicle/gem/gem_vehicle_factory.h"
 // #include "modules/canbus/vehicle/gem/gem_vehicle_factory.h"
 // #include "modules/canbus/vehicle/lincoln/lincoln_vehicle_factory.h"
 
@@ -37,6 +39,9 @@ void VehicleFactory::RegisterVehicleFactory() {
 
   Register(VehicleParameter::TESHUN, []() -> AbstractVehicleFactory * {
     return new TeshunVehicleFactory();
+  });
+    Register(VehicleParameter::CX75, []() -> AbstractVehicleFactory * {
+    return new Cx75VehicleFactory();
   });
 }
 
