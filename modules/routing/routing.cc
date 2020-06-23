@@ -69,8 +69,10 @@ RoutingRequest Routing::FillLaneInfoIfMissing(
   for (int i = 0; i < routing_request.waypoint_size(); ++i) {
     const auto& lane_waypoint = routing_request.waypoint(i);
     if (lane_waypoint.has_id()) {
+	ADEBUG << "point has id.";
       continue;
     }
+    ADEBUG << "search point.";
     auto point = common::util::MakePointENU(lane_waypoint.pose().x(),
                                             lane_waypoint.pose().y(),
                                             lane_waypoint.pose().z());
@@ -81,11 +83,11 @@ RoutingRequest Routing::FillLaneInfoIfMissing(
     // FIXME(all): select one reasonable lane candidate for point=>lane
     // is one to many relationship.
     if (hdmap_->GetNearestLane(point, &lane, &s, &l) != 0) {
+	    ADEBUG << "getnearestlane error.";
       AERROR << "Failed to find nearest lane from map at position: "
              << point.DebugString();
       return routing_request;
-    }
-    auto waypoint_info = fixed_request.mutable_waypoint(i);
+    }    auto waypoint_info = fixed_request.mutable_waypoint(i);
     waypoint_info->set_id(lane->id().id());
     waypoint_info->set_s(s);
   }
@@ -96,7 +98,11 @@ RoutingRequest Routing::FillLaneInfoIfMissing(
 void Routing::OnRoutingRequest(const RoutingRequest& routing_request) {
   AINFO << "Get new routing request:" << routing_request.DebugString();
   RoutingResponse routing_response;
+  AERROR<< "routing 1.";
+  AERROR << "outing 1";
   jmc_auto::common::monitor::MonitorLogBuffer buffer(&monitor_logger_);
+  AERROR<< "routing 2.";
+  AERROR << "routing 2.";
   const auto& fixed_request = FillLaneInfoIfMissing(routing_request);
   if (!navigator_ptr_->SearchRoute(fixed_request, &routing_response)) {
     AERROR << "Failed to search route with navigator.";
@@ -105,6 +111,7 @@ void Routing::OnRoutingRequest(const RoutingRequest& routing_request) {
     return;
   }
   buffer.INFO("Routing success!");
+  AINFO << "routing_response:" << routing_response.DebugString();
   AdapterManager::PublishRoutingResponse(routing_response);
   return;
 }
