@@ -592,6 +592,7 @@ int HDMapImpl::GetRoadBoundaries(
   for (const auto& lane : lanes) {
     const auto road_id = lane->road_id();
     const auto section_id = lane->section_id();
+    AINFO<<" road_id:"<<road_id.DebugString()<<" section_id:"<<section_id.DebugString();
     std::string unique_id = road_id.id() + section_id.id();
     if (road_section_id_set.count(unique_id) > 0) {
       continue;
@@ -601,6 +602,7 @@ int HDMapImpl::GetRoadBoundaries(
     CHECK_NOTNULL(road_ptr);
     if (road_ptr->has_junction_id()) {
       const Id junction_id = road_ptr->junction_id();
+    AINFO<<"junction_id:"<<junction_id.DebugString();
       if (junction_id_set.count(junction_id.id()) > 0) {
         continue;
       }

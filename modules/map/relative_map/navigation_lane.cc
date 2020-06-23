@@ -47,8 +47,8 @@ void NavigationLane::SetConfig(const NavigationLaneConfig &config) {
   config_ = config;
 }
 
-bool NavigationLane::GeneratePath() {//生成路径
-  navigation_path_list_.clear();//先清除
+bool NavigationLane::GeneratePath() {
+  navigation_path_list_.clear();
   current_navi_path_tuple_ = std::make_tuple(-1, -1.0, -1.0, nullptr);
 
   // original_pose is in world coordination: ENU

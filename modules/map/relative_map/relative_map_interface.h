@@ -49,7 +49,7 @@ class RelativeMapInterface : public jmc_auto::common::JmcAutoApp {
   /**
    * @brief Fill the header and publish the prediction message.
    */
-  void Publish(MapMsg *relative_map) {//发布函数
+  void Publish(MapMsg *relative_map) {
     jmc_auto::common::adapter::AdapterManager::FillRelativeMapHeader(
         Name(), relative_map);
     jmc_auto::common::adapter::AdapterManager::PublishRelativeMap(*relative_map);

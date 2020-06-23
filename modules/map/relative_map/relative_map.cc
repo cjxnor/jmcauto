@@ -40,14 +40,14 @@ using jmc_auto::perception::PerceptionObstacles;
 RelativeMap::RelativeMap()
     : monitor_logger_(MonitorMessageItem::RELATIVE_MAP) {}
 
-Status RelativeMap::Init() {//初始化
+Status RelativeMap::Init() {
   if (!FLAGS_use_navigation_mode) {
     AERROR << "FLAGS_use_navigation_mode is false, system is not configured "
               "for relative map mode";
     return Status(ErrorCode::RELATIVE_MAP_ERROR,
                   "FLAGS_use_navigation_mode is not true.");
   }
-  adapter_conf_.Clear();//先清除，然后加载配置文件
+  adapter_conf_.Clear();
   if (!common::util::GetProtoFromFile(
           FLAGS_relative_map_adapter_config_filename, &adapter_conf_)) {
     return Status(ErrorCode::RELATIVE_MAP_ERROR,
@@ -58,7 +58,7 @@ Status RelativeMap::Init() {//初始化
            << adapter_conf_.ShortDebugString();
   }
 
-  config_.Clear();//先清除，然后加载配置文件
+  config_.Clear();
   if (!common::util::GetProtoFromFile(FLAGS_relative_map_config_filename,
                                       &config_)) {
     return Status(ErrorCode::RELATIVE_MAP_ERROR,
@@ -67,11 +67,11 @@ Status RelativeMap::Init() {//初始化
   }
 
   navigation_lane_.SetConfig(config_.navigation_lane());
-  const auto& map_param = config_.map_param();//地图参数赋值
+  const auto& map_param = config_.map_param();
   navigation_lane_.SetDefaultWidth(map_param.default_left_width(),
-                                   map_param.default_right_width());//导航车道默认宽度设置
+                                   map_param.default_right_width());
 
-  AdapterManager::Init(adapter_conf_);//初始化
+  AdapterManager::Init(adapter_conf_);
   if (!AdapterManager::GetPerceptionObstacles()) {
     std::string error_msg(
         "Perception should be configured as dependency in adapter.conf");
@@ -109,7 +109,7 @@ void LogErrorStatus(MapMsg* map_msg, const std::string& error_msg) {
   auto* status = map_msg->mutable_header()->mutable_status();
   status->set_msg(error_msg);
   status->set_error_code(ErrorCode::RELATIVE_MAP_ERROR);
-}//日志错误状态
+}
 
 jmc_auto::common::Status RelativeMap::Start() {
   MonitorLogBuffer buffer(&monitor_logger_);
@@ -117,10 +117,10 @@ jmc_auto::common::Status RelativeMap::Start() {
 
   timer_ = AdapterManager::CreateTimer(
       ros::Duration(1.0 / FLAGS_relative_map_loop_rate), &RelativeMap::OnTimer,
-      this);//设置发布周期，relative_map_loop_rate为10,每0.1s发布一次
+      this);
 
   AdapterManager::AddNavigationCallback(&RelativeMap::OnReceiveNavigationInfo,
-                                        this);//接收数据
+                                        this);
 
   if (AdapterManager::GetPerceptionObstacles()->Empty()) {
     AWARN << "Perception is not ready.";
@@ -130,16 +130,16 @@ jmc_auto::common::Status RelativeMap::Start() {
 }
 
 void RelativeMap::OnTimer(const ros::TimerEvent&) { RunOnce(); }
-//定时发布
+
 void RelativeMap::RunOnce() {
   AdapterManager::Observe();
 
-  MapMsg map_msg;//
+  MapMsg map_msg;
   {
-    std::lock_guard<std::mutex> lock(navigation_lane_mutex_);//锁
-    CreateMapFromNavigationLane(&map_msg);//从导航车道创建地图
+    std::lock_guard<std::mutex> lock(navigation_lane_mutex_);
+    CreateMapFromNavigationLane(&map_msg);
   }
-  Publish(&map_msg);//发布
+  Publish(&map_msg);
 }
 
 void RelativeMap::OnReceiveNavigationInfo(
@@ -163,7 +163,6 @@ bool RelativeMap::CreateMapFromNavigationLane(MapMsg* map_msg) {
   }
 
   // update vehicle state from localization and chassis
-  //依据定位和地盘更新车辆状态
   const auto& localization =
       AdapterManager::GetLocalization()->GetLatestObserved();
   ADEBUG << "Get localization:" << localization.DebugString();
@@ -173,7 +172,6 @@ bool RelativeMap::CreateMapFromNavigationLane(MapMsg* map_msg) {
   map_msg->mutable_localization()->CopyFrom(localization);
 
   // update navigation_lane from perception_obstacles (lane marker)
-  //依据感知障碍物更新导航车道（车道标记）
   if (!AdapterManager::GetPerceptionObstacles()->Empty()) {
     const auto& perception =
         AdapterManager::GetPerceptionObstacles()->GetLatestObserved();
@@ -181,18 +179,18 @@ bool RelativeMap::CreateMapFromNavigationLane(MapMsg* map_msg) {
     map_msg->mutable_lane_marker()->CopyFrom(perception.lane_marker());
   }
 
-  if (!navigation_lane_.GeneratePath()) {//生成路径
+  if (!navigation_lane_.GeneratePath()) {
     LogErrorStatus(map_msg, "navigation lane fails to generate path");
     return false;
   }
 
-  if (navigation_lane_.Path().path().path_point_size() == 0) {//路径
+  if (navigation_lane_.Path().path().path_point_size() == 0) {
     LogErrorStatus(map_msg, "navigation lane has no path points");
     return false;
   }
 
   // create map proto from navigation_path
-  if (!navigation_lane_.CreateMap(config_.map_param(), map_msg)) {//生成地图
+  if (!navigation_lane_.CreateMap(config_.map_param(), map_msg)) {
     LogErrorStatus(map_msg, "Failed to create map from navigation path");
     AERROR << "Failed to create map from navigation path";
     return false;
@@ -200,7 +198,7 @@ bool RelativeMap::CreateMapFromNavigationLane(MapMsg* map_msg) {
   return true;
 }
 
-void RelativeMap::Stop() {//停止
+void RelativeMap::Stop() {
   MonitorLogBuffer buffer(&monitor_logger_);
   buffer.INFO("RelativeMap stopped");
 }
