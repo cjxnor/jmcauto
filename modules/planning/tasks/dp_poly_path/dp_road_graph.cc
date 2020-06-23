@@ -215,6 +215,14 @@ void DPRoadGraph::UpdateNode(const std::list<DPRoadGraphNode> &prev_nodes,
       init_dl = init_frenet_frame_point_.dl();
       init_ddl = init_frenet_frame_point_.ddl();
     }
+    //NEW ADD
+    common::math::Vec2d Cur_point;
+    common::math::Vec2d Prev_point;
+    ADEBUG << "cur_point: s" << cur_point.s() << " prev_s:" << prev_sl_point.s();
+    reference_line_.SLToXY(cur_point,&Cur_point);
+    reference_line_.SLToXY(prev_sl_point,&Prev_point);
+    ADEBUG << "cur_x:" << Cur_point.x() << " cur_y:" << Cur_point.y();
+    ADEBUG << "pur_x:" << Prev_point.x() << " pur_y:" << Prev_point.y();
     QuinticPolynomialCurve1d curve(prev_sl_point.l(), init_dl, init_ddl,
                                    cur_point.l(), 0.0, 0.0,
                                    cur_point.s() - prev_sl_point.s());

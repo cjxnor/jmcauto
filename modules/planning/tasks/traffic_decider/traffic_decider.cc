@@ -106,8 +106,16 @@ void TrafficDecider::BuildPlanningTarget(
     ReferenceLineInfo *reference_line_info) {
   double min_s = std::numeric_limits<double>::infinity();
   StopPoint stop_point;
+  //NEW ADD
+  int Count = 0;
+
   for (const auto *obstacle :
        reference_line_info->path_decision()->path_obstacles().Items()) {
+    //NEW ADD
+    if(obstacle->obstacle()->IsVirtual()){
+      Count++;
+    }
+
     if (obstacle->obstacle()->IsVirtual() &&
         obstacle->HasLongitudinalDecision() &&
         obstacle->LongitudinalDecision().has_stop() &&
@@ -133,6 +141,9 @@ void TrafficDecider::BuildPlanningTarget(
       }
     }
   }
+  //NEW ADD
+  ADEBUG << "virtual obj_nums" << Count;
+
   if (min_s != std::numeric_limits<double>::infinity()) {
     const auto &vehicle_config =
         common::VehicleConfigHelper::instance()->GetConfig();
@@ -140,6 +151,9 @@ void TrafficDecider::BuildPlanningTarget(
         vehicle_config.vehicle_param().front_edge_to_center();
     stop_point.set_s(min_s - front_edge_to_center +
                      FLAGS_virtual_stop_wall_length / 2.0);
+    //NEW ADD
+    ADEBUG << "info_stoppoint_s:" << stop_point.s();
+    
     reference_line_info->SetStopPoint(stop_point);
   }
 }

@@ -211,12 +211,14 @@ double SpeedLimitDecider::GetCentricAccLimit(const double kappa) const {
   // bounds
   const double v_high = st_boundary_config_.high_speed_threshold();
   const double v_low = st_boundary_config_.low_speed_threshold();
-
+   ADEBUG<<"v_high:"<<v_high;
+    ADEBUG<<"v_low:"<<v_low;
   const double h_v_acc =
       st_boundary_config_.high_speed_centric_acceleration_limit();
   const double l_v_acc =
       st_boundary_config_.low_speed_centric_acceleration_limit();
-
+ADEBUG<<"h_v_acc:"<< h_v_acc;
+    ADEBUG<<"l_v_acc:"<<l_v_acc;
   if (std::fabs(v_high - v_low) < 1.0) {
     AERROR << "High speed and low speed threshold are too close to each other. "
               "Please check config file."

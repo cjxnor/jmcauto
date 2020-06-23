@@ -32,6 +32,9 @@
 #include "modules/common/util/file.h"
 #include "modules/common/vehicle_state/vehicle_state_provider.h"
 #include "modules/map/hdmap/hdmap_util.h"
+
+#include "modules/map/pnc_map/route_segments.h"
+
 #include "modules/map/pnc_map/path.h"
 #include "modules/planning/common/planning_gflags.h"
 #include "modules/planning/common/planning_util.h"
@@ -181,12 +184,15 @@ void ReferenceLineProvider::GenerateThread() {
       AERROR << "Routing is not ready.";
       continue;
     }
-    std::list<ReferenceLine> reference_lines;
+
+ 
+    std::list<ReferenceLine> reference_lines; 
     std::list<hdmap::RouteSegments> segments;
     if (!CreateReferenceLine(&reference_lines, &segments)) {
       AERROR << "Fail to get reference line";
       continue;
     }
+
     UpdateReferenceLine(reference_lines, segments);
     double end_time = Clock::NowInSeconds();
     std::lock_guard<std::mutex> lock(reference_lines_mutex_);
@@ -567,8 +573,7 @@ bool ReferenceLineProvider::CreateReferenceLine(
         AERROR << "Failed to update routing in pnc map";
         return false;
       }
-    }
-  }
+    }}
 
   double look_forward_distance = LookForwardDistance(vehicle_state);
   double look_backward_distance = FLAGS_look_backward_distance;
@@ -580,6 +585,15 @@ bool ReferenceLineProvider::CreateReferenceLine(
   if (is_new_routing || !FLAGS_enable_reference_line_stitching) {
     for (auto iter = segments->begin(); iter != segments->end();) {
       reference_lines->emplace_back();
+  //*******   new add print
+      ADEBUG<<"routing_segments_end_point:";
+      for (auto its = segments->begin(); its != segments->end();its++) {
+       
+       // ADEBUG<<GetRoutingEndPoint()->DebugString();
+      ADEBUG<< "routing segments end point:"<<(*its).RouteEndWaypoint().DebugString();        
+      }
+
+
       if (!SmoothRouteSegment(*iter, &reference_lines->back())) {
         AERROR << "Failed to create reference line from route segments";
         reference_lines->pop_back();
@@ -588,10 +602,19 @@ bool ReferenceLineProvider::CreateReferenceLine(
         ++iter;
       }
     }
+     ///// new add print
+     ADEBUG<<"refreence_line:";
+     for (auto it = reference_lines->begin(); it != reference_lines->end();it++) {
+        ADEBUG<<"refreence_line:"<<it->DebugString();
+      }
+
     return true;
   } else {  // stitching reference line
     for (auto iter = segments->begin(); iter != segments->end();) {
       reference_lines->emplace_back();
+     /////***********************new 
+      ADEBUG<< "routing segments end point:"<<iter->RouteEndWaypoint().DebugString();
+
       if (!ExtendReferenceLine(vehicle_state, &(*iter),
                                &reference_lines->back())) {
         AERROR << "Failed to extend reference line";
@@ -601,6 +624,12 @@ bool ReferenceLineProvider::CreateReferenceLine(
         ++iter;
       }
     }
+    //*************************new 
+      ADEBUG<<"refreence_line else:";
+
+    for (auto it = reference_lines->begin(); it != reference_lines->end();it++) {
+        ADEBUG<<"refreence_line:"<<it->DebugString();
+      }
   }
   return true;
 }
@@ -754,9 +783,31 @@ AnchorPoint ReferenceLineProvider::GetAnchorPoint(
   // only need to track left side width shift
   double shifted_left_width = total_width / 2.0;
 
+  //NEW PRINT
+   ADEBUG << " road total_width:"<<total_width<<" left_width:"<<left_width<<" right_width:"<<right_width;
+   ADEBUG << " shifted_left_width:"<<shifted_left_width;
+
   // shift to left (or right) on wide lanes
   if (total_width > adc_width * smoother_config_.wide_lane_threshold_factor()) {
-    if (smoother_config_.driving_side() == ReferenceLineSmootherConfig::RIGHT) {
+   ADEBUG << " adc_width:"<<adc_width<<" wide_lane_threshold_factor:"<<
+      smoother_config_.wide_lane_threshold_factor()<<" adc_width*factor:"<< adc_width * smoother_config_.wide_lane_threshold_factor();
+   ADEBUG << "driving_side: "<<smoother_config_.driving_side();
+   
+   
+    // if (smoother_config_.driving_side() == ReferenceLineSmootherConfig::RIGHT) {
+    //   shifted_left_width =
+    //       adc_half_width +
+    //       adc_width * smoother_config_.wide_lane_shift_remain_factor();
+    // } else {
+    //   shifted_left_width = std::fmax(
+    //       adc_half_width,
+    //       total_width -
+    //           (adc_half_width +
+    //            adc_width * smoother_config_.wide_lane_shift_remain_factor()));
+    // }
+    //新修改的 if－－esle互换了一下，shifted_left_width 是距离最近边界线的距离，即靠边行驶与边界的距离。wide_lane_shift_remain_factor保证车辆边界与车到边界有一定距离（间隙），设置成小于0.5
+
+      if (smoother_config_.driving_side() == ReferenceLineSmootherConfig::RIGHT) {
       shifted_left_width =
           adc_half_width +
           adc_width * smoother_config_.wide_lane_shift_remain_factor();
@@ -766,26 +817,42 @@ AnchorPoint ReferenceLineProvider::GetAnchorPoint(
           total_width -
               (adc_half_width +
                adc_width * smoother_config_.wide_lane_shift_remain_factor()));
+      //shifted_left_width=total_width / 2.0;
+
     }
   }
-
+ADEBUG <<"shifted_left_width11111: "<<shifted_left_width;
   // shift away from curb boundary
-  auto left_type = hdmap::LeftBoundaryType(waypoint);
-  if (left_type == hdmap::LaneBoundaryType::CURB) {
+auto left_type = hdmap::LeftBoundaryType(waypoint);
+ADEBUG << "left_type: "<<left_type;
+
+if (left_type == hdmap::LaneBoundaryType::CURB) {
     shifted_left_width += smoother_config_.curb_shift();
   }
   auto right_type = hdmap::RightBoundaryType(waypoint);
+  ADEBUG << "right_type: "<<right_type;
   if (right_type == hdmap::LaneBoundaryType::CURB) {
     shifted_left_width -= smoother_config_.curb_shift();
   }
+ADEBUG << "矫正得到的平移距离：shifted_left_width: "<<shifted_left_width; 
 
-  ref_point += left_vec * (left_width - shifted_left_width);
+//add pcr
+left_width = 0.0;
+right_width = 0.0;
+shifted_left_width = 0;
+
+  //ref_point += left_vec * (left_width - shifted_left_width);
   auto shifted_right_width = total_width - shifted_left_width;
   anchor.path_point = ref_point.ToPathPoint(s);
-  double effective_width = std::min(shifted_left_width, shifted_right_width) -
-                           adc_half_width - FLAGS_reference_line_lateral_buffer;
-  anchor.lateral_bound =
-      std::max(smoother_config_.lateral_boundary_bound(), effective_width);
+  double effective_width = 0.45;
+   //double effective_width = std::min(shifted_left_width, shifted_right_width) -
+   //                         adc_half_width - FLAGS_reference_line_lateral_buffer;
+    ADEBUG << "effective_width" << effective_width;
+  anchor.lateral_bound = 0.1;
+     // std::max(smoother_config_.lateral_boundary_bound(), effective_width);
+      ADEBUG << "矫正得到的平移距离：shifted_left_width: "<<shifted_left_width; 
+      ADEBUG << "anchor.lateral_bound" << anchor.lateral_bound;
+
   return anchor;
 }
 

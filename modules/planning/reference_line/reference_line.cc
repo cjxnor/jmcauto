@@ -622,6 +622,7 @@ double ReferenceLine::GetSpeedLimitFromS(const double s) const {
   }
   const auto& map_path_point = GetReferencePoint(s);
   double speed_limit = FLAGS_planning_upper_speed_limit;
+  ADEBUG<<"speed_limit1:"<<speed_limit;
   for (const auto& lane_waypoint : map_path_point.lane_waypoints()) {
     if (lane_waypoint.lane == nullptr) {
       AWARN << "lane_waypoint.lane is nullptr";
@@ -630,6 +631,7 @@ double ReferenceLine::GetSpeedLimitFromS(const double s) const {
     speed_limit =
         std::fmin(lane_waypoint.lane->lane().speed_limit(), speed_limit);
   }
+  ADEBUG<<"speed_limit2:"<<speed_limit;
   return speed_limit;
 }
 
@@ -639,7 +641,10 @@ void ReferenceLine::AddSpeedLimit(const hdmap::SpeedControl& speed_control) {
       IsOnRoad(sl_boundary)) {
     AddSpeedLimit(sl_boundary.start_s(), sl_boundary.end_s(),
                   speed_control.speed_limit());
+     ADEBUG<<"读取地图的限速:";   
+     ADEBUG<<"speed_control.speed_limit"<<speed_control.speed_limit();              
   }
+  ADEBUG<<"not 读取地图的限速:"; 
 }
 
 void ReferenceLine::AddSpeedLimit(double start_s, double end_s,

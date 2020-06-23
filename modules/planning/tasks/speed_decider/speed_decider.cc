@@ -134,7 +134,9 @@ Status SpeedDecider::MakeObjectDecision(
     AERROR << msg;
     return Status(ErrorCode::PLANNING_ERROR, msg);
   }
+  int count = 0;
   for (const auto* obstacle : path_decision->path_obstacles().Items()) {
+    ADEBUG << "count:" << ++count;
     auto* path_obstacle = path_decision->Find(obstacle->Id());
     const auto& boundary = path_obstacle->st_boundary();
 
@@ -153,8 +155,10 @@ Status SpeedDecider::MakeObjectDecision(
     auto position = GetStPosition(speed_profile, boundary);
     switch (position) {
       case BELOW:
+        ADEBUG << "position: below";
         if (boundary.boundary_type() == StBoundary::BoundaryType::KEEP_CLEAR) {
           ObjectDecisionType stop_decision;
+          ADEBUG << "keepclear";
           if (CreateStopDecision(*path_obstacle, &stop_decision,
                                  -FLAGS_stop_line_stop_distance)) {
             path_obstacle->AddLongitudinalDecision("dp_st_graph/keep_clear",
@@ -164,7 +168,9 @@ Status SpeedDecider::MakeObjectDecision(
                    (boundary.max_t() - boundary.min_t() >
                     FLAGS_follow_min_time_sec)) {
           // stop for low_speed decelerating
+          ADEBUG << "follow";
           if (IsFollowTooClose(*path_obstacle)) {
+            ADEBUG << "followclear";
             ObjectDecisionType stop_decision;
             if (CreateStopDecision(*path_obstacle, &stop_decision,
                                    -FLAGS_min_stop_distance_obstacle)) {
@@ -180,11 +186,16 @@ Status SpeedDecider::MakeObjectDecision(
             }
           }
         } else {
+          ADEBUG << "YIELD";
           // YIELD decision
+          const auto& obstacle_sl = obstacle->PerceptionSLBoundary();
           ObjectDecisionType yield_decision;
+          ADEBUG << "boundary.min_s():" << obstacle_sl.end_s() <<" adc_sl_boundary_.end_s():" << adc_sl_boundary_.end_s();
+          if(obstacle_sl.end_s() - adc_sl_boundary_.end_s() < 6  && obstacle_sl.end_s() - adc_sl_boundary_.end_s() >= 3){
           if (CreateYieldDecision(*path_obstacle, &yield_decision)) {
             path_obstacle->AddLongitudinalDecision("dp_st_graph",
                                                    yield_decision);
+          }
           }
         }
         break;
@@ -203,6 +214,7 @@ Status SpeedDecider::MakeObjectDecision(
         }
         break;
       case CROSS:
+        ADEBUG << "position: CROSS";
         if (obstacle->IsBlockingObstacle()) {
           ObjectDecisionType stop_decision;
           if (CreateStopDecision(*path_obstacle, &stop_decision,
@@ -331,7 +343,8 @@ bool SpeedDecider::CreateYieldDecision(
   const auto& obstacle_boundary = path_obstacle.st_boundary();
   const double yield_distance_s =
       std::max(-obstacle_boundary.min_s(), -yield_distance);
-
+  ADEBUG << "yield_distance_S: " << yield_distance_s;
+  ADEBUG << "adc_sl_boundary_ends: " << adc_sl_boundary_.end_s();
   const double reference_line_fence_s =
       adc_sl_boundary_.end_s() + obstacle_boundary.min_s() + yield_distance_s;
   const double main_stop_s =

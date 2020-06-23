@@ -359,15 +359,25 @@ void FrontVehicle::MakeStopDecision(ReferenceLineInfo* reference_line_info) {
 
     // stop if not able to bypass or if obstacle crossed reference line
     if ((left_driving_width < adc_width && right_driving_width < adc_width) ||
-        (obstacle_sl.start_l() <= 0.0 && obstacle_sl.end_l() >= 0.0)) {
+        (obstacle_sl.start_l() <= adc_sl.end_l() && obstacle_sl.end_l() >= adc_sl.start_l()) ||
+        (obstacle_sl.start_l() <= adc_sl.start_l() && obstacle_sl.end_l() >= adc_sl.end_l())){
       ADEBUG << "STOP: obstacle[" << obstacle_id << "]";
+    //ADD NEW
+      const double stop_distance = obstacle_sl.start_s() - adc_sl.end_s();
+      if(stop_distance <= FLAGS_min_stop_distance_obstacle && stop_distance >= 0){
+        const double stop_s = obstacle_sl.start_s() - stop_distance + 0.5;
+        ADEBUG << "STPO_S:" << stop_s;
+        ADEBUG << "adc_sl_ends:" << adc_sl.end_s();
+        auto stop_point = reference_line.GetReferencePoint(stop_s);
+        double stop_heading = reference_line.GetReferencePoint(stop_s).heading();
 
       // build stop decision
-      double stop_distance =
-          path_obstacle->MinRadiusStopDistance(vehicle_param);
-      const double stop_s = obstacle_sl.start_s() - stop_distance;
-      auto stop_point = reference_line.GetReferencePoint(stop_s);
-      double stop_heading = reference_line.GetReferencePoint(stop_s).heading();
+      
+      // double stop_distance =
+      //     path_obstacle->MinRadiusStopDistance(vehicle_param);
+      // const double stop_s = obstacle_sl.start_s() - stop_distance;
+      // auto stop_point = reference_line.GetReferencePoint(stop_s);
+      // double stop_heading = reference_line.GetReferencePoint(stop_s).heading();
 
       ObjectDecisionType stop;
       auto stop_decision = stop.mutable_stop();
@@ -387,6 +397,7 @@ void FrontVehicle::MakeStopDecision(ReferenceLineInfo* reference_line_info) {
 
       path_decision->AddLongitudinalDecision("front_vehicle",
                                              path_obstacle->Id(), stop);
+      }
     }
   }
 }
