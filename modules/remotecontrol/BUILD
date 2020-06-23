@@ -19,6 +19,7 @@ cc_library(
         "//modules/common/time",
         "//modules/common/util",
         "//modules/common:log",
+        "//modules/remotecontrol/common:speed_control",
         "@glog",
     ],
 )

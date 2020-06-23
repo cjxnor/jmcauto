@@ -25,3 +25,12 @@ DEFINE_double(remotecontrol_freq, 100, "remotecontrol feedback timer frequency."
 // // TODO(QiL) : depreciate this after test
 // DEFINE_bool(receive_guardian, false,
 //             "Enable receiving guardian message on canbus side");
+DEFINE_bool(enable_csv_debug, false,
+            "Enable save speed_log.csv");
+DEFINE_string(speed_control_conf_file, "modules/remotecontrol/conf/lon_controller_conf.pb.txt",
+              "Default remotecontrol conf file");
+DEFINE_double(Target_speed_high_limit, 0.2, " target speed Maximum limit.");
+DEFINE_double(Target_speed_low_limit, 0.2, "target speed Minimum limit.");
+DEFINE_bool(enable_slope_offset, false, "Enable slope offset compensation");
+DEFINE_double(max_acceleration_when_stopped, 0.01,
+              "max acceleration can be observed when vehicle is stopped");

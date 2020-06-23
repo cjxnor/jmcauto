@@ -20,6 +20,7 @@
 #include "modules/canbus/proto/vehicle_chassis.pb.h"
 #include "modules/remotecontrol/proto/remote_control.pb.h"
 #include "modules/remotecontrol/proto/remote_control_conf.pb.h"
+#include "modules/remotecontrol/common/speed_control.h"
 /**
  * @namespace jmc_auto::canbus
  * @brief jmc_auto::canbus
@@ -40,7 +41,7 @@ class RemoteControl : public jmc_auto::common::JmcAutoApp
 public:
   RemoteControl()
       : monitorger_(jmc_auto::common::monitor::MonitorMessageItem::REMOTECONTROL) {}
-
+  ~RemoteControl(){Stop();}
   /**
    * @brief obtain module name
    * @return module name
@@ -77,7 +78,7 @@ private:
   jmc_auto::canbus::Vehicle_Chassis tcp_chassis(const jmc_auto::canbus::Chassis &chassis_);
   void OnChassis(const jmc_auto::canbus::Chassis &chassis);
   void stopmode(jmc_auto::control::ControlCommand &control_command);
-  void emergency_stop(jmc_auto::control::ControlCommand &control_command);
+  void emergency_stop(jmc_auto::remote::RemoteControl &RemoteControlCommand);
   void UDPThreadFunc();
   jmc_auto::control::ControlCommand RemoteCmdToControlCmd(const jmc_auto::remote::RemoteControl &RemoteControlCommand);
 
@@ -96,9 +97,12 @@ private:
   double currenttimestamp;
   double timeouttimestamp;
   double wait_time = 2;
+  float vehicle_speed=0;
+  bool is_running_=false;
   // jmc_auto::udp::UdpStream udp_vehcile("192.168.1.109", 8000, 100);
   jmc_auto::remote::RemoteControlConf Remote_Control_Conf_;
-
+  SpeedControl speed_control;
+  jmc_auto::canbus::Chassis chassis_;
   std::unique_ptr<std::thread> thread_;
   int64_t last_timestamp_ = 0;
   ros::Timer timer_;

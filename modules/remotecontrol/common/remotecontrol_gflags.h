@@ -24,4 +24,12 @@ DECLARE_double(remotecontrol_freq);
 
 // // canbus test files
 // DECLARE_bool(receive_guardian);
+DECLARE_bool(enable_csv_debug);
+
+DECLARE_string(speed_control_conf_file);
+DECLARE_double(Target_speed_high_limit);
+DECLARE_double(Target_speed_low_limit);
+DECLARE_bool(enable_slope_offset);
+DECLARE_double(max_acceleration_when_stopped);
+
 #endif
