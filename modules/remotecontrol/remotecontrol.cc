@@ -94,7 +94,12 @@ namespace jmc_auto
             {
                 AERROR << "chassis has not speed_mps";
             }
-            chassis_ = chassis;
+
+            {
+                std::unique_lock<std::mutex> lck(chassis_mutex);
+                chassis_ = chassis;
+            }
+            
 
             Vehicle_Chassis remote_chassis = tcp_chassis(chassis);
             recive_byte = remote_chassis.ByteSize();
@@ -128,25 +133,6 @@ namespace jmc_auto
 
             AINFO << "get chassis:" + remote_chassis.DebugString();
         }
-        void RemoteControl::stopmode(jmc_auto::control::ControlCommand &control_command)
-        {
-
-            if (is_vehcile_stop)
-            {
-                control_command.set_driving_mode(Chassis::DrivingMode::Chassis_DrivingMode_AUTO_SPEED_ONLY);
-                control_command.set_throttle(0);
-                control_command.set_brake(0);
-                control_command.set_gear_location(Chassis::GEAR_PARKING);
-            }
-            else
-            {
-
-                control_command.set_driving_mode(Chassis::DrivingMode::Chassis_DrivingMode_AUTO_SPEED_ONLY);
-                control_command.set_throttle(0);
-                control_command.set_brake(30);
-            }
-            AINFO << "get stopmode:";
-        }
         void RemoteControl::emergency_stop(jmc_auto::remote::RemoteControl &RemoteControlCommand)
         {
             if (is_vehcile_stop)
@@ -164,64 +150,7 @@ namespace jmc_auto
             }
             AINFO << "get emergency_stop:";
         }
-        // void RemoteControl::emergency_stop(jmc_auto::control::ControlCommand &control_command)
-        // {
-        //     if (is_vehcile_stop)
-        //     {
-        //         control_command.set_throttle(0);
-        //         control_command.set_brake(0);
-        //         control_command.set_gear_location(Chassis::GEAR_PARKING);
-        //         control_command.set_driving_mode(Chassis::DrivingMode::Chassis_DrivingMode_AUTO_SPEED_ONLY);
-        //     }
-        //     else
-        //     {
-        //         control_command.set_brake(70);
-        //         control_command.set_throttle(0);
-        //         control_command.set_driving_mode(Chassis::DrivingMode::Chassis_DrivingMode_AUTO_SPEED_ONLY);
-        //     }
-        //     AINFO << "get emergency_stop:";
-        // }
-
-        // ControlCommand RemoteControl::RemoteCmdToControlCmd(const jmc_auto::remote::RemoteControl &RemoteControlCommand)
-        // {
-        //     ControlCommand control_command;
-        //     if (RemoteControlCommand.has_pedal_throttle_percent())
-        //     {
-        //         speed_control.ComputeControlCommand(RemoteControlCommand.pedal_throttle_percent(), &chassis_, &control_command);
-        //         //control_command.set_throttle(RemoteControlCommand.pedal_throttle_percent());
-        //     }
-        //     if (RemoteControlCommand.has_pedal_brake_percent())
-        //     {
-        //         if (RemoteControlCommand.pedal_brake_percent() != 0)
-        //         {
-        //             control_command.set_throttle(0);
-        //         }
-
-        //         control_command.set_brake(RemoteControlCommand.pedal_brake_percent());
-        //     }
-        //     if (RemoteControlCommand.has_steerwheel_angle())
-        //     {
-        //         control_command.set_steering_target(RemoteControlCommand.steerwheel_angle());
-        //     }
-
-        //     if (RemoteControlCommand.has_gear_data())
-        //     {
-        //         control_command.set_gear_location(RemoteControlCommand.gear_data());
-        //     }
-
-        //     if (RemoteControlCommand.has_mode_apply())
-        //     {
-
-        //         control_command.set_driving_mode(RemoteControlCommand.mode_apply());
-        //     }
-
-        //     if (RemoteControlCommand.emergency_stop())
-        //     {
-        //         control_command.set_driving_mode(Chassis::DrivingMode::Chassis_DrivingMode_AUTO_SPEED_ONLY);
-        //     }
-
-        //     return control_command;
-        // }
+    
 
         void RemoteControl::UDPThreadFunc()
         {

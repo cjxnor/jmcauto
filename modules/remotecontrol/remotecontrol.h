@@ -77,7 +77,6 @@ private:
 
   jmc_auto::canbus::Vehicle_Chassis tcp_chassis(const jmc_auto::canbus::Chassis &chassis_);
   void OnChassis(const jmc_auto::canbus::Chassis &chassis);
-  void stopmode(jmc_auto::control::ControlCommand &control_command);
   void emergency_stop(jmc_auto::remote::RemoteControl &RemoteControlCommand);
   void UDPThreadFunc();
   jmc_auto::control::ControlCommand RemoteCmdToControlCmd(const jmc_auto::remote::RemoteControl &RemoteControlCommand);
@@ -103,6 +102,7 @@ private:
   jmc_auto::remote::RemoteControlConf Remote_Control_Conf_;
   SpeedControl speed_control;
   jmc_auto::canbus::Chassis chassis_;
+  mutex chassis_mutex;
   std::unique_ptr<std::thread> thread_;
   int64_t last_timestamp_ = 0;
   ros::Timer timer_;

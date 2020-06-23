@@ -15,6 +15,7 @@
 #include "modules/control/common/pid_controller.h"
 #include "modules/control/proto/control_cmd.pb.h"
 #include "modules/remotecontrol/proto/remote_control.pb.h"
+#include "modules/control/proto/control_conf.pb.h"
 
 
 /**
@@ -103,6 +104,7 @@ class SpeedControl {
 
   common::DigitalFilter digital_filter_pitch_angle_;
 
+  ControlConf control_conf_;
   control::LonControllerConf lon_controller_conf;
 
   // vehicle parameter
