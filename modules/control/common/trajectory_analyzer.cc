@@ -91,9 +91,9 @@ PathPoint TrajectoryAnalyzer::QueryMatchedPathPoint(const double x,
                               trajectory_points_[index_end], x, y);
 }
 
-// reference: Optimal Trajectory Generation for Dynamic Street Scenarios in a 
-//Frenet Frame
-// Moritz Werling, Julius Ziegler, S$)AC6ren Kammel and Sebastian Thrun, ICRA 2010
+// reference: Optimal trajectory generation for dynamic street scenarios in a
+// Frenét Frame,
+// Moritz Werling, Julius Ziegler, Sören Kammel and Sebastian Thrun, ICRA 2010
 // similar to the method in this paper without the assumption the "normal"
 // vector
 // (from vehicle position to ref_point position) and reference heading are
@@ -154,7 +154,7 @@ TrajectoryPoint TrajectoryAnalyzer::QueryNearestPointByRelativeTime(
                       const double relative_time) {
     return point.relative_time() < relative_time;
   };
-//使用func_comp查找不在t之前的第一个元素
+
   auto it_low = std::lower_bound(trajectory_points_.begin(),
                                  trajectory_points_.end(), t, func_comp);
 
@@ -199,7 +199,6 @@ PathPoint TrajectoryAnalyzer::FindMinDistancePoint(const TrajectoryPoint &p0,
                                                    const double y) const {
   // given the fact that the discretized trajectory is dense enough,
   // we assume linear trajectory between consecutive trajectory points.
-  //$)A?<BG5=@kI"9l<#Wc9;C\</5DJBJ5#,NRCG<YIhA,Px9l<#5cV.<dN*O_PT9l<#!#
   auto dist_square = [&p0, &p1, &x, &y](const double s) {
     double px = math::lerp(p0.path_point().x(), p0.path_point().s(),
                            p1.path_point().x(), p1.path_point().s(), s);
@@ -212,7 +211,7 @@ PathPoint TrajectoryAnalyzer::FindMinDistancePoint(const TrajectoryPoint &p0,
 
   PathPoint p = p0.path_point();
   double s = math::GoldenSectionSearch(dist_square, p0.path_point().s(),
-                                       p1.path_point().s());//$)A;F=p1H@}KQKw
+                                       p1.path_point().s());
   p.set_s(s);
   p.set_x(math::lerp(p0.path_point().x(), p0.path_point().s(),
                      p1.path_point().x(), p1.path_point().s(), s));

@@ -37,7 +37,6 @@ namespace control {
  * @class Interpolation2D
  *
  * @brief linear interpolation from key (double, double) to one double value.
-     $)A4S<|#(double#,double#)5=R;8vdoubleV55DO_PT2eV5
  */
 class Interpolation2D {
  public:
