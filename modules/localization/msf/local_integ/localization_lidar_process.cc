@@ -331,7 +331,9 @@ bool LocalizationLidarProcess::GetPredictPose(const double lidar_time,
     state = pose_forcastor_->GetBestForcastPose(lidar_time, -1, init_pose,
                                                 &forcast_pose);
   } else {
-    Pose init_pose;
+    
+    apollo::localization::msf::Pose init_pose;
+
     init_pose.x = pre_location_.translation()(0);
     init_pose.y = pre_location_.translation()(1);
     init_pose.z = pre_location_.translation()(2);
