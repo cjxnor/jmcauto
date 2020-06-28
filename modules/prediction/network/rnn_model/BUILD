@@ -20,19 +20,4 @@ cc_library(
     ],
 )
 
-cc_test(
-    name = "rnn_model_test",
-    size = "small",
-    srcs = [
-        "rnn_model_test.cc",
-    ],
-    data = [
-        "//modules/prediction:prediction_data",
-    ],
-    deps = [
-        "//modules/prediction/network/rnn_model",
-        "@gtest//:main",
-    ],
-)
-
 cpplint()
