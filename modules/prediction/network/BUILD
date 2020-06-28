@@ -50,33 +50,4 @@ cc_library(
     ],
 )
 
-cc_test(
-    name = "net_util_test",
-    size = "small",
-    srcs = [
-        "net_util_test.cc",
-    ],
-    deps = [
-        "//modules/prediction/network:net_util",
-        "//modules/prediction/proto:network_model_proto",
-        "@eigen//:eigen",
-        "@gtest//:main",
-    ],
-)
-
-cc_test(
-    name = "net_layer_test",
-    size = "small",
-    srcs = [
-        "net_layer_test.cc",
-    ],
-    deps = [
-        "//modules/prediction/network:net_layer",
-        "//modules/prediction/network:net_util",
-        "//modules/prediction/proto:network_model_proto",
-        "@eigen//:eigen",
-        "@gtest//:main",
-    ],
-)
-
 cpplint()
