@@ -78,7 +78,3 @@ data_files {
   source_path: "vehicle_info.pb.txt"
   dest_path: "modules/tools/ota/vehicle_info.pb.txt"
 }
-data_files {
-  source_path: "lon_controller_conf.pb.txt"
-  dest_path: "modules/remotecontrol/conf/lon_controller_conf.pb.txt"
-}
