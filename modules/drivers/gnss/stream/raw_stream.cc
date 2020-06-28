@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -291,7 +291,7 @@ void RawStream::OnWheelVelocityTimer(const ros::TimerEvent &) {
   auto chassis = AdapterManager::GetChassis()->GetLatestObservedPtr();
   auto latency_sec =
       ros::Time::now().toSec() - chassis->header().timestamp_sec();
-  auto latency_ms = std::to_string(std::lround(latency_sec * 1000));  //std::lround表示四舍五入然后取整
+  auto latency_ms = std::to_string(std::lround(latency_sec * 1000));
   auto speed_cmps = std::to_string(std::lround(chassis->speed_mps() * 100));
   auto cmd_wheelvelocity =
       "WHEELVELOCITY " + latency_ms + " 100 0 0 0 0 0 " + speed_cmps + "\r\n";
@@ -393,7 +393,7 @@ bool RawStream::Login() {
     data_stream_->write(login_command);
     login_data.emplace_back(login_command);
     AINFO << "Login command: " << login_command;
-    // sleep a little to avoid overrun of the slow serial interface. 稍微睡一会儿，以避免慢速串行接口的溢出。
+    // sleep a little to avoid overrun of the slow serial interface.
     ros::Duration(0.5).sleep();
   }
   data_stream_->RegisterLoginData(login_data);
@@ -429,7 +429,6 @@ void RawStream::StreamStatusCheck() {
   if (in_rtk_stream_ &&
       (in_rtk_stream_->get_status() != in_rtk_stream_status_->status)) {
     in_rtk_stream_status_->status = in_rtk_stream_->get_status();
-
     status_report = true;
     switch_stream_status(in_rtk_stream_status_->status, &report_stream_status);
     stream_status_.set_rtk_stream_in_type(report_stream_status);
@@ -454,12 +453,10 @@ void RawStream::DataSpin() {
   AdapterManager::FillStreamStatusHeader(FLAGS_sensor_node_name,
                                          &stream_status_);
   AdapterManager::PublishStreamStatus(stream_status_);
-  
-  
   while (ros::ok()) {
-    size_t length = data_stream_->read(buffer_, BUFFER_SIZE);
-
+    
     AINFO <<"Before raw_data parse ,the data_stream status is:" << static_cast<int>(data_stream_->get_status());
+    size_t length = data_stream_->read(buffer_, BUFFER_SIZE);
     AINFO <<"data_stream has readed the gnss raw_data length is: " <<length;  //添加打印串口是否传输出原始数据
     if (length > 0) {
       std_msgs::StringPtr msg_pub(new std_msgs::String);
@@ -467,16 +464,15 @@ void RawStream::DataSpin() {
         AERROR << "New data sting msg failed.";
         continue;
       }
-
       msg_pub->data.assign(reinterpret_cast<const char *>(buffer_), length);
       AdapterManager::PublishGnssRawData(*msg_pub);  // for data recorder
       data_parser_ptr_->ParseRawData(msg_pub);
+
     AINFO <<"After raw_data parse ,the data_stream status is:" <<static_cast<int>(data_stream_->get_status());
       if (push_location_) {
         PushGpgga(length);
       }
     }
-    
     StreamStatusCheck();
   }
 }
@@ -486,9 +482,11 @@ void RawStream::RtkSpin() {
     return;
   }
   while (ros::ok()) {
+
     AINFO <<"Before RtkData publish and parse ,in_rtk_stream status is:" <<static_cast<int>(in_rtk_stream_->get_status());
     size_t length = in_rtk_stream_->read(buffer_rtk_, BUFFER_SIZE);
     AINFO <<"in_rtk_stream has readed the gnss RtkData length is: " <<length;
+
     if (length > 0) {
       if (rtk_software_solution_) {
         PublishRtkData(length);
@@ -497,7 +495,8 @@ void RawStream::RtkSpin() {
         if (out_rtk_stream_ == nullptr) {
           continue;
         }
-       AINFO <<"After RtkData publish and parse ,out_rtk_stream status is:" <<static_cast<int>(out_rtk_stream_->get_status());
+
+        AINFO <<"After RtkData publish and parse ,out_rtk_stream status is:" <<static_cast<int>(out_rtk_stream_->get_status());
         size_t ret = out_rtk_stream_->write(buffer_rtk_, length);
         if (ret != length) {
           AERROR << "Expect write out rtk stream bytes " << length

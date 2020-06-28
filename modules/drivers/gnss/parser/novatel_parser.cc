@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -300,8 +300,8 @@ Parser::MessageType NovatelParser::PrepareMessage(MessagePtr* message_ptr) {
   uint8_t* message = nullptr;
   novatel::MessageId message_id;
   uint16_t message_length;
-  uint16_t gps_week;  //gps周，每1024周为一个循环周期
-  uint32_t gps_millisecs;  //gps秒
+  uint16_t gps_week;
+  uint32_t gps_millisecs;
   if (buffer_[2] == novatel::SYNC_2_LONG_HEADER) {
     auto header = reinterpret_cast<const novatel::LongHeader*>(buffer_.data());
     message = buffer_.data() + sizeof(novatel::LongHeader);
@@ -321,7 +321,7 @@ Parser::MessageType NovatelParser::PrepareMessage(MessagePtr* message_ptr) {
   AINFO << "message_id is:" << message_id;
   switch (message_id) {
     case novatel::BESTGNSSPOS:
-    AINFO <<"has receivered BESTGNSSPOS message id is: " <<novatel::MessageId::BESTGNSSPOS;
+    AINFO <<"receive a new BESTGNSSPOS message, its id is: " <<novatel::MessageId::BESTGNSSPOS;
       if (message_length != sizeof(novatel::BestPos)) {
         AERROR << "Incorrect message_length";
         break;
@@ -472,8 +472,6 @@ Parser::MessageType NovatelParser::PrepareMessage(MessagePtr* message_ptr) {
       break;
 
     case novatel::RANGE:
-    AINFO <<"has receivered GNSS_OBSERVATION message id is: " <<novatel::MessageId::RANGE;
-
       if (DecodeGnssObservation(buffer_.data(),
                                 buffer_.data() + buffer_.size())) {
         *message_ptr = &gnss_observation_;
@@ -528,7 +526,7 @@ bool NovatelParser::HandleGnssBestpos(const novatel::BestPos* pos,
 
   double seconds = gps_week * SECONDS_PER_WEEK + gps_millisecs * 1e-3;
   bestpos_.set_measurement_time(seconds);
-  //AINFO << "Best gnss pose:\r\n" << bestpos_.DebugString();
+  // AINFO << "Best gnss pose:\r\n" << bestpos_.DebugString();
   return true;
 }
 
@@ -668,7 +666,6 @@ bool NovatelParser::HandleInsCov(const novatel::InsCov* cov) {
 }
 
 bool NovatelParser::HandleInsPva(const novatel::InsPva* pva) {
-  //AINFO <<"raw ins pva status: "<< static_cast<int>(pva->status);
   if (ins_status_ != pva->status) {
     ins_status_ = pva->status;
     AINFO << "INS status: " << static_cast<int>(ins_status_);
@@ -718,8 +715,6 @@ bool NovatelParser::HandleInsPvax(const novatel::InsPvaX* pvax,
 }
 
 bool NovatelParser::HandleRawImuX(const novatel::RawImuX* imu) {
-  
- // AINFO <<"Just Receive IMU message,current IMU Status: " << imu->imuStatus;
   if (imu->imu_error != 0) {
     AWARN << "IMU error. Status: " << std::hex << std::showbase
           << imu->imuStatus;
@@ -1053,7 +1048,6 @@ bool NovatelParser::DecodeGnssObservation(const uint8_t* obs_data,
           }
           sat_obs->set_band_obs_num(j);
         }
-        //AINFO << "GnssObservation:\r\n" << gnss_observation_.DebugString();
         return true;
 
       default:
