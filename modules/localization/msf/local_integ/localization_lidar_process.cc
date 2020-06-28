@@ -32,7 +32,7 @@ using jmc_auto::common::Status;
 using jmc_auto::common::time::Timer;
 
 namespace {
-  
+
   std::string GetLogFileName(const std::string& filename) {
   time_t raw_time;
   char name_buffer[80];
@@ -50,7 +50,7 @@ void WriteHeaders(std::ofstream &file_stream) {
               << "x,"
               << "y,"
               << "z,"
-              << "roll," 
+              << "roll,"
               << "pitch,"
               << "yaw" <<std::endl;
 
@@ -108,7 +108,7 @@ LocalizationLidarProcess::~LocalizationLidarProcess() {
 }
 
 void LocalizationLidarProcess::CloseLogFile() {
-  if (FLAGS_enable_csv_log && Rawlidar_log_file_.is_open()) 
+  if (FLAGS_enable_csv_log && Rawlidar_log_file_.is_open())
   {
     Rawlidar_log_file_.close();
   }
@@ -324,14 +324,15 @@ bool LocalizationLidarProcess::GetPredictPose(const double lidar_time,
     return false;
   }
 
-  Pose forcast_pose;
+   apollo::localization::msf::Pose forcast_pose;
+
   int state = -1;
   if (lidar_status_ != LidarState::OK) {
-    Pose init_pose;
+    apollo::localization::msf::Pose init_pose;
     state = pose_forcastor_->GetBestForcastPose(lidar_time, -1, init_pose,
                                                 &forcast_pose);
   } else {
-    
+
     apollo::localization::msf::Pose init_pose;
 
     init_pose.x = pre_location_.translation()(0);
@@ -364,7 +365,7 @@ bool LocalizationLidarProcess::GetPredictPose(const double lidar_time,
   Eigen::Translation3d transd(
       Eigen::Vector3d(forcast_pose.x, forcast_pose.y, forcast_pose.z));
   *predict_pose = transd * quatd;
-  
+
   common::math::EulerAnglesZXYd lidar_euler(forcast_pose.qw,forcast_pose.qx,
                                 forcast_pose.qy,forcast_pose.qz);
   AINFO <<"lidar forcast pose:"<<forcast_pose.x<<" " <<forcast_pose.y<<" "<<forcast_pose.z;
