@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2018 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2018 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -33,11 +33,9 @@ namespace jmc_auto {
 namespace localization {
 namespace msf {
 
-using namespace apollo::localization::msf;
-
 struct LidarFrame {
   LidarFrame() : measurement_time(0.0) {}
-  double measurement_time;  // unix time   utm时间，从1970年1月1日开始的时间
+  double measurement_time;  // unix time
   std::vector<double> pt_xs;
   std::vector<double> pt_ys;
   std::vector<double> pt_zs;
@@ -72,15 +70,15 @@ struct MapNodeData {
 class LocalizationLidar {
  public:
 typedef jmc_auto::localization::msf::LossyMap2D LossyMap;
-typedef jmc_auto::localization::msf::MapNodeIndex MapNodeIndex;  //基础地图节点索引
-typedef jmc_auto::localization::msf::LossyMapNode2D LossyMapNode;  //二维地图节点
-typedef jmc_auto::localization::msf::LossyMapNodePool2D LossyMapNodePool; 
-typedef jmc_auto::localization::msf::LossyMapMatrix2D LossyMapMatrix;   //二维地图矩阵
-typedef jmc_auto::localization::msf::LossyMapCell2D LossyMapCell;  //二维地图单格
-typedef jmc_auto::localization::msf::LossyMapConfig2D LossyMapConfig;  //二维地图配置
+typedef jmc_auto::localization::msf::MapNodeIndex MapNodeIndex;
+typedef jmc_auto::localization::msf::LossyMapNode2D LossyMapNode;
+typedef jmc_auto::localization::msf::LossyMapNodePool2D LossyMapNodePool;
+typedef jmc_auto::localization::msf::LossyMapMatrix2D LossyMapMatrix;
+typedef jmc_auto::localization::msf::LossyMapCell2D LossyMapCell;
+typedef jmc_auto::localization::msf::LossyMapConfig2D LossyMapConfig;
 
  public:
-  /**@brief The constructor. */ //构造函数与析构函数（构建函数里有说明雷达的高度，如果要用自己调试的车辆注意修改其高度值）
+  /**@brief The constructor. */
   LocalizationLidar();
   /**@brief The deconstructor. */
   ~LocalizationLidar();
@@ -88,14 +86,14 @@ typedef jmc_auto::localization::msf::LossyMapConfig2D LossyMapConfig;  //二维�
   bool Init(const std::string& map_path,
             const unsigned int search_range_x,
             const unsigned int search_range_y,
-            const int zone_id, const unsigned int resolution_id = 0);  //确定已知点云地图是否读入且识别成功
+            const int zone_id, const unsigned int resolution_id = 0);
 
-  void SetVelodyneExtrinsic(const Eigen::Affine3d& pose);  //设置激光雷达外参，进行激光雷达的外部校准
+  void SetVelodyneExtrinsic(const Eigen::Affine3d& pose);
   void SetVehicleHeight(double height);
 
   void SetValidThreshold(float valid_threashold);
 
-  void SetImageAlignMode(int mode); //设置激光雷达标定的方式
+  void SetImageAlignMode(int mode);
 
   void SetLocalizationMode(int mode);
 
@@ -103,19 +101,17 @@ typedef jmc_auto::localization::msf::LossyMapConfig2D LossyMapConfig;  //二维�
 
   void SetDeltaPitchRollLimit(double limit);
 
- //检查是否载入点云地图，load all needed map，preload map for next locate
-//生成合成地图进行比较，将地图节点传送到的定位器，将雷达得到的点云传送到的定位器，进行激光雷达的点云匹配lidar_locator_->Compute
   int Update(const unsigned int frame_idx, const Eigen::Affine3d& pose,
              const Eigen::Vector3d velocity, const LidarFrame& lidar_frame);
 
-  void GetResult(Eigen::Affine3d *location, Eigen::Matrix3d *covariance); //获得匹配结果
+  void GetResult(Eigen::Affine3d *location, Eigen::Matrix3d *covariance);
 
-  void GetLocalizationDistribution(Eigen::MatrixXd *distribution);  //得到定位分布
+  void GetLocalizationDistribution(Eigen::MatrixXd *distribution);
 
  protected:
-  void ComposeMapNode(const Eigen::Vector3d& trans); //构建地图的节点
+  void ComposeMapNode(const Eigen::Vector3d& trans);
 
-  void RefineAltitudeFromMap(Eigen::Affine3d *pose);  //从定位地图中获得雷达的海拔
+  void RefineAltitudeFromMap(Eigen::Affine3d *pose);
 
  protected:
   LidarLocator *lidar_locator_;

@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -124,7 +124,7 @@ void LoadPcdPoses(const std::string& file_path,
   } else {
     AERROR << "Can't open file to read: " << file_path;
   }
-}  //打开激光雷达pose文件夹，将文件中的元素进行平移和旋转，得到新坐标系下的pose
+}
 
 void LoadPosesAndStds(const std::string& file_path,
                       std::vector<Eigen::Affine3d>* poses,

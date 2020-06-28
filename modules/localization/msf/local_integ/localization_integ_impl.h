@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2018 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2018 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -83,9 +83,8 @@ class LocalizationIntegImpl {
 
   void GetLastestGnssLocalization(LocalizationMeasureState *state,
                                   LocalizationEstimate *gnss_localization);
-                                  
   void GetLastestHeadingLocalization(LocalizationMeasureState *state,
-                                  LocalizationEstimate *heading_localization);                          
+                                  LocalizationEstimate *heading_localization);                                 
 
   void GetLidarLocalizationList(std::list<LocalizationResult> *results);
 
@@ -93,6 +92,7 @@ class LocalizationIntegImpl {
 
   void GetGnssLocalizationList(std::list<LocalizationResult> *results);
   void GetHeadingLocalizationList(std::list<LocalizationResult> *results);
+
 
  protected:
   void StartThreadLoop();
@@ -117,9 +117,9 @@ class LocalizationIntegImpl {
 
   void TransferGnssMeasureToLocalization(const MeasureData& measure,
                                          LocalizationEstimate *localization);
-  
   void TransferHeadingMeasureToLocalization(const MeasureData& measure,
-                                         LocalizationEstimate *localization);
+                                         LocalizationEstimate *localization);                                      
+
  private:
   MeasureRepublishProcess* republish_process_;
   LocalizationIntegProcess* integ_process_;

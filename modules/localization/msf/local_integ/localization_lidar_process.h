@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2018 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2018 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -25,7 +25,7 @@
 #include <list>
 #include <string>
 #include <cstdint>
-
+#include <fstream>
 #include "Eigen/Core"
 #include "Eigen/Geometry"
 
@@ -46,7 +46,6 @@ namespace jmc_auto {
 namespace localization {
 namespace msf {
 
-using namespace apollo::localization::msf;
 enum class ForcastState {
     NOT_VALID = 0,
     INITIAL,
@@ -79,9 +78,9 @@ struct LidarHeight {
  */
 class LocalizationLidarProcess {
  public:
-  typedef Eigen::Affine3d TransformD;   //变换矩阵4×4
-  typedef Eigen::Vector3d Vector3D;   //平移向量3×1
-  typedef Eigen::Matrix3d Matrix3D;   //旋转矩阵3×3
+  typedef Eigen::Affine3d TransformD;
+  typedef Eigen::Vector3d Vector3D;
+  typedef Eigen::Matrix3d Matrix3D;
 
   LocalizationLidarProcess();
   ~LocalizationLidarProcess();
@@ -118,6 +117,7 @@ class LocalizationLidarProcess {
                               const int64_t index_stable,
                               const double limit_min,
                               const double limit_max);
+  void CloseLogFile();
 
  private:
   // Lidar localization.
@@ -162,14 +162,15 @@ class LocalizationLidarProcess {
 
   int out_map_count_;
 
-  /**@brief forcast integ pose, use to limit output of yaw */  //预测融合位置，用来限制航向角偏差
+  /**@brief forcast integ pose, use to limit output of yaw */
   ForcastState forcast_integ_state_;
   int64_t forcast_timer_;
 
   static constexpr double DEG_TO_RAD = 0.017453292519943;
   static constexpr double DEG_TO_RAD2 = DEG_TO_RAD * DEG_TO_RAD;
   static constexpr double RAD_TO_DEG = 57.295779513082323;
-  //Eigen::Quaternion<double> lidar_imu_quat_;
+   std::ofstream Rawlidar_log_file_;
+ // Eigen::Quaternion<double> lidar_imu_quat_;
 };
 
 }  // namespace msf

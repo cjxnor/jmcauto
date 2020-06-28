@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,7 +19,7 @@
 #include "modules/localization/msf/local_tool/map_creation/poses_interpolation/poses_interpolation.h"
 
 int main(int argc, char **argv) {
-  boost::program_options::options_description boost_desc("Allowed options"); //选项描述器
+  boost::program_options::options_description boost_desc("Allowed options");
   boost_desc.add_options()("help", "produce help message")(
       "input_poses_path", boost::program_options::value<std::string>(),
       "provide input poses path")("ref_timestamps_path",
@@ -30,17 +30,17 @@ int main(int argc, char **argv) {
       "output_poses_path", boost::program_options::value<std::string>(),
       "provide output poses path");
 
-  boost::program_options::variables_map boost_args;  //选项存储器，用于储存解析后的选项
+  boost::program_options::variables_map boost_args;
   boost::program_options::store(
       boost::program_options::parse_command_line(argc, argv, boost_desc),
-      boost_args);  //将通过命令参数传递解析后，存储到容器中
-  boost::program_options::notify(boost_args); //通知variables_map去更新所有的外部变量
+      boost_args);
+  boost::program_options::notify(boost_args);
 
   if (boost_args.count("help") || !boost_args.count("input_poses_path") ||
       !boost_args.count("ref_timestamps_path") ||
       !boost_args.count("extrinsic_path") ||
       !boost_args.count("output_poses_path")) {
-    std::cout << boost_desc << std::endl;  //count()->检测某个选项是否被输入
+    std::cout << boost_desc << std::endl;
     return 0;
   }
 
@@ -54,7 +54,7 @@ int main(int argc, char **argv) {
 
   jmc_auto::localization::msf::PosesInterpolation pose_interpolation;
   bool success = pose_interpolation.Init(input_poses_path, ref_timestamps_path,
-                                         out_poses_path, extrinsic_path);   //加载激光雷达的外参数，放进extrinsic_path中
+                                         out_poses_path, extrinsic_path);
 
   if (success) {
     pose_interpolation.DoInterpolation();

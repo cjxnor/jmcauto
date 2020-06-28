@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2018 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2018 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -30,8 +30,6 @@ LidarMsgTransfer::LidarMsgTransfer()
 
 void LidarMsgTransfer::Transfer(
     const sensor_msgs::PointCloud2 &message, LidarFrame *lidar_frame) {
-  
-  AERROR <<"lidar localiztion  has receive pcd message is:" <<message;
   LidarMsgTransfer transfer;
   transfer.TransferCloud(message, lidar_frame);
   return;
@@ -41,8 +39,8 @@ void LidarMsgTransfer::TransferCloud(
     const sensor_msgs::PointCloud2 &lidar_data, LidarFrame *lidar_frame) {
   CHECK_NOTNULL(lidar_frame);
 
-  ParseCloudField(lidar_data);  // //解析点云数据集字段
-  // organized point cloud  将所有点云集中X、Y、Z、intensity信息重新整理成：所有X、y、z、intensity信心分别各自放置成一列。
+  ParseCloudField(lidar_data);
+  // organized point cloud
   if (lidar_data.height > 1 && lidar_data.width > 1) {
     if (x_datatype_ == sensor_msgs::PointField::FLOAT32) {
       TransferOrganizedCloud32(lidar_data, lidar_frame);
@@ -133,7 +131,7 @@ void LidarMsgTransfer::TransferOrganizedCloud32(
         lidar_frame->pt_ys.push_back(pt3d[1]);
         lidar_frame->pt_zs.push_back(pt3d[2]);
         lidar_frame->intensities.push_back(intensity);
-      } //std::isnan表示判断是不是非法数字，比如0，负数开方，负数求对数等
+      }
     }
   }
   return;

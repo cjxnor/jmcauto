@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -150,7 +150,7 @@ int main(int argc, char** argv) {
   }
 
   std::list<MapNodeIndex> buf;
-  GetAllMapIndex(src_map_folder, dst_map_folder, &buf); //把源地图节点索引全部放到目的地图节点索引中(从3维到2维)
+  GetAllMapIndex(src_map_folder, dst_map_folder, &buf);
   std::cout << "index size: " << buf.size() << std::endl;
 
   LosslessMapConfig config_transform_lossy("lossless_map");
@@ -208,12 +208,12 @@ int main(int argc, char** argv) {
         float altitude_ground = 0.0;
         float altitude_avg = 0.0;
         bool is_ground_useful = false;
-        std::vector<float> layer_alts;  //分割的地图图层
+        std::vector<float> layer_alts;
         std::vector<unsigned int> layer_counts;
-        lossless_matrix.GetMapCell(row, col).GetCount(&layer_counts);  //得到地图单元数量
-        lossless_matrix.GetMapCell(row, col).GetAlt(&layer_alts); //得到地图单元平均高度
+        lossless_matrix.GetMapCell(row, col).GetCount(&layer_counts);
+        lossless_matrix.GetMapCell(row, col).GetAlt(&layer_alts);
         if (layer_counts.size() == 0 || layer_alts.size() == 0) {
-          altitude_avg = lossless_node->GetAlt(row, col);  //获取三维点云地图的某个节点处的平均高度
+          altitude_avg = lossless_node->GetAlt(row, col);
           is_ground_useful = false;
         } else {
           altitude_avg = lossless_node->GetAlt(row, col);
