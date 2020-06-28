@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2018 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2018 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -53,7 +53,7 @@ LocalizationGnssProcess::~LocalizationGnssProcess() {
 Status LocalizationGnssProcess::Init(const LocalizationIntegParam &param) {
   // set launch parameter
   enable_ins_aid_rtk_ = param.enable_ins_aid_rtk;
-  gnss_solver_->set_enable_external_prediction(enable_ins_aid_rtk_);  //设置启用使用ins_rtk差分系统
+  gnss_solver_->set_enable_external_prediction(enable_ins_aid_rtk_);
 
   gnss_lever_arm_.arm_x = param.imu_to_ant_offset.offset_x;
   gnss_lever_arm_.arm_y = param.imu_to_ant_offset.offset_y;
@@ -82,20 +82,18 @@ void LocalizationGnssProcess::RawObservationProcess(
     const drivers::gnss::EpochObservation &raw_obs) {
   if (!raw_obs.has_receiver_id()) {
     AERROR << "Obs data being invalid if without receiver id!";
-    return;  //判断原始观测值是否有接收机ID号
+    return;
   }
   const double unix_to_gps = 315964800;
   const double sec_per_week = 604800;
-
-  //得到跳秒，跳秒，是指为保持协调世界时接近于世界时时刻，由国际计量局统一规定在年底或年中（也可能在季末）对协调世界时增加或减少1秒的调整
   double leap_second_s = gnss_solver_->get_leap_second(raw_obs.gnss_week(),
                                                        raw_obs.gnss_second_s());
-  //考虑到跳秒情况(跳秒为GPS时间系统和协调世界时UTC的误差)，
+
   double sys_secs_to_gnss =
       common::time::Clock::NowInSeconds() - unix_to_gps + leap_second_s;
   double obs_secs =
       raw_obs.gnss_second_s() + raw_obs.gnss_week() * sec_per_week;
-  double obs_delay = sys_secs_to_gnss - obs_secs;  //观测的时钟差
+  double obs_delay = sys_secs_to_gnss - obs_secs;
 
   double obs_xyz[3] = {0.0};
   if (raw_obs.has_position_x() && raw_obs.has_position_y() &&
@@ -114,23 +112,22 @@ void LocalizationGnssProcess::RawObservationProcess(
   AINFO << message;
 
   EpochObservationMsg raw_obs_msg;
-  GnssMagTransfer::Transfer(raw_obs, &raw_obs_msg);  //将输入的原始观测值进行设置转化输出
+  GnssMagTransfer::Transfer(raw_obs, &raw_obs_msg);
   if (raw_obs.receiver_id() != 0) {
-    // Notice: the baser coordinate should be binded with obs together anytime. 基准站坐标应该时刻与obs绑在一起
-    gnss_solver_->save_baser_observation(raw_obs_msg);  //如果收到的原始观测数据的接收机ID不为0，说明是来自基站发出的原始数据，将该基站观测到的原始数据保存下来，放进gnss解算器中
+    // Notice: the baser coordinate should be binded with obs together anytime.
+    gnss_solver_->save_baser_observation(raw_obs_msg);
     // id - 0x80000000 = station_id from gnss_driver
     return;
   }
-  
-  //否则该原始观测数据就是来自移动接收机观测到的数据
+
   const unsigned int second_per_week = 604800;
   double new_obs_time =
       raw_obs.gnss_second_s() + raw_obs.gnss_week() * second_per_week;
   if (new_obs_time <= current_obs_time_) {
     return;
   }
-  current_obs_time_ = new_obs_time;  //表示当前gps观测值永远保持最新时间
-  GnssPosition(&raw_obs_msg);  //得到gnss通过原始数据解算出的位置、线速度及方差，并返回定位测量状态OK
+  current_obs_time_ = new_obs_time;
+  GnssPosition(&raw_obs_msg);
 }
 
 void LocalizationGnssProcess::RawEphemerisProcess(
@@ -308,18 +305,18 @@ inline void LocalizationGnssProcess::LogPnt(const GnssPntResultMsg &rover_pnt,
 }
 
 bool LocalizationGnssProcess::GnssPosition(EpochObservationMsg *raw_rover_obs) {
-  CHECK_NOTNULL(raw_rover_obs);  //检查原始移动观测值是否为空
+  CHECK_NOTNULL(raw_rover_obs);
 
   gnss_state_ = LocalizationMeasureState::NOT_VALID;
   if (raw_rover_obs->receiver_id() != 0) {
     AERROR << "Wrong Rover Obs Data!";
     return false;
   }
-  int b_solved = gnss_solver_->solve(raw_rover_obs, &gnss_pnt_result_);  //将原始观测值进行解算，算出移动接收机的位置、线速度以及两者的方差、水平和纵向精度
+  int b_solved = gnss_solver_->solve(raw_rover_obs, &gnss_pnt_result_);
   if (b_solved < 0) {
     return false;
   }
-  LogPnt(gnss_pnt_result_, gnss_solver_->get_ratio());  //打印输出上面的移动接收机的gnss_pnt_result_值
+  LogPnt(gnss_pnt_result_, gnss_solver_->get_ratio());
   if (!sins_align_finish_) {
     AWARN << "Sins-ekf has not converged or finished its aligment!";
   }
@@ -335,7 +332,7 @@ bool LocalizationGnssProcess::GnssPosition(EpochObservationMsg *raw_rover_obs) {
     if (fabs(sigma) > sigma_threshold) {
       AWARN << "Position std exceeds the threshold " << sigma_threshold << "!";
       return false;
-    }  //判断移动接收机计算出的位置方差值，是否超过标准
+    }
   }
 
   gnss_state_ = LocalizationMeasureState::OK;

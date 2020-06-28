@@ -56,8 +56,7 @@ DEFINE_double(
 DEFINE_double(look_forward_short_distance, 150,
               "short look forward this distance when creating reference line "
               "from routing when ADC is slow");
-DEFINE_double(
-    look_forward_long_distance, 250,
+DEFINE_double(    look_forward_long_distance, 250,
     "look forward this distance when creating reference line from routing");
 DEFINE_double(look_forward_time_sec, 8.0,
               "look forward time times adc speed to calculate this distance "
@@ -167,7 +166,8 @@ DEFINE_double(lateral_jerk_bound, 4.0,
 
 DEFINE_double(dl_bound, 0.10,
               "The bound for derivative l in s-l coordinate system.");
-DEFINE_double(kappa_bound, 0.20, "The bound for trajectory curvature");
+//DEFINE_double(kappa_bound, 0.2, "The bound for trajectory curvature");
+DEFINE_double(kappa_bound, 0.8, "The bound for trajectory curvature");
 DEFINE_double(dkappa_bound, 0.02,
               "The bound for trajectory curvature change rate");
 

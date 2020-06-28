@@ -137,38 +137,56 @@ bool PathDecider::MakeStaticObstacleDecision(
 
     const auto frenet_point = frenet_path.GetNearestPoint(sl_boundary);
     const double curr_l = frenet_point.l();
+    ADEBUG << "currl:" << curr_l;
+    ADEBUG << "sl_boundary start_l:" << sl_boundary.start_l() << "end_l:" << sl_boundary.end_l();
+    ADEBUG << "lateral_radius:" << lateral_radius;
+    const auto& adc_sl = reference_line_info_->AdcSlBoundary();
     if (curr_l - lateral_radius > sl_boundary.end_l() ||
         curr_l + lateral_radius < sl_boundary.start_l()) {
       // ignore
       path_decision->AddLateralDecision("PathDecider/not-in-l", obstacle.Id(),
                                         object_decision);
-    } else if (curr_l - lateral_stop_radius < sl_boundary.end_l() &&
-               curr_l + lateral_stop_radius > sl_boundary.start_l()) {
-      // stop
-      *object_decision.mutable_stop() =
-          GenerateObjectStopDecision(*path_obstacle);
-
-      if (path_decision->MergeWithMainStop(
-              object_decision.stop(), obstacle.Id(),
-              reference_line_info_->reference_line(),
-              reference_line_info_->AdcSlBoundary())) {
-        path_decision->AddLongitudinalDecision("PathDecider/nearest-stop",
-                                               obstacle.Id(), object_decision);
-      } else {
-        ObjectDecisionType object_decision;
-        object_decision.mutable_ignore();
-        path_decision->AddLongitudinalDecision("PathDecider/not-nearest-stop",
-                                               obstacle.Id(), object_decision);
-      }
-    } else if (FLAGS_enable_nudge_decision) {
+    } 
+    //else if (curr_l - lateral_stop_radius < sl_boundary.end_l() &&
+    //            curr_l + lateral_stop_radius > sl_boundary.start_l()) {
+    //   // stop
+    //   *object_decision.mutable_stop() =
+    //       GenerateObjectStopDecision(*path_obstacle);
+    //   // if(object_decision.stop().reason_code() == StopReasonCode::STOP_REASON_OBSTACLE){
+    //   //   ADEBUG << "STOP_NEW";
+    //   //   path_decision->AddLongitudinalDecision("PathDecider/nearest-stop",
+    //   //                                          obstacle.Id(), object_decision);
+      
+    //   if (path_decision->MergeWithMainStop(
+    //           object_decision.stop(), obstacle.Id(),
+    //           reference_line_info_->reference_line(),
+    //           reference_line_info_->AdcSlBoundary())) {
+    //     path_decision->AddLongitudinalDecision("PathDecider/nearest-stop",
+    //                                            obstacle.Id(), object_decision);
+    //   } else {
+    //     ObjectDecisionType object_decision;
+    //     object_decision.mutable_ignore();
+    //     path_decision->AddLongitudinalDecision("PathDecider/not-nearest-stop",
+    //                                            obstacle.Id(), object_decision);
+    //   }
+    // }
+    else if (FLAGS_enable_nudge_decision) {
       // nudge
-      if (curr_l - lateral_stop_radius > sl_boundary.end_l()) {
+      if(sl_boundary.start_s() - adc_sl.end_s() <= FLAGS_max_stop_distance_obstacle){
+      if((sl_boundary.start_l() <= adc_sl.end_l() && sl_boundary.end_l() >= adc_sl.start_l()) ||
+      (sl_boundary.start_l() <= adc_sl.start_l() && sl_boundary.end_l() >= adc_sl.end_l())){
+        double sl_center = sl_boundary.start_l() + (sl_boundary.end_l() - sl_boundary.start_l())/2.0;
+        double adc_center = adc_sl.start_l() + (adc_sl.end_l() - adc_sl.start_l())/2.0;
+        if (sl_center - adc_center <= 0) {
         // LEFT_NUDGE
         ObjectNudge *object_nudge_ptr = object_decision.mutable_nudge();
         object_nudge_ptr->set_type(ObjectNudge::LEFT_NUDGE);
         object_nudge_ptr->set_distance_l(FLAGS_nudge_distance_obstacle);
         path_decision->AddLateralDecision("PathDecider/left-nudge",
                                           obstacle.Id(), object_decision);
+
+         ADEBUG <<"left_nudge curr_l:"<< curr_l<<"lateral_stop_radius:"<<lateral_stop_radius;
+         ADEBUG<<"sl_boundary.end_l():"<<sl_boundary.end_l();
       } else {
         // RIGHT_NUDGE
         ObjectNudge *object_nudge_ptr = object_decision.mutable_nudge();
@@ -176,7 +194,33 @@ bool PathDecider::MakeStaticObstacleDecision(
         object_nudge_ptr->set_distance_l(-FLAGS_nudge_distance_obstacle);
         path_decision->AddLateralDecision("PathDecider/right-nudge",
                                           obstacle.Id(), object_decision);
+                                          
+         ADEBUG <<"right_nudge curr_l:"<< curr_l<<"lateral_stop_radius:"<<lateral_stop_radius;
+         ADEBUG<<"sl_boundary.end_l():"<<sl_boundary.end_l();
+        }
       }
+      }
+      // if (curr_l - lateral_stop_radius > sl_boundary.end_l()) {
+      //   // LEFT_NUDGE
+      //   ObjectNudge *object_nudge_ptr = object_decision.mutable_nudge();
+      //   object_nudge_ptr->set_type(ObjectNudge::LEFT_NUDGE);
+      //   object_nudge_ptr->set_distance_l(FLAGS_nudge_distance_obstacle);
+      //   path_decision->AddLateralDecision("PathDecider/left-nudge",
+      //                                     obstacle.Id(), object_decision);
+
+      //    ADEBUG <<"left_nudge curr_l:"<< curr_l<<"lateral_stop_radius:"<<lateral_stop_radius;
+      //    ADEBUG<<"sl_boundary.end_l():"<<sl_boundary.end_l();
+      // } else {
+      //   // RIGHT_NUDGE
+      //   ObjectNudge *object_nudge_ptr = object_decision.mutable_nudge();
+      //   object_nudge_ptr->set_type(ObjectNudge::RIGHT_NUDGE);
+      //   object_nudge_ptr->set_distance_l(-FLAGS_nudge_distance_obstacle);
+      //   path_decision->AddLateralDecision("PathDecider/right-nudge",
+      //                                     obstacle.Id(), object_decision);
+                                          
+      //    ADEBUG <<"right_nudge curr_l:"<< curr_l<<"lateral_stop_radius:"<<lateral_stop_radius;
+      //    ADEBUG<<"sl_boundary.end_l():"<<sl_boundary.end_l();
+      // }
     }
   }
 
@@ -187,18 +231,35 @@ ObjectStop PathDecider::GenerateObjectStopDecision(
     const PathObstacle &path_obstacle) const {
   ObjectStop object_stop;
 
-  double stop_distance = path_obstacle.MinRadiusStopDistance(
-      VehicleConfigHelper::GetConfig().vehicle_param());
-  object_stop.set_reason_code(StopReasonCode::STOP_REASON_OBSTACLE);
-  object_stop.set_distance_s(-stop_distance);
-
+  const double adc_front_edge_s = reference_line_info_->AdcSlBoundary().end_s();
   const double stop_ref_s =
-      path_obstacle.PerceptionSLBoundary().start_s() - stop_distance;
-  const auto stop_ref_point =
-      reference_line_info_->reference_line().GetReferencePoint(stop_ref_s);
-  object_stop.mutable_stop_point()->set_x(stop_ref_point.x());
-  object_stop.mutable_stop_point()->set_y(stop_ref_point.y());
-  object_stop.set_stop_heading(stop_ref_point.heading());
+      path_obstacle.PerceptionSLBoundary().start_s() - adc_front_edge_s;
+  ADEBUG << "adc_front_edge_s:" << adc_front_edge_s;
+  ADEBUG << "path_obstacle_start_s:" << stop_ref_s + adc_front_edge_s;
+  ADEBUG << "stop_ref_s:" << stop_ref_s;
+  double stop_distance = 0.5;
+  if(stop_ref_s <= 3 && stop_ref_s > -0.3){
+    object_stop.set_reason_code(StopReasonCode::STOP_REASON_OBSTACLE);
+    object_stop.set_distance_s(-stop_ref_s);
+    //const double stop_s = adc_front_edge_s + stop_distance;
+    const auto stop_ref_point =
+      reference_line_info_->reference_line().GetReferencePoint(stop_ref_s + stop_distance);
+    object_stop.mutable_stop_point()->set_x(stop_ref_point.x());
+    object_stop.mutable_stop_point()->set_y(stop_ref_point.y());
+    object_stop.set_stop_heading(stop_ref_point.heading());
+  }
+  // double stop_distance = path_obstacle.MinRadiusStopDistance(
+  //     VehicleConfigHelper::GetConfig().vehicle_param());
+  // object_stop.set_reason_code(StopReasonCode::STOP_REASON_OBSTACLE);
+  // object_stop.set_distance_s(-stop_distance);
+
+  // const double stop_ref_s =
+  //     path_obstacle.PerceptionSLBoundary().start_s() - stop_distance;
+  // const auto stop_ref_point =
+  //     reference_line_info_->reference_line().GetReferencePoint(stop_ref_s);
+  // object_stop.mutable_stop_point()->set_x(stop_ref_point.x());
+  // object_stop.mutable_stop_point()->set_y(stop_ref_point.y());
+  // object_stop.set_stop_heading(stop_ref_point.heading());
   return object_stop;
 }
 

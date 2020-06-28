@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -37,7 +37,7 @@ struct VelodyneFrame {
   unsigned int frame_index;
   /**@brief The time stamp. */
   double timestamp;
-  /**@brief The 3D point cloud in this frame. */ //此帧的3D点云
+  /**@brief The 3D point cloud in this frame. */
   std::vector<Eigen::Vector3d> pt3ds;
   /**@brief The laser reflection values in this frames. */
   std::vector<unsigned char> intensities;
@@ -55,18 +55,18 @@ void LoadPcds(const std::string& file_path, const unsigned int frame_index,
               const Eigen::Affine3d& pose, std::vector<Eigen::Vector3d>* pt3ds,
               std::vector<unsigned char>* intensities, bool is_global = false);
 
-/**@brief Load the PCD poses with their timestamps. */ //加载带有时间戳的pcd位置
+/**@brief Load the PCD poses with their timestamps. */
 void LoadPcdPoses(const std::string& file_path,
                   std::vector<Eigen::Affine3d>* poses,
                   std::vector<double>* timestamps);
 
-/**@brief Load the PCD poses with their timestamps and indices. */ //加载带有时间戳和索引的pcd位置
+/**@brief Load the PCD poses with their timestamps and indices. */
 void LoadPcdPoses(const std::string& file_path,
                   std::vector<Eigen::Affine3d>* poses,
                   std::vector<double>* timestamps,
                   std::vector<unsigned int>* pcd_indices);
 
-/**@brief Load poses and stds their timestamps. */  //加载激光雷达位置和标准差
+/**@brief Load poses and stds their timestamps. */
 void LoadPosesAndStds(const std::string& file_path,
                       std::vector<Eigen::Affine3d>* poses,
                       std::vector<Eigen::Vector3d>* stds,
@@ -77,7 +77,7 @@ void LoadPosesAndStds(const std::string& file_path,
 //    const std::vector<Eigen::Affine3d>& poses,
 //    const std::vector<double>& timestamps);
 
-/**@brief Load the velodyne extrinsic from a YAML file. */ //从yaml文件中加载激光雷达外参
+/**@brief Load the velodyne extrinsic from a YAML file. */
 bool LoadExtrinsic(const std::string& file_path, Eigen::Affine3d* extrinsic);
 
 }  // namespace velodyne

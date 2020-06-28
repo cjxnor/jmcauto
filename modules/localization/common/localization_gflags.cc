@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -36,7 +36,8 @@ DEFINE_string(msf_adapter_config_file,
 
 DEFINE_string(msf_visual_adapter_config_file,
               "modules/localization/conf/msf_visual_adapter.conf",
-              "msf visualization adapter configuration");  //融合可视化适配器配置
+              "msf visualization adapter configuration");
+
 DEFINE_string(localization_msf_gnss_filename,
               "data/localization/msf_gnss",
                "save localizaton msf gnss data");
@@ -46,14 +47,19 @@ DEFINE_string(localization_msf_lidar_filename,
 DEFINE_string(localization_pose_filename,
               "data/localization/pose",
               "save localizaton pose data");
+
 DEFINE_string(localization_heading_filename,
               "data/localization/heading",
               "save localizaton heading data");
+         
+DEFINE_string(localization_lidar_filename,
+              "data/localization/raw_lidar",
+               "save localizaton raw lidar data");
 // features
 DEFINE_bool(enable_csv_log, true, "True to write out csv debug file.");
 DEFINE_bool(enable_gps_imu_interprolate, true, "enable GPU/IMU interprolate");
 DEFINE_bool(enable_map_reference_unify, true,
-            "enable IMU data convert to map reference");  //将imu数据转换成地图参考
+            "enable IMU data convert to map reference");
 DEFINE_bool(enable_watchdog, true, "enable watchdog");
 
 DEFINE_bool(enable_gps_heading, true, "enable gps heading");
@@ -79,7 +85,7 @@ DEFINE_bool(enable_gps_timestamp, false,
             "True to set gps timestamp as localization header timestamp");
 
 // msf parame
-DEFINE_string(local_map_name, "local_map", "The path of localization map.");  //定位地图的路径
+DEFINE_string(local_map_name, "local_map", "The path of localization map.");
 DEFINE_string(lidar_extrinsics_file,
               "modules/localization/msf/params/velodyne_params/"
               "velodyne64_novatel_extrinsics_example.yaml",
@@ -97,16 +103,16 @@ DEFINE_int32(
 DEFINE_int32(lidar_yaw_align_mode, 2,
              "image yaw align mode, 0 for align off, "
              "1 for fusion, 2 for fusion with multithread.");
-DEFINE_int32(lidar_filter_size, 11, "Lidar filter size");  //激光雷达过滤器尺寸
+DEFINE_int32(lidar_filter_size, 11, "Lidar filter size");
 DEFINE_double(lidar_imu_max_delay_time, 0.4,
               "Lidar msg and imu msg max delay time");
 DEFINE_double(lidar_map_coverage_theshold, 0.9,
-              "Threshold to detect wether vehicle is out of map");  //检测车辆是否超出地图的阈值
+              "Threshold to detect wether vehicle is out of map");
 DEFINE_bool(lidar_debug_log_flag, false, "Lidar Debug switch.");
 DEFINE_int32(point_cloud_step, 2, "Point cloud step");
 
 // integ module
-DEFINE_bool(integ_ins_can_self_align, false, "");  //ins能自我校准
+DEFINE_bool(integ_ins_can_self_align, false, "");
 DEFINE_bool(integ_sins_align_with_vel, true, "");
 DEFINE_bool(integ_sins_state_check, false, "");
 DEFINE_double(integ_sins_state_span_time, 60.0, "");
@@ -115,7 +121,7 @@ DEFINE_double(vel_threshold_get_yaw, 5.0, "");
 DEFINE_bool(integ_debug_log_flag, false, "");
 
 // gnss module
-DEFINE_bool(enable_ins_aid_rtk, false, "");  //ins是否启用RTK
+DEFINE_bool(enable_ins_aid_rtk, false, "");
 DEFINE_string(eph_buffer_path, "", "");
 DEFINE_string(
     ant_imu_leverarm_file,
@@ -134,12 +140,12 @@ DEFINE_double(imu_to_ant_offset_uz, 0.0, "Imu ant offset z uncertainty");
 // common
 DEFINE_double(imu_rate, 1.0, "");
 DEFINE_bool(if_utm_zone_id_from_folder, true,
-            "load utm zone id from local map folder");  //从定位地图加载utm区域ID
+            "load utm zone id from local map folder");
 DEFINE_bool(trans_gpstime_to_utctime, true, "");
 DEFINE_int32(gnss_mode, 0, "GNSS Mode, 0 for bestgnss pose, 1 for self gnss.");
-DEFINE_bool(imu_coord_rfu, true, "Right/forward/up"); //imu坐标根据右前上
+DEFINE_bool(imu_coord_rfu, true, "Right/forward/up");
 DEFINE_bool(gnss_only_init, false,
-            "Whether use bestgnsspose as measure after initializaiton."); //在初始化之后是否用bestgnsspose作为测量值
+            "Whether use bestgnsspose as measure after initializaiton.");
 DEFINE_bool(enable_lidar_localization, true,
             "Enable lidar-based localization.");
 

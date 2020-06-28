@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -36,8 +36,8 @@ void BaseMapNodePool::Initial(const BaseMapConfig* map_config,
   is_fixed_size_ = is_fixed_size;
   map_config_ = map_config;
   for (unsigned int i = 0; i < pool_size_; ++i) {
-    BaseMapNode* node = AllocNewMapNode();  //创建建一个二维的点云地图节点矩阵以及地图节点压缩策略对象
-    InitNewMapNode(node); //初始化地图节点，该节点根据地图配置中X、Y值，创建一个1024×1024的地图网格
+    BaseMapNode* node = AllocNewMapNode();
+    InitNewMapNode(node);
     free_list_.push_back(node);
   }
 }

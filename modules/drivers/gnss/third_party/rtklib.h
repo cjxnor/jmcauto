@@ -949,7 +949,7 @@ typedef struct {        /* RTCM control struct type */
   gtime_t time_s;       /* message start time */
   obs_t obs;            /* observation data (uncorrected) */
   nav_t nav;            /* satellite ephemerides */
-  sta_t sta;            /* station parameters */  //站的参数
+  sta_t sta;            /* station parameters */
   dgps_t *dgps;         /* output of dgps corrections */
   ssr_t ssr[MAXSAT];    /* output of ssr corrections */
   char msg[128];        /* special message */

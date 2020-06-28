@@ -20,7 +20,7 @@ config: {
 
 config: {
   rule_id: CROSSWALK
-  enabled: true
+  enabled: false
   crosswalk {
     stop_distance: 1.0
     max_stop_deceleration: 6.0
@@ -38,7 +38,7 @@ config: {
   rule_id: DESTINATION
   enabled: true
   destination {
-    enable_pull_over: true
+    enable_pull_over: false
     stop_distance: 0.5
     pull_over_plan_distance: 55.00
   }
@@ -101,7 +101,7 @@ config: {
 
 config: {
   rule_id: SIGNAL_LIGHT
-  enabled: true
+  enabled: false
   signal_light {
     stop_distance: 1.0
     max_stop_deceleration: 6.0
@@ -119,7 +119,7 @@ config: {
 
 config: {
   rule_id: STOP_SIGN
-  enabled: true
+  enabled: false
   stop_sign {
     stop_distance: 1.0
     min_pass_s_distance: 3.0

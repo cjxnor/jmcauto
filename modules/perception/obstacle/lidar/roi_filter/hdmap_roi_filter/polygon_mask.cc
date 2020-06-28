@@ -77,6 +77,7 @@ void DrawPolygonInBitmap(const typename PolygonScanConverter::Polygon& polygon,
   double x = valid_x_range.first;
   for (size_t i = 0; i < scans_intervals.size();
        x += major_dir_grid_size, ++i) {
+      AINFO<<" x:"<<x<<" i:"<<i;
     for (const auto& scan_interval : scans_intervals[i]) {
       if (scan_interval.first > scan_interval.second) {
         AERROR << "scan interval is not valid: "
@@ -93,6 +94,7 @@ void DrawPolygonInBitmap(const typename PolygonScanConverter::Polygon& polygon,
       if (valid_y_range.first > valid_y_range.second) {
         continue;
       }
+      AINFO<<" valid_y_range.first:"<<valid_y_range.first<<"valid_y_range.second"<<valid_y_range.second;
       bitmap->Set(x, valid_y_range.first, valid_y_range.second);
     }
   }

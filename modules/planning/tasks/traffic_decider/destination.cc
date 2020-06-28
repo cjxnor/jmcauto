@@ -139,6 +139,8 @@ int Destination::Stop(Frame* const frame,
     return -1;
   }
 
+  ADEBUG << "DEST_STOP_WALL";
+
   // build stop decision
   const auto stop_wall_box = stop_wall->obstacle()->PerceptionBoundingBox();
   if (!reference_line.IsOnRoad(stop_wall_box.center())) {

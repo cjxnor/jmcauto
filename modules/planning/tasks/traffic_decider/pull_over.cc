@@ -64,9 +64,11 @@ Status PullOver::ApplyRule(Frame* const frame,
   }
 
   common::PointENU stop_point;
+  //BuildInLaneStop(stop_point);
   if (GetPullOverStop(&stop_point) != 0) {
     BuildInLaneStop(stop_point);
     ADEBUG << "Could not find a safe pull over point. STOP in-lane";
+    
   } else {
     BuildPullOverStop(stop_point);
   }
@@ -467,8 +469,12 @@ bool PullOver::CheckPullOverComplete() {
   }
 
   PointENU stop_point;
-  stop_point.set_x(pull_over_status.stop_point().x());
-  stop_point.set_y(pull_over_status.stop_point().y());
+  //stop_point.set_x(pull_over_status.stop_point().x());
+  //stop_point.set_y(pull_over_status.stop_point().y());
+
+//new add
+  stop_point.set_x(pull_over_status.inlane_dest_point().x());
+  stop_point.set_y(pull_over_status.inlane_dest_point().y());
 
   common::SLPoint stop_point_sl;
   const auto& reference_line = reference_line_info_->reference_line();
@@ -502,6 +508,7 @@ int PullOver::BuildPullOverStop(const PointENU& stop_point) {
   reference_line.XYToSL(stop_point, &stop_point_sl);
 
   double stop_line_s = stop_point_sl.s() + config_.pull_over().stop_distance();
+  ADEBUG << "stop line s: " << stop_line_s;
   double stop_point_heading =
       reference_line.GetReferencePoint(stop_point_sl.s()).heading();
 
@@ -552,7 +559,9 @@ int PullOver::BuildInLaneStop(const PointENU& pull_over_stop_point) {
           << "] POINT:" << pull_over_status.inlane_dest_point().DebugString();
     }
   }
-
+  //NEW ADD
+  //inlane_stop_point_set = true;
+  
   // use a point corresponding to pull_over_stop_point
   if (!inlane_stop_point_set) {
     if (pull_over_stop_point.has_x() && pull_over_stop_point.has_y()) {
@@ -569,7 +578,6 @@ int PullOver::BuildInLaneStop(const PointENU& pull_over_stop_point) {
       }
     }
   }
-
   // inlane stop_point (ahead of adc) already set, use existing one
   if (!inlane_stop_point_set) {
     if (inlane_adc_potiion_stop_point_.has_x() &&

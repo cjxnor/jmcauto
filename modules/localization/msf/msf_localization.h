@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -73,7 +73,6 @@ class MSFLocalization : public LocalizationBase {
    * @return stop status
    */
   jmc_auto::common::Status Stop() override;
-  
   //void SaveLocalizationFile(const std::string& filename, LocalizationEstimate &local_result);
 
  private:
@@ -107,11 +106,10 @@ class MSFLocalization : public LocalizationBase {
   MeasureState latest_lidar_localization_status_;
   MeasureState latest_gnss_localization_status_;
   MeasureState latest_heading_localization_status_;
-
   static constexpr double RAD_TO_DEG = 57.295779513082323;
   // FRIEND_TEST(MSFLocalizationTest, InitParams);
 
-  // rotation from the vehicle coord to imu coord  从车辆坐标到imu坐标的旋转
+  // rotation from the vehicle coord to imu coord
   Eigen::Quaternion<double> imu_vehicle_quat_;
   std::ofstream msf_gnss_log_file_;
   std::ofstream msf_lidar_log_file_;

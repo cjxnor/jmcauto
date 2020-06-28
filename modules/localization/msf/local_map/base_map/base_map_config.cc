@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -41,7 +41,7 @@ bool BaseMapConfig::Save(const std::string file_path) {
 }
 
 bool BaseMapConfig::Load(const std::string file_path) {
-  boost::property_tree::ptree config;  //bootst::property_tree主要用来解析xml和json文件
+  boost::property_tree::ptree config;
   boost::property_tree::read_xml(file_path, config);
 
   std::string map_version = config.get<std::string>("map.map_config.version");

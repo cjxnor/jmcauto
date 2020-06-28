@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -37,6 +37,7 @@ DECLARE_string(localization_msf_gnss_filename);
 DECLARE_string(localization_msf_lidar_filename);
 DECLARE_string(localization_pose_filename);
 DECLARE_string(localization_heading_filename);
+DECLARE_string(localization_lidar_filename);
 
 DECLARE_bool(enable_csv_log);
 DECLARE_bool(enable_gps_imu_interprolate);
@@ -87,7 +88,6 @@ DECLARE_string(eph_buffer_path);
 DECLARE_string(ant_imu_leverarm_file);
 DECLARE_bool(gnss_debug_log_flag);
 DECLARE_bool(heading_debug_log_flag);
-
 DECLARE_bool(if_imuant_from_file);
 DECLARE_double(imu_to_ant_offset_x);
 DECLARE_double(imu_to_ant_offset_y);

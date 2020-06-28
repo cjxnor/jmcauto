@@ -25,10 +25,13 @@
 #include <cstdio>
 #include <memory>
 #include <vector>
-#include "ros/include/ros/ros.h"  
+
+#include "ros/include/ros/ros.h"
+
 #include "modules/control/proto/control_cmd.pb.h"
 #include "modules/control/proto/control_conf.pb.h"
 #include "modules/planning/proto/planning.pb.h"
+
 #include "modules/common/util/factory.h"
 #include "modules/control/controller/controller.h"
 
@@ -49,7 +52,7 @@ class ControllerAgent {
   /**
    * @brief initialize ControllerAgent
    * @param control_conf control configurations
-   * @return Stat  us initialization status
+   * @return Status initialization status
    */
   common::Status Init(const ControlConf *control_conf);
 
@@ -83,7 +86,7 @@ class ControllerAgent {
 
   common::Status InitializeConf(const ControlConf *control_conf);
 
-  const ControlConf *control_conf_ = nullptr; //ControlConf类指针
+  const ControlConf *control_conf_ = nullptr;
   common::util::Factory<ControlConf::ControllerType, Controller>
       controller_factory_;
   std::vector<std::unique_ptr<Controller>> controller_list_;

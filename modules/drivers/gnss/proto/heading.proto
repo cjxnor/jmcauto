@@ -11,7 +11,7 @@ message Heading {
     optional uint32 solution_status = 3;
     optional uint32 position_type = 4;
 
-    optional float baseline_length = 5;   //基准线长度
+    optional float baseline_length = 5;
     optional float heading = 6;
     optional float pitch = 7;
 
@@ -23,8 +23,8 @@ message Heading {
 
     optional uint32 satellite_tracked_number = 12;
     optional uint32 satellite_soulution_number = 13;
-    optional uint32 satellite_number_obs = 14; //Number of satellites above the elevation mask angle  在仰角遮罩角上的卫星数量
-    optional uint32 satellite_number_multi = 15;  //Number of satellites above the mask angle with L2  在L2遮罩角上的卫星数量
+    optional uint32 satellite_number_obs = 14; //Number of satellites above the elevation mask angle
+    optional uint32 satellite_number_multi = 15;  //Number of satellites above the mask angle with L2
 
     optional uint32 solution_source = 16;
     optional uint32 extended_solution_status = 17;

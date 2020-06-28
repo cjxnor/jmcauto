@@ -31,7 +31,7 @@
 #include "modules/prediction/common/prediction_map.h"
 #include "modules/prediction/common/road_graph.h"
 #include "modules/prediction/container/obstacles/obstacle_clusters.h"
-// #include "modules/prediction/network/rnn_model/rnn_model.h"
+#include "modules/prediction/network/rnn_model/rnn_model.h"
 
 namespace jmc_auto {
 namespace prediction {
@@ -1088,28 +1088,28 @@ void Obstacle::Trim() {
   }
 }
 
-// void Obstacle::SetRNNStates(const std::vector<Eigen::MatrixXf>& rnn_states) {
-//   rnn_states_ = rnn_states;
-// }
+void Obstacle::SetRNNStates(const std::vector<Eigen::MatrixXf>& rnn_states) {
+  rnn_states_ = rnn_states;
+}
 
-// void Obstacle::GetRNNStates(std::vector<Eigen::MatrixXf>* rnn_states) {
-//   rnn_states->clear();
-//   rnn_states->insert(rnn_states->end(), rnn_states_.begin(), rnn_states_.end());
-// }
+void Obstacle::GetRNNStates(std::vector<Eigen::MatrixXf>* rnn_states) {
+  rnn_states->clear();
+  rnn_states->insert(rnn_states->end(), rnn_states_.begin(), rnn_states_.end());
+}
 
-// void Obstacle::InitRNNStates() {
-//   if (network::RnnModel::instance()->IsOk()) {
-//     network::RnnModel::instance()->ResetState();
-//     network::RnnModel::instance()->State(&rnn_states_);
-//     rnn_enabled_ = true;
-//     ADEBUG << "Success to initialize rnn model.";
-//   } else {
-//     AWARN << "Fail to initialize rnn model.";
-//     rnn_enabled_ = false;
-//   }
-// }
+void Obstacle::InitRNNStates() {
+  if (network::RnnModel::instance()->IsOk()) {
+    network::RnnModel::instance()->ResetState();
+    network::RnnModel::instance()->State(&rnn_states_);
+    rnn_enabled_ = true;
+    ADEBUG << "Success to initialize rnn model.";
+  } else {
+    AWARN << "Fail to initialize rnn model.";
+    rnn_enabled_ = false;
+  }
+}
 
-// bool Obstacle::RNNEnabled() const { return rnn_enabled_; }
+bool Obstacle::RNNEnabled() const { return rnn_enabled_; }
 
 }  // namespace prediction
 }  // namespace jmc_auto

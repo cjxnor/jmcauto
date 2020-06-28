@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2018 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2018 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -47,11 +47,11 @@ LocalizationIntegProcess::~LocalizationIntegProcess() {
 Status LocalizationIntegProcess::Init(
     const LocalizationIntegParam &param) {
   // sins init
-  sins_->Init(param.is_ins_can_self_align);  //sins初始化自我校准对齐
+  sins_->Init(param.is_ins_can_self_align);
   sins_->SetSinsAlignFromVel(param.is_sins_align_with_vel);
 
-  sins_->SetResetSinsPoseStd(param.sins_state_pos_std);  //重置sins状态位置方差
-  sins_->SetResetSinsMeasSpanTime(param.sins_state_span_time); //重置sins状态测量范围时间
+  sins_->SetResetSinsPoseStd(param.sins_state_pos_std);
+  sins_->SetResetSinsMeasSpanTime(param.sins_state_span_time);
 
   if (param.is_using_raw_gnsspos) {
     gnss_antenna_extrinsic_.translation()(0) = param.imu_to_ant_offset.offset_x;
@@ -102,18 +102,29 @@ void LocalizationIntegProcess::RawImuProcess(const ImuData &imu_msg) {
            << cur_imu_time;
   }
 
-  // add imu msg and get current predict pose  增加imu消息，并且得到当前预测位置
-  sins_->AddImu(imu_msg);  //增加Imu消息
-  sins_->GetPose(&ins_pva_, pva_covariance_);  //得到ins_pva位置值
+  // add imu msg and get current predict pose
+  sins_->AddImu(imu_msg);
+
+  if (debug_log_flag_) {
+     AINFO << std::setprecision(16)
+           <<"has added the following imu_msg into sins: "<<"\n"
+           <<"linear_acceleration_vrf_x: " <<imu_msg.fb[0] <<"\n"
+           <<"linear_acceleration_vrf_y: " <<imu_msg.fb[1] <<"\n"
+           <<"angular_velocity_vrf_x: " <<imu_msg.wibb[0] <<"\n"
+           <<"angular_velocity_vrf_y: " <<imu_msg.wibb[1] <<"\n";
+  }
+
+  sins_->GetPose(&ins_pva_, pva_covariance_);
 
   if (sins_->IsSinsAligned()) {
     integ_state_ = IntegState::NOT_STABLE;
-    AINFO <<"integ sins delay_output_counter_ numbers: "<<delay_output_counter_;
+    //AINFO <<"integ sins delay_output_counter_ numbers: "<<delay_output_counter_;
     if (delay_output_counter_ < 3000) {
-      ++delay_output_counter_;  //延迟输出计时器
+      ++delay_output_counter_;
+
     } else {
       integ_state_ = IntegState::OK;
-      GetValidFromOK();  //如果集成状态OK的话，则通过检查pva值的协方差值，确认该集成状态是否有效
+      GetValidFromOK();
     }
 
     if (cur_imu_time - 0.5 > pre_imu_time) {
@@ -145,8 +156,9 @@ void LocalizationIntegProcess::GetValidFromOK() {
       && pva_covariance_[2][2] < 0.3 * 0.3
       && pva_covariance_[8][8] < 0.1 * 0.1) {
     integ_state_ = IntegState::VALID;
-    AINFO <<"When Raw_imu data processing, sins integ_state is :" <<static_cast<int>(integ_state_);
+    AINFO <<"inspva covariance is reasonable range!";
   }
+
   return;
 }
 
@@ -164,25 +176,24 @@ void LocalizationIntegProcess::GetResult(IntegState *state,
 
   // state
   *state = integ_state_;
-  
-  AINFO <<"After integ_localization ins integ_state: " <<static_cast<int>(*state);
+
   // // IntegSinsPva
   // *sins_pva = ins_pva_;
 
-  if (debug_log_flag_ && *state != IntegState::NOT_INIT) {
-    AINFO << std::setprecision(16)
-              << "IntegratedLocalization Debug Log: integ_pose msg: "
-              << "[time:" << ins_pva_.time << "]"
-              << "[x:" << ins_pva_.pos.longitude * 57.295779513082323 << "]"
-              << "[y:" << ins_pva_.pos.latitude * 57.295779513082323 << "]"
-              << "[z:" << ins_pva_.pos.height << "]"
-              << "[ve:" << ins_pva_.vel.ve << "]"
-              << "[vn:" << ins_pva_.vel.vn << "]"
-              << "[vu:" << ins_pva_.vel.vu << "]"
-              << "[pitch: " << ins_pva_.att.pitch * 57.295779513082323 << "]"
-              << "[roll:" << ins_pva_.att.roll * 57.295779513082323 << "]"
-              << "[yaw:" << ins_pva_.att.yaw * 57.295779513082323 << "]";
-  }
+  // if (debug_log_flag_ && *state != IntegState::NOT_INIT) {
+  //   AINFO << std::setprecision(16)
+  //             << "IntegratedLocalization Debug Log: integ_pose msg: "
+  //             << "[time:" << ins_pva_.time << "]"
+  //             << "[x:" << ins_pva_.pos.longitude * 57.295779513082323 << "]"
+  //             << "[y:" << ins_pva_.pos.latitude * 57.295779513082323 << "]"
+  //             << "[z:" << ins_pva_.pos.height << "]"
+  //             << "[ve:" << ins_pva_.vel.ve << "]"
+  //             << "[vn:" << ins_pva_.vel.vn << "]"
+  //             << "[vu:" << ins_pva_.vel.vu << "]"
+  //             << "[pitch: " << ins_pva_.att.pitch * 57.295779513082323 << "]"
+  //             << "[roll:" << ins_pva_.att.roll * 57.295779513082323 << "]"
+  //             << "[yaw:" << ins_pva_.att.yaw * 57.295779513082323 << "]";
+  // }
 
   // LocalizationEstimation
   jmc_auto::common::Header *headerpb_loc = localization->mutable_header();
@@ -237,6 +248,17 @@ void LocalizationIntegProcess::GetResult(IntegState *state,
   orientation_std_dev->set_x(std::sqrt(pva_covariance_[6][6]));
   orientation_std_dev->set_y(std::sqrt(pva_covariance_[7][7]));
   orientation_std_dev->set_z(std::sqrt(pva_covariance_[8][8]));
+  
+  if (debug_log_flag_ && *state != IntegState::NOT_INIT) {
+    AINFO << std::setprecision(16)
+              << "current InsPva utm msg: " << "\n"
+              << "measure time:" << localization-> measurement_time() <<"\n"
+              << "header time:" <<localization->header().timestamp_sec() <<"\n"
+              << "x:" << localization->pose().position().x()  <<"\n"
+              << "y:" << localization->pose().position().y() <<"\n"
+              << "std_x:" << localization->uncertainty().position_std_dev().x() <<"\n"
+              <<"std_y:" << localization->uncertainty().position_std_dev().y() <<"\n";
+  }
   return;
 }
 
@@ -298,7 +320,7 @@ void LocalizationIntegProcess::MeasureDataThreadLoop() {
       measure = measure_data_queue_.front();
       measure_data_queue_.pop();
     }
-    MeasureDataProcessImpl(measure);  //将measure_data的gnss经度、维度、高度(WGS-84坐标系下)、线速度(ENU坐标系也就是导航坐标系)以及姿态放进sins中
+    MeasureDataProcessImpl(measure);
   }
   AINFO << "Exited measure data process thread";
 }
@@ -307,15 +329,15 @@ void LocalizationIntegProcess::MeasureDataProcessImpl(
     const MeasureData &measure_msg) {
   common::time::Timer timer;
   timer.Start();
- 
-  //检查测量数据的类型是否符合要求
-  if (!CheckIntegMeasureData(measure_msg)) { 
+
+  if (!CheckIntegMeasureData(measure_msg)) {
     return;
   }
 
-  sins_->AddMeasurement(measure_msg);  //将测量数据放进sins中
-
-  timer.End("time of integrated navigation measure update");
+  sins_->AddMeasurement(measure_msg);
+  
+  AINFO <<"measure msg has add into sins!";
+  //timer.End("time of integrated navigation measure update");
   return;
 }
 
@@ -324,27 +346,40 @@ bool LocalizationIntegProcess::CheckIntegMeasureData(
   if (measure_data.measure_type == MeasureType::ODOMETER_VEL_ONLY) {
     AERROR << "receive a new odometry measurement!!!\n";
   }
-   
-  if (debug_log_flag_) {
-    AINFO << std::setprecision(16)
-              << "IntegratedLocalization Debug Log: measure data: "
-              << "[time:" << measure_data.time << "]"
-              << "[x:" << measure_data.gnss_pos.longitude * 57.295779513082323
-              << "]"
-              << "[y:" << measure_data.gnss_pos.latitude * 57.295779513082323
-              << "]"
-              << "[z:" << measure_data.gnss_pos.height << "]"
-              << "[ve:" << measure_data.gnss_vel.ve << "]"
-              << "[vn:" << measure_data.gnss_vel.vn << "]"
-              << "[vu:" << measure_data.gnss_vel.vu << "]"
-              << "[pitch:" << measure_data.gnss_att.pitch * 57.295779513082323
-              << "]"
-              << "[roll:" << measure_data.gnss_att.roll * 57.295779513082323
-              << "]"
-              << "[yaw:" << measure_data.gnss_att.yaw * 57.295779513082323
-              << "]"
-              << "[measure type:" << int(measure_data.measure_type) << "]";
+  UTMCoor utm_xy;
+  LatlonToUtmXY(measure_data.gnss_pos.longitude, measure_data.gnss_pos.latitude, &utm_xy);
+//   if (debug_log_flag_) {
+//     AINFO << std::setprecision(16)
+//              << "IntegratedLocalization Debug Log: measure data: "
+//              << "[time:" << measure_data.time << "]"
+//              << "[x:" << measure_data.gnss_pos.longitude * 57.295779513082323
+//              << "]"
+//               << "[y:" << measure_data.gnss_pos.latitude * 57.295779513082323
+//              << "]"
+//              << "[z:" << measure_data.gnss_pos.height << "]"
+//              << "[ve:" << measure_data.gnss_vel.ve << "]"
+//              << "[vn:" << measure_data.gnss_vel.vn << "]"
+//              << "[vu:" << measure_data.gnss_vel.vu << "]"
+//              << "[pitch:" << measure_data.gnss_att.pitch * 57.295779513082323
+//              << "]"
+//              << "[roll:" << measure_data.gnss_att.roll * 57.295779513082323
+//              << "]"
+//              << "[yaw:" << measure_data.gnss_att.yaw * 57.295779513082323
+//              << "]"
+//              << "[measure type:" << int(measure_data.measure_type) << "]";
+//  }
+if (debug_log_flag_) {
+     AINFO << std::setprecision(16)
+           << "has received a measure data: "
+             << "measure time:" << measure_data.time << "\n"
+             << "x:" << utm_xy.x <<"\n"
+             << "y:" << utm_xy.y <<"\n"
+             << "std_x" << measure_data.variance[0][0] <<"\n"
+             << "std_y" << measure_data.variance[1][1] <<"\n"
+             << "measure type:" << int(measure_data.measure_type) <<"\n";
+              
   }
+
   AINFO << "Receive a new MeasureData, and IntegMeasureData is checked no problem! ";
   return true;
 }

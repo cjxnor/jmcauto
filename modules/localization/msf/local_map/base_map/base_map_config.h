@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -39,12 +39,12 @@ class BaseMapConfig {
   /**@brief Load the map option from a XML file. */
   bool Load(const std::string file_path);
   /**@brief Resize map range by range and resolutions. */
-  void ResizeMapRange(); //根据范围和像素重新调整地图范围
+  void ResizeMapRange();
   /**@brief Set single resolutions. */
-  void SetSingleResolutions(float resolution = 0.125);  //设置单个像素点
+  void SetSingleResolutions(float resolution = 0.125);
   /**@brief Set multi resolutions. */
-  void SetMultiResolutions();  //设置多个像素
-  
+  void SetMultiResolutions();
+
   /**@brief The version of map. */
   std::string map_version_;
   /**@brief The pixel resolutions in the map in meters. */
@@ -58,7 +58,7 @@ class BaseMapConfig {
    * The x direction is the easting in UTM coordinate.
    * The y direction is the northing in UTM coordinate.
    */
-  Rect2D<double> map_range_;  //在地图上最小和最大的UTM坐标系值范围
+  Rect2D<double> map_range_;
 
   /**@brief Velodyne's height to the ground. Estimate the Velodyne's height
    * based on the ground height. */

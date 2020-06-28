@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -108,22 +108,22 @@ class BaseMap {
   /**@brief The map settings. */
   BaseMapConfig* map_config_;
   /**@brief All the map nodes in the Map (in the disk). */
-  std::list<MapNodeIndex> map_nodes_disk_;  //在整个磁盘里所有的地图节点
+  std::list<MapNodeIndex> map_nodes_disk_;
 
   /**@brief The cache for map node preload. */
-  MapNodeCacheL1<MapNodeIndex, BaseMapNode>* map_node_cache_lvl1_;  //预加载的地图阶段缓存
+  MapNodeCacheL1<MapNodeIndex, BaseMapNode>* map_node_cache_lvl1_;
   /**brief The dynamic map node preloading thread pool pointer. */
-  MapNodeCacheL2<MapNodeIndex, BaseMapNode>* map_node_cache_lvl2_;  //动态地图节点预加载线程池指针
+  MapNodeCacheL2<MapNodeIndex, BaseMapNode>* map_node_cache_lvl2_;
   /**@brief The map node memory pool pointer. */
-  BaseMapNodePool* map_node_pool_;  //地图节点内存池指针
+  BaseMapNodePool* map_node_pool_;
   /**@brief The dynamic map node loading thread pool pointer. */
-  ThreadPool* p_map_load_threads_;  //加载的动态地图节点的线程池指针
+  ThreadPool* p_map_load_threads_;
   /**@brief The dynamic map node preloading thread pool pointer. */
-  ThreadPool* p_map_preload_threads_;  //预加载的动态地图节点的线程池指针
+  ThreadPool* p_map_preload_threads_;
   /**@bried Keep the index of preloading nodes. */
-  std::set<MapNodeIndex> map_preloading_task_index_;  //保存预记载节点的索引
+  std::set<MapNodeIndex> map_preloading_task_index_;
   /**@brief The mutex for preload map node. **/
-  boost::recursive_mutex map_load_mutex_;  //预加载地图节点互赤锁
+  boost::recursive_mutex map_load_mutex_;
 };
 
 }  // namespace msf

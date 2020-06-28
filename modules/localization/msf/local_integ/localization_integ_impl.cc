@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2018 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2018 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -30,6 +30,7 @@ namespace msf {
 
 using common::Status;
 using jmc_auto::common::time::Clock;
+
 LocalizationIntegImpl::LocalizationIntegImpl()
     : republish_process_(new MeasureRepublishProcess()),
       integ_process_(new LocalizationIntegProcess()),
@@ -38,13 +39,12 @@ LocalizationIntegImpl::LocalizationIntegImpl()
       lidar_localization_list_max_size_(10),
       integ_localization_list_max_size_(50),
       gnss_localization_list_max_size_(10),
-      heading_localization_list_max_size_(10),
+      heading_localization_list_max_size_(20),
       is_use_gnss_bestpose_(true), keep_lidar_running_(false),
       lidar_queue_max_size_(5), imu_altitude_from_lidar_localization_(0.0),
       imu_altitude_from_lidar_localization_available_(false),
       keep_imu_running_(false), imu_queue_max_size_(200),
       keep_gnss_running_(false), gnss_queue_max_size_(100),
-      keep_gnss_heading_running_(false),gnss_heading_queue_max_size_(100),
       debug_log_flag_(true), enable_lidar_localization_(true),
       gnss_antenna_extrinsic_(Eigen::Affine3d::Identity()) {}
 
@@ -61,24 +61,24 @@ Status LocalizationIntegImpl::Init(
     const LocalizationIntegParam& params) {
   enable_lidar_localization_ = params.enable_lidar_localization;
   if (params.enable_lidar_localization == true) {
-    auto state = lidar_process_->Init(params);  //加载激光雷达外参，以及加载点云地图、定位器localtor以及位置预测器pose_forcastor初始化设置
+    auto state = lidar_process_->Init(params);
     if (!state.ok()) {
       return state;
     }
   }
 
-  auto state = republish_process_->Init(params);  //初始化测量数据的参数，将gps时间转化成utcm时间，以及得到双天线与车身的偏航角、双天线偏移量在导航坐标系下的偏移量
+  auto state = republish_process_->Init(params);
   if (!state.ok()) {
     return state;
   }
 
-  state = integ_process_->Init(params);  //初始化sins参数，并启动sins线程，将将measure_data的gnss经度、维度、高度(WGS-84坐标系下)、线速度(ENU坐标系也就是导航坐标系)以及姿态放进sins中
+  state = integ_process_->Init(params);
   if (!state.ok()) {
     return state;
   }
 
   if (params.gnss_mode == static_cast<int>(GnssMode::SELF)) {
-    state = gnss_process_->Init(params);  //如果gnss模式是用原始观测值数据的，则设置gnss解算器启用ins-rtk差分系统
+    state = gnss_process_->Init(params);
     is_use_gnss_bestpose_ = false;
     if (!state.ok()) {
       return state;
@@ -102,13 +102,13 @@ Status LocalizationIntegImpl::Init(
         << gnss_antenna_extrinsic_.translation()(1) << " "
         << gnss_antenna_extrinsic_.translation()(2);
 
-  StartThreadLoop();  //启动线程
+  StartThreadLoop();
 
   return Status::OK();
 }
 
 void LocalizationIntegImpl::StartThreadLoop() {
-  // run process thread  启动3个处理线程(点云、imu、gnss线程)
+  // run process thread
   keep_lidar_running_ = true;
   lidar_queue_max_size_ = 5;
   const auto &pcd_loop_func = [this] { PcdThreadLoop(); };
@@ -202,38 +202,26 @@ void LocalizationIntegImpl::PcdThreadLoop() {
 
 void LocalizationIntegImpl::PcdProcessImpl(const LidarFrame& pcd_data) {
   // lidar -> republish -> integ
-  lidar_process_->PcdProcess(pcd_data); //得到点云与地图匹配之后的定位值
+  lidar_process_->PcdProcess(pcd_data);
 
   int state = 0;
   LocalizationEstimate lidar_localization;
 
-  state = lidar_process_->GetResult(&lidar_localization); //得到定位pose、pose协方差及方向、方向偏差，并返回相应激光雷达状态
-  
-  MeasureData lidar_measure;
+  state = lidar_process_->GetResult(&lidar_localization);
   AINFO <<"Current Lidar localization state is :" <<state;
-  if (state == 2) {  // only state OK republish lidar msg  仅激光雷达状态后发布激光雷达消息
-    republish_process_->LidarLocalProcess(lidar_localization, &lidar_measure); //将激光雷达得到的结果，赋值给测量数据中的gnss_pose的经度、纬度及高度及航向角以及其方差
-    integ_process_->MeasureDataProcess(lidar_measure); //将测量数据放进测量数据队列中
-    if (debug_log_flag_) {
-    AINFO << std::setprecision(16)
-          << "MeasureDataRepublish Tranfer utm coordinate Debug Log: lidarLocal msg: "
-          << "[time:" << lidar_localization.header().timestamp_sec() << "]"
-          << "[x:" << lidar_localization.pose().position().x() << "]"
-          << "[y:" << lidar_localization.pose().position().y() << "]"
-          << "[z:" << lidar_localization.pose().position().z() << "]"
-          << "[std_x:" << lidar_localization.uncertainty().position_std_dev().x() << "]"
-          << "[std_y:" << lidar_localization.uncertainty().position_std_dev().y() << "]"
-          << "[std_z:" << lidar_localization.uncertainty().position_std_dev().z() << "]";
-  } 
+  MeasureData lidar_measure;
+  if (state == 2) {  // only state OK republish lidar msg
+    republish_process_->LidarLocalProcess(lidar_localization, &lidar_measure);
+    integ_process_->MeasureDataProcess(lidar_measure);
 
     imu_altitude_from_lidar_localization_ =
         lidar_localization.pose().position().z();
-    imu_altitude_from_lidar_localization_available_ = true;  //来自激光雷达定位的imu海拔高度值，z直接从地图取的
+    imu_altitude_from_lidar_localization_available_ = true;
   }
 
   lidar_localization_mutex_.lock();
   lidar_localization_list_.push_back(
-      LocalizationResult(LocalizationMeasureState(state), lidar_localization));  //将定位测量状态及定位结果放进激光雷达定位列表中
+      LocalizationResult(LocalizationMeasureState(state), lidar_localization));
   if (lidar_localization_list_.size() > lidar_localization_list_max_size_) {
     lidar_localization_list_.pop_front();
   }
@@ -289,35 +277,35 @@ void LocalizationIntegImpl::ImuProcessImpl(const ImuData& imu_data) {
 
   // start_time = boost::posix_time::microsec_clock::local_time();
   if (enable_lidar_localization_) {
-    lidar_process_->RawImuProcess(imu_data); //将imu数据放进激光雷达位置预测器中
+    lidar_process_->RawImuProcess(imu_data);
   }
-  integ_process_->RawImuProcess(imu_data); //将原始imu数据增加进sins系统中，得到ins_pva位置值,放进ins_pva中,并检验sins是否校准
+  integ_process_->RawImuProcess(imu_data);
 
   // integ
   IntegState state;
   LocalizationEstimate integ_localization;
-  integ_process_->GetResult(&state, &integ_localization);  //通过将ins_pva坐标系转为utm_xy坐标系，得到位置、线速度、方向以及朝向等值，放进integ_localization
-  
-  AINFO <<"integ_localization INSPVA IntegState :" <<static_cast<int>(state);
+  integ_process_->GetResult(&state, &integ_localization);
+
   jmc_auto::localization::Pose* posepb_loc = integ_localization.mutable_pose();
 
   if (imu_altitude_from_lidar_localization_available_) {
-    jmc_auto::common::PointENU* position = posepb_loc->mutable_position();  //从激光雷达定位中获取到的Imu海拔
+    jmc_auto::common::PointENU* position = posepb_loc->mutable_position();
     position->set_z(imu_altitude_from_lidar_localization_);
   }
   
-  if (debug_log_flag_) {
-    AINFO << std::setprecision(16)
-          << "MeasureDataRepublish Tranfer utm coordinate Debug Log: integ_localization msg: "
-          << "[time:" << integ_localization.header().timestamp_sec() << "]"
-          << "[x:" << integ_localization.pose().position().x() << "]"
-          << "[y:" << integ_localization.pose().position().y() << "]"
-          << "[z:" << integ_localization.pose().position().z() << "]"
-          << "[std_x:" << integ_localization.uncertainty().position_std_dev().x() << "]"
-          << "[std_y:" << integ_localization.uncertainty().position_std_dev().y() << "]"
-          << "[std_z:" << integ_localization.uncertainty().position_std_dev().z() << "]";
-  }
-  // set linear acceleration  设置线加速度
+  // if (debug_log_flag_) {
+  //   AINFO << std::setprecision(16)
+  //         << "MeasureDataRepublish Tranfer utm coordinate Debug Log: integ_localization msg: "
+  //         << "[time:" << integ_localization.header().timestamp_sec() << "]"
+  //         << "[x:" << integ_localization.pose().position().x() << "]"
+  //         << "[y:" << integ_localization.pose()PcdThreadLoop).y() << "]"
+  //         << "[z:" << integ_localization.pose()PcdThreadLoop).z() << "]"
+  //         << "[std_x:" << integ_localization.unPcdThreadLoop).position_std_dev().x() << "]"
+  //         << "[std_y:" << integ_localization.unPcdThreadLoop).position_std_dev().y() << "]"
+  //         << "[std_z:" << integ_localization.uncertainty().position_std_dev().z() << "]";
+  // }
+
+  // set linear acceleration
   Eigen::Vector3d orig_acceleration(imu_data.fb[0], imu_data.fb[1],
                                     imu_data.fb[2]);
   const jmc_auto::common::Quaternion& orientation =
@@ -339,7 +327,7 @@ void LocalizationIntegImpl::ImuProcessImpl(const ImuData& imu_data) {
   linear_acceleration_vrf->set_y(imu_data.fb[1]);
   linear_acceleration_vrf->set_z(imu_data.fb[2]);
 
-  // set angular velocity   设置角速度
+  // set angular velocity
   Eigen::Vector3d orig_angular_velocity(imu_data.wibb[0], imu_data.wibb[1],
                                         imu_data.wibb[2]);
   Eigen::Vector3d vec_angular_velocity =
@@ -366,21 +354,21 @@ void LocalizationIntegImpl::ImuProcessImpl(const ImuData& imu_data) {
 
   InsPva integ_sins_pva;
   double covariance[9][9];
-  integ_process_->GetResult(&state, &integ_sins_pva, covariance);  //将ins_pva拷给integ_sins_pva，得到融合后sins_pva协方差结果及返回状态(状态等于上面integstate值)
+  integ_process_->GetResult(&state, &integ_sins_pva, covariance);
 
   // update republish
-  republish_process_->IntegPvaProcess(integ_sins_pva);  //将integ_sins_pva消息值放进integ_pva队列中
+  republish_process_->IntegPvaProcess(integ_sins_pva);
 
   if (state != IntegState::NOT_INIT) {
     // pass result of integration localization to lidar process module
     if (enable_lidar_localization_
         && state != IntegState::NOT_STABLE) {
-      lidar_process_->IntegPvaProcess(integ_sins_pva);  //将integ_sins_pva值传给激光雷达位置预测器
+      lidar_process_->IntegPvaProcess(integ_sins_pva);
     }
 
     if (!is_use_gnss_bestpose_) {
       // pass localization result to gnss process module
-      gnss_process_->IntegSinsPvaProcess(integ_sins_pva, covariance); //将sins_pva值传递给gnss解算器，进行gnss 经纬度、高度、线速度、姿态欧拉角的数据更新
+      gnss_process_->IntegSinsPvaProcess(integ_sins_pva, covariance);
     }
   }
   return;
@@ -449,7 +437,7 @@ void LocalizationIntegImpl::GnssHeadingThreadLoop() {
   while (keep_gnss_heading_running_.load()) {
     {
       std::unique_lock<std::mutex> lock(gnss_heading_function_queue_mutex_);
-      size_t size = gnss_heading_function_queue_.size();
+      int size = gnss_heading_function_queue_.size();
       while (size > gnss_heading_queue_max_size_) {
         gnss_heading_function_queue_.pop();
         --size;
@@ -548,20 +536,21 @@ void LocalizationIntegImpl::GnssThreadLoop() {
 
 void LocalizationIntegImpl::RawObservationProcessImpl(
     const drivers::gnss::EpochObservation& raw_obs_msg) {
-  gnss_process_->RawObservationProcess(raw_obs_msg);  //得到移动接收机通过原始观测数据解算出gnss_pnt_result_的位置和线速度以及方差，并返回定位测量状态OK
+  gnss_process_->RawObservationProcess(raw_obs_msg);
 
   MeasureData gnss_measure;
-  LocalizationMeasureState state = gnss_process_->GetResult(&gnss_measure); //将gnsspntresult值转换为融合后gnss测量值，position坐标系为地理坐标系WGS-84，线速度坐标系为ENU坐标系
+  LocalizationMeasureState state = gnss_process_->GetResult(&gnss_measure);
 
   MeasureData measure;
   if (state == LocalizationMeasureState::OK
       || state == LocalizationMeasureState::VALID) {
-    republish_process_->GnssLocalProcess(gnss_measure, &measure);  //将gnss测量值中地球坐标系的position转换为大地坐标系的位置，并且初始化线速度发给sins，并查看航向角偏差
-    integ_process_->MeasureDataProcess(measure);  //将测量数据放进队列中
+    republish_process_->GnssLocalProcess(gnss_measure, &measure);
+    integ_process_->MeasureDataProcess(measure);
   }
 
   LocalizationEstimate gnss_localization;
-  TransferGnssMeasureToLocalization(measure, &gnss_localization); //将以大地坐标系为位置转换为以utm为坐标系的位置和速度，放进gnss_localization中
+  TransferGnssMeasureToLocalization(measure, &gnss_localization);
+  
 
   gnss_localization_mutex_.lock();
   gnss_localization_list_.push_back(
@@ -582,25 +571,32 @@ void LocalizationIntegImpl::RawEphemerisProcessImpl(
 void LocalizationIntegImpl::GnssBestPoseProcessImpl(
     const drivers::gnss::GnssBestPose& bestgnsspos_msg) {
   MeasureData measure;
-  
-  //将bestgnsspos_msg全局坐标系的值，转为ENU坐标的经纬度值，放进measure中
   if (republish_process_->NovatelBestgnssposProcess(
       bestgnsspos_msg, &measure)) {
-    integ_process_->MeasureDataProcess(measure); //将测量值放进测量数据队列中
+    integ_process_->MeasureDataProcess(measure);
 
     LocalizationEstimate gnss_localization;
-    TransferGnssMeasureToLocalization(measure, &gnss_localization);  //将GNSS测量值转换为utm坐标系的position和orientation值，放进gnss_localization中
-    
-    if (debug_log_flag_) {
+    TransferGnssMeasureToLocalization(measure, &gnss_localization);
+  //   if (debug_log_flag_) {
+  //   AINFO << std::setprecision(16)
+  //         << "MeasureDataRepublish Tranfer utm coordinate Debug Log: bestgnsspos msg: "
+  //         << "[time:" << gnss_localization.header().timestamp_sec() << "]"
+  //         << "[x:" << gnss_localization.pose().position().x() << "]"
+  //         << "[y:" << gnss_localization.pose().position().y() << "]"
+  //         << "[z:" << gnss_localization.pose().position().z() << "]"
+  //         << "[std_x:" << gnss_localization.uncertainty().position_std_dev().x() << "]"
+  //         << "[std_y:" << gnss_localization.uncertainty().position_std_dev().y() << "]"
+  //         << "[std_z:" << gnss_localization.uncertainty().position_std_dev().z() << "]";
+  // }
+      if (debug_log_flag_) {
     AINFO << std::setprecision(16)
-          << "MeasureDataRepublish Tranfer utm coordinate Debug Log: bestgnsspos msg: "
-          << "[time:" << gnss_localization.header().timestamp_sec() << "]"
-          << "[x:" << gnss_localization.pose().position().x() << "]"
-          << "[y:" << gnss_localization.pose().position().y() << "]"
-          << "[z:" << gnss_localization.pose().position().z() << "]"
-          << "[std_x:" << gnss_localization.uncertainty().position_std_dev().x() << "]"
-          << "[std_y:" << gnss_localization.uncertainty().position_std_dev().y() << "]"
-          << "[std_z:" << gnss_localization.uncertainty().position_std_dev().z() << "]";
+          << "current bestgnsspos msg: " <<"\n"
+          << "measure time:" <<measure.time << "\n"
+          << "header time:" << gnss_localization.header().timestamp_sec() << "\n"
+          << "x:" << gnss_localization.pose().position().x() << "\n"
+          << "y:" << gnss_localization.pose().position().y() << "\n"
+          << "std_x:" << gnss_localization.uncertainty().position_std_dev().x() <<"\n"
+          << "std_y:" << gnss_localization.uncertainty().position_std_dev().y() << "\n";
   }
     gnss_localization_mutex_.lock();
     gnss_localization_list_.push_back(

@@ -41,7 +41,17 @@ bool HdmapROIFilter::Filter(pcl_util::PointCloudPtr cloud,
   pcl_util::PointCloudPtr cloud_local(new pcl_util::PointCloud);
   std::vector<PolygonType> polygons_local;
   TransformFrame(cloud, temp_trans, polygons, &polygons_local, cloud_local);
-
+  AINFO<<"get polygon_local";
+//get polygon_local
+AINFO<<polygons_local.size();
+for (size_t i = 0; i < polygons_local.size(); ++i) {
+    auto& polygon_local = polygons_local.at(i);
+    AINFO<<polygon_local.size();
+      for (size_t j = 0; j < polygon_local.size(); ++j) {
+        AINFO<<"      "<<polygon_local[j].x<<"      "<<polygon_local[j].y<<"      0";
+    }
+}
+//
   return FilterWithPolygonMask(cloud_local, polygons_local, roi_indices);
 }
 

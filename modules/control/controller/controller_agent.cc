@@ -15,6 +15,7 @@
  *****************************************************************************/
 
 #include "modules/control/controller/controller_agent.h"
+
 #include <utility>
 
 #include "modules/common/log.h"
@@ -50,20 +51,16 @@ void ControllerAgent::RegisterControllers(const ControlConf *control_conf) {
   }
 }
 
-Status ControllerAgent::InitializeConf(const ControlConf *control_conf)
-{
-  if (!control_conf)
-  {
+Status ControllerAgent::InitializeConf(const ControlConf *control_conf) {
+  if (!control_conf) {
     AERROR << "control_conf is null";
     return Status(ErrorCode::CONTROL_INIT_ERROR, "Failed to load config");
   }
   control_conf_ = control_conf;
-  for (auto controller_type : control_conf_->active_controllers())
-  {
+  for (auto controller_type : control_conf_->active_controllers()) {
     auto controller = controller_factory_.CreateObject(
         static_cast<ControlConf::ControllerType>(controller_type));
-    if (controller)
-    {
+    if (controller) {
       controller_list_.emplace_back(std::move(controller));
     } else {
       AERROR << "Controller: " << controller_type << "is not supported";
@@ -75,21 +72,17 @@ Status ControllerAgent::InitializeConf(const ControlConf *control_conf)
 }
 
 Status ControllerAgent::Init(const ControlConf *control_conf) {
-  RegisterControllers(control_conf);//control_conf存的是control_conf_的地址，注册控制器
+  RegisterControllers(control_conf);
   CHECK(InitializeConf(control_conf).ok()) << "Fail to initialize config.";
-  for (auto &controller : controller_list_)
-  {
-    if (controller == NULL || !controller->Init(control_conf_).ok())
-    {
-      if (controller != NULL)
-      {
+  for (auto &controller : controller_list_) {
+    if (controller == NULL || !controller->Init(control_conf_).ok()) {
+      if (controller != NULL) {
         AERROR << "Controller <" << controller->Name() << "> init failed!";
         return Status(ErrorCode::CONTROL_INIT_ERROR,
                       "Failed to init Controller:" + controller->Name());
-      }
-      else
-      {
-        return Status(ErrorCode::CONTROL_INIT_ERROR,"Failed to init Controller");
+      } else {
+        return Status(ErrorCode::CONTROL_INIT_ERROR,
+                      "Failed to init Controller");
       }
     }
     AINFO << "Controller <" << controller->Name() << "> init done!";
@@ -101,27 +94,22 @@ Status ControllerAgent::ComputeControlCommand(
     const localization::LocalizationEstimate *localization,
     const canbus::Chassis *chassis, const planning::ADCTrajectory *trajectory,
     control::ControlCommand *cmd) {
-//  const double control_compute_time_ = 0.0 ;
-    double control_compute_time_ = 0.0 ;
   for (auto &controller : controller_list_) {
-    AINFO << "controller:" << controller->Name() << " processing ...";
-    double start_timestamp = Clock::NowInSeconds();//strat time
+    ADEBUG << "controller:" << controller->Name() << " processing ...";
+    double start_timestamp = Clock::NowInSeconds();
     controller->ComputeControlCommand(localization, chassis, trajectory, cmd);
-    double end_timestamp = Clock::NowInSeconds(); //compute end time
-    const double time_diff_ms = (end_timestamp - start_timestamp) * 1000; //compute time
-    AINFO << "controller: " << controller->Name()
+    double end_timestamp = Clock::NowInSeconds();
+    const double time_diff_ms = (end_timestamp - start_timestamp) * 1000;
+
+    ADEBUG << "controller: " << controller->Name()
            << " calculation time is: " << time_diff_ms << " ms.";
-    control_compute_time_ += time_diff_ms ;
     cmd->mutable_latency_stats()->add_controller_time_ms(time_diff_ms);
   }
- AINFO << "Control total compute time is " << control_compute_time_ ;
   return Status::OK();
 }
 
-Status ControllerAgent::Reset()
-{
-  for (auto &controller : controller_list_)
-  {
+Status ControllerAgent::Reset() {
+  for (auto &controller : controller_list_) {
     ADEBUG << "controller:" << controller->Name() << " reset...";
     controller->Reset();
   }

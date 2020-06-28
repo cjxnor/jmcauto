@@ -202,7 +202,6 @@ Status FusionSubnode::ProcEvents() {
     PerceptionObstacles obstacles;
     if (GeneratePbMsg(&obstacles)) {
       common::adapter::AdapterManager::PublishPerceptionObstacles(obstacles);
-      AINFO << "obstacles publish success";
     }
     AINFO << "Publish 3d perception fused msg. timestamp:"
           << GLOG_TIMESTAMP(timestamp_) << " obj_cnt:" << objects_.size();
