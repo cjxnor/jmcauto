@@ -45,6 +45,7 @@ namespace jmc_auto {
 namespace localization {
 namespace msf {
 
+using namespace apollo::localization::msf;
 enum class GnssMode { NOVATEL = 0, SELF };
 
 struct VehicleGnssAntExtrinsic {

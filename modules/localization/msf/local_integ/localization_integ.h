@@ -48,6 +48,7 @@ namespace jmc_auto {
 namespace localization {
 namespace msf {
 
+using namespace apollo::localization::msf;
 class LocalizationIntegImpl;
 
 /**
