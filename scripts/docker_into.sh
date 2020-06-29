@@ -35,6 +35,8 @@ function docker_start(){
         display="${DISPLAY}"
     fi
 
+    setup_device
+
     USER_ID=$(id -u)
     GRP=$(id -g -n)
     GRP_ID=$(id -g)
@@ -84,7 +86,8 @@ function docker_start(){
     if [ $? -ne 0 ];then
         error "Failed to start docker container \"${JMC_AUTO_VOLUME}\""
         exit 1
-    else
+    elif [ "${USER}" != "root" ]; then
+        docker exec ${JMC_AUTO_VOLUME} bash -c '/jmcauto/scripts/adduser_docker.sh'
 	ok "Successfully start"
     fi
 

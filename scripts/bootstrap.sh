@@ -32,7 +32,7 @@ function start() {
         echo "Started supervisord with dev conf"
     fi
 
-    setup_device
+    #setup_device
     # Start roscore.
     bash scripts/roscore.sh start
     # Start monitor.
