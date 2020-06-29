@@ -80,3 +80,14 @@ modules/perception/cuda_util/cmake_build
 # User file
 .DREAMVIEW.txt
 .USER_NAME
+
+#calibration file
+modules/common/data/vehicle_config.pb.txt
+modules/control/conf/vehicle.pb.txt
+modules/canbus/conf/canbus_conf.pb.txt
+modules/localization/msf/params/velodyne_params
+modules/perception/data/params
+modules/drivers/gnss/conf/gnss_conf.pb.txt
+modules/localization/msf/params/gnss_params/ant_imu_leverarm.yaml
+modules/localization/msf/params/vehicle_params
+modules/tools/ota/vehicle_info.pb.txt
