@@ -167,6 +167,18 @@ function setup_device() {
   fi
 
   #setup GPS device
+  if [ -e /dev/novatel0 ]; then
+    chmod a+rw /dev/novatel0
+  fi
+  if [ -e /dev/novatel1 ]; then
+    chmod a+rw /dev/novatel1
+  fi
+  if [ -e /dev/novatel2 ]; then
+    chmod a+rw /dev/novatel2
+  fi
+  if [ -e /dev/ttyACM0 ]; then
+    chmod a+rw /dev/ttyACM0
+  fi
   if [ -e /dev/ttyUSB0 ]; then
     sudo chmod a+rw /dev/ttyUSB0
   fi

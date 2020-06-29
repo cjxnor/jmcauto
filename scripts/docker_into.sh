@@ -86,9 +86,10 @@ function docker_start(){
     if [ $? -ne 0 ];then
         error "Failed to start docker container \"${JMC_AUTO_VOLUME}\""
         exit 1
-    elif [ "${USER}" != "root" ]; then
-        docker exec ${JMC_AUTO_VOLUME} bash -c '/jmcauto/scripts/adduser_docker.sh'
-	ok "Successfully start"
+    #elif [ "${USER}" != "root" ]; then
+    #    docker exec ${JMC_AUTO_VOLUME} bash -c '/jmcauto/scripts/adduser_docker.sh'
+    else
+        ok "Successfully start"
     fi
 
     docker_into
