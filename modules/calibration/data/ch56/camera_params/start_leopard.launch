@@ -2,7 +2,7 @@
   <arg name="traffic_short_topic_name" default="/jmc_auto/sensor/camera/traffic/image_short" />
   <arg name="traffic_long_topic_name" default="/jmc_auto/sensor/camera/traffic/image_long" />
   <arg name="front_obstacle_6mm_topic_name" default="/jmc_auto/sensor/camera/obstacle/front_6mm" />
-  <arg name="frame_rate" default="9"/>
+  <arg name="frame_rate" default="30"/>
 
   <group ns="camera_long">
     <node pkg="nodelet" type="nodelet" name="camera_nodelet_manager" args="manager" respawn="true" />

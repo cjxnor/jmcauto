@@ -3,7 +3,7 @@ trajectory_period: 0.1
 chassis_period: 0.01
 localization_period: 0.01
 max_status_interval_sec: 0.1
-max_planning_interval_sec: 0.2F
+max_planning_interval_sec: 0.2
 max_planning_delay_threshold: 4.0
 action: STOP
 soft_estop_brake: 50

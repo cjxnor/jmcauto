@@ -86,8 +86,8 @@ LocalizationLidarProcess::LocalizationLidarProcess()
       imu_lidar_max_delay_time_(0.5),
       is_unstable_reset_(true),
       unstable_count_(0),
-      unstable_threshold_(0.08),
-      // unstable_threshold_(0.3),
+      //unstable_threshold_(0.08),
+       unstable_threshold_(0.3),
       out_map_count_(0),
       forcast_integ_state_(ForcastState::NOT_VALID),
       forcast_timer_(-1) {
@@ -396,18 +396,19 @@ void LocalizationLidarProcess::UpdateState(const int ret, const double time) {
     lidar_status_ = LidarState::OK;
 
     //check covariance
-    double cur_location_std_area = std::sqrt(location_covariance_(0, 0)) *
-                                   std::sqrt(location_covariance_(1, 1));
+    //double cur_location_std_area = std::sqrt(location_covariance_(0, 0)) *
+                                   //std::sqrt(location_covariance_(1, 1));
 
-    /*double local_uncertainty_x = std::sqrt(location_covariance_(0, 0));
+    double local_uncertainty_x = std::sqrt(location_covariance_(0, 0));
     double local_uncertainty_y = std::sqrt(location_covariance_(1, 1));
 
     local_uncertainty_x = local_uncertainty_x > 0.1 ? local_uncertainty_x : 0.1;
     local_uncertainty_y = local_uncertainty_y > 0.1 ? local_uncertainty_y : 0.1;
     double cur_location_std_area =
         std::sqrt(local_uncertainty_x * local_uncertainty_x +
-                  local_uncertainty_y * local_uncertainty_y);*/
-
+                  local_uncertainty_y * local_uncertainty_y);
+    AINFO <<"cur_location_std_area: " <<cur_location_std_area<<"\n"
+          <<"unstable threshold: " <<unstable_threshold_;
     if (cur_location_std_area > unstable_threshold_) {
       ++unstable_count_;
     } else {

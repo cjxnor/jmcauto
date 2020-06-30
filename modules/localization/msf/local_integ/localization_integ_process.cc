@@ -329,14 +329,19 @@ void LocalizationIntegProcess::MeasureDataProcessImpl(
     const MeasureData &measure_msg) {
   common::time::Timer timer;
   timer.Start();
-
+  UTMCoor utm_xy_;
   if (!CheckIntegMeasureData(measure_msg)) {
     return;
   }
 
   sins_->AddMeasurement(measure_msg);
+  LatlonToUtmXY(measure_msg.gnss_pos.longitude, measure_msg.gnss_pos.latitude, &utm_xy_);
   
-  AINFO <<"measure msg has add into sins!";
+  AINFO <<"measure msg has add into sins!this data is:" <<"\n"
+        << "measure time:" << measure_msg.time << "\n"
+        << "x:" << utm_xy_.x <<"\n"
+        << "y:" << utm_xy_.y <<"\n"
+        << "measure type:" << int(measure_msg.measure_type) <<"\n";
   //timer.End("time of integrated navigation measure update");
   return;
 }

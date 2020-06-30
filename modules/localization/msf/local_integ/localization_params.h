@@ -90,7 +90,8 @@ struct LocalizationIntegParam {
   double imu_lidar_max_delay_time = 0.4;
   int utm_zone_id = 50;
   bool is_lidar_unstable_reset = true;
-  double unstable_reset_threshold = 0.08;
+  //double unstable_reset_threshold = 0.08;
+  double unstable_reset_threshold = 0.3;
 
   bool is_using_novatel_heading = true;
   std::string ant_imu_leverarm_file = "";
