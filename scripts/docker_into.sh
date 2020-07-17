@@ -158,7 +158,7 @@ case $1 in
 	docker_stop
 	;;
     *)
-	docker ps | grep "${JMC_AUTO_VOLUME}" 1>/dev/null
+	docker ps | grep -w "${JMC_AUTO_VOLUME}" 1>/dev/null
 	if [ $? == 0 ]; then
     		docker_into
 	else
