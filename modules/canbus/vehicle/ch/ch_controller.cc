@@ -483,8 +483,8 @@ bool ChController::CheckChassisError() {
   ChassisDetail chassis_detail;
   message_manager_->GetSensorData(&chassis_detail);
   if (!chassis_detail.has_ch()) {
-    AERROR_EVERY(100) << "ChassisDetail has NO ch vehicle info."
-                      << chassis_detail.DebugString();
+    //AERROR_EVERY(100) << "ChassisDetail has NO ch vehicle info."
+    //                  << chassis_detail.DebugString();
     return false;
   }
   Ch ch = chassis_detail.ch();

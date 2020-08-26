@@ -83,11 +83,11 @@ bool LidarProcessSubnode::InitInternal() {
   AddMessageCallback();
 
 //初始化新增节点
-  ros::NodeHandle nh;
-  roi_cloud_pub_ = nh.advertise<sensor_msgs::PointCloud2>
-                                  ("/jmc_auto/sensor/velodyne/roi/PointCloud2", 10);
-  pub_bounding_boxs_ = nh.advertise<jsk_recognition_msgs::BoundingBoxArray>
-                                  ("/jmc_auto/perception/detected_bounding_boxs", 10);
+  //ros::NodeHandle nh;
+  //roi_cloud_pub_ = nh.advertise<sensor_msgs::PointCloud2>
+  //                                ("/jmc_auto/sensor/velodyne/roi/PointCloud2", 10);
+  //pub_bounding_boxs_ = nh.advertise<jsk_recognition_msgs::BoundingBoxArray>
+  //                                ("/jmc_auto/perception/detected_bounding_boxs", 10);
 
   inited_ = true;
 
@@ -169,11 +169,11 @@ void LidarProcessSubnode::OnPointCloud(
   }
 
 //发布ROI点云
-      sensor_msgs::PointCloud2 output;
+     /* sensor_msgs::PointCloud2 output;
       pcl::toROSMsg(*roi_cloud, output);
       output.header.frame_id = "velodyne16";
       roi_cloud_pub_.publish(output);
-    //
+    */
   ADEBUG << "call roi_filter succ. The num of roi_cloud is: "
          << roi_cloud->points.size();
   PERF_BLOCK_END("lidar_roi_filter");
@@ -230,7 +230,7 @@ void LidarProcessSubnode::OnPointCloud(
   }
 
 //发布障碍物
-    bbox_array.header = output.header;
+/*    bbox_array.header = output.header;
     for(int i = 0;i < static_cast<int>(objects.size());i++){
       bounding_box_.header = output.header;
       bounding_box_.pose.position.x = objects[i]->center(0);
@@ -256,7 +256,7 @@ void LidarProcessSubnode::OnPointCloud(
       bbox_array.boxes.push_back(bounding_box_);
     }
     pub_bounding_boxs_.publish(bbox_array); 
-    bbox_array.boxes.clear();
+    bbox_array.boxes.clear();*/
   ADEBUG << "call object_builder succ.";
   PERF_BLOCK_END("lidar_object_builder");
 

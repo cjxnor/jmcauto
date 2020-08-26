@@ -24,4 +24,4 @@ cd "${DIR}/.."
 source "${DIR}/jmc_auto_base.sh"
 
 export COLUMNS=200
-python modules/tools/diagnostics/diagnostics.py
+python modules/tools/diagnostics/diagnostics.py 2>/dev/null

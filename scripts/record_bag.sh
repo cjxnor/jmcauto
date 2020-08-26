@@ -1,0 +1,52 @@
+#####################################################
+# File Name: record_bag.sh
+# Author: Leo
+# mail: yli97@jmc.com.cn
+# Created Time: 四  8/13 14:05:09 2020
+#####################################################
+
+#!/bin/bash
+
+JMC_AUTO_ROOT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )/.." && pwd )"
+source ${JMC_AUTO_ROOT_DIR}/scripts/jmc_auto_base.sh
+
+function start() {
+  cd "${TASK_DIR}"
+
+  # Start recording.
+  #record_bag_env_log
+  LOG="${JMC_AUTO_ROOT_DIR}/data/log/record.out"
+  NUM_PROCESSES="$(pgrep -c -f "rosbag record")"
+  if [ "${NUM_PROCESSES}" -eq 0 ]; then
+    nohup rosbag record --split --duration=1m -b 2048 -a </dev/null >"${LOG}" 2>&1 &
+    fi
+}
+
+function stop() {
+  pkill -SIGINT -f record
+}
+
+function help() {
+  echo "Usage:"
+  echo "$0 [start]                     Record bag to data/bag."
+  echo "$0 stop                        Stop recording."
+  echo "$0 help                        Show this help message."
+}
+
+case $1 in
+  start)
+    shift
+    start $@
+    ;;
+  stop)
+    shift
+    stop $@
+    ;;
+  help)
+    shift
+    help $@
+    ;;
+  *)
+    start $@
+    ;;
+esac

@@ -168,16 +168,16 @@ function setup_device() {
 
   #setup GPS device
   if [ -e /dev/novatel0 ]; then
-    chmod a+rw /dev/novatel0
+    sudo chmod a+rw /dev/novatel0
   fi
   if [ -e /dev/novatel1 ]; then
-    chmod a+rw /dev/novatel1
+    sudo chmod a+rw /dev/novatel1
   fi
   if [ -e /dev/novatel2 ]; then
-    chmod a+rw /dev/novatel2
+    sudo chmod a+rw /dev/novatel2
   fi
   if [ -e /dev/ttyACM0 ]; then
-    chmod a+rw /dev/ttyACM0
+    sudo chmod a+rw /dev/ttyACM0
   fi
   if [ -e /dev/ttyUSB0 ]; then
     sudo chmod a+rw /dev/ttyUSB0
@@ -205,7 +205,7 @@ function decide_task_dir() {
 
   # Try to find largest external drive.
   if [ -z "${DISK}" ]; then
-    DISK="$(df | grep "/media/${DOCKER_USER}" | sort -nr -k 4 | \
+    DISK="$(df | grep "/media/${USER}" | sort -nr -k 4 | \
         awk '{print substr($0, index($0, $6))}')"
   fi
 
@@ -450,7 +450,7 @@ function _jmc_auto() {
   local prev=${COMP_WORDS[COMP_CWORD-1]};
 
   if [[ ${prev} == *"jmc_auto.sh" ]] ; then
-    COMPREPLY=( $(compgen -W "build build_gpu build_velodyne build_usbcam clean help" -- ${cur}) )
+    COMPREPLY=( $(compgen -W "build build_gpu build_opt_gpu build_velodyne build_usbcam clean help" -- ${cur}) )
     return 0
   fi
 
@@ -465,6 +465,12 @@ function _jmc_auto() {
       COMPREPLY=( $(compgen -o dirnames -- ${cur}) )
       cd ${JMC_AUTO_ROOT_DIR}
       ;;
+    build_opt_gpu)
+      cd ${JMC_AUTO_ROOT_DIR}/modules
+      COMPREPLY=( $(compgen -o dirnames -- ${cur}) )
+      cd ${JMC_AUTO_ROOT_DIR}
+      ;;
+
     build_py)
       cd ${JMC_AUTO_ROOT_DIR}/modules
       COMPREPLY=( $(compgen -o dirnames -- ${cur}) )

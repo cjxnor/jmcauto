@@ -13,10 +13,10 @@ function source_jmc_auto_base() {
 
 function jmc_auto_check_system_config() {
   # check docker environment
-  if [ ${MACHINE_ARCH} == "x86_64" ] && [ ${JMC_AUTO_IN_DOCKER} != "true" ]; then
-    error "Must run $0 in docker."
-    exit 0
-  fi
+#  if [ ${MACHINE_ARCH} == "x86_64" ] && [ ${JMC_AUTO_IN_DOCKER} != "true" ]; then
+#    error "Must run $0 in docker."
+#    exit 0
+#  fi
 
 
   # check operating system
