@@ -298,6 +298,12 @@ ErrorCode ChController::DisableAutoMode() {
   AINFO << "Switch to COMPLETE_MANUAL OK!";
   return ErrorCode::OK;
 }
+//cx75在vechicle_control中添加的虚函数实现
+ErrorCode ChController::EnableAPAMode() {}
+ErrorCode ChController::DisableAPAMode() {}
+void ChController::SteerTorque(double torque) {};
+void ChController::PamStopDistance(int distance) {};
+void ChController::SpeedTarget(float speed){};
 
 ErrorCode ChController::EnableSteeringOnlyMode() {
   AFATAL << "SteeringOnlyMode Not supported!";
@@ -483,8 +489,8 @@ bool ChController::CheckChassisError() {
   ChassisDetail chassis_detail;
   message_manager_->GetSensorData(&chassis_detail);
   if (!chassis_detail.has_ch()) {
-    //AERROR_EVERY(100) << "ChassisDetail has NO ch vehicle info."
-    //                  << chassis_detail.DebugString();
+    AERROR_EVERY(100) << "ChassisDetail has NO ch vehicle info."
+                      << chassis_detail.DebugString();
     return false;
   }
   Ch ch = chassis_detail.ch();

@@ -11,6 +11,7 @@
 
 --use_navigation_mode=false
 
+--map_dir=/jmcauto/modules/map/data/demo
 
 --localization_tf2_child_frame_id=novatel
 

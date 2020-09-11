@@ -14,8 +14,8 @@
  * limitations under the License.
  *****************************************************************************/
 
-#ifndef MODULES_CANBUS_VEHICLE_cx75_PROTOCOL_IPM_RIGHTLINE_0X490_490_H_
-#define MODULES_CANBUS_VEHICLE_cx75_PROTOCOL_IPM_RIGHTLINE_0X490_490_H_
+#ifndef MODULES_CANBUS_VEHICLE_CX75_PROTOCOL_IPM_RIGHTLINE_0X490_490_H_
+#define MODULES_CANBUS_VEHICLE_CX75_PROTOCOL_IPM_RIGHTLINE_0X490_490_H_
 
 #include "modules/drivers/canbus/can_comm/protocol_data.h"
 #include "modules/canbus/proto/chassis_detail.pb.h"
@@ -28,57 +28,30 @@ class Ipmrightline0x490490 : public ::jmc_auto::drivers::canbus::ProtocolData<
                     ::jmc_auto::canbus::ChassisDetail> {
  public:
   static const int32_t ID;
-
   Ipmrightline0x490490();
-
-  uint32_t GetPeriod() const override;
-
-  void UpdateData(uint8_t* data) override;
-
-  void Reset() override;
-
-  // config detail: {'name': 'IPM_RightLine_dy', 'enum': {0: 'IPM_RIGHTLINE_DY_INITIAL_VALUE_NO_LINE'}, 'precision': 0.00390625, 'len': 12, 'is_signed_var': False, 'offset': -8.0, 'physical_range': '[-8|7.99609375]', 'bit': 15, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'm'}
-  Ipmrightline0x490490* set_ipm_rightline_dy(Ipm_rightline_0x490_490::Ipm_rightline_dyType ipm_rightline_dy);
-
-  // config detail: {'name': 'IPM_RightLine_dx_lookhead', 'offset': 0.0, 'precision': 0.25, 'len': 9, 'is_signed_var': False, 'physical_range': '[0|127.75]', 'bit': 19, 'type': 'double', 'order': 'motorola', 'physical_unit': 'm'}
-  Ipmrightline0x490490* set_ipm_rightline_dx_lookhead(double ipm_rightline_dx_lookhead);
-
-  // config detail: {'name': 'IPM_RightLine_hor_curve', 'enum': {0: 'IPM_RIGHTLINE_HOR_CURVE_INITIAL_VALUE_NO_CURVATURE'}, 'precision': 0.0001, 'len': 10, 'is_signed_var': False, 'offset': -0.015, 'physical_range': '[-0.015|0.0513]', 'bit': 26, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
-  Ipmrightline0x490490* set_ipm_rightline_hor_curve(Ipm_rightline_0x490_490::Ipm_rightline_hor_curveType ipm_rightline_hor_curve);
-
-  // config detail: {'name': 'IPM_RightLine_yawangle', 'offset': -1.0, 'precision': 0.000488281, 'len': 12, 'is_signed_var': False, 'physical_range': '[-1|0.999510695]', 'bit': 47, 'type': 'double', 'order': 'motorola', 'physical_unit': ''}
-  Ipmrightline0x490490* set_ipm_rightline_yawangle(double ipm_rightline_yawangle);
-
-  // config detail: {'name': 'IPM_RightLine_dx_start', 'offset': 0.0, 'precision': 0.25, 'len': 8, 'is_signed_var': False, 'physical_range': '[0|63.75]', 'bit': 7, 'type': 'double', 'order': 'motorola', 'physical_unit': 'm'}
-  Ipmrightline0x490490* set_ipm_rightline_dx_start(double ipm_rightline_dx_start);
+  void Parse(const std::uint8_t* bytes, int32_t length,
+                     ChassisDetail* chassis) const override;
 
  private:
 
-  // config detail: {'name': 'IPM_RightLine_dy', 'enum': {0: 'IPM_RIGHTLINE_DY_INITIAL_VALUE_NO_LINE'}, 'precision': 0.00390625, 'len': 12, 'is_signed_var': False, 'offset': -8.0, 'physical_range': '[-8|7.99609375]', 'bit': 15, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'm'}
-  void set_p_ipm_rightline_dy(uint8_t* data, Ipm_rightline_0x490_490::Ipm_rightline_dyType ipm_rightline_dy);
+  // config detail: {'name': 'IPM_RightLine_dy', 'offset': -8.0, 'precision': 0.00390625, 'len': 12, 'is_signed_var': False, 'physical_range': '[-8|7.99609375]', 'bit': 15, 'type': 'double', 'order': 'motorola', 'physical_unit': 'm'}
+  double ipm_rightline_dy(const std::uint8_t* bytes, const int32_t length) const;
 
   // config detail: {'name': 'IPM_RightLine_dx_lookhead', 'offset': 0.0, 'precision': 0.25, 'len': 9, 'is_signed_var': False, 'physical_range': '[0|127.75]', 'bit': 19, 'type': 'double', 'order': 'motorola', 'physical_unit': 'm'}
-  void set_p_ipm_rightline_dx_lookhead(uint8_t* data, double ipm_rightline_dx_lookhead);
+  double ipm_rightline_dx_lookhead(const std::uint8_t* bytes, const int32_t length) const;
 
-  // config detail: {'name': 'IPM_RightLine_hor_curve', 'enum': {0: 'IPM_RIGHTLINE_HOR_CURVE_INITIAL_VALUE_NO_CURVATURE'}, 'precision': 0.0001, 'len': 10, 'is_signed_var': False, 'offset': -0.015, 'physical_range': '[-0.015|0.0513]', 'bit': 26, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
-  void set_p_ipm_rightline_hor_curve(uint8_t* data, Ipm_rightline_0x490_490::Ipm_rightline_hor_curveType ipm_rightline_hor_curve);
+  // config detail: {'name': 'IPM_RightLine_hor_curve', 'offset': -0.015, 'precision': 0.0001, 'len': 10, 'is_signed_var': False, 'physical_range': '[-0.015|0.0513]', 'bit': 26, 'type': 'double', 'order': 'motorola', 'physical_unit': ''}
+  double ipm_rightline_hor_curve(const std::uint8_t* bytes, const int32_t length) const;
 
   // config detail: {'name': 'IPM_RightLine_yawangle', 'offset': -1.0, 'precision': 0.000488281, 'len': 12, 'is_signed_var': False, 'physical_range': '[-1|0.999510695]', 'bit': 47, 'type': 'double', 'order': 'motorola', 'physical_unit': ''}
-  void set_p_ipm_rightline_yawangle(uint8_t* data, double ipm_rightline_yawangle);
+  double ipm_rightline_yawangle(const std::uint8_t* bytes, const int32_t length) const;
 
   // config detail: {'name': 'IPM_RightLine_dx_start', 'offset': 0.0, 'precision': 0.25, 'len': 8, 'is_signed_var': False, 'physical_range': '[0|63.75]', 'bit': 7, 'type': 'double', 'order': 'motorola', 'physical_unit': 'm'}
-  void set_p_ipm_rightline_dx_start(uint8_t* data, double ipm_rightline_dx_start);
-
- private:
-  Ipm_rightline_0x490_490::Ipm_rightline_dyType ipm_rightline_dy_;
-  double ipm_rightline_dx_lookhead_;
-  Ipm_rightline_0x490_490::Ipm_rightline_hor_curveType ipm_rightline_hor_curve_;
-  double ipm_rightline_yawangle_;
-  double ipm_rightline_dx_start_;
+  double ipm_rightline_dx_start(const std::uint8_t* bytes, const int32_t length) const;
 };
 
 }  // namespace cx75
 }  // namespace canbus
 }  // namespace jmc_auto
 
-#endif  // MODULES_CANBUS_VEHICL_cx75_PROTOCOL_IPM_RIGHTLINE_0X490_490_H_
+#endif  // MODULES_CANBUS_VEHICL_CX75_PROTOCOL_IPM_RIGHTLINE_0X490_490_H_

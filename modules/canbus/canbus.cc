@@ -273,16 +273,21 @@ namespace jmc_auto
       ControlCommand control_command = RemoteCmdToControlCmd(RemoteControlCommand);
 
       AINFO<<"control_command:"<<control_command.DebugString();
-      if (control_command.driving_mode() == Chassis::COMPLETE_AUTO_DRIVE)
+      if (control_command.has_driving_mode())
       {
-        AINFO<<"NO REMOTE MODE";
-        IS_Remote_MODE = false;
+        if (control_command.driving_mode() == Chassis::COMPLETE_AUTO_DRIVE)
+        {
+          AINFO<<"NO REMOTE MODE";
+          IS_Remote_MODE = false;
+        }
+        else
+        {
+          AINFO<<"REMOTE MODE";
+          IS_Remote_MODE = true;
+        }
       }
-      else
-      {
-        AINFO<<"REMOTE MODE";
-        IS_Remote_MODE = true;
-      }
+      
+      
 
       if (IS_Remote_MODE && vehicle_controller_->chassis().driving_mode() != Chassis::COMPLETE_AUTO_DRIVE)
       {
@@ -294,7 +299,7 @@ namespace jmc_auto
                     "vehicle_controller_->Update error.";
           return;
         }
-        can_sender_.Update();
+        //can_sender_.Update();
       }
     }
     void Canbus::OnControlCommand(const ControlCommand &control_command)
@@ -317,7 +322,7 @@ namespace jmc_auto
              << control_command.header().sequence_num() << ", Time_of_delay:"
              << current_timestamp - control_command.header().timestamp_sec();
 
-      if (!IS_Remote_MODE && (vehicle_controller_->chassis().driving_mode() == Chassis::COMPLETE_AUTO_DRIVE||vehicle_controller_->chassis().driving_mode() == Chassis::COMPLETE_MANUAL))
+      if (!IS_Remote_MODE && (vehicle_controller_->chassis().driving_mode() == Chassis::COMPLETE_AUTO_DRIVE||vehicle_controller_->chassis().driving_mode() == Chassis::COMPLETE_MANUAL||vehicle_controller_->chassis().driving_mode() == Chassis::AUTO_SPEED_ONLY))
       {
         if (vehicle_controller_->Update(control_command) != ErrorCode::OK)
         {

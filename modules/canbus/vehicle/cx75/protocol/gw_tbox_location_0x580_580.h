@@ -35,10 +35,10 @@ class Gwtboxlocation0x580580 : public ::jmc_auto::drivers::canbus::ProtocolData<
  private:
 
   // config detail: {'name': 'TBOX_Longitude', 'enum': {268435455: 'TBOX_LONGITUDE_INVALID'}, 'precision': 1e-06, 'len': 28, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|180]', 'bit': 39, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
-  Gw_tbox_location_0x580_580::Tbox_longitudeType tbox_longitude(const std::uint8_t* bytes, const int32_t length) const;
+  double tbox_longitude(const std::uint8_t* bytes, const int32_t length) const;
 
   // config detail: {'name': 'TBOX_Latidude', 'enum': {268435455: 'TBOX_LATIDUDE_INVALID'}, 'precision': 1e-06, 'len': 28, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|90]', 'bit': 4, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
-  Gw_tbox_location_0x580_580::Tbox_latidudeType tbox_latidude(const std::uint8_t* bytes, const int32_t length) const;
+  double tbox_latidude(const std::uint8_t* bytes, const int32_t length) const;
 
   // config detail: {'name': 'TBOX_GPS_UB', 'enum': {0: 'TBOX_GPS_UB_NOT_UPDATE_GPS', 1: 'TBOX_GPS_UB_UPDATE_GPS'}, 'precision': 1.0, 'len': 1, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|1]', 'bit': 59, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
   Gw_tbox_location_0x580_580::Tbox_gps_ubType tbox_gps_ub(const std::uint8_t* bytes, const int32_t length) const;

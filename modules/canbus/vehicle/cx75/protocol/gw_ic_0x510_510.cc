@@ -84,7 +84,7 @@ Gw_ic_0x510_510::Ic_qdashaccfailType Gwic0x510510::ic_qdashaccfail(const std::ui
 }
 
 // config detail: {'name': 'ic_vehspd_hmi', 'enum': {511: 'IC_VEHSPD_HMI_INVALID'}, 'precision': 1.0, 'len': 9, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|500]', 'bit': 37, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'kph'}
-Gw_ic_0x510_510::Ic_vehspd_hmiType Gwic0x510510::ic_vehspd_hmi(const std::uint8_t* bytes, int32_t length) const {
+int Gwic0x510510::ic_vehspd_hmi(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 4);
   int32_t x = t0.get_byte(0, 6);
 
@@ -93,7 +93,7 @@ Gw_ic_0x510_510::Ic_vehspd_hmiType Gwic0x510510::ic_vehspd_hmi(const std::uint8_
   x <<= 3;
   x |= t;
 
-  Gw_ic_0x510_510::Ic_vehspd_hmiType ret =  static_cast<Gw_ic_0x510_510::Ic_vehspd_hmiType>(x);
+  int ret =  static_cast<int>(x);
   return ret;
 }
 
@@ -116,7 +116,7 @@ int Gwic0x510510::ic_checksum_0x510(const std::uint8_t* bytes, int32_t length) c
 }
 
 // config detail: {'name': 'ic_odometermastervalue', 'enum': {16777215: 'IC_ODOMETERMASTERVALUE_INVALID'}, 'precision': 0.1, 'len': 24, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|999999]', 'bit': 7, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'km'}
-Gw_ic_0x510_510::Ic_odometermastervalueType Gwic0x510510::ic_odometermastervalue(const std::uint8_t* bytes, int32_t length) const {
+double Gwic0x510510::ic_odometermastervalue(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 0);
   int32_t x = t0.get_byte(0, 8);
 
@@ -130,7 +130,7 @@ Gw_ic_0x510_510::Ic_odometermastervalueType Gwic0x510510::ic_odometermastervalue
   x <<= 8;
   x |= t;
 
-  Gw_ic_0x510_510::Ic_odometermastervalueType ret =  static_cast<Gw_ic_0x510_510::Ic_odometermastervalueType>(x);
+  double ret =  static_cast<double>(x);
   return ret;
 }
 }  // namespace cx75

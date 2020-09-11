@@ -110,7 +110,8 @@ class VehicleController {
   virtual common::ErrorCode EnableSteeringOnlyMode() = 0;
   virtual common::ErrorCode EnableSpeedOnlyMode() = 0;
   virtual common::ErrorCode EnableRemoteMode() = 0;
-
+  virtual common::ErrorCode EnableAPAMode() = 0;
+  virtual common::ErrorCode DisableAPAMode() = 0;
   /*
    * @brief NEUTRAL, REVERSE, DRIVE
    */
@@ -154,6 +155,11 @@ class VehicleController {
   virtual void SetTurningSignal(const control::ControlCommand &command) = 0;
 
   virtual void SetLimits() {}
+  
+  //CX75
+  virtual void SteerTorque(double torque) = 0;
+  virtual void PamStopDistance(int distance) = 0;
+  virtual void SpeedTarget(float speed) = 0;
 
  protected:
   virtual Chassis::DrivingMode driving_mode();

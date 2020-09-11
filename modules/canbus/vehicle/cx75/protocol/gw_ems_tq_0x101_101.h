@@ -35,16 +35,16 @@ class Gwemstq0x101101 : public ::jmc_auto::drivers::canbus::ProtocolData<
  private:
 
   // config detail: {'name': 'EMS_IndicatedRealEngTorq', 'enum': {2047: 'EMS_INDICATEDREALENGTORQ_INVALID'}, 'precision': 0.5, 'len': 12, 'is_signed_var': False, 'offset': -1000.0, 'physical_range': '[-1000|1000]', 'bit': 11, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'Nm'}
-  Gw_ems_tq_0x101_101::Ems_indicatedrealengtorqType ems_indicatedrealengtorq(const std::uint8_t* bytes, const int32_t length) const;
+  double ems_indicatedrealengtorq(const std::uint8_t* bytes, const int32_t length) const;
 
   // config detail: {'name': 'EMS_EngSpeed', 'enum': {32767: 'EMS_ENGSPEED_INVALID'}, 'precision': 0.5, 'len': 15, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|16383]', 'bit': 31, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'rpm'}
-  Gw_ems_tq_0x101_101::Ems_engspeedType ems_engspeed(const std::uint8_t* bytes, const int32_t length) const;
+  double ems_engspeed(const std::uint8_t* bytes, const int32_t length) const;
 
   // config detail: {'name': 'EMS_EngSpeedError', 'enum': {0: 'EMS_ENGSPEEDERROR_NOERROR', 1: 'EMS_ENGSPEEDERROR_ERROR'}, 'precision': 1.0, 'len': 1, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|1]', 'bit': 32, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
   Gw_ems_tq_0x101_101::Ems_engspeederrorType ems_engspeederror(const std::uint8_t* bytes, const int32_t length) const;
 
   // config detail: {'name': 'EMS_RngModTorqCrSLeadMin', 'enum': {2047: 'EMS_RNGMODTORQCRSLEADMIN_INVALID'}, 'precision': 0.5, 'len': 12, 'is_signed_var': False, 'offset': -1000.0, 'physical_range': '[-1000|1000]', 'bit': 47, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'Nm'}
-  Gw_ems_tq_0x101_101::Ems_rngmodtorqcrsleadminType ems_rngmodtorqcrsleadmin(const std::uint8_t* bytes, const int32_t length) const;
+  double ems_rngmodtorqcrsleadmin(const std::uint8_t* bytes, const int32_t length) const;
 
   // config detail: {'name': 'DCM_EMS_RollingCounter_0x101', 'offset': 0.0, 'precision': 1.0, 'len': 4, 'is_signed_var': False, 'physical_range': '[0|15]', 'bit': 51, 'type': 'int', 'order': 'motorola', 'physical_unit': ''}
   int dcm_ems_rollingcounter_0x101(const std::uint8_t* bytes, const int32_t length) const;
@@ -53,7 +53,7 @@ class Gwemstq0x101101 : public ::jmc_auto::drivers::canbus::ProtocolData<
   int dcm_ems_checksum_0x101(const std::uint8_t* bytes, const int32_t length) const;
 
   // config detail: {'name': 'EMS_RngModTorqCrSLeadMax', 'enum': {2047: 'EMS_RNGMODTORQCRSLEADMAX_INVALID'}, 'precision': 0.5, 'len': 12, 'is_signed_var': False, 'offset': -1000.0, 'physical_range': '[-1000|1000]', 'bit': 7, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'Nm'}
-  Gw_ems_tq_0x101_101::Ems_rngmodtorqcrsleadmaxType ems_rngmodtorqcrsleadmax(const std::uint8_t* bytes, const int32_t length) const;
+  double ems_rngmodtorqcrsleadmax(const std::uint8_t* bytes, const int32_t length) const;
 };
 
 }  // namespace cx75

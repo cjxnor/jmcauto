@@ -45,7 +45,7 @@ void Sassensor0x175175::Parse(const std::uint8_t* bytes, int32_t length,
 }
 
 // config detail: {'name': 'sas_raw_steerwheelangle', 'enum': {65535: 'SAS_RAW_STEERWHEELANGLE_INVALID'}, 'precision': 0.0238, 'len': 16, 'is_signed_var': False, 'offset': -780.0, 'physical_range': '[-780|779.7092]', 'bit': 23, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'deg'}
-Sas_sensor_0x175_175::Sas_raw_steerwheelangleType Sassensor0x175175::sas_raw_steerwheelangle(const std::uint8_t* bytes, int32_t length) const {
+double Sassensor0x175175::sas_raw_steerwheelangle(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 2);
   int32_t x = t0.get_byte(0, 8);
 
@@ -54,12 +54,13 @@ Sas_sensor_0x175_175::Sas_raw_steerwheelangleType Sassensor0x175175::sas_raw_ste
   x <<= 8;
   x |= t;
 
-  Sas_sensor_0x175_175::Sas_raw_steerwheelangleType ret =  static_cast<Sas_sensor_0x175_175::Sas_raw_steerwheelangleType>(x);
+  double ret =  static_cast<double>(x);
+  ret=ret*0.0238-780.0;
   return ret;
 }
 
 // config detail: {'name': 'sas_steerwheelrotspd', 'enum': {16383: 'SAS_STEERWHEELROTSPD_INVALID'}, 'precision': 0.125, 'len': 14, 'is_signed_var': False, 'offset': -1024.0, 'physical_range': '[-1024|1023.75]', 'bit': 39, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'deg s'}
-Sas_sensor_0x175_175::Sas_steerwheelrotspdType Sassensor0x175175::sas_steerwheelrotspd(const std::uint8_t* bytes, int32_t length) const {
+double Sassensor0x175175::sas_steerwheelrotspd(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 4);
   int32_t x = t0.get_byte(0, 8);
 
@@ -68,7 +69,8 @@ Sas_sensor_0x175_175::Sas_steerwheelrotspdType Sassensor0x175175::sas_steerwheel
   x <<= 6;
   x |= t;
 
-  Sas_sensor_0x175_175::Sas_steerwheelrotspdType ret =  static_cast<Sas_sensor_0x175_175::Sas_steerwheelrotspdType>(x);
+  double ret =  static_cast<double>(x);
+  ret=ret*0.125-1024;
   return ret;
 }
 
@@ -136,7 +138,7 @@ int Sassensor0x175175::checksum_0x175(const std::uint8_t* bytes, int32_t length)
 }
 
 // config detail: {'name': 'sas_steerwheelangle', 'enum': {65535: 'SAS_STEERWHEELANGLE_INVALID'}, 'precision': 0.0238, 'len': 16, 'is_signed_var': False, 'offset': -780.0, 'physical_range': '[-780|779.7092]', 'bit': 7, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'deg'}
-Sas_sensor_0x175_175::Sas_steerwheelangleType Sassensor0x175175::sas_steerwheelangle(const std::uint8_t* bytes, int32_t length) const {
+double Sassensor0x175175::sas_steerwheelangle(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 0);
   int32_t x = t0.get_byte(0, 8);
 
@@ -145,7 +147,8 @@ Sas_sensor_0x175_175::Sas_steerwheelangleType Sassensor0x175175::sas_steerwheela
   x <<= 8;
   x |= t;
 
-  Sas_sensor_0x175_175::Sas_steerwheelangleType ret =  static_cast<Sas_sensor_0x175_175::Sas_steerwheelangleType>(x);
+  double ret =  static_cast<double>(x);
+  ret=ret*0.0238-780.0;
   return ret;
 }
 }  // namespace cx75

@@ -10,10 +10,10 @@
 JMC_AUTO_ROOT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )/.." && pwd )"
 source ${JMC_AUTO_ROOT_DIR}/scripts/jmc_auto_base.sh
 
-disk_size=250
+disk_size=2000
 disk_dir=/media/${USER}/mnt
 
-MODULES="gnss localization canbus camera velodyne16" #...
+MODULES="gnss localization canbus usb_cam conti_radar hesai40" #...
 MAX_PERCENT=90
 
 function check_ssd() {
@@ -22,9 +22,9 @@ function check_ssd() {
     flag=$(sudo df -h |grep "${disk}")
     if [ -n "$disk" ]; then
         if [ -z "$flag" ]; then
-             sudo mount ${disk} ${disk_dir}
+             sudo mount -t ext4 ${disk} ${disk_dir}
              sudo chown ${USER}:${USER} ${disk_dir}
-             chmod 755 ${disk_dir}
+             sudo chmod -R 755 ${disk_dir}
              check_space
         else
              check_space
@@ -88,14 +88,22 @@ function check_modules() {
             export modules_status=1
         else
             export ${MODULE}_status=ON
-            if [ -e ${JMC_AUTO_ROOT_DIR}/data/log/${MODULE}.out ]; then
-                tail ${JMC_AUTO_ROOT_DIR}/data/log/${MODULE}.out |grep ^W >/dev/null 2>&1
+            if [ -e ${JMC_AUTO_ROOT_DIR}/data/log/${MODULE}*.out ]; then
+                tail -n 7 ${JMC_AUTO_ROOT_DIR}/data/log/${MODULE}*.out |grep ^W >/dev/null 2>&1
                 if [ $? -ne 1 ]; then
                     export ${MODULE}_status=WARNING
                 fi
-                tail ${JMC_AUTO_ROOT_DIR}/data/log/${MODULE}.out |grep ^E >/dev/null 2>&1
+                tail -n 7 ${JMC_AUTO_ROOT_DIR}/data/log/${MODULE}*.out |grep ^E >/dev/null 2>&1
                 if [ $? -ne 1 ]; then
                     export ${MODULE}_status=ERROR
+                fi
+            fi
+            if [ -e ${JMC_AUTO_ROOT_DIR}/data/log/usb_cam.out ]; then
+                tail ${JMC_AUTO_ROOT_DIR}/data/log/usb_cam.out |grep "ERROR" >/dev/null 2>&1
+                if [ $? -ne 1 ]; then
+                    export usb_cam_status=ERROR
+                    bash ${JMC_AUTO_ROOT_DIR}/scripts/usb_cam.sh stop
+                    bash ${JMC_AUTO_ROOT_DIR}/scripts/usb_cam.sh
                 fi
             fi
         fi
@@ -126,7 +134,7 @@ function help_box() {
     whiptail --title "帮助" --msgbox " \
         h键         此帮助界面\n \
         l键         错误日志查看\n \
-        r键         restart\n \
+        r键         重新录制\n \
         s键         模块启动\n \
         t键         查看topic\n \
         q键         退出程序" \
@@ -152,6 +160,7 @@ function main() {
                 ;;
             r)
                 bash ${JMC_AUTO_ROOT_DIR}/scripts/record_bag.sh stop
+                bash ${JMC_AUTO_ROOT_DIR}/scripts/record_img.sh stop
                 check_ssd
                 break
                 ;;
@@ -176,9 +185,10 @@ function main() {
             NUM_PROCESSES="$(pgrep -c -f "rosbag record")"
             if [ "${NUM_PROCESSES}" -eq 0 ]; then
                 bash ${JMC_AUTO_ROOT_DIR}/scripts/record_bag.sh
+                bash ${JMC_AUTO_ROOT_DIR}/scripts/record_img.sh
             fi
             echo "XXX"
-            echo "模块启动成功,正在录制...\n${list_modules}\n\n硬盘容量:"
+            echo "模块启动成功,正在录制...  (按h键查看操作说明)\n${list_modules}\n\n硬盘容量:"
             echo "XXX"
             echo "${USED_PERCENT}"
             echo "XXX"
@@ -201,15 +211,18 @@ fi
 setup_device
 check_ssd
 bash ${JMC_AUTO_ROOT_DIR}/scripts/record_bag.sh stop
+bash ${JMC_AUTO_ROOT_DIR}/scripts/record_img.sh stop
 if (whiptail --yesno "是否拷贝日志并关机?" --yes-button "是" --no-button "否" 20 50 3>&1 1>&2 2>&3); then
     echo "正在拷贝日志,请稍后"
     #添加拷贝进度条
     cp -rd ${JMC_AUTO_ROOT_DIR}/data/log ${TASK_DIR}
     sudo rm -rf ${JMC_AUTO_ROOT_DIR}/data/log
+    sleep 1
     sudo umount ${DISK}
     whiptail --msgbox "拷贝完毕,确认关机,请拔出硬盘." --ok-button "确定" 20 50 3>&1 1>&2 2>&3
     sudo poweroff
 else
+    sleep 1
     sudo umount ${DISK}
     whiptail --msgbox "退出程序,请拔出硬盘." --ok-button "确定" 20 50 3>&1 1>&2 2>&3
 fi

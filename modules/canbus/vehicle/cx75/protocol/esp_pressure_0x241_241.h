@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2017 The Apollo Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -34,8 +34,8 @@ class Esppressure0x241241 : public ::jmc_auto::drivers::canbus::ProtocolData<
 
  private:
 
-  // config detail: {'name': 'ESP_TrfCaseTqLmtdByEsp', 'enum': {4095: 'ESP_TRFCASETQLMTDBYESP_NO_REQUEST'}, 'precision': 1.0, 'len': 12, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|4095]', 'bit': 11, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'Nm'}
-  Esp_pressure_0x241_241::Esp_trfcasetqlmtdbyespType esp_trfcasetqlmtdbyesp(const std::uint8_t* bytes, const int32_t length) const;
+  // config detail: {'name': 'ESP_TrfCaseTqLmtdByEsp', 'offset': 0.0, 'precision': 1.0, 'len': 12, 'is_signed_var': False, 'physical_range': '[0|4095]', 'bit': 11, 'type': 'int', 'order': 'motorola', 'physical_unit': 'Nm'}
+  int esp_trfcasetqlmtdbyesp(const std::uint8_t* bytes, const int32_t length) const;
 
   // config detail: {'name': 'ESP_TrfCaseModReqdByEsp', 'enum': {0: 'ESP_TRFCASEMODREQDBYESP_NO_REQUEST', 1: 'ESP_TRFCASEMODREQDBYESP_FAST_OPEN_REQUEST', 2: 'ESP_TRFCASEMODREQDBYESP_TORQUE_UPPER_LIMIT_REQUEST', 3: 'ESP_TRFCASEMODREQDBYESP_FAILURE'}, 'precision': 1.0, 'len': 2, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|3]', 'bit': 41, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
   Esp_pressure_0x241_241::Esp_trfcasemodreqdbyespType esp_trfcasemodreqdbyesp(const std::uint8_t* bytes, const int32_t length) const;
@@ -44,7 +44,7 @@ class Esppressure0x241241 : public ::jmc_auto::drivers::canbus::ProtocolData<
   Esp_pressure_0x241_241::Esp_presoffsetmastercylindervaliType esp_presoffsetmastercylindervali(const std::uint8_t* bytes, const int32_t length) const;
 
   // config detail: {'name': 'ESP_PresOffsetMasterCylinder', 'enum': {31: 'ESP_PRESOFFSETMASTERCYLINDER_INVALID'}, 'precision': 1.0, 'len': 5, 'is_signed_var': False, 'offset': -15.0, 'physical_range': '[-15|15]', 'bit': 47, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'bar'}
-  Esp_pressure_0x241_241::Esp_presoffsetmastercylinderType esp_presoffsetmastercylinder(const std::uint8_t* bytes, const int32_t length) const;
+  int esp_presoffsetmastercylinder(const std::uint8_t* bytes, const int32_t length) const;
 
   // config detail: {'name': 'Rolling_counter_0x241', 'offset': 0.0, 'precision': 1.0, 'len': 4, 'is_signed_var': False, 'physical_range': '[0|15]', 'bit': 51, 'type': 'int', 'order': 'motorola', 'physical_unit': ''}
   int rolling_counter_0x241(const std::uint8_t* bytes, const int32_t length) const;

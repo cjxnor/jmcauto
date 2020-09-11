@@ -339,6 +339,13 @@ if (driving_mode() == Chassis::REMOTE_MODE) {
   return ErrorCode::OK;
 
 }
+//cx75在vechicle_control中添加的虚函数实现
+ErrorCode TeshunController::EnableAPAMode() {}
+ErrorCode TeshunController::DisableAPAMode() {}
+void TeshunController::SteerTorque(double torque) {};
+void TeshunController::PamStopDistance(int distance) {};
+void TeshunController::SpeedTarget(float speed){};
+
 ErrorCode TeshunController::EnableSpeedOnlyMode() {
  // if (driving_mode() == Chassis::COMPLETE_AUTO_DRIVE ||
  //     driving_mode() == Chassis::AUTO_SPEED_ONLY) {

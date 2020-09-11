@@ -45,16 +45,16 @@ void Gwemssts0x151151::Parse(const std::uint8_t* bytes, int32_t length,
 }
 
 // config detail: {'name': 'ems_engbarometricpressure', 'enum': {255: 'EMS_ENGBAROMETRICPRESSURE_INVALID'}, 'precision': 1.0, 'len': 8, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|254]', 'bit': 23, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'KPa'}
-Gw_ems_sts_0x151_151::Ems_engbarometricpressureType Gwemssts0x151151::ems_engbarometricpressure(const std::uint8_t* bytes, int32_t length) const {
+int Gwemssts0x151151::ems_engbarometricpressure(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 2);
   int32_t x = t0.get_byte(0, 8);
 
-  Gw_ems_sts_0x151_151::Ems_engbarometricpressureType ret =  static_cast<Gw_ems_sts_0x151_151::Ems_engbarometricpressureType>(x);
+  int ret =  static_cast<int>(x);
   return ret;
 }
 
 // config detail: {'name': 'ems_vacuumpressure', 'enum': {1023: 'EMS_VACUUMPRESSURE_INVALID'}, 'precision': 0.1, 'len': 10, 'is_signed_var': False, 'offset': -92.7, 'physical_range': '[-92.7|5]', 'bit': 31, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'Kpa'}
-Gw_ems_sts_0x151_151::Ems_vacuumpressureType Gwemssts0x151151::ems_vacuumpressure(const std::uint8_t* bytes, int32_t length) const {
+double Gwemssts0x151151::ems_vacuumpressure(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 3);
   int32_t x = t0.get_byte(0, 8);
 
@@ -63,12 +63,12 @@ Gw_ems_sts_0x151_151::Ems_vacuumpressureType Gwemssts0x151151::ems_vacuumpressur
   x <<= 2;
   x |= t;
 
-  Gw_ems_sts_0x151_151::Ems_vacuumpressureType ret =  static_cast<Gw_ems_sts_0x151_151::Ems_vacuumpressureType>(x);
+  double ret =  static_cast<double>(x);
   return ret;
 }
 
 // config detail: {'name': 'ems_targcruisespeed', 'enum': {511: 'EMS_TARGCRUISESPEED_INVALID'}, 'precision': 0.5, 'len': 9, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|255]', 'bit': 32, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'Km h'}
-Gw_ems_sts_0x151_151::Ems_targcruisespeedType Gwemssts0x151151::ems_targcruisespeed(const std::uint8_t* bytes, int32_t length) const {
+double Gwemssts0x151151::ems_targcruisespeed(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 4);
   int32_t x = t0.get_byte(0, 1);
 
@@ -77,7 +77,7 @@ Gw_ems_sts_0x151_151::Ems_targcruisespeedType Gwemssts0x151151::ems_targcruisesp
   x <<= 8;
   x |= t;
 
-  Gw_ems_sts_0x151_151::Ems_targcruisespeedType ret =  static_cast<Gw_ems_sts_0x151_151::Ems_targcruisespeedType>(x);
+  double ret =  static_cast<double>(x);
   return ret;
 }
 
@@ -136,7 +136,7 @@ int Gwemssts0x151151::dcm_ems_checksum_0x151(const std::uint8_t* bytes, int32_t 
 }
 
 // config detail: {'name': 'ems_engofftime', 'enum': {65535: 'EMS_ENGOFFTIME_INVALID'}, 'precision': 1.0, 'len': 16, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|65534]', 'bit': 7, 'type': 'enum', 'order': 'motorola', 'physical_unit': 's'}
-Gw_ems_sts_0x151_151::Ems_engofftimeType Gwemssts0x151151::ems_engofftime(const std::uint8_t* bytes, int32_t length) const {
+int Gwemssts0x151151::ems_engofftime(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 0);
   int32_t x = t0.get_byte(0, 8);
 
@@ -145,7 +145,7 @@ Gw_ems_sts_0x151_151::Ems_engofftimeType Gwemssts0x151151::ems_engofftime(const 
   x <<= 8;
   x |= t;
 
-  Gw_ems_sts_0x151_151::Ems_engofftimeType ret =  static_cast<Gw_ems_sts_0x151_151::Ems_engofftimeType>(x);
+  int ret =  static_cast<int>(x);
   return ret;
 }
 }  // namespace cx75

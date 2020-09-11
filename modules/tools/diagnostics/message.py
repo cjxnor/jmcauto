@@ -46,6 +46,8 @@ from modules.drivers.proto import conti_radar_pb2
 from modules.monitor.proto import system_status_pb2
 from modules.map.relative_map.proto import navigation_pb2
 from modules.guardian.proto import guardian_pb2
+from modules.drivers.gnss.proto import gnss_best_pose_pb2
+from modules.drivers.lidar_velodyne.proto import velodyne_conf_pb2
 
 Refreshrate = 16
 

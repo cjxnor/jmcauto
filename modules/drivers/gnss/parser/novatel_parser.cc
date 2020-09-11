@@ -318,7 +318,7 @@ Parser::MessageType NovatelParser::PrepareMessage(MessagePtr* message_ptr) {
     message_length = header->message_length;
   }
 
-  AINFO << "message_id is:" << message_id;
+  //AINFO << "message_id is:" << message_id;
   switch (message_id) {
     case novatel::BESTGNSSPOS:
     AINFO <<"receive a new BESTGNSSPOS message, its id is: " <<novatel::MessageId::BESTGNSSPOS;

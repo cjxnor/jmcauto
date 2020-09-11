@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2017 The Apollo Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -44,30 +44,30 @@ void Espwhlpulse0x236236::Parse(const std::uint8_t* bytes, int32_t length,
   chassis->mutable_cx75()->mutable_esp_whlpulse_0x236_236()->set_esp_wheelpulse_fl(esp_wheelpulse_fl(bytes, length));
 }
 
-// config detail: {'name': 'esp_wheelpulse_fr', 'enum': {255: 'ESP_WHEELPULSE_FR_INVALID'}, 'precision': 1.0, 'len': 8, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|254]', 'bit': 15, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
-Esp_whlpulse_0x236_236::Esp_wheelpulse_frType Espwhlpulse0x236236::esp_wheelpulse_fr(const std::uint8_t* bytes, int32_t length) const {
+// config detail: {'name': 'esp_wheelpulse_fr', 'offset': 0.0, 'precision': 1.0, 'len': 8, 'is_signed_var': False, 'physical_range': '[0|254]', 'bit': 15, 'type': 'int', 'order': 'motorola', 'physical_unit': ''}
+int Espwhlpulse0x236236::esp_wheelpulse_fr(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 1);
   int32_t x = t0.get_byte(0, 8);
 
-  Esp_whlpulse_0x236_236::Esp_wheelpulse_frType ret =  static_cast<Esp_whlpulse_0x236_236::Esp_wheelpulse_frType>(x);
+  int ret = x;
   return ret;
 }
 
-// config detail: {'name': 'esp_wheelpulse_rl', 'enum': {255: 'ESP_WHEELPULSE_RL_INVALID'}, 'precision': 1.0, 'len': 8, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|254]', 'bit': 23, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
-Esp_whlpulse_0x236_236::Esp_wheelpulse_rlType Espwhlpulse0x236236::esp_wheelpulse_rl(const std::uint8_t* bytes, int32_t length) const {
+// config detail: {'name': 'esp_wheelpulse_rl', 'offset': 0.0, 'precision': 1.0, 'len': 8, 'is_signed_var': False, 'physical_range': '[0|254]', 'bit': 23, 'type': 'int', 'order': 'motorola', 'physical_unit': ''}
+int Espwhlpulse0x236236::esp_wheelpulse_rl(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 2);
   int32_t x = t0.get_byte(0, 8);
 
-  Esp_whlpulse_0x236_236::Esp_wheelpulse_rlType ret =  static_cast<Esp_whlpulse_0x236_236::Esp_wheelpulse_rlType>(x);
+  int ret = x;
   return ret;
 }
 
-// config detail: {'name': 'esp_wheelpulse_rr', 'enum': {255: 'ESP_WHEELPULSE_RR_INVALID'}, 'precision': 1.0, 'len': 8, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|254]', 'bit': 31, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
-Esp_whlpulse_0x236_236::Esp_wheelpulse_rrType Espwhlpulse0x236236::esp_wheelpulse_rr(const std::uint8_t* bytes, int32_t length) const {
+// config detail: {'name': 'esp_wheelpulse_rr', 'offset': 0.0, 'precision': 1.0, 'len': 8, 'is_signed_var': False, 'physical_range': '[0|254]', 'bit': 31, 'type': 'int', 'order': 'motorola', 'physical_unit': ''}
+int Espwhlpulse0x236236::esp_wheelpulse_rr(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 3);
   int32_t x = t0.get_byte(0, 8);
 
-  Esp_whlpulse_0x236_236::Esp_wheelpulse_rrType ret =  static_cast<Esp_whlpulse_0x236_236::Esp_wheelpulse_rrType>(x);
+  int ret = x;
   return ret;
 }
 
@@ -125,12 +125,12 @@ int Espwhlpulse0x236236::checksum_esp_0x236(const std::uint8_t* bytes, int32_t l
   return ret;
 }
 
-// config detail: {'name': 'esp_wheelpulse_fl', 'enum': {255: 'ESP_WHEELPULSE_FL_INVALID'}, 'precision': 1.0, 'len': 8, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|254]', 'bit': 7, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
-Esp_whlpulse_0x236_236::Esp_wheelpulse_flType Espwhlpulse0x236236::esp_wheelpulse_fl(const std::uint8_t* bytes, int32_t length) const {
+// config detail: {'name': 'esp_wheelpulse_fl', 'offset': 0.0, 'precision': 1.0, 'len': 8, 'is_signed_var': False, 'physical_range': '[0|254]', 'bit': 7, 'type': 'int', 'order': 'motorola', 'physical_unit': ''}
+int Espwhlpulse0x236236::esp_wheelpulse_fl(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 0);
   int32_t x = t0.get_byte(0, 8);
 
-  Esp_whlpulse_0x236_236::Esp_wheelpulse_flType ret =  static_cast<Esp_whlpulse_0x236_236::Esp_wheelpulse_flType>(x);
+  int ret = x;
   return ret;
 }
 }  // namespace cx75

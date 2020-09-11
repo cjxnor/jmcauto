@@ -112,6 +112,15 @@ ErrorCode VehicleController::SetDrivingMode(
     }
     break;
   }
+   case Chassis::APA_MODE:
+  {
+    if (EnableAPAMode() != ErrorCode::OK)
+    {
+      AERROR << "Failed to enable APA mode";
+      return ErrorCode::CANBUS_ERROR;
+    }
+    break;
+  }
   default:
     break;
   }
@@ -152,24 +161,21 @@ ErrorCode VehicleController::Update(const ControlCommand &command)
     SetDrivingMode(mode);
   }
   
-  if (control_command.has_driving_mode())
+ /* if (control_command.has_driving_mode())
   {
     SetDrivingMode(control_command.driving_mode());
     AINFO<<"driving_mode."<<control_command.driving_mode();
   }
-  
+  */
   
 
   if (driving_mode_ == Chassis::COMPLETE_AUTO_DRIVE ||
       driving_mode_ == Chassis::AUTO_SPEED_ONLY||
       driving_mode_ == Chassis::REMOTE_MODE)
   {
-    Gear(control_command.gear_location());
-    Throttle(control_command.throttle());
     Acceleration(control_command.acceleration());
-    Brake(control_command.brake());
-    SetEpbBreak(control_command);
-    SetLimits();
+    // SetEpbBreak(control_command);
+    // SetLimits();
   }
 
   if (driving_mode_ == Chassis::COMPLETE_AUTO_DRIVE ||
@@ -177,19 +183,10 @@ ErrorCode VehicleController::Update(const ControlCommand &command)
       driving_mode_ == Chassis::AUTO_SPEED_ONLY||
       driving_mode_ == Chassis::REMOTE_MODE)
   {
-    const double steering_rate_threshold = 1.0;
-    if (control_command.steering_rate() > steering_rate_threshold)
-    {
-
-      Steer(control_command.steering_target(), control_command.steering_rate());
-    }
-    else
-    {
-      AINFO << "get steering_target()"<<control_command.steering_target();
-      Steer(control_command.steering_target());
-      
-    }
-  }
+	 
+   //SteerTorque(control_command.steering_torque());
+		  
+ }
 
   if ((driving_mode_ == Chassis::COMPLETE_AUTO_DRIVE ||
        driving_mode_ == Chassis::AUTO_SPEED_ONLY ||

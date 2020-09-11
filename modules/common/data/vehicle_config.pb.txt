@@ -1,12 +1,12 @@
 vehicle_param {
-  front_edge_to_center: 0.890
-  back_edge_to_center: 0.890
-  left_edge_to_center: 0.430
-  right_edge_to_center: 0.430
+  front_edge_to_center: 2.443
+  back_edge_to_center: 2.443
+  left_edge_to_center: 0.965
+  right_edge_to_center: 0.965
 
-  length: 1.780
-  width: 0.860
-  height: 0.480
+  length: 4.886
+  width: 1.930
+  height: 1.752
   min_turn_radius: 2.50000000
   max_acceleration: 4.0
   max_deceleration: -6.0

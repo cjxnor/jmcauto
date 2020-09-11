@@ -35,13 +35,13 @@ class Gwemswhltq0x107107 : public ::jmc_auto::drivers::canbus::ProtocolData<
  private:
 
   // config detail: {'name': 'MinIndicatedTorqWhl', 'enum': {65535: 'MININDICATEDTORQWHL_INVALID'}, 'precision': 1.0, 'len': 16, 'is_signed_var': False, 'offset': -30000.0, 'physical_range': '[-30000|30000]', 'bit': 23, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'Nm'}
-  Gw_ems_whltq_0x107_107::MinindicatedtorqwhlType minindicatedtorqwhl(const std::uint8_t* bytes, const int32_t length) const;
+  int minindicatedtorqwhl(const std::uint8_t* bytes, const int32_t length) const;
 
   // config detail: {'name': 'EMS_AccRAWPedalRatio', 'enum': {255: 'EMS_ACCRAWPEDALRATIO_INVALID'}, 'precision': 0.3937, 'len': 8, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|99.9998]', 'bit': 39, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
-  Gw_ems_whltq_0x107_107::Ems_accrawpedalratioType ems_accrawpedalratio(const std::uint8_t* bytes, const int32_t length) const;
+  double ems_accrawpedalratio(const std::uint8_t* bytes, const int32_t length) const;
 
   // config detail: {'name': 'EMS_AccPedalRatio', 'enum': {255: 'EMS_ACCPEDALRATIO_INVALID'}, 'precision': 0.3937, 'len': 8, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|99.9998]', 'bit': 47, 'type': 'enum', 'order': 'motorola', 'physical_unit': '%'}
-  Gw_ems_whltq_0x107_107::Ems_accpedalratioType ems_accpedalratio(const std::uint8_t* bytes, const int32_t length) const;
+  double ems_accpedalratio(const std::uint8_t* bytes, const int32_t length) const;
 
   // config detail: {'name': 'DCM_EMS_RollingCounter_0x107', 'offset': 0.0, 'precision': 1.0, 'len': 4, 'is_signed_var': False, 'physical_range': '[0|15]', 'bit': 51, 'type': 'int', 'order': 'motorola', 'physical_unit': ''}
   int dcm_ems_rollingcounter_0x107(const std::uint8_t* bytes, const int32_t length) const;
@@ -59,7 +59,7 @@ class Gwemswhltq0x107107 : public ::jmc_auto::drivers::canbus::ProtocolData<
   int dcm_ems_checksum_0x107(const std::uint8_t* bytes, const int32_t length) const;
 
   // config detail: {'name': 'MaxIndicatedTorqWhl', 'enum': {65535: 'MAXINDICATEDTORQWHL_INVALID'}, 'precision': 1.0, 'len': 16, 'is_signed_var': False, 'offset': -30000.0, 'physical_range': '[-30000|30000]', 'bit': 7, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'Nm'}
-  Gw_ems_whltq_0x107_107::MaxindicatedtorqwhlType maxindicatedtorqwhl(const std::uint8_t* bytes, const int32_t length) const;
+  int maxindicatedtorqwhl(const std::uint8_t* bytes, const int32_t length) const;
 };
 
 }  // namespace cx75

@@ -47,7 +47,7 @@ class Gwic0x510510 : public ::jmc_auto::drivers::canbus::ProtocolData<
   Gw_ic_0x510_510::Ic_qdashaccfailType ic_qdashaccfail(const std::uint8_t* bytes, const int32_t length) const;
 
   // config detail: {'name': 'IC_VehSpd_HMI', 'enum': {511: 'IC_VEHSPD_HMI_INVALID'}, 'precision': 1.0, 'len': 9, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|500]', 'bit': 37, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'kph'}
-  Gw_ic_0x510_510::Ic_vehspd_hmiType ic_vehspd_hmi(const std::uint8_t* bytes, const int32_t length) const;
+  int ic_vehspd_hmi(const std::uint8_t* bytes, const int32_t length) const;
 
   // config detail: {'name': 'IC_Rolling_counter_0x510', 'offset': 0.0, 'precision': 1.0, 'len': 4, 'is_signed_var': False, 'physical_range': '[0|15]', 'bit': 51, 'type': 'int', 'order': 'motorola', 'physical_unit': ''}
   int ic_rolling_counter_0x510(const std::uint8_t* bytes, const int32_t length) const;
@@ -56,7 +56,7 @@ class Gwic0x510510 : public ::jmc_auto::drivers::canbus::ProtocolData<
   int ic_checksum_0x510(const std::uint8_t* bytes, const int32_t length) const;
 
   // config detail: {'name': 'IC_OdometerMasterValue', 'enum': {16777215: 'IC_ODOMETERMASTERVALUE_INVALID'}, 'precision': 0.1, 'len': 24, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|999999]', 'bit': 7, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'km'}
-  Gw_ic_0x510_510::Ic_odometermastervalueType ic_odometermastervalue(const std::uint8_t* bytes, const int32_t length) const;
+  double ic_odometermastervalue(const std::uint8_t* bytes, const int32_t length) const;
 };
 
 }  // namespace cx75

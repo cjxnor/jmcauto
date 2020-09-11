@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2017 The Apollo Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -35,7 +35,7 @@ class Epsadvanced0x176176 : public ::jmc_auto::drivers::canbus::ProtocolData<
  private:
 
   // config detail: {'name': 'EPS_LKAResponseTorque', 'enum': {2047: 'EPS_LKARESPONSETORQUE_INVALID'}, 'precision': 0.01, 'len': 11, 'is_signed_var': False, 'offset': -10.24, 'physical_range': '[-10.24|10.22]', 'bit': 11, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'Nm'}
-  Eps_advanced_0x176_176::Eps_lkaresponsetorqueType eps_lkaresponsetorque(const std::uint8_t* bytes, const int32_t length) const;
+  double eps_lkaresponsetorque(const std::uint8_t* bytes, const int32_t length) const;
 
   // config detail: {'name': 'EPS_TosionBarTorqueValid', 'enum': {0: 'EPS_TOSIONBARTORQUEVALID_VAILD', 1: 'EPS_TOSIONBARTORQUEVALID_INVALID'}, 'precision': 1.0, 'len': 1, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|1]', 'bit': 12, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
   Eps_advanced_0x176_176::Eps_tosionbartorquevalidType eps_tosionbartorquevalid(const std::uint8_t* bytes, const int32_t length) const;
@@ -64,8 +64,8 @@ class Epsadvanced0x176176 : public ::jmc_auto::drivers::canbus::ProtocolData<
   // config detail: {'name': 'Checksum_0x176', 'offset': 0.0, 'precision': 1.0, 'len': 8, 'is_signed_var': False, 'physical_range': '[0|255]', 'bit': 63, 'type': 'int', 'order': 'motorola', 'physical_unit': ''}
   int checksum_0x176(const std::uint8_t* bytes, const int32_t length) const;
 
-  // config detail: {'name': 'EPS_TorsionBarTorque', 'enum': {2047: 'EPS_TORSIONBARTORQUE_INVALID'}, 'precision': 0.01, 'len': 11, 'is_signed_var': False, 'offset': -10.24, 'physical_range': '[-10.24|10.22]', 'bit': 7, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'Nm'}
-  Eps_advanced_0x176_176::Eps_torsionbartorqueType eps_torsionbartorque(const std::uint8_t* bytes, const int32_t length) const;
+  // config detail: {'name': 'EPS_TorsionBarTorque', 'offset': -10.24, 'precision': 0.01, 'len': 11, 'is_signed_var': False, 'physical_range': '[-10.24|10.22]', 'bit': 7, 'type': 'double', 'order': 'motorola', 'physical_unit': 'Nm'}
+  double eps_torsionbartorque(const std::uint8_t* bytes, const int32_t length) const;
 };
 
 }  // namespace cx75

@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2017 The Apollo Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -34,14 +34,14 @@ class Espwhlpulse0x236236 : public ::jmc_auto::drivers::canbus::ProtocolData<
 
  private:
 
-  // config detail: {'name': 'ESP_WheelPulse_FR', 'enum': {255: 'ESP_WHEELPULSE_FR_INVALID'}, 'precision': 1.0, 'len': 8, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|254]', 'bit': 15, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
-  Esp_whlpulse_0x236_236::Esp_wheelpulse_frType esp_wheelpulse_fr(const std::uint8_t* bytes, const int32_t length) const;
+  // config detail: {'name': 'ESP_WheelPulse_FR', 'offset': 0.0, 'precision': 1.0, 'len': 8, 'is_signed_var': False, 'physical_range': '[0|254]', 'bit': 15, 'type': 'int', 'order': 'motorola', 'physical_unit': ''}
+  int esp_wheelpulse_fr(const std::uint8_t* bytes, const int32_t length) const;
 
-  // config detail: {'name': 'ESP_WheelPulse_RL', 'enum': {255: 'ESP_WHEELPULSE_RL_INVALID'}, 'precision': 1.0, 'len': 8, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|254]', 'bit': 23, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
-  Esp_whlpulse_0x236_236::Esp_wheelpulse_rlType esp_wheelpulse_rl(const std::uint8_t* bytes, const int32_t length) const;
+  // config detail: {'name': 'ESP_WheelPulse_RL', 'offset': 0.0, 'precision': 1.0, 'len': 8, 'is_signed_var': False, 'physical_range': '[0|254]', 'bit': 23, 'type': 'int', 'order': 'motorola', 'physical_unit': ''}
+  int esp_wheelpulse_rl(const std::uint8_t* bytes, const int32_t length) const;
 
-  // config detail: {'name': 'ESP_WheelPulse_RR', 'enum': {255: 'ESP_WHEELPULSE_RR_INVALID'}, 'precision': 1.0, 'len': 8, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|254]', 'bit': 31, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
-  Esp_whlpulse_0x236_236::Esp_wheelpulse_rrType esp_wheelpulse_rr(const std::uint8_t* bytes, const int32_t length) const;
+  // config detail: {'name': 'ESP_WheelPulse_RR', 'offset': 0.0, 'precision': 1.0, 'len': 8, 'is_signed_var': False, 'physical_range': '[0|254]', 'bit': 31, 'type': 'int', 'order': 'motorola', 'physical_unit': ''}
+  int esp_wheelpulse_rr(const std::uint8_t* bytes, const int32_t length) const;
 
   // config detail: {'name': 'RollingCounter_ESP_0x236', 'offset': 0.0, 'precision': 1.0, 'len': 4, 'is_signed_var': False, 'physical_range': '[0|15]', 'bit': 51, 'type': 'int', 'order': 'motorola', 'physical_unit': ''}
   int rollingcounter_esp_0x236(const std::uint8_t* bytes, const int32_t length) const;
@@ -61,8 +61,8 @@ class Espwhlpulse0x236236 : public ::jmc_auto::drivers::canbus::ProtocolData<
   // config detail: {'name': 'Checksum_ESP_0x236', 'offset': 0.0, 'precision': 1.0, 'len': 8, 'is_signed_var': False, 'physical_range': '[0|255]', 'bit': 63, 'type': 'int', 'order': 'motorola', 'physical_unit': ''}
   int checksum_esp_0x236(const std::uint8_t* bytes, const int32_t length) const;
 
-  // config detail: {'name': 'ESP_WheelPulse_FL', 'enum': {255: 'ESP_WHEELPULSE_FL_INVALID'}, 'precision': 1.0, 'len': 8, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|254]', 'bit': 7, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
-  Esp_whlpulse_0x236_236::Esp_wheelpulse_flType esp_wheelpulse_fl(const std::uint8_t* bytes, const int32_t length) const;
+  // config detail: {'name': 'ESP_WheelPulse_FL', 'offset': 0.0, 'precision': 1.0, 'len': 8, 'is_signed_var': False, 'physical_range': '[0|254]', 'bit': 7, 'type': 'int', 'order': 'motorola', 'physical_unit': ''}
+  int esp_wheelpulse_fl(const std::uint8_t* bytes, const int32_t length) const;
 };
 
 }  // namespace cx75

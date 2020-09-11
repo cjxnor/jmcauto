@@ -455,9 +455,9 @@ void RawStream::DataSpin() {
   AdapterManager::PublishStreamStatus(stream_status_);
   while (ros::ok()) {
     
-    AINFO <<"Before raw_data parse ,the data_stream status is:" << static_cast<int>(data_stream_->get_status());
+    //AINFO <<"Before raw_data parse ,the data_stream status is:" << static_cast<int>(data_stream_->get_status());
     size_t length = data_stream_->read(buffer_, BUFFER_SIZE);
-    AINFO <<"data_stream has readed the gnss raw_data length is: " <<length;  //添加打印串口是否传输出原始数据
+    //AINFO <<"data_stream has readed the gnss raw_data length is: " <<length;  //添加打印串口是否传输出原始数据
     if (length > 0) {
       std_msgs::StringPtr msg_pub(new std_msgs::String);
       if (!msg_pub) {
@@ -468,7 +468,7 @@ void RawStream::DataSpin() {
       AdapterManager::PublishGnssRawData(*msg_pub);  // for data recorder
       data_parser_ptr_->ParseRawData(msg_pub);
 
-    AINFO <<"After raw_data parse ,the data_stream status is:" <<static_cast<int>(data_stream_->get_status());
+    //AINFO <<"After raw_data parse ,the data_stream status is:" <<static_cast<int>(data_stream_->get_status());
       if (push_location_) {
         PushGpgga(length);
       }

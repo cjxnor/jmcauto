@@ -1,5 +1,4 @@
 #!/bin/bash
-set -e
 
 source /jmcauto/scripts/jmc_auto_base.sh
 
@@ -19,22 +18,24 @@ function start() {
     bash ${JMC_AUTO_ROOT_DIR}/scripts/gnss.sh
     bash ${JMC_AUTO_ROOT_DIR}/scripts/localization.sh
     bash ${JMC_AUTO_ROOT_DIR}/scripts/canbus.sh
-    bash ${JMC_AUTO_ROOT_DIR}/scripts/camera.sh
     bash ${JMC_AUTO_ROOT_DIR}/scripts/conti_radar.sh
-    bash ${JMC_AUTO_ROOT_DIR}/scripts/velodyne16.sh
+    bash ${JMC_AUTO_ROOT_DIR}/scripts/broadcast_extrinsics.sh >/dev/null 2>&1
+    #bash ${JMC_AUTO_ROOT_DIR}/scripts/velodyne16.sh
+    bash ${JMC_AUTO_ROOT_DIR}/scripts/hesai40.sh
+    bash ${JMC_AUTO_ROOT_DIR}/scripts/usb_cam.sh
 }
 
 function stop() {
     set +e
 
-    bash ${JMC_AUTO_ROOT_DIR}/scripts/bootstrap.sh stop
+    #bash ${JMC_AUTO_ROOT_DIR}/scripts/bootstrap.sh stop
 
     bash ${JMC_AUTO_ROOT_DIR}/scripts/gnss.sh stop
     bash ${JMC_AUTO_ROOT_DIR}/scripts/localization.sh stop
     bash ${JMC_AUTO_ROOT_DIR}/scripts/canbus.sh stop
-    bash ${JMC_AUTO_ROOT_DIR}/scripts/camera.sh stop
     bash ${JMC_AUTO_ROOT_DIR}/scripts/conti_radar.sh stop
-    bash ${JMC_AUTO_ROOT_DIR}/scripts/velodyne16.sh stop
+    bash ${JMC_AUTO_ROOT_DIR}/scripts/hesai40.sh stop
+    bash ${JMC_AUTO_ROOT_DIR}/scripts/usb_cam.sh stop
 
     pkill -9 static_transfor
     pkill -9 node

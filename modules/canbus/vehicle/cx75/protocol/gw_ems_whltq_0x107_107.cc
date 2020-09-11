@@ -44,7 +44,7 @@ void Gwemswhltq0x107107::Parse(const std::uint8_t* bytes, int32_t length,
 }
 
 // config detail: {'name': 'minindicatedtorqwhl', 'enum': {65535: 'MININDICATEDTORQWHL_INVALID'}, 'precision': 1.0, 'len': 16, 'is_signed_var': False, 'offset': -30000.0, 'physical_range': '[-30000|30000]', 'bit': 23, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'Nm'}
-Gw_ems_whltq_0x107_107::MinindicatedtorqwhlType Gwemswhltq0x107107::minindicatedtorqwhl(const std::uint8_t* bytes, int32_t length) const {
+int Gwemswhltq0x107107::minindicatedtorqwhl(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 2);
   int32_t x = t0.get_byte(0, 8);
 
@@ -53,25 +53,25 @@ Gw_ems_whltq_0x107_107::MinindicatedtorqwhlType Gwemswhltq0x107107::minindicated
   x <<= 8;
   x |= t;
 
-  Gw_ems_whltq_0x107_107::MinindicatedtorqwhlType ret =  static_cast<Gw_ems_whltq_0x107_107::MinindicatedtorqwhlType>(x);
+  int ret =  static_cast<int>(x);
   return ret;
 }
 
 // config detail: {'name': 'ems_accrawpedalratio', 'enum': {255: 'EMS_ACCRAWPEDALRATIO_INVALID'}, 'precision': 0.3937, 'len': 8, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|99.9998]', 'bit': 39, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
-Gw_ems_whltq_0x107_107::Ems_accrawpedalratioType Gwemswhltq0x107107::ems_accrawpedalratio(const std::uint8_t* bytes, int32_t length) const {
+double Gwemswhltq0x107107::ems_accrawpedalratio(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 4);
   int32_t x = t0.get_byte(0, 8);
 
-  Gw_ems_whltq_0x107_107::Ems_accrawpedalratioType ret =  static_cast<Gw_ems_whltq_0x107_107::Ems_accrawpedalratioType>(x);
+  double ret =  static_cast<double>(x);
   return ret;
 }
 
 // config detail: {'name': 'ems_accpedalratio', 'enum': {255: 'EMS_ACCPEDALRATIO_INVALID'}, 'precision': 0.3937, 'len': 8, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|99.9998]', 'bit': 47, 'type': 'enum', 'order': 'motorola', 'physical_unit': '%'}
-Gw_ems_whltq_0x107_107::Ems_accpedalratioType Gwemswhltq0x107107::ems_accpedalratio(const std::uint8_t* bytes, int32_t length) const {
+double Gwemswhltq0x107107::ems_accpedalratio(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 5);
   int32_t x = t0.get_byte(0, 8);
 
-  Gw_ems_whltq_0x107_107::Ems_accpedalratioType ret =  static_cast<Gw_ems_whltq_0x107_107::Ems_accpedalratioType>(x);
+  double ret =  static_cast<double>(x);
   return ret;
 }
 
@@ -121,7 +121,7 @@ int Gwemswhltq0x107107::dcm_ems_checksum_0x107(const std::uint8_t* bytes, int32_
 }
 
 // config detail: {'name': 'maxindicatedtorqwhl', 'enum': {65535: 'MAXINDICATEDTORQWHL_INVALID'}, 'precision': 1.0, 'len': 16, 'is_signed_var': False, 'offset': -30000.0, 'physical_range': '[-30000|30000]', 'bit': 7, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'Nm'}
-Gw_ems_whltq_0x107_107::MaxindicatedtorqwhlType Gwemswhltq0x107107::maxindicatedtorqwhl(const std::uint8_t* bytes, int32_t length) const {
+int Gwemswhltq0x107107::maxindicatedtorqwhl(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 0);
   int32_t x = t0.get_byte(0, 8);
 
@@ -130,7 +130,7 @@ Gw_ems_whltq_0x107_107::MaxindicatedtorqwhlType Gwemswhltq0x107107::maxindicated
   x <<= 8;
   x |= t;
 
-  Gw_ems_whltq_0x107_107::MaxindicatedtorqwhlType ret =  static_cast<Gw_ems_whltq_0x107_107::MaxindicatedtorqwhlType>(x);
+  int ret =  static_cast<int>(x);
   return ret;
 }
 }  // namespace cx75

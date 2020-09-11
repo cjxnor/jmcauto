@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2017 The Apollo Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -60,8 +60,8 @@ int Abssts0x221221::abs_whlmilgfrntri(const std::uint8_t* bytes, int32_t length)
   return ret;
 }
 
-// config detail: {'name': 'abs_vehspdlgt', 'enum': {4095: 'ABS_VEHSPDLGT_INVALID'}, 'precision': 0.05625, 'len': 12, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|230.2875]', 'bit': 35, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'kph'}
-Abs_sts_0x221_221::Abs_vehspdlgtType Abssts0x221221::abs_vehspdlgt(const std::uint8_t* bytes, int32_t length) const {
+// config detail: {'name': 'abs_vehspdlgt', 'offset': 0.0, 'precision': 0.05625, 'len': 12, 'is_signed_var': False, 'physical_range': '[0|230.34375]', 'bit': 35, 'type': 'double', 'order': 'motorola', 'physical_unit': 'kph'}
+double Abssts0x221221::abs_vehspdlgt(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 4);
   int32_t x = t0.get_byte(0, 4);
 
@@ -70,7 +70,7 @@ Abs_sts_0x221_221::Abs_vehspdlgtType Abssts0x221221::abs_vehspdlgt(const std::ui
   x <<= 8;
   x |= t;
 
-  Abs_sts_0x221_221::Abs_vehspdlgtType ret =  static_cast<Abs_sts_0x221_221::Abs_vehspdlgtType>(x);
+  double ret = x * 0.056250;
   return ret;
 }
 

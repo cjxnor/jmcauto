@@ -33,6 +33,7 @@ message Chassis {
     // security mode when manual intervention happens, only response status
     EMERGENCY_MODE = 4;
     REMOTE_MODE=5;
+    APA_MODE=6;
   }
 
   enum ErrorCode {
@@ -59,6 +60,40 @@ message Chassis {
     GEAR_LOW = 4;
     GEAR_INVALID = 5;
     GEAR_NONE = 6;
+  }
+
+  enum BrkPedalStasus {
+    NOT_PRESSED=0;
+    PRESSED=1;
+    RESERRVED=2;
+    ERROR=3;
+  }
+
+  enum INS_GpsFlag {
+    NONE=0;
+    FIXEDPOS=1;
+    FIXEDHEIGHT=2;
+    DOPPLER_VELOCITY=8;
+    SINGLE=16;
+    PSRDIFF=17;
+    SBAS=18;
+    L1_FLOAT=32;
+    IONOFREE_FLOAT=33;
+    NARROW_FLOAT=34;
+    L1_INT=48;
+    WIDE_INT=49;
+    NARROW_INT=50;    
+
+  }
+  enum INS_Car_Status {
+    RECEIVE_WHEEL_SPEED = 0;
+    NO_RECEIVE = 1;
+  }
+
+  enum INS_Status {
+    INS_Status_NONE = 0;
+    ATTITUDE_INITI_ALIZATION = 1;
+    INS_STATUS_NAVIGATION = 2;
   }
 
   optional bool engine_started = 3;
@@ -118,6 +153,88 @@ message Chassis {
 
   // Vehicle registration information
   optional License license = 32;  
+ //CX756
+  optional float lon_acc=33;
+   
+  optional float steer_wheel_rot_spd=34;
+
+  optional bool abs_vehspdlgt_valid=35;
+
+  optional bool esp_algtstatus_valid=36;
+
+  optional bool sas_sasstssnsr_valid=37;
+
+  optional bool steerwheelrotspd_valid=38;
+
+  optional bool eps_lkaresponsetorque_valid=39;
+  
+  optional float eps_torsionbartorque=40;//��ʻԱ������
+  
+  optional bool eps_tosionbartorquevalid=41;//��ʻԱ������
+ //221
+  optional int32 abs_whlmilgfrntri=42;//右前轮累积上升沿和下降沿之和
+
+  optional int32 abs_whlmilgfrntle=43;//左前轮累积上升沿和下降沿之和
+//235
+  optional int32 abs_whlmilgrearre=44;//右后轮累积上升沿和下降沿之和
+
+  optional int32 abs_whlmilgrearle=45;//左后轮累积上升沿和下降沿之和
+//236
+  optional int32 esp_wheelpulse_fl=46;//左前轮速度脉冲以20ms为单位
+
+  optional int32 esp_wheelpulse_fr=47;//右前轮速度脉冲以20ms为单位
+
+  optional int32 esp_wheelpulse_rl=48;//左后轮速度脉冲以20ms为单位
+
+  optional int32 esp_wheelpulse_rr=49;//右后轮速度脉冲以20ms为单位
+//107
+  optional double ems_accpedalratio=50;
+
+  optional BrkPedalStasus brkpedalstasus=51;
+//211
+  optional double abs_whlspdfrntle=52;//左前轮速度
+
+  optional double abs_whlspdfrntri=53;//右前轮速度
+
+  optional double abs_whlspdrele=54;//左后轮速度
+
+  optional double abs_whlspdreri=55;//右后轮速度
+
+//500
+  optional double acc_x=56;
+  optional double acc_y=57;
+  optional double acc_z=58;
+//501
+  optional double gyro_x=59;
+  optional double gyro_y=60;
+  optional double gyro_z=61;
+//502
+  optional double ins_pitchangle=62;
+  optional double ins_rollangle=63;
+  optional double ins_headingangle=64;
+//503
+  optional double ins_locatheight=65;
+  optional double ins_time=66;
+//504
+  optional double ins_latitude=67;
+  optional double ins_longitude=68;
+//505
+  optional double ins_northspd=69;
+  optional double ins_eastspd=70;
+  optional double ins_togroundspd=71;
+//506
+  optional int32 ins_gpsflag_pos=72;
+  optional int32 ins_numsv=73;
+  optional int32 ins_gpsflag_heading=74;
+  optional int32 ins_gps_age=75;
+  optional int32 ins_car_status=76;
+  optional int32 ins_status=77;
+//507
+  optional double ins_std_lat=78;
+  optional double ins_std_lon=79;
+  optional double ins_std_locat_height=80;
+  optional double ins_std_heading=81;
+
 }
 
 message ChassisGPS {

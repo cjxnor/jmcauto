@@ -35,13 +35,13 @@ class Gwemssts0x151151 : public ::jmc_auto::drivers::canbus::ProtocolData<
  private:
 
   // config detail: {'name': 'EMS_EngBarometricPressure', 'enum': {255: 'EMS_ENGBAROMETRICPRESSURE_INVALID'}, 'precision': 1.0, 'len': 8, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|254]', 'bit': 23, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'KPa'}
-  Gw_ems_sts_0x151_151::Ems_engbarometricpressureType ems_engbarometricpressure(const std::uint8_t* bytes, const int32_t length) const;
+  int ems_engbarometricpressure(const std::uint8_t* bytes, const int32_t length) const;
 
   // config detail: {'name': 'EMS_VacuumPressure', 'enum': {1023: 'EMS_VACUUMPRESSURE_INVALID'}, 'precision': 0.1, 'len': 10, 'is_signed_var': False, 'offset': -92.7, 'physical_range': '[-92.7|5]', 'bit': 31, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'Kpa'}
-  Gw_ems_sts_0x151_151::Ems_vacuumpressureType ems_vacuumpressure(const std::uint8_t* bytes, const int32_t length) const;
+  double ems_vacuumpressure(const std::uint8_t* bytes, const int32_t length) const;
 
   // config detail: {'name': 'EMS_TargCruiseSpeed', 'enum': {511: 'EMS_TARGCRUISESPEED_INVALID'}, 'precision': 0.5, 'len': 9, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|255]', 'bit': 32, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'Km h'}
-  Gw_ems_sts_0x151_151::Ems_targcruisespeedType ems_targcruisespeed(const std::uint8_t* bytes, const int32_t length) const;
+  double ems_targcruisespeed(const std::uint8_t* bytes, const int32_t length) const;
 
   // config detail: {'name': 'EMS_ATSDrivingModeStatus', 'enum': {0: 'EMS_ATSDRIVINGMODESTATUS_STANDARD', 1: 'EMS_ATSDRIVINGMODESTATUS_SPORT', 2: 'EMS_ATSDRIVINGMODESTATUS_ECO', 3: 'EMS_ATSDRIVINGMODESTATUS_INVALID'}, 'precision': 1.0, 'len': 2, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|3]', 'bit': 34, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
   Gw_ems_sts_0x151_151::Ems_atsdrivingmodestatusType ems_atsdrivingmodestatus(const std::uint8_t* bytes, const int32_t length) const;
@@ -62,7 +62,7 @@ class Gwemssts0x151151 : public ::jmc_auto::drivers::canbus::ProtocolData<
   int dcm_ems_checksum_0x151(const std::uint8_t* bytes, const int32_t length) const;
 
   // config detail: {'name': 'EMS_EngOffTime', 'enum': {65535: 'EMS_ENGOFFTIME_INVALID'}, 'precision': 1.0, 'len': 16, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|65534]', 'bit': 7, 'type': 'enum', 'order': 'motorola', 'physical_unit': 's'}
-  Gw_ems_sts_0x151_151::Ems_engofftimeType ems_engofftime(const std::uint8_t* bytes, const int32_t length) const;
+  int ems_engofftime(const std::uint8_t* bytes, const int32_t length) const;
 };
 
 }  // namespace cx75

@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2017 The Apollo Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -37,8 +37,8 @@ class Abssts0x221221 : public ::jmc_auto::drivers::canbus::ProtocolData<
   // config detail: {'name': 'ABS_WhlMilgFrntRi', 'offset': 0.0, 'precision': 1.0, 'len': 16, 'is_signed_var': False, 'physical_range': '[0|65535]', 'bit': 23, 'type': 'int', 'order': 'motorola', 'physical_unit': ''}
   int abs_whlmilgfrntri(const std::uint8_t* bytes, const int32_t length) const;
 
-  // config detail: {'name': 'ABS_VehSpdLgt', 'enum': {4095: 'ABS_VEHSPDLGT_INVALID'}, 'precision': 0.05625, 'len': 12, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|230.2875]', 'bit': 35, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'kph'}
-  Abs_sts_0x221_221::Abs_vehspdlgtType abs_vehspdlgt(const std::uint8_t* bytes, const int32_t length) const;
+  // config detail: {'name': 'ABS_VehSpdLgt', 'offset': 0.0, 'precision': 0.05625, 'len': 12, 'is_signed_var': False, 'physical_range': '[0|230.34375]', 'bit': 35, 'type': 'double', 'order': 'motorola', 'physical_unit': 'kph'}
+  double abs_vehspdlgt(const std::uint8_t* bytes, const int32_t length) const;
 
   // config detail: {'name': 'ABS_VehSpdDirection', 'enum': {0: 'ABS_VEHSPDDIRECTION_FORWARD', 1: 'ABS_VEHSPDDIRECTION_BACKWARD'}, 'precision': 1.0, 'len': 1, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|1]', 'bit': 36, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
   Abs_sts_0x221_221::Abs_vehspddirectionType abs_vehspddirection(const std::uint8_t* bytes, const int32_t length) const;

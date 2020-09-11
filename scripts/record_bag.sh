@@ -18,7 +18,29 @@ function start() {
   LOG="${JMC_AUTO_ROOT_DIR}/data/log/record.out"
   NUM_PROCESSES="$(pgrep -c -f "rosbag record")"
   if [ "${NUM_PROCESSES}" -eq 0 ]; then
-    nohup rosbag record --split --duration=1m -b 2048 -a </dev/null >"${LOG}" 2>&1 &
+    nohup rosbag record --split --duration=1m -b 2048 \
+        /jmc_auto/sensor/gnss/best_pose \
+        /jmc_auto/sensor/gnss/corrected_imu \
+        /jmc_auto/sensor/gnss/gnss_status \
+        /jmc_auto/sensor/gnss/heading \
+        /jmc_auto/sensor/gnss/imu \
+        /jmc_auto/sensor/gnss/ins_stat \
+        /jmc_auto/sensor/gnss/ins_status \
+        /jmc_auto/sensor/gnss/odometry \
+        /jmc_auto/sensor/gnss/raw_data \
+        /jmc_auto/sensor/gnss/rtcm_data \
+        /jmc_auto/sensor/gnss/rtk_eph \
+        /jmc_auto/sensor/gnss/rtk_obs \
+        /jmc_auto/sensor/gnss/stream_status \
+        /jmc_auto/sensor/radar_front \
+        /jmc_auto/sensor/radar_left \
+        /jmc_auto/sensor/radar_right \
+        /jmc_auto/sensor/velodyne64/PointCloud2 \
+        /jmc_auto/sensor/velodyne64/compensator/PointCloud2 \
+        /jmc_auto/localization/pose \
+        /jmc_auto/canbus/chassis \
+        /jmc_auto/canbus/chassis_detail \
+        </dev/null >"${LOG}" 2>&1 &
     fi
 }
 

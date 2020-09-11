@@ -32,6 +32,16 @@
 #include "modules/canbus/vehicle/cx75/protocol/pam_0x270_270.h"
 #include "modules/canbus/vehicle/cx75/protocol/pam_0x271_271.h"
 #include "modules/canbus/vehicle/cx75/protocol/pam_0x272_272.h"
+#include "modules/canbus/vehicle/cx75/protocol/mrr_0x238_238.h"
+#include "modules/canbus/vehicle/cx75/protocol/mrr_0x239_239.h"
+#include "modules/canbus/vehicle/cx75/protocol/mrr_0x246_246.h"
+#include "modules/canbus/vehicle/cx75/protocol/mrr_frobj_0x279_279.h"
+#include "modules/canbus/vehicle/cx75/protocol/mrr_frobj_0x480_480.h"
+#include "modules/canbus/vehicle/cx75/protocol/ipm_0x245_245.h"
+#include "modules/canbus/vehicle/cx75/protocol/ipm_leftline_0x278_278.h"
+#include "modules/canbus/vehicle/cx75/protocol/ipm_rightline_0x490_490.h"
+
+
 
 namespace jmc_auto {
 namespace canbus {
@@ -69,7 +79,9 @@ class Cx75Controller final : public VehicleController {
   ::jmc_auto::common::ErrorCode DisableAutoMode() override;
   ::jmc_auto::common::ErrorCode EnableSteeringOnlyMode() override;
   ::jmc_auto::common::ErrorCode EnableSpeedOnlyMode() override;
-  ::jmc_auto::common::ErrorCode EnableRemoteMode();
+  ::jmc_auto::common::ErrorCode EnableRemoteMode() override;
+  ::jmc_auto::common::ErrorCode EnableAPAMode() override;
+  ::jmc_auto::common::ErrorCode DisableAPAMode() override;
   // NEUTRAL, REVERSE, DRIVE
   void Gear(Chassis::GearPosition state) override;
 
@@ -91,7 +103,10 @@ class Cx75Controller final : public VehicleController {
   // angle_spd:0.00~99.99, unit:deg/s
   void Steer(double angle, double angle_spd) override;
   void Acceleration(double acc) override;
-
+  //CX75
+  void SteerTorque(double torque) override;
+  void PamStopDistance(int distance) override;
+  void SpeedTarget(float speed) override;
   // set Electrical Park Brake
   void SetEpbBreak(const ::jmc_auto::control::ControlCommand& command) override;
   void SetBeam(const ::jmc_auto::control::ControlCommand& command) override;
@@ -115,6 +130,15 @@ class Cx75Controller final : public VehicleController {
   Pam0x270270* pam_0x270_270_ = nullptr;
   Pam0x271271* pam_0x271_271_ = nullptr;
   Pam0x272272* pam_0x272_272_ = nullptr;
+  Mrr0x238238* mrr_0x238_238_ = nullptr;
+  Mrr0x239239* mrr_0x239_239_ = nullptr;
+  Mrr0x246246* mrr_0x246_246_ = nullptr;
+  Mrrfrobj0x279279* mrr_frobj_0x279_279_ = nullptr;
+  Mrrfrobj0x480480* mrr_frobj_0x480_480_ = nullptr;
+  Ipm0x245245* ipm_0x245_245_ = nullptr;
+  Ipmleftline0x278278* ipm_leftline_0x278_278_ = nullptr;
+  Ipmrightline0x490490* ipm_rightline_0x490_490_ = nullptr;
+
 
   Chassis chassis_;
   std::unique_ptr<std::thread> thread_;

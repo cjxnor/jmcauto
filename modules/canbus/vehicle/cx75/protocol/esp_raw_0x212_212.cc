@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2017 The Apollo Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -44,8 +44,8 @@ void Espraw0x212212::Parse(const std::uint8_t* bytes, int32_t length,
   chassis->mutable_cx75()->mutable_esp_raw_0x212_212()->set_esp_vxwwheelrawfl(esp_vxwwheelrawfl(bytes, length));
 }
 
-// config detail: {'name': 'esp_vxwwheelrawfr', 'enum': {4095: 'ESP_VXWWHEELRAWFR_INVALID'}, 'precision': 0.05625, 'len': 12, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|230.2875]', 'bit': 11, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'kph'}
-Esp_raw_0x212_212::Esp_vxwwheelrawfrType Espraw0x212212::esp_vxwwheelrawfr(const std::uint8_t* bytes, int32_t length) const {
+// config detail: {'name': 'esp_vxwwheelrawfr', 'offset': 0.0, 'precision': 0.05625, 'len': 12, 'is_signed_var': False, 'physical_range': '[0|230.2875]', 'bit': 11, 'type': 'double', 'order': 'motorola', 'physical_unit': 'kph'}
+double Espraw0x212212::esp_vxwwheelrawfr(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 1);
   int32_t x = t0.get_byte(0, 4);
 
@@ -54,12 +54,12 @@ Esp_raw_0x212_212::Esp_vxwwheelrawfrType Espraw0x212212::esp_vxwwheelrawfr(const
   x <<= 8;
   x |= t;
 
-  Esp_raw_0x212_212::Esp_vxwwheelrawfrType ret =  static_cast<Esp_raw_0x212_212::Esp_vxwwheelrawfrType>(x);
+  double ret = x * 0.056250;
   return ret;
 }
 
-// config detail: {'name': 'esp_vxwwheelrawrl', 'enum': {4095: 'ESP_VXWWHEELRAWRL_INVALID'}, 'precision': 0.05625, 'len': 12, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|230.2875]', 'bit': 31, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'kph'}
-Esp_raw_0x212_212::Esp_vxwwheelrawrlType Espraw0x212212::esp_vxwwheelrawrl(const std::uint8_t* bytes, int32_t length) const {
+// config detail: {'name': 'esp_vxwwheelrawrl', 'offset': 0.0, 'precision': 0.05625, 'len': 12, 'is_signed_var': False, 'physical_range': '[0|230.2875]', 'bit': 31, 'type': 'double', 'order': 'motorola', 'physical_unit': 'kph'}
+double Espraw0x212212::esp_vxwwheelrawrl(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 3);
   int32_t x = t0.get_byte(0, 8);
 
@@ -68,12 +68,12 @@ Esp_raw_0x212_212::Esp_vxwwheelrawrlType Espraw0x212212::esp_vxwwheelrawrl(const
   x <<= 4;
   x |= t;
 
-  Esp_raw_0x212_212::Esp_vxwwheelrawrlType ret =  static_cast<Esp_raw_0x212_212::Esp_vxwwheelrawrlType>(x);
+  double ret = x * 0.056250;
   return ret;
 }
 
-// config detail: {'name': 'esp_vxwwheelrawrr', 'enum': {4095: 'ESP_VXWWHEELRAWRR_INVALID'}, 'precision': 0.05625, 'len': 12, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|230.2875]', 'bit': 35, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'kph'}
-Esp_raw_0x212_212::Esp_vxwwheelrawrrType Espraw0x212212::esp_vxwwheelrawrr(const std::uint8_t* bytes, int32_t length) const {
+// config detail: {'name': 'esp_vxwwheelrawrr', 'offset': 0.0, 'precision': 0.05625, 'len': 12, 'is_signed_var': False, 'physical_range': '[0|230.2875]', 'bit': 35, 'type': 'double', 'order': 'motorola', 'physical_unit': 'kph'}
+double Espraw0x212212::esp_vxwwheelrawrr(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 4);
   int32_t x = t0.get_byte(0, 4);
 
@@ -82,7 +82,7 @@ Esp_raw_0x212_212::Esp_vxwwheelrawrrType Espraw0x212212::esp_vxwwheelrawrr(const
   x <<= 8;
   x |= t;
 
-  Esp_raw_0x212_212::Esp_vxwwheelrawrrType ret =  static_cast<Esp_raw_0x212_212::Esp_vxwwheelrawrrType>(x);
+  double ret = x * 0.056250;
   return ret;
 }
 
@@ -140,8 +140,8 @@ int Espraw0x212212::checksum_0x212(const std::uint8_t* bytes, int32_t length) co
   return ret;
 }
 
-// config detail: {'name': 'esp_vxwwheelrawfl', 'enum': {4095: 'ESP_VXWWHEELRAWFL_INVALID'}, 'precision': 0.05625, 'len': 12, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|230.2875]', 'bit': 7, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'kph'}
-Esp_raw_0x212_212::Esp_vxwwheelrawflType Espraw0x212212::esp_vxwwheelrawfl(const std::uint8_t* bytes, int32_t length) const {
+// config detail: {'name': 'esp_vxwwheelrawfl', 'offset': 0.0, 'precision': 0.05625, 'len': 12, 'is_signed_var': False, 'physical_range': '[0|230.2875]', 'bit': 7, 'type': 'double', 'order': 'motorola', 'physical_unit': 'kph'}
+double Espraw0x212212::esp_vxwwheelrawfl(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 0);
   int32_t x = t0.get_byte(0, 8);
 
@@ -150,7 +150,7 @@ Esp_raw_0x212_212::Esp_vxwwheelrawflType Espraw0x212212::esp_vxwwheelrawfl(const
   x <<= 4;
   x |= t;
 
-  Esp_raw_0x212_212::Esp_vxwwheelrawflType ret =  static_cast<Esp_raw_0x212_212::Esp_vxwwheelrawflType>(x);
+  double ret = x * 0.056250;
   return ret;
 }
 }  // namespace cx75

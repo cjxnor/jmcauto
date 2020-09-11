@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2017 The Apollo Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -42,8 +42,8 @@ void Esppressure0x241241::Parse(const std::uint8_t* bytes, int32_t length,
   chassis->mutable_cx75()->mutable_esp_pressure_0x241_241()->set_esp_master_cylinder_pressure(esp_master_cylinder_pressure(bytes, length));
 }
 
-// config detail: {'name': 'esp_trfcasetqlmtdbyesp', 'enum': {4095: 'ESP_TRFCASETQLMTDBYESP_NO_REQUEST'}, 'precision': 1.0, 'len': 12, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|4095]', 'bit': 11, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'Nm'}
-Esp_pressure_0x241_241::Esp_trfcasetqlmtdbyespType Esppressure0x241241::esp_trfcasetqlmtdbyesp(const std::uint8_t* bytes, int32_t length) const {
+// config detail: {'name': 'esp_trfcasetqlmtdbyesp', 'offset': 0.0, 'precision': 1.0, 'len': 12, 'is_signed_var': False, 'physical_range': '[0|4095]', 'bit': 11, 'type': 'int', 'order': 'motorola', 'physical_unit': 'Nm'}
+int Esppressure0x241241::esp_trfcasetqlmtdbyesp(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 1);
   int32_t x = t0.get_byte(0, 4);
 
@@ -52,7 +52,7 @@ Esp_pressure_0x241_241::Esp_trfcasetqlmtdbyespType Esppressure0x241241::esp_trfc
   x <<= 8;
   x |= t;
 
-  Esp_pressure_0x241_241::Esp_trfcasetqlmtdbyespType ret =  static_cast<Esp_pressure_0x241_241::Esp_trfcasetqlmtdbyespType>(x);
+  int ret = x;
   return ret;
 }
 
@@ -75,11 +75,11 @@ Esp_pressure_0x241_241::Esp_presoffsetmastercylindervaliType Esppressure0x241241
 }
 
 // config detail: {'name': 'esp_presoffsetmastercylinder', 'enum': {31: 'ESP_PRESOFFSETMASTERCYLINDER_INVALID'}, 'precision': 1.0, 'len': 5, 'is_signed_var': False, 'offset': -15.0, 'physical_range': '[-15|15]', 'bit': 47, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'bar'}
-Esp_pressure_0x241_241::Esp_presoffsetmastercylinderType Esppressure0x241241::esp_presoffsetmastercylinder(const std::uint8_t* bytes, int32_t length) const {
+int Esppressure0x241241::esp_presoffsetmastercylinder(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 5);
   int32_t x = t0.get_byte(3, 5);
 
-  Esp_pressure_0x241_241::Esp_presoffsetmastercylinderType ret =  static_cast<Esp_pressure_0x241_241::Esp_presoffsetmastercylinderType>(x);
+  int ret =  static_cast<int>(x);
   return ret;
 }
 

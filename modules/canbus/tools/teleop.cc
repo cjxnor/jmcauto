@@ -120,6 +120,9 @@ class Teleop {
     double steering = 0;
     struct termios cooked_;
     struct termios raw_;
+    double acceleration=0;
+    double steering_torque=0;
+    bool ACC_StandstillReq=false;
     int32_t kfd_ = 0;
     bool parking_brake = false;
     Chassis::GearPosition gear = Chassis::GEAR_INVALID;
@@ -147,55 +150,78 @@ class Teleop {
             << control_command_.ShortDebugString().c_str();
       switch (c) {
         case KEYCODE_UP1:  // accelerate
+          acceleration = control_command_.acceleration();
+          acceleration = GetCommand(acceleration, 0.5,5);
+          control_command_.set_acceleration(acceleration);
+          AINFO << "acceleration = " << acceleration;
+          break;
         case KEYCODE_UP2:
           brake = control_command_.brake();
           throttle = control_command_.throttle();
           if (brake > 1e-6) {
-            brake = GetCommand(brake, -FLAGS_brake_inc_delta);
+            brake = GetCommand(brake, -FLAGS_brake_inc_delta,100);
             control_command_.set_brake(brake);
           } else {
-            throttle = GetCommand(throttle, FLAGS_throttle_inc_delta);
+            throttle = GetCommand(throttle, FLAGS_throttle_inc_delta,100);
             control_command_.set_throttle(throttle);
           }
           AINFO << "Throttle = " << control_command_.throttle()
                 << ", Brake = " << control_command_.brake();
           break;
         case KEYCODE_DN1:  // decelerate
+          acceleration = control_command_.acceleration();
+          acceleration = GetCommand(acceleration,-0.5,5);
+          control_command_.set_acceleration(acceleration);
+          AINFO << "acceleration = " << acceleration;
+          break;
         case KEYCODE_DN2:
           brake = control_command_.brake();
           throttle = control_command_.throttle();
           if (throttle > 1e-6) {
-            throttle = GetCommand(throttle, -FLAGS_throttle_inc_delta);
+            throttle = GetCommand(throttle, -FLAGS_throttle_inc_delta,100);
             control_command_.set_throttle(throttle);
           } else {
-            brake = GetCommand(brake, FLAGS_brake_inc_delta);
+            brake = GetCommand(brake, FLAGS_brake_inc_delta,100);
             control_command_.set_brake(brake);
           }
           AINFO << "Throttle = " << control_command_.throttle()
                 << ", Brake = " << control_command_.brake();
           break;
         case KEYCODE_LF1:  // left
+          steering_torque = control_command_.steering_torque();
+          steering_torque = GetCommand(steering_torque,1,3);
+          control_command_.set_steering_torque(steering_torque);
+          AINFO << "steering_torque = " << steering_torque;
+          break;
         case KEYCODE_LF2:
           steering = control_command_.steering_target();
-          steering = GetCommand(steering, FLAGS_steer_inc_delta);
+          //steering = GetCommand(steering, FLAGS_steer_inc_delta,100);
+          steering = GetCommand(steering,1,3);
           control_command_.set_steering_target(steering);
           AINFO << "Steering Target = " << steering;
           break;
         case KEYCODE_RT1:  // right
+          steering_torque = control_command_.steering_torque();
+          steering_torque = GetCommand(steering_torque,-1,3);
+          control_command_.set_steering_torque(steering_torque);
+          AINFO << "steering_torque = " << steering_torque;
+          break;
         case KEYCODE_RT2:
           steering = control_command_.steering_target();
-          steering = GetCommand(steering, -FLAGS_steer_inc_delta);
+          steering = GetCommand(steering,-1,3);
           control_command_.set_steering_target(steering);
           AINFO << "Steering Target = " << steering;
           break;
         case KEYCODE_PKBK:  // hand brake
-          parking_brake = !control_command_.parking_brake();
-          control_command_.set_parking_brake(parking_brake);
-          AINFO << "Parking Brake Toggled: " << parking_brake;
+          // parking_brake = !control_command_.parking_brake();
+          // control_command_.set_parking_brake(parking_brake);
+          // AINFO << "Parking Brake Toggled: " << parking_brake;
+          ACC_StandstillReq=~ACC_StandstillReq;
+          AINFO << "ACC_StandstillReq: " << ACC_StandstillReq;
           break;
         case KEYCODE_ESTOP:
-          control_command_.set_brake(50.0);
-          AINFO << "Estop Brake : " << control_command_.brake();
+          control_command_.set_acceleration(-3);
+          AINFO << "acceleration = " << acceleration;
           break;
         case KEYCODE_SETT1:  // set throttle
         case KEYCODE_SETT2:
@@ -327,16 +353,17 @@ class Teleop {
     return;
   }
 
-  double GetCommand(double val, double inc) {
+  double GetCommand(double val, double inc,double limit) {
     val += inc;
-    if (val > 100.0) {
-      val = 100.0;
-    } else if (val < -100.0) {
-      val = -100.0;
+    if (val > limit) {
+      val = limit;
+    } else if (val < -limit) {
+      val = -limit;
     }
     return val;
   }
-
+ 
+  
   void Send() {
     AdapterManager::FillControlCommandHeader("control", &control_command_);
     AdapterManager::PublishControlCommand(control_command_);

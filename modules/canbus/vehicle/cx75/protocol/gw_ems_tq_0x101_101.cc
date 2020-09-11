@@ -42,7 +42,7 @@ void Gwemstq0x101101::Parse(const std::uint8_t* bytes, int32_t length,
 }
 
 // config detail: {'name': 'ems_indicatedrealengtorq', 'enum': {2047: 'EMS_INDICATEDREALENGTORQ_INVALID'}, 'precision': 0.5, 'len': 12, 'is_signed_var': False, 'offset': -1000.0, 'physical_range': '[-1000|1000]', 'bit': 11, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'Nm'}
-Gw_ems_tq_0x101_101::Ems_indicatedrealengtorqType Gwemstq0x101101::ems_indicatedrealengtorq(const std::uint8_t* bytes, int32_t length) const {
+double Gwemstq0x101101::ems_indicatedrealengtorq(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 1);
   int32_t x = t0.get_byte(0, 4);
 
@@ -51,12 +51,12 @@ Gw_ems_tq_0x101_101::Ems_indicatedrealengtorqType Gwemstq0x101101::ems_indicated
   x <<= 8;
   x |= t;
 
-  Gw_ems_tq_0x101_101::Ems_indicatedrealengtorqType ret =  static_cast<Gw_ems_tq_0x101_101::Ems_indicatedrealengtorqType>(x);
+  double ret =  static_cast<double>(x);
   return ret;
 }
 
 // config detail: {'name': 'ems_engspeed', 'enum': {32767: 'EMS_ENGSPEED_INVALID'}, 'precision': 0.5, 'len': 15, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|16383]', 'bit': 31, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'rpm'}
-Gw_ems_tq_0x101_101::Ems_engspeedType Gwemstq0x101101::ems_engspeed(const std::uint8_t* bytes, int32_t length) const {
+double Gwemstq0x101101::ems_engspeed(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 3);
   int32_t x = t0.get_byte(0, 8);
 
@@ -65,7 +65,7 @@ Gw_ems_tq_0x101_101::Ems_engspeedType Gwemstq0x101101::ems_engspeed(const std::u
   x <<= 7;
   x |= t;
 
-  Gw_ems_tq_0x101_101::Ems_engspeedType ret =  static_cast<Gw_ems_tq_0x101_101::Ems_engspeedType>(x);
+  double ret =  static_cast<double>(x);
   return ret;
 }
 
@@ -79,7 +79,7 @@ Gw_ems_tq_0x101_101::Ems_engspeederrorType Gwemstq0x101101::ems_engspeederror(co
 }
 
 // config detail: {'name': 'ems_rngmodtorqcrsleadmin', 'enum': {2047: 'EMS_RNGMODTORQCRSLEADMIN_INVALID'}, 'precision': 0.5, 'len': 12, 'is_signed_var': False, 'offset': -1000.0, 'physical_range': '[-1000|1000]', 'bit': 47, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'Nm'}
-Gw_ems_tq_0x101_101::Ems_rngmodtorqcrsleadminType Gwemstq0x101101::ems_rngmodtorqcrsleadmin(const std::uint8_t* bytes, int32_t length) const {
+double Gwemstq0x101101::ems_rngmodtorqcrsleadmin(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 5);
   int32_t x = t0.get_byte(0, 8);
 
@@ -88,7 +88,7 @@ Gw_ems_tq_0x101_101::Ems_rngmodtorqcrsleadminType Gwemstq0x101101::ems_rngmodtor
   x <<= 4;
   x |= t;
 
-  Gw_ems_tq_0x101_101::Ems_rngmodtorqcrsleadminType ret =  static_cast<Gw_ems_tq_0x101_101::Ems_rngmodtorqcrsleadminType>(x);
+  double ret =  static_cast<double>(x);
   return ret;
 }
 
@@ -111,7 +111,7 @@ int Gwemstq0x101101::dcm_ems_checksum_0x101(const std::uint8_t* bytes, int32_t l
 }
 
 // config detail: {'name': 'ems_rngmodtorqcrsleadmax', 'enum': {2047: 'EMS_RNGMODTORQCRSLEADMAX_INVALID'}, 'precision': 0.5, 'len': 12, 'is_signed_var': False, 'offset': -1000.0, 'physical_range': '[-1000|1000]', 'bit': 7, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'Nm'}
-Gw_ems_tq_0x101_101::Ems_rngmodtorqcrsleadmaxType Gwemstq0x101101::ems_rngmodtorqcrsleadmax(const std::uint8_t* bytes, int32_t length) const {
+double Gwemstq0x101101::ems_rngmodtorqcrsleadmax(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 0);
   int32_t x = t0.get_byte(0, 8);
 
@@ -120,7 +120,7 @@ Gw_ems_tq_0x101_101::Ems_rngmodtorqcrsleadmaxType Gwemstq0x101101::ems_rngmodtor
   x <<= 4;
   x |= t;
 
-  Gw_ems_tq_0x101_101::Ems_rngmodtorqcrsleadmaxType ret =  static_cast<Gw_ems_tq_0x101_101::Ems_rngmodtorqcrsleadmaxType>(x);
+  double ret =  static_cast<double>(x);
   return ret;
 }
 }  // namespace cx75

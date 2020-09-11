@@ -73,8 +73,15 @@ class ChController final : public VehicleController {
   ::jmc_auto::common::ErrorCode DisableAutoMode() override;
   ::jmc_auto::common::ErrorCode EnableSteeringOnlyMode() override;
   ::jmc_auto::common::ErrorCode EnableSpeedOnlyMode() override;
-  ::jmc_auto::common::ErrorCode EnableRemoteMode();
+  ::jmc_auto::common::ErrorCode EnableRemoteMode() override;
 
+
+//cx75在vechicle_control中添加的虚函数实现
+  ::jmc_auto::common::ErrorCode EnableAPAMode() override;
+  ::jmc_auto::common::ErrorCode DisableAPAMode() override;
+    void SteerTorque(double torque) override;
+    void PamStopDistance(int distance) override;
+    void SpeedTarget(float speed) override;
   // NEUTRAL, REVERSE, DRIVE
   void Gear(Chassis::GearPosition state) override;
 

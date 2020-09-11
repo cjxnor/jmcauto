@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2017 The Apollo Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -42,8 +42,8 @@ void Espaxay0x242242::Parse(const std::uint8_t* bytes, int32_t length,
   chassis->mutable_cx75()->mutable_esp_axay_0x242_242()->set_esp_algt(esp_algt(bytes, length));
 }
 
-// config detail: {'name': 'esp_alat', 'enum': {4095: 'ESP_ALAT_INVALID'}, 'precision': 0.027127, 'len': 12, 'is_signed_var': False, 'offset': -21.593092, 'physical_range': '[-21.593092|21.593092]', 'bit': 11, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'm s^2'}
-Esp_axay_0x242_242::Esp_alatType Espaxay0x242242::esp_alat(const std::uint8_t* bytes, int32_t length) const {
+// config detail: {'name': 'esp_alat', 'offset': -21.593092, 'precision': 0.027127, 'len': 12, 'is_signed_var': False, 'physical_range': '[-21.593092|21.593092]', 'bit': 11, 'type': 'double', 'order': 'motorola', 'physical_unit': 'm s^2'}
+double Espaxay0x242242::esp_alat(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 1);
   int32_t x = t0.get_byte(0, 4);
 
@@ -52,12 +52,12 @@ Esp_axay_0x242_242::Esp_alatType Espaxay0x242242::esp_alat(const std::uint8_t* b
   x <<= 8;
   x |= t;
 
-  Esp_axay_0x242_242::Esp_alatType ret =  static_cast<Esp_axay_0x242_242::Esp_alatType>(x);
+  double ret = x * 0.027127 + -21.593092;
   return ret;
 }
 
-// config detail: {'name': 'esp_yawrate', 'enum': {4095: 'ESP_YAWRATE_INVALID'}, 'precision': 0.0021326, 'len': 12, 'is_signed_var': False, 'offset': -2.0942132, 'physical_range': '[-2.0942132|2.0942132]', 'bit': 31, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'rad s'}
-Esp_axay_0x242_242::Esp_yawrateType Espaxay0x242242::esp_yawrate(const std::uint8_t* bytes, int32_t length) const {
+// config detail: {'name': 'esp_yawrate', 'offset': -2.0942132, 'precision': 0.0021326, 'len': 12, 'is_signed_var': False, 'physical_range': '[-2.0942132|2.0942132]', 'bit': 31, 'type': 'double', 'order': 'motorola', 'physical_unit': 'rad s'}
+double Espaxay0x242242::esp_yawrate(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 3);
   int32_t x = t0.get_byte(0, 8);
 
@@ -66,7 +66,7 @@ Esp_axay_0x242_242::Esp_yawrateType Espaxay0x242242::esp_yawrate(const std::uint
   x <<= 4;
   x |= t;
 
-  Esp_axay_0x242_242::Esp_yawrateType ret =  static_cast<Esp_axay_0x242_242::Esp_yawrateType>(x);
+  double ret = x * 0.002133 + -2.094213;
   return ret;
 }
 
@@ -115,8 +115,8 @@ int Espaxay0x242242::checksum_0x242(const std::uint8_t* bytes, int32_t length) c
   return ret;
 }
 
-// config detail: {'name': 'esp_algt', 'enum': {4095: 'ESP_ALGT_INVALID'}, 'precision': 0.027127, 'len': 12, 'is_signed_var': False, 'offset': -21.593092, 'physical_range': '[-21.593092|21.593092]', 'bit': 7, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'm s^2'}
-Esp_axay_0x242_242::Esp_algtType Espaxay0x242242::esp_algt(const std::uint8_t* bytes, int32_t length) const {
+// config detail: {'name': 'esp_algt', 'offset': -21.593092, 'precision': 0.027127, 'len': 12, 'is_signed_var': False, 'physical_range': '[-21.593092|21.593092]', 'bit': 7, 'type': 'double', 'order': 'motorola', 'physical_unit': 'm s^2'}
+double Espaxay0x242242::esp_algt(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 0);
   int32_t x = t0.get_byte(0, 8);
 
@@ -125,7 +125,7 @@ Esp_axay_0x242_242::Esp_algtType Espaxay0x242242::esp_algt(const std::uint8_t* b
   x <<= 4;
   x |= t;
 
-  Esp_axay_0x242_242::Esp_algtType ret =  static_cast<Esp_axay_0x242_242::Esp_algtType>(x);
+  double ret = x * 0.027127 + -21.593092;
   return ret;
 }
 }  // namespace cx75

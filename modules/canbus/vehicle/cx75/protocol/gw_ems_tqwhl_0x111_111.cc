@@ -42,7 +42,7 @@ void Gwemstqwhl0x111111::Parse(const std::uint8_t* bytes, int32_t length,
 }
 
 // config detail: {'name': 'ems_indicatedrealengtorqwhl', 'enum': {65535: 'EMS_INDICATEDREALENGTORQWHL_INVALID'}, 'precision': 1.0, 'len': 16, 'is_signed_var': False, 'offset': -30000.0, 'physical_range': '[-30000|30000]', 'bit': 23, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'Nm'}
-Gw_ems_tqwhl_0x111_111::Ems_indicatedrealengtorqwhlType Gwemstqwhl0x111111::ems_indicatedrealengtorqwhl(const std::uint8_t* bytes, int32_t length) const {
+int Gwemstqwhl0x111111::ems_indicatedrealengtorqwhl(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 2);
   int32_t x = t0.get_byte(0, 8);
 
@@ -51,7 +51,7 @@ Gw_ems_tqwhl_0x111_111::Ems_indicatedrealengtorqwhlType Gwemstqwhl0x111111::ems_
   x <<= 8;
   x |= t;
 
-  Gw_ems_tqwhl_0x111_111::Ems_indicatedrealengtorqwhlType ret =  static_cast<Gw_ems_tqwhl_0x111_111::Ems_indicatedrealengtorqwhlType>(x);
+  int ret =  static_cast<int>(x);
   return ret;
 }
 
@@ -74,7 +74,7 @@ Gw_ems_tqwhl_0x111_111::Ems_indicateddriveroverrideType Gwemstqwhl0x111111::ems_
 }
 
 // config detail: {'name': 'ems_indicateddriverreqtorq', 'enum': {2047: 'EMS_INDICATEDDRIVERREQTORQ_INVALID'}, 'precision': 0.5, 'len': 12, 'is_signed_var': False, 'offset': -1000.0, 'physical_range': '[-1000|1000]', 'bit': 47, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'Nm'}
-Gw_ems_tqwhl_0x111_111::Ems_indicateddriverreqtorqType Gwemstqwhl0x111111::ems_indicateddriverreqtorq(const std::uint8_t* bytes, int32_t length) const {
+double Gwemstqwhl0x111111::ems_indicateddriverreqtorq(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 5);
   int32_t x = t0.get_byte(0, 8);
 
@@ -83,7 +83,7 @@ Gw_ems_tqwhl_0x111_111::Ems_indicateddriverreqtorqType Gwemstqwhl0x111111::ems_i
   x <<= 4;
   x |= t;
 
-  Gw_ems_tqwhl_0x111_111::Ems_indicateddriverreqtorqType ret =  static_cast<Gw_ems_tqwhl_0x111_111::Ems_indicateddriverreqtorqType>(x);
+  double ret =  static_cast<double>(x);
   return ret;
 }
 
@@ -106,7 +106,7 @@ int Gwemstqwhl0x111111::dcm_ems_checksum_0x111(const std::uint8_t* bytes, int32_
 }
 
 // config detail: {'name': 'ems_indicateddriverreqtorqwhl', 'enum': {65535: 'EMS_INDICATEDDRIVERREQTORQWHL_INVALID'}, 'precision': 1.0, 'len': 16, 'is_signed_var': False, 'offset': -30000.0, 'physical_range': '[-30000|30000]', 'bit': 7, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'Nm'}
-Gw_ems_tqwhl_0x111_111::Ems_indicateddriverreqtorqwhlType Gwemstqwhl0x111111::ems_indicateddriverreqtorqwhl(const std::uint8_t* bytes, int32_t length) const {
+int Gwemstqwhl0x111111::ems_indicateddriverreqtorqwhl(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 0);
   int32_t x = t0.get_byte(0, 8);
 
@@ -115,7 +115,7 @@ Gw_ems_tqwhl_0x111_111::Ems_indicateddriverreqtorqwhlType Gwemstqwhl0x111111::em
   x <<= 8;
   x |= t;
 
-  Gw_ems_tqwhl_0x111_111::Ems_indicateddriverreqtorqwhlType ret =  static_cast<Gw_ems_tqwhl_0x111_111::Ems_indicateddriverreqtorqwhlType>(x);
+  int ret =  static_cast<int>(x);
   return ret;
 }
 }  // namespace cx75

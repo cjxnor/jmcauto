@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2017 The Apollo Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -46,7 +46,7 @@ void Epsadvanced0x176176::Parse(const std::uint8_t* bytes, int32_t length,
 }
 
 // config detail: {'name': 'eps_lkaresponsetorque', 'enum': {2047: 'EPS_LKARESPONSETORQUE_INVALID'}, 'precision': 0.01, 'len': 11, 'is_signed_var': False, 'offset': -10.24, 'physical_range': '[-10.24|10.22]', 'bit': 11, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'Nm'}
-Eps_advanced_0x176_176::Eps_lkaresponsetorqueType Epsadvanced0x176176::eps_lkaresponsetorque(const std::uint8_t* bytes, int32_t length) const {
+double Epsadvanced0x176176::eps_lkaresponsetorque(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 1);
   int32_t x = t0.get_byte(0, 4);
 
@@ -55,7 +55,8 @@ Eps_advanced_0x176_176::Eps_lkaresponsetorqueType Epsadvanced0x176176::eps_lkare
   x <<= 7;
   x |= t;
 
-  Eps_advanced_0x176_176::Eps_lkaresponsetorqueType ret =  static_cast<Eps_advanced_0x176_176::Eps_lkaresponsetorqueType>(x);
+  double ret =  static_cast<double>(x);
+  ret=ret*0.01-10.24;
   return ret;
 }
 
@@ -140,8 +141,8 @@ int Epsadvanced0x176176::checksum_0x176(const std::uint8_t* bytes, int32_t lengt
   return ret;
 }
 
-// config detail: {'name': 'eps_torsionbartorque', 'enum': {2047: 'EPS_TORSIONBARTORQUE_INVALID'}, 'precision': 0.01, 'len': 11, 'is_signed_var': False, 'offset': -10.24, 'physical_range': '[-10.24|10.22]', 'bit': 7, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'Nm'}
-Eps_advanced_0x176_176::Eps_torsionbartorqueType Epsadvanced0x176176::eps_torsionbartorque(const std::uint8_t* bytes, int32_t length) const {
+// config detail: {'name': 'eps_torsionbartorque', 'offset': -10.24, 'precision': 0.01, 'len': 11, 'is_signed_var': False, 'physical_range': '[-10.24|10.22]', 'bit': 7, 'type': 'double', 'order': 'motorola', 'physical_unit': 'Nm'}
+double Epsadvanced0x176176::eps_torsionbartorque(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 0);
   int32_t x = t0.get_byte(0, 8);
 
@@ -150,7 +151,7 @@ Eps_advanced_0x176_176::Eps_torsionbartorqueType Epsadvanced0x176176::eps_torsio
   x <<= 3;
   x |= t;
 
-  Eps_advanced_0x176_176::Eps_torsionbartorqueType ret =  static_cast<Eps_advanced_0x176_176::Eps_torsionbartorqueType>(x);
+  double ret = x * 0.010000 + -10.240000;
   return ret;
 }
 }  // namespace cx75

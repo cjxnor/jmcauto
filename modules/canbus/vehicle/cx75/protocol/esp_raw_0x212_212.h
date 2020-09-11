@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
+ * Copyright 2017 The Apollo Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -34,14 +34,14 @@ class Espraw0x212212 : public ::jmc_auto::drivers::canbus::ProtocolData<
 
  private:
 
-  // config detail: {'name': 'ESP_vxwWheelRawFR', 'enum': {4095: 'ESP_VXWWHEELRAWFR_INVALID'}, 'precision': 0.05625, 'len': 12, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|230.2875]', 'bit': 11, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'kph'}
-  Esp_raw_0x212_212::Esp_vxwwheelrawfrType esp_vxwwheelrawfr(const std::uint8_t* bytes, const int32_t length) const;
+  // config detail: {'name': 'ESP_vxwWheelRawFR', 'offset': 0.0, 'precision': 0.05625, 'len': 12, 'is_signed_var': False, 'physical_range': '[0|230.2875]', 'bit': 11, 'type': 'double', 'order': 'motorola', 'physical_unit': 'kph'}
+  double esp_vxwwheelrawfr(const std::uint8_t* bytes, const int32_t length) const;
 
-  // config detail: {'name': 'ESP_vxwWheelRawRL', 'enum': {4095: 'ESP_VXWWHEELRAWRL_INVALID'}, 'precision': 0.05625, 'len': 12, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|230.2875]', 'bit': 31, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'kph'}
-  Esp_raw_0x212_212::Esp_vxwwheelrawrlType esp_vxwwheelrawrl(const std::uint8_t* bytes, const int32_t length) const;
+  // config detail: {'name': 'ESP_vxwWheelRawRL', 'offset': 0.0, 'precision': 0.05625, 'len': 12, 'is_signed_var': False, 'physical_range': '[0|230.2875]', 'bit': 31, 'type': 'double', 'order': 'motorola', 'physical_unit': 'kph'}
+  double esp_vxwwheelrawrl(const std::uint8_t* bytes, const int32_t length) const;
 
-  // config detail: {'name': 'ESP_vxwWheelRawRR', 'enum': {4095: 'ESP_VXWWHEELRAWRR_INVALID'}, 'precision': 0.05625, 'len': 12, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|230.2875]', 'bit': 35, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'kph'}
-  Esp_raw_0x212_212::Esp_vxwwheelrawrrType esp_vxwwheelrawrr(const std::uint8_t* bytes, const int32_t length) const;
+  // config detail: {'name': 'ESP_vxwWheelRawRR', 'offset': 0.0, 'precision': 0.05625, 'len': 12, 'is_signed_var': False, 'physical_range': '[0|230.2875]', 'bit': 35, 'type': 'double', 'order': 'motorola', 'physical_unit': 'kph'}
+  double esp_vxwwheelrawrr(const std::uint8_t* bytes, const int32_t length) const;
 
   // config detail: {'name': 'Rolling_counter_0x212', 'offset': 0.0, 'precision': 1.0, 'len': 4, 'is_signed_var': False, 'physical_range': '[0|15]', 'bit': 51, 'type': 'int', 'order': 'motorola', 'physical_unit': ''}
   int rolling_counter_0x212(const std::uint8_t* bytes, const int32_t length) const;
@@ -61,8 +61,8 @@ class Espraw0x212212 : public ::jmc_auto::drivers::canbus::ProtocolData<
   // config detail: {'name': 'Checksum_0x212', 'offset': 0.0, 'precision': 1.0, 'len': 8, 'is_signed_var': False, 'physical_range': '[0|255]', 'bit': 63, 'type': 'int', 'order': 'motorola', 'physical_unit': ''}
   int checksum_0x212(const std::uint8_t* bytes, const int32_t length) const;
 
-  // config detail: {'name': 'ESP_vxwWheelRawFL', 'enum': {4095: 'ESP_VXWWHEELRAWFL_INVALID'}, 'precision': 0.05625, 'len': 12, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|230.2875]', 'bit': 7, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'kph'}
-  Esp_raw_0x212_212::Esp_vxwwheelrawflType esp_vxwwheelrawfl(const std::uint8_t* bytes, const int32_t length) const;
+  // config detail: {'name': 'ESP_vxwWheelRawFL', 'offset': 0.0, 'precision': 0.05625, 'len': 12, 'is_signed_var': False, 'physical_range': '[0|230.2875]', 'bit': 7, 'type': 'double', 'order': 'motorola', 'physical_unit': 'kph'}
+  double esp_vxwwheelrawfl(const std::uint8_t* bytes, const int32_t length) const;
 };
 
 }  // namespace cx75

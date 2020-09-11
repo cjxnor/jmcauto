@@ -1,7 +1,7 @@
 data {
     format: NOVATEL_BINARY
     serial {
-        device: "/dev/ttyACM0"
+        device: "/dev/ttyUSB0"
         baud_rate: 115200
     }
 }
@@ -9,12 +9,12 @@ data {
 rtk_from {
     format: RTCM_V3
     ntrip {
-       address: "112.34.112.154"
-        port: 8000
-        mount_point: "NCJLXL"
-        user: "user3"
-        password: "t4tqvgqw5yq"
-        timeout_s: 5   
+        address: "203.107.45.154"
+        port: 8002
+        mount_point: "AUTO"
+        user: "qxumyb001"
+        password: "fc96c2f"
+        timeout_s: 5
     }
     push_location: true
 }
@@ -22,7 +22,7 @@ rtk_from {
 rtk_to {
     format: NOVATEL_BINARY
     serial {
-        device: "/dev/ttyACM0"
+        device: "/dev/ttyUSB1"
         baud_rate: 115200
     }
 }
@@ -30,13 +30,13 @@ rtk_to {
 command {
     format: NOVATEL_BINARY
     serial {
-        device: "/dev/ttyACM0"
+        device: "/dev/ttyUSB2"
         baud_rate: 115200
     }
 }
 
 rtk_solution_type: RTK_RECEIVER_SOLUTION
-imu_type: CPT_XW5651
+imu_type: 40
 proj4_text: "+proj=utm +zone=50 +ellps=WGS84 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs"
 
 tf {

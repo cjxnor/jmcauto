@@ -151,6 +151,15 @@ void AdapterManager::Init(const AdapterManagerConfig &configs) {
       case AdapterConfig::CONTI_RADAR:
         EnableContiRadar(FLAGS_conti_radar_topic, config);
         break;
+      case AdapterConfig::CONTI_RADAR_FRONT:
+        EnableContiRadar(FLAGS_conti_radar_front_topic, config);
+        break;
+      case AdapterConfig::CONTI_RADAR_LEFT:
+        EnableContiRadar(FLAGS_conti_radar_left_topic, config);
+        break;
+      case AdapterConfig::CONTI_RADAR_RIGHT:
+        EnableContiRadar(FLAGS_conti_radar_right_topic, config);
+        break;
       // case AdapterConfig::RACOBIT_RADAR:
       //   EnableRacobitRadar(FLAGS_racobit_radar_topic, config);
       //   break;

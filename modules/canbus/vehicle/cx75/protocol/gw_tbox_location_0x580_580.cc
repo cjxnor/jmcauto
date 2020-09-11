@@ -39,7 +39,7 @@ void Gwtboxlocation0x580580::Parse(const std::uint8_t* bytes, int32_t length,
 }
 
 // config detail: {'name': 'tbox_longitude', 'enum': {268435455: 'TBOX_LONGITUDE_INVALID'}, 'precision': 1e-06, 'len': 28, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|180]', 'bit': 39, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
-Gw_tbox_location_0x580_580::Tbox_longitudeType Gwtboxlocation0x580580::tbox_longitude(const std::uint8_t* bytes, int32_t length) const {
+double Gwtboxlocation0x580580::tbox_longitude(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 4);
   int32_t x = t0.get_byte(0, 8);
 
@@ -58,12 +58,12 @@ Gw_tbox_location_0x580_580::Tbox_longitudeType Gwtboxlocation0x580580::tbox_long
   x <<= 4;
   x |= t;
 
-  Gw_tbox_location_0x580_580::Tbox_longitudeType ret =  static_cast<Gw_tbox_location_0x580_580::Tbox_longitudeType>(x);
+  double ret =  static_cast<double>(x);
   return ret;
 }
 
 // config detail: {'name': 'tbox_latidude', 'enum': {268435455: 'TBOX_LATIDUDE_INVALID'}, 'precision': 1e-06, 'len': 28, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|90]', 'bit': 4, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
-Gw_tbox_location_0x580_580::Tbox_latidudeType Gwtboxlocation0x580580::tbox_latidude(const std::uint8_t* bytes, int32_t length) const {
+double Gwtboxlocation0x580580::tbox_latidude(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 0);
   int32_t x = t0.get_byte(0, 5);
 
@@ -82,7 +82,7 @@ Gw_tbox_location_0x580_580::Tbox_latidudeType Gwtboxlocation0x580580::tbox_latid
   x <<= 7;
   x |= t;
 
-  Gw_tbox_location_0x580_580::Tbox_latidudeType ret =  static_cast<Gw_tbox_location_0x580_580::Tbox_latidudeType>(x);
+  double ret =  static_cast<double>(x);
   return ret;
 }
 

@@ -7,11 +7,11 @@ header:
 child_frame_id: velodyne16
 transform:
   rotation:
-    x: 0.001219426317728141
-    y: -0.01089372252837496
+    x: 0
+    y: 0
     z: 1
     w: 0
   translation:
-    x: 0.000196803637009144
-    y: 0.4305632461294475
-    z: 1.075
+    x: 0
+    y: 1.882182
+    z: 1.45879

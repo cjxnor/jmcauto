@@ -73,6 +73,7 @@ class MSFLocalization : public LocalizationBase {
    * @return stop status
    */
   jmc_auto::common::Status Stop() override;
+  
   //void SaveLocalizationFile(const std::string& filename, LocalizationEstimate &local_result);
 
  private:
@@ -93,7 +94,8 @@ class MSFLocalization : public LocalizationBase {
                                 double *uncertainty_z);
   bool LoadImuVehicleExtrinsic(const std::string &file_path,
                                 double *quat_qx, double *quat_qy,
-                                double *quat_qz, double *quat_qw);
+                                double *quat_qz, double *quat_qw, double *x,
+                               double *y, double *z);
   bool LoadZoneIdFromFolder(const std::string &folder_path, int *zone_id);
 
  private:
@@ -106,11 +108,13 @@ class MSFLocalization : public LocalizationBase {
   MeasureState latest_lidar_localization_status_;
   MeasureState latest_gnss_localization_status_;
   MeasureState latest_heading_localization_status_;
+
   static constexpr double RAD_TO_DEG = 57.295779513082323;
   // FRIEND_TEST(MSFLocalizationTest, InitParams);
 
-  // rotation from the vehicle coord to imu coord
+  // rotation from the vehicle coord to imu coord  从车辆坐标到imu坐标的旋转
   Eigen::Quaternion<double> imu_vehicle_quat_;
+  Eigen::Vector3d imu_vehicle_tr_;
   std::ofstream msf_gnss_log_file_;
   std::ofstream msf_lidar_log_file_;
   std::ofstream pose_log_file_;

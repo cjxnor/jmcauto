@@ -35,10 +35,10 @@ class Gwemsengstatus0x142142 : public ::jmc_auto::drivers::canbus::ProtocolData<
  private:
 
   // config detail: {'name': 'EMS_IgnitionTiming', 'enum': {60: 'EMS_IGNITIONTIMING_INVALID'}, 'precision': 1.0, 'len': 8, 'is_signed_var': False, 'offset': -60.0, 'physical_range': '[-60|60]', 'bit': 15, 'type': 'enum', 'order': 'motorola', 'physical_unit': '\xa1\xe3[deg]'}
-  Gw_ems_engstatus_0x142_142::Ems_ignitiontimingType ems_ignitiontiming(const std::uint8_t* bytes, const int32_t length) const;
+  int ems_ignitiontiming(const std::uint8_t* bytes, const int32_t length) const;
 
   // config detail: {'name': 'EMS_SetlEngIdleSpeed', 'enum': {8191: 'EMS_SETLENGIDLESPEED_INVALID'}, 'precision': 0.5, 'len': 13, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|4095]', 'bit': 23, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'rpm'}
-  Gw_ems_engstatus_0x142_142::Ems_setlengidlespeedType ems_setlengidlespeed(const std::uint8_t* bytes, const int32_t length) const;
+  double ems_setlengidlespeed(const std::uint8_t* bytes, const int32_t length) const;
 
   // config detail: {'name': 'EMS_EngOperationStatus', 'enum': {0: 'EMS_ENGOPERATIONSTATUS_STOPPED', 1: 'EMS_ENGOPERATIONSTATUS_RUNNING', 2: 'EMS_ENGOPERATIONSTATUS_IDLE', 3: 'EMS_ENGOPERATIONSTATUS_DFCO_RESERVED', 4: 'EMS_ENGOPERATIONSTATUS_CRANKING', 5: 'EMS_ENGOPERATIONSTATUS_STALLING'}, 'precision': 1.0, 'len': 3, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|5]', 'bit': 26, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
   Gw_ems_engstatus_0x142_142::Ems_engoperationstatusType ems_engoperationstatus(const std::uint8_t* bytes, const int32_t length) const;
@@ -62,7 +62,7 @@ class Gwemsengstatus0x142142 : public ::jmc_auto::drivers::canbus::ProtocolData<
   int dcm_ems_checksum_0x142(const std::uint8_t* bytes, const int32_t length) const;
 
   // config detail: {'name': 'EMS_EngThrottlePosition', 'enum': {255: 'EMS_ENGTHROTTLEPOSITION_INVALID'}, 'precision': 0.392, 'len': 8, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|99.568]', 'bit': 7, 'type': 'enum', 'order': 'motorola', 'physical_unit': '%'}
-  Gw_ems_engstatus_0x142_142::Ems_engthrottlepositionType ems_engthrottleposition(const std::uint8_t* bytes, const int32_t length) const;
+  double ems_engthrottleposition(const std::uint8_t* bytes, const int32_t length) const;
 };
 
 }  // namespace cx75
