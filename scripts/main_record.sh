@@ -10,11 +10,14 @@
 JMC_AUTO_ROOT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )/.." && pwd )"
 source ${JMC_AUTO_ROOT_DIR}/scripts/jmc_auto_base.sh
 
+#硬盘大小
 disk_size=2000
 disk_dir=/media/${USER}/mnt
 
-MODULES="gnss localization canbus usb_cam conti_radar hesai40" #...
-MAX_PERCENT=90
+#需要启动的模块
+MODULES="gnss localization canbus usb_cam conti_radar pandora" #...
+#硬盘最大存放容量
+MAX_PERCENT=95
 
 function check_ssd() {
     disk=`sudo parted -l |grep "Disk" |grep "${disk_size}" | awk '{print $2}' | tr -d :`
@@ -29,9 +32,10 @@ function check_ssd() {
         else
              check_space
         fi
-    else
-        whiptail --msgbox "未检测到硬盘!请插入硬盘后重试." 20 50 --ok-button "重试"
+    elif(whiptail --yesno "未检测到硬盘!请插入硬盘后重试." --yes-button "重试" --no-button "退出" 20 50); then
         check_ssd
+    else
+        exit
     fi
 }
 
@@ -86,6 +90,9 @@ function check_modules() {
         if [ "${NUM_PROCESSES}" -eq 0 ]; then
             export ${MODULE}_status=OFF
             export modules_status=1
+            if [ "${usb_cam_status}" = "OFF" ]; then
+            bash ${JMC_AUTO_ROOT_DIR}/scripts/usb_cam.sh
+            fi
         else
             export ${MODULE}_status=ON
             if [ -e ${JMC_AUTO_ROOT_DIR}/data/log/${MODULE}*.out ]; then
@@ -99,7 +106,13 @@ function check_modules() {
                 fi
             fi
             if [ -e ${JMC_AUTO_ROOT_DIR}/data/log/usb_cam.out ]; then
-                tail ${JMC_AUTO_ROOT_DIR}/data/log/usb_cam.out |grep "ERROR" >/dev/null 2>&1
+                cat ${JMC_AUTO_ROOT_DIR}/data/log/usb_cam.out |grep "died" >/dev/null 2>&1
+                if [ $? -ne 1 ]; then
+                    export usb_cam_status=ERROR
+                    bash ${JMC_AUTO_ROOT_DIR}/scripts/usb_cam.sh stop
+                    bash ${JMC_AUTO_ROOT_DIR}/scripts/usb_cam.sh
+                fi
+                cat ${JMC_AUTO_ROOT_DIR}/data/log/usb_cam.out |grep "ERROR" >/dev/null 2>&1
                 if [ $? -ne 1 ]; then
                     export usb_cam_status=ERROR
                     bash ${JMC_AUTO_ROOT_DIR}/scripts/usb_cam.sh stop
@@ -176,9 +189,14 @@ function main() {
         esac
         USED_PERCENT=$(df -P ${TASK_DIR} | tail -1 | awk '{print $5 }' | cut -d'%' -f1)
         if [ "${USED_PERCENT}" -ge "${MAX_PERCENT}" ]; then
-            whiptail --msgbox "硬盘使用超过${MAX_PERCENT}%,请更换硬盘." --ok-button "确定" 20 50 3>&1 1>&2 2>&3
-            check_ssd
-            break
+            bash ${JMC_AUTO_ROOT_DIR}/scripts/record_bag.sh stop
+            bash ${JMC_AUTO_ROOT_DIR}/scripts/record_img.sh stop
+            if (whiptail --yesno "硬盘使用超过${MAX_PERCENT}%,请更换硬盘." --yes-button "重试" --no-button "退出" 20 50 3>&1 1>&2 2>&3); then
+                check_ssd
+                break
+            else
+                break
+            fi
         fi
         check_modules
         if [ "${modules_status}" == "0" ]; then
@@ -187,8 +205,14 @@ function main() {
                 bash ${JMC_AUTO_ROOT_DIR}/scripts/record_bag.sh
                 bash ${JMC_AUTO_ROOT_DIR}/scripts/record_img.sh
             fi
+            used_imgs="$(expr $(du ${TASK_DIR}/image_short | awk '{print $1 }') - 4)"
+            used_imgl="$(expr $(du ${TASK_DIR}/image_long | awk '{print $1 }') - 4)"
+            used_imgr="$(expr $(du ${TASK_DIR}/image_right | awk '{print $1 }') - 4)"
+            used_data="$(du ${TASK_DIR} | tail -1 | awk '{print $1 }')"
+            used_bags="$(expr ${used_data} - ${used_imgs} - ${used_imgl} - ${used_imgr})"
             echo "XXX"
-            echo "模块启动成功,正在录制...  (按h键查看操作说明)\n${list_modules}\n\n硬盘容量:"
+            echo "模块启动成功,正在录制...  (按h键查看操作说明)\n \
+                  ${list_modules}\n\n已录制大小:\n    image_short:    ${used_imgs}\n    image_long:     ${used_imgl}\n    image_right:    ${used_imgr}\n    rosbags:        ${used_bags}\n\n硬盘容量:"
             echo "XXX"
             echo "${USED_PERCENT}"
             echo "XXX"
@@ -199,9 +223,9 @@ function main() {
             echo "${USED_PERCENT}"
             echo "XXX"
         fi
-        read -s -t 10 -n1 PUSH_KEY
+        read -s -t 2 -n1 PUSH_KEY
     done
-    ) |whiptail --gauge "模块启动中...\n\n\n\n\n\n\n\n\n\n" 20 80 0 3>&1 1>&2 2>&3
+    ) |whiptail --gauge "模块启动中...\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n" 20 80 0 3>&1 1>&2 2>&3
 }
 
 if [ ! -d ${disk_dir} ]; then
@@ -216,7 +240,9 @@ if (whiptail --yesno "是否拷贝日志并关机?" --yes-button "是" --no-butt
     echo "正在拷贝日志,请稍后"
     #添加拷贝进度条
     cp -rd ${JMC_AUTO_ROOT_DIR}/data/log ${TASK_DIR}
+    cp -rd ${JMC_AUTO_ROOT_DIR}/data/gpsbin ${TASK_DIR}
     sudo rm -rf ${JMC_AUTO_ROOT_DIR}/data/log
+    sudo rm -rf ${JMC_AUTO_ROOT_DIR}/data/gpsbin
     sleep 1
     sudo umount ${DISK}
     whiptail --msgbox "拷贝完毕,确认关机,请拔出硬盘." --ok-button "确定" 20 50 3>&1 1>&2 2>&3

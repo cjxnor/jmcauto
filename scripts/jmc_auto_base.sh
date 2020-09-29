@@ -196,6 +196,12 @@ function setup_device() {
   if [ -e /dev/camera/trafficlights ]; then
     sudo chmod a+rw /dev/camera/trafficlights
   fi
+  if [ -e /dev/camera/lanemark ]; then
+    sudo chmod a+rw /dev/camera/lanemark
+  fi
+  if [ -e /dev/video0 ]; then
+    sudo chmod a+rw /dev/video0
+  fi
 }
 
 function decide_task_dir() {
