@@ -47,7 +47,11 @@ function check_space() {
         #查错
         check_ssd
     else
-        whiptail --msgbox "硬盘挂载成功，准备录制..." 20 50 --ok-button "确定" 3>&1 1>&2 2>&3
+        if (whiptail --yesno "硬盘挂载成功，是否录制点云数据?" --yes-button "是" --no-button "否" 20 50 3>&1 1>&2 2>&3); then
+            export full_or_simple=FULL
+        else
+            export full_or_simple=SIMPLE
+        fi
         decide_task_dir >/dev/null 2>&1
         main
     fi
@@ -202,7 +206,7 @@ function main() {
         if [ "${modules_status}" == "0" ]; then
             NUM_PROCESSES="$(pgrep -c -f "rosbag record")"
             if [ "${NUM_PROCESSES}" -eq 0 ]; then
-                bash ${JMC_AUTO_ROOT_DIR}/scripts/record_bag.sh
+                bash ${JMC_AUTO_ROOT_DIR}/scripts/record_bag.sh ${full_or_simple}
                 bash ${JMC_AUTO_ROOT_DIR}/scripts/record_img.sh
             fi
             used_imgs="$(expr $(du ${TASK_DIR}/image_short | awk '{print $1 }') - 4)"
