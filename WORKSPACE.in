@@ -164,7 +164,7 @@ new_local_repository(
 new_local_repository(
     name = "local_integ",
     build_file = "third_party/local_integ.BUILD",
-    path = "third_party/local_integ",
+    path = "/usr/local/apollo/local_integ",
 )
 
 # Proj.4
@@ -194,14 +194,14 @@ http_archive(
 new_local_repository(
     name = "jsoncpp",
     build_file = "third_party/jsoncpp.BUILD",
-    path = "/usr/local/jmc_auto/jsoncpp/",
+    path = "/usr/local/apollo/jsoncpp/",
 )
 
 #adv_plat
 new_local_repository(
     name = "adv_plat",
     build_file = "third_party/adv_plat.BUILD",
-    path = "/usr/local/jmc_auto/adv_plat",
+    path = "/usr/local/apollo/adv_plat",
 )
 
 # websocket++/websocketpp
@@ -307,4 +307,27 @@ new_local_repository(
     name = "lib_usb",
     path = "/usr/lib/x86_64-linux-gnu",
     build_file = "third_party/lib_usb.BUILD"
+)
+
+#planning5.5
+
+# boost
+new_local_repository(
+    name = "boost",
+    build_file = "third_party/boost.BUILD",
+    path = "/usr/local/apollo/boost/include",
+)
+
+# OSQP
+new_local_repository(
+    name = "osqp",
+    build_file = "third_party/osqp.BUILD",
+    path = "/usr/local/include/osqp/include",
+)
+
+# ADOL-C
+new_local_repository(
+    name = "adolc",
+    build_file = "third_party/adolc.BUILD",
+    path = "/usr/local/adolc/include",
 )
