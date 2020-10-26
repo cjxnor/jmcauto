@@ -334,7 +334,7 @@ new_local_repository(
 
 #com_google_absl
 http_archive(
-    name = "com_google_absl",
-    strip_prefix = "abseil-cpp-20190808",
-    url = "file:///home/tmp/abseil-cpp-20190808.tar.gz",
+     name = "com_google_absl",
+     strip_prefix = "abseil-cpp-20180600",
+     url = "file:///home/tmp/abseil-cpp-20180600.tar.gz",
 )
