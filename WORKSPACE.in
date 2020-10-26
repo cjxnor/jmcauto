@@ -331,3 +331,10 @@ new_local_repository(
     build_file = "third_party/adolc.BUILD",
     path = "/usr/local/adolc/include",
 )
+
+#com_google_absl
+http_archive(
+    name = "com_google_absl",
+    strip_prefix = "abseil-cpp-20190808",
+    url = "file:///home/tmp/abseil-cpp-20190808.tar.gz",
+)
