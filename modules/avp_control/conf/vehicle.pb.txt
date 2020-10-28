@@ -1,0 +1,3085 @@
+control_period: 0.01
+max_planning_interval_sec: 0.15
+max_planning_delay_threshold: 8
+trajectory_period: 0.1
+chassis_period: 0.01
+localization_period: 0.01
+max_status_interval_sec: 0.5
+action: STOP
+soft_estop_brake_acceleration: -2
+hard_estop_brake_acceleration: -4
+active_controllers: LON_CONTROLLER
+active_controllers: LAT_CONTROLLER
+max_steering_percentage_allowed: 100
+minimum_speed_resolution: 0.2
+query_relative_time: 0.8
+minimum_speed_protection: 0.1
+lat_controller_conf {
+  ts: 0.01
+  preview_window: 0
+  cf: 155493.663
+  cr: 155493.663
+  mass_fl: 55
+  mass_fr: 55
+  mass_rl: 65
+  mass_rr: 65
+  eps: 0.01
+  matrix_q: 0.05
+  matrix_q: 0.0
+  matrix_q: 1.0
+  matrix_q: 0.0
+  cutoff_freq: 10
+  mean_filter_window_size: 10
+  max_iteration: 150
+  max_lateral_acceleration: 5.0
+  lat_err_gain_scheduler {
+    scheduler {
+      speed: 2.0
+      ratio: 1.0
+    }
+    scheduler {
+      speed: 3.0
+      ratio: 0.6
+    }
+    scheduler {
+      speed: 4.0
+      ratio: 0.2
+    }
+    scheduler {
+      speed: 5.0
+      ratio: 0.1
+    }
+    scheduler {
+      speed: 6.0
+      ratio: 0.05
+    }
+  }
+  heading_err_gain_scheduler {
+    scheduler {
+      speed: 4.0
+      ratio: 1.0
+    }
+    scheduler {
+      speed: 8.0
+      ratio: 0.6
+    }
+    scheduler {
+      speed: 12.0
+      ratio: 0.4
+    }
+    scheduler {
+      speed: 20.0
+      ratio: 0.2
+    }
+    scheduler {
+      speed: 25.0
+      ratio: 0.1
+    }
+  }
+  steer_calibration_table{
+    steer_calibration{
+      speed : 0
+      angle : -63.40 
+      torque : -0.41 
+    }
+    steer_calibration{
+      speed : 0
+      angle : -55.37 
+      torque : -0.33 
+    }
+    steer_calibration{
+      speed : 0
+      angle : -45.07 
+      torque : -0.26 
+    }
+    steer_calibration{
+      speed : 0
+      angle : -35.12 
+      torque : -0.10 
+    }
+    steer_calibration{
+      speed : 0
+      angle : -24.19 
+      torque : -0.075
+    }
+    steer_calibration{
+      speed : 0
+      angle : -19.80 
+      torque : -0.037
+    }
+    steer_calibration{
+      speed : 0
+      angle : 0
+      torque : 0
+    }
+    steer_calibration{
+      speed : 0
+      angle : 47.62
+      torque :0.55 
+    }
+    steer_calibration{
+      speed : 0
+      angle : 51.95
+      torque : 0.71
+    }
+    steer_calibration{
+      speed : 0.52
+      angle : -165.45
+      torque : -1.38
+    }
+    steer_calibration{
+      speed :  0.52
+      angle : -154.77
+      torque : -1.34
+    }
+    steer_calibration{
+      speed : 0.52
+      angle : -144.77
+      torque : -1.29
+    }
+    steer_calibration{
+      speed : 0.52
+      angle : -134.86
+      torque : -1.24
+    }
+    steer_calibration{
+      speed : 0.52
+      angle : -125.27
+      torque : -1.22
+
+    }
+    steer_calibration{
+      speed : 0.52
+      angle : -115.59
+      torque : -1.15
+    }
+    steer_calibration{
+      speed : 0.52
+      angle : -105.06
+      torque : -1.1
+    }
+    steer_calibration{
+      speed : 0.52
+      angle : -94.86
+      torque : -0.9
+    }
+    steer_calibration{
+      speed : 0.52
+      angle : -84.82
+      torque : -0.8
+    }
+    steer_calibration{
+      speed : 0.52
+      angle : -74.6
+      torque : -0.5
+    }
+    steer_calibration{
+      speed : 0.52
+      angle : -68.18
+      torque : -0.3
+    }
+    steer_calibration{
+      speed : 0
+      angle : 0
+      torque : 0
+    }
+    steer_calibration{
+      speed : 0.52
+      angle : 39.06
+      torque : 0.3
+    }
+    steer_calibration{
+      speed : 0.52
+      angle : 44.03
+      torque : 0.47
+    }
+    steer_calibration{
+      speed : 0.52
+      angle : 55.11
+      torque : 0.68
+    }
+    steer_calibration{
+      speed : 0.52
+      angle : 65.28
+      torque : 0.82
+    }
+    steer_calibration{
+      speed : 0.52
+      angle : 74.77
+      torque : 0.96
+    }
+    steer_calibration{
+      speed : 0.52
+      angle : 85.7
+      torque : 1.04
+    }
+    steer_calibration{
+      speed : 0.52
+      angle : 96.23
+      torque : 1.07
+    }
+    steer_calibration{
+      speed : 0.52
+      angle : 104.59
+      torque : 1.11
+    }
+    steer_calibration{
+      speed : 0.52
+      angle : 114.91
+      torque : 1.19
+    }
+    steer_calibration{
+      speed : 0.52
+      angle : 124.84
+      torque : 1.25
+    }
+    steer_calibration{
+      speed : 0.52
+      angle : 135.8
+      torque : 1.34
+    }
+    steer_calibration{
+      speed : 0.52
+      angle : 146.09
+      torque : 1.42
+    }
+    steer_calibration{
+      speed : 0.52
+      angle : 155.72
+      torque : 1.48
+    }
+    steer_calibration{
+      speed : 0.52
+      angle : 164.99
+      torque : 1.48
+    }
+    steer_calibration{
+      speed : 0.52
+      angle : 171.72
+      torque : 1.5
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : -398.12
+      torque : -2.93
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : -384.56
+      torque : -2.85
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : -375.49
+      torque : -2.82
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : -364.8
+      torque : -2.75
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : -353.36
+      torque : -2.67
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : -343.83
+      torque : -2.53
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : -335.22
+      torque : -2.42
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : -324.1
+      torque : -2.38
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : -315.3
+      torque : -2.34
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : -306.65
+      torque : -2.27
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : -293.24
+      torque : -2.23
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : -287.2
+      torque : -2.13
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : -274.63
+      torque : -2.03
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : -265.03
+      torque : -1.98
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : -255.51
+      torque : -1.81
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : -245.09
+      torque : -1.74
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : -234.92
+      torque : -1.63
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : -224.97
+      torque : -1.62
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : -214.87
+      torque : -1.54
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : -204.65
+      torque : -1.44
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : -192.5
+      torque : -1.39
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : -184.87
+      torque : -1.38
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : -175.43
+      torque : -1.23
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : -164.53
+      torque : -1.19
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : -154.97
+      torque : -1.18
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : -144.83
+      torque : -1.17
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : -135.15
+      torque : -1.13
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : -125.37
+      torque : -1.1
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : -115.3
+      torque : -1.062
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : -105.09
+      torque : -1.061
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : -94.91
+      torque : -1.056
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : -84.38
+      torque : -0.88
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : -75.1
+      torque : -0.78
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : -65.09
+      torque : -0.61
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : -24.5
+      torque : -0.25
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : -14.95
+      torque : -0.15
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : 0
+      torque : 0
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : 5.81
+      torque : 0.2
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : 13.97
+      torque : 0.33
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : 24.63
+      torque : 0.5
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : 35.09
+      torque : 0.59
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : 45.05
+      torque : 0.65
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : 54.67
+      torque : 0.7
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : 64.85
+      torque : 0.75
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : 75.62
+      torque : 0.88
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : 83.33
+      torque : 0.91
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : 95.6
+      torque : 1.02
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : 103.27
+      torque : 1.04
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : 161.26
+      torque : 1.61
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : 193.67
+      torque : 1.92
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : 247.21
+      torque : 2.62
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : 299.54
+      torque : 2.72
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : 342.39
+      torque : 2.83
+    }
+    steer_calibration{
+      speed : 1.8
+      angle : 370.38
+      torque : 2.94
+    }
+    steer_calibration{
+      speed : 2.06
+      angle : -386.29
+      torque : -2.61
+    }
+    steer_calibration{
+      speed : 2.06
+      angle : -350.17
+      torque : -2.56
+    }
+    steer_calibration{
+      speed : 2.06
+      angle : -324.84
+      torque : -2.54
+    }
+    steer_calibration{
+      speed : 2.06
+      angle : -299.06
+      torque : -2.51
+    }
+    steer_calibration{
+      speed : 2.06
+      angle : -264.99
+      torque : -2.49
+    }
+    steer_calibration{
+      speed : 2.06
+      angle : -243.48
+      torque : -2.41
+    }
+    steer_calibration{
+      speed : 2.06
+      angle : -125.2
+      torque : -1.35
+    }
+    steer_calibration{
+      speed : 2.06
+      angle : -105.38
+      torque :-1.27
+    }
+    steer_calibration{
+      speed : 2.06
+      angle : -82.5
+      torque : -1.3
+    }
+    steer_calibration{
+      speed : 2.06
+      angle : -45.15
+      torque : -1.18
+    }
+    steer_calibration{
+      speed : 2.06
+      angle : 0
+      torque : 0
+    }
+    steer_calibration{
+      speed : 2.06
+      angle : 47.7
+      torque : 0.89
+    }
+    steer_calibration{
+      speed : 2.06
+      angle : 107.38
+      torque : 1.11
+    }
+    steer_calibration{
+      speed : 2.06
+      angle : 136.37
+      torque : 1.25
+    }
+    steer_calibration{
+      speed : 2.06
+      angle : 161.79
+      torque : 1.31
+    }
+    steer_calibration{
+      speed : 2.06
+      angle : 197.12
+      torque : 1.49
+    }
+    steer_calibration{
+      speed : 2.06
+      angle : 225.19
+      torque : 1.68
+    }
+    steer_calibration{
+      speed : 2.06
+      angle : 259.71
+      torque : 2.04
+    }
+    steer_calibration{
+      speed : 2.06
+      angle : 290.13
+      torque : 2.21
+    }
+    steer_calibration{
+      speed : 2.06
+      angle : 317.25
+      torque : 2.33
+    }
+    steer_calibration{
+      speed : 2.06
+      angle : 346.36
+      torque : 2.42
+    }
+    steer_calibration{
+      speed : 2.3
+      angle : -374.82
+      torque : -2.7
+    }
+    steer_calibration{
+      speed : 2.3
+      angle : -330.56
+      torque : -2.52
+    }
+    steer_calibration{
+      speed : 2.3
+      angle : -318.17
+      torque : -2.39
+    }
+    steer_calibration{
+      speed : 2.3
+      angle : -234.59
+      torque : -2.29
+    }
+    steer_calibration{
+      speed : 2.3
+      angle : -217.16
+      torque : -2.17
+    }
+    steer_calibration{
+      speed : 2.3
+      angle : -144.33
+      torque : -1.54
+    }
+    steer_calibration{
+      speed : 2.3
+      angle : -135.97
+      torque : -1.39
+    }
+    steer_calibration{
+      speed : 2.3
+      angle : -3.18
+      torque : -0.06
+    }
+    steer_calibration{
+      speed : 2.3
+      angle : 0
+      torque : 0
+    }
+    steer_calibration{
+      speed : 2.3
+      angle : 7.42
+      torque : 0.21
+    }
+    steer_calibration{
+      speed : 2.3
+      angle : 38.69
+      torque : 0.33
+    }
+    steer_calibration{
+      speed : 2.3
+      angle : 257.19
+      torque : 1.58
+    }
+    steer_calibration{
+      speed : 2.3
+      angle : 319.28
+      torque : 2.55
+    }
+    steer_calibration{
+      speed : 2.5
+      angle : -374.15
+      torque : -1.68
+    }
+    steer_calibration{
+      speed : 2.5
+      angle : -346.51
+      torque : -1.71
+    }
+    steer_calibration{
+      speed : 2.5
+      angle : -320.99
+      torque : -1.52
+    }
+    steer_calibration{
+      speed : 2.5
+      angle : -186.66
+      torque : -1.42
+    }
+    steer_calibration{
+      speed : 2.5
+      angle : -163.11
+      torque : -1.34
+    }
+    steer_calibration{
+      speed : 2.5
+      angle : -140.9
+      torque : -1.26
+    }
+    steer_calibration{
+      speed : 2.5
+      angle : -105.64
+      torque : -0.93
+    }
+    steer_calibration{
+      speed : 2.5
+      angle : -74.47
+      torque : -0.66
+    }
+    steer_calibration{
+      speed : 2.5
+      angle : -45.27
+      torque : -0.54
+    }
+    steer_calibration{
+      speed : 2.5
+      angle : -7.48
+      torque : -0.42
+    }
+    steer_calibration{
+      speed : 2.5
+      angle : 0
+      torque : 0
+    }
+    steer_calibration{
+      speed : 2.5
+      angle : 39.76
+      torque : 0.82
+    }
+    steer_calibration{
+      speed : 2.5
+      angle : 75.03
+      torque : 1.07
+    }
+    steer_calibration{
+      speed : 2.5
+      angle : 103.69
+      torque : 1.21
+    }
+    steer_calibration{
+      speed : 2.5
+      angle : 125.43
+      torque : 1.29
+    }
+    steer_calibration{
+      speed : 2.5
+      angle : 297.28
+      torque : 1.61
+    }
+    steer_calibration{
+      speed : 2.5
+      angle : 319.69
+      torque : 1.78
+    }
+    steer_calibration{
+      speed : 2.72
+      angle : -371.08
+      torque : -1.74
+    }
+    steer_calibration{
+      speed : 2.72
+      angle : -347.38
+      torque : -1.37
+    }
+    steer_calibration{
+      speed : 2.72
+      angle : -314.92
+      torque : -1.56
+    }
+    steer_calibration{
+      speed : 2.72
+      angle : -293.71
+      torque : -1.16
+    }
+    steer_calibration{
+      speed : 2.72
+      angle : -125.79
+      torque : -0.43
+    }
+    steer_calibration{
+      speed : 2.72
+      angle : -107.52
+      torque : -0.14
+    }
+    steer_calibration{
+      speed : 2.72
+      angle : -4.3
+      torque : -0.05
+    }
+    steer_calibration{
+      speed : 2.72
+      angle : 0
+      torque : 0
+    }
+    steer_calibration{
+      speed : 2.72
+      angle : 10.94
+      torque : 0.66
+    }
+    steer_calibration{
+      speed : 2.72
+      angle : 44.72
+      torque : 1.04
+    }
+    steer_calibration{
+      speed : 2.72
+      angle : 80.54
+      torque : 1.3
+    }
+    steer_calibration{
+      speed : 2.72
+      angle : 100.84
+      torque : 1.36
+    }
+    steer_calibration{
+      speed : 2.72
+      angle : 136.07
+      torque : 1.73
+    }
+    steer_calibration{
+      speed : 2.72
+      angle : 167.56
+      torque : 1.74
+    }
+    steer_calibration{
+      speed : 2.72
+      angle : 183.34
+      torque : 1.89
+    }
+    steer_calibration{
+      speed : 2.9
+      angle : -278.7
+      torque : -2.72
+    }
+    steer_calibration{
+      speed : 2.9
+      angle : -264.58
+      torque : -2.65
+    }
+    steer_calibration{
+      speed : 2.9
+      angle : -164.93
+      torque : -1.44
+    }
+    steer_calibration{
+      speed : 2.9
+      angle : -132.16
+      torque : -1.36
+    }
+    steer_calibration{
+      speed : 2.9
+      angle : -105.5
+      torque : -1.35
+    }
+    steer_calibration{
+      speed : 2.9
+      angle : -75.35
+      torque :-0.95
+    }
+    steer_calibration{
+      speed : 2.9
+      angle : -40.71
+      torque : -0.93
+    }
+    steer_calibration{
+      speed : 2.9
+      angle : -11.89
+      torque : -0.44
+    }
+    steer_calibration{
+      speed : 2.9
+      angle : 0
+      torque : 0
+    }
+    steer_calibration{
+      speed : 2.9
+      angle : 8.02
+      torque : 0.74
+    }
+    steer_calibration{
+      speed : 2.9
+      angle : 295.32
+      torque : 2.58
+    }
+    steer_calibration{
+      speed : 2.9
+      angle : 312.98
+      torque : 2.76
+    }
+    steer_calibration{
+      speed : 2.9
+      angle : 342.04
+      torque : 2.83
+    }
+    steer_calibration{
+      speed : 3.13
+      angle : -488.03
+      torque : -3.82
+    }
+    steer_calibration{
+      speed : 3.13
+      angle : -464.39
+      torque : -3.33
+    }
+    steer_calibration{
+      speed : 3.13
+      angle : -435.96
+      torque : -3.17
+    }
+    steer_calibration{
+      speed : 3.13
+      angle : -405.93
+      torque : -3.17
+    }
+    steer_calibration{
+      speed : 3.13
+      angle : -376.19
+      torque : -3.19
+    }
+    steer_calibration{
+      speed : 3.13
+      angle : -346.32
+      torque : -3.07
+    }
+    steer_calibration{
+      speed : 3.13
+      angle : -315.71
+      torque : -2.86
+    }
+    steer_calibration{
+      speed : 3.13
+      angle : -284.71
+      torque : -2.8
+    }
+    steer_calibration{
+      speed : 3.13
+      angle : -255.58
+      torque : -2.61
+    }
+    steer_calibration{
+      speed : 3.13
+      angle : -228.93
+      torque : -1.94
+    }
+    steer_calibration{
+      speed : 3.13
+      angle : -194.81
+      torque : -1.89
+    }
+    steer_calibration{
+      speed : 3.13
+      angle : -165.05
+      torque : -1.58
+    }
+    steer_calibration{
+      speed : 3.13
+      angle : -146.71
+      torque : -1.42
+    }
+    steer_calibration{
+      speed : 3.13
+      angle : -95.7
+      torque : -0.93
+    }
+    steer_calibration{
+      speed : 3.13
+      angle : -75.14
+      torque : -0.78
+    }
+    steer_calibration{
+      speed : 3.13
+      angle : -40.84
+      torque : -0.32
+    }
+    steer_calibration{
+      speed : 3.13
+      angle : -14.89
+      torque : -0.3
+    }
+    steer_calibration{
+      speed : 3.13
+      angle : 0
+      torque : 0
+    }
+    steer_calibration{
+      speed : 3.13
+      angle : 15.06
+      torque : 0.5
+    }
+    steer_calibration{
+      speed : 3.13
+      angle : 46.71
+      torque : 0.88
+    }
+    steer_calibration{
+      speed : 3.13
+      angle : 67.06
+      torque : 1.12
+    }
+    steer_calibration{
+      speed : 3.13
+      angle : 105.81
+      torque : 1.74
+    }
+    steer_calibration{
+      speed : 3.13
+      angle : 135.04
+      torque : 1.81
+    }
+    steer_calibration{
+      speed : 3.13
+      angle : 164.91
+      torque : 1.91
+    }
+    steer_calibration{
+      speed : 3.13
+      angle : 196.76
+      torque : 1.94
+    }
+    steer_calibration{
+      speed : 3.13
+      angle : 212.12
+      torque : 1.8
+    }
+    steer_calibration{
+      speed : 3.13
+      angle : 295.98
+      torque : 1.96
+    }
+    steer_calibration{
+      speed : 3.13
+      angle : 313.86
+      torque : 2.23
+    }
+    steer_calibration{
+      speed : 3.13
+      angle : 340.75
+      torque : 2.25
+    }
+    steer_calibration{
+      speed : 3.3
+      angle : -439.02
+      torque : -2.75
+    }
+    steer_calibration{
+      speed : 3.3
+      angle : -246.37
+      torque : -1.7
+    }
+    steer_calibration{
+      speed : 3.3
+      angle : -223.52
+      torque : -1.64
+    }
+    steer_calibration{
+      speed : 3.3
+      angle : -195.8
+      torque : -1.44
+    }
+    steer_calibration{
+      speed : 3.3
+      angle : -163.1
+      torque : -1.34
+    }
+    steer_calibration{
+      speed : 3.3
+      angle : -135.24
+      torque : -1.29
+    }
+    steer_calibration{
+      speed : 3.3
+      angle : -101.49
+      torque : -1.1
+    }
+    steer_calibration{
+      speed : 3.3
+      angle : -77.1
+      torque : -0.89
+    }
+    steer_calibration{
+      speed : 3.3
+      angle : -43.4
+      torque : -0.67
+    }
+    steer_calibration{
+      speed : 3.3
+      angle : -8.21
+      torque : -0.29
+    }
+    steer_calibration{
+      speed : 3.3
+      angle : 0
+      torque : 0
+    }
+    steer_calibration{
+      speed : 3.3
+      angle : 9.63
+      torque : 0.4
+    }
+    steer_calibration{
+      speed : 3.3
+      angle : 42.57
+      torque : 0.97
+    }
+    steer_calibration{
+      speed : 3.3
+      angle : 74.89
+      torque : 1.29
+    }
+    steer_calibration{
+      speed : 3.3
+      angle : 105.43
+      torque : 1.53
+    }
+    steer_calibration{
+      speed : 3.3
+      angle : 136.98
+      torque : 1.61
+    }
+    steer_calibration{
+      speed : 3.3
+      angle : 150.54
+      torque : 1.7
+    }
+    steer_calibration{
+      speed : 3.3
+      angle : 290.9
+      torque : 2.41
+    }
+    steer_calibration{
+      speed : 3.3
+      angle : 348.66
+      torque : 2.21
+    }
+    steer_calibration{
+      speed : 3.3
+      angle : 364.46
+      torque : 2.42
+    }
+    steer_calibration{
+      speed : 3.49
+      angle : -441.43
+      torque : -2.89
+    }
+    steer_calibration{
+      speed : 3.49
+      angle : -126.48
+      torque : -1.1
+    }
+    steer_calibration{
+      speed : 3.49
+      angle : -106
+      torque : -1.06
+    }
+    steer_calibration{
+      speed : 3.49
+      angle : -69.86
+      torque : -0.98
+    }
+    steer_calibration{
+      speed : 3.49
+      angle :-46.82
+       torque : -0.81
+    }
+    steer_calibration{
+      speed : 3.49
+      angle : -21.05
+      torque : -0.71
+    }
+    steer_calibration{
+      speed : 3.49
+      angle : 0
+      torque : 0
+    }
+    steer_calibration{
+      speed : 3.49
+      angle : 13.29
+      torque : 0.39
+    }
+    steer_calibration{
+      speed : 3.49
+      angle : 44.65
+      torque : 0.59
+    }
+    steer_calibration{
+      speed : 3.49
+      angle : 75.66
+      torque : 1.01
+    }
+    steer_calibration{
+      speed : 3.49
+      angle : 105.67
+      torque : 1.22
+    }
+    steer_calibration{
+      speed : 3.49
+      angle : 133.75
+      torque : 1.47
+    }
+    steer_calibration{
+      speed : 3.49
+      angle : 165.27
+      torque : 1.54
+    }
+    steer_calibration{
+      speed : 3.49
+      angle : 195.9
+      torque : 1.72
+    }
+    steer_calibration{
+      speed : 3.49
+      angle : 220.48
+      torque : 1.78
+    }
+    steer_calibration{
+      speed : 3.49
+      angle : 259
+      torque : 1.95
+    }
+    steer_calibration{
+      speed : 3.49
+      angle : 280.21
+      torque : 2.33
+    }
+    steer_calibration{
+      speed : 3.49
+      angle : 317.69
+      torque : 2.45
+    }
+    steer_calibration{
+      speed : 3.49
+      angle : 348.27
+      torque : 2.36
+    }
+    steer_calibration{
+      speed : 3.49
+      angle : 369.82
+      torque : 2.44
+    }
+    steer_calibration{
+      speed : 3.69
+      angle : -444.34
+      torque : -2.93
+    }
+    steer_calibration{
+      speed : 3.69
+      angle : -403.01
+      torque : -2.61
+    }
+    steer_calibration{
+      speed : 3.69
+      angle : -369.36
+      torque : -2.48
+    }
+
+    steer_calibration{
+      speed : 3.69
+      angle : -346.98
+      torque : -2.25
+    }
+    steer_calibration{
+      speed : 3.69
+      angle : -316.21
+      torque : -2.2
+    }
+    steer_calibration{
+      speed : 3.69
+      angle : -285.69
+      torque : -2.01
+    }
+    steer_calibration{
+      speed : 3.69
+      angle  :-255.23
+      torque :-1.91
+    }
+    steer_calibration{
+      speed : 3.69
+      angle :-223.98
+      torque : -1.82
+    }
+    steer_calibration{
+      speed : 3.69
+      angle : -194.92
+      torque : -1.7
+    }
+    steer_calibration{
+      speed : 3.69
+      angle : -165.39
+      torque : -1.53
+    }
+    steer_calibration{
+      speed : 3.69
+      angle : -148.61
+      torque : -1.41
+    }
+    steer_calibration{
+      speed : 3.69
+      angle : 0
+      torque : 0
+    }
+    steer_calibration{
+      speed : 3.69
+      angle : 81.71
+      torque :1.29
+    }
+    steer_calibration{
+      speed : 3.69
+      angle : 102.73
+      torque : 1.35
+    }
+    steer_calibration{
+      speed : 3.69
+      angle : 137.78
+      torque : 1.57
+    }
+    steer_calibration{
+      speed : 3.69
+      angle : 230.26
+      torque : 1.88
+    }
+    steer_calibration{
+      speed : 3.69
+      angle : 254.22
+      torque : 2.42
+    }
+    steer_calibration{
+      speed : 3.69
+      angle : 284.95
+      torque : 2.58
+    }
+    steer_calibration{
+      speed : 3.69
+      angle : 312.07
+      torque : 2.72
+    }
+    steer_calibration{
+      speed : 3.69
+      angle : 348.83
+      torque : 2.81
+    }
+    steer_calibration{
+      speed : 3.69
+      angle : 375.11
+      torque : 2.96
+    }
+    steer_calibration{
+      speed : 3.9
+      angle : -445.57
+      torque : -3
+    }
+    steer_calibration{
+      speed : 3.9
+      angle : -417.51
+      torque : -2.81
+    }
+    steer_calibration{
+      speed : 3.9
+      angle : -370.4
+      torque : -2.63
+    }
+    steer_calibration{
+      speed : 3.9
+      angle : -332.13
+      torque :-2.57
+    }
+    steer_calibration{
+      speed : 3.9
+      angle : -316.27
+      torque : -2.48
+    }
+    steer_calibration{
+      speed : 3.9
+      angle : -292.3
+      torque : -2.38
+    }
+    steer_calibration{
+      speed : 3.9
+      angle : -255.58
+      torque :-2.35
+    }
+    steer_calibration{
+      speed : 3.9
+      angle : -225.19
+      torque : -2.15
+    }
+    steer_calibration{
+      speed : 3.9
+      angle : -194.7
+      torque : -1.97
+    }
+    steer_calibration{
+      speed : 3.9
+      angle :-165.52
+       torque :-1.84
+    }
+    steer_calibration{
+      speed : 3.9
+      angle : -133.57
+      torque : -1.56
+    }
+    steer_calibration{
+      speed :3.9
+      angle :-102.55
+      torque : -0.91
+    }
+    steer_calibration{
+      speed : 3.9
+      angle : 0
+      torque : 0
+    }
+    steer_calibration{
+      speed : 3.9
+      angle : 0.69
+      torque : 0.29
+    }
+    steer_calibration{
+      speed : 3.9
+      angle : 66.94
+      torque : 1.15
+    }
+    steer_calibration{
+      speed : 3.9
+      angle : 165.61
+      torque :1.43
+    }
+    steer_calibration{
+      speed :3.9
+      angle : 195.37
+      torque : 1.73
+    }
+    steer_calibration{
+      speed : 3.9
+      angle : 223.98
+      torque : 1.98
+    }
+    steer_calibration{
+      speed : 3.9
+      angle : 255.58
+      torque : 1.98
+    }
+    steer_calibration{
+      speed : 3.9
+      angle : 292.49
+      torque : 2.44
+    }
+    steer_calibration{
+      speed : 3.9
+      angle :315.52
+      torque : 2.62
+    }
+    steer_calibration{
+      speed : 3.9
+      angle : 333.68
+      torque :2.66
+    }
+    steer_calibration{
+      speed : 4.1
+      angle : -366.24
+      torque :-2.68
+    }
+    steer_calibration{
+      speed : 4.1
+      angle : -342.67
+      torque :-2.37
+    }
+    steer_calibration{
+      speed : 4.1
+      angle : -316.83
+      torque :-2.36
+    }
+    steer_calibration{
+      speed : 4.1
+      angle : -279.7
+      torque :-2.22
+    }
+    steer_calibration{
+      speed : 4.1
+      angle : -258.82
+      torque :-2.18
+    }
+    steer_calibration{
+      speed : 4.1
+      angle : -225.1
+      torque :-2.08
+    }
+    steer_calibration{
+      speed : 4.1
+      angle : -193.98
+      torque :-1.99
+    }
+    steer_calibration{
+      speed : 4.1
+      angle : -164.75
+      torque :-1.94
+    }
+    steer_calibration{
+      speed : 4.1
+      angle : -135.93
+      torque :-1.87
+    }
+    steer_calibration{
+      speed : 4.1
+      angle : -97.17
+      torque :-1.56
+    }
+    steer_calibration{
+      speed : 4.1
+      angle : -73.83
+      torque :-1.26
+    }
+    steer_calibration{
+      speed : 4.1
+      angle : -44.91
+      torque :-0.66
+    }
+    steer_calibration{
+      speed : 4.1
+      angle : -15.15
+      torque :-0.32
+    }
+    steer_calibration{
+      speed : 4.1
+      angle : 0
+      torque :0
+    }
+    steer_calibration{
+      speed : 4.1
+      angle : 66.01
+      torque :0.41
+    }
+    steer_calibration{
+      speed : 4.1
+      angle : 105.22
+      torque :1.14
+    }
+    steer_calibration{
+      speed : 4.1
+      angle : 135.78
+      torque :1.31
+    }
+    steer_calibration{
+      speed : 4.1
+      angle : 156.7
+      torque :1.54
+    }
+    steer_calibration{
+      speed : 4.1
+      angle : 206.18
+      torque :2.05
+    }
+    steer_calibration{
+      speed : 4.1
+      angle : 220.91
+      torque :2.27
+    }
+    steer_calibration{
+      speed : 4.1
+      angle : 279.95
+      torque :2.23
+    }
+    steer_calibration{
+      speed : 4.1
+      angle : 349.56
+      torque :2.4
+    }
+    steer_calibration{
+      speed : 4.1
+      angle : 374.06
+      torque :2.57
+    }
+    steer_calibration{
+      speed : 4.29
+      angle : -379.51
+      torque :-2.68
+    }
+    steer_calibration{
+      speed : 4.29
+      angle : -346.18
+      torque :-2.54
+    }
+    steer_calibration{
+      speed : 4.29
+      angle : -94.2
+      torque :-1.24
+    }
+    steer_calibration{
+      speed : 4.29
+      angle : -81.4
+      torque :-0.96
+    }
+    steer_calibration{
+      speed : 4.29
+      angle : 0
+      torque :0
+    }
+    steer_calibration{
+      speed : 4.29
+      angle : 64.14
+      torque :0.87
+    }
+    steer_calibration{
+      speed : 4.29
+      angle : 139.04
+      torque :1.34
+    }
+    steer_calibration{
+      speed : 4.29
+      angle : 165.49
+      torque :1.87
+    }
+    steer_calibration{
+      speed : 4.29
+      angle : 191.32
+      torque :2.03
+    }
+    steer_calibration{
+      speed : 4.29
+      angle : 225.84
+      torque :2.46
+    }
+    steer_calibration{
+      speed : 4.29
+      angle : 255.62
+      torque :2.51
+    }
+    steer_calibration{
+      speed : 4.29
+      angle : 275.42
+      torque :2.52
+    }
+    steer_calibration{
+      speed : 4.29
+      angle : 320.37
+      torque :2.72
+    }
+    steer_calibration{
+      speed : 4.29
+      angle : 332.82
+      torque :2.74
+    }
+    steer_calibration{
+      speed : 4.29
+      angle : 364.81
+      torque :2.96
+    }
+    steer_calibration{
+      speed : 4.51
+      angle : -368.13
+      torque :-2.92
+    }
+    steer_calibration{
+      speed : 4.51
+      angle : -342.02
+      torque :-2.82
+    }
+    steer_calibration{
+      speed : 4.51
+      angle : -315.33
+      torque :-2.55
+    }
+    steer_calibration{
+      speed : 4.51
+      angle : -284.72
+      torque :-2.27
+    }
+    steer_calibration{
+      speed : 4.51
+
+      angle : -254.6
+      torque :-2.06
+    }
+    steer_calibration{
+      speed : 4.51
+      angle : -224.51
+      torque :-1.78
+    }
+    steer_calibration{
+      speed : 4.51
+      angle : -194.66
+      torque :-1.41
+    }
+    steer_calibration{
+      speed : 4.51
+      angle : -165.15
+      torque :-1.06
+    }
+    steer_calibration{
+      speed : 4.51
+      angle : -66.08
+      torque :-0.74
+    }
+    steer_calibration{
+      speed : 4.51
+      angle : 0
+      torque :0
+    }
+    steer_calibration{
+      speed : 4.51
+      angle : 48.61
+      torque :0.56
+    }
+    steer_calibration{
+      speed : 4.51
+      angle : 68.54
+      torque :0.81
+    }
+    steer_calibration{
+      speed : 4.51
+      angle : 104.86
+      torque :1.19
+    }
+    steer_calibration{
+      speed : 4.51
+      angle :123.49
+       torque :1.35
+    }
+    steer_calibration{
+      speed : 4.51
+      angle : 337.52
+      torque :2.66
+    }
+    steer_calibration{
+      speed : 4.51
+      angle : 380.09
+      torque :3
+    }
+    steer_calibration{
+      speed : 4.69
+      angle : -336.61
+      torque :-2.79
+    }
+    steer_calibration{
+      speed : 4.69
+      angle : -329.55
+      torque :-2.62
+    }
+    steer_calibration{
+      speed : 4.69
+      angle : -250.18
+      torque :-2.55
+    }
+    steer_calibration{
+      speed : 4.69
+      angle : -225.03
+      torque :-2.27
+    }
+    steer_calibration{
+      speed : 4.69
+      angle : -193.87
+      torque :-2.02
+    }
+    steer_calibration{
+      speed : 4.69
+      angle : -165.05
+      torque :-1.65
+    }
+    steer_calibration{
+      speed : 4.69
+      angle : -137.58
+      torque :-1.51
+    }
+    steer_calibration{
+      speed : 4.69
+      angle : -104.41
+      torque :-1.13
+    }
+    steer_calibration{
+      speed : 4.69
+      angle : -74.55
+      torque :-0.9
+    }
+    steer_calibration{
+      speed : 4.69
+      angle : -46.3
+      torque :-0.47
+    }
+    steer_calibration{
+      speed : 4.69
+      angle : 0
+      torque :0
+    }
+    steer_calibration{
+      speed : 4.69
+      angle : 15.11
+      torque :0.28
+    }
+    steer_calibration{
+      speed : 4.69
+      angle : 34.33
+      torque :0.44
+    }
+    steer_calibration{
+      speed : 4.69
+      angle : 353.86
+      torque :3.04
+    }
+    steer_calibration{
+      speed : 4.69
+      angle : 362.42
+      torque :3.08
+    }
+    steer_calibration{
+      speed : 4.85
+      angle : -317.72
+      torque :-2.88
+    }
+    steer_calibration{
+      speed : 4.85
+      angle : -283.76
+      torque :-2.8
+    }
+    steer_calibration{
+      speed : 4.85
+      angle : -264.81
+      torque :-2.8
+    }
+    steer_calibration{
+      speed : 4.85
+      angle : 0
+      torque :0
+    }
+    steer_calibration{
+      speed : 4.85
+      angle : 7.65
+      torque :0.88
+    }
+  }
+}
+lon_controller_conf {
+  ts: 0.01
+  brake_deadzone: 10
+  throttle_deadzone: 10.0
+  speed_controller_input_limit: 2.0
+  station_error_limit: 2.0
+  preview_window: 20.0
+  standstill_acceleration: -0.2
+  station_pid_conf {
+    integrator_enable: false
+    integrator_saturation_level: 0.3
+    kp: 0.2
+    ki: 0.0
+    kd: 0.0
+  }
+  low_speed_pid_conf {
+    integrator_enable: true
+    integrator_saturation_level: 0.3
+    kp: 0.5
+    ki: 0.1
+    kd: 0.0
+  }
+  high_speed_pid_conf {
+    integrator_enable: true
+    integrator_saturation_level: 0.3
+    kp: 0.3
+    ki: 0.1
+    kd: 0.0
+  }
+  switch_speed: 6.0
+  pitch_angle_filter_conf {
+    cutoff_freq: 5
+  }
+  calibration_table {
+   calibration {
+      speed: 0.0
+      acceleration: -2.51
+      command: -28.0
+    }
+    calibration {
+      speed: 0.0
+      acceleration: -1.84
+      command: -23.0
+    }
+    calibration {
+      speed: 0.0
+      acceleration: -1.58
+      command: -20.0
+    }
+    calibration {
+      speed: 0.0
+      acceleration: -1.35
+      command: -18.0
+    }
+    calibration {
+      speed: 0.0
+      acceleration: -0.97
+      command: -16.0
+    }
+    calibration {
+      speed: 0.0
+      acceleration: -0.74
+      command: -15.0
+    }
+    calibration {
+      speed: 0.0
+      acceleration: -0.44
+      command: -11.0
+    }
+    calibration {
+      speed: 0.0
+      acceleration: 0.21
+      command: 13.0
+    }
+    calibration {
+      speed: 0.0
+      acceleration: 0.3
+      command: 15.0
+    }
+    calibration {
+      speed: 0.0
+      acceleration: 0.42
+      command: 18.0
+    }
+    calibration {
+      speed: 0.0
+      acceleration: 0.62
+      command: 21.0
+    }
+    calibration {
+      speed: 0.0
+      acceleration: 0.83
+      command: 25.0
+    }
+    calibration {
+      speed: 0.0
+      acceleration: 1.12
+      command: 29.0
+    }
+    calibration {
+      speed: 0.0
+      acceleration: 1.29
+      command: 33.0
+    }
+    calibration {
+      speed: 0.2
+      acceleration: -2.51
+      command: -28.0
+    }
+    calibration {
+      speed: 0.2
+      acceleration: -1.84
+      command: -23.0
+    }
+    calibration {
+      speed: 0.2
+      acceleration: -1.58
+      command: -20.0
+    }
+    calibration {
+      speed: 0.2
+      acceleration: -1.35
+      command: -18.0
+    }
+    calibration {
+      speed: 0.2
+      acceleration: -0.97
+      command: -16.0
+    }
+    calibration {
+      speed: 0.2
+      acceleration: -0.74
+      command: -15.0
+    }
+    calibration {
+      speed: 0.2
+      acceleration: -0.44
+      command: -11.0
+    }
+    calibration {
+      speed: 0.2
+      acceleration: 0.21
+      command: 13.0
+    }
+    calibration {
+      speed: 0.2
+      acceleration: 0.3
+      command: 15.0
+    }
+    calibration {
+      speed: 0.2
+      acceleration: 0.42
+      command: 18.0
+    }
+    calibration {
+      speed: 0.2
+      acceleration: 0.62
+      command: 21.0
+    }
+    calibration {
+      speed: 0.2
+      acceleration: 0.83
+      command: 25.0
+    }
+    calibration {
+      speed: 0.2
+      acceleration: 1.12
+      command: 29.0
+    }
+    calibration {
+      speed: 0.2
+      acceleration: 1.29
+      command: 33.0
+    }
+    calibration {
+      speed: 0.4
+      acceleration: -2.51
+      command: -28.0
+    }
+    calibration {
+      speed: 0.4
+      acceleration: -1.84
+      command: -23.0
+    }
+    calibration {
+      speed: 0.4
+      acceleration: -1.58
+      command: -20.0
+    }
+    calibration {
+      speed: 0.4
+      acceleration: -1.35
+      command: -18.0
+    }
+    calibration {
+      speed: 0.4
+      acceleration: -0.97
+      command: -16.0
+    }
+    calibration {
+      speed: 0.4
+      acceleration: -0.74
+      command: -15.0
+    }
+    calibration {
+      speed: 0.4
+      acceleration: -0.44
+      command: -11.0
+    }
+    calibration {
+      speed: 0.4
+      acceleration: 0.21
+      command: 13.0
+    }
+    calibration {
+      speed: 0.4
+      acceleration: 0.3
+      command: 15.0
+    }
+    calibration {
+      speed: 0.4
+      acceleration: 0.42
+      command: 18.0
+    }
+    calibration {
+      speed: 0.4
+      acceleration: 0.62
+      command: 21.0
+    }
+    calibration {
+      speed: 0.4
+      acceleration: 0.83
+      command: 25.0
+    }
+    calibration {
+      speed: 0.4
+      acceleration: 1.12
+      command: 29.0
+    }
+    calibration {
+      speed: 0.4
+      acceleration: 1.29
+      command: 33.0
+    }
+    calibration {
+      speed: 0.6
+      acceleration: -2.51
+      command: -28.0
+    }
+    calibration {
+      speed: 0.6
+      acceleration: -1.84
+      command: -23.0
+    }
+    calibration {
+      speed: 0.6
+      acceleration: -1.58
+      command: -20.0
+    }
+    calibration {
+      speed: 0.6
+      acceleration: -1.35
+      command: -18.0
+    }
+    calibration {
+      speed: 0.6
+      acceleration: -0.97
+      command: -16.0
+    }
+    calibration {
+      speed: 0.6
+      acceleration: -0.74
+      command: -15.0
+    }
+    calibration {
+      speed: 0.6
+      acceleration: -0.44
+      command: -11.0
+    }
+    calibration {
+      speed: 0.6
+      acceleration: 0.21
+      command: 13.0
+    }
+    calibration {
+      speed: 0.6
+      acceleration: 0.3
+      command: 15.0
+    }
+    calibration {
+      speed: 0.6
+      acceleration: 0.42
+      command: 18.0
+    }
+    calibration {
+      speed: 0.6
+      acceleration: 0.62
+      command: 21.0
+    }
+    calibration {
+      speed: 0.6
+      acceleration: 0.83
+      command: 25.0
+    }
+    calibration {
+      speed: 0.6
+      acceleration: 1.12
+      command: 29.0
+    }
+    calibration {
+      speed: 0.6
+      acceleration: 1.29
+      command: 33.0
+    }
+    calibration {
+      speed: 0.8
+      acceleration: -2.51
+      command: -28.0
+    }
+    calibration {
+      speed: 0.8
+      acceleration: -1.84
+      command: -23.0
+    }
+    calibration {
+      speed: 0.8
+      acceleration: -1.58
+      command: -20.0
+    }
+    calibration {
+      speed: 0.8
+      acceleration: -1.35
+      command: -18.0
+    }
+    calibration {
+      speed: 0.8
+      acceleration: -0.97
+      command: -16.0
+    }
+    calibration {
+      speed: 0.8
+      acceleration: -0.74
+      command: -15.0
+    }
+    calibration {
+      speed: 0.8
+      acceleration: -0.44
+      command: -11.0
+    }
+    calibration {
+      speed: 0.8
+      acceleration: 0.21
+      command: 13.0
+    }
+    calibration {
+      speed: 0.8
+      acceleration: 0.3
+      command: 15.0
+    }
+    calibration {
+      speed: 0.8
+      acceleration: 0.42
+      command: 18.0
+    }
+    calibration {
+      speed: 0.8
+      acceleration: 0.62
+      command: 21.0
+    }
+    calibration {
+      speed: 0.8
+      acceleration: 0.83
+      command: 25.0
+    }
+    calibration {
+      speed: 0.8
+      acceleration: 1.12
+      command: 29.0
+    }
+    calibration {
+      speed: 0.8
+      acceleration: 1.29
+      command: 33.0
+    }
+    calibration {
+      speed: 1.0
+      acceleration: -2.51
+      command: -28.0
+    }
+    calibration {
+      speed: 1.0
+      acceleration: -1.84
+      command: -23.0
+    }
+    calibration {
+      speed: 1.0
+      acceleration: -1.58
+      command: -20.0
+    }
+    calibration {
+      speed: 1.0
+      acceleration: -1.35
+      command: -18.0
+    }
+    calibration {
+      speed: 1.0
+      acceleration: -0.97
+      command: -16.0
+    }
+    calibration {
+      speed: 1.0
+      acceleration: -0.74
+      command: -15.0
+    }
+    calibration {
+      speed: 1.0
+      acceleration: -0.44
+      command: -11.0
+    }
+    calibration {
+      speed: 1.0
+      acceleration: 0.3
+      command: 15.0
+    }
+    calibration {
+      speed: 1.0
+      acceleration: 0.42
+      command: 18.0
+    }
+    calibration {
+      speed: 1.0
+      acceleration: 0.62
+      command: 21.0
+    }
+    calibration {
+      speed: 1.0
+      acceleration: 0.83
+      command: 25.0
+    }
+    calibration {
+      speed: 1.0
+      acceleration: 1.12
+      command: 29.0
+    }
+    calibration {
+      speed: 1.0
+      acceleration: 1.29
+      command: 33.0
+    }
+    calibration {
+      speed: 1.2
+      acceleration: -2.51
+      command: -28.0
+    }
+    calibration {
+      speed: 1.2
+      acceleration: -1.84
+      command: -23.0
+    }
+    calibration {
+      speed: 1.2
+      acceleration: -1.58
+      command: -20.0
+    }
+    calibration {
+      speed: 1.2
+      acceleration: -1.35
+      command: -18.0
+    }
+    calibration {
+      speed: 1.2
+      acceleration: -0.97
+      command: -16.0
+    }
+    calibration {
+      speed: 1.2
+      acceleration: 0.42
+      command: 18.0
+    }
+    calibration {
+      speed: 1.2
+      acceleration: 0.62
+      command: 21.0
+    }
+    calibration {
+      speed: 1.2
+      acceleration: 0.83
+      command: 25.0
+    }
+    calibration {
+      speed: 1.2
+      acceleration: 1.12
+      command: 29.0
+    }
+    calibration {
+      speed: 1.2
+      acceleration: 1.29
+      command: 33.0
+    }
+    calibration {
+      speed: 1.4
+      acceleration: -2.51
+      command: -28.0
+    }
+    calibration {
+      speed: 1.4
+      acceleration: -1.84
+      command: -23.0
+    }
+    calibration {
+      speed: 1.4
+      acceleration: -1.58
+      command: -20.0
+    }
+    calibration {
+      speed: 1.4
+      acceleration: -1.35
+      command: -18.0
+    }
+    calibration {
+      speed: 1.4
+      acceleration: -0.97
+      command: -16.0
+    }
+    calibration {
+      speed: 1.4
+      acceleration: 0.42
+      command: 18.0
+    }
+    calibration {
+      speed: 1.4
+      acceleration: 0.62
+      command: 21.0
+    }
+    calibration {
+      speed: 1.4
+      acceleration: 0.83
+      command: 25.0
+    }
+    calibration {
+      speed: 1.4
+      acceleration: 1.12
+      command: 29.0
+    }
+    calibration {
+      speed: 1.4
+      acceleration: 1.29
+      command: 33.0
+    }
+    calibration {
+      speed: 1.6
+      acceleration: -2.51
+      command: -28.0
+    }
+    calibration {
+      speed: 1.6
+      acceleration: -1.84
+      command: -23.0
+    }
+    calibration {
+      speed: 1.6
+      acceleration: -1.58
+      command: -20.0
+    }
+    calibration {
+      speed: 1.6
+      acceleration: -1.35
+      command: -18.0
+    }
+    calibration {
+      speed: 1.6
+      acceleration: -0.97
+      command: -16.0
+    }
+    calibration {
+      speed: 1.6
+      acceleration: 0.42
+      command: 18.0
+    }
+    calibration {
+      speed: 1.6
+      acceleration: 0.62
+      command: 21.0
+    }
+    calibration {
+      speed: 1.6
+      acceleration: 0.83
+      command: 25.0
+    }
+    calibration {
+      speed: 1.6
+      acceleration: 1.12
+      command: 29.0
+    }
+    calibration {
+      speed: 1.6
+      acceleration: 1.29
+      command: 33.0
+    }
+    calibration {
+      speed: 1.8
+      acceleration: -2.51
+      command: -28.0
+    }
+    calibration {
+      speed: 1.8
+      acceleration: -1.84
+      command: -23.0
+    }
+    calibration {
+      speed: 1.8
+      acceleration: -1.58
+      command: -20.0
+    }
+    calibration {
+      speed: 1.8
+      acceleration: -1.35
+      command: -18.0
+    }
+    calibration {
+      speed: 1.8
+      acceleration: -0.97
+      command: -16.0
+    }
+    calibration {
+      speed: 1.8
+      acceleration: 0.42
+      command: 18.0
+    }
+    calibration {
+      speed: 1.8
+      acceleration: 0.62
+      command: 21.0
+    }
+    calibration {
+      speed: 1.8
+      acceleration: 0.83
+      command: 25.0
+    }
+    calibration {
+      speed: 1.8
+      acceleration: 1.12
+      command: 29.0
+    }
+    calibration {
+      speed: 1.8
+      acceleration: 1.29
+      command: 33.0
+    }
+    calibration {
+      speed: 2.0
+      acceleration: -2.51
+      command: -28.0
+    }
+    calibration {
+      speed: 2.0
+      acceleration: -1.84
+      command: -23.0
+    }
+    calibration {
+      speed: 2.0
+      acceleration: -1.58
+      command: -20.0
+    }
+    calibration {
+      speed: 2.0
+      acceleration: -1.35
+      command: -18.0
+    }
+    calibration {
+      speed: 2.0
+      acceleration: -0.97
+      command: -16.0
+    }
+    calibration {
+      speed: 2.0
+      acceleration: 0.42
+      command: 18.0
+    }
+    calibration {
+      speed: 2.0
+      acceleration: 0.62
+      command: 21.0
+    }
+    calibration {
+      speed: 2.0
+      acceleration: 0.83
+      command: 25.0
+    }
+    calibration {
+      speed: 2.0
+      acceleration: 1.12
+      command: 29.0
+    }
+    calibration {
+      speed: 2.0
+      acceleration: 1.29
+      command: 33.0
+    }
+    calibration {
+      speed: 2.2
+      acceleration: -2.51
+      command: -28.0
+    }
+    calibration {
+      speed: 2.2
+      acceleration: -1.84
+      command: -23.0
+    }
+    calibration {
+      speed: 2.2
+      acceleration: -1.58
+      command: -20.0
+    }
+    calibration {
+      speed: 2.2
+      acceleration: -1.35
+      command: -18.0
+    }
+    calibration {
+      speed: 2.2
+      acceleration: 0.62
+      command: 21.0
+    }
+    calibration {
+      speed: 2.2
+      acceleration: 0.83
+      command: 25.0
+    }
+    calibration {
+      speed: 2.2
+      acceleration: 1.12
+      command: 29.0
+    }
+    calibration {
+      speed: 2.2
+      acceleration: 1.29
+      command: 33.0
+    }
+    calibration {
+      speed: 2.4
+      acceleration: -2.51
+      command: -28.0
+    }
+    calibration {
+      speed: 2.4
+      acceleration: -1.84
+      command: -23.0
+    }
+    calibration {
+      speed: 2.4
+      acceleration: -1.58
+      command: -20.0
+    }
+    calibration {
+      speed: 2.4
+      acceleration: -1.35
+      command: -18.0
+    }
+    calibration {
+      speed: 2.4
+      acceleration: 0.62
+      command: 21.0
+    }
+    calibration {
+      speed: 2.4
+      acceleration: 0.83
+      command: 25.0
+    }
+    calibration {
+      speed: 2.4
+      acceleration: 1.12
+      command: 29.0
+    }
+    calibration {
+      speed: 2.4
+      acceleration: 1.29
+      command: 33.0
+    }
+    calibration {
+      speed: 2.6
+      acceleration: -2.51
+      command: -28.0
+    }
+    calibration {
+      speed: 2.6
+      acceleration: -1.84
+      command: -23.0
+    }
+    calibration {
+      speed: 2.6
+      acceleration: -1.58
+      command: -20.0
+    }
+    calibration {
+      speed: 2.6
+      acceleration: -1.35
+      command: -18.0
+    }
+    calibration {
+      speed: 2.6
+      acceleration: 0.62
+      command: 21.0
+    }
+    calibration {
+      speed: 2.6
+      acceleration: 0.83
+      command: 25.0
+    }
+    calibration {
+      speed: 2.6
+      acceleration: 1.12
+      command: 29.0
+    }
+    calibration {
+      speed: 2.6
+      acceleration: 1.29
+      command: 33.0
+    }
+    calibration {
+      speed: 2.8
+      acceleration: -2.51
+      command: -28.0
+    }
+    calibration {
+      speed: 2.8
+      acceleration: -1.84
+      command: -23.0
+    }
+    calibration {
+      speed: 2.8
+      acceleration: -1.58
+      command: -20.0
+    }
+    calibration {
+      speed: 2.8
+      acceleration: -1.35
+      command: -18.0
+    }
+    calibration {
+      speed: 2.8
+      acceleration: 0.62
+      command: 21.0
+    }
+    calibration {
+      speed: 2.8
+      acceleration: 0.83
+      command: 25.0
+    }
+    calibration {
+      speed: 2.8
+      acceleration: 1.12
+      command: 29.0
+    }
+    calibration {
+      speed: 2.8
+      acceleration: 1.29
+      command: 33.0
+    }
+    calibration {
+      speed: 3.0
+      acceleration: -2.51
+      command: -28.0
+    }
+    calibration {
+      speed: 3.0
+      acceleration: -1.84
+      command: -23.0
+    }
+    calibration {
+      speed: 3.0
+      acceleration: -1.58
+      command: -20.0
+    }
+    calibration {
+      speed: 3.0
+      acceleration: -1.35
+      command: -18.0
+    }
+    calibration {
+      speed: 3.0
+      acceleration: 0.62
+      command: 21.0
+    }
+    calibration {
+      speed: 3.0
+      acceleration: 0.83
+      command: 25.0
+    }
+    calibration {
+      speed: 3.0
+      acceleration: 1.12
+      command: 29.0
+    }
+    calibration {
+      speed: 3.0
+      acceleration: 1.29
+      command: 33.0
+    }
+    calibration {
+      speed: 3.2
+      acceleration: -2.51
+      command: -28.0
+    }
+    calibration {
+      speed: 3.2
+      acceleration: -1.84
+      command: -23.0
+    }
+    calibration {
+      speed: 3.2
+      acceleration: -1.58
+      command: -20.0
+    }
+    calibration {
+      speed: 3.2
+      acceleration: -1.35
+      command: -18.0
+    }
+    calibration {
+      speed: 3.2
+      acceleration: 0.83
+      command: 25.0
+    }
+    calibration {
+      speed: 3.2
+      acceleration: 1.12
+      command: 29.0
+    }
+    calibration {
+      speed: 3.2
+      acceleration: 1.29
+      command: 33.0
+    }
+    calibration {
+      speed: 3.4
+      acceleration: -2.51
+      command: -28.0
+    }
+    calibration {
+      speed: 3.4
+      acceleration: -1.84
+      command: -23.0
+    }
+    calibration {
+      speed: 3.4
+      acceleration: -1.58
+      command: -20.0
+    }
+    calibration {
+      speed: 3.4
+      acceleration: 0.83
+      command: 25.0
+    }
+    calibration {
+      speed: 3.4
+      acceleration: 1.12
+      command: 29.0
+    }
+    calibration {
+      speed: 3.4
+      acceleration: 1.29
+      command: 33.0
+    }
+    calibration {
+      speed: 3.6
+      acceleration: -2.51
+      command: -28.0
+    }
+    calibration {
+      speed: 3.6
+      acceleration: -1.84
+      command: -23.0
+    }
+    calibration {
+      speed: 3.6
+      acceleration: -1.58
+      command: -20.0
+    }
+    calibration {
+      speed: 3.6
+      acceleration: 0.83
+      command: 25.0
+    }
+    calibration {
+      speed: 3.6
+      acceleration: 1.12
+      command: 29.0
+    }
+    calibration {
+      speed: 3.6
+      acceleration: 1.29
+      command: 33.0
+    }
+    calibration {
+      speed: 3.8
+      acceleration: -2.51
+      command: -28.0
+    }
+    calibration {
+      speed: 3.8
+      acceleration: -1.84
+      command: -23.0
+    }
+    calibration {
+      speed: 3.8
+      acceleration: -1.58
+      command: -20.0
+    }
+    calibration {
+      speed: 3.8
+      acceleration: 0.83
+      command: 25.0
+    }
+    calibration {
+      speed: 3.8
+      acceleration: 1.12
+      command: 29.0
+    }
+    calibration {
+      speed: 3.8
+      acceleration: 1.29
+      command: 33.0
+    }
+    calibration {
+      speed: 4.0
+      acceleration: -2.51
+      command: -28.0
+    }
+    calibration {
+      speed: 4.0
+      acceleration: -1.84
+      command: -23.0
+    }
+    calibration {
+      speed: 4.0
+      acceleration: -1.58
+      command: -20.0
+    }
+    calibration {
+      speed: 4.0
+      acceleration: 1.12
+      command: 29.0
+    }
+    calibration {
+      speed: 4.0
+      acceleration: 1.29
+      command: 33.0
+    }
+    calibration {
+      speed: 4.2
+      acceleration: -2.51
+      command: -28.0
+    }
+    calibration {
+      speed: 4.2
+      acceleration: -1.84
+      command: -23.0
+    }
+    calibration {
+      speed: 4.2
+      acceleration: -1.58
+      command: -20.0
+    }
+    calibration {
+      speed: 4.2
+      acceleration: 1.12
+      command: 29.0
+    }
+    calibration {
+      speed: 4.2
+      acceleration: 1.29
+      command: 33.0
+    }
+    calibration {
+      speed: 4.4
+      acceleration: -2.51
+      command: -28.0
+    }
+    calibration {
+      speed: 4.4
+      acceleration: -1.84
+      command: -23.0
+    }
+    calibration {
+      speed: 4.4
+      acceleration: 1.12
+      command: 29.0
+    }
+    calibration {
+      speed: 4.4
+      acceleration: 1.29
+      command: 33.0
+    }
+    calibration {
+      speed: 4.6
+      acceleration: -2.51
+      command: -28.0
+    }
+    calibration {
+      speed: 4.6
+      acceleration: -1.84
+      command: -23.0
+    }
+    calibration {
+      speed: 4.6
+      acceleration: 1.12
+      command: 29.0
+    }
+    calibration {
+      speed: 4.6
+      acceleration: 1.29
+      command: 33.0
+    }
+    calibration {
+      speed: 4.8
+      acceleration: -2.51
+      command: -28.0
+    }
+    calibration {
+      speed: 4.8
+      acceleration: -1.84
+      command: -23.0
+    }
+    calibration {
+      speed: 4.8
+      acceleration: 1.12
+      command: 29.0
+    }
+    calibration {
+      speed: 4.8
+      acceleration: 1.29
+      command: 33.0
+    }
+    calibration {
+      speed: 5.0
+      acceleration: -2.51
+      command: -28.0
+    }
+    calibration {
+      speed: 5.0
+      acceleration: -1.84
+      command: -23.0
+    }
+    calibration {
+      speed: 5.0
+      acceleration: 1.12
+      command: 29.0
+    }
+    calibration {
+      speed: 5.0
+      acceleration: 1.29
+      command: 33.0
+    }
+    calibration {
+      speed: 5.2
+      acceleration: -2.51
+      command: -28.0
+    }
+    calibration {
+      speed: 5.2
+      acceleration: -1.84
+      command: -23.0
+    }
+    calibration {
+      speed: 5.2
+      acceleration: 1.29
+      command: 33.0
+    }
+    calibration {
+      speed: 5.4
+      acceleration: -2.51
+      command: -28.0
+    }
+    calibration {
+      speed: 5.4
+      acceleration: -1.84
+      command: -23.0
+    }
+    calibration {
+      speed: 5.4
+      acceleration: 1.29
+      command: 33.0
+    }
+    calibration {
+      speed: 5.6
+      acceleration: -2.51
+      command: -28.0
+    }
+    calibration {
+      speed: 5.6
+      acceleration: 1.29
+      command: 33.0
+    }
+    calibration {
+      speed: 5.8
+      acceleration: -2.51
+      command: -28.0
+    }
+    calibration {
+      speed: 5.8
+      acceleration: 1.29
+      command: 33.0
+    }
+    calibration {
+      speed: 6.0
+      acceleration: -2.51
+      command: -28.0
+    }
+    calibration {
+      speed: 6.0
+      acceleration: 1.29
+      command: 33.0
+    }
+    calibration {
+      speed: 6.2
+      acceleration: -2.51
+      command: -28.0
+    }
+    calibration {
+      speed: 6.4
+      acceleration: -2.51
+      command: -28.0
+    }
+  }
+}
