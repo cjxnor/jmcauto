@@ -68,9 +68,8 @@ message AdapterConfig {
     VELODYNE_RAW = 61;
     POINT_CLOUD_FUSION = 62;
     REMOTE_CONTROL = 63;
-    CONTI_RADAR_FRONT = 64;
-    CONTI_RADAR_LEFT = 65;
-    CONTI_RADAR_RIGHT = 66;
+    AVP_PAD = 64 ;
+    AVP_CONTROL_COMMAND = 65 ;
   }
   enum Mode {
     RECEIVE_ONLY = 0;

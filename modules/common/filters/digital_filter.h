@@ -37,6 +37,7 @@ namespace common {
  * @brief The DigitalFilter class is used to pass signals with a frequency
  * lower than a certain cutoff frequency and attenuates signals with
  * frequencies higher than the cutoff frequency.
+ * 低通，衰减高于截止频率的信号
  */
 class DigitalFilter {
  public:
