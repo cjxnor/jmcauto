@@ -56,9 +56,9 @@
 #include "modules/prediction/proto/prediction_obstacle.pb.h"
 #include "modules/routing/proto/routing.pb.h"
 #include "modules/remotecontrol/proto/remote_control.pb.h"
-
 #include "modules/common/adapters/adapter.h"
-
+#include "modules/avp_control/proto/control_cmd.pb.h"
+#include "modules/avp_control/proto/pad_msg.pb.h"
 /**
  * @file message_adapters.h
  * @namespace jmc_auto::common::adapter
@@ -142,6 +142,9 @@ using PointCloudRaw1Adapter = Adapter<::sensor_msgs::PointCloud2>;
 using PointCloudFusionAdapter = Adapter<::sensor_msgs::PointCloud2>;
 //for remotecontrol
 using RemoteControlAdapter = Adapter<::jmc_auto::remote::RemoteControl>;   
+//for avp control
+using Avp_ControlCommandAdapter = Adapter<avp_control::ControlCommand>;
+using Avp_PadAdapter = Adapter<avp_control::PadMessage>;
 }  // namespace adapter
 }  // namespace common
 }  // namespace jmc_auto
