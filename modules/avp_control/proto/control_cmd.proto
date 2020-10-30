@@ -54,18 +54,18 @@ message ControlCommand {
 message SimpleLongitudinalDebug {
   optional double station_reference = 1;//参考位置
   optional double station_error = 2;//位置误差
-  //optional double station_error_limited = 3;
-  //optional double preview_station_error = 4;
+  optional double station_error_limited = 3;
+  optional double preview_station_error = 4;
   optional double speed_reference = 5;//参考速度
-  optional double speed_lookup = 14;//实际速度
-  optional double speed_error = 6;
-  //optional double speed_controller_input_limited = 7;
-  //optional double preview_speed_reference = 8;
-  //optional double preview_speed_error = 9;
-  //optional double preview_acceleration_reference = 10;
-  optional double acceleration_cmd_closeloop = 11;
-  optional double acceleration_cmd = 12;
-  optional double acceleration_lookup = 13;
+  optional double speed_lookup = 6;//实际速度
+  optional double speed_error = 7;
+  optional double speed_controller_input_limited = 8;
+  optional double preview_speed_reference = 9;
+  optional double preview_speed_error = 10;
+  optional double preview_acceleration_reference = 11;
+  optional double acceleration_cmd_closeloop = 12;
+  optional double acceleration_cmd = 13;
+  optional double acceleration_lookup = 14;
   
   //optional double calibration_value = 15;
   //optional double throttle_cmd = 16;

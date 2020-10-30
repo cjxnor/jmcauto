@@ -63,7 +63,7 @@ cc_library(
     ],
     deps = [
         "//modules/common:log",
-        "//modules/avp_control/proto:control_proto",
+        "//modules/avp_control/proto:avpcontrol_proto",
     ],
 )
 

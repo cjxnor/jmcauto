@@ -309,6 +309,9 @@ class AdapterManager {
 
   //for remotecontrol
   REGISTER_ADAPTER(RemoteControl); 
+  //for avpcontrol
+  REGISTER_ADAPTER(Avp_ControlCommand);
+  REGISTER_ADAPTER(Avp_Pad);
   DECLARE_SINGLETON(AdapterManager);
 };
 

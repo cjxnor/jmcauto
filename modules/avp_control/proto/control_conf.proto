@@ -23,16 +23,16 @@ message ControlConf {
   optional double hard_estop_brake_acceleration = 7 ;
   repeated ControllerType active_controllers = 8;
   optional int32 max_steering_angle = 9;
-  optional double max_status_interval_sec = 9;
+  optional double max_status_interval_sec = 10;
   
-  optional jmc_auto.avp_control.LatControllerConf lat_controller_conf = 10;
-  optional jmc_auto.avp_control.LonControllerConf lon_controller_conf = 11;
+  optional jmc_auto.avp_control.LatControllerConf lat_controller_conf = 11;
+  optional jmc_auto.avp_control.LonControllerConf lon_controller_conf = 12;
 
-  optional double trajectory_period = 12;
-  optional double chassis_period = 13;
-  optional double localization_period = 14;
+  optional double trajectory_period = 13;
+  optional double chassis_period = 14;
+  optional double localization_period = 15;
 
-  optional double minimum_speed_resolution = 15;//最小速度分辨率
+  optional double minimum_speed_resolution = 16;//最小速度分辨率
 
   optional double query_relative_time = 17;
   optional double minimum_speed_protection = 18;

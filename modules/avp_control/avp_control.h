@@ -8,8 +8,8 @@
 #include <string>
 #include "modules/canbus/proto/chassis.pb.h"
 #include "modules/common/monitor_log/monitor_log_buffer.h"
-#include "modules/avp_control/proto/avp_control_cmd.pb.h"
-#include "modules/avp_control/proto/avp_control_conf.pb.h"
+#include "modules/avp_control/proto/control_cmd.pb.h"
+#include "modules/avp_control/proto/control_conf.pb.h"
 #include "modules/avp_control/proto/pad_msg.pb.h"
 #include "modules/planning/proto/planning.pb.h"
 #include "modules/common/jmc_auto_app.h"
@@ -24,17 +24,17 @@ namespace jmc_auto {
 namespace avp_control {
 
 /**
- * @class Avp_Control
+ * @class Control
  *
- * @brief Avp_control module main class, it processes localization, chasiss, and
+ * @brief control module main class, it processes localization, chasiss, and
  * pad data to compute acceleration and steer torque values.
  */
 class Control : public jmc_auto::common::JmcAutoApp {
   friend class ControlTestBase;
 
  public:
-  Avp_Control()
-      : monitor_logger_(jmc_auto::common::monitor::MonitorMessageItem::AVP_CONTROL) {}
+  Control()
+      : monitor_logger_(jmc_auto::common::monitor::MonitorMessageItem::CONTROL) {}
 
   /**
    * @brief module name
@@ -61,11 +61,11 @@ class Control : public jmc_auto::common::JmcAutoApp {
   /**
    * @brief destructor
    */
-  virtual ~Avp_Control() = default;
+  virtual ~Control() = default;
 
  private:
   // Upon receiving pad message
-  void OnPad(const jmc_auto::avp_control::PadMessage &pad);
+  void OnAvp_Pad(const jmc_auto::avp_control::PadMessage &pad);
   // Upon receiving monitor message
   void OnMonitor(
       const jmc_auto::common::monitor::MonitorMessage &monitor_message);
@@ -75,7 +75,7 @@ class Control : public jmc_auto::common::JmcAutoApp {
   common::Status CheckInput();
   common::Status CheckTimestamp();
   common::Status CheckPad();
-  void SendCmd(AvpControlCommand *control_command);
+  void SendCmd(ControlCommand *control_command);
  private:
   double init_time_ = 0.0;
   localization::LocalizationEstimate localization_;

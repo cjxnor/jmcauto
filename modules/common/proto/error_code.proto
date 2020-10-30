@@ -62,6 +62,7 @@ enum ErrorCode {
   // Driver error codes.
   DRIVER_ERROR_GNSS = 12000;
   DRIVER_ERROR_VELODYNE = 13000; 
+  AVP_CONTROL_ERROR = 14000 ;
 }
 
 message StatusPb {

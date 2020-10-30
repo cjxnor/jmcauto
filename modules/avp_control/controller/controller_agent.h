@@ -65,7 +65,7 @@ class ControllerAgent {
   common::Status ComputeControlCommand(
       const localization::LocalizationEstimate *localization,
       const canbus::Chassis *chassis, const planning::ADCTrajectory *trajectory,
-      control::ControlCommand *cmd);
+      ControlCommand *cmd);
 
   /**
    * @brief reset ControllerAgent

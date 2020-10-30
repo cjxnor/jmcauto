@@ -36,7 +36,7 @@ cc_library(
         "//modules/avp_control/common:interpolation_1d",
         "//modules/avp_control/common:interpolation_2d",
         "//modules/avp_control/common:trajectory_analyzer",
-        "//modules/avp_control/proto:control_proto",
+        "//modules/avp_control/proto:avpcontrol_proto",
         "@eigen",
     ],
 )
@@ -93,7 +93,7 @@ cc_library(
         "//modules/common:log",
         "//modules/common/time",
         "//modules/common/util:factory",
-        "//modules/avp_control/proto:control_proto",
+        "//modules/avp_control/proto:avpcontrol_proto",
         "//modules/planning/proto:planning_proto",
         "@ros//:ros_common",
     ],

@@ -10,7 +10,7 @@ cc_library(
 )
 
 cc_library(
-    name = "control_lib",
+    name = "avp_control_lib",
     srcs = [
         "avp_control.cc",
     ],
@@ -27,7 +27,7 @@ cc_library(
         "//modules/common/util",
         "//modules/avp_control/common",
         "//modules/avp_control/controller",
-        "//modules/avp_control/proto:control_proto",
+        "//modules/avp_control/proto:avpcontrol_proto",
         "//modules/localization/proto:localization_proto",
         "//modules/perception/proto:perception_proto",
         "//modules/planning/proto:planning_proto",
@@ -40,7 +40,7 @@ cc_binary(
     name = "avp_control",
     srcs = ["main.cc"],
     deps = [
-        ":control_lib",
+        ":avp_control_lib",
         "//external:gflags",
         "//modules/avp_control/common",
     ],

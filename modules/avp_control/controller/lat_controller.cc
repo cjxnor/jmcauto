@@ -66,10 +66,6 @@ void WriteHeaders(std::ofstream &file_stream) {
               << "steer_angle,"
               << "steer_angle_feedforward,"
               << "steer_angle_feedback,"
-              << "steer_angle_lateral_contribution,"
-              << "steer_angle_lateral_rate_contribution,"
-              << "steer_angle_heading_contribution,"
-              << "steer_angle_heading_rate_contribution,"
               << "steering_position,"
               << "v" << std::endl;
 }
@@ -121,10 +117,6 @@ bool LatController::LoadControlConf(const ControlConf *control_conf) {
   lqr_eps_ = control_conf->lat_controller_conf().eps();
   lqr_max_iteration_ = control_conf->lat_controller_conf().max_iteration();
   minimum_speed_protection_ = control_conf->minimum_speed_protection();
-
-//  const LatControllerConf &lat_controller_conf_ = control_conf->lat_controller_conf() ;
- // LoadSteerCalibrationTable(lat_controller_conf_) ;
-  AINFO << "Load lat control conf file succeed!" ;
   return true;
 }
 
@@ -133,17 +125,9 @@ void LatController::ProcessLogs(const SimpleLateralDebug *debug,
   // StrCat supports 9 arguments at most.
   const std::string log_str = StrCat(
       StrCat(debug->lateral_error(), ",", debug->lateral_error_rate(), ",",
-            debug->heading_error(), ",",debug->heading_error_rate(), "," , debug->ref_heading(), ","
-             ),
-      StrCat(VehicleStateProvider::instance()->heading(), ",",
-             debug->curvature(), ",", debug->steer_angle(), ","),
-      StrCat(debug->steer_angle_feedforward(), ",", debug->steer_angle_feedback(), ",",
-             debug->steer_angle_lateral_contribution(), ",",
-             debug->steer_angle_lateral_rate_contribution(), ",",
-             debug->steer_angle_heading_contribution(), ","),
-      StrCat(debug->steer_angle_heading_rate_contribution(), ",",
-             chassis->steering_percentage(),
-             ",", VehicleStateProvider::instance()->linear_velocity()));
+            debug->heading_error(), ",",debug->heading_error_rate(), ","),
+      StrCat(debug->ref_heading(),",",VehicleStateProvider::instance()->heading(), ",", debug->curvature(), ",", debug->steer_angle(), ","),
+      StrCat(debug->steer_angle_feedforward(), ",", debug->steer_angle_feedback(), ",", chassis->steering_percentage(),",",VehicleStateProvider::instance()->linear_velocity()));
   if (FLAGS_enable_csv_debug) {
     steer_log_file_ << log_str << std::endl;
   }
@@ -319,7 +303,6 @@ Status LatController::ComputeControlCommand(
                                       steer_single_direction_max_degree_ * 100;
   AINFO << "steer_angle_feedback = " << steer_angle_feedback ;
   const double steer_angle_feedforward = ComputeFeedForward(debug->curvature());
-  
   // Clamp the steer angle to -100.0 to 100.0
   double steer_angle = common::math::Clamp(
       steer_angle_feedback + steer_angle_feedforward, -100.0, 100.0);
@@ -332,7 +315,6 @@ Status LatController::ComputeControlCommand(
                    VehicleStateProvider::instance()->linear_velocity())) *
         steer_transmission_ratio_ * 180 / M_PI /
         steer_single_direction_max_degree_ * 100;//根据车速限制车轮最大转向角
-
     // Clamp the steer angle
     double steer_angle_limited =
         common::math::Clamp(steer_angle, -steer_limit, steer_limit);//将计算出的车轮转角限制在最大转向角内
