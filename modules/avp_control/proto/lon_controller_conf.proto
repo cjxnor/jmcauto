@@ -26,6 +26,4 @@ message LonControllerConf {
   optional double switch_speed = 11; // low/high speed controller switch speed
 
   optional FilterConf pitch_angle_filter_conf = 12;
-
-  optional calibrationtable.ControlCalibrationTable calibration_table = 13;
 }

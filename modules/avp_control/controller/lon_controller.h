@@ -26,7 +26,6 @@
 #include <memory>
 #include <string>
 #include <vector>
-
 #include "modules/common/configs/proto/vehicle_config.pb.h"
 #include "modules/common/filters/digital_filter.h"
 #include "modules/common/filters/digital_filter_coefficients.h"
@@ -108,9 +107,6 @@ class LonController : public Controller {
  private:
   void SetDigitalFilterPitchAngle(const LonControllerConf &lon_controller_conf);
 
-  void LoadControlCalibrationTable(
-      const LonControllerConf &lon_controller_conf);
-
   void SetDigitalFilter(double ts, double cutoff_freq,
                         common::DigitalFilter *digital_filter);
 
@@ -118,8 +114,6 @@ class LonController : public Controller {
 
   const localization::LocalizationEstimate *localization_ = nullptr;
   const canbus::Chassis *chassis_ = nullptr;
-
-  std::unique_ptr<Interpolation2D> control_interpolation_;
   const planning::ADCTrajectory *trajectory_message_ = nullptr;
   std::unique_ptr<TrajectoryAnalyzer> trajectory_analyzer_;
 //unique $)AN*R;8vV8Uk@`D#0e#,=+TWwN*J5@};/4+Hk@`D#0eVPPN3IV8Uk@`#,44=(Ub

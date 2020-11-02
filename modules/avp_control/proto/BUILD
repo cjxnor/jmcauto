@@ -10,7 +10,6 @@ cc_proto_library(
 proto_library(
     name = "avpcontrol_proto_lib",
     srcs = [
-        "calibration_table.proto",
         "control_cmd.proto",
         "control_conf.proto",
         "gain_scheduler_conf.proto",

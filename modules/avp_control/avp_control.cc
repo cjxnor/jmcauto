@@ -10,7 +10,6 @@
 #include "modules/common/time/time.h"
 #include "modules/common/vehicle_state/vehicle_state_provider.h"
 #include "modules/avp_control/common/control_gflags.h"
-
 #include "modules/localization/proto/localization.pb.h"
 
 namespace jmc_auto {
@@ -34,6 +33,7 @@ Status Control::Init() {
   CHECK(common::util::GetProtoFromFile(FLAGS_control_conf_file, &control_conf_))
       << "Unable to load control conf file: " + FLAGS_control_conf_file;  //读控制配置文件lincoln.pb.txt
   AINFO << "Conf file: " << FLAGS_control_conf_file << " is loaded.";
+
   AdapterManager::Init(FLAGS_control_adapter_config_filename);//读message消息类别，adapter.conf
   common::monitor::MonitorLogBuffer buffer(&monitor_logger_); //
   // set controller
@@ -76,7 +76,7 @@ Status Control::Start() {
 void Control::OnAvp_Pad(const PadMessage &pad) {
   pad_msg_ = pad;
   ADEBUG << "Received Pad Msg:" << pad.DebugString();
-  AINFO << "Received Pad Msg:" << pad.DebugString();
+ 
   AERROR_IF(!pad_msg_.has_action()) << "pad message check failed!";
   // do something according to pad message
   if (pad_msg_.action() == DrivingAction::RESET) {
@@ -107,7 +107,6 @@ void Control::OnTimer(const ros::TimerEvent &) {
   Status status = ProduceControlCommand(&control_command);
   AERROR_IF(!status.ok()) << "Failed to produce control command:"
                           << status.error_message();
-
   double end_timestamp = Clock::NowInSeconds();
   if (pad_received_) {
     control_command.mutable_pad_msg()->CopyFrom(pad_msg_);
@@ -119,28 +118,25 @@ void Control::OnTimer(const ros::TimerEvent &) {
       time_diff_ms < control_conf_.control_period());
   AINFO << "control cycle time is: " << time_diff_ms << " ms.";
   status.Save(control_command.mutable_header()->mutable_status());
-  if (estop_)
-    {
+  if (estop_){
       control_command.mutable_header()->mutable_status()->set_msg(estop_reason_);
     }
     SendCmd(&control_command);
 }
 
 Status Control::ProduceControlCommand(ControlCommand *control_command) {
-  Status status = CheckInput();
   // check data
+  Status status = CheckInput();
   if (!status.ok()) {
     AERROR_EVERY(100) << "Control input data failed: "
                       << status.error_message();//ERROR消息发布频率100hz
     control_command->mutable_engage_advice()->set_advice(
         jmc_auto::common::EngageAdvice::DISALLOW_ENGAGE);
     control_command->mutable_engage_advice()->set_reason(
-        status.error_message());   //???
+        status.error_message());   
     estop_ = true;
     estop_reason_ = status.error_message();
-  }
-  else
-  {
+  } else {
     Status status_ts = CheckTimestamp();
     if (!status_ts.ok())
     {
@@ -156,9 +152,7 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
             status.error_message());
             AINFO << "chassis_.driving_mode() != jmc_auto::canbus::Chassis::COMPLETE_AUTO_DRIVE";
       }
-    }
-    else
-    {
+    } else {
       control_command->mutable_engage_advice()->set_advice(
           jmc_auto::common::EngageAdvice::READY_TO_ENGAGE);
     }
@@ -166,10 +160,10 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
   // check estop,if planning set estop, then no avp_control process triggered
   estop_ = FLAGS_enable_persistent_estop ?
     estop_ || trajectory_.estop().is_estop() : trajectory_.estop().is_estop();
-
   if (!estop_) {
+    //estop_ = false
     if (chassis_.driving_mode() == Chassis::COMPLETE_MANUAL) {
-      controller_agent_.Reset();//
+      controller_agent_.Reset();
       AINFO_EVERY(100) << "Reset Controllers in Manual Mode";//手动模式下重置控制器
     }
     auto debug = control_command->mutable_debug()->mutable_input_debug();
@@ -189,12 +183,10 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
       estop_reason_ = status_compute.error_message();
       status = status_compute;
     }
-  }
-  else
-  {
-  //急停模式
+  } else {
+  //estop_=true 急停
     if (trajectory_.estop().is_estop()) {
-    estop_reason_ = "estop from planning";
+    estop_reason_ = "estop from planning msg empty";
     AINFO << estop_reason_ ;
     }
     AWARN_EVERY(100) << "Estop triggered! No control core method executed!";
@@ -205,8 +197,7 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
     AINFO << control_command->ShortDebugString() ;
   }
   // check signal
-  if (trajectory_.decision().has_vehicle_signal())
-  {
+  if (trajectory_.decision().has_vehicle_signal()){
     control_command->mutable_signal()->CopyFrom(
         trajectory_.decision().vehicle_signal());
   }
@@ -216,28 +207,23 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
 Status Control::CheckInput() {
   AdapterManager::Observe();
   auto localization_adapter = AdapterManager::GetLocalization();
-  if (localization_adapter->Empty())
-  {
+  if (localization_adapter->Empty()){
     AERROR_EVERY(100) << "No Localization msg yet. ";
-    //AINFO << localization_adapter.ShortDebugString();
     return Status(ErrorCode::CONTROL_COMPUTE_ERROR, "No localization msg");
   }
   localization_ = localization_adapter->GetLatestObserved();//返回观察队列最新数据，调用之前需调用Empty()确定是否有数据
   AINFO << "Received localization:" << localization_.ShortDebugString();//定位数据
 
   auto chassis_adapter = AdapterManager::GetChassis();
-  if (chassis_adapter->Empty())
-  {
+  if (chassis_adapter->Empty()){
     AERROR_EVERY(100) << "No Chassis msg yet. ";
-    //AINFO << chassis_adapter.ShortDebugString();
     return Status(ErrorCode::CONTROL_COMPUTE_ERROR, "No chassis msg");
   }
   chassis_ = chassis_adapter->GetLatestObserved();//底盘数据
   AINFO << "Received chassis:" << chassis_.ShortDebugString();
 
   auto trajectory_adapter = AdapterManager::GetPlanning();
-  if (trajectory_adapter->Empty())
-  {
+  if (trajectory_adapter->Empty()){
     AERROR_EVERY(100) << "No planning msg yet. ";
     return Status(ErrorCode::CONTROL_COMPUTE_ERROR, "No planning msg");
   }
