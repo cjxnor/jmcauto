@@ -3498,36 +3498,6 @@
                   "rule": "repeated",
                   "type": "Id",
                   "id": 3
-                },
-                "crosswalkId": {
-                  "rule": "repeated",
-                  "type": "Id",
-                  "id": 4
-                },
-                "numRoadSegments": {
-                  "type": "int32",
-                  "id": 5,
-                  "options": {
-                    "default": 4
-                  }
-                },
-                "laneId": {
-                  "rule": "repeated",
-                  "type": "Id",
-                  "id": 6
-                },
-                "type": {
-                  "type": "Type",
-                  "id": 7
-                }
-              },
-              "nested": {
-                "Type": {
-                  "values": {
-                    "UNKNOWN": 0,
-                    "IN_ROAD": 1,
-                    "CROSS_ROAD": 2
-                  }
                 }
               }
             },
@@ -3578,23 +3548,6 @@
                   "rule": "repeated",
                   "type": "LaneBoundaryType",
                   "id": 4
-                },
-                "type": {
-                  "type": "Type",
-                  "id": 5
-                }
-              },
-              "nested": {
-                "Type": {
-                  "values": {
-                    "UNKNOWN": 0,
-                    "DOTTED_YELLOW": 1,
-                    "DOTTED_WHITE": 2,
-                    "SOLID_YELLOW": 3,
-                    "SOLID_WHITE": 4,
-                    "DOUBLE_YELLOW": 5,
-                    "CURB": 6
-                  }
                 }
               }
             },
@@ -3706,63 +3659,6 @@
                   "rule": "repeated",
                   "type": "LaneSampleAssociation",
                   "id": 21
-                },
-                "width": {
-                  "type": "double",
-                  "id": 22
-                },
-                "stopSignId": {
-                  "rule": "repeated",
-                  "type": "Id",
-                  "id": 23
-                },
-                "crosswalkId": {
-                  "rule": "repeated",
-                  "type": "Id",
-                  "id": 24
-                },
-                "yieldSignId": {
-                  "rule": "repeated",
-                  "type": "Id",
-                  "id": 25
-                },
-                "clearAreaId": {
-                  "rule": "repeated",
-                  "type": "Id",
-                  "id": 26
-                },
-                "turnTypePlan": {
-                  "type": "LaneTurnTypePlan",
-                  "id": 27
-                },
-                "isBackup": {
-                  "type": "bool",
-                  "id": 28
-                },
-                "roadId": {
-                  "type": "Id",
-                  "id": 29
-                },
-                "centralCurvature": {
-                  "type": "double",
-                  "id": 30
-                },
-                "selfReverseLaneId": {
-                  "rule": "repeated",
-                  "type": "Id",
-                  "id": 31
-                },
-                "multipleType": {
-                  "rule": "repeated",
-                  "type": "LaneType",
-                  "id": 32,
-                  "options": {
-                    "packed": false
-                  }
-                },
-                "defaultReversibleLane": {
-                  "type": "bool",
-                  "id": 33
                 }
               },
               "nested": {
@@ -3789,20 +3685,6 @@
                     "BACKWARD": 2,
                     "BIDIRECTION": 3
                   }
-                },
-                "LaneTurnTypePlan": {
-                  "values": {
-                    "TTP_NO_TURN": 1,
-                    "TTP_LEFT_TURN": 2,
-                    "TTP_RIGHT_TURN": 3,
-                    "TTP_U_TURN": 4,
-                    "TTP_LEFT_AND_NO_TURN": 5,
-                    "TTP_LEFT_AND_U_TURN": 6,
-                    "TTP_U_AND_NO_TURN": 7,
-                    "TTP_RIGHT_AND_NO_TURN": 8,
-                    "TTP_LEFT_AND_U_AND_NO_TURN": 9,
-                    "TTP_UNKNOWN": 10
-                  }
                 }
               }
             },
@@ -3819,14 +3701,6 @@
                 "isMerge": {
                   "type": "bool",
                   "id": 3
-                },
-                "hasPrecedence": {
-                  "type": "bool",
-                  "id": 4
-                },
-                "regionOverlapId": {
-                  "type": "Id",
-                  "id": 5
                 }
               }
             },
@@ -3837,12 +3711,7 @@
               "fields": {}
             },
             "CrosswalkOverlapInfo": {
-              "fields": {
-                "regionOverlapId": {
-                  "type": "Id",
-                  "id": 1
-                }
-              }
+              "fields": {}
             },
             "JunctionOverlapInfo": {
               "fields": {}
@@ -3918,18 +3787,6 @@
                 }
               }
             },
-            "regionOverlapInfo": {
-              "fields": {
-                "regionOverlapId": {
-                  "type": "Id",
-                  "id": 1
-                },
-                "polygon": {
-                  "type": "Polygon",
-                  "id": 2
-                }
-              }
-            },
             "Overlap": {
               "fields": {
                 "id": {
@@ -3940,10 +3797,6 @@
                   "rule": "repeated",
                   "type": "ObjectOverlapInfo",
                   "id": 2
-                },
-                "regionOverlapInfo": {
-                  "type": "regionOverlapInfo",
-                  "id": 3
                 }
               }
             },
@@ -4241,10 +4094,6 @@
                   "rule": "repeated",
                   "type": "Id",
                   "id": 3
-                },
-                "location": {
-                  "type": "jmc_auto.common.PointENU",
-                  "id": 4
                 }
               }
             }

@@ -67,10 +67,6 @@ message AdapterConfig {
     POINT_CLOUD_RAW = 60;
     VELODYNE_RAW = 61;
     POINT_CLOUD_FUSION = 62;
-    REMOTE_CONTROL = 63;
-    CONTI_RADAR_FRONT = 64;
-    CONTI_RADAR_LEFT = 65;
-    CONTI_RADAR_RIGHT = 66;
   }
   enum Mode {
     RECEIVE_ONLY = 0;

@@ -72,6 +72,29 @@ class ObjectWithAABox {
   int id_;
 };
 
+struct LineBoundary {
+  std::vector<jmc_auto::common::PointENU> line_points;
+};
+
+enum class PolygonType {
+  JUNCTION_POLYGON = 0,
+  PARKINGSPACE_POLYGON = 1,
+  ROAD_HOLE_POLYGON = 2,
+};
+
+
+struct PolygonBoundary {
+  std::vector<jmc_auto::common::PointENU> polygon_points;
+};
+
+
+struct RoadRoi {
+  Id id;
+  LineBoundary left_boundary;
+  LineBoundary right_boundary;
+  std::vector<PolygonBoundary> holes_boundary;
+};
+
 class LaneInfo;
 class JunctionInfo;
 class CrosswalkInfo;
@@ -102,6 +125,7 @@ using SpeedBumpInfoConstPtr = std::shared_ptr<const SpeedBumpInfo>;
 using RoadInfoConstPtr = std::shared_ptr<const RoadInfo>;
 using ParkingSpaceInfoConstPtr = std::shared_ptr<const ParkingSpaceInfo>;
 using RoadROIBoundaryPtr = std::shared_ptr<RoadROIBoundary>;
+using RoadRoiPtr = std::shared_ptr<RoadRoi>;
 
 class LaneInfo {
  public:

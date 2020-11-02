@@ -24,6 +24,7 @@
 
 #include <cmath>
 #include <utility>
+#include <vector>
 #include "Eigen/Dense"
 #include "Eigen/SVD"
 
@@ -127,6 +128,28 @@ bool ContinuousToDiscrete(const Eigen::Matrix<T, L, L> &m_a,
 
   return true;
 }
+
+template <typename T, int M, int N, typename D>
+void DenseToCSCMatrix(const Eigen::Matrix<T, M, N> &dense_matrix,
+                      std::vector<T> *data, std::vector<D> *indices,
+                      std::vector<D> *indptr) {
+  static constexpr double epsilon = 1e-9;
+  int data_count = 0;
+  for (int c = 0; c < dense_matrix.cols(); ++c) {
+    indptr->emplace_back(data_count);
+    for (int r = 0; r < dense_matrix.rows(); ++r) {
+      if (std::fabs(dense_matrix(r, c)) < epsilon) {
+        continue;
+      }
+      data->emplace_back(dense_matrix(r, c));
+      ++data_count;
+      indices->emplace_back(r);
+    }
+  }
+  indptr->emplace_back(data_count);
+}
+
+
 
 bool ContinuousToDiscrete(const Eigen::MatrixXd &m_a,
                           const Eigen::MatrixXd &m_b,

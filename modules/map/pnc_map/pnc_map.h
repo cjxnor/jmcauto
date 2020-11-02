@@ -40,6 +40,11 @@
 #include "modules/map/pnc_map/path.h"
 #include "modules/map/pnc_map/route_segments.h"
 
+
+DECLARE_double(look_backward_distance);
+DECLARE_double(look_forward_short_distance);
+DECLARE_double(look_forward_long_distance);
+
 namespace jmc_auto {
 namespace hdmap {
 
@@ -49,6 +54,8 @@ class PncMap {
   explicit PncMap(const HDMap *hdmap);
 
   const hdmap::HDMap *hdmap() const;
+
+  static double LookForwardDistance(const double velocity);
 
   bool UpdateRoutingResponse(const routing::RoutingResponse &routing_response);
 
@@ -61,6 +68,11 @@ class PncMap {
                         const double backward_length,
                         const double forward_length,
                         std::list<RouteSegments> *const route_segments);
+
+
+  bool GetRouteSegments(const common::VehicleState &vehicle_state,
+                        std::list<RouteSegments> *const route_segments);
+
 
   /**
    * Check if the routing is the same as existing one in PncMap

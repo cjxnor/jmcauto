@@ -200,6 +200,14 @@ std::string PrintDebugStringIter(const Container& container,
   return PrintDebugStringIter(container.begin(), container.end(), delimiter);
 }
 
+
+struct DebugStringFormatter {
+  template <class T>
+  void operator()(std::string* out, const T& t) const {
+    out->append(t.DebugString());
+  }
+};
+
 std::string Base64Decode(const std::string &base64_str);
 
 }  // namespace util

@@ -28,8 +28,6 @@ message VehicleParam {
 enum VehicleBrand {
   LINCOLN_MKZ = 0;
   GEM = 1;
-  CH=2;
-  TESHUN = 3;
 }
 
   optional VehicleBrand brand = 1;

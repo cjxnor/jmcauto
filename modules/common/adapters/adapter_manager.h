@@ -307,8 +307,6 @@ class AdapterManager {
   REGISTER_ADAPTER(GnssHeading);
   REGISTER_ADAPTER(RtcmData);
 
-  //for remotecontrol
-  REGISTER_ADAPTER(RemoteControl); 
   DECLARE_SINGLETON(AdapterManager);
 };
 

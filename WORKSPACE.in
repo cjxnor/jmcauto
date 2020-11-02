@@ -338,3 +338,11 @@ http_archive(
      strip_prefix = "abseil-cpp-20180600",
      url = "file:///home/tmp/abseil-cpp-20180600.tar.gz",
 )
+
+# ad-rss-lib
+new_http_archive(
+    name = "ad_rss_lib",
+    build_file = "third_party/rss_lib.BUILD",
+    strip_prefix = "ad-rss-lib-1.1.0",
+    url = "file:///home/tmp/ad_rss_lib-1.1.0.tar.gz",
+)

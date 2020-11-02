@@ -72,3 +72,19 @@ proto_library(
         ":hmi_config_proto_lib",
     ],
 )
+
+
+cc_proto_library(
+    name = "chart_proto",
+    deps = [
+        ":chart_proto_lib",
+    ],
+)
+
+proto_library(
+    name = "chart_proto_lib",
+    srcs = ["chart.proto"],
+    deps = [
+        "//modules/common/proto:common_proto_lib",
+    ],
+)

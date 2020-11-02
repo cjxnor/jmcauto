@@ -163,6 +163,13 @@ int HDMap::GetRoadBoundaries(
   return impl_.GetRoadBoundaries(point, radius, road_boundaries, junctions);
 }
 
+int HDMap::GetRoadBoundaries(
+    const jmc_auto::common::PointENU& point, double radius,
+    std::vector<RoadRoiPtr>* road_boundaries,
+    std::vector<JunctionInfoConstPtr>* junctions) const {
+  return impl_.GetRoadBoundaries(point, radius, road_boundaries, junctions);
+}
+
 int HDMap::GetForwardNearestSignalsOnLane(
     const jmc_auto::common::PointENU& point, const double distance,
     std::vector<SignalInfoConstPtr>* signals) const {

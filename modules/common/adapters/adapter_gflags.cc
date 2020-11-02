@@ -79,12 +79,6 @@ DEFINE_string(delphi_esr_topic, "/jmc_auto/sensor/delphi_esr",
               "delphi esr radar topic name");
 DEFINE_string(conti_radar_topic, "/jmc_auto/sensor/conti_radar",
               "continental radar topic name");
-DEFINE_string(conti_radar_front_topic, "/jmc_auto/sensor/radar_front",
-              "continental radar topic name");
-DEFINE_string(conti_radar_left_topic, "/jmc_auto/sensor/radar_left",
-              "continental radar topic name");
-DEFINE_string(conti_radar_right_topic, "/jmc_auto/sensor/radar_right",
-              "continental radar topic name");
 DEFINE_string(racobit_radar_topic, "/jmc_auto/sensor/racobit_radar",
               "racobit radar topic name");
 DEFINE_string(ultrasonic_radar_topic, "/jmc_auto/sensor/ultrasonic_radar",
@@ -148,4 +142,3 @@ DEFINE_string(heading_topic, "/jmc_auto/sensor/gnss/heading",
               "gnss heading topic name");
 DEFINE_string(rtcm_data_topic, "/jmc_auto/sensor/gnss/rtcm_data",
               "gnss rtcm data topic name");
-DEFINE_string(remote_control_topic, "/jmc_auto/remote/remote_control", "REMOTE CONTROL topic name");

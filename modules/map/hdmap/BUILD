@@ -22,6 +22,7 @@ cc_library(
         "//modules/common/math:linear_interpolation",
         "//modules/common/util",
         "//modules/map/hdmap/adapter:opendrive_adapter",
+        "//modules/map/relative_map/proto:navigation_proto",
         "//modules/map/proto:map_proto",
         "@glog//:glog",
     ],
@@ -39,6 +40,7 @@ cc_library(
         "//modules/common/configs:config_gflags",
         "//modules/common/util",
         "//modules/common/util:string_util",
+        "//modules/map/relative_map/proto:navigation_proto",
     ],
 )
 

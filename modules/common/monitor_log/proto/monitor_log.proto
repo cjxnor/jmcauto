@@ -20,7 +20,6 @@ message MonitorMessageItem {
     HMI = 12;
     RELATIVE_MAP=13;
     GNSS = 14;
-    REMOTECONTROL=15;
   }
 
   optional MessageSource source = 1 [ default = UNKNOWN ];

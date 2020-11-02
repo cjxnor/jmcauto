@@ -34,6 +34,8 @@ cc_library(
         "//modules/common",
         "//modules/common/configs/proto:vehicle_config_proto",
         "//modules/common/util",
+        "//modules/common/proto:pnc_point_proto",
+        "//modules/common/math",
         "@glog//:glog",
     ],
 )

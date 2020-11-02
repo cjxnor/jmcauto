@@ -63,6 +63,8 @@ proto_library(
     ],
 )
 
+
+
 cc_proto_library(
     name = "pnc_point_proto",
     deps = [
@@ -108,3 +110,28 @@ cc_proto_library(
         ":drive_state_proto_lib",
     ],
 )
+
+cc_proto_library(
+    name = "record_cc_proto",
+    deps = [
+        ":record_proto",
+    ],
+)
+
+proto_library(
+    name = "record_proto",
+    srcs = ["record.proto"],
+)
+
+cc_proto_library(
+    name = "proto_desc_cc_proto",
+    deps = [
+        ":proto_desc_proto",
+    ],
+)
+
+proto_library(
+    name = "proto_desc_proto",
+    srcs = ["proto_desc.proto"],
+)
+

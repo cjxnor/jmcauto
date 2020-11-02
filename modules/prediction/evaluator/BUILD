@@ -14,7 +14,7 @@ cc_library(
         "//modules/prediction/container/obstacles:obstacles_container",
         "//modules/prediction/evaluator/vehicle:cost_evaluator",
         "//modules/prediction/evaluator/vehicle:mlp_evaluator",
-        "//modules/prediction/evaluator/vehicle:rnn_evaluator",
+        # "//modules/prediction/evaluator/vehicle:rnn_evaluator",
         "//modules/prediction/proto:prediction_conf_proto",
         "@glog//:glog",
     ],
@@ -40,7 +40,7 @@ cc_test(
         "//modules/prediction/evaluator:evaluator_manager",
         "//modules/prediction/evaluator/vehicle:cost_evaluator",
         "//modules/prediction/evaluator/vehicle:mlp_evaluator",
-        "//modules/prediction/evaluator/vehicle:rnn_evaluator",
+        # "//modules/prediction/evaluator/vehicle:rnn_evaluator",
         "@gtest//:main",
     ],
 )

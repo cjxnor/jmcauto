@@ -31,6 +31,7 @@ proto_library(
         "prediction_obstacle.proto",
     ],
     deps = [
+        ":feature_proto_lib",
         "//modules/common/proto:common_proto_lib",
         "//modules/common/proto:error_code_proto_lib",
         "//modules/common/proto:header_proto_lib",

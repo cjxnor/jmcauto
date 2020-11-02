@@ -34,8 +34,13 @@ DEFINE_string(end_way_point_filename, "default_end_way_point.txt",
 DEFINE_string(speed_control_filename, "speed_control.pb.txt",
               "The speed control region in a map.");
 
-DEFINE_string(vehicle_config_path, "modules/common/data/vehicle_config.pb.txt",
+DEFINE_string(vehicle_config_path, "modules/common/data/mkz_config.pb.txt",
               "the file path of vehicle config file");
+
+DEFINE_string(
+    vehicle_model_config_filename,
+    "/jmcauto/modules/common/vehicle_model/conf/vehicle_model_config.pb.txt",
+    "the file path of vehicle model config file");
 
 DEFINE_bool(use_ros_time, false,
             "Whether Clock::Now() gets time from system_clock::now() or from "
@@ -54,3 +59,7 @@ DEFINE_string(
 
 DEFINE_double(half_vehicle_width, 1.05,
     "half vehicle width");
+
+DEFINE_double(look_forward_time_sec, 8.0,
+              "look forward time times adc speed to calculate this distance "
+              "when creating reference line from routing");

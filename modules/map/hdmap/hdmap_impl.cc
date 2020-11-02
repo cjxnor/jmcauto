@@ -592,7 +592,6 @@ int HDMapImpl::GetRoadBoundaries(
   for (const auto& lane : lanes) {
     const auto road_id = lane->road_id();
     const auto section_id = lane->section_id();
-    AINFO<<" road_id:"<<road_id.DebugString()<<" section_id:"<<section_id.DebugString();
     std::string unique_id = road_id.id() + section_id.id();
     if (road_section_id_set.count(unique_id) > 0) {
       continue;
@@ -602,7 +601,6 @@ int HDMapImpl::GetRoadBoundaries(
     CHECK_NOTNULL(road_ptr);
     if (road_ptr->has_junction_id()) {
       const Id junction_id = road_ptr->junction_id();
-    AINFO<<"junction_id:"<<junction_id.DebugString();
       if (junction_id_set.count(junction_id.id()) > 0) {
         continue;
       }
@@ -624,6 +622,77 @@ int HDMapImpl::GetRoadBoundaries(
     }
   }
 
+  return 0;
+}
+
+int HDMapImpl::GetRoadBoundaries(
+    const PointENU& point, double radius,
+    std::vector<RoadRoiPtr>* road_boundaries,
+    std::vector<JunctionInfoConstPtr>* junctions) const {
+  if (road_boundaries == nullptr || junctions == nullptr) {
+    AERROR << "the pointer in parameter is null";
+    return -1;
+  }
+  road_boundaries->clear();
+  junctions->clear();
+  std::set<std::string> junction_id_set;
+  std::vector<RoadInfoConstPtr> roads;
+  if (GetRoads(point, radius, &roads) != 0) {
+    AERROR << "can not get roads in the range.";
+    return -1;
+  }
+  for (const auto& road_ptr : roads) {
+    if (road_ptr->has_junction_id()) {
+      JunctionInfoConstPtr junction_ptr =
+          GetJunctionById(road_ptr->junction_id());
+      if (junction_id_set.find(junction_ptr->id().id()) ==
+          junction_id_set.end()) {
+        junctions->push_back(junction_ptr);
+        junction_id_set.insert(junction_ptr->id().id());
+      }
+    } else {
+      RoadRoiPtr road_boundary_ptr(new RoadRoi());
+      const std::vector<jmc_auto::hdmap::RoadBoundary>& temp_road_boundaries =
+          road_ptr->GetBoundaries();
+      road_boundary_ptr->id = road_ptr->id();
+      for (const auto& temp_road_boundary : temp_road_boundaries) {
+        jmc_auto::hdmap::BoundaryPolygon boundary_polygon =
+            temp_road_boundary.outer_polygon();
+        for (const auto& edge : boundary_polygon.edge()) {
+          if (edge.type() == jmc_auto::hdmap::BoundaryEdge::LEFT_BOUNDARY) {
+            for (const auto& s : edge.curve().segment()) {
+              for (const auto& p : s.line_segment().point()) {
+                road_boundary_ptr->left_boundary.line_points.push_back(p);
+              }
+            }
+          }
+          if (edge.type() == jmc_auto::hdmap::BoundaryEdge::RIGHT_BOUNDARY) {
+            for (const auto& s : edge.curve().segment()) {
+              for (const auto& p : s.line_segment().point()) {
+                road_boundary_ptr->right_boundary.line_points.push_back(p);
+              }
+            }
+          }
+        }
+        if (temp_road_boundary.hole_size() != 0) {
+          for (const auto& hole : temp_road_boundary.hole()) {
+            PolygonBoundary hole_boundary;
+            for (const auto& edge : hole.edge()) {
+              if (edge.type() == jmc_auto::hdmap::BoundaryEdge::NORMAL) {
+                for (const auto& s : edge.curve().segment()) {
+                  for (const auto& p : s.line_segment().point()) {
+                    hole_boundary.polygon_points.push_back(p);
+                  }
+                }
+              }
+            }
+            road_boundary_ptr->holes_boundary.push_back(hole_boundary);
+          }
+        }
+      }
+      road_boundaries->push_back(road_boundary_ptr);
+    }
+  }
   return 0;
 }
 

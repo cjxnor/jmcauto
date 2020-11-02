@@ -55,7 +55,6 @@
 #include "modules/planning/proto/planning.pb.h"
 #include "modules/prediction/proto/prediction_obstacle.pb.h"
 #include "modules/routing/proto/routing.pb.h"
-#include "modules/remotecontrol/proto/remote_control.pb.h"
 
 #include "modules/common/adapters/adapter.h"
 
@@ -140,8 +139,7 @@ using VelodyneRaw1Adapter = Adapter<velodyne_msgs::VelodyneScanUnified>;
 using PointCloudRaw0Adapter = Adapter<::sensor_msgs::PointCloud2>;
 using PointCloudRaw1Adapter = Adapter<::sensor_msgs::PointCloud2>;
 using PointCloudFusionAdapter = Adapter<::sensor_msgs::PointCloud2>;
-//for remotecontrol
-using RemoteControlAdapter = Adapter<::jmc_auto::remote::RemoteControl>;   
+
 }  // namespace adapter
 }  // namespace common
 }  // namespace jmc_auto

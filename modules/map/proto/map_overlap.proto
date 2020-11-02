@@ -3,16 +3,11 @@ syntax = "proto2";
 package jmc_auto.hdmap;
 
 import "modules/map/proto/map_id.proto";
-import "modules/map/proto/map_geometry.proto";
 
 message LaneOverlapInfo {
   optional double start_s = 1;  //position (s-coordinate)
   optional double end_s = 2;    //position (s-coordinate)
   optional bool is_merge = 3;
-
-  optional bool has_precedence = 4;
-  //自己添加，猜测
-  optional Id region_overlap_id = 5;
 }
 
 message SignalOverlapInfo {
@@ -22,8 +17,6 @@ message StopSignOverlapInfo {
 }
 
 message CrosswalkOverlapInfo {
-  //自己添加，猜测
-  optional Id region_overlap_id = 1;
 }
 
 message JunctionOverlapInfo {
@@ -57,11 +50,7 @@ message ObjectOverlapInfo {
     ParkingSpaceOverlapInfo parking_space_overlap_info = 11;
   }
 }
-//自己添加，猜测
-message regionOverlapInfo {
-  optional Id region_overlap_id = 1;
-  optional Polygon polygon = 2;
-}
+
 // Here, the "overlap" includes any pair of objects on the map
 // (e.g. lanes, junctions, and crosswalks).
 message Overlap {
@@ -69,6 +58,4 @@ message Overlap {
 
   // Information about one overlap, include all overlapped objects.
   repeated ObjectOverlapInfo object = 2;
-   //自己添加。测试
-  optional regionOverlapInfo region_overlap_info=3;
 }
