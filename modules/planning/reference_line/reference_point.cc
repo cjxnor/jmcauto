@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,18 +20,11 @@
 
 #include "modules/planning/reference_line/reference_point.h"
 
-#include <string>
-#include <utility>
-#include <vector>
-
-#include "modules/common/util/string_util.h"
-#include "modules/common/util/util.h"
+#include "absl/strings/str_cat.h"
+#include "modules/common/util/point_factory.h"
 
 namespace jmc_auto {
 namespace planning {
-
-using jmc_auto::common::PathPoint;
-using jmc_auto::common::util::StrCat;
 
 namespace {
 // Minimum distance to remove duplicated points.
@@ -43,10 +36,8 @@ ReferencePoint::ReferencePoint(const MapPathPoint& map_path_point,
     : hdmap::MapPathPoint(map_path_point), kappa_(kappa), dkappa_(dkappa) {}
 
 common::PathPoint ReferencePoint::ToPathPoint(double s) const {
-  common::PathPoint path_point = common::util::MakePathPoint(
-      x(), y(), 0.0, heading(), kappa_, dkappa_, 0.0);
-  path_point.set_s(s);
-  return path_point;
+  return common::util::PointFactory::ToPathPoint(x(), y(), 0.0, s, heading(),
+                                                 kappa_, dkappa_);
 }
 
 double ReferencePoint::kappa() const { return kappa_; }
@@ -54,9 +45,8 @@ double ReferencePoint::kappa() const { return kappa_; }
 double ReferencePoint::dkappa() const { return dkappa_; }
 
 std::string ReferencePoint::DebugString() const {
-  // StrCat only support 9 parameters
-  return StrCat("{x: ", x(), ", y: ", y(), ", theta: ", heading()) +
-         StrCat(", kappa: ", kappa(), ", dkappa: ", dkappa(), "}");
+  return absl::StrCat("{x: ", x(), ", y: ", y(), ", theta: ", heading(),
+                      ", kappa: ", kappa(), ", dkappa: ", dkappa(), "}");
 }
 
 void ReferencePoint::RemoveDuplicates(std::vector<ReferencePoint>* points) {

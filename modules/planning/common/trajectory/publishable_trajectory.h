@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,10 +18,7 @@
  * @file publishable_trajectory.h
  **/
 
-#ifndef MODULES_PLANNING_COMMON_TRAJECTORY_PUBLISHABLE_TRAJECTORY_H_
-#define MODULES_PLANNING_COMMON_TRAJECTORY_PUBLISHABLE_TRAJECTORY_H_
-
-#include <vector>
+#pragma once
 
 #include "modules/planning/proto/planning.pb.h"
 
@@ -51,5 +48,3 @@ class PublishableTrajectory : public DiscretizedTrajectory {
 
 }  // namespace planning
 }  // namespace jmc_auto
-
-#endif  // MODULES_PLANNING_COMMON_TRAJECTORY_PUBLISHABLE_TRAJECTORY_H_

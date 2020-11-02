@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,6 +20,7 @@
 
 #include "modules/planning/constraint_checker/constraint_checker1d.h"
 
+//#include "cyber/common/log.h"
 #include "modules/common/log.h"
 #include "modules/planning/common/planning_gflags.h"
 
@@ -38,12 +39,12 @@ bool ConstraintChecker1d::IsValidLongitudinalTrajectory(
     const Curve1d& lon_trajectory) {
   double t = 0.0;
   while (t < lon_trajectory.ParamLength()) {
-    double v = lon_trajectory.Evaluate(1, t);  // evalute_v
+    double v = lon_trajectory.Evaluate(1, t);  // evaluate_v
     if (!fuzzy_within(v, FLAGS_speed_lower_bound, FLAGS_speed_upper_bound)) {
       return false;
     }
 
-    double a = lon_trajectory.Evaluate(2, t);  // evaluat_a
+    double a = lon_trajectory.Evaluate(2, t);  // evaluate_a
     if (!fuzzy_within(a, FLAGS_longitudinal_acceleration_lower_bound,
                       FLAGS_longitudinal_acceleration_upper_bound)) {
       return false;

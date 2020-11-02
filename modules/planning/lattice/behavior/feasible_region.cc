@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,9 +20,8 @@
 
 #include "modules/planning/lattice/behavior/feasible_region.h"
 
-#include <cmath>
-
-#include "glog/logging.h"
+//#include "cyber/common/log.h"
+#include "modules/common/log.h"
 #include "modules/planning/common/planning_gflags.h"
 
 namespace jmc_auto {
@@ -40,7 +39,7 @@ FeasibleRegion::FeasibleRegion(const std::array<double, 3>& init_s) {
 }
 
 double FeasibleRegion::SUpper(const double t) const {
-  CHECK(t >= 0.0);
+  ACHECK(t >= 0.0);
   return init_s_[0] + init_s_[1] * t +
          0.5 * FLAGS_longitudinal_acceleration_upper_bound * t * t;
 }
@@ -64,7 +63,7 @@ double FeasibleRegion::VLower(const double t) const {
 }
 
 double FeasibleRegion::TLower(const double s) const {
-  CHECK(s >= init_s_[0]);
+  ACHECK(s >= init_s_[0]);
 
   double delta_s = s - init_s_[0];
   double v = init_s_[1];

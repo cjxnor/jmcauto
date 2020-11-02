@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,11 +18,9 @@
  * @file
  **/
 
-#ifndef MODULES_PLANNING_LATTICE_BEHAVIOR_FEASIBLE_REGION_H_
-#define MODULES_PLANNING_LATTICE_BEHAVIOR_FEASIBLE_REGION_H_
+#pragma once
 
 #include <algorithm>
-#include <array>
 
 #include "modules/common/proto/pnc_point.pb.h"
 
@@ -53,5 +51,3 @@ class FeasibleRegion {
 
 }  // namespace planning
 }  // namespace jmc_auto
-
-#endif  // MODULES_PLANNING_LATTICE_BEHAVIOR_FEASIBLE_REGION_H_

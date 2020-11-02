@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,10 +15,9 @@
  *****************************************************************************/
 
 /**
- * @file speed_data.h
+ * @file
  **/
-#ifndef MODULES_PLANNING_COMMON_SPEED_SPEED_DATA_H_
-#define MODULES_PLANNING_COMMON_SPEED_SPEED_DATA_H_
+#pragma once
 
 #include <string>
 #include <vector>
@@ -28,17 +27,13 @@
 namespace jmc_auto {
 namespace planning {
 
-class SpeedData {
+class SpeedData : public std::vector<common::SpeedPoint> {
  public:
   SpeedData() = default;
 
-  explicit SpeedData(std::vector<common::SpeedPoint> speed_points);
-
   virtual ~SpeedData() = default;
 
-  const std::vector<common::SpeedPoint>& speed_vector() const;
-
-  void set_speed_vector(std::vector<common::SpeedPoint> speed_points);
+  explicit SpeedData(std::vector<common::SpeedPoint> speed_points);
 
   void AppendSpeedPoint(const double s, const double time, const double v,
                         const double a, const double da);
@@ -46,19 +41,17 @@ class SpeedData {
   bool EvaluateByTime(const double time,
                       common::SpeedPoint* const speed_point) const;
 
+  // Assuming spatial traversed distance is monotonous, which is the case for
+  // current usage on city driving scenario
+  bool EvaluateByS(const double s, common::SpeedPoint* const speed_point) const;
+
   double TotalTime() const;
 
-  bool Empty() const { return speed_vector_.empty(); }
-
-  void Clear();
+  // Assuming spatial traversed distance is monotonous
+  double TotalLength() const;
 
   virtual std::string DebugString() const;
-
- private:
-  std::vector<common::SpeedPoint> speed_vector_;
 };
 
 }  // namespace planning
 }  // namespace jmc_auto
-
-#endif  // MODULES_PLANNING_COMMON_SPEED_SPEED_DATA_H_

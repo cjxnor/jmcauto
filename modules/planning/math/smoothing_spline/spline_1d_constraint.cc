@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -24,6 +24,7 @@
 
 #include <limits>
 
+//#include "cyber/common/log.h"
 #include "modules/common/log.h"
 
 namespace jmc_auto {
@@ -420,7 +421,8 @@ bool Spline1dConstraint::AddDerivativeSmoothConstraint() {
     return false;
   }
 
-  const uint32_t n_constraint = (x_knots_.size() - 2) * 2;
+  const uint32_t n_constraint =
+      (static_cast<uint32_t>(x_knots_.size()) - 2) * 2;
   const uint32_t num_params = spline_order_ + 1;
   Eigen::MatrixXd equality_constraint =
       Eigen::MatrixXd::Zero(n_constraint, (x_knots_.size() - 1) * num_params);
@@ -456,7 +458,8 @@ bool Spline1dConstraint::AddSecondDerivativeSmoothConstraint() {
     return false;
   }
 
-  const uint32_t n_constraint = (x_knots_.size() - 2) * 3;
+  const uint32_t n_constraint =
+      (static_cast<uint32_t>(x_knots_.size()) - 2) * 3;
   const uint32_t num_params = spline_order_ + 1;
   Eigen::MatrixXd equality_constraint =
       Eigen::MatrixXd::Zero(n_constraint, (x_knots_.size() - 1) * num_params);
@@ -505,7 +508,8 @@ bool Spline1dConstraint::AddThirdDerivativeSmoothConstraint() {
     return false;
   }
 
-  const uint32_t n_constraint = (x_knots_.size() - 2) * 4;
+  const uint32_t n_constraint =
+      (static_cast<uint32_t>(x_knots_.size()) - 2) * 4;
   const uint32_t num_params = spline_order_ + 1;
   Eigen::MatrixXd equality_constraint =
       Eigen::MatrixXd::Zero(n_constraint, (x_knots_.size() - 1) * num_params);

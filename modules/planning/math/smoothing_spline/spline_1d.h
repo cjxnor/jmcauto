@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -26,12 +26,9 @@
  *the piecewise spline;
  **/
 
-#ifndef MODULES_PLANNING_MATH_SMOOTHING_SPLINE_SPLINE_1D_H_
-#define MODULES_PLANNING_MATH_SMOOTHING_SPLINE_SPLINE_1D_H_
+#pragma once
 
 #include <vector>
-
-#include "Eigen/Core"
 
 #include "modules/planning/math/polynomial_xd.h"
 #include "modules/planning/math/smoothing_spline/affine_constraint.h"
@@ -57,6 +54,8 @@ class Spline1d {
   const std::vector<double>& x_knots() const;
   uint32_t spline_order() const;
 
+  const std::vector<Spline1dSeg>& splines() const;
+
  private:
   uint32_t FindIndex(const double x) const;
 
@@ -68,5 +67,3 @@ class Spline1d {
 
 }  // namespace planning
 }  // namespace jmc_auto
-
-#endif  // MODULES_PLANNING_MATH_SMOOTHING_SPLINE_SPLINE_1D_H_

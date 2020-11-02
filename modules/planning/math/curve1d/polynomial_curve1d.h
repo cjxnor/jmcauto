@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,8 +18,7 @@
  * @file polynomial_curve1d.h
  **/
 
-#ifndef MODULES_PLANNING_MATH_CURVE1D_POLYNOMIAL_CURVE1D_H_
-#define MODULES_PLANNING_MATH_CURVE1D_POLYNOMIAL_CURVE1D_H_
+#pragma once
 
 #include "modules/planning/math/curve1d/curve1d.h"
 
@@ -31,11 +30,12 @@ class PolynomialCurve1d : public Curve1d {
   PolynomialCurve1d() = default;
   virtual ~PolynomialCurve1d() = default;
 
+  virtual double Coef(const size_t order) const = 0;
+  virtual size_t Order() const = 0;
+
  protected:
   double param_ = 0.0;
 };
 
 }  // namespace planning
 }  // namespace jmc_auto
-
-#endif  // MODULES_PLANNING_MATH_CURVE1D_POLYNOMIAL_CURVE1D_H_

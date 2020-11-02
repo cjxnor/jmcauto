@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,21 +18,19 @@
  * @file
  **/
 
-#ifndef MODULES_PLANNING_LATTICE_TRAJECTORY_GENERATION_BACKUP_TRAJECTORY_H_
-#define MODULES_PLANNING_LATTICE_TRAJECTORY_GENERATION_BACKUP_TRAJECTORY_H_
+#pragma once
 
-#include <array>
 #include <functional>
 #include <memory>
 #include <queue>
 #include <utility>
 #include <vector>
 
-#include "modules/planning/lattice/trajectory_generation/trajectory1d_generator.h"
 #include "modules/planning/common/planning_gflags.h"
 #include "modules/planning/common/trajectory/discretized_trajectory.h"
-#include "modules/planning/lattice/trajectory1d/constant_deceleration_trajectory1d.h"
+#include "modules/planning/common/trajectory1d/constant_deceleration_trajectory1d.h"
 #include "modules/planning/constraint_checker/collision_checker.h"
+#include "modules/planning/lattice/trajectory_generation/trajectory1d_generator.h"
 #include "modules/planning/math/curve1d/curve1d.h"
 
 namespace jmc_auto {
@@ -86,5 +84,3 @@ class BackupTrajectoryGenerator {
 
 }  // namespace planning
 }  // namespace jmc_auto
-
-#endif  // MODULES_PLANNING_LATTICE_TRAJECTORY_GENERATION_BACKUP_TRAJECTORY_H_

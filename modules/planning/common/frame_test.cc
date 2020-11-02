@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,30 +18,23 @@
  * @file
  **/
 
-#include <memory>
-#include <unordered_map>
-#include <vector>
-
-#include "gtest/gtest.h"
-
-#include "modules/perception/proto/perception_obstacle.pb.h"
-#include "modules/prediction/proto/prediction_obstacle.pb.h"
-
-#include "modules/common/util/file.h"
-#include "modules/common/util/util.h"
 #include "modules/planning/common/frame.h"
+
+#include "cyber/common/file.h"
+#include "gtest/gtest.h"
+#include "modules/common/util/util.h"
+#include "modules/perception/proto/perception_obstacle.pb.h"
 #include "modules/planning/common/planning_gflags.h"
+#include "modules/prediction/proto/prediction_obstacle.pb.h"
 
 namespace jmc_auto {
 namespace planning {
 
-using jmc_auto::perception::PerceptionObstacle;
-
 class FrameTest : public ::testing::Test {
  public:
   virtual void SetUp() {
-    ASSERT_TRUE(common::util::GetProtoFromFile(
-        "modules/planning/common/testdata/sample_prediction.pb.txt",
+    ASSERT_TRUE(cyber::common::GetProtoFromFile(
+        "/jmc_auto/modules/planning/testdata/common/sample_prediction.pb.txt",
         &prediction_obstacles_));
   }
 

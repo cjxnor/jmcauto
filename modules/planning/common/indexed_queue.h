@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,8 +18,7 @@
  * @file:
  **/
 
-#ifndef MODULES_PLANNING_COMMON_INDEXED_QUEUE_H_
-#define MODULES_PLANNING_COMMON_INDEXED_QUEUE_H_
+#pragma once
 
 #include <memory>
 #include <queue>
@@ -35,7 +34,7 @@ template <typename I, typename T>
 class IndexedQueue {
  public:
   // Get infinite capacity with 0.
-  explicit IndexedQueue(std::size_t capacity) : capacity_(capacity) {}
+  explicit IndexedQueue(size_t capacity) : capacity_(capacity) {}
 
   const T *Find(const I id) const {
     auto *result = jmc_auto::common::util::FindOrNull(map_, id);
@@ -57,7 +56,7 @@ class IndexedQueue {
       map_.erase(queue_.front().first);
       queue_.pop();
     }
-    queue_.push(std::make_pair(id, ptr.get()));
+    queue_.emplace(id, ptr.get());
     map_[id] = std::move(ptr);
     return true;
   }
@@ -71,12 +70,10 @@ class IndexedQueue {
   }
 
  public:
-  std::size_t capacity_ = 0;
+  size_t capacity_ = 0;
   std::queue<std::pair<I, const T *>> queue_;
   std::unordered_map<I, std::unique_ptr<T>> map_;
 };
 
 }  // namespace planning
 }  // namespace jmc_auto
-
-#endif  // MODULES_PLANNING_COMMON_INDEXED_QUEUE_H_

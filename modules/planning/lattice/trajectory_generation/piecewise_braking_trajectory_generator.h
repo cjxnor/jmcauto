@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2018 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2018 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,12 +18,11 @@
  * @file
  **/
 
-#ifndef MODULES_PLANNING_LATTICE_PIECEWISE_BRAKING_TRAJECTORY_GENERATOR_H_
-#define MODULES_PLANNING_LATTICE_PIECEWISE_BRAKING_TRAJECTORY_GENERATOR_H_
+#pragma once
 
 #include <memory>
 
-#include "modules/planning/lattice/trajectory1d/piecewise_acceleration_trajectory1d.h"
+#include "modules/planning/common/trajectory1d/piecewise_acceleration_trajectory1d.h"
 
 namespace jmc_auto {
 namespace planning {
@@ -33,19 +32,14 @@ class PiecewiseBrakingTrajectoryGenerator {
   PiecewiseBrakingTrajectoryGenerator() = delete;
 
   static std::shared_ptr<Curve1d> Generate(
-      const double s_target, const double s_curr,
-      const double v_target, const double v_curr,
-      const double a_comfort, const double d_comfort,
+      const double s_target, const double s_curr, const double v_target,
+      const double v_curr, const double a_comfort, const double d_comfort,
       const double max_time);
 
-  static double ComputeStopDistance(const double v,
-      const double dec);
+  static double ComputeStopDistance(const double v, const double dec);
 
-  static double ComputeStopDeceleration(const double dist,
-      const double v);
+  static double ComputeStopDeceleration(const double dist, const double v);
 };
 
 }  // namespace planning
 }  // namespace jmc_auto
-
-#endif /* MODULES_PLANNING_LATTICE_PIECEWISE_BRAKING_TRAJECTORY_GENERATOR_H_ */
