@@ -21,6 +21,7 @@ message MonitorMessageItem {
     RELATIVE_MAP=13;
     GNSS = 14;
     REMOTECONTROL=15;
+    AVP_CONTROL = 16 ;
   }
 
   optional MessageSource source = 1 [ default = UNKNOWN ];

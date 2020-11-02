@@ -10,8 +10,8 @@ cc_binary(
         "//modules/canbus/proto:canbus_proto",
         "//modules/common:log",
         "//modules/common/adapters:adapter_manager",
-        "//modules/control/common",
-        "//modules/control/proto:control_proto",
+        "//modules/avp_control/common",
+        "//modules/avp_control/proto:avpcontrol_proto",
         "@ros//:ros_common",
     ],
 )

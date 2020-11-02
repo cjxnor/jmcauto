@@ -1,3 +1,4 @@
+
 /******************************************************************************
  * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
@@ -249,7 +250,7 @@ void AdapterManager::Init(const AdapterManagerConfig &configs) {
         EnableRemoteControl(FLAGS_remote_control_topic, config);
         break;
       case AdapterConfig::AVP_PAD:
-        EnableAvpPad(FLAGS_avp_pad_topic, config);
+        EnableAvp_Pad(FLAGS_avp_pad_topic, config);
         break;
       case AdapterConfig::AVP_CONTROL_COMMAND:
         EnableAvp_ControlCommand(FLAGS_avp_control_command_topic, config);

@@ -62,8 +62,8 @@ void send(int cmd_type) {
     pad.set_action(DrivingAction::START);
     AINFO << "sending start action command.";
   }
-  AdapterManager::FillPadHeader("terminal", &pad);
-  AdapterManager::PublishPad(pad);
+  AdapterManager::FillAvp_PadHeader("terminal", &pad);
+  AdapterManager::PublishAvp_Pad(pad);
   AINFO << "send pad_message OK";
 }
 

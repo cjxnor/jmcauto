@@ -1,7 +1,7 @@
 /******************************************************************************
  * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *****************************************************************************/
-#include "modules/control/control.h"
+#include "modules/avp_control/avp_control.h"
 #include <iomanip>
 #include <string>
 #include "ros/include/std_msgs/String.h"
@@ -9,7 +9,7 @@
 #include "modules/common/log.h"
 #include "modules/common/time/time.h"
 #include "modules/common/vehicle_state/vehicle_state_provider.h"
-#include "modules/control/common/control_gflags.h"
+#include "modules/avp_control/common/control_gflags.h"
 
 #include "modules/localization/proto/localization.pb.h"
 
@@ -47,10 +47,10 @@ Status Control::Init() {
   CHECK(AdapterManager::GetLocalization())<< "Localization is not initialized.";
   CHECK(AdapterManager::GetChassis()) << "Chassis is not initialized.";
   CHECK(AdapterManager::GetPlanning()) << "Planning is not initialized.";
-  CHECK(AdapterManager::GetPad()) << "Pad is not initialized.";
+  CHECK(AdapterManager::GetAvp_Pad()) << "Pad is not initialized.";
   CHECK(AdapterManager::GetMonitor()) << "Monitor is not initialized.";
-  CHECK(AdapterManager::GetControlCommand())<< "ControlCommand publisher is not initialized.";
-  AdapterManager::AddPadCallback(&Control::OnPad, this);
+  CHECK(AdapterManager::GetAvp_ControlCommand())<< "ControlCommand publisher is not initialized.";
+  AdapterManager::AddAvp_PadCallback(&Control::OnAvp_Pad, this);
   AdapterManager::AddMonitorCallback(&Control::OnMonitor, this);
   return Status::OK();
 }
@@ -73,7 +73,7 @@ Status Control::Start() {
   return Status::OK();
 }
 
-void Control::OnPad(const PadMessage &pad) {
+void Control::OnAvp_Pad(const PadMessage &pad) {
   pad_msg_ = pad;
   ADEBUG << "Received Pad Msg:" << pad.DebugString();
   AINFO << "Received Pad Msg:" << pad.DebugString();
@@ -200,8 +200,7 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
     AWARN_EVERY(100) << "Estop triggered! No control core method executed!";
     // set Estop command
     control_command->set_speed(0);
-    control_command->set_throttle(0);
-    control_command->set_brake(control_conf_.soft_estop_brake());
+    control_command->set_acceleration(control_conf_.hard_estop_brake_acceleration());
     control_command->set_gear_location(Chassis::GEAR_DRIVE);
     AINFO << control_command->ShortDebugString() ;
   }
@@ -321,13 +320,13 @@ Status Control::CheckTimestamp()
 
 void Control::SendCmd(ControlCommand *control_command) {
   // set header
-  AdapterManager::FillControlCommandHeader(Name(), control_command);
+  AdapterManager::FillAvp_ControlCommandHeader(Name(), control_command);
 
   if (FLAGS_is_control_test_mode) {
     ADEBUG << "Skip publish control command in test mode";
     return;
   }
- AdapterManager::PublishControlCommand(*control_command);
+ AdapterManager::PublishAvp_ControlCommand(*control_command);
  AINFO << "Control command pubilsh succeed! Control command msg:" 
        << control_command->ShortDebugString();
 }

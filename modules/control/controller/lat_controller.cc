@@ -90,13 +90,8 @@ LatController::LatController() : name_("LQR-based Lateral Controller") {
 LatController::~LatController() { CloseLogFile(); }
 
 bool LatController::LoadControlConf(const ControlConf *control_conf) {
-  if (!control_conf) {
-    AERROR << "[LatController] control_conf == nullptr";
-    return false;
-  }
   const auto &vehicle_param_ =
       common::VehicleConfigHelper::instance()->GetConfig().vehicle_param();
-
   ts_ = control_conf->lat_controller_conf().ts();
   CHECK_GT(ts_, 0.0) << "[LatController] Invalid control update interval.";
   cf_ = control_conf->lat_controller_conf().cf();
@@ -115,18 +110,13 @@ bool LatController::LoadControlConf(const ControlConf *control_conf) {
   const double mass_front = mass_fl + mass_fr;
   const double mass_rear = mass_rl + mass_rr;
   mass_ = mass_front + mass_rear;
-
   lf_ = wheelbase_ * (1.0 - mass_front / mass_);
   lr_ = wheelbase_ * (1.0 - mass_rear / mass_);
-
   // moment of inertia
   iz_ = lf_ * lf_ * mass_front + lr_ * lr_ * mass_rear;
-
   lqr_eps_ = control_conf->lat_controller_conf().eps();
   lqr_max_iteration_ = control_conf->lat_controller_conf().max_iteration();
-
   minimum_speed_protection_ = control_conf->minimum_speed_protection();
-
   return true;
 }
 
@@ -274,22 +264,16 @@ Status LatController::ComputeControlCommand(
 
   auto target_tracking_trajectory = *planning_published_trajectory;
 
-
   trajectory_analyzer_ =
       std::move(TrajectoryAnalyzer(&target_tracking_trajectory));
-
   SimpleLateralDebug *debug = cmd->mutable_debug()->mutable_simple_lat_debug();
   debug->Clear();
-
   // Update state = [Lateral Error, Lateral Error Rate, Heading Error, Heading
   // Error Rate, preview lateral error1 , preview lateral error2, ...]
   UpdateState(debug);
-
   UpdateMatrix();
-
   // Compound discrete matrix with road preview model
   UpdateMatrixCompound();
-
   // Add gain scheduler for higher speed steering
   if (FLAGS_enable_gain_scheduler) {
     matrix_q_updated_(0, 0) =
@@ -308,7 +292,6 @@ Status LatController::ComputeControlCommand(
                                   matrix_r_, lqr_eps_, lqr_max_iteration_,
                                   &matrix_k_);
   }
-
   // feedback = - K * state
   // Convert vehicle steer angle from rad to degree and then to steer degree
   // then to 100% ratio
@@ -329,7 +312,6 @@ Status LatController::ComputeControlCommand(
                    VehicleStateProvider::instance()->linear_velocity())) *
         steer_transmission_ratio_ * 180 / M_PI /
         steer_single_direction_max_degree_ * 100;
-
     // Clamp the steer angle
     double steer_angle_limited =
         common::math::Clamp(steer_angle, -steer_limit, steer_limit);
@@ -339,7 +321,6 @@ Status LatController::ComputeControlCommand(
   } else {
     steer_angle = digital_filter_.Filter(steer_angle);
   }
-
   if (VehicleStateProvider::instance()->linear_velocity() <
           FLAGS_lock_steer_speed &&
       VehicleStateProvider::instance()->gear() == canbus::Chassis::GEAR_DRIVE &&
@@ -348,7 +329,6 @@ Status LatController::ComputeControlCommand(
   }
   pre_steer_angle_ = steer_angle;
   cmd->set_steering_target(steer_angle);
-
   cmd->set_steering_rate(FLAGS_steer_angle_rate);
   // compute extra information for logging and debugging
   const double steer_angle_lateral_contribution =
@@ -379,7 +359,6 @@ Status LatController::ComputeControlCommand(
   debug->set_steer_angle_feedback(steer_angle_feedback);
   debug->set_steering_position(chassis->steering_percentage());
   debug->set_ref_speed(VehicleStateProvider::instance()->linear_velocity());
-
   ProcessLogs(debug, chassis);
   return Status::OK();
 }

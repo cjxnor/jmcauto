@@ -143,7 +143,7 @@ Status LonController::ComputeControlCommand(
     const localization::LocalizationEstimate *localization,
     const canbus::Chassis *chassis,
     const planning::ADCTrajectory *planning_published_trajectory,
-    control::ControlCommand *cmd) {
+    ControlCommand *cmd) {
   localization_ = localization;
   chassis_ = chassis;
   
@@ -165,8 +165,6 @@ Status LonController::ComputeControlCommand(
   auto debug = cmd->mutable_debug()->mutable_simple_lon_debug();
   debug->Clear();
 
-  double brake_cmd = 0.0;
-  double throttle_cmd = 0.0;
   double ts = lon_controller_conf.ts();
   double preview_time = lon_controller_conf.preview_window() * ts;
 

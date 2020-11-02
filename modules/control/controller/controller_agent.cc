@@ -52,10 +52,6 @@ void ControllerAgent::RegisterControllers(const ControlConf *control_conf) {
 }
 
 Status ControllerAgent::InitializeConf(const ControlConf *control_conf) {
-  if (!control_conf) {
-    AERROR << "control_conf is null";
-    return Status(ErrorCode::CONTROL_INIT_ERROR, "Failed to load config");
-  }
   control_conf_ = control_conf;
   for (auto controller_type : control_conf_->active_controllers()) {
     auto controller = controller_factory_.CreateObject(
@@ -72,6 +68,10 @@ Status ControllerAgent::InitializeConf(const ControlConf *control_conf) {
 }
 
 Status ControllerAgent::Init(const ControlConf *control_conf) {
+  if(!control_conf){
+     AERROR << "Control_conf is null! " ;
+     return Status(ErrorCode::CONTROL_INIT_ERROR , "Failed to load control_conf") ;
+   } 
   RegisterControllers(control_conf);
   CHECK(InitializeConf(control_conf).ok()) << "Fail to initialize config.";
   for (auto &controller : controller_list_) {
