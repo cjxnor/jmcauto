@@ -66,38 +66,40 @@ Status Planning::Init() {
   CHECK(jmc_auto::common::util::GetProtoFromFile(FLAGS_planning_config_file,
                                                  &config_))
       << "failed to load planning config file " << FLAGS_planning_config_file;
-  CHECK(jmc_auto::common::util::GetProtoFromFile(FLAGS_planning_mode_config_file,
-                                                 &mode_config_))
-      << "failed to load planning mode config file " << FLAGS_planning_mode_config_file;
+  // CHECK(jmc_auto::common::util::GetProtoFromFile(FLAGS_planning_mode_config_file,
+  //                                                &mode_config_))
+  //     << "failed to load planning mode config file " << FLAGS_planning_mode_config_file;
 
   planning_base_->Init(config_);
   //AdapterManager::SetRoutingResponseCallback(&Planning::RoutingCallback, this);
 
   //判断需要启动的模式
-  if(mode_config_.calldriving().enabled()){
-      routing_request_ = mode_config_.calldriving().routingrequest();
-      AdapterManager::FillPlanningHeader(Name(), &routing_request_);
-      AdapterManager::PublishRoutingRequest(routing_request_);
-      AINFO << "planning mode is call driving";
-  }else if(mode_config_.parking().enabled()){
-    if(mode_config_.parking().ownparking().enabled()){
-      routing_request_ = mode_config_.parking().ownparking().routingrequest();
-      AdapterManager::FillPlanningHeader(Name(), &routing_request_);
-      AdapterManager::PublishRoutingRequest(routing_request_);
-      AINFO << "planning mode is own parking";
-    }else if(mode_config_.parking().flowparking().enabled()){
-      routing_request_ = mode_config_.parking().ownparking().routingrequest();
-      AdapterManager::FillPlanningHeader(Name(), &routing_request_);
-      AdapterManager::PublishRoutingRequest(routing_request_);
-      AINFO << "planning mode is flow parking";
-    }else{
-      AERROR << "parking mode is error";
-      return Status(ErrorCode::PLANNING_ERROR, "parking mode is error");
-    }
-  }else{
-    AERROR << "mode is not set";
-    return Status(ErrorCode::PLANNING_ERROR, "mode is not set");
-  }
+  // if(mode_config_.calldriving().enabled()){
+  //     routing_request_ = mode_config_.calldriving().routingrequest();
+  //     AdapterManager::FillRoutingRequestHeader(Name(), &routing_request_);
+  //     AdapterManager::PublishRoutingRequest(routing_request_);
+  //     AINFO << "planning mode is call driving";
+  // }else if(mode_config_.parking().enabled()){
+  //   if(mode_config_.parking().ownparking().enabled()){
+  //     routing_request_ = mode_config_.parking().ownparking().routingrequest();
+  //     AdapterManager::FillRoutingRequestHeader(Name(), &routing_request_);
+  //     AdapterManager::PublishRoutingRequest(routing_request_);
+  //     AINFO << "planning mode is own parking";
+  //   }else if(mode_config_.parking().flowparking().enabled()){
+  //     routing_request_ = mode_config_.parking().ownparking().routingrequest();
+  //     AdapterManager::FillRoutingRequestHeader(Name(), &routing_request_);
+  //     AdapterManager::PublishRoutingRequest(routing_request_);
+  //     AINFO << "planning mode is flow parking";
+  //   }else{
+  //     AERROR << "parking mode is error";
+  //     return Status(ErrorCode::PLANNING_ERROR, "parking mode is error");
+  //   }
+  // }else{
+  //   AERROR << "mode is not set";
+  //   return Status(ErrorCode::PLANNING_ERROR, "mode is not set");
+  // }
+
+
   // routing_reader_ = node_->CreateReader<RoutingResponse>(
   //     FLAGS_routing_response_topic,
   //     [this](const std::shared_ptr<RoutingResponse>& routing) {
@@ -170,28 +172,36 @@ Status Planning::Start() {
 }
 
 void Planning::OnTimer(const ros::TimerEvent&) {
+  AdapterManager::Observe();
+  if (AdapterManager::GetChassis()->Empty()){
+    AINFO<< "leiyao";
+  }
   //ACHECK(prediction_obstacles != nullptr);
 
   // check and process possible rerouting request
   //CheckRerouting();
 
   //流动车位模式获取空闲车位信息
-  if(mode_config_.parking().flowparking().enabled()){
-    //local_view_.parkingspace = AdapterManager::GetParkingSpaceDetection()->GetLatestObserved();
-    CheckRerouting();
-  }
-
+  // if(mode_config_.parking().flowparking().enabled()){
+  //   local_view_.parkingspace = AdapterManager::GetParkingSpaceDetection()->GetLatestObserved();
+  //   CheckRerouting();
+  // }
   // process fused input data
   //local_view_.prediction_obstacles = prediction_obstacles;
-  local_view_.chassis = AdapterManager::GetChassis()->GetLatestObserved();
-  local_view_.localization_estimate = AdapterManager::GetLocalization()->GetLatestObserved();
-  routing_ = AdapterManager::GetRoutingResponse()->GetLatestObserved();
-  
+  local_view_.chassis = AdapterManager::GetChassis()->GetLatestObservedStdPtr();
+  local_view_.localization_estimate = AdapterManager::GetLocalization()->GetLatestObservedStdPtr();
+  routing_ = AdapterManager::GetRoutingResponse()->GetLatestObservedStdPtr();
+
+
+  if (!CheckInput()) {
+    AERROR << "Input check failed";
+    return;
+  } 
 
   {
     std::lock_guard<std::mutex> lock(mutex_);
     if (!local_view_.routing ||
-        hdmap::PncMap::IsNewRouting(*local_view_.routing, routing_)) {
+        hdmap::PncMap::IsNewRouting(*local_view_.routing, *routing_)) {
       local_view_.routing = routing_;
           //std::make_shared<routing::RoutingResponse>(routing_);
     }
@@ -207,10 +217,6 @@ void Planning::OnTimer(const ros::TimerEvent&) {
   //   local_view_.pad_msg = std::make_shared<PadMessage>(pad_msg_);
   // }
 
-  if (!CheckInput()) {
-    AERROR << "Input check failed";
-    return;
-  }
 
   // if(local_view_.routing->waypoint().pose() == local_view_.localization_estimate->position() && 
   //    local_view_.chassis->speed() <= 1e-2){
@@ -307,7 +313,7 @@ void Planning::Stop() {
   // }
   // last_publishable_trajectory_.reset(nullptr);
   // frame_.reset(nullptr);
-  planner_base_.reset(nullptr);
+  //planner_base_.reset(nullptr);
  // FrameHistory::instance()->Clear();
 }
 

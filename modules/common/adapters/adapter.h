@@ -132,10 +132,21 @@ class Adapter : public AdapterBase {
   /// underlying data.
   typedef D DataType;
   typedef boost::shared_ptr<D const> DataPtr;
+  typedef std::shared_ptr<D> DataStdPtr;
 
   typedef typename std::list<DataPtr>::const_iterator Iterator;
   typedef typename std::function<void(const D&)> Callback;
 
+
+template<typename T>
+typename std::shared_ptr<T> to_std(typename boost::shared_ptr<T const> const& p)
+{
+    return
+        std::shared_ptr<T>(
+                const_cast<T*>(&(*p)));
+//                boost::bind(&do_release<T>, p, _1));
+
+}
   /**
    * @brief Construct the \class Adapter object.
    * @param adapter_name the name of the adapter. It is used to log
@@ -258,6 +269,16 @@ class Adapter : public AdapterBase {
            "forgot to call Observe()"
         << ":" << topic_name_;
     return observed_queue_.front();
+  }
+
+
+  DataStdPtr GetLatestObservedStdPtr() {
+    std::lock_guard<std::mutex> lock(mutex_);
+    DCHECK(!observed_queue_.empty())
+        << "The view of data queue is empty. No data is received yet or you "
+           "forgot to call Observe()"
+        << ":" << topic_name_;
+    return to_std(observed_queue_.front());
   }
   /**
    * @brief returns the oldest message in the observing queue.

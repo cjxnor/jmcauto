@@ -46,6 +46,7 @@ DECLARE_string(routing_response_topic);
 DECLARE_string(relative_odometry_topic);
 DECLARE_string(ins_stat_topic);
 DECLARE_string(ins_status_topic);
+DECLARE_string(hmi_status_topic);
 DECLARE_string(gnss_status_topic);
 DECLARE_string(system_status_topic);
 DECLARE_string(static_info_topic);

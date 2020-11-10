@@ -83,7 +83,7 @@ class Planning : public jmc_auto::common::JmcAutoApp {
   std::mutex mutex_;
   ros::Timer timer_;
 //  perception::TrafficLightDetection traffic_light_;
-  routing::RoutingResponse routing_;
+  std::shared_ptr<routing::RoutingResponse> routing_;
 //
   routing::RoutingRequest  routing_request_;
 

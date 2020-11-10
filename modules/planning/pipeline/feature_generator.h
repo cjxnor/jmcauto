@@ -29,7 +29,7 @@
 #include "modules/dreamview/proto/hmi_status.pb.h"
 #include "modules/map/hdmap/hdmap_common.h"
 #include "modules/localization/proto/localization.pb.h"
-#include "modules/perception/proto/traffic_light_detection.pb.h"
+//#include "modules/perception/proto/traffic_light_detection.pb.h"
 #include "modules/prediction/proto/prediction_obstacle.pb.h"
 #include "modules/planning/proto/learning_data.pb.h"
 #include "modules/routing/proto/routing.pb.h"
@@ -61,8 +61,8 @@ class FeatureGenerator {
       const jmc_auto::prediction::PredictionObstacles& prediction_obstacles);
   void OnRoutingResponse(
       const jmc_auto::routing::RoutingResponse& routing_response);
-  void OnTrafficLightDetection(
-      const jmc_auto::perception::TrafficLightDetection& traffic_light_detection);
+//   void OnTrafficLightDetection(
+//       const jmc_auto::perception::TrafficLightDetection& traffic_light_detection);
 
   jmc_auto::hdmap::LaneInfoConstPtr GetCurrentLane(
       const jmc_auto::common::PointENU& position);
@@ -86,8 +86,8 @@ class FeatureGenerator {
   void GenerateRoutingFeature(const int routing_index,
                               LearningDataFrame* learning_data_frame);
 
-  void GenerateTrafficLightDetectionFeature(
-      LearningDataFrame* learning_data_frame);
+//   void GenerateTrafficLightDetectionFeature(
+//       LearningDataFrame* learning_data_frame);
 
   void GenerateADCTrajectoryPoints(
       const std::list<jmc_auto::localization::LocalizationEstimate>&
@@ -116,7 +116,7 @@ class FeatureGenerator {
   std::vector<OverlapFeature> overlaps_;
   std::vector<std::pair<std::string, double>> routing_lane_segment_;
   double traffic_light_detection_message_timestamp_;
-  std::vector<TrafficLightFeature> traffic_lights_;
+//  std::vector<TrafficLightFeature> traffic_lights_;
   int total_learning_data_frame_num_ = 0;
 };
 

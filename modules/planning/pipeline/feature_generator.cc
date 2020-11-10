@@ -21,6 +21,7 @@
 #include <sstream>
 #include <string>
 
+#include "absl/strings/str_cat.h"
 //#include "cyber/common/file.h"
 #include "modules/common/util/file.h"
 //#include "cyber/record/record_reader.h"
@@ -66,7 +67,7 @@ using jmc_auto::hdmap::YieldSignInfoConstPtr;
 using jmc_auto::localization::LocalizationEstimate;
 using jmc_auto::prediction::PredictionObstacle;
 using jmc_auto::prediction::PredictionObstacles;
-using jmc_auto::perception::TrafficLightDetection;
+//using jmc_auto::perception::TrafficLightDetection;
 using jmc_auto::routing::RoutingResponse;
 
 void FeatureGenerator::Init() {
@@ -257,26 +258,26 @@ void FeatureGenerator::OnPrediction(
   }
 }
 
-void FeatureGenerator::OnTrafficLightDetection(
-    const TrafficLightDetection& traffic_light_detection) {
-  // AINFO << "traffic_light_detection received at frame["
-  //      << total_learning_data_frame_num_ << "]";
-  traffic_light_detection_message_timestamp_ =
-      traffic_light_detection.header().timestamp_sec();
-  traffic_lights_.clear();
-  for (int i = 0; i < traffic_light_detection.traffic_light_size(); ++i) {
-    TrafficLightFeature traffic_light;
-    traffic_light.set_color(traffic_light_detection.traffic_light(i).color());
-    traffic_light.set_id(traffic_light_detection.traffic_light(i).id());
-    traffic_light.set_confidence(
-        traffic_light_detection.traffic_light(i).confidence());
-    traffic_light.set_tracking_time(
-        traffic_light_detection.traffic_light(i).tracking_time());
-    traffic_light.set_remaining_time(
-        traffic_light_detection.traffic_light(i).remaining_time());
-    traffic_lights_.push_back(traffic_light);
-  }
-}
+// void FeatureGenerator::OnTrafficLightDetection(
+//     const TrafficLightDetection& traffic_light_detection) {
+//   // AINFO << "traffic_light_detection received at frame["
+//   //      << total_learning_data_frame_num_ << "]";
+//   traffic_light_detection_message_timestamp_ =
+//       traffic_light_detection.header().timestamp_sec();
+//   traffic_lights_.clear();
+//   for (int i = 0; i < traffic_light_detection.traffic_light_size(); ++i) {
+//     TrafficLightFeature traffic_light;
+//     traffic_light.set_color(traffic_light_detection.traffic_light(i).color());
+//     traffic_light.set_id(traffic_light_detection.traffic_light(i).id());
+//     traffic_light.set_confidence(
+//         traffic_light_detection.traffic_light(i).confidence());
+//     traffic_light.set_tracking_time(
+//         traffic_light_detection.traffic_light(i).tracking_time());
+//     traffic_light.set_remaining_time(
+//         traffic_light_detection.traffic_light(i).remaining_time());
+//     traffic_lights_.push_back(traffic_light);
+//   }
+// }
 
 
 void FeatureGenerator::OnRoutingResponse(
@@ -578,18 +579,18 @@ void FeatureGenerator::GenerateRoutingFeature(
   }
 }
 
-void FeatureGenerator::GenerateTrafficLightDetectionFeature(
-    LearningDataFrame* learning_data_frame) {
-  auto traffic_light_detection =
-      learning_data_frame->mutable_traffic_light_detection();
-  traffic_light_detection->set_message_timestamp_sec(
-      traffic_light_detection_message_timestamp_);
-  traffic_light_detection->clear_traffic_light();
-  for (const auto& tl : traffic_lights_) {
-    auto traffic_light = traffic_light_detection->add_traffic_light();
-    traffic_light->CopyFrom(tl);
-  }
-}
+// void FeatureGenerator::GenerateTrafficLightDetectionFeature(
+//     LearningDataFrame* learning_data_frame) {
+//   auto traffic_light_detection =
+//       learning_data_frame->mutable_traffic_light_detection();
+//   traffic_light_detection->set_message_timestamp_sec(
+//       traffic_light_detection_message_timestamp_);
+//   traffic_light_detection->clear_traffic_light();
+//   for (const auto& tl : traffic_lights_) {
+//     auto traffic_light = traffic_light_detection->add_traffic_light();
+//     traffic_light->CopyFrom(tl);
+//   }
+// }
 
 void FeatureGenerator::GenerateADCTrajectoryPoints(
     const std::list<LocalizationEstimate>& localizations,
@@ -836,7 +837,7 @@ void FeatureGenerator::GenerateLearningDataFrame() {
   localization->mutable_angular_velocity()->CopyFrom(pose.angular_velocity());
 
   // add traffic_light
-  GenerateTrafficLightDetectionFeature(learning_data_frame);
+  //GenerateTrafficLightDetectionFeature(learning_data_frame);
 
   // add routing
   GenerateRoutingFeature(routing_index, learning_data_frame);
@@ -886,12 +887,13 @@ void FeatureGenerator::ProcessOfflineData(const std::string& record_filename) {
       if (routing_response.ParseFromString(message.content)) {
         OnRoutingResponse(routing_response);
       }
-    } else if (message.channel_name == FLAGS_traffic_light_detection_topic) {
-      TrafficLightDetection traffic_light_detection;
-      if (traffic_light_detection.ParseFromString(message.content)) {
-        OnTrafficLightDetection(traffic_light_detection);
-      }
-    }
+    } 
+    // else if (message.channel_name == FLAGS_traffic_light_detection_topic) {
+    //   TrafficLightDetection traffic_light_detection;
+    //   if (traffic_light_detection.ParseFromString(message.content)) {
+    //     OnTrafficLightDetection(traffic_light_detection);
+    //   }
+    // }
   }
 }
 
