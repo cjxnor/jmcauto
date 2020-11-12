@@ -18,6 +18,7 @@ proto_library(
         "map_geometry.proto",
         "map_id.proto",
         "map_junction.proto",
+        "map_pnc_junction.proto",
         "map_lane.proto",
         "map_overlap.proto",
         "map_parking_space.proto",

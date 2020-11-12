@@ -85,6 +85,12 @@ int HDMap::GetJunctions(const jmc_auto::common::PointENU& point, double distance
   return impl_.GetJunctions(point, distance, junctions);
 }
 
+int HDMap::GetPNCJunctions(
+    const jmc_auto::common::PointENU& point, double distance,
+    std::vector<PNCJunctionInfoConstPtr>* pnc_junctions) const {
+  return impl_.GetPNCJunctions(point, distance, pnc_junctions);
+}
+
 int HDMap::GetSignals(const jmc_auto::common::PointENU& point, double distance,
                       std::vector<SignalInfoConstPtr>* signals) const {
   return impl_.GetSignals(point, distance, signals);

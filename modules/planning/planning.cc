@@ -71,7 +71,7 @@ Status Planning::Init() {
   //     << "failed to load planning mode config file " << FLAGS_planning_mode_config_file;
 
   planning_base_->Init(config_);
-  //AdapterManager::SetRoutingResponseCallback(&Planning::RoutingCallback, this);
+  //AdapterManager::AddRoutingResponseCallback(&Planning::RoutingCallback, this);
 
   //判断需要启动的模式
   // if(mode_config_.calldriving().enabled()){
@@ -154,9 +154,9 @@ Status Planning::Init() {
   return Status::OK();
 }
 
-// void Planning::RoutingCallback(const routing::RoutingResponse &routing){
-//   routing_.CopyFrom(routing);
-// }
+void Planning::RoutingCallback(const routing::RoutingResponse &routing){
+  routing_.CopyFrom(routing);
+}
 
 Status Planning::Start() {
   timer_ = AdapterManager::CreateTimer(
@@ -188,21 +188,23 @@ void Planning::OnTimer(const ros::TimerEvent&) {
   // }
   // process fused input data
   //local_view_.prediction_obstacles = prediction_obstacles;
-  local_view_.chassis = AdapterManager::GetChassis()->GetLatestObservedStdPtr();
-  local_view_.localization_estimate = AdapterManager::GetLocalization()->GetLatestObservedStdPtr();
-  routing_ = AdapterManager::GetRoutingResponse()->GetLatestObservedStdPtr();
+  chassis_ = AdapterManager::GetChassis()->GetLatestObserved();
+  localization_ = AdapterManager::GetLocalization()->GetLatestObserved();
+  local_view_.chassis = std::make_shared<canbus::Chassis>(chassis_);
+  local_view_.localization_estimate = std::make_shared<localization::LocalizationEstimate>(localization_);
+  //routing_ = AdapterManager::GetRoutingResponse()->GetLatestObservedStdPtr();
 
 
   if (!CheckInput()) {
     AERROR << "Input check failed";
     return;
-  } 
+  }
 
   {
     std::lock_guard<std::mutex> lock(mutex_);
     if (!local_view_.routing ||
-        hdmap::PncMap::IsNewRouting(*local_view_.routing, *routing_)) {
-      local_view_.routing = routing_;
+        hdmap::PncMap::IsNewRouting(*local_view_.routing, routing_)) {
+      local_view_.routing = std::make_shared<routing::RoutingResponse>(routing_);
           //std::make_shared<routing::RoutingResponse>(routing_);
     }
   }

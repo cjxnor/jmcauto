@@ -83,9 +83,10 @@ class Planning : public jmc_auto::common::JmcAutoApp {
   std::mutex mutex_;
   ros::Timer timer_;
 //  perception::TrafficLightDetection traffic_light_;
-  std::shared_ptr<routing::RoutingResponse> routing_;
-//
+  routing::RoutingResponse routing_;
   routing::RoutingRequest  routing_request_;
+  canbus::Chassis          chassis_;
+  localization::LocalizationEstimate localization_;
 
 //  perception::ParkingSpaceDetection parkingspace_;
 //  planning::PadMessage pad_msg_;

@@ -196,6 +196,11 @@ ParkingSpaceInfoConstPtr HDMapImpl::GetParkingSpaceById(const Id& id) const {
   return it != parking_space_table_.end() ? it->second : nullptr;
 }
 
+PNCJunctionInfoConstPtr HDMapImpl::GetPNCJunctionById(const Id& id) const {
+  PNCJunctionTable::const_iterator it = pnc_junction_table_.find(id.id());
+  return it != pnc_junction_table_.end() ? it->second : nullptr;
+}
+
 int HDMapImpl::GetLanes(const PointENU& point, double distance,
                         std::vector<LaneInfoConstPtr>* lanes) const {
   return GetLanes({point.x(), point.y()}, distance, lanes);
@@ -272,6 +277,36 @@ int HDMapImpl::GetJunctions(
   }
   return 0;
 }
+
+int HDMapImpl::GetPNCJunctions(
+    const jmc_auto::common::PointENU& point, double distance,
+    std::vector<PNCJunctionInfoConstPtr>* pnc_junctions) const {
+  return GetPNCJunctions({point.x(), point.y()}, distance, pnc_junctions);
+}
+
+int HDMapImpl::GetPNCJunctions(
+    const jmc_auto::common::math::Vec2d& point, double distance,
+    std::vector<PNCJunctionInfoConstPtr>* pnc_junctions) const {
+  if (pnc_junctions == nullptr || pnc_junction_polygon_kdtree_ == nullptr) {
+    return -1;
+  }
+  pnc_junctions->clear();
+
+  std::vector<std::string> ids;
+  const int status =
+      SearchObjects(point, distance, *pnc_junction_polygon_kdtree_, &ids);
+  if (status < 0) {
+    return status;
+  }
+
+  for (const auto& id : ids) {
+    pnc_junctions->emplace_back(GetPNCJunctionById(CreateHDMapId(id)));
+  }
+
+  return 0;
+}
+
+
 
 int HDMapImpl::GetSignals(const PointENU& point, double distance,
                           std::vector<SignalInfoConstPtr>* signals) const {

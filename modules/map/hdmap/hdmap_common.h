@@ -30,6 +30,7 @@ limitations under the License.
 #include "modules/map/proto/map_crosswalk.pb.h"
 #include "modules/map/proto/map_id.pb.h"
 #include "modules/map/proto/map_junction.pb.h"
+#include "modules/map/proto/map_pnc_junction.pb.h"
 #include "modules/map/proto/map_lane.pb.h"
 #include "modules/map/proto/map_overlap.pb.h"
 #include "modules/map/proto/map_parking_space.pb.h"
@@ -106,6 +107,7 @@ class ClearAreaInfo;
 class SpeedBumpInfo;
 class RoadInfo;
 class ParkingSpaceInfo;
+class PNCJunctionInfo;
 
 class HDMapImpl;
 
@@ -126,6 +128,7 @@ using RoadInfoConstPtr = std::shared_ptr<const RoadInfo>;
 using ParkingSpaceInfoConstPtr = std::shared_ptr<const ParkingSpaceInfo>;
 using RoadROIBoundaryPtr = std::shared_ptr<RoadROIBoundary>;
 using RoadRoiPtr = std::shared_ptr<RoadRoi>;
+using PNCJunctionInfoConstPtr = std::shared_ptr<const PNCJunctionInfo>;
 
 class LaneInfo {
  public:
@@ -236,6 +239,7 @@ class LaneInfo {
   std::vector<OverlapInfoConstPtr> junctions_;
   std::vector<OverlapInfoConstPtr> clear_areas_;
   std::vector<OverlapInfoConstPtr> speed_bumps_;
+  std::vector<OverlapInfoConstPtr> pnc_junctions_;
   double total_length_ = 0.0;
   std::vector<SampledWidth> sampled_left_width_;
   std::vector<SampledWidth> sampled_right_width_;
@@ -467,6 +471,28 @@ using ParkingSpacePolygonBox =
     ObjectWithAABox<ParkingSpaceInfo, jmc_auto::common::math::Polygon2d>;
 using ParkingSpacePolygonKDTree =
     jmc_auto::common::math::AABoxKDTree2d<ParkingSpacePolygonBox>;
+
+class PNCJunctionInfo {
+ public:
+  explicit PNCJunctionInfo(const PNCJunction &pnc_junction);
+
+  const Id &id() const { return junction_.id(); }
+  const PNCJunction &pnc_junction() const { return junction_; }
+  const jmc_auto::common::math::Polygon2d &polygon() const { return polygon_; }
+
+ private:
+  void Init();
+
+ private:
+  const PNCJunction &junction_;
+  jmc_auto::common::math::Polygon2d polygon_;
+
+  std::vector<Id> overlap_ids_;
+};
+using PNCJunctionPolygonBox =
+    ObjectWithAABox<PNCJunctionInfo, jmc_auto::common::math::Polygon2d>;
+using PNCJunctionPolygonKDTree =
+    jmc_auto::common::math::AABoxKDTree2d<PNCJunctionPolygonBox>;
 
 struct JunctionBoundary {
   JunctionInfoConstPtr junction_info;

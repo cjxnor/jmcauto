@@ -102,6 +102,12 @@ class HDMap {
    * @param signals store all signals in target range
    * @return 0:success, otherwise failed
    */
+
+  int GetPNCJunctions(
+      const jmc_auto::common::PointENU& point, double distance,
+      std::vector<PNCJunctionInfoConstPtr>* pnc_junctions) const;
+
+
   int GetSignals(const jmc_auto::common::PointENU& point, double distance,
                  std::vector<SignalInfoConstPtr>* signals) const;
   /**
