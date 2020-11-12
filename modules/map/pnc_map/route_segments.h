@@ -209,6 +209,7 @@ class RouteSegments : public std::vector<LaneSegment> {
 
   static double Length(const RouteSegments &segments);
 
+  LaneWaypoint GetRoutingEndPoint(){return route_end_waypoint_;};
  private:
   LaneWaypoint route_end_waypoint_;
 

@@ -23,12 +23,22 @@ message LaneBoundaryType {
 
 message LaneBoundary {
   optional Curve curve = 1;
-
+  enum Type {
+    UNKNOWN = 0;
+    DOTTED_YELLOW = 1;
+    DOTTED_WHITE = 2;
+    SOLID_YELLOW = 3;
+    SOLID_WHITE = 4;
+    DOUBLE_YELLOW = 5;
+    CURB = 6;
+  };
   optional double length = 2;
   // indicate whether the lane boundary exists in real world
   optional bool virtual = 3;
   // in ascending order of s
   repeated LaneBoundaryType boundary_type = 4;
+
+  optional Type type = 5;
 }
 
 // Association between central point to closest boundary.
@@ -50,6 +60,7 @@ message Lane {
   optional LaneBoundary right_boundary = 4;
 
   // in meters.
+  
   optional double length = 5;
 
   // Speed limit of the lane, in meters per second.
@@ -101,5 +112,31 @@ message Lane {
   // Association between central point to closest road boundary.
   repeated LaneSampleAssociation left_road_sample = 20;
   repeated LaneSampleAssociation right_road_sample = 21;
+
+
+ enum LaneTurnTypePlan {
+    TTP_NO_TURN = 1;
+    TTP_LEFT_TURN = 2;
+    TTP_RIGHT_TURN = 3;
+    TTP_U_TURN = 4;
+    TTP_LEFT_AND_NO_TURN = 5;
+    TTP_LEFT_AND_U_TURN = 6;
+    TTP_U_AND_NO_TURN = 7;
+    TTP_RIGHT_AND_NO_TURN = 8;
+    TTP_LEFT_AND_U_AND_NO_TURN = 9;
+    TTP_UNKNOWN = 10;
+  };
+  optional double width = 22;
+  repeated Id stop_sign_id = 23;
+  repeated Id crosswalk_id = 24;
+  repeated Id yield_sign_id = 25;
+  repeated Id clear_area_id = 26;
+  optional LaneTurnTypePlan turn_type_plan = 27;
+  optional bool is_backup = 28;
+  optional Id road_id = 29;
+  optional double central_curvature = 30;
+  repeated Id self_reverse_lane_id = 31;
+  repeated LaneType multiple_type = 32;
+   optional bool default_reversible_lane = 33;
 }
 

@@ -103,6 +103,7 @@ cc_library(
         "//modules/prediction/proto:prediction_proto",
         "//modules/routing/proto:routing_proto",
         "//modules/guardian/proto:guardian_proto",
+        "//modules/remotecontrol/proto:remotecontrol_proto",
         "@glog",
     ],
 )

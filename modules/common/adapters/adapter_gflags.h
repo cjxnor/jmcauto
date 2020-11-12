@@ -23,6 +23,7 @@ DECLARE_bool(enable_adapter_dump);
 DECLARE_string(monitor_topic);
 DECLARE_string(gps_topic);
 DECLARE_string(imu_topic);
+DECLARE_string(hmi_status_topic);
 DECLARE_string(raw_imu_topic);
 DECLARE_string(chassis_topic);
 DECLARE_string(chassis_detail_topic);
@@ -46,13 +47,15 @@ DECLARE_string(routing_response_topic);
 DECLARE_string(relative_odometry_topic);
 DECLARE_string(ins_stat_topic);
 DECLARE_string(ins_status_topic);
-DECLARE_string(hmi_status_topic);
 DECLARE_string(gnss_status_topic);
 DECLARE_string(system_status_topic);
 DECLARE_string(static_info_topic);
 DECLARE_string(mobileye_topic);
 DECLARE_string(delphi_esr_topic);
 DECLARE_string(conti_radar_topic);
+DECLARE_string(conti_radar_front_topic);
+DECLARE_string(conti_radar_left_topic);
+DECLARE_string(conti_radar_right_topic);
 DECLARE_string(racobit_radar_topic);
 DECLARE_string(ultrasonic_radar_topic);
 DECLARE_string(compressed_image_topic);
@@ -85,4 +88,6 @@ DECLARE_string(rtcm_data_topic);
 // Guardian topic
 DECLARE_string(guardian_topic);
 
+//for remotecontrol
+DECLARE_string(remote_control_topic);
 #endif  // MODULES_COMMON_ADAPTERS_ADAPTER_GFLAGS_H_
