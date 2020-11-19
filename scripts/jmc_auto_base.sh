@@ -76,12 +76,15 @@ function set_lib_path() {
     PY_TOOLS_PATH=${JMC_AUTO_ROOT_DIR}/modules/tools
     export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/jmcauto/lib:/jmcauto/bazel-genfiles/external/caffe/lib:${HOME}/secure_upgrade/depend_lib
   fi
-  export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/jmcauto/lib:/usr/local/apollo/local_integ/lib
+  export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/jmcauto/lib:/usr/local/jmc_auto/local_integ/lib
   export LD_LIBRARY_PATH=/usr/local/adolc/lib64:$LD_LIBRARY_PATH
   #export LD_LIBRARY_PATH=/usr/local/Qt5.5.1/5.5/gcc_64/lib:$LD_LIBRARY_PATH
   #export LD_LIBRARY_PATH=/usr/local/fast-rtps/lib:$LD_LIBRARY_PATH
-  export LD_LIBRARY_PATH=/usr/local/apollo/boost/lib:$LD_LIBRARY_PATH
-  #export LD_LIBRARY_PATH=/usr/local/apollo/paddlepaddle_dep/mkldnn/lib/:$LD_LIBRARY_PATH
+  export LD_LIBRARY_PATH=/usr/local/jmc_auto/adv_plat/lib:$LD_LIBRARY_PATH
+  export LD_LIBRARY_PATH=/usr/local/jmc_auto/boost/lib:$LD_LIBRARY_PATH
+  export LD_LIBRARY_PATH=/usr/local/jmc_auto/jsoncpp/lib:$LD_LIBRARY_PATH
+  export LD_LIBRARY_PATH=/usr/local/jmc_auto/undistort/lib:$LD_LIBRARY_PATH
+  #export LD_LIBRARY_PATH=/usr/local/jmc_auto/paddlepaddle_dep/mkldnn/lib/:$LD_LIBRARY_PATH
   export LD_LIBRARY_PATH=/usr/local/lib:$LD_LIBRARY_PATH
 
   PY_LIB_PATH=${PY_LIB_PATH}:/usr/local/jmc_auto/snowboy/Python
