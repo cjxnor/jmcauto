@@ -34,13 +34,13 @@ catkin_package(
 ###########
 
 link_directories(
-  /usr/local/jmc_auto/jsoncpp/lib
-  /usr/local/jmc_auto/adv_plat/lib
+  /usr/local/apollo/jsoncpp/lib
+  /usr/local/apollo/adv_plat/lib
   ${catkin_LIB_DIRS}
 )
 
 include_directories(include
-  /usr/local/jmc_auto/adv_plat
+  /usr/local/apollo/adv_plat
   ${catkin_INCLUDE_DIRS}
   ${avcodec_INCLUDE_DIRS}
   ${swscale_INCLUDE_DIRS}
