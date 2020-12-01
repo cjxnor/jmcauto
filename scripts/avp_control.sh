@@ -25,4 +25,4 @@ source "${DIR}/jmc_auto_base.sh"
 
 # run function from jmc_auto_base.sh
 # run command_name module_name
-run avp_control "$@"
+run avpcontrol "$@"
