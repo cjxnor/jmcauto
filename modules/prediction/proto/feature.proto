@@ -33,6 +33,15 @@ message LaneFeature {
     optional double dist_to_right_boundary = 7;
 }
 
+message ObstaclePriority {
+  enum Priority {
+    CAUTION = 1;
+    NORMAL = 2;
+    IGNORE = 3;
+  }
+  optional Priority priority = 25 [default = NORMAL];
+}
+
 message Feature {
     // Obstacle ID
     optional int32 id = 1;
@@ -65,4 +74,5 @@ message Feature {
     optional bool is_still = 22 [default = false];
     optional jmc_auto.perception.PerceptionObstacle.Type type = 23;
     optional double label_update_time_delta = 24;
+    optional ObstaclePriority priority = 25;
 }

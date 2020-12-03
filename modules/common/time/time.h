@@ -208,9 +208,9 @@ class Clock {
    * @brief constructs the \class Clock instance
    * @param mode the desired clock mode
    */
-  explicit Clock(ClockMode mode) : mode_(mode), mock_now_(Timestamp()) {
-    ros::Time::init();
-  }
+//  explicit Clock(ClockMode mode) : mode_(mode), mock_now_(Timestamp()) {
+//    ros::Time::init();
+//  }
 
   /**
    * @brief Returns the current timestamp based on the system clock.
@@ -237,8 +237,9 @@ class Clock {
   DECLARE_SINGLETON(Clock);
 };
 
-inline Clock::Clock()
-    : Clock(FLAGS_use_ros_time ? ClockMode::ROS : ClockMode::SYSTEM) {}
+inline Clock::Clock(){
+    mode_ = FLAGS_use_ros_time ? ClockMode::ROS : ClockMode::SYSTEM;
+}
 
 // Measure run time of a code block, mostly for debugging purpose.
 // Example usage:

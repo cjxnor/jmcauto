@@ -1,2 +1,0 @@
-# 在jmc_auto3.0的protobuf的基础上结合caros的protobuf修改而成
-

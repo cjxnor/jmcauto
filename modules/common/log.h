@@ -64,4 +64,14 @@
         return val;                            \
     }
 
+#define RETURN_VAL_IF2(condition, val) \
+  if (condition) {                     \
+    return (val);                      \
+  }
+
+#define RETURN_IF2(condition) \
+  if (condition) {            \
+    return;                   \
+  }
+
 #endif  // MODULES_COMMON_LOG_H_

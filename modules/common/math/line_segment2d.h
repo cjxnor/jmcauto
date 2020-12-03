@@ -74,12 +74,16 @@ class LineSegment2d {
    * @return The center of the line segment.
    */
   Vec2d center() const { return (start_ + end_) / 2.0; }
+  
+  Vec2d rotate(const double angle);
 
   /**
    * @brief Get the heading of the line segment.
    * @return The heading, which is the angle between unit direction and x-axis.
    */
   double heading() const { return heading_; }
+
+
 
   /**
    * @brief Get the cosine of the heading.

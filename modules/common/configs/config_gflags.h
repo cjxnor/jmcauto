@@ -32,6 +32,7 @@ DECLARE_string(end_way_point_filename);
 DECLARE_string(speed_control_filename);
 
 DECLARE_string(vehicle_config_path);
+DECLARE_string(vehicle_model_config_filename);
 
 DECLARE_bool(use_ros_time);
 
@@ -41,5 +42,7 @@ DECLARE_bool(use_navigation_mode);
 DECLARE_string(navigation_mode_end_way_point_file);
 
 DECLARE_double(half_vehicle_width);
+
+DECLARE_double(look_forward_time_sec);
 
 #endif  // MODULES_COMMON_CONFIGS_GFLAGS_H_

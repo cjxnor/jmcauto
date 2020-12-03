@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2018 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,157 +14,93 @@
  * limitations under the License.
  *****************************************************************************/
 
-#ifndef MODULES_PLANNING_PLANNING_H_
-#define MODULES_PLANNING_PLANNING_H_
+#pragma once
 
 #include <memory>
-#include <string>
-#include <utility>
-#include <vector>
 
-#include "modules/common/proto/pnc_point.pb.h"
-#include "modules/planning/proto/planning.pb.h"
-#include "modules/planning/proto/planning_config.pb.h"
-#include "modules/planning/proto/traffic_rule_config.pb.h"
+// #include "cyber/class_loader/class_loader.h"
+// #include "cyber/component/component.h"
+// #include "cyber/message/raw_message.h"
 
-#include "modules/common/adapters/adapter_manager.h"
 #include "modules/common/jmc_auto_app.h"
 #include "modules/common/status/status.h"
-#include "modules/common/util/factory.h"
-#include "modules/common/vehicle_state/vehicle_state_provider.h"
-#include "modules/planning/common/frame.h"
-#include "modules/planning/common/trajectory/publishable_trajectory.h"
-#include "modules/planning/planner/planner.h"
+#include "modules/canbus/proto/chassis.pb.h"
+#include "modules/localization/proto/localization.pb.h"
+//#include "modules/perception/proto/traffic_light_detection.pb.h"
+#include "modules/planning/common/planning_gflags.h"
+#include "modules/planning/planning_base.h"
+//#include "modules/planning/proto/pad_msg.pb.h"
+#include "modules/planning/proto/planning.pb.h"
+#include "modules/planning/proto/planning_config.pb.h"
+#include "modules/planning/proto/planning_mode_config.pb.h"
+#include "modules/prediction/proto/prediction_obstacle.pb.h"
+#include "modules/routing/proto/routing.pb.h"
+//#include "modules/planning/common/planning_util.h"
+#include "modules/common/adapters/adapter_manager.h"
 
-/**
- * @namespace jmc_auto::planning
- * @brief jmc_auto::planning
- */
 namespace jmc_auto {
 namespace planning {
 
-/**
- * @class planning
- *
- * @brief Planning module main class. It processes GPS and IMU as input,
- * to generate planning info.
- */
 class Planning : public jmc_auto::common::JmcAutoApp {
  public:
   Planning() = default;
-  virtual ~Planning();
-  /**
-   * @brief module name
-   * @return module name
-   */
-  std::string Name() const override;
 
-  /**
-   * @brief module initialization function
-   * @return initialization status
-   */
+  virtual ~Planning();
+
+ public:
   jmc_auto::common::Status Init() override;
 
-  /**
-   * @brief module start function
-   * @return start status
-   */
+  std::string Name() const override;
+
   jmc_auto::common::Status Start() override;
 
-  /**
-   * @brief module stop function
-   */
+  bool IsNewParkingSpace();
+
+  void RoutingCallback(const routing::RoutingResponse &routing);
+
   void Stop() override;
-
-  /**
-   * @brief main logic of the planning module, runs periodically triggered by
-   * timer.
-   */
-  void RunOnce();
-
-  /**
-   * @brief record last planning trajectory
-   */
-  void SetLastPublishableTrajectory(const ADCTrajectory& adc_trajectory);
+//   bool Proc(const std::shared_ptr<prediction::PredictionObstacles>&
+//                 prediction_obstacles,
+//             const std::shared_ptr<canbus::Chassis>& chassis,
+//             const std::shared_ptr<localization::LocalizationEstimate>&
+//                 localization_estimate) override;
 
  private:
-  // Watch dog timer
-  void OnTimer(const ros::TimerEvent&);
+  void CheckRerouting();
+  bool CheckInput();
 
-  void PublishPlanningPb(ADCTrajectory* trajectory_pb, double timestamp);
+ private:
+ void OnTimer(const ros::TimerEvent&);
+//   std::shared_ptr<cyber::Reader<perception::TrafficLightDetection>>
+//       traffic_light_reader_;
+//   std::shared_ptr<cyber::Reader<routing::RoutingResponse>> routing_reader_;
+//   std::shared_ptr<cyber::Reader<planning::PadMessage>> pad_msg_reader_;
+//   std::shared_ptr<cyber::Reader<relative_map::MapMsg>> relative_map_reader_;
 
-  /**
-   * @brief Fill the header and publish the planning message.
-   */
-  void Publish(planning::ADCTrajectory* trajectory) {
-    using jmc_auto::common::adapter::AdapterManager;
-    AdapterManager::FillPlanningHeader(Name(), trajectory);
-    AdapterManager::PublishPlanning(*trajectory);
-  }
+//   std::shared_ptr<cyber::Writer<ADCTrajectory>> planning_writer_;
+//   std::shared_ptr<cyber::Writer<routing::RoutingRequest>> rerouting_writer_;
 
-  void RegisterPlanners();
+  std::mutex mutex_;
+  ros::Timer timer_;
+//  perception::TrafficLightDetection traffic_light_;
+  routing::RoutingResponse routing_;
+  routing::RoutingRequest  routing_request_;
+  canbus::Chassis          chassis_;
+  localization::LocalizationEstimate localization_;
 
-  /**
-   * @brief Plan the trajectory given current vehicle state
-   */
-  common::Status Plan(
-      const double current_time_stamp,
-      const std::vector<common::TrajectoryPoint>& stitching_trajectory,
-      ADCTrajectory* trajectory);
+//  perception::ParkingSpaceDetection parkingspace_;
+//  planning::PadMessage pad_msg_;
+//  relative_map::MapMsg relative_map_;
 
-  common::Status InitFrame(const uint32_t sequence_num,
-                           const common::TrajectoryPoint& planning_start_point,
-                           const double start_time,
-                           const common::VehicleState& vehicle_state);
+  LocalView local_view_;
 
-  bool IsVehicleStateValid(const common::VehicleState& vehicle_state);
-  void ExportReferenceLineDebug(planning_internal::Debug* debug);
-
-  void SetFallbackTrajectory(ADCTrajectory* cruise_trajectory);
-
-  /**
-   * Reset pull over mode whenever received new routing
-   */
-  void ResetPullOver(const routing::RoutingResponse& response);
-
-  void CheckPlanningConfig();
-
-  double start_time_ = 0.0;
-
-  common::util::Factory<PlanningConfig::PlannerType, Planner> planner_factory_;
+  std::unique_ptr<PlanningBase> planning_base_;
 
   PlanningConfig config_;
-
-  TrafficRuleConfigs traffic_rule_configs_;
-
-  const hdmap::HDMap* hdmap_ = nullptr;
-
-  std::unique_ptr<Frame> frame_;
-
-  std::unique_ptr<Planner> planner_;
-
-  std::unique_ptr<PublishableTrajectory> last_publishable_trajectory_;
-
-  class VehicleConfig {
-   public:
-    double x_ = 0.0;
-    double y_ = 0.0;
-    double theta_ = 0.0;
-    bool is_valid_ = false;
-  };
-  VehicleConfig last_vehicle_config_;
-
-  VehicleConfig ComputeVehicleConfigFromLocalization(
-      const localization::LocalizationEstimate& localization) const;
-
-  std::unique_ptr<ReferenceLineProvider> reference_line_provider_;
-
-  ros::Timer timer_;
-
-  routing::RoutingResponse last_routing_;
+  PlanningModeConfig mode_config_;
 };
+
+//CYBER_REGISTER_COMPONENT(PlanningComponent)
 
 }  // namespace planning
 }  // namespace jmc_auto
-
-#endif /* MODULES_PLANNING_PLANNING_H_ */

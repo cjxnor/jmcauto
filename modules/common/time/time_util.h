@@ -19,8 +19,6 @@
 #include <sys/time.h>
 #include <iomanip>
 
-#include "modules/common/macro.h"
-
 namespace jmc_auto {
 namespace common {
 namespace time {
@@ -63,7 +61,8 @@ class TimeUtil {
   // unix timestamp(2016.12.31 23:59:59(60) UTC/GMT)
   static const int LEAP_SECOND_TIMESTAMP = 1483228799;
 
-  DISALLOW_COPY_AND_ASSIGN(TimeUtil);
+  TimeUtil(const TimeUtil &);
+  TimeUtil &operator=(const TimeUtil&);
 };
 
 }  // namespace time

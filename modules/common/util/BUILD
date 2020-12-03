@@ -266,4 +266,36 @@ cc_library(
     ],
 )
 
+cc_library(
+    name = "future",
+    hdrs = ["future.h"],
+    deps = [
+        "@com_google_absl//absl/memory",
+        "@com_google_absl//absl/strings",
+        "@com_google_absl//absl/types:optional",
+        "@com_google_absl//absl/utility",
+    ],
+)
+
+cc_library(
+    name = "message_util",
+    hdrs = ["message_util.h"],
+    deps = [
+        "//modules/common/time",
+        "@com_google_absl//absl/strings",
+        "@com_google_protobuf//:protobuf",
+    ],
+)
+
+
+
+cc_library(
+    name = "point_factory",
+    hdrs = ["point_factory.h"],
+    deps = [
+        "//modules/common/math:geometry",
+        "//modules/common/proto:pnc_point_proto",
+    ],
+)
+
 cpplint()

@@ -61,6 +61,12 @@ double Vec2d::InnerProd(const Vec2d &other) const {
   return x_ * other.x() + y_ * other.y();
 }
 
+void Vec2d::SelfRotate(const double angle) {
+  double tmp_x = x_;
+  x_ = x_ * cos(angle) - y_ * sin(angle);
+  y_ = tmp_x * sin(angle) + y_ * cos(angle);
+}
+
 Vec2d Vec2d::rotate(const double angle) const {
   return Vec2d(x_ * cos(angle) - y_ * sin(angle),
                x_ * sin(angle) + y_ * cos(angle));

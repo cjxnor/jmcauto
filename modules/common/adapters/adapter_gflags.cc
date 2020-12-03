@@ -21,6 +21,7 @@ DEFINE_bool(enable_adapter_dump, false,
             "/tmp/adapters/<topic_name>/<seq_num>.txt for debugging purposes.");
 DEFINE_string(gps_topic, "/jmc_auto/sensor/gnss/odometry", "GPS topic name");
 DEFINE_string(imu_topic, "/jmc_auto/sensor/gnss/corrected_imu", "IMU topic name");
+DEFINE_string(hmi_status_topic, "/jmc_auto/hmi/status", "HMI status topic name.");
 DEFINE_string(raw_imu_topic, "/jmc_auto/sensor/gnss/imu", "Raw IMU topic name");
 DEFINE_string(chassis_topic, "/jmc_auto/canbus/chassis", "chassis topic name");
 DEFINE_string(chassis_detail_topic, "/jmc_auto/canbus/chassis_detail",

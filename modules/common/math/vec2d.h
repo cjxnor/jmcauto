@@ -72,6 +72,8 @@ class Vec2d {
   //! Gets the angle between the vector and the positive x semi-axis
   double Angle() const;
 
+  void SelfRotate(const double angle);
+
   //! Returns the unit vector that is co-linear with this vector
   void Normalize();
 

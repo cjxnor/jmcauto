@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,8 +18,7 @@
  * @file st_point.h
  **/
 
-#ifndef MODULES_PLANNING_COMMON_SPEED_ST_POINT_H_
-#define MODULES_PLANNING_COMMON_SPEED_ST_POINT_H_
+#pragma once
 
 #include <string>
 
@@ -29,10 +28,14 @@ namespace jmc_auto {
 namespace planning {
 
 class STPoint : public common::math::Vec2d {
+  // x-axis: t; y-axis: s.
  public:
   STPoint() = default;
   STPoint(const double s, const double t);
   explicit STPoint(const common::math::Vec2d& vec2d_point);
+
+  double x() const = delete;
+  double y() const = delete;
 
   double s() const;
   double t() const;
@@ -43,5 +46,3 @@ class STPoint : public common::math::Vec2d {
 
 }  // namespace planning
 }  // namespace jmc_auto
-
-#endif  // MODULES_PLANNING_COMMON_SPEED_ST_POINT_H_
