@@ -13,6 +13,7 @@ source ${JMC_AUTO_ROOT_DIR}/scripts/jmc_auto_base.sh
 function local_volumes() {
     volumes="-v $JMC_AUTO_ROOT_DIR:/jmcauto \
              -v $HOME/.cache:${DOCKER_HOME}/.cache \
+             -v $HOME/$JMC_AUTO_VOLUME:${DOCKER_HOME}/$JMC_AUTO_VOLUME
              -v /home/tmp:/home/tmp \
              -v /dev:/dev \
              -v /media:/media \
@@ -80,7 +81,7 @@ function docker_start(){
         --hostname in_${JMC_AUTO_VOLUME}_docker \
         --shm-size 2G \
         --pid=host \
-        ${DOCKER_REPO}:latest \
+        ${DOCKER_REPO}:${REPO_VERSION} \
         /bin/bash
 
     if [ $? -ne 0 ];then
@@ -145,7 +146,13 @@ JMC_AUTO_VOLUME=$(cat $USER_FILE)
 
 DOCKER_REPO=jmc/jmcauto
 ARCH=$(uname -m)
-#JMC_AUTO_VOLUME=jmc_auto_dev
+
+docker images |grep $JMC_AUTO_VOLUME
+if [ $? == 0 ]; then
+    REPO_VERSION=$JMC_AUTO_VOLUME
+else
+    REPO_VERSION=latest
+fi
 
 case $1 in
     start)
