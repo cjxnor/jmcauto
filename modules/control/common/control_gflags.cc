@@ -45,7 +45,7 @@ DEFINE_int32(max_planning_miss_num, 20,
 DEFINE_double(max_acceleration_when_stopped, 0.01,
               "max acceleration can be observed when vehicle is stopped");
 
-DEFINE_double(steer_angle_rate, 100.0,
+DEFINE_double(steer_angle_rate, 80.0,
               "Steer angle change rate in percentage.");
 DEFINE_bool(enable_gain_scheduler, false,
             "Enable gain scheduler for higher vehicle speed");
@@ -62,3 +62,5 @@ DEFINE_bool(enable_navigation_mode_handlilng, false,
 DEFINE_bool(enable_persistent_estop, false,
             "True to persistent keep estop status, "
             "pad reset can reset the estop status.");
+DEFINE_bool(enable_steering_calibration_compensate,true,"true to compensate steeing calibration") ;
+DEFINE_double(steering_calibration_coeff,1.0,"the coeff of steering calibration");

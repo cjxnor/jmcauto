@@ -18,6 +18,7 @@ proto_library(
         "lon_controller_conf.proto",
         "pad_msg.proto",
         "pid_conf.proto",
+        "steer_torque_calibration.proto",
     ],
     deps = [
         "//modules/canbus/proto:canbus_proto_lib",

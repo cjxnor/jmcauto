@@ -34,9 +34,11 @@
 #include "modules/common/filters/digital_filter_coefficients.h"
 #include "modules/common/filters/mean_filter.h"
 #include "modules/control/common/interpolation_1d.h"
+#include "modules/control/common/interpolation_2d.h"
 #include "modules/control/common/trajectory_analyzer.h"
 #include "modules/control/controller/controller.h"
 
+#include <map>
 /**
  * @namespace jmc_auto::control
  * @brief jmc_auto::control
@@ -120,11 +122,12 @@ class LatController : public Controller {
   void LogInitParameters();
   void ProcessLogs(const SimpleLateralDebug *debug,
                    const canbus::Chassis *chassis);
-
+  void LoadSteerCalibrationTable(const LatControllerConf &lat_controller_conf) ;
   void CloseLogFile();
 
   // vehicle parameter
   common::VehicleParam vehicle_param_;
+  std::unique_ptr<Interpolation2D> steer_torque_interpolation_;
 
   // a proxy to analyze the planning trajectory
   TrajectoryAnalyzer trajectory_analyzer_;
@@ -208,13 +211,13 @@ class LatController : public Controller {
 
   double minimum_speed_protection_ = 0.1;
 
-  double current_trajectory_timestamp_ = -1.0;
+  //double current_trajectory_timestamp_ = -1.0;
 
-  double init_vehicle_x_ = 0.0;
+  //double init_vehicle_x_ = 0.0;
 
-  double init_vehicle_y_ = 0.0;
+  //double init_vehicle_y_ = 0.0;
 
-  double init_vehicle_heading_ = 0.0;
+  //double init_vehicle_heading_ = 0.0;
 };
 
 }  // namespace control

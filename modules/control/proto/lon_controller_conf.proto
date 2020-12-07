@@ -20,14 +20,13 @@ message LonControllerConf {
   optional double station_error_limit = 5;
   optional double preview_window = 6;
   optional double standstill_acceleration = 7;
-
+  optional int32 mean_filter_window_size =14 ;
   optional PidConf station_pid_conf = 8;
   optional PidConf low_speed_pid_conf = 9;
-  //optional PidConf wheel_pid_conf = 10;
-  optional PidConf high_speed_pid_conf = 11;
-  optional double switch_speed = 12; // low/high speed controller switch speed
+  optional PidConf high_speed_pid_conf = 10;
+  optional double switch_speed = 11; // low/high speed controller switch speed
 
-  optional FilterConf pitch_angle_filter_conf = 13;
+  optional FilterConf pitch_angle_filter_conf = 12;
 
-  optional calibrationtable.ControlCalibrationTable calibration_table =14;
+  optional calibrationtable.ControlCalibrationTable calibration_table = 13;
 }

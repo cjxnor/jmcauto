@@ -52,5 +52,6 @@ DECLARE_double(lock_steer_speed);
 
 DECLARE_bool(enable_navigation_mode_handlilng);
 DECLARE_bool(enable_persistent_estop);
-
+DECLARE_bool(enable_steering_calibration_compensate);
+DECLARE_double(steering_calibration_coeff);
 #endif  // MODULES_CONTROL_COMMON_CONTROL_GFLAGS_H_
