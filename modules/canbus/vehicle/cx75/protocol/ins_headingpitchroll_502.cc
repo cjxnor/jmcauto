@@ -47,9 +47,9 @@ double Insheadingpitchroll502::ins_pitchangle(const std::uint8_t* bytes, int32_t
   x <<= 8;
   x |= t;
 
-  //x <<= 16;
-  //x >>= 16;
-AINFO<<"ins_pitchangle X:"<<x;
+  x <<= 16;
+  x >>= 16;
+
   double ret = x * 0.010986 + -360.000000;
   return ret;
 }
@@ -64,9 +64,9 @@ double Insheadingpitchroll502::ins_rollangle(const std::uint8_t* bytes, int32_t 
   x <<= 8;
   x |= t;
 
-  //x <<= 16;
-  //x >>= 16;
-AINFO<<"ins_rollangle X:"<<x;
+  x <<= 16;
+  x >>= 16;
+
   double ret = x * 0.010986 + -360.000000;
   return ret;
 }
@@ -81,9 +81,9 @@ double Insheadingpitchroll502::ins_headingangle(const std::uint8_t* bytes, int32
   x <<= 8;
   x |= t;
 
-  //x <<= 16;
-  //x >>= 16;
-AINFO<<"ins_headingangle X:"<<x;
+  x <<= 16;
+  x >>= 16;
+
   double ret = x * 0.010986 + -360.000000;
   return ret;
 }

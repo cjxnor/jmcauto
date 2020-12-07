@@ -154,7 +154,7 @@ namespace jmc_auto
           return ErrorCode::CANBUS_ERROR;
         }
 
-        /*can_sender_->AddMessage(Pam0x270270::ID, pam_0x270_270_, false);
+        can_sender_->AddMessage(Pam0x270270::ID, pam_0x270_270_, false);
         can_sender_->AddMessage(Pam0x271271::ID, pam_0x271_271_, false);
         can_sender_->AddMessage(Pam0x272272::ID, pam_0x272_272_, false);
         can_sender_->AddMessage(Mrr0x238238::ID, mrr_0x238_238_, false);
@@ -164,7 +164,7 @@ namespace jmc_auto
         can_sender_->AddMessage(Mrrfrobj0x480480::ID, mrr_frobj_0x480_480_, false);
         can_sender_->AddMessage(Ipm0x245245::ID, ipm_0x245_245_, false);
         can_sender_->AddMessage(Ipmleftline0x278278::ID, ipm_leftline_0x278_278_, false);
-        can_sender_->AddMessage(Ipmrightline0x490490::ID, ipm_rightline_0x490_490_, false);*/
+        can_sender_->AddMessage(Ipmrightline0x490490::ID, ipm_rightline_0x490_490_, false);
 
         // need sleep to ensure all messages received
         AINFO << "Cx75Controller is initialized.";
@@ -297,7 +297,7 @@ namespace jmc_auto
             chassis_detail.cx75().sas_sensor_0x175_175().has_sas_sasstssnsr() == Sas_sensor_0x175_175::SAS_SASSTSSNSR_SENSOR_VALUE_VALID)
         {
           chassis_.set_steering_percentage(static_cast<double>(
-              chassis_detail.cx75().sas_sensor_0x175_175().sas_steerwheelangle()));
+              chassis_detail.cx75().sas_sensor_0x175_175().sas_steerwheelangle())/480*100);
           chassis_.set_sas_sasstssnsr_valid(true);
         }
         // else
@@ -484,111 +484,9 @@ namespace jmc_auto
           }
 
       }
-     if (chassis_detail.cx75().has_ins_acc_500())
-     {
-       if (chassis_detail.cx75().ins_acc_500().has_acc_x()&&chassis_detail.cx75().ins_acc_500().has_acc_y()&&chassis_detail.cx75().ins_acc_500().has_acc_z())
-       {
-         chassis_.set_acc_x(static_cast<double>(
-              chassis_detail.cx75().ins_acc_500().acc_x()));
-          chassis_.set_acc_y(static_cast<double>(
-              chassis_detail.cx75().ins_acc_500().acc_y()));
-          chassis_.set_acc_z(static_cast<double>(
-              chassis_detail.cx75().ins_acc_500().acc_z()));
-       }
-       
-     }
-     if (chassis_detail.cx75().has_ins_gyro_501())
-     {
-       if (chassis_detail.cx75().ins_gyro_501().has_gyro_x()&&chassis_detail.cx75().ins_gyro_501().has_gyro_y()&&chassis_detail.cx75().ins_gyro_501().has_gyro_z())
-       {
-         chassis_.set_gyro_x(static_cast<double>(
-              chassis_detail.cx75().ins_gyro_501().gyro_x()));
-          chassis_.set_gyro_y(static_cast<double>(
-              chassis_detail.cx75().ins_gyro_501().gyro_y()));
-          chassis_.set_gyro_z(static_cast<double>(
-              chassis_detail.cx75().ins_gyro_501().gyro_z()));
-       }
-     }
-    if (chassis_detail.cx75().has_ins_headingpitchroll_502())
-     {
-       if (chassis_detail.cx75().ins_headingpitchroll_502().has_ins_pitchangle()&&chassis_detail.cx75().ins_headingpitchroll_502().has_ins_rollangle()&&chassis_detail.cx75().ins_headingpitchroll_502().has_ins_headingangle())
-       {
-         chassis_.set_ins_pitchangle(static_cast<double>(
-              chassis_detail.cx75().ins_headingpitchroll_502().ins_pitchangle()));
-          chassis_.set_ins_rollangle(static_cast<double>(
-              chassis_detail.cx75().ins_headingpitchroll_502().ins_rollangle()));
-          chassis_.set_ins_headingangle(static_cast<double>(
-              chassis_detail.cx75().ins_headingpitchroll_502().ins_headingangle()));
-       }
-     }
-    if (chassis_detail.cx75().has_ins_heightandtime_503())
-     {
-       if (chassis_detail.cx75().ins_heightandtime_503().has_ins_locatheight()&&chassis_detail.cx75().ins_heightandtime_503().has_ins_time())
-       {
-         chassis_.set_ins_locatheight(static_cast<double>(
-              chassis_detail.cx75().ins_heightandtime_503().ins_locatheight()));
-          chassis_.set_ins_time(static_cast<double>(
-              chassis_detail.cx75().ins_heightandtime_503().ins_time()));
-       }
-       
-     }
-    if (chassis_detail.cx75().has_ins_latitudelongitude_504())
-     {
-       if (chassis_detail.cx75().ins_latitudelongitude_504().has_ins__latitude()&&chassis_detail.cx75().ins_latitudelongitude_504().has_ins_longitude())
-       {
-         chassis_.set_ins_latitude(static_cast<double>(
-              chassis_detail.cx75().ins_latitudelongitude_504().ins__latitude()));
-          chassis_.set_ins_longitude(static_cast<double>(
-              chassis_detail.cx75().ins_latitudelongitude_504().ins_longitude()));
-       }
-       
-     }
-     if (chassis_detail.cx75().has_ins_speed_505())
-     {
-       if (chassis_detail.cx75().ins_speed_505().has_ins_northspd()&&chassis_detail.cx75().ins_speed_505().has_ins_eastspd()&&chassis_detail.cx75().ins_speed_505().has_ins_togroundspd())
-       {
-         chassis_.set_ins_northspd(static_cast<double>(
-              chassis_detail.cx75().ins_speed_505().ins_northspd()));
-          chassis_.set_ins_eastspd(static_cast<double>(
-              chassis_detail.cx75().ins_speed_505().ins_eastspd()));
-          chassis_.set_ins_togroundspd(static_cast<double>(
-              chassis_detail.cx75().ins_speed_505().ins_togroundspd()));
-       } 
-     }
-     if (chassis_detail.cx75().has_ins_datainfo_506())
-     {
-       if (chassis_detail.cx75().ins_datainfo_506().has_ins_gpsflag_pos()&&chassis_detail.cx75().ins_datainfo_506().has_ins_numsv()&&chassis_detail.cx75().ins_datainfo_506().has_ins_gpsflag_heading()&&
-       chassis_detail.cx75().ins_datainfo_506().has_ins_gps_age()&&chassis_detail.cx75().ins_datainfo_506().has_ins_car_status()&&chassis_detail.cx75().ins_datainfo_506().has_ins_status())
-       {
-         chassis_.set_ins_gpsflag_pos(static_cast<int>(
-              chassis_detail.cx75().ins_datainfo_506().ins_gpsflag_pos()));
-          chassis_.set_ins_numsv(static_cast<double>(
-              chassis_detail.cx75().ins_datainfo_506().ins_numsv()));
-          chassis_.set_ins_gpsflag_heading(static_cast<int>(
-              chassis_detail.cx75().ins_datainfo_506().ins_gpsflag_heading()));
-           chassis_.set_ins_gps_age(static_cast<double>(
-              chassis_detail.cx75().ins_datainfo_506().ins_gps_age()));
-          chassis_.set_ins_car_status(
-              chassis_detail.cx75().ins_datainfo_506().ins_car_status());
-          chassis_.set_ins_status(
-              chassis_detail.cx75().ins_datainfo_506().ins_status());
-       } 
-     }
-    if (chassis_detail.cx75().has_ins_std_507())
-     {
-       if (chassis_detail.cx75().ins_std_507().has_ins_std_lat()&&chassis_detail.cx75().ins_std_507().has_ins_std_lon()&&
-       chassis_detail.cx75().ins_std_507().has_ins_std_locatheight()&&chassis_detail.cx75().ins_std_507().has_inins_std_heading())
-       {
-         chassis_.set_ins_std_lat(static_cast<double>(
-              chassis_detail.cx75().ins_std_507().ins_std_lat()));
-          chassis_.set_ins_std_lon(static_cast<double>(
-              chassis_detail.cx75().ins_std_507().ins_std_lon()));
-           chassis_.set_ins_std_locat_height(static_cast<double>(
-              chassis_detail.cx75().ins_std_507().ins_std_locatheight()));
-          chassis_.set_ins_std_heading(static_cast<double>(
-              chassis_detail.cx75().ins_std_507().inins_std_heading()));
-       }
-     }
+     
+      
+      
         return chassis_;
       }
 
@@ -607,8 +505,8 @@ namespace jmc_auto
           return ErrorCode::OK;
         }
 
-        //mrr_0x239_239_->set_acc_state(Mrr_0x239_239::ACC_STATE_ACTIVE_CONTROL_MODE);
-        //ipm_0x245_245_->set_ipm_laneassit_torquereqstatus(Ipm_0x245_245::IPM_LANEASSIT_TORQUEREQSTATUS_TORQUE_REQUEST);
+        mrr_0x239_239_->set_acc_state(Mrr_0x239_239::ACC_STATE_ACTIVE_CONTROL_MODE);
+        ipm_0x245_245_->set_ipm_laneassit_torquereqstatus(Ipm_0x245_245::IPM_LANEASSIT_TORQUEREQSTATUS_TORQUE_REQUEST);
         can_sender_->Update();
         const int32_t flag =
             CHECK_RESPONSE_STEER_UNIT_FLAG | CHECK_RESPONSE_SPEED_UNIT_FLAG;
@@ -715,8 +613,8 @@ namespace jmc_auto
           return ErrorCode::OK;
         }
 
-        //pam_0x270_270_->set_pam_brakemodests(Pam_0x270_270::PAM_BRAKEMODESTS_ACTIVE);
-        //pam_0x270_270_->set_pam_brakefunctionmode(Pam_0x270_270::PAM_BRAKEFUNCTIONMODE_AUTOMATICPARK);
+        pam_0x270_270_->set_pam_brakemodests(Pam_0x270_270::PAM_BRAKEMODESTS_ACTIVE);
+        pam_0x270_270_->set_pam_brakefunctionmode(Pam_0x270_270::PAM_BRAKEFUNCTIONMODE_AUTOMATICPARK);
 
         //can_sender_->Update();
          const int32_t flag =
@@ -738,9 +636,9 @@ namespace jmc_auto
 
       ErrorCode Cx75Controller::DisableAPAMode()
       {
-        //pam_0x270_270_->set_pam_brakemodests(Pam_0x270_270::PAM_BRAKEMODESTS_MANEUVERFINISHED);
-        //pam_0x270_270_->set_pam_brakefunctionmode(Pam_0x270_270::PAM_BRAKEFUNCTIONMODE_AUTOMATICPARK);
-        //pam_0x270_270_->set_pam_esp_target_gear_request(Pam_0x270_270::PAM_ESP_TARGET_GEAR_REQUEST_PARK);
+        pam_0x270_270_->set_pam_brakemodests(Pam_0x270_270::PAM_BRAKEMODESTS_MANEUVERFINISHED);
+        pam_0x270_270_->set_pam_brakefunctionmode(Pam_0x270_270::PAM_BRAKEFUNCTIONMODE_AUTOMATICPARK);
+        pam_0x270_270_->set_pam_esp_target_gear_request(Pam_0x270_270::PAM_ESP_TARGET_GEAR_REQUEST_PARK);
         //can_sender_->Update();
         set_driving_mode(Chassis::COMPLETE_MANUAL);
         set_chassis_error_code(Chassis::NO_ERROR);
@@ -756,11 +654,12 @@ namespace jmc_auto
           AINFO << "this drive mode no need to set gear.";
           return;
         }
-        //mrr_0x238_238_->set_acc_tgtax(acc);
-        //mrr_0x238_238_->set_acc_tgtaxlowercomftband(0.2);
-        //mrr_0x238_238_->set_acc_tgtaxlowerlim(-4);
-        //mrr_0x238_238_->set_acc_tgtaxuppercomftband(0.1);
-        //mrr_0x238_238_->set_acc_tgtaxupperlim(0.3);
+        mrr_0x238_238_->set_acc_tgtax(acc);
+        mrr_0x238_238_->set_acc_tgtaxlowercomftband(0.2);
+        mrr_0x238_238_->set_acc_tgtaxlowerlim(-4);
+        mrr_0x238_238_->set_acc_tgtaxuppercomftband(0.1);
+        mrr_0x238_238_->set_acc_tgtaxupperlim(0.3);
+	AINFO << "acc_tgtax:"<<acc;
       }
 
       // NEUTRAL, REVERSE, DRIVE
@@ -776,27 +675,27 @@ namespace jmc_auto
         {
         case Chassis::GEAR_NEUTRAL:
         {
-         // pam_0x270_270_->set_pam_esp_target_gear_request(Pam_0x270_270::PAM_ESP_TARGET_GEAR_REQUEST_NEUTRAL);
+          pam_0x270_270_->set_pam_esp_target_gear_request(Pam_0x270_270::PAM_ESP_TARGET_GEAR_REQUEST_NEUTRAL);
           break;
         }
         case Chassis::GEAR_REVERSE:
         {
-          //pam_0x270_270_->set_pam_esp_target_gear_request(Pam_0x270_270::PAM_ESP_TARGET_GEAR_REQUEST_REVERSE);
+          pam_0x270_270_->set_pam_esp_target_gear_request(Pam_0x270_270::PAM_ESP_TARGET_GEAR_REQUEST_REVERSE);
           break;
         }
         case Chassis::GEAR_DRIVE:
         {
-         // pam_0x270_270_->set_pam_esp_target_gear_request(Pam_0x270_270::PAM_ESP_TARGET_GEAR_REQUEST_DRIVE);
+          pam_0x270_270_->set_pam_esp_target_gear_request(Pam_0x270_270::PAM_ESP_TARGET_GEAR_REQUEST_DRIVE);
           break;
         }
         case Chassis::GEAR_PARKING:
         {
-         // pam_0x270_270_->set_pam_esp_target_gear_request(Pam_0x270_270::PAM_ESP_TARGET_GEAR_REQUEST_PARK);
+          pam_0x270_270_->set_pam_esp_target_gear_request(Pam_0x270_270::PAM_ESP_TARGET_GEAR_REQUEST_PARK);
           break;
         }
         default:
         {
-         // pam_0x270_270_->set_pam_esp_target_gear_request(Pam_0x270_270::PAM_ESP_TARGET_GEAR_REQUEST_PARK);
+          pam_0x270_270_->set_pam_esp_target_gear_request(Pam_0x270_270::PAM_ESP_TARGET_GEAR_REQUEST_PARK);
           break;
         }
         }
@@ -830,8 +729,8 @@ namespace jmc_auto
           return;
         }
          AINFO << "SteerTorque��"<<torque;
-        //ipm_0x245_245_->set_ipm_laneassit_torquereq(torque);
-        //ipm_0x245_245_->set_ipm_laneassit_torquevalidity(Ipm_0x245_245::IPM_LANEASSIT_TORQUEVALIDITY_VALID);
+        ipm_0x245_245_->set_ipm_laneassit_torquereq(torque);
+        ipm_0x245_245_->set_ipm_laneassit_torquevalidity(Ipm_0x245_245::IPM_LANEASSIT_TORQUEVALIDITY_VALID);
       }
       
       void Cx75Controller::Steer(double angle)
@@ -849,8 +748,8 @@ namespace jmc_auto
           return;
         }
          AINFO << "SteerTorque��"<<angle;
-        //ipm_0x245_245_->set_ipm_laneassit_torquereq(angle);
-        //ipm_0x245_245_->set_ipm_laneassit_torquevalidity(Ipm_0x245_245::IPM_LANEASSIT_TORQUEVALIDITY_VALID);
+        ipm_0x245_245_->set_ipm_laneassit_torquereq(angle);
+        ipm_0x245_245_->set_ipm_laneassit_torquevalidity(Ipm_0x245_245::IPM_LANEASSIT_TORQUEVALIDITY_VALID);
       }
 
       void Cx75Controller::PamStopDistance(int distance)
@@ -860,7 +759,7 @@ namespace jmc_auto
           AINFO << "The current driving mode does not need to set steer angle.";
           return;
         }
-        //pam_0x270_270_->set_pam_esp_stop_distance(distance);
+        pam_0x270_270_->set_pam_esp_stop_distance(distance);
       }
 
       void Cx75Controller::SpeedTarget(float speed)
@@ -870,7 +769,7 @@ namespace jmc_auto
           AINFO << "The current driving mode does not need to set steer angle.";
           return;
         }
-        //pam_0x270_270_->set_pam_esp_speed_target(speed);
+        pam_0x270_270_->set_pam_esp_speed_target(speed);
       }
       // steering with new angle speed
       // angle:-99.99~0.00~99.99, unit:, left:-, right:+

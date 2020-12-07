@@ -47,10 +47,10 @@ class Insdatainfo506 : public ::jmc_auto::drivers::canbus::ProtocolData<
   int ins_gps_age(const std::uint8_t* bytes, const int32_t length) const;
 
   // config detail: {'name': 'INS_Car_Status', 'enum': {0: 'INS_CAR_STATUS_RECEIVEWHEELSPEED', 1: 'INS_CAR_STATUS_NORECEIVE'}, 'precision': 1.0, 'len': 8, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|255]', 'bit': 39, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
-  int ins_car_status(const std::uint8_t* bytes, const int32_t length) const;
+  Ins_datainfo_506::Ins_car_statusType ins_car_status(const std::uint8_t* bytes, const int32_t length) const;
 
   // config detail: {'name': 'INS_Status', 'enum': {0: 'INS_STATUS_NONE', 1: 'INS_STATUS_ATTITUDEINITIALIZATION', 2: 'INS_STATUS_NAVIGATION'}, 'precision': 1.0, 'len': 8, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|255]', 'bit': 63, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
-  int ins_status(const std::uint8_t* bytes, const int32_t length) const;
+  Ins_datainfo_506::Ins_statusType ins_status(const std::uint8_t* bytes, const int32_t length) const;
 };
 
 }  // namespace cx75

@@ -19,6 +19,13 @@ cc_library(
 )
 
 cc_library(
+    name = "macros",
+    hdrs = [
+        "macros.h",
+    ],
+)
+
+cc_library(
     name = "log",
     hdrs = [
         "log.h",

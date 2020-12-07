@@ -2915,6 +2915,9 @@ message Mrr_0x246_246 {
     TEXTINFO_ESP_ERROR = 14;
     TEXTINFO_UNCALIBRATED = 15;
   }
+  enum VsetdisType {
+    VSETDIS_INVALID = 511;
+  }
   enum ObjvalidType {
     OBJVALID_NO_OBJECT = 0;
     OBJVALID_TARGET_OBJECT_DETECTED = 1;
@@ -2950,7 +2953,7 @@ message Mrr_0x246_246 {
   // [] [0|255]
   optional int32 checksum_0x246 = 15;
   // [kph] [0|255.5]
-  optional double vsetdis = 16;
+  optional VsetdisType vsetdis = 16;
   // [] [0|1]
   optional ObjvalidType objvalid = 17;
 }
@@ -4003,22 +4006,6 @@ message Ins_datainfo_506 {
     INS_STATUS_ATTITUDEINITIALIZATION = 1;
     INS_STATUS_NAVIGATION = 2;
   }
-   enum INS_GpsFlag {
-    NONE=0;
-    FIXEDPOS=1;
-    FIXEDHEIGHT=2;
-    DOPPLER_VELOCITY=8;
-    SINGLE=16;
-    PSRDIFF=17;
-    SBAS=18;
-    L1_FLOAT=32;
-    IONOFREE_FLOAT=33;
-    NARROW_FLOAT=34;
-    L1_INT=48;
-    WIDE_INT=49;
-    NARROW_INT=50;    
-
-  }
   // [] [0|255]
   optional int32 ins_gpsflag_pos = 1;
   // [] [0|255]
@@ -4028,9 +4015,9 @@ message Ins_datainfo_506 {
   // [s] [0|255]
   optional int32 ins_gps_age = 4;
   // [] [0|255]
-  optional int32 ins_car_status = 5;
+  optional Ins_car_statusType ins_car_status = 5;
   // [] [0|255]
-  optional int32 ins_status = 6;
+  optional Ins_statusType ins_status = 6;
 }
 
 message Ins_std_507 {

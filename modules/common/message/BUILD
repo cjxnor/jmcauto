@@ -27,7 +27,7 @@ cc_library(
     hdrs = ["protobuf_factory.h"],
     deps = [
         "//modules/common:log",
-        "//modules/common:macro",
+        "//modules/common:macros",
         "//modules/common/proto:proto_desc_cc_proto",
     ],
 )

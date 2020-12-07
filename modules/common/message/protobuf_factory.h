@@ -22,7 +22,7 @@
 #include <mutex>
 #include <string>
 
-#include "modules/common/macro.h"
+#include "modules/common/macros.h"
 #include "modules/common/proto/proto_desc.pb.h"
 #include "google/protobuf/compiler/parser.h"
 #include "google/protobuf/descriptor.h"
@@ -105,7 +105,7 @@ class ProtobufFactory {
   std::unique_ptr<DescriptorPool> pool_ = nullptr;
   std::unique_ptr<DynamicMessageFactory> factory_ = nullptr;
 
-  DECLARE_SINGLETON(ProtobufFactory);
+  DECLARE_SINGLETON_PTR(ProtobufFactory);
 };
 
 }  // namespace message

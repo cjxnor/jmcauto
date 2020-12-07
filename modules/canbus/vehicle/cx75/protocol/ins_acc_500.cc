@@ -40,51 +40,51 @@ void Insacc500::Parse(const std::uint8_t* bytes, int32_t length,
 // config detail: {'name': 'acc_x', 'offset': -4.0, 'precision': 0.0001220703125, 'len': 16, 'is_signed_var': True, 'physical_range': '[-4|4]', 'bit': 7, 'type': 'double', 'order': 'motorola', 'physical_unit': 'g'}
 double Insacc500::acc_x(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 0);
-  uint32_t x = t0.get_byte(0, 8);
+  int32_t x = t0.get_byte(0, 8);
 
   Byte t1(bytes + 1);
   int32_t t = t1.get_byte(0, 8);
   x <<= 8;
   x |= t;
 
-  //x <<= 16;
-  //x >>= 16;
+  x <<= 16;
+  x >>= 16;
 
-  double ret = x * 0.0001220703125 + -4.000000;
+  double ret = x * 0.000122 + -4.000000;
   return ret;
 }
 
 // config detail: {'name': 'acc_y', 'offset': -4.0, 'precision': 0.0001220703125, 'len': 16, 'is_signed_var': True, 'physical_range': '[-4|4]', 'bit': 23, 'type': 'double', 'order': 'motorola', 'physical_unit': 'g'}
 double Insacc500::acc_y(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 2);
-  uint32_t x = t0.get_byte(0, 8);
+  int32_t x = t0.get_byte(0, 8);
 
   Byte t1(bytes + 3);
   int32_t t = t1.get_byte(0, 8);
   x <<= 8;
   x |= t;
 
-  //x <<= 16;
-  //x >>= 16;
+  x <<= 16;
+  x >>= 16;
 
-  double ret = x * 0.0001220703125 + -4.000000;
+  double ret = x * 0.000122 + -4.000000;
   return ret;
 }
 
 // config detail: {'name': 'acc_z', 'offset': -4.0, 'precision': 0.0001220703125, 'len': 16, 'is_signed_var': True, 'physical_range': '[-4|4]', 'bit': 39, 'type': 'double', 'order': 'motorola', 'physical_unit': 'g'}
 double Insacc500::acc_z(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 4);
-  uint32_t x = t0.get_byte(0, 8);
+  int32_t x = t0.get_byte(0, 8);
 
   Byte t1(bytes + 5);
   int32_t t = t1.get_byte(0, 8);
   x <<= 8;
   x |= t;
 
-  //x <<= 16;
-  //x >>= 16;
+  x <<= 16;
+  x >>= 16;
 
-  double ret = x * 0.0001220703125 + -4.000000;
+  double ret = x * 0.000122 + -4.000000;
   return ret;
 }
 }  // namespace cx75

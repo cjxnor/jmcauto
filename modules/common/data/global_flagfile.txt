@@ -12,3 +12,5 @@
 --use_navigation_mode=false
 
 --map_dir=/jmcauto/modules/map/data/demo
+
+--map_dir=/jmcauto/modules/map/data/xiaolanchangqu_test2
