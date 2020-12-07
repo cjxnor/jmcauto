@@ -87,6 +87,7 @@ class Planning : public jmc_auto::common::JmcAutoApp {
   routing::RoutingRequest  routing_request_;
   canbus::Chassis          chassis_;
   localization::LocalizationEstimate localization_;
+  prediction::PredictionObstacles prediction_obstacles_;
 
 //  perception::ParkingSpaceDetection parkingspace_;
 //  planning::PadMessage pad_msg_;

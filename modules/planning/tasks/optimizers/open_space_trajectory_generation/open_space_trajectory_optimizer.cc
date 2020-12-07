@@ -872,7 +872,7 @@ void OpenSpaceTrajectoryOptimizer::LoadResult(
 
   auto& control_result = *control_result_dc;
   auto& time_result = *time_result_dc;
-  const double wheel_base = common::VehicleConfigHelper::Instance()
+  const double wheel_base = common::VehicleConfigHelper::instance()
                                 ->GetConfig()
                                 .vehicle_param()
                                 .wheel_base();

@@ -119,7 +119,7 @@ bool DpRoadGraph::GenerateMinCostPath(
     return false;
   }
   const auto &vehicle_config =
-      common::VehicleConfigHelper::Instance()->GetConfig();
+      common::VehicleConfigHelper::instance()->GetConfig();
 
   TrajectoryCost trajectory_cost(
       config_, reference_line_, reference_line_info_.IsChangeLanePath(),

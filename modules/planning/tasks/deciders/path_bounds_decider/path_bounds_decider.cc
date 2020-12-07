@@ -615,7 +615,7 @@ bool PathBoundsDecider::FindDestinationPullOverS(
 bool PathBoundsDecider::FindEmergencyPullOverS(
     const ReferenceLineInfo& reference_line_info, double* pull_over_s) {
   const double adc_end_s = reference_line_info.AdcSlBoundary().end_s();
-  const double min_turn_radius = common::VehicleConfigHelper::Instance()
+  const double min_turn_radius = common::VehicleConfigHelper::instance()
                                      ->GetConfig()
                                      .vehicle_param()
                                      .min_turn_radius();

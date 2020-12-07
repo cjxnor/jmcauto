@@ -67,7 +67,7 @@ Stage::StageStatus ParkAndGoStageAdjust::Process(
 }
 
 Stage::StageStatus ParkAndGoStageAdjust::FinishStage() {
-  const auto vehicle_status = common::VehicleStateProvider::Instance();
+  const auto vehicle_status = common::VehicleStateProvider::instance();
   ADEBUG << vehicle_status->steering_percentage();
   if (std::fabs(vehicle_status->steering_percentage()) <
       scenario_config_.max_steering_percentage_when_cruise()) {
@@ -84,12 +84,12 @@ void ParkAndGoStageAdjust::ResetInitPostion() {
                                  ->mutable_planning_status()
                                  ->mutable_park_and_go();
   park_and_go_status->mutable_adc_init_position()->set_x(
-      common::VehicleStateProvider::Instance()->x());
+      common::VehicleStateProvider::instance()->x());
   park_and_go_status->mutable_adc_init_position()->set_y(
-      common::VehicleStateProvider::Instance()->y());
+      common::VehicleStateProvider::instance()->y());
   park_and_go_status->mutable_adc_init_position()->set_z(0.0);
   park_and_go_status->set_adc_init_heading(
-      common::VehicleStateProvider::Instance()->heading());
+      common::VehicleStateProvider::instance()->heading());
 }
 
 }  // namespace park_and_go

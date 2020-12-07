@@ -58,7 +58,7 @@ Stage::StageStatus EmergencyStopStageApproach::Process(
   const auto& reference_line_info = frame->reference_line_info().front();
   const auto& reference_line = reference_line_info.reference_line();
   const double adc_speed =
-      common::VehicleStateProvider::Instance()->linear_velocity();
+      common::VehicleStateProvider::instance()->linear_velocity();
   const double adc_front_edge_s = reference_line_info.AdcSlBoundary().end_s();
   const double stop_distance = scenario_config_.stop_distance();
 
@@ -111,7 +111,7 @@ Stage::StageStatus EmergencyStopStageApproach::Process(
     AERROR << "EmergencyPullOverStageApproach planning error";
   }
 
-  const double max_adc_stop_speed = common::VehicleConfigHelper::Instance()
+  const double max_adc_stop_speed = common::VehicleConfigHelper::instance()
                                         ->GetConfig()
                                         .vehicle_param()
                                         .max_abs_speed_when_stopped();

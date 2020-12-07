@@ -64,7 +64,7 @@ OpenSpaceTrajectoryPartition::OpenSpaceTrajectoryPartition(
                                           .linear_velocity_threshold_on_ego();
 
   vehicle_param_ =
-      common::VehicleConfigHelper::Instance()->GetConfig().vehicle_param();
+      common::VehicleConfigHelper::instance()->GetConfig().vehicle_param();
   ego_length_ = vehicle_param_.length();
   ego_width_ = vehicle_param_.width();
   shift_distance_ = ego_length_ / 2.0 - vehicle_param_.back_edge_to_center();

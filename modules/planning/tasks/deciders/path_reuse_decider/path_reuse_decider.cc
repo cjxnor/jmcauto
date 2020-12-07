@@ -160,7 +160,7 @@ bool PathReuseDecider::IsIgnoredBlockingObstacle(
   static constexpr int kTimeBuffer = 3;         // second
   // vehicle speed
   double adc_speed =
-      common::VehicleStateProvider::Instance()->linear_velocity();
+      common::VehicleStateProvider::instance()->linear_velocity();
   double final_s_buffer = std::max(kSDistBuffer, kTimeBuffer * adc_speed);
   // current vehicle s position
   common::SLPoint adc_position_sl;
@@ -203,8 +203,8 @@ bool PathReuseDecider::GetBlockingObstacleS(
 void PathReuseDecider::GetADCSLPoint(const ReferenceLine& reference_line,
                                      common::SLPoint* adc_position_sl) {
   common::math::Vec2d adc_position = {
-      common::VehicleStateProvider::Instance()->x(),
-      common::VehicleStateProvider::Instance()->y()};
+      common::VehicleStateProvider::instance()->x(),
+      common::VehicleStateProvider::instance()->y()};
   reference_line.XYToSL(adc_position, adc_position_sl);
 }
 
@@ -278,7 +278,7 @@ bool PathReuseDecider::IsCollisionFree(
       continue;
     }
     const auto& vehicle_box =
-        common::VehicleConfigHelper::Instance()->GetBoundingBox(
+        common::VehicleConfigHelper::instance()->GetBoundingBox(
             history_path[i]);
     std::vector<Vec2d> ABCDpoints = vehicle_box.GetAllCorners();
     for (const auto& corner_point : ABCDpoints) {

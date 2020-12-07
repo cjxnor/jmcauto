@@ -19,8 +19,8 @@
  **/
 #include "modules/planning/open_space/trajectory_smoother/dual_variable_warm_start_osqp_interface.h"
 
-#include <coin/IpIpoptApplication.hpp>
-#include <coin/IpSolveStatistics.hpp>
+#include "IpIpoptApplication.hpp"
+#include "IpSolveStatistics.hpp"
 
 #include "gtest/gtest.h"
 

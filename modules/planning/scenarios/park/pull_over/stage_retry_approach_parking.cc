@@ -61,8 +61,8 @@ Stage::StageStatus PullOverStageRetryApproachParking::Process(
 bool PullOverStageRetryApproachParking::CheckADCStop(const Frame& frame) {
   const auto& reference_line_info = frame.reference_line_info().front();
   const double adc_speed =
-      common::VehicleStateProvider::Instance()->linear_velocity();
-  const double max_adc_stop_speed = common::VehicleConfigHelper::Instance()
+      common::VehicleStateProvider::instance()->linear_velocity();
+  const double max_adc_stop_speed = common::VehicleConfigHelper::instance()
                                         ->GetConfig()
                                         .vehicle_param()
                                         .max_abs_speed_when_stopped();

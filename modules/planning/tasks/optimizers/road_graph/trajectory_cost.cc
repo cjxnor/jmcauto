@@ -235,7 +235,7 @@ ComparableCost TrajectoryCost::CalculateDynamicObstacleCost(
 ComparableCost TrajectoryCost::GetCostFromObsSL(
     const double adc_s, const double adc_l, const SLBoundary &obs_sl_boundary) {
   const auto &vehicle_param =
-      common::VehicleConfigHelper::Instance()->GetConfig().vehicle_param();
+      common::VehicleConfigHelper::instance()->GetConfig().vehicle_param();
 
   ComparableCost obstacle_cost;
   if (obs_sl_boundary.start_l() * obs_sl_boundary.end_l() <= 0.0) {

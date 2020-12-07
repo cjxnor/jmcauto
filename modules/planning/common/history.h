@@ -26,7 +26,7 @@
 #include <vector>
 
 //#include "cyber/common/macros.h"
-#include "modules/common/macro.h"
+#include "modules/common/macros.h"
 #include "modules/planning/proto/planning.pb.h"
 
 namespace jmc_auto {
@@ -110,7 +110,7 @@ class History {
   HistoryStatus history_status_;
 
   // this is a singleton class
-  DECLARE_SINGLETON(History)
+  DECLARE_SINGLETON_PTR(History)
 };
 
 }  // namespace planning

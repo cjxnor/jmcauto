@@ -29,7 +29,7 @@
 #include "Eigen/Core"
 
 //#include "cyber/common/macros.h"
-#include "modules/common/macro.h"
+#include "modules/common/macros.h"
 
 namespace jmc_auto {
 namespace planning {
@@ -66,7 +66,7 @@ class SplineSegKernel {
   Eigen::MatrixXd kernel_second_order_derivative_;
   Eigen::MatrixXd kernel_third_order_derivative_;
 
-  DECLARE_SINGLETON(SplineSegKernel)
+  DECLARE_SINGLETON_PTR(SplineSegKernel)
 };
 
 }  // namespace planning

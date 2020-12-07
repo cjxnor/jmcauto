@@ -198,47 +198,47 @@ bool Obstacle::IsValidPerceptionObstacle(const PerceptionObstacle& obstacle) {
 std::list<std::unique_ptr<Obstacle>> Obstacle::CreateObstacles(
     const prediction::PredictionObstacles& predictions) {
   std::list<std::unique_ptr<Obstacle>> obstacles;
-  for (const auto& prediction_obstacle : predictions.prediction_obstacle()) {
-    if (!IsValidPerceptionObstacle(prediction_obstacle.perception_obstacle())) {
-      AERROR << "Invalid perception obstacle: "
-             << prediction_obstacle.perception_obstacle().DebugString();
-      continue;
-    }
-    const auto perception_id =
-        std::to_string(prediction_obstacle.perception_obstacle().id());
-    if (prediction_obstacle.trajectory().empty()) {
-      obstacles.emplace_back(
-          new Obstacle(perception_id, prediction_obstacle.perception_obstacle(),
-                       prediction_obstacle.priority().priority(),
-                       prediction_obstacle.is_static()));
-      continue;
-    }
+//  for (const auto& prediction_obstacle : predictions.prediction_obstacle()) {
+//    if (!IsValidPerceptionObstacle(prediction_obstacle.perception_obstacle())) {
+//      AERROR << "Invalid perception obstacle: "
+//             << prediction_obstacle.perception_obstacle().DebugString();
+//      continue;
+//    }
+//    const auto perception_id =
+//        std::to_string(prediction_obstacle.perception_obstacle().id());
+//    if (prediction_obstacle.trajectory().empty()) {
+//      obstacles.emplace_back(
+//          new Obstacle(perception_id, prediction_obstacle.perception_obstacle(),
+//                       prediction_obstacle.priority().priority(),
+//                       prediction_obstacle.is_static()));
+//      continue;
+//    }
 
-    int trajectory_index = 0;
-    for (const auto& trajectory : prediction_obstacle.trajectory()) {
-      bool is_valid_trajectory = true;
-      for (const auto& point : trajectory.trajectory_point()) {
-        if (!IsValidTrajectoryPoint(point)) {
-          AERROR << "obj:" << perception_id
-                 << " TrajectoryPoint: " << trajectory.ShortDebugString()
-                 << " is NOT valid.";
-          is_valid_trajectory = false;
-          break;
-        }
-      }
-      if (!is_valid_trajectory) {
-        continue;
-      }
+//    int trajectory_index = 0;
+//    for (const auto& trajectory : prediction_obstacle.trajectory()) {
+//      bool is_valid_trajectory = true;
+//      for (const auto& point : trajectory.trajectory_point()) {
+//        if (!IsValidTrajectoryPoint(point)) {
+//          AERROR << "obj:" << perception_id
+//                 << " TrajectoryPoint: " << trajectory.ShortDebugString()
+//                 << " is NOT valid.";
+//          is_valid_trajectory = false;
+//          break;
+//        }
+//      }
+//      if (!is_valid_trajectory) {
+//        continue;
+//      }
 
-      const std::string obstacle_id =
-          absl::StrCat(perception_id, "_", trajectory_index);
-      obstacles.emplace_back(
-          new Obstacle(obstacle_id, prediction_obstacle.perception_obstacle(),
-                       trajectory, prediction_obstacle.priority().priority(),
-                       prediction_obstacle.is_static()));
-      ++trajectory_index;
-    }
-  }
+//      const std::string obstacle_id =
+//          absl::StrCat(perception_id, "_", trajectory_index);
+//      obstacles.emplace_back(
+//          new Obstacle(obstacle_id, prediction_obstacle.perception_obstacle(),
+//                       trajectory, prediction_obstacle.priority().priority(),
+//                       prediction_obstacle.is_static()));
+//      ++trajectory_index;
+//    }
+//  }
   return obstacles;
 }
 
@@ -317,7 +317,7 @@ double Obstacle::MinRadiusStopDistance(
 void Obstacle::BuildReferenceLineStBoundary(const ReferenceLine& reference_line,
                                             const double adc_start_s) {
   const auto& adc_param =
-      VehicleConfigHelper::Instance()->GetConfig().vehicle_param();
+      VehicleConfigHelper::instance()->GetConfig().vehicle_param();
   const double adc_width = adc_param.width();
   if (is_static_ || trajectory_.trajectory_point().empty()) {
     std::vector<std::pair<STPoint, STPoint>> point_pairs;
@@ -365,7 +365,7 @@ bool Obstacle::BuildTrajectoryStBoundary(const ReferenceLine& reference_line,
     return false;
   }
   const auto& adc_param =
-      VehicleConfigHelper::Instance()->GetConfig().vehicle_param();
+      VehicleConfigHelper::instance()->GetConfig().vehicle_param();
   const double adc_length = adc_param.length();
   const double adc_half_length = adc_length / 2.0;
   const double adc_width = adc_param.width();

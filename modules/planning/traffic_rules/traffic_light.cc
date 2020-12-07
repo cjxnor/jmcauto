@@ -71,7 +71,7 @@ void TrafficLight::MakeDecisions(Frame* const frame,
           ->mutable_signal_light();
   signal_light_debug->set_adc_front_s(adc_front_edge_s);
   signal_light_debug->set_adc_speed(
-      common::VehicleStateProvider::Instance()->linear_velocity());
+      common::VehicleStateProvider::instance()->linear_velocity());
 
   const std::vector<PathOverlap>& traffic_light_overlaps =
       reference_line_info->reference_line().map_path().signal_overlaps();
@@ -102,8 +102,8 @@ void TrafficLight::MakeDecisions(Frame* const frame,
     common::math::Vec2d traffic_light_point;
     reference_line.SLToXY(traffic_light_sl, &traffic_light_point);
     common::math::Vec2d adc_position = {
-        common::VehicleStateProvider::Instance()->x(),
-        common::VehicleStateProvider::Instance()->y()};
+        common::VehicleStateProvider::instance()->x(),
+        common::VehicleStateProvider::instance()->y()};
     const double distance =
         common::util::DistanceXY(traffic_light_point, adc_position);
     const double s_distance = traffic_light_overlap.start_s - adc_front_edge_s;

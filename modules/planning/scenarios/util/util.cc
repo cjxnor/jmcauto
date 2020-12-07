@@ -102,8 +102,8 @@ PullOverStatus CheckADCPullOver(const ReferenceLineInfo& reference_line_info,
   }
 
   const double adc_speed =
-      common::VehicleStateProvider::Instance()->linear_velocity();
-  const double max_adc_stop_speed = common::VehicleConfigHelper::Instance()
+      common::VehicleStateProvider::instance()->linear_velocity();
+  const double max_adc_stop_speed = common::VehicleConfigHelper::instance()
                                         ->GetConfig()
                                         .vehicle_param()
                                         .max_abs_speed_when_stopped();
@@ -119,14 +119,14 @@ PullOverStatus CheckADCPullOver(const ReferenceLineInfo& reference_line_info,
   }
 
   const common::math::Vec2d adc_position = {
-      common::VehicleStateProvider::Instance()->x(),
-      common::VehicleStateProvider::Instance()->y()};
+      common::VehicleStateProvider::instance()->x(),
+      common::VehicleStateProvider::instance()->y()};
   const common::math::Vec2d target_position = {pull_over_status.position().x(),
                                                pull_over_status.position().y()};
 
   const bool position_check = CheckPullOverPositionBySL(
       reference_line_info, scenario_config, adc_position,
-      common::VehicleStateProvider::Instance()->heading(), target_position,
+      common::VehicleStateProvider::instance()->heading(), target_position,
       pull_over_status.theta(), true);
 
   return position_check ? PARK_COMPLETE : PARK_FAIL;
@@ -194,7 +194,7 @@ bool CheckPullOverPositionBySL(const ReferenceLineInfo& reference_line_info,
 
 bool CheckADCReadyToCruise(Frame* frame,
                            const ScenarioParkAndGoConfig& scenario_config) {
-  auto vehicle_status = common::VehicleStateProvider::Instance();
+  auto vehicle_status = common::VehicleStateProvider::instance();
   common::math::Vec2d adc_position = {vehicle_status->x(), vehicle_status->y()};
   const double adc_heading = vehicle_status->heading();
 
@@ -239,7 +239,7 @@ bool CheckADCSurroundObstacles(const common::math::Vec2d adc_position,
                                const double adc_heading, Frame* frame,
                                const double front_obstacle_buffer) {
   const auto& vehicle_config =
-      common::VehicleConfigHelper::Instance()->GetConfig();
+      common::VehicleConfigHelper::instance()->GetConfig();
   const double adc_length = vehicle_config.vehicle_param().length();
   const double adc_width = vehicle_config.vehicle_param().width();
   // ADC box
