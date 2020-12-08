@@ -206,10 +206,11 @@ void Planning::OnTimer(const ros::TimerEvent&) {
   if (!prediction_adapter->Empty()){
     prediction_obstacles_ = prediction_adapter->GetLatestObserved();
     local_view_.prediction_obstacles = std::make_shared<prediction::PredictionObstacles>(prediction_obstacles_);
+    ADEBUG << "Prediction obstacles nums: " << local_view_.prediction_obstacles->prediction_obstacle().size();
 
   }
 
-
+  
   {
     std::lock_guard<std::mutex> lock(mutex_);
     if (!local_view_.routing ||

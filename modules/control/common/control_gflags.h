@@ -33,7 +33,7 @@ DECLARE_bool(enable_speed_station_preview);
 
 DECLARE_string(control_node_name);
 DECLARE_bool(is_control_test_mode);
-DECLARE_bool(use_preview_speed_for_table);
+//DECLARE_bool(use_preview_speed_for_table);
 
 DECLARE_bool(enable_input_timestamp_check);
 

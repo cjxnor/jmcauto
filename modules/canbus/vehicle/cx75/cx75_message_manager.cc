@@ -54,6 +54,15 @@ limitations under the License.
 #include "modules/canbus/vehicle/cx75/protocol/sas_sensor_0x175_175.h"
 #include "modules/canbus/vehicle/cx75/protocol/srs_0x350_350.h"
 
+#include "modules/canbus/vehicle/cx75/protocol/ins_datainfo_506.h"
+#include "modules/canbus/vehicle/cx75/protocol/ins_gyro_501.h"
+#include "modules/canbus/vehicle/cx75/protocol/ins_headingpitchroll_502.h"
+#include "modules/canbus/vehicle/cx75/protocol/ins_heightandtime_503.h"
+#include "modules/canbus/vehicle/cx75/protocol/ins_latitudelongitude_504.h"
+#include "modules/canbus/vehicle/cx75/protocol/ins_speed_505.h"
+#include "modules/canbus/vehicle/cx75/protocol/ins_std_507.h"
+#include "modules/canbus/vehicle/cx75/protocol/ins_acc_500.h"
+
 namespace jmc_auto {
 namespace canbus {
 namespace cx75 {
@@ -99,6 +108,15 @@ Cx75MessageManager::Cx75MessageManager() {
   AddRecvProtocolData<Gwtcugearinfo0x123123, true>();
   AddRecvProtocolData<Sassensor0x175175, true>();
   AddRecvProtocolData<Srs0x350350, true>();
+
+  AddRecvProtocolData<Insacc500, true>();
+  AddRecvProtocolData<Insdatainfo506, true>();
+  AddRecvProtocolData<Insgyro501, true>();
+  AddRecvProtocolData<Insheadingpitchroll502, true>();
+  AddRecvProtocolData<Insheightandtime503, true>();
+  AddRecvProtocolData<Inslatitudelongitude504, true>();
+  AddRecvProtocolData<Insspeed505, true>();
+  AddRecvProtocolData<Insstd507, true>();
 }
 
 Cx75MessageManager::~Cx75MessageManager() {}

@@ -53,6 +53,7 @@ void Eps0x260260::Parse(const std::uint8_t* bytes, int32_t length,
   chassis->mutable_cx75()->mutable_eps_0x260_260()->set_checksum_0x260(checksum_0x260(bytes, length));
   chassis->mutable_cx75()->mutable_eps_0x260_260()->set_eps_s_safelampred(eps_s_safelampred(bytes, length));
   chassis->mutable_cx75()->mutable_eps_0x260_260()->set_eps_f_loadinfo(eps_f_loadinfo(bytes, length));
+  
 }
 
 // config detail: {'name': 'eps_sassoftlimitrightflg', 'enum': {0: 'EPS_SASSOFTLIMITRIGHTFLG_NO_LEARNED', 1: 'EPS_SASSOFTLIMITRIGHTFLG_PRIMARY_LEARNED_ONLY_FOR_CEPS', 2: 'EPS_SASSOFTLIMITRIGHTFLG_LEARNED', 3: 'EPS_SASSOFTLIMITRIGHTFLG_RESERVED'}, 'precision': 1.0, 'len': 2, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|3]', 'bit': 1, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}

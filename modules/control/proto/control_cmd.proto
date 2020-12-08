@@ -65,6 +65,7 @@ message ControlCommand {
   optional int32 pam_esp_stop_distance=29;
   optional bool ACC_StandstillReq=30;
   optional double steering_angle =31 ;
+  optional bool parking_brake=33;
 }
 
 message SimpleLongitudinalDebug {

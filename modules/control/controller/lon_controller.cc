@@ -271,8 +271,10 @@ Status LonController::ComputeControlCommand(
   }
   acceleration_cmd = lon_acc_filter_.Update(acceleration_cmd) ;
   cmd->set_acceleration(acceleration_cmd) ;
+  AINFO << "PPPPlanning speed is :" << debug->preview_speed_reference() ;
+  AINFO << "Pppplanning acceleration is :" << debug->preview_acceleration_reference();
   cmd->set_planning_acceleration(debug->preview_acceleration_reference());
-  cmd->set_planning_speed(debug->speed_lookup());
+  cmd->set_vehicle_speed(debug->speed_lookup());
   AINFO << "AAAAcceleration command is :" << acceleration_cmd ;
   if (std::fabs(VehicleStateProvider::instance()->linear_velocity()) <=
           vehicle_param_.max_abs_speed_when_stopped() ||
