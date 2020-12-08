@@ -93,15 +93,15 @@ bool PullOverStageRetryParking::CheckADCPullOverOpenSpace() {
   }
 
   const common::math::Vec2d adc_position = {
-      common::VehicleStateProvider::Instance()->x(),
-      common::VehicleStateProvider::Instance()->y()};
+      common::VehicleStateProvider::instance()->x(),
+      common::VehicleStateProvider::instance()->y()};
   const common::math::Vec2d target_position = {pull_over_status.position().x(),
                                                pull_over_status.position().y()};
 
   const double distance_diff = adc_position.DistanceTo(target_position);
   const double theta_diff = std::fabs(common::math::NormalizeAngle(
       pull_over_status.theta() -
-      common::VehicleStateProvider::Instance()->heading()));
+      common::VehicleStateProvider::instance()->heading()));
   ADEBUG << "distance_diff[" << distance_diff << "] theta_diff[" << theta_diff
          << "]";
   // check distance/theta diff

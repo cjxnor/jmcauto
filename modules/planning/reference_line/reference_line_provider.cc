@@ -323,7 +323,7 @@ bool ReferenceLineProvider::GetReferenceLinesFromRelativeMap(
   }
   // get current adc lane info by vehicle state
   common::VehicleState vehicle_state =
-      common::VehicleStateProvider::Instance()->vehicle_state();
+      common::VehicleStateProvider::instance()->vehicle_state();
   hdmap::LaneWaypoint adc_lane_way_point;
   if (!GetNearestWayPointFromNavigationPath(vehicle_state, navigation_lane_ids,
                                             &adc_lane_way_point)) {
@@ -589,10 +589,10 @@ bool ReferenceLineProvider::CreateReferenceLine(
       }
       //NEW ADD
       is_reference_line_updated_ = true;
-      //vehicle_state = common::VehicleStateProvider::Instance()->vehicle_state();
+      //vehicle_state = common::VehicleStateProvider::instance()->vehicle_state();
     }
   }
-  vehicle_state = common::VehicleStateProvider::Instance()->vehicle_state();
+  vehicle_state = common::VehicleStateProvider::instance()->vehicle_state();
 
   if (!CreateRouteSegments(vehicle_state, segments)) {
     AERROR << "Failed to create reference line from routing";

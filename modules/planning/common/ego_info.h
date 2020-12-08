@@ -23,7 +23,7 @@
 #include <vector>
 
 //#include "cyber/common/macros.h"
-#include "modules/common/macro.h"
+#include "modules/common/macros.h"
 
 #include "modules/common/configs/proto/vehicle_config.pb.h"
 #include "modules/common/vehicle_state/proto/vehicle_state.pb.h"
@@ -84,7 +84,7 @@ class EgoInfo {
 
   common::math::Box2d ego_box_;
 
-  DECLARE_SINGLETON(EgoInfo)
+  DECLARE_SINGLETON_PTR(EgoInfo)
 };
 
 }  // namespace planning

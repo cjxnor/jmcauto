@@ -54,8 +54,8 @@ bool IsDifferentRouting(const RoutingResponse& first,
 double GetADCStopDeceleration(const double adc_front_edge_s,
                               const double stop_line_s) {
   double adc_speed =
-      common::VehicleStateProvider::Instance()->linear_velocity();
-  const double max_adc_stop_speed = common::VehicleConfigHelper::Instance()
+      common::VehicleStateProvider::instance()->linear_velocity();
+  const double max_adc_stop_speed = common::VehicleConfigHelper::instance()
                                         ->GetConfig()
                                         .vehicle_param()
                                         .max_abs_speed_when_stopped();

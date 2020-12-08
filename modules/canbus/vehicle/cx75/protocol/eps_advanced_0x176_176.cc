@@ -43,6 +43,8 @@ void Epsadvanced0x176176::Parse(const std::uint8_t* bytes, int32_t length,
   chassis->mutable_cx75()->mutable_eps_advanced_0x176_176()->set_eps_epspamsts(eps_epspamsts(bytes, length));
   chassis->mutable_cx75()->mutable_eps_advanced_0x176_176()->set_checksum_0x176(checksum_0x176(bytes, length));
   chassis->mutable_cx75()->mutable_eps_advanced_0x176_176()->set_eps_torsionbartorque(eps_torsionbartorque(bytes, length));
+  chassis->mutable_check_response()->set_is_eps_online(
+      eps_lkacontrolstatus(bytes, length) == 1);
 }
 
 // config detail: {'name': 'eps_lkaresponsetorque', 'enum': {2047: 'EPS_LKARESPONSETORQUE_INVALID'}, 'precision': 0.01, 'len': 11, 'is_signed_var': False, 'offset': -10.24, 'physical_range': '[-10.24|10.22]', 'bit': 11, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'Nm'}

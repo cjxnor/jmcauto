@@ -342,7 +342,7 @@ Status Frame::InitForOpenSpace() { return InitFrameData(); }
 Status Frame::InitFrameData() {
   hdmap_ = hdmap::HDMapUtil::BaseMapPtr();
   CHECK_NOTNULL(hdmap_);
-  vehicle_state_ = common::VehicleStateProvider::Instance()->vehicle_state();
+  vehicle_state_ = common::VehicleStateProvider::instance()->vehicle_state();
   if (!util::IsVehicleStateValid(vehicle_state_)) {
     AERROR << "Adc init point is not set";
     return Status(ErrorCode::PLANNING_ERROR, "Adc init point is not set");
@@ -355,20 +355,21 @@ Status Frame::InitFrameData() {
     AlignPredictionTime(vehicle_state_.timestamp(), &prediction);
     local_view_.prediction_obstacles->CopyFrom(prediction);
   }
-  for (auto &ptr :
-       Obstacle::CreateObstacles(*local_view_.prediction_obstacles)) {
-    AddObstacle(*ptr);
-  }
+  //预测注释
+   for (auto &ptr :
+        Obstacle::CreateObstacles(*local_view_.prediction_obstacles)) {
+     AddObstacle(*ptr);
+   }
   if (planning_start_point_.v() < 1e-3) {
     //NEW ADD
-    const auto *collision_obstacle = FindCollisionObstacle();
-    if (collision_obstacle != nullptr) {
-      std::string err_str =
-          "Found collision with obstacle: " + collision_obstacle->Id();
-      AERROR << err_str;
+    //const auto *collision_obstacle = FindCollisionObstacle();
+    //if (collision_obstacle != nullptr) {
+      //std::string err_str =
+        //  "Found collision with obstacle: " + collision_obstacle->Id();
+      //AERROR << err_str;
       //monitor_logger_buffer_.ERROR(err_str);
-      return Status(ErrorCode::PLANNING_ERROR, err_str);
-    }
+      //return Status(ErrorCode::PLANNING_ERROR, err_str);
+    //}
   }
 
   //ReadTrafficLights();
@@ -419,9 +420,9 @@ void Frame::RecordInputDebug(planning_internal::Debug *debug) {
     auto debug_routing = planning_debug_data->mutable_routing();
     debug_routing->CopyFrom(*local_view_.routing);
   }
-
-  planning_debug_data->mutable_prediction_header()->CopyFrom(
-      local_view_.prediction_obstacles->header());
+ //预测注释
+  // planning_debug_data->mutable_prediction_header()->CopyFrom(
+  //     local_view_.prediction_obstacles->header());
   /*
   auto relative_map = AdapterManager::GetRelativeMap();
   if (!relative_map->Empty()) {

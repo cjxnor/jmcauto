@@ -21,7 +21,7 @@
 #pragma once
 
 //#include "cyber/common/macros.h"
-#include "modules/common/macro.h"
+#include "modules/common/macros.h"
 
 #include "modules/planning/proto/planning_status.pb.h"
 
@@ -48,7 +48,7 @@ class PlanningContext {
   PlanningStatus planning_status_;
 
   // this is a singleton class
-  DECLARE_SINGLETON(PlanningContext)
+  DECLARE_SINGLETON_PTR(PlanningContext)
 };
 
 }  // namespace planning

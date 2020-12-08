@@ -69,6 +69,7 @@ OnLanePlanning::~OnLanePlanning() {
     reference_line_provider_->Stop();
   }
   planner_->Stop();
+  //PlanningThreadPool::instance()->Stop();
   FrameHistory::Instance()->Clear();
   History::Instance()->Clear();
   PlanningContext::Instance()->mutable_planning_status()->Clear();
@@ -173,7 +174,7 @@ Status OnLanePlanning::InitFrame(const uint32_t sequence_num,
 void OnLanePlanning::GenerateStopTrajectory(ADCTrajectory* ptr_trajectory_pb) {
   ptr_trajectory_pb->clear_trajectory_point();
 
-  const auto& vehicle_state = VehicleStateProvider::Instance()->vehicle_state();
+  const auto& vehicle_state = VehicleStateProvider::instance()->vehicle_state();
   const double max_t = FLAGS_fallback_total_time;
   const double unit_t = FLAGS_fallback_time_unit;
 
@@ -211,11 +212,11 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
   // chassis
   ADEBUG << "Get chassis:" << local_view_.chassis->DebugString();
 
-  Status status = VehicleStateProvider::Instance()->Update(
+  Status status = VehicleStateProvider::instance()->Update(
       *local_view_.localization_estimate, *local_view_.chassis);
 
   VehicleState vehicle_state =
-      VehicleStateProvider::Instance()->vehicle_state();
+      VehicleStateProvider::instance()->vehicle_state();
   const double vehicle_state_timestamp = vehicle_state.timestamp();
   DCHECK_GE(start_timestamp, vehicle_state_timestamp)
       << "start_timestamp is behind vehicle_state_timestamp by "
@@ -507,7 +508,7 @@ Status OnLanePlanning::Plan(
     auto* engage_advice = ptr_trajectory_pb->mutable_engage_advice();
 
     // enable start auto from open_space planner.
-    if (VehicleStateProvider::Instance()->vehicle_state().driving_mode() !=
+    if (VehicleStateProvider::instance()->vehicle_state().driving_mode() !=
         Chassis::DrivingMode::Chassis_DrivingMode_COMPLETE_AUTO_DRIVE) {
       engage_advice->set_advice(EngageAdvice::READY_TO_ENGAGE);
       engage_advice->set_reason(
@@ -1111,7 +1112,7 @@ VehicleState OnLanePlanning::AlignTimeStamp(const VehicleState& vehicle_state,
                                             const double curr_timestamp) const {
   // TODO(Jinyun): use the same method in trajectory stitching
   //               for forward prediction
-  auto future_xy = VehicleStateProvider::Instance()->EstimateFuturePosition(
+  auto future_xy = VehicleStateProvider::instance()->EstimateFuturePosition(
       curr_timestamp - vehicle_state.timestamp());
 
   VehicleState aligned_vehicle_state = vehicle_state;

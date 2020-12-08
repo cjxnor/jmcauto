@@ -71,7 +71,6 @@ Status Planning::Init() {
   //     << "failed to load planning mode config file " << FLAGS_planning_mode_config_file;
 
   planning_base_->Init(config_);
-  //AdapterManager::AddRoutingResponseCallback(&Planning::RoutingCallback, this);
 
   //判断需要启动的模式
   // if(mode_config_.calldriving().enabled()){
@@ -125,7 +124,7 @@ Status Planning::Init() {
   //     });
 
   // initialize planning thread pool
-//  PlanningThreadPool::instance()->Init();
+  // PlanningThreadPool::instance()->Init();
 
   if (!AdapterManager::Initialized()) {
     AdapterManager::Init(FLAGS_planning_adapter_config_filename);
@@ -134,7 +133,10 @@ Status Planning::Init() {
   CHECK_ADAPTER(Chassis);
   CHECK_ADAPTER(RoutingResponse);
   CHECK_ADAPTER(RoutingRequest);
+  CHECK_ADAPTER(Prediction);
   //CHECK_ADAPTER(ParkingSpaceDetection);
+
+  AdapterManager::AddRoutingResponseCallback(&Planning::RoutingCallback, this);
 
   // if (FLAGS_use_navigation_mode) {
   //   relative_map_reader_ = node_->CreateReader<MapMsg>(
@@ -173,8 +175,10 @@ Status Planning::Start() {
 
 void Planning::OnTimer(const ros::TimerEvent&) {
   AdapterManager::Observe();
-  if (AdapterManager::GetChassis()->Empty()){
-    AINFO<< "leiyao";
+  auto chassis_adapter = AdapterManager::GetChassis();
+  if (chassis_adapter->Empty()){
+    AINFO<< "not chassis msg";
+    return;
   }
   //ACHECK(prediction_obstacles != nullptr);
 
@@ -188,18 +192,25 @@ void Planning::OnTimer(const ros::TimerEvent&) {
   // }
   // process fused input data
   //local_view_.prediction_obstacles = prediction_obstacles;
-  chassis_ = AdapterManager::GetChassis()->GetLatestObserved();
-  localization_ = AdapterManager::GetLocalization()->GetLatestObserved();
+  chassis_ = chassis_adapter->GetLatestObserved();
+  auto localization_adapter = AdapterManager::GetLocalization();
+  if (localization_adapter->Empty()){
+    AINFO<< "not localization msg";
+    return;
+  }
+  localization_ = localization_adapter->GetLatestObserved();
   local_view_.chassis = std::make_shared<canbus::Chassis>(chassis_);
   local_view_.localization_estimate = std::make_shared<localization::LocalizationEstimate>(localization_);
   //routing_ = AdapterManager::GetRoutingResponse()->GetLatestObservedStdPtr();
+  auto prediction_adapter = AdapterManager::GetPrediction();
+  if (!prediction_adapter->Empty()){
+    prediction_obstacles_ = prediction_adapter->GetLatestObserved();
+    local_view_.prediction_obstacles = std::make_shared<prediction::PredictionObstacles>(prediction_obstacles_);
+    ADEBUG << "Prediction obstacles nums: " << local_view_.prediction_obstacles->prediction_obstacle().size();
 
-
-  if (!CheckInput()) {
-    AERROR << "Input check failed";
-    return;
   }
 
+  
   {
     std::lock_guard<std::mutex> lock(mutex_);
     if (!local_view_.routing ||
@@ -231,6 +242,10 @@ void Planning::OnTimer(const ros::TimerEvent&) {
   //   }
   // }
   // else{
+  if (!CheckInput()) {
+    AERROR << "Input check failed";
+    return;
+  }
 
     ADCTrajectory adc_trajectory_pb;
     planning_base_->RunOnce(local_view_, &adc_trajectory_pb);

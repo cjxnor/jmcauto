@@ -180,7 +180,7 @@ class NaviObstacleDecider : public NaviTask {
 };
 
 inline const jmc_auto::common::VehicleParam &NaviObstacleDecider::VehicleParam() {
-  const auto &vehicle_param = jmc_auto::common::VehicleConfigHelper::Instance()
+  const auto &vehicle_param = jmc_auto::common::VehicleConfigHelper::instance()
                                   ->GetConfig()
                                   .vehicle_param();
   return vehicle_param;

@@ -121,7 +121,7 @@ Stage::StageStatus TrafficLightUnprotectedLeftTurnStageApproach::FinishStage(
     Frame* frame) {
   // check speed at stop_stage
   const double adc_speed =
-      common::VehicleStateProvider::Instance()->linear_velocity();
+      common::VehicleStateProvider::instance()->linear_velocity();
   if (adc_speed > scenario_config_.max_adc_speed_before_creep()) {
     // skip creep
     next_stage_ = ScenarioConfig ::

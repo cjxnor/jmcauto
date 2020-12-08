@@ -91,6 +91,7 @@ bool PathDecider::MakeStaticObstacleDecision(
   const double lateral_radius = half_width + FLAGS_lateral_ignore_buffer;
 
   // Go through every obstacle and make decisions.
+  int count = 0;
   for (const auto *obstacle : path_decision->obstacles().Items()) {
     const std::string &obstacle_id = obstacle->Id();
     const std::string obstacle_type_name =
@@ -100,6 +101,7 @@ bool PathDecider::MakeStaticObstacleDecision(
     if(obstacle->IsVirtual()){
       continue;
     }
+    count++;
     if (!obstacle->IsStatic()) {
       //NEW ADD
       if(obstacle->speed() >= 0.11){
@@ -184,6 +186,7 @@ bool PathDecider::MakeStaticObstacleDecision(
       // 1. IGNORE if laterally too far away.
       path_decision->AddLateralDecision("PathDecider/not-in-l", obstacle->Id(),
                                         object_decision);
+      continue;
     } 
     //else if (sl_boundary.end_l() >= curr_l - min_nudge_l &&
      //          sl_boundary.start_l() <= curr_l + min_nudge_l) {
@@ -214,6 +217,7 @@ bool PathDecider::MakeStaticObstacleDecision(
             config_.path_decider_config().static_obstacle_buffer());
         path_decision->AddLateralDecision("PathDecider/left-nudge",
                                           obstacle->Id(), object_decision);
+        continue;
       } else if (sl_boundary.start_l() > curr_l + min_nudge_l) {  // &&
         // sl_boundary.start_l() < curr_l + min_nudge_l + 0.3) {
         //                        
@@ -223,6 +227,7 @@ bool PathDecider::MakeStaticObstacleDecision(
             -config_.path_decider_config().static_obstacle_buffer());
         path_decision->AddLateralDecision("PathDecider/right-nudge",
                                           obstacle->Id(), object_decision);
+       continue;
       }
     }
       const auto& adc_sl = reference_line_info_->AdcSlBoundary();
@@ -270,6 +275,7 @@ bool PathDecider::MakeStaticObstacleDecision(
       //   }
       // }
   }
+  ADEBUG << "Obstacles nums:" << count;
 
   return true;
 }

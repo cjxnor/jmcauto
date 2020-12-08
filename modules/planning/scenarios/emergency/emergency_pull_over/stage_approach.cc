@@ -93,8 +93,8 @@ Stage::StageStatus EmergencyPullOverStageApproach::Process(
     const double adc_front_edge_s = reference_line_info.AdcSlBoundary().end_s();
     double distance = stop_line_s - adc_front_edge_s;
     const double adc_speed =
-        common::VehicleStateProvider::Instance()->linear_velocity();
-    const double max_adc_stop_speed = common::VehicleConfigHelper::Instance()
+        common::VehicleStateProvider::instance()->linear_velocity();
+    const double max_adc_stop_speed = common::VehicleConfigHelper::instance()
                                           ->GetConfig()
                                           .vehicle_param()
                                           .max_abs_speed_when_stopped();

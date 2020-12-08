@@ -87,7 +87,7 @@ Status OpenSpaceFallbackDecider::Process(Frame* frame) {
     auto fallback_start_point =
         fallback_trajectory_pair_candidate.first[fallback_start_index];
     const auto& vehicle_state =
-        jmc_auto::common::VehicleStateProvider::Instance()->vehicle_state();
+        jmc_auto::common::VehicleStateProvider::instance()->vehicle_state();
     fallback_start_point.set_v(vehicle_state.linear_velocity());
 
     *(frame_->mutable_open_space_info()->mutable_future_collision_point()) =
@@ -109,7 +109,7 @@ Status OpenSpaceFallbackDecider::Process(Frame* frame) {
 
     ADEBUG << "stop distance : " << stop_distance;
     // const auto& vehicle_config =
-    //     common::VehicleConfigHelper::Instance()->GetConfig();
+    //     common::VehicleConfigHelper::instance()->GetConfig();
     const double vehicle_max_acc = 4.0;   // vehicle_config.max_acceleration();
     const double vehicle_max_dec = -4.0;  // vehicle_config.max_deceleration();
 
@@ -304,7 +304,7 @@ bool OpenSpaceFallbackDecider::IsCollisionFreeTrajectory(
     size_t* current_index, size_t* first_collision_index) {
   // prediction time resolution: FLAGS_trajectory_time_resolution
   const auto& vehicle_config =
-      common::VehicleConfigHelper::Instance()->GetConfig();
+      common::VehicleConfigHelper::instance()->GetConfig();
   double ego_length = vehicle_config.vehicle_param().length();
   double ego_width = vehicle_config.vehicle_param().width();
   auto trajectory_pb = trajectory_gear_pair.first;

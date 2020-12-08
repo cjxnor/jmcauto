@@ -78,7 +78,7 @@ jmc_auto::common::Status Smoother::Smooth(
   }
 
   const auto& vehicle_state = current_frame->vehicle_state();
-  const double max_adc_stop_speed = common::VehicleConfigHelper::Instance()
+  const double max_adc_stop_speed = common::VehicleConfigHelper::instance()
                                         ->GetConfig()
                                         .vehicle_param()
                                         .max_abs_speed_when_stopped();

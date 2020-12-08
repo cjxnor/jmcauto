@@ -317,7 +317,7 @@ double Obstacle::MinRadiusStopDistance(
 void Obstacle::BuildReferenceLineStBoundary(const ReferenceLine& reference_line,
                                             const double adc_start_s) {
   const auto& adc_param =
-      VehicleConfigHelper::Instance()->GetConfig().vehicle_param();
+      VehicleConfigHelper::instance()->GetConfig().vehicle_param();
   const double adc_width = adc_param.width();
   if (is_static_ || trajectory_.trajectory_point().empty()) {
     std::vector<std::pair<STPoint, STPoint>> point_pairs;
@@ -365,7 +365,7 @@ bool Obstacle::BuildTrajectoryStBoundary(const ReferenceLine& reference_line,
     return false;
   }
   const auto& adc_param =
-      VehicleConfigHelper::Instance()->GetConfig().vehicle_param();
+      VehicleConfigHelper::instance()->GetConfig().vehicle_param();
   const double adc_length = adc_param.length();
   const double adc_half_length = adc_length / 2.0;
   const double adc_width = adc_param.width();

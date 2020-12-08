@@ -519,7 +519,7 @@ bool PathAssessmentDecider::IsCollidingWithStaticObstacles(
     const auto& path_point = path_data.discretized_path()[i];
     // Get the four corner points ABCD of ADC at every path point.
     const auto& vehicle_box =
-        common::VehicleConfigHelper::Instance()->GetBoundingBox(path_point);
+        common::VehicleConfigHelper::instance()->GetBoundingBox(path_point);
     std::vector<Vec2d> ABCDpoints = vehicle_box.GetAllCorners();
     for (const auto& corner_point : ABCDpoints) {
       // For each corner point, project it onto reference_line
@@ -642,7 +642,7 @@ void PathAssessmentDecider::SetPathPointType(
   // Go through every path_point, and add in-lane/out-of-lane info.
   const auto& discrete_path = path_data.discretized_path();
   const auto& vehicle_config =
-      common::VehicleConfigHelper::Instance()->GetConfig();
+      common::VehicleConfigHelper::instance()->GetConfig();
   const double ego_length = vehicle_config.vehicle_param().length();
   const double ego_width = vehicle_config.vehicle_param().width();
   const double ego_back_to_center =
@@ -769,7 +769,7 @@ void PathAssessmentDecider::SetObstacleDistance(
     const auto& path_point = discrete_path[i];
     // Get the bounding box of the vehicle at that point.
     const auto& vehicle_box =
-        common::VehicleConfigHelper::Instance()->GetBoundingBox(path_point);
+        common::VehicleConfigHelper::instance()->GetBoundingBox(path_point);
     // Go through all the obstacle polygons, and update the min distance.
     double min_distance_to_obstacles = std::numeric_limits<double>::max();
     for (const auto& obstacle_polygon : obstacle_polygons) {

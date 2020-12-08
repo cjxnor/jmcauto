@@ -135,7 +135,7 @@ void NaviPlanning::RunOnce(const LocalView& local_view,
   // chassis
   ADEBUG << "Get chassis: " << local_view_.chassis->DebugString();
 
-  Status status = VehicleStateProvider::Instance()->Update(
+  Status status = VehicleStateProvider::instance()->Update(
       *local_view_.localization_estimate, *local_view_.chassis);
 
   auto vehicle_config =
@@ -159,7 +159,7 @@ void NaviPlanning::RunOnce(const LocalView& local_view,
   last_vehicle_config_ = vehicle_config;
 
   VehicleState vehicle_state =
-      VehicleStateProvider::Instance()->vehicle_state();
+      VehicleStateProvider::instance()->vehicle_state();
 
   // estimate (x, y) at current timestamp
   // This estimate is only valid if the current time and vehicle state timestamp
@@ -168,7 +168,7 @@ void NaviPlanning::RunOnce(const LocalView& local_view,
   DCHECK_GE(start_timestamp, vehicle_state.timestamp());
   if (start_timestamp - vehicle_state.timestamp() <
       FLAGS_message_latency_threshold) {
-    auto future_xy = VehicleStateProvider::Instance()->EstimateFuturePosition(
+    auto future_xy = VehicleStateProvider::instance()->EstimateFuturePosition(
         start_timestamp - vehicle_state.timestamp());
     vehicle_state.set_x(future_xy.x());
     vehicle_state.set_y(future_xy.y());

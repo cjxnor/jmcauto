@@ -48,7 +48,7 @@ Stage::StageStatus ParkAndGoStagePreCruise::Process(
   }
   // const bool ready_to_cruise =
   //     scenario::util::CheckADCReadyToCruise(frame, scenario_config_);
-  auto vehicle_status = common::VehicleStateProvider::Instance();
+  auto vehicle_status = common::VehicleStateProvider::instance();
   ADEBUG << vehicle_status->steering_percentage();
 
   if ((std::fabs(vehicle_status->steering_percentage()) <

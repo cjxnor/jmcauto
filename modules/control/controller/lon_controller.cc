@@ -1,4 +1,4 @@
-/******************************************************************************
+/*****************************************************************************
  * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -43,7 +43,7 @@ LonController::LonController()
     time_t rawtime;
     char name_buffer[80];
     std::time(&rawtime);
-    strftime(name_buffer, 80, "modules/control/tmp/speed_log__%F_%H%M%S.csv",
+    strftime(name_buffer, 80, "/tmp/speed_log__%F_%H%M%S.csv",
              localtime(&rawtime));
     speed_log_file_ = fopen(name_buffer, "w");
     if (speed_log_file_ == nullptr) {
@@ -66,9 +66,6 @@ LonController::LonController()
               "acceleration_cmd,"
               "acceleration_lookup,"
               "speed_lookup,"
-              "calibration_value,"
-              "throttle_cmd,"
-              "brake_cmd,"
               "is_full_stop,"
               "\r\n");
 
@@ -78,9 +75,12 @@ LonController::LonController()
   }
 }
 
-void LonController::CloseLogFile() {
-  if (FLAGS_enable_csv_debug) {
-    if (speed_log_file_ != nullptr) {
+void LonController::CloseLogFile() 
+{
+  if (FLAGS_enable_csv_debug) 
+  {
+    if (speed_log_file_ != nullptr) 
+    {
       fclose(speed_log_file_);
       speed_log_file_ = nullptr;
     }
@@ -90,9 +90,11 @@ void LonController::Stop() { CloseLogFile(); }
 
 LonController::~LonController() { CloseLogFile(); }
 
-Status LonController::Init(const ControlConf *control_conf) {
+Status LonController::Init(const ControlConf *control_conf) 
+{
   control_conf_ = control_conf;
-  if (control_conf_ == nullptr) {
+  if (control_conf_ == nullptr) 
+  {
     controller_initialized_ = false;
     AERROR << "get_longitudinal_param() nullptr";
     return Status(ErrorCode::CONTROL_INIT_ERROR,
@@ -103,13 +105,13 @@ Status LonController::Init(const ControlConf *control_conf) {
 
   station_pid_controller_.Init(lon_controller_conf.station_pid_conf());
   speed_pid_controller_.Init(lon_controller_conf.low_speed_pid_conf());
-  //wheel_pid_controller_.Init(lon_controller_conf.wheel_pid_conf());
 
   vehicle_param_.CopyFrom(
       common::VehicleConfigHelper::instance()->GetConfig().vehicle_param());
 
   SetDigitalFilterPitchAngle(lon_controller_conf);
-
+  lon_acc_filter_ = common::MeanFilter(
+	lon_controller_conf.mean_filter_window_size()) ;
   LoadControlCalibrationTable(lon_controller_conf);
   controller_initialized_ = true;
 
@@ -117,7 +119,8 @@ Status LonController::Init(const ControlConf *control_conf) {
 }
 
 void LonController::SetDigitalFilterPitchAngle(
-    const LonControllerConf &lon_controller_conf) {
+    const LonControllerConf &lon_controller_conf) 
+{
   double cutoff_freq =
       lon_controller_conf.pitch_angle_filter_conf().cutoff_freq();
   double ts = lon_controller_conf.ts();
@@ -125,7 +128,8 @@ void LonController::SetDigitalFilterPitchAngle(
 }
 
 void LonController::LoadControlCalibrationTable(
-    const LonControllerConf &lon_controller_conf) {
+    const LonControllerConf &lon_controller_conf) 
+{
   const auto &control_table = lon_controller_conf.calibration_table();
   AINFO << "Control calibration table loaded";
   AINFO << "Control calibration table size is "
@@ -167,8 +171,6 @@ Status LonController::ComputeControlCommand(
   auto debug = cmd->mutable_debug()->mutable_simple_lon_debug();
   debug->Clear();
 
-  double brake_cmd = 0.0;
-  double throttle_cmd = 0.0;
   double ts = lon_controller_conf.ts();
   double preview_time = lon_controller_conf.preview_window() * ts;
 
@@ -205,14 +207,18 @@ Status LonController::ComputeControlCommand(
   speed_controller_input_limited =
       common::math::Clamp(speed_controller_input, -speed_controller_input_limit,
                           speed_controller_input_limit);
+  AINFO << "speed_controller_input_limited: "<< speed_controller_input_limited;
 
   double acceleration_cmd_closeloop = 0.0;
   if (VehicleStateProvider::instance()->linear_velocity() <=
-      lon_controller_conf.switch_speed()) {
+      lon_controller_conf.switch_speed()) 
+  {
     speed_pid_controller_.SetPID(lon_controller_conf.low_speed_pid_conf());
     acceleration_cmd_closeloop =
         speed_pid_controller_.Control(speed_controller_input_limited, ts);
-  } else {
+  } 
+  else 
+  {
     speed_pid_controller_.SetPID(lon_controller_conf.high_speed_pid_conf());
     acceleration_cmd_closeloop =
         speed_pid_controller_.Control(speed_controller_input_limited, ts);
@@ -221,7 +227,8 @@ Status LonController::ComputeControlCommand(
   double slope_offset_compenstaion = digital_filter_pitch_angle_.Filter(
       GRA_ACC * std::sin(VehicleStateProvider::instance()->pitch()));
 
-  if (isnan(slope_offset_compenstaion)) {
+  if (isnan(slope_offset_compenstaion)) 
+  {
       slope_offset_compenstaion = 0;
   }
 
@@ -232,7 +239,6 @@ Status LonController::ComputeControlCommand(
       FLAGS_enable_slope_offset * debug->slope_offset_compensation();
   debug->set_is_full_stop(false);
   GetPathRemain(debug);
-
   if ((std::fabs(debug->preview_acceleration_reference()) <=
            FLAGS_max_acceleration_when_stopped &&
        std::fabs(debug->preview_speed_reference()) <=
@@ -243,41 +249,17 @@ Status LonController::ComputeControlCommand(
     debug->set_is_full_stop(true);
   }
 
-  double throttle_deadzone = lon_controller_conf.throttle_deadzone();
-  double brake_deadzone = lon_controller_conf.brake_deadzone();
-  double calibration_value = 0.0;
-  if (FLAGS_use_preview_speed_for_table) {
-    calibration_value = control_interpolation_->Interpolate(
-        std::make_pair(debug->preview_speed_reference(), acceleration_cmd));
-  } else {
-    calibration_value = control_interpolation_->Interpolate(
-        std::make_pair(chassis_->speed_mps(), acceleration_cmd));
-  }
-
-  if (calibration_value >= 0) {
-    throttle_cmd = calibration_value > throttle_deadzone ? calibration_value
-                                                         : throttle_deadzone;
-    brake_cmd = 0.0;
-  } else {
-    throttle_cmd = 0.0;
-    brake_cmd = -calibration_value > brake_deadzone ? -calibration_value
-                                                    : brake_deadzone;
-  }
-
   debug->set_station_error_limited(station_error_limited);
   debug->set_speed_controller_input_limited(speed_controller_input_limited);
   debug->set_acceleration_cmd(acceleration_cmd);
-  debug->set_throttle_cmd(throttle_cmd);
-  debug->set_brake_cmd(brake_cmd);
   debug->set_acceleration_lookup(acceleration_cmd);
   debug->set_speed_lookup(chassis_->speed_mps());
-  debug->set_calibration_value(calibration_value);
   debug->set_acceleration_cmd_closeloop(acceleration_cmd_closeloop);
 
   if (FLAGS_enable_csv_debug && speed_log_file_ != nullptr) {
     fprintf(speed_log_file_,
             "%.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f,"
-            "%.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %d,\r\n",
+            "%.6f, %.6f, %.6f, %.6f, %d,\r\n",
             debug->station_reference(), debug->station_error(),
             station_error_limited, debug->preview_station_error(),
             debug->speed_reference(), debug->speed_error(),
@@ -285,13 +267,15 @@ Status LonController::ComputeControlCommand(
             debug->preview_speed_error(),
             debug->preview_acceleration_reference(), acceleration_cmd_closeloop,
             acceleration_cmd, debug->acceleration_lookup(),
-            debug->speed_lookup(), calibration_value, throttle_cmd, brake_cmd,
-            debug->is_full_stop());
+            debug->speed_lookup(), debug->is_full_stop());
   }
-
-  cmd->set_throttle(throttle_cmd);
-  cmd->set_brake(brake_cmd);
-
+  acceleration_cmd = lon_acc_filter_.Update(acceleration_cmd) ;
+  cmd->set_acceleration(acceleration_cmd) ;
+  AINFO << "PPPPlanning speed is :" << debug->preview_speed_reference() ;
+  AINFO << "Pppplanning acceleration is :" << debug->preview_acceleration_reference();
+  cmd->set_planning_acceleration(debug->preview_acceleration_reference());
+  cmd->set_vehicle_speed(debug->speed_lookup());
+  AINFO << "AAAAcceleration command is :" << acceleration_cmd ;
   if (std::fabs(VehicleStateProvider::instance()->linear_velocity()) <=
           vehicle_param_.max_abs_speed_when_stopped() ||
       chassis->gear_location() == trajectory_message_->gear() ||
@@ -351,7 +335,6 @@ void LonController::ComputeLongitudinalErrors(
   ADEBUG << "preview point:" << preview_point.DebugString();
   debug->set_station_error(reference_point.path_point().s() - s_matched);
   debug->set_speed_error(reference_point.v() - s_dot_matched);
-
   debug->set_station_reference(reference_point.path_point().s());
   debug->set_speed_reference(reference_point.v());
   debug->set_preview_station_error(preview_point.path_point().s() - s_matched);

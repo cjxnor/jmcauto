@@ -877,12 +877,15 @@ void FeatureGenerator::ProcessOfflineData(const std::string& record_filename) {
       if (hmi_status.ParseFromString(message.content)) {
         OnHMIStatus(hmi_status);
       }
-    } else if (message.channel_name == FLAGS_prediction_topic) {
-      PredictionObstacles prediction_obstacles;
-      if (prediction_obstacles.ParseFromString(message.content)) {
-        OnPrediction(prediction_obstacles);
-      }
-    } else if (message.channel_name == FLAGS_routing_response_topic) {
+    }
+    //预测注释
+      else if (message.channel_name == FLAGS_prediction_topic) {
+       PredictionObstacles prediction_obstacles;
+       if (prediction_obstacles.ParseFromString(message.content)) {
+         OnPrediction(prediction_obstacles);
+       }
+     } 
+    else if (message.channel_name == FLAGS_routing_response_topic) {
       RoutingResponse routing_response;
       if (routing_response.ParseFromString(message.content)) {
         OnRoutingResponse(routing_response);

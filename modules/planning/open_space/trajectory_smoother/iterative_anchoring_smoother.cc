@@ -22,7 +22,7 @@
 
 #include <algorithm>
 #include <limits>
-
+#include <chrono>
 //#include "cyber/common/log.h"
 #include "modules/common/log.h"
 #include "modules/common/configs/vehicle_config_helper.h"
@@ -45,7 +45,7 @@ IterativeAnchoringSmoother::IterativeAnchoringSmoother(
     const PlannerOpenSpaceConfig& planner_open_space_config) {
   // TODO(Jinyun, Yu): refactor after stabilized.
   const auto& vehicle_param =
-      common::VehicleConfigHelper::Instance()->GetConfig().vehicle_param();
+      common::VehicleConfigHelper::instance()->GetConfig().vehicle_param();
   ego_length_ = vehicle_param.length();
   ego_width_ = vehicle_param.width();
   center_shift_distance_ =

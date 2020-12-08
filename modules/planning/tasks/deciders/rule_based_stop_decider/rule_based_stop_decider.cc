@@ -190,7 +190,7 @@ bool RuleBasedStopDecider::CheckSidePassStop(
       *stop_s_on_pathdata = std::get<0>(point_guide);
       // Approximate the stop fence s based on the vehicle position
       const auto &vehicle_config =
-          common::VehicleConfigHelper::Instance()->GetConfig();
+          common::VehicleConfigHelper::instance()->GetConfig();
       const double ego_front_to_center =
           vehicle_config.vehicle_param().front_edge_to_center();
       common::PathPoint stop_pathpoint;
@@ -255,7 +255,7 @@ bool RuleBasedStopDecider::CheckADCStop(
   }
 
   const double adc_speed =
-      common::VehicleStateProvider::Instance()->linear_velocity();
+      common::VehicleStateProvider::instance()->linear_velocity();
   if (adc_speed > rule_based_stop_decider_config_.max_adc_stop_speed()) {
     ADEBUG << "ADC not stopped: speed[" << adc_speed << "]";
     return false;

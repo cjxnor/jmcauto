@@ -70,7 +70,7 @@ cc_library(
         "-DMODULE_NAME=\\\"planning\\\"",
     ],
     deps = [
-        "//modules/common:macro",
+        "//modules/common:macros",
         "//modules/planning/common/path:path_data",
         "//modules/planning/proto:planning_status_proto",
         "@eigen",
@@ -184,6 +184,7 @@ cc_library(
         ":open_space_info",
         ":reference_line_info",
         "//modules/common:log",
+        "//modules/common:macros",
         "//modules/common/configs:vehicle_config_helper",
         "//modules/common/vehicle_state:vehicle_state_provider",
         "//modules/map/hdmap:hdmap_util",
@@ -209,7 +210,7 @@ cc_library(
     deps = [
         ":planning_gflags",
         "//modules/common:log",
-        "//modules/common:macro",
+        "//modules/common:macros",
         "//modules/planning/proto:decision_proto",
         "//modules/planning/proto:planning_proto",
         "@eigen",
@@ -239,6 +240,7 @@ cc_library(
     ],
     deps = [
         ":obstacle",
+        "//modules/common:macros",
         "//modules/common:log",
         "//modules/common/configs:vehicle_config_helper",
         "//modules/common/configs/proto:vehicle_config_proto",

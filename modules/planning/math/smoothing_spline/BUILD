@@ -55,7 +55,7 @@ cc_library(
     ],
     deps = [
         "//modules/common:log",
-        "//modules/common:macro",
+        "//modules/common:macros",
         "@eigen",
     ],
 )

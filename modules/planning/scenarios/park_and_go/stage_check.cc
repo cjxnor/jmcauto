@@ -61,12 +61,12 @@ void ParkAndGoStageCheck::ADCInitStatus() {
                                  ->mutable_park_and_go();
   park_and_go_status->Clear();
   park_and_go_status->mutable_adc_init_position()->set_x(
-      common::VehicleStateProvider::Instance()->x());
+      common::VehicleStateProvider::instance()->x());
   park_and_go_status->mutable_adc_init_position()->set_y(
-      common::VehicleStateProvider::Instance()->y());
+      common::VehicleStateProvider::instance()->y());
   park_and_go_status->mutable_adc_init_position()->set_z(0.0);
   park_and_go_status->set_adc_init_heading(
-      common::VehicleStateProvider::Instance()->heading());
+      common::VehicleStateProvider::instance()->heading());
   park_and_go_status->set_in_check_stage(true);
 }
 

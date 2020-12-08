@@ -787,7 +787,7 @@ void SimulationWorldService::UpdateDecision(const DecisionResult &decision_res,
             continue;
           }
           FindNudgeRegion(decision, world_obj, world_decision);
-        } else if (decision.has_sidepass()) {
+        } else if (decision.has_side_pass()) {
           world_decision->set_type(Decision_Type_SIDEPASS);
         }
       }

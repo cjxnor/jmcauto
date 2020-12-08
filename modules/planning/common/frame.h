@@ -28,6 +28,7 @@
 #include <utility>
 #include <vector>
 
+#include "modules/common/macros.h"
 #include "modules/common/proto/geometry.pb.h"
 #include "modules/common/vehicle_state/proto/vehicle_state.pb.h"
 #include "modules/localization/proto/pose.pb.h"
@@ -239,7 +240,7 @@ class Frame {
 
 class FrameHistory : public IndexedQueue<uint32_t, Frame> {
  private:
-  DECLARE_SINGLETON(FrameHistory)
+  DECLARE_SINGLETON_PTR(FrameHistory)
 };
 
 }  // namespace planning

@@ -69,8 +69,8 @@ ParkAndGoStageCruise::CheckADCParkAndGoCruiseCompleted(
 
   // check l delta
   const common::math::Vec2d adc_position = {
-      common::VehicleStateProvider::Instance()->x(),
-      common::VehicleStateProvider::Instance()->y()};
+      common::VehicleStateProvider::instance()->x(),
+      common::VehicleStateProvider::instance()->y()};
   common::SLPoint adc_position_sl;
   reference_line.XYToSL(adc_position, &adc_position_sl);
 
@@ -84,7 +84,7 @@ ParkAndGoStageCruise::CheckADCParkAndGoCruiseCompleted(
    * which is more sophisticated
   // heading delta
   const double adc_heading =
-      common::VehicleStateProvider::Instance()->heading();
+      common::VehicleStateProvider::instance()->heading();
   const auto reference_point =
       reference_line.GetReferencePoint(adc_position_sl.s());
   const auto path_point = reference_point.ToPathPoint(adc_position_sl.s());

@@ -57,7 +57,7 @@ bool WaypointSampler::SamplePathWaypoints(
       init_sl_point_.s() + std::fmax(init_point.v() * 8.0, kMinSampleDistance),
       reference_line_info_->reference_line().Length());
   const auto &vehicle_config =
-      common::VehicleConfigHelper::Instance()->GetConfig();
+      common::VehicleConfigHelper::instance()->GetConfig();
   const double half_adc_width = vehicle_config.vehicle_param().width() / 2.0;
   const double num_sample_per_level =
       FLAGS_use_navigation_mode ? config_.navigator_sample_num_each_level()

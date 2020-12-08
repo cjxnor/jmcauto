@@ -184,7 +184,7 @@ ErrorCode VehicleController::Update(const ControlCommand &command)
       driving_mode_ == Chassis::REMOTE_MODE)
   {
 	 
-   //SteerTorque(control_command.steering_torque());
+   SteerTorque(control_command.steering_torque());
 		  
  }
 
