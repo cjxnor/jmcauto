@@ -68,7 +68,6 @@ LonController::LonController()
               "speed_lookup,"
               "is_full_stop,"
               "\r\n");
-
       fflush(speed_log_file_);
     }
     AINFO << name_ << " used.";
@@ -152,13 +151,12 @@ Status LonController::ComputeControlCommand(
     control::ControlCommand *cmd) {
   localization_ = localization;
   chassis_ = chassis;
-
   trajectory_message_ = planning_published_trajectory;
-  if (!control_interpolation_) {
-    AERROR << "Fail to initialize calibration table.";
-    return Status(ErrorCode::CONTROL_COMPUTE_ERROR,
-                  "Fail to initialize calibration table.");
-  }
+//  if (!control_interpolation_) {
+//    AERROR << "Fail to initialize calibration table.";
+//    return Status(ErrorCode::CONTROL_COMPUTE_ERROR,
+//                  "Fail to initialize calibration table.");
+//  }
 
   if (trajectory_analyzer_ == nullptr ||
       trajectory_analyzer_->seq_num() !=
@@ -213,6 +211,8 @@ Status LonController::ComputeControlCommand(
   if (VehicleStateProvider::instance()->linear_velocity() <=
       lon_controller_conf.switch_speed()) 
   {
+    AINFO << "Vehicle speed:" << VehicleStateProvider::instance()->linear_velocity() ;
+    AINFO << "Switch speed:" << lon_controller_conf.switch_speed() ; 
     speed_pid_controller_.SetPID(lon_controller_conf.low_speed_pid_conf());
     acceleration_cmd_closeloop =
         speed_pid_controller_.Control(speed_controller_input_limited, ts);
@@ -226,12 +226,9 @@ Status LonController::ComputeControlCommand(
 
   double slope_offset_compenstaion = digital_filter_pitch_angle_.Filter(
       GRA_ACC * std::sin(VehicleStateProvider::instance()->pitch()));
-
-  if (isnan(slope_offset_compenstaion)) 
-  {
+  if (isnan(slope_offset_compenstaion)) {
       slope_offset_compenstaion = 0;
   }
-
   debug->set_slope_offset_compensation(slope_offset_compenstaion);
 
   double acceleration_cmd =
@@ -242,8 +239,8 @@ Status LonController::ComputeControlCommand(
   if ((std::fabs(debug->preview_acceleration_reference()) <=
            FLAGS_max_acceleration_when_stopped &&
        std::fabs(debug->preview_speed_reference()) <=
-           vehicle_param_.max_abs_speed_when_stopped()) ||
-      (debug->path_remain() < 0.3)) {
+           FLAGS_max_abs_speed_when_stopped ||
+      (debug->path_remain() < FLAGS_stop_path_remain)) {
     acceleration_cmd = lon_controller_conf.standstill_acceleration();
     AINFO << "Stop location reached";
     debug->set_is_full_stop(true);
@@ -252,7 +249,7 @@ Status LonController::ComputeControlCommand(
   debug->set_station_error_limited(station_error_limited);
   debug->set_speed_controller_input_limited(speed_controller_input_limited);
   debug->set_acceleration_cmd(acceleration_cmd);
-  debug->set_acceleration_lookup(acceleration_cmd);
+ // debug->set_acceleration_lookup(acceleration_cmd);
   debug->set_speed_lookup(chassis_->speed_mps());
   debug->set_acceleration_cmd_closeloop(acceleration_cmd_closeloop);
 
@@ -276,8 +273,7 @@ Status LonController::ComputeControlCommand(
   cmd->set_planning_acceleration(debug->preview_acceleration_reference());
   cmd->set_vehicle_speed(debug->speed_lookup());
   AINFO << "AAAAcceleration command is :" << acceleration_cmd ;
-  if (std::fabs(VehicleStateProvider::instance()->linear_velocity()) <=
-          vehicle_param_.max_abs_speed_when_stopped() ||
+  if (std::fabs(VehicleStateProvider::instance()->linear_velocity()) <=FLAGS_max_abs_speed_when_stopped ||
       chassis->gear_location() == trajectory_message_->gear() ||
       chassis->gear_location() == canbus::Chassis::GEAR_NEUTRAL) {
     cmd->set_gear_location(trajectory_message_->gear());

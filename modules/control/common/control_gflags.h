@@ -50,8 +50,10 @@ DECLARE_bool(enable_slope_offset);
 
 DECLARE_double(lock_steer_speed);
 
-DECLARE_bool(enable_navigation_mode_handlilng);
+//DECLARE_bool(enable_navigation_mode_handlilng);
 DECLARE_bool(enable_persistent_estop);
 DECLARE_bool(enable_steering_calibration_compensate);
 DECLARE_double(steering_calibration_coeff);
+DECLARE_double(max_abs_speed_when_stopped);
+DECLARE_double(stop_path_remain);
 #endif  // MODULES_CONTROL_COMMON_CONTROL_GFLAGS_H_
