@@ -49,9 +49,9 @@ void Mrr0x239239::UpdateData(uint8_t* data) {
   set_p_aeb_tgtax(data, aeb_tgtax_);
   set_p_acc_state(data, acc_state_);
   set_p_rolling_counter_0x239(data, rolling_counter_0x239_);
-  set_p_checksum_0x239(data, checksum_0x239_);
   set_p_shutdownmode(data, shutdownmode_);
   set_p_aba_level(data, aba_level_);
+  set_p_checksum_0x239(data, checksum_0x239_);
 }
 
 void Mrr0x239239::Reset() {

@@ -41,8 +41,8 @@ void Mrr0x238238::UpdateData(uint8_t* data) {
   set_p_acc_tgtaxlowerlim(data, acc_tgtaxlowerlim_);
   set_p_acc_tgtax(data, acc_tgtax_);
   set_p_rolling_counter_0x238(data, rolling_counter_0x238_);
-  set_p_checksum_0x238(data, checksum_0x238_);
   set_p_acc_tgtaxuppercomftband(data, acc_tgtaxuppercomftband_);
+  set_p_checksum_0x238(data, checksum_0x238_);
 }
 
 void Mrr0x238238::Reset() {

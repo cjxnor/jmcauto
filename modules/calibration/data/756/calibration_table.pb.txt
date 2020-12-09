@@ -1188,7 +1188,7 @@ lon_controller_conf {
   speed_controller_input_limit: 2.0
   station_error_limit: 2.0
   preview_window: 10.0
-  standstill_acceleration: -4.0
+  standstill_acceleration: -2.0
   mean_filter_window_size : 5
   station_pid_conf {
     integrator_enable: false
