@@ -223,7 +223,10 @@ namespace jmc_auto
         // 3
         chassis_.set_engine_started(true);
         /* ADD YOUR OWN CAR CHASSIS OPERATION
-  */
+  */			
+		AINFO<<"EPS_LKAControlStatus:"<<chassis_detail.cx75().eps_advanced_0x176_176().eps_lkacontrolstatus();
+		AINFO<<"ESP_VLC_Active:"<<chassis_detail.cx75().esp_vlc_0x223_223().esp_vlc_active();
+		AINFO<<"ESP_VLC_Available:"<<chassis_detail.cx75().esp_vlc_0x223_223().esp_vlc_available();
         //ABS_SPEED
         if (chassis_detail.cx75().has_abs_sts_0x221_221() && chassis_detail.cx75().abs_sts_0x221_221().has_abs_vehspdlgt() &&
             chassis_detail.cx75().abs_sts_0x221_221().abs_vehspdlgtstatus() == Abs_sts_0x221_221::ABS_VEHSPDLGTSTATUS_VALID)
@@ -1102,7 +1105,8 @@ namespace jmc_auto
                             chassis_detail.check_response().has_is_esp_online() &&
                             chassis_detail.check_response().is_esp_online();
             // check_ok = check_ok && is_vcu_online && is_esp_online;
-            check_ok = check_ok && is_esp_online;
+            //check_ok = check_ok && is_esp_online;
+			check_ok = check_ok;
           }
           AINFO << "check_ok." << check_ok << "  is_vcu_online." << is_vcu_online << "  is_esp_online." << is_esp_online;
           if (check_ok)

@@ -52,10 +52,10 @@ void Ipm0x245245::UpdateData(uint8_t* data) {
   set_p_ipm_ldwwarningtype(data, ipm_ldwwarningtype_);
   set_p_ipm_laneassit_handsonreq(data, ipm_laneassit_handsonreq_);
   set_p_ipm_hma_highbeamreq(data, ipm_hma_highbeamreq_);
-  set_p_checksum_0x245(data, checksum_0x245_);
   set_p_ipm_laneassit_torquereq(data, ipm_laneassit_torquereq_);
   set_p_ipm_laneassittype(data, ipm_laneassittype_);
   set_p_ipm_laneassit_warningvibration(data, ipm_laneassit_warningvibration_);
+  set_p_checksum_0x245(data, checksum_0x245_);
 }
 
 void Ipm0x245245::Reset() {
