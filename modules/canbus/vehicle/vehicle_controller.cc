@@ -64,7 +64,7 @@ ErrorCode VehicleController::SetDrivingMode(
   {
     return ErrorCode::OK;
   }
- AINFO<<"driving_mode"<<driving_mode;
+ 
   switch (driving_mode)
   {
   case Chassis::COMPLETE_AUTO_DRIVE:
@@ -167,7 +167,7 @@ ErrorCode VehicleController::Update(const ControlCommand &command)
     AINFO<<"driving_mode."<<control_command.driving_mode();
   }
   */
-  
+  AINFO<<"driving_mode_："<<driving_mode_;
 
   if (driving_mode_ == Chassis::COMPLETE_AUTO_DRIVE ||
       driving_mode_ == Chassis::AUTO_SPEED_ONLY||
