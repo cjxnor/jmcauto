@@ -529,7 +529,7 @@ lat_controller_conf {
     steer_calibration{
       speed : 2.72
       angle : 450
-      torque : 2.95
+      torque : 2.9
     }
     steer_calibration{
       speed : 2.95
@@ -1188,7 +1188,7 @@ lon_controller_conf {
   speed_controller_input_limit: 2.0
   station_error_limit: 2.0
   preview_window: 10.0
-  standstill_acceleration: -4.0
+  standstill_acceleration: -2.0
   mean_filter_window_size : 5
   station_pid_conf {
     integrator_enable: false

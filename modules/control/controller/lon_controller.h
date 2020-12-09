@@ -120,7 +120,7 @@ class LonController : public Controller {
   const localization::LocalizationEstimate *localization_ = nullptr;
   const canbus::Chassis *chassis_ = nullptr;
 
-//  std::unique_ptr<Interpolation2D> control_interpolation_;
+  std::unique_ptr<Interpolation2D> control_interpolation_;
   const planning::ADCTrajectory *trajectory_message_ = nullptr;
   std::unique_ptr<TrajectoryAnalyzer> trajectory_analyzer_;
 //unique $)AN*R;8vV8Uk@`D#0e#,=+TWwN*J5@};/4+Hk@`D#0eVPPN3IV8Uk@`#,44=(Ub

@@ -173,6 +173,43 @@ message Chassis {
 
   optional double abs_whlspdreri=55;//右后轮速度
 
+//500
+  optional double acc_x=56;
+  optional double acc_y=57;
+  optional double acc_z=58;
+//501
+  optional double gyro_x=59;
+  optional double gyro_y=60;
+  optional double gyro_z=61;
+
+  //add ins_
+//  optional double ins_togroundspd ;
+//502
+  optional double ins_pitchangle=62;
+  optional double ins_rollangle=63;
+  optional double ins_headingangle=64;
+//503
+  optional double ins_locatheight=65;
+  optional double ins_time=66;
+//504
+  optional double ins_latitude=67;
+  optional double ins_longitude=68;
+//505
+  optional double ins_northspd=69;
+  optional double ins_eastspd=70;
+  optional double ins_togroundspd=71;
+//506
+  optional int32 ins_gpsflag_pos=72;
+  optional int32 ins_numsv=73;
+  optional int32 ins_gpsflag_heading=74;
+  optional int32 ins_gps_age=75;
+  optional int32 ins_car_status=76;
+  optional int32 ins_status=77;
+//507
+  optional double ins_std_lat=78;
+  optional double ins_std_lon=79;
+  optional double ins_std_locat_height=80;
+  optional double ins_std_heading=81;
 }
 
 message ChassisGPS {
