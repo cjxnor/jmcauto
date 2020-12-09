@@ -236,7 +236,7 @@ Status LonController::ComputeControlCommand(
       FLAGS_enable_slope_offset * debug->slope_offset_compensation();
   debug->set_is_full_stop(false);
   GetPathRemain(debug);
-  if ((std::fabs(debug->preview_acceleration_reference()) <=
+  if (std::fabs(debug->preview_acceleration_reference()) <=
            FLAGS_max_acceleration_when_stopped &&
        std::fabs(debug->preview_speed_reference()) <=
            FLAGS_max_abs_speed_when_stopped ||
