@@ -43,7 +43,7 @@ void Insdatainfo506::Parse(const std::uint8_t* bytes, int32_t length,
 // config detail: {'name': 'ins_gpsflag_pos', 'offset': 0.0, 'precision': 1.0, 'len': 8, 'is_signed_var': False, 'physical_range': '[0|255]', 'bit': 7, 'type': 'int', 'order': 'motorola', 'physical_unit': ''}
 int Insdatainfo506::ins_gpsflag_pos(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 0);
-  int32_t x = t0.get_byte(0, 8);
+  uint32_t x = t0.get_byte(0, 8);
 
   int ret = x;
   return ret;
@@ -52,7 +52,7 @@ int Insdatainfo506::ins_gpsflag_pos(const std::uint8_t* bytes, int32_t length) c
 // config detail: {'name': 'ins_numsv', 'offset': 0.0, 'precision': 1.0, 'len': 8, 'is_signed_var': False, 'physical_range': '[0|255]', 'bit': 15, 'type': 'int', 'order': 'motorola', 'physical_unit': ''}
 int Insdatainfo506::ins_numsv(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 1);
-  int32_t x = t0.get_byte(0, 8);
+  uint32_t x = t0.get_byte(0, 8);
 
   int ret = x;
   return ret;
@@ -61,7 +61,7 @@ int Insdatainfo506::ins_numsv(const std::uint8_t* bytes, int32_t length) const {
 // config detail: {'name': 'ins_gpsflag_heading', 'offset': 0.0, 'precision': 1.0, 'len': 8, 'is_signed_var': False, 'physical_range': '[0|255]', 'bit': 23, 'type': 'int', 'order': 'motorola', 'physical_unit': ''}
 int Insdatainfo506::ins_gpsflag_heading(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 2);
-  int32_t x = t0.get_byte(0, 8);
+  uint32_t x = t0.get_byte(0, 8);
 
   int ret = x;
   return ret;
@@ -70,27 +70,29 @@ int Insdatainfo506::ins_gpsflag_heading(const std::uint8_t* bytes, int32_t lengt
 // config detail: {'name': 'ins_gps_age', 'offset': 0.0, 'precision': 1.0, 'len': 8, 'is_signed_var': False, 'physical_range': '[0|255]', 'bit': 31, 'type': 'int', 'order': 'motorola', 'physical_unit': 's'}
 int Insdatainfo506::ins_gps_age(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 3);
-  int32_t x = t0.get_byte(0, 8);
+  uint32_t x = t0.get_byte(0, 8);
 
   int ret = x;
   return ret;
 }
 
 // config detail: {'name': 'ins_car_status', 'enum': {0: 'INS_CAR_STATUS_RECEIVEWHEELSPEED', 1: 'INS_CAR_STATUS_NORECEIVE'}, 'precision': 1.0, 'len': 8, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|255]', 'bit': 39, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
-Ins_datainfo_506::Ins_car_statusType Insdatainfo506::ins_car_status(const std::uint8_t* bytes, int32_t length) const {
+int Insdatainfo506::ins_car_status(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 4);
-  int32_t x = t0.get_byte(0, 8);
+  uint32_t x = t0.get_byte(0, 8);
 
-  Ins_datainfo_506::Ins_car_statusType ret =  static_cast<Ins_datainfo_506::Ins_car_statusType>(x);
+  //Ins_datainfo_506::Ins_car_statusType ret =  static_cast<Ins_datainfo_506::Ins_car_statusType>(x);
+  int ret = x;
   return ret;
 }
 
 // config detail: {'name': 'ins_status', 'enum': {0: 'INS_STATUS_NONE', 1: 'INS_STATUS_ATTITUDEINITIALIZATION', 2: 'INS_STATUS_NAVIGATION'}, 'precision': 1.0, 'len': 8, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|255]', 'bit': 63, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
-Ins_datainfo_506::Ins_statusType Insdatainfo506::ins_status(const std::uint8_t* bytes, int32_t length) const {
+int Insdatainfo506::ins_status(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 7);
-  int32_t x = t0.get_byte(0, 8);
+  uint32_t x = t0.get_byte(0, 8);
 
-  Ins_datainfo_506::Ins_statusType ret =  static_cast<Ins_datainfo_506::Ins_statusType>(x);
+  //Ins_datainfo_506::Ins_statusType ret =  static_cast<Ins_datainfo_506::Ins_statusType>(x);
+  int ret = x;
   return ret;
 }
 }  // namespace cx75
