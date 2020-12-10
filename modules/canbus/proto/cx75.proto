@@ -4015,9 +4015,9 @@ message Ins_datainfo_506 {
   // [s] [0|255]
   optional int32 ins_gps_age = 4;
   // [] [0|255]
-  optional Ins_car_statusType ins_car_status = 5;
+  optional int32 ins_car_status = 5;
   // [] [0|255]
-  optional Ins_statusType ins_status = 6;
+  optional int32 ins_status = 6;
 }
 
 message Ins_std_507 {

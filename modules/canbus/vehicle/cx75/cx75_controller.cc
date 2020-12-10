@@ -301,7 +301,7 @@ namespace jmc_auto
             chassis_detail.cx75().sas_sensor_0x175_175().has_sas_sasstssnsr() == Sas_sensor_0x175_175::SAS_SASSTSSNSR_SENSOR_VALUE_VALID)
         {
           chassis_.set_steering_percentage(static_cast<double>(
-              chassis_detail.cx75().sas_sensor_0x175_175().sas_steerwheelangle())/480*100);
+              chassis_detail.cx75().sas_sensor_0x175_175().sas_steerwheelangle()));
           chassis_.set_sas_sasstssnsr_valid(true);
         }
         // else
@@ -496,9 +496,6 @@ namespace jmc_auto
                 chassis_detail.cx75().abs_whlspd_0x211_211().abs_whlspdreri()));
             //chassis_.set_eps_tosionbartorquevalid(true);
           }
-
-      
-
         }
         if (chassis_detail.cx75().has_ins_acc_500())
         {
@@ -602,6 +599,32 @@ namespace jmc_auto
                 chassis_detail.cx75().ins_std_507().inins_std_heading()));
           }
         }
+      if (chassis_detail.cx75().has_esp_vlc_0x223_223())
+      {
+        chassis_.set_esp_vlc_active(static_cast<int>(
+                chassis_detail.cx75().esp_vlc_0x223_223().esp_vlc_active()));
+        chassis_.set_esp_vlc_available(static_cast<int>(
+                chassis_detail.cx75().esp_vlc_0x223_223().esp_vlc_available())); 
+        chassis_.set_esp_apa_gearboxenable(static_cast<int>(
+                chassis_detail.cx75().esp_vlc_0x223_223().esp_apa_gearboxenable()));
+        chassis_.set_esp_vlc_apactive(static_cast<int>(
+                chassis_detail.cx75().esp_vlc_0x223_223().esp_vlc_apactive()));  
+        chassis_.set_esp_vlcapa_available(static_cast<int>(
+                chassis_detail.cx75().esp_vlc_0x223_223().esp_vlcapa_available()));   
+      }
+      if (chassis_detail.cx75().has_eps_advanced_0x176_176())
+      {
+        chassis_.set_eps_lkacontrolstatus(static_cast<int>(
+                chassis_detail.cx75().eps_advanced_0x176_176().eps_lkacontrolstatus())); 
+      }
+      if (chassis_detail.cx75().has_esp_status_0x243_243())
+      {
+        chassis_.set_esp_epbstatus(static_cast<int>(
+                chassis_detail.cx75().esp_status_0x243_243().esp_epbstatus()));
+      }
+      
+      
+
         return chassis_;
       }
 
@@ -620,6 +643,17 @@ namespace jmc_auto
           return ErrorCode::OK;
         }
 
+        if (chassis_.esp_vlc_available()==0)
+        {
+          AERROR<<"esp_vlc is not available,check esp ErrorCode";
+          return ErrorCode::CANBUS_ERROR;
+        }
+        if (chassis_.eps_lkacontrolstatus()==2||chassis_.eps_lkacontrolstatus()==3)
+        {
+          AERROR<<"eps_lka is not available,check eps ErrorCode";
+          return ErrorCode::CANBUS_ERROR;
+        }
+        
         mrr_0x239_239_->set_acc_state(Mrr_0x239_239::ACC_STATE_ACTIVE_CONTROL_MODE);
         ipm_0x245_245_->set_ipm_laneassit_torquereqstatus(Ipm_0x245_245::IPM_LANEASSIT_TORQUEREQSTATUS_TORQUE_REQUEST);
         // mrr_0x239_239_->set_acc_driveoff(Mrr_0x239_239::ACC_DRIVEOFF_DEMAND);
@@ -775,8 +809,7 @@ namespace jmc_auto
         mrr_0x238_238_->set_acc_tgtaxlowerlim(-4);
         mrr_0x238_238_->set_acc_tgtaxuppercomftband(0.1);
         mrr_0x238_238_->set_acc_tgtaxupperlim(0.3);
-	AINFO << "acc_tgtax:"<<acc;
-        if (chassis_.speed_mps()==0&&acc>0)
+        if (acc>0&&(chassis_.esp_epbstatus()==1)||(chassis_.esp_epbstatus()==3))
         {
           mrr_0x239_239_->set_acc_driveoff(Mrr_0x239_239::ACC_DRIVEOFF_DEMAND);
         }
@@ -1105,8 +1138,7 @@ namespace jmc_auto
                             chassis_detail.check_response().has_is_esp_online() &&
                             chassis_detail.check_response().is_esp_online();
             // check_ok = check_ok && is_vcu_online && is_esp_online;
-            //check_ok = check_ok && is_esp_online;
-			check_ok = check_ok;
+            check_ok = check_ok && is_esp_online;
           }
           AINFO << "check_ok." << check_ok << "  is_vcu_online." << is_vcu_online << "  is_esp_online." << is_esp_online;
           if (check_ok)

@@ -40,51 +40,51 @@ void Insspeed505::Parse(const std::uint8_t* bytes, int32_t length,
 // config detail: {'name': 'ins_northspd', 'offset': -100.0, 'precision': 0.0030517, 'len': 16, 'is_signed_var': True, 'physical_range': '[-100|100]', 'bit': 7, 'type': 'double', 'order': 'motorola', 'physical_unit': 'm/s'}
 double Insspeed505::ins_northspd(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 0);
-  int32_t x = t0.get_byte(0, 8);
+  uint32_t x = t0.get_byte(0, 8);
 
   Byte t1(bytes + 1);
   int32_t t = t1.get_byte(0, 8);
   x <<= 8;
   x |= t;
 
-  x <<= 16;
-  x >>= 16;
+  //x <<= 16;
+  //x >>= 16;
 
-  double ret = x * 0.003052 + -100.000000;
+  double ret = x * 0.0030517 + -100.000000;
   return ret;
 }
 
 // config detail: {'name': 'ins_eastspd', 'offset': -100.0, 'precision': 0.0030517, 'len': 16, 'is_signed_var': True, 'physical_range': '[-100|100]', 'bit': 23, 'type': 'double', 'order': 'motorola', 'physical_unit': 'm/s'}
 double Insspeed505::ins_eastspd(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 2);
-  int32_t x = t0.get_byte(0, 8);
+  uint32_t x = t0.get_byte(0, 8);
 
   Byte t1(bytes + 3);
   int32_t t = t1.get_byte(0, 8);
   x <<= 8;
   x |= t;
 
-  x <<= 16;
-  x >>= 16;
+  //x <<= 16;
+  //x >>= 16;
 
-  double ret = x * 0.003052 + -100.000000;
+  double ret = x * 0.0030517 + -100.000000;
   return ret;
 }
 
 // config detail: {'name': 'ins_togroundspd', 'offset': -100.0, 'precision': 0.0030517, 'len': 16, 'is_signed_var': True, 'physical_range': '[-100|100]', 'bit': 39, 'type': 'double', 'order': 'motorola', 'physical_unit': 'm/s'}
 double Insspeed505::ins_togroundspd(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 4);
-  int32_t x = t0.get_byte(0, 8);
+  uint32_t x = t0.get_byte(0, 8);
 
   Byte t1(bytes + 5);
   int32_t t = t1.get_byte(0, 8);
   x <<= 8;
   x |= t;
 
-  x <<= 16;
-  x >>= 16;
+  //x <<= 16;
+  //x >>= 16;
 
-  double ret = x * 0.003052 + -100.000000;
+  double ret = x * 0.0030517 + -100.000000;
   return ret;
 }
 }  // namespace cx75

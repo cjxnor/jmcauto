@@ -40,51 +40,51 @@ void Insgyro501::Parse(const std::uint8_t* bytes, int32_t length,
 // config detail: {'name': 'gyro_x', 'offset': -250.0, 'precision': 0.0076293, 'len': 16, 'is_signed_var': True, 'physical_range': '[-250|250]', 'bit': 7, 'type': 'double', 'order': 'motorola', 'physical_unit': 'deg/s'}
 double Insgyro501::gyro_x(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 0);
-  int32_t x = t0.get_byte(0, 8);
+  uint32_t x = t0.get_byte(0, 8);
 
   Byte t1(bytes + 1);
   int32_t t = t1.get_byte(0, 8);
   x <<= 8;
   x |= t;
 
-  x <<= 16;
-  x >>= 16;
+  //x <<= 16;
+  //x >>= 16;
 
-  double ret = x * 0.007629 + -250.000000;
+  double ret = x * 0.0076293 + -250.000000;
   return ret;
 }
 
 // config detail: {'name': 'gyro_y', 'offset': -250.0, 'precision': 0.0076293, 'len': 16, 'is_signed_var': True, 'physical_range': '[-250|250]', 'bit': 23, 'type': 'double', 'order': 'motorola', 'physical_unit': 'deg/s'}
 double Insgyro501::gyro_y(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 2);
-  int32_t x = t0.get_byte(0, 8);
+  uint32_t x = t0.get_byte(0, 8);
 
   Byte t1(bytes + 3);
   int32_t t = t1.get_byte(0, 8);
   x <<= 8;
   x |= t;
 
-  x <<= 16;
-  x >>= 16;
+  //x <<= 16;
+  //x >>= 16;
 
-  double ret = x * 0.007629 + -250.000000;
+  double ret = x * 0.0076293 + -250.000000;
   return ret;
 }
 
 // config detail: {'name': 'gyro_z', 'offset': -250.0, 'precision': 0.0076293, 'len': 16, 'is_signed_var': True, 'physical_range': '[-250|250]', 'bit': 39, 'type': 'double', 'order': 'motorola', 'physical_unit': 'deg/s'}
 double Insgyro501::gyro_z(const std::uint8_t* bytes, int32_t length) const {
   Byte t0(bytes + 4);
-  int32_t x = t0.get_byte(0, 8);
+  uint32_t x = t0.get_byte(0, 8);
 
   Byte t1(bytes + 5);
   int32_t t = t1.get_byte(0, 8);
   x <<= 8;
   x |= t;
 
-  x <<= 16;
-  x >>= 16;
+  //x <<= 16;
+  //x >>= 16;
 
-  double ret = x * 0.007629 + -250.000000;
+  double ret = x * 0.0076293 + -250.000000;
   return ret;
 }
 }  // namespace cx75
