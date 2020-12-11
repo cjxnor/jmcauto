@@ -29,7 +29,7 @@ lat_controller_conf {
   matrix_q: 0.0
   cutoff_freq: 10
   mean_filter_window_size: 10
-  max_iteration: 150
+  max_iteration: 50
   max_lateral_acceleration: 2.5
   lat_err_gain_scheduler {
     scheduler {
