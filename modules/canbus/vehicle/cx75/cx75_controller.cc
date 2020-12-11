@@ -648,7 +648,7 @@ namespace jmc_auto
           AERROR<<"esp_vlc is not available,check esp ErrorCode";
           return ErrorCode::CANBUS_ERROR;
         }
-        if (chassis_.eps_lkacontrolstatus()==2||chassis_.eps_lkacontrolstatus()==3)
+        if (chassis_.eps_lkacontrolstatus()==3)
         {
           AERROR<<"eps_lka is not available,check eps ErrorCode";
           return ErrorCode::CANBUS_ERROR;
@@ -1084,10 +1084,11 @@ namespace jmc_auto
             emergency_mode = true;
           }
 
-          if (emergency_mode && mode != Chassis::EMERGENCY_MODE)
+          if (emergency_mode && mode != Chassis::COMPLETE_MANUAL)
           {
-            set_driving_mode(Chassis::EMERGENCY_MODE);
-            message_manager_->ResetSendMessages();
+			  DisableAutoMode();
+            //set_driving_mode(Chassis::COMPLETE_MANUAL);
+            //message_manager_->ResetSendMessages();
           }
           end = ::jmc_auto::common::time::AsInt64<::jmc_auto::common::time::micros>(
               ::jmc_auto::common::time::Clock::Now());

@@ -529,7 +529,7 @@ lat_controller_conf {
     steer_calibration{
       speed : 2.72
       angle : 450
-      torque : 2.9
+      torque : 2.95
     }
     steer_calibration{
       speed : 2.95
