@@ -173,7 +173,10 @@ namespace jmc_auto
         return ErrorCode::OK;
       }
 
-      Cx75Controller::~Cx75Controller() {}
+      Cx75Controller::~Cx75Controller() 
+      {
+         
+      }
 
       bool Cx75Controller::Start()
       {
@@ -195,7 +198,8 @@ namespace jmc_auto
           AERROR << "Cx75Controller stops or starts improperly!";
           return;
         }
-
+        // DisableAutoMode();
+        // DisableAPAMode();
         if (thread_ != nullptr && thread_->joinable())
         {
           thread_->join();
@@ -809,7 +813,8 @@ namespace jmc_auto
         mrr_0x238_238_->set_acc_tgtaxlowerlim(-4);
         mrr_0x238_238_->set_acc_tgtaxuppercomftband(0.1);
         mrr_0x238_238_->set_acc_tgtaxupperlim(0.3);
-        if (acc>0&&(chassis_.esp_epbstatus()==1)||(chassis_.esp_epbstatus()==3))
+        AINFO<<"acc:"<<acc<<"   chassis_.esp_epbstatus:"<<chassis_.esp_epbstatus();
+        if (acc>0&&(chassis_.esp_epbstatus()==1||chassis_.esp_epbstatus()==3))
         {
           mrr_0x239_239_->set_acc_driveoff(Mrr_0x239_239::ACC_DRIVEOFF_DEMAND);
         }
@@ -817,8 +822,6 @@ namespace jmc_auto
         {
           mrr_0x239_239_->set_acc_driveoff(Mrr_0x239_239::ACC_DRIVEOFF_NO_DEMAND);
         }
-      
-        
 
       }
 
@@ -1086,9 +1089,9 @@ namespace jmc_auto
 
           if (emergency_mode && mode != Chassis::COMPLETE_MANUAL)
           {
-			  DisableAutoMode();
-            //set_driving_mode(Chassis::COMPLETE_MANUAL);
-            //message_manager_->ResetSendMessages();
+            // set_driving_mode(Chassis::EMERGENCY_MODE);
+            set_driving_mode(Chassis::COMPLETE_MANUAL);
+            message_manager_->ResetSendMessages();
           }
           end = ::jmc_auto::common::time::AsInt64<::jmc_auto::common::time::micros>(
               ::jmc_auto::common::time::Clock::Now());

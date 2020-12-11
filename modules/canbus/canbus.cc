@@ -212,7 +212,6 @@ namespace jmc_auto
     void Canbus::Stop()
     {
       timer_.stop();
-
       can_sender_.Stop();
       can_receiver_.Stop();
       can_client_->Stop();
