@@ -63,6 +63,6 @@ DEFINE_bool(enable_persistent_estop, false,
             "True to persistent keep estop status, "
             "pad reset can reset the estop status.");
 DEFINE_bool(enable_steering_calibration_compensate,true,"true to compensate steeing calibration") ;
-DEFINE_double(steering_calibration_coeff,1.0,"the coeff of steering calibration");
-DEFINE_double(max_abs_speed_when_stopped,0.01,"Stop speed");
-DEFINE_double(stop_path_remain,0.3,"Stop path remain");
+DEFINE_double(steering_calibration_coeff, 1.0, "the coeff of steering calibration");
+DEFINE_double(max_abs_speed_when_stopped, 0.01, "Stop speed");
+DEFINE_double(stop_path_remain, 0.3, "Stop path remain");
