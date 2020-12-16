@@ -361,9 +361,9 @@ Status LatController::ComputeControlCommand(
   AINFO << "CALIBRATION angle is :" << steering_angle_ ;
   steer_calibration = steer_torque_interpolation_->Interpolate(
           std::make_pair(VehicleStateProvider::instance()->linear_velocity(), steering_angle_)) ;
-  cmd->set_vehicle_speed(VehicleStateProvider::instance()->linear_velocity());
-  cmd->set_steering_target(steering_angle_);
-  cmd->set_steering_angle(chassis->steering_percentage() / 100 * steer_single_direction_max_degree_);
+ // cmd->set_vehicle_speed(VehicleStateProvider::instance()->linear_velocity());
+ // cmd->set_steering_target(steering_angle_);
+ // cmd->set_steering_angle(chassis->steering_percentage() / 100 * steer_single_direction_max_degree_);
   if(FLAGS_enable_steering_calibration_compensate && (steer_calibration>1.0||steer_calibration<-1.0)){
   steer_calibration  = FLAGS_steering_calibration_coeff * steer_calibration ;
   }
