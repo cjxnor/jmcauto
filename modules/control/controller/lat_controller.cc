@@ -125,8 +125,8 @@ bool LatController::LoadControlConf(const ControlConf *control_conf) {
   lqr_max_iteration_ = control_conf->lat_controller_conf().max_iteration();
   minimum_speed_protection_ = control_conf->minimum_speed_protection();
 
-  const LatControllerConf &lat_controller_conf_ = control_conf->lat_controller_conf() ;
-  LoadSteerCalibrationTable(lat_controller_conf_) ;
+ // const LatControllerConf &lat_controller_conf_ = control_conf->lat_controller_conf() ;
+ // LoadSteerCalibrationTable(lat_controller_conf_) ;
   AINFO << "Load lat control conf file succeed!" ;
   return true;
 }
@@ -150,7 +150,7 @@ void LatController::ProcessLogs(const SimpleLateralDebug *debug,
   if (FLAGS_enable_csv_debug) {
     steer_log_file_ << log_str << std::endl;
   }
-  ADEBUG << "Steer_Control_Detail: " << log_str;
+  //ADEBUG << "Steer_Control_Detail: " << log_str;
 }
 
 void LatController::LogInitParameters() {
@@ -361,11 +361,11 @@ Status LatController::ComputeControlCommand(
   AINFO << "CALIBRATION angle is :" << steering_angle_ ;
   steer_calibration = steer_torque_interpolation_->Interpolate(
           std::make_pair(VehicleStateProvider::instance()->linear_velocity(), steering_angle_)) ;
- // cmd->set_vehicle_speed(VehicleStateProvider::instance()->linear_velocity());
- // cmd->set_steering_target(steering_angle_);
- // cmd->set_steering_angle(chassis->steering_percentage() / 100 * steer_single_direction_max_degree_);
+  //cmd->set_vehicle_speed(VehicleStateProvider::instance()->linear_velocity());
+  //cmd->set_steering_target(steering_angle_);
+  //cmd->set_steering_angle(chassis->steering_percentage() / 100 * steer_single_direction_max_degree_);
   if(FLAGS_enable_steering_calibration_compensate && (steer_calibration>1.0||steer_calibration<-1.0)){
-  steer_calibration  = FLAGS_steering_calibration_coeff * steer_calibration ;
+     steer_calibration  = FLAGS_steering_calibration_coeff * steer_calibration ;
   }
   steer_calibration = common::math::Clamp(steer_calibration , -2.95 , 2.95) ;
   cmd->set_steering_torque(steer_calibration);
@@ -436,7 +436,7 @@ void LatController::UpdateState(SimpleLateralDebug *debug) {
     const double preview_time = ts_ * (i + 1);
     const auto preview_point =
         trajectory_analyzer_.QueryNearestPointByRelativeTime(preview_time);//这应该是目标轨迹点
-    AINFO << "preview_point information:" << preview_point.ShortDebugString() ;
+   // AINFO << "preview_point information:" << preview_point.ShortDebugString() ;
     const auto matched_point = trajectory_analyzer_.QueryNearestPointByPosition(
         preview_point.path_point().x(), preview_point.path_point().y());//???matched point和preview——point为一个点？这应该是
         //预瞄时间之后的车辆位置

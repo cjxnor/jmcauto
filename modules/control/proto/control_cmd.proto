@@ -25,7 +25,7 @@ message ControlCommand {
   // target non-directional steering rate, in percentage of full scale per second [0, 100]
   optional double throttle =2;
   optional double brake = 3 ;
-  optional double vehicle_speed = 4 ;
+//  optional double vehicle_speed = 4 ;
   optional double planning_speed = 5;
   optional double steering_rate = 6;
   // target steering angle, in percentage of full scale [-100, 100]
@@ -36,7 +36,7 @@ message ControlCommand {
 
   // target acceleration in m`s^-2
   optional double acceleration = 10;
-  optional double planning_acceleration = 32 ;
+ // optional double planning_acceleration = 32 ;
 
   // model reset
   optional bool reset_model = 16 [deprecated = true];
