@@ -150,7 +150,7 @@ void LatController::ProcessLogs(const SimpleLateralDebug *debug,
   if (FLAGS_enable_csv_debug) {
     steer_log_file_ << log_str << std::endl;
   }
-  ADEBUG << "Steer_Control_Detail: " << log_str;
+  //ADEBUG << "Steer_Control_Detail: " << log_str;
 }
 
 void LatController::LogInitParameters() {
@@ -436,7 +436,7 @@ void LatController::UpdateState(SimpleLateralDebug *debug) {
     const double preview_time = ts_ * (i + 1);
     const auto preview_point =
         trajectory_analyzer_.QueryNearestPointByRelativeTime(preview_time);//这应该是目标轨迹点
-    AINFO << "preview_point information:" << preview_point.ShortDebugString() ;
+   // AINFO << "preview_point information:" << preview_point.ShortDebugString() ;
     const auto matched_point = trajectory_analyzer_.QueryNearestPointByPosition(
         preview_point.path_point().x(), preview_point.path_point().y());//???matched point和preview——point为一个点？这应该是
         //预瞄时间之后的车辆位置
