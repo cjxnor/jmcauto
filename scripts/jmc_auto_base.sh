@@ -88,7 +88,7 @@ function set_lib_path() {
   export LD_LIBRARY_PATH=/usr/local/lib:$LD_LIBRARY_PATH
 
   PY_LIB_PATH=${PY_LIB_PATH}:/usr/local/jmc_auto/snowboy/Python
-  export PYTHONPATH=/usr/local/lib/python2.7/dist-packages:${PY_LIB_PATH}:${PY_TOOLS_PATH}:${PYTHONPATH}
+  export PYTHONPATH=${PY_LIB_PATH}:${PY_TOOLS_PATH}
   if [ -e /usr/local/cuda-8.0/ ];then
     export PATH=/usr/local/cuda-8.0/bin:$PATH
     export LD_LIBRARY_PATH=/usr/local/cuda-8.0/lib64:$LD_LIBRARY_PATH

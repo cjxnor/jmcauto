@@ -361,7 +361,7 @@ void LonController::GetPathRemain(SimpleLongitudinalDebug *debug) {
   }
   if (stop_index == trajectory_message_->trajectory_point_size()) {
     --stop_index;
-    if (fabs(trajectory_message_->trajectory_point(stop_index).v()) < 0.1) {
+    if (fabs(trajectory_message_->trajectory_point(stop_index).v()) < 0.01) {
       AINFO << "the last point is selected as parking point";
     } else {
       AINFO << "the last point found in path and speed > speed_deadzone";

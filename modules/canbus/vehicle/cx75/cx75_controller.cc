@@ -38,7 +38,7 @@ namespace jmc_auto
       namespace
       {
 
-        const int32_t kMaxFailAttempt = 10;
+        const int32_t kMaxFailAttempt = 20;
         const int32_t CHECK_RESPONSE_STEER_UNIT_FLAG = 1;
         const int32_t CHECK_RESPONSE_SPEED_UNIT_FLAG = 2;
         const int32_t CHECK_RESPONSE_PAM_ESP_UNIT_FLAG = 3;
@@ -1057,6 +1057,7 @@ namespace jmc_auto
             if (horizontal_ctrl_fail >= kMaxFailAttempt)
             {
               emergency_mode = true;
+			  AERROR<<"steer ctrl_fail";
               set_chassis_error_code(Chassis::MANUAL_INTERVENTION);
             }
           }
@@ -1074,6 +1075,7 @@ namespace jmc_auto
             if (vertical_ctrl_fail >= kMaxFailAttempt)
             {
               emergency_mode = true;
+			  AERROR<<"acc ctrl_fail";
               set_chassis_error_code(Chassis::MANUAL_INTERVENTION);
             }
           }
@@ -1147,6 +1149,9 @@ namespace jmc_auto
           AINFO << "check_ok." << check_ok << "  is_vcu_online." << is_vcu_online << "  is_esp_online." << is_esp_online;
           if (check_ok)
           {
+		    //CANBUS正常时，恢复正常
+            AINFO<<"check_ok NO_ERROR";
+            set_chassis_error_code(Chassis::NO_ERROR);
             return true;
           }
           else
