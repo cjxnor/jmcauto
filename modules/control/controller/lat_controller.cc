@@ -125,8 +125,8 @@ bool LatController::LoadControlConf(const ControlConf *control_conf) {
   lqr_max_iteration_ = control_conf->lat_controller_conf().max_iteration();
   minimum_speed_protection_ = control_conf->minimum_speed_protection();
 
-  const LatControllerConf &lat_controller_conf_ = control_conf->lat_controller_conf() ;
-  LoadSteerCalibrationTable(lat_controller_conf_) ;
+ // const LatControllerConf &lat_controller_conf_ = control_conf->lat_controller_conf() ;
+ // LoadSteerCalibrationTable(lat_controller_conf_) ;
   AINFO << "Load lat control conf file succeed!" ;
   return true;
 }
@@ -361,11 +361,11 @@ Status LatController::ComputeControlCommand(
   AINFO << "CALIBRATION angle is :" << steering_angle_ ;
   steer_calibration = steer_torque_interpolation_->Interpolate(
           std::make_pair(VehicleStateProvider::instance()->linear_velocity(), steering_angle_)) ;
-  cmd->set_vehicle_speed(VehicleStateProvider::instance()->linear_velocity());
-  cmd->set_steering_target(steering_angle_);
-  cmd->set_steering_angle(chassis->steering_percentage() / 100 * steer_single_direction_max_degree_);
+  //cmd->set_vehicle_speed(VehicleStateProvider::instance()->linear_velocity());
+  //cmd->set_steering_target(steering_angle_);
+  //cmd->set_steering_angle(chassis->steering_percentage() / 100 * steer_single_direction_max_degree_);
   if(FLAGS_enable_steering_calibration_compensate && (steer_calibration>1.0||steer_calibration<-1.0)){
-  steer_calibration  = FLAGS_steering_calibration_coeff * steer_calibration ;
+     steer_calibration  = FLAGS_steering_calibration_coeff * steer_calibration ;
   }
   steer_calibration = common::math::Clamp(steer_calibration , -2.95 , 2.95) ;
   cmd->set_steering_torque(steer_calibration);
