@@ -130,7 +130,7 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
 
   // check data
   if (!status.ok()) {
-    AERROR_EVERY(100) << "Control input data failed: "
+    AERROR_EVERY(10) << "Control input data failed: "
                       << status.error_message();//ERROR消息发布频率100hz
     control_command->mutable_engage_advice()->set_advice(
         jmc_auto::common::EngageAdvice::DISALLOW_ENGAGE);
@@ -168,9 +168,10 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
     estop_ || trajectory_.estop().is_estop() : trajectory_.estop().is_estop();
 
   if (!estop_) {
+    //estop_ = false
     if (chassis_.driving_mode() == Chassis::COMPLETE_MANUAL) {
       controller_agent_.Reset();//
-      AINFO_EVERY(100) << "Reset Controllers in Manual Mode";//手动模式下重置控制器
+      AINFO_EVERY(10) << "Reset Controllers in Manual Mode";//手动模式下重置控制器
     }
     auto debug = control_command->mutable_debug()->mutable_input_debug();
     debug->mutable_localization_header()->CopyFrom(localization_.header());
@@ -197,12 +198,12 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
     estop_reason_ = "estop from planning";
     AINFO << estop_reason_ ;
     }
-    AWARN_EVERY(100) << "Estop triggered! No control core method executed!";
+    AWARN_EVERY(10) << "Estop triggered! No control core method executed!";
     // set Estop command
    // control_command->set_speed(0);
     control_command->set_acceleration(control_conf_.soft_estop_brake_acceleration());
     control_command->set_gear_location(Chassis::GEAR_DRIVE);
-    AINFO << control_command->ShortDebugString() ;
+   // AINFO << control_command->ShortDebugString() ;
   }
   // check signal
   if (trajectory_.decision().has_vehicle_signal())
@@ -324,10 +325,6 @@ void Control::SendCmd(ControlCommand *control_command) {
   // set header
   AdapterManager::FillControlCommandHeader(Name(), control_command);
 
-  if (FLAGS_is_control_test_mode) {
-    ADEBUG << "Skip publish control command in test mode";
-    return;
-  }
  AdapterManager::PublishControlCommand(*control_command);
  AINFO << "Control command pubilsh succeed! Control command msg:" 
        << control_command->ShortDebugString();
