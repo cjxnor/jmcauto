@@ -83,28 +83,28 @@ lat_controller_conf {
     }
     steer_calibration{
       speed : 0
-      angle : -300  
-      torque : -2.46 
+      angle : -360  
+      torque : -2.9
     }
     steer_calibration{
       speed : 0
       angle : -240 
-      torque : -2.0
+      torque : -2.8
     }
     steer_calibration{
       speed : 0
       angle : -180 
-      torque : -1.6 
+      torque : -2.7 
     }
     steer_calibration{
       speed : 0
-      angle : -120 
-      torque : -1.2
+      angle : -20 
+      torque : -2.0
     }
     steer_calibration{
       speed : 0
-      angle : -60 
-      torque : -0.6
+      angle : -10
+      torque : -1.0
     }
     steer_calibration{
       speed : 0
@@ -113,28 +113,28 @@ lat_controller_conf {
     }
     steer_calibration{
       speed : 0
-      angle : 60
-      torque :0.59 
-    }
-    steer_calibration{
-      speed : 0
-      angle : 120
+      angle : 10
       torque : 1.0
     }
     steer_calibration{
       speed : 0
-      angle : 180
-      torque : 1.55
-    }
-    steer_calibration{
-      speed : 0
-      angle : 240
+      angle : 20
       torque : 2.0
     }
     steer_calibration{
       speed : 0
+      angle : 60
+      torque : 2.1
+    }
+    steer_calibration{
+      speed : 0
       angle : 300
-      torque : 2.2
+      torque : 2.85
+    }
+    steer_calibration{
+      speed : 0
+      angle : 360
+      torque : 2.9
     }
     steer_calibration{
       speed : 0
