@@ -39,14 +39,14 @@ Status PlanningBase::Init(const PlanningConfig& config) {
 void PlanningBase::FillPlanningPb(const double timestamp,
                                   ADCTrajectory* const trajectory_pb) {
   trajectory_pb->mutable_header()->set_timestamp_sec(timestamp);
-  if (local_view_.prediction_obstacles->has_header()) {
-    trajectory_pb->mutable_header()->set_lidar_timestamp(
-        local_view_.prediction_obstacles->header().lidar_timestamp());
-    trajectory_pb->mutable_header()->set_camera_timestamp(
-        local_view_.prediction_obstacles->header().camera_timestamp());
-    trajectory_pb->mutable_header()->set_radar_timestamp(
-        local_view_.prediction_obstacles->header().radar_timestamp());
-  }
+  // if (local_view_.prediction_obstacles->has_header()) {
+  //   trajectory_pb->mutable_header()->set_lidar_timestamp(
+  //       local_view_.prediction_obstacles->header().lidar_timestamp());
+  //   trajectory_pb->mutable_header()->set_camera_timestamp(
+  //       local_view_.prediction_obstacles->header().camera_timestamp());
+  //   trajectory_pb->mutable_header()->set_radar_timestamp(
+  //       local_view_.prediction_obstacles->header().radar_timestamp());
+  // }
   trajectory_pb->mutable_routing_header()->CopyFrom(
       local_view_.routing->header());
 }
