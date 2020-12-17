@@ -6,7 +6,7 @@ max_status_interval_sec: 0.5
 max_planning_interval_sec: 0.15
 max_planning_delay_threshold: 8
 action: STOP
-soft_estop_brake_acceleration: -1.0
+soft_estop_brake_acceleration: -0.02
 active_controllers: LON_CONTROLLER
 active_controllers: LAT_CONTROLLER
 max_steering_percentage_allowed: 100
@@ -1200,7 +1200,7 @@ lon_controller_conf {
   low_speed_pid_conf {
     integrator_enable: true
     integrator_saturation_level: 0.3
-    kp: 0.2
+    kp: 0.15
     ki: 0.0005
     kd: 0.0
   }
