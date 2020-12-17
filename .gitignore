@@ -67,7 +67,7 @@ docs/doxygen
 
 # Map data files
 modules/map/data/*
-
+modules/mao/*
 # python proto
 py_proto
 
