@@ -142,10 +142,19 @@ class RouteSegments : public std::vector<LaneSegment> {
    *
    * @return false if these two reference line cannot be stitched
    */
+
+  bool GetWaypoint(const double s, LaneWaypoint *waypoint) const;
+
   bool Stitch(const RouteSegments &other);
 
   bool Shrink(const common::math::Vec2d &point, const double look_backward,
               const double look_forward);
+
+  bool Shrink(const double s, const double look_backward,
+              const double look_forward);
+
+  bool Shrink(const double s, const LaneWaypoint &waypoint,
+              const double look_backward, const double look_forward);
 
   bool IsOnSegment() const;
   void SetIsOnSegment(bool on_segment);
@@ -201,7 +210,6 @@ class RouteSegments : public std::vector<LaneSegment> {
   static double Length(const RouteSegments &segments);
 
   LaneWaypoint GetRoutingEndPoint(){return route_end_waypoint_;};
-//%%%%%%%%%%%new
  private:
   LaneWaypoint route_end_waypoint_;
 

@@ -53,13 +53,7 @@ limitations under the License.
 #include "modules/canbus/vehicle/cx75/protocol/mrr_frobj_0x480_480.h"
 #include "modules/canbus/vehicle/cx75/protocol/sas_sensor_0x175_175.h"
 #include "modules/canbus/vehicle/cx75/protocol/srs_0x350_350.h"
-#include "modules/canbus/vehicle/cx75/protocol/afs_0x5a0_5a0.h"
-#include "modules/canbus/vehicle/cx75/protocol/eps_0x260_260.h"
-#include "modules/canbus/vehicle/cx75/protocol/esp_rpmf_0x213_213.h"
-#include "modules/canbus/vehicle/cx75/protocol/esp_tq_0x217_217.h"
-#include "modules/canbus/vehicle/cx75/protocol/gw_ic_time_0x581_581.h"
-#include "modules/canbus/vehicle/cx75/protocol/gw_nm_0x460_460.h"
-#include "modules/canbus/vehicle/cx75/protocol/gw_tpms_tire_0x361_361.h"
+
 #include "modules/canbus/vehicle/cx75/protocol/ins_datainfo_506.h"
 #include "modules/canbus/vehicle/cx75/protocol/ins_gyro_501.h"
 #include "modules/canbus/vehicle/cx75/protocol/ins_headingpitchroll_502.h"
@@ -67,10 +61,7 @@ limitations under the License.
 #include "modules/canbus/vehicle/cx75/protocol/ins_latitudelongitude_504.h"
 #include "modules/canbus/vehicle/cx75/protocol/ins_speed_505.h"
 #include "modules/canbus/vehicle/cx75/protocol/ins_std_507.h"
-#include "modules/canbus/vehicle/cx75/protocol/sod_0x275_275.h"
-#include "modules/canbus/vehicle/cx75/protocol/sod_nm_0x440_440.h"
 #include "modules/canbus/vehicle/cx75/protocol/ins_acc_500.h"
-#include "modules/canbus/vehicle/cx75/protocol/abs_whlspd_0x211_211.h"
 
 namespace jmc_auto {
 namespace canbus {
@@ -78,7 +69,7 @@ namespace cx75 {
 
 Cx75MessageManager::Cx75MessageManager() {
   // Control Messages
- /* AddSendProtocolData<Mrr0x238238, true>();
+  AddSendProtocolData<Mrr0x238238, true>();
   AddSendProtocolData<Mrr0x239239, true>();
   AddSendProtocolData<Mrr0x246246, true>();
   AddSendProtocolData<Mrrfrobj0x279279, true>();
@@ -88,7 +79,7 @@ Cx75MessageManager::Cx75MessageManager() {
   AddSendProtocolData<Ipmrightline0x490490, true>();
   AddSendProtocolData<Pam0x270270, true>();
   AddSendProtocolData<Pam0x271271, true>();
-  AddSendProtocolData<Pam0x272272, true>();*/
+  AddSendProtocolData<Pam0x272272, true>();
 
   // Report Messages
   AddRecvProtocolData<Abssts0x221221, true>();
@@ -117,40 +108,15 @@ Cx75MessageManager::Cx75MessageManager() {
   AddRecvProtocolData<Gwtcugearinfo0x123123, true>();
   AddRecvProtocolData<Sassensor0x175175, true>();
   AddRecvProtocolData<Srs0x350350, true>();
-  
-  AddRecvProtocolData<Mrr0x238238, true>();
-  AddRecvProtocolData<Mrr0x239239, true>();
-  AddRecvProtocolData<Mrr0x246246, true>();
-  AddRecvProtocolData<Mrrfrobj0x279279, true>();
-  AddRecvProtocolData<Mrrfrobj0x480480, true>();
-  AddRecvProtocolData<Ipm0x245245, true>();
-  AddRecvProtocolData<Ipmleftline0x278278, true>();
-  AddRecvProtocolData<Ipmrightline0x490490, true>();
-  AddRecvProtocolData<Pam0x270270, true>();
-  AddRecvProtocolData<Pam0x271271, true>();
-  AddRecvProtocolData<Pam0x272272, true>();
-  AddRecvProtocolData<Afs0x5a05a0, true>();
-  
-  AddRecvProtocolData<Abswhlspd0x211211, true>();
-  
-   AddRecvProtocolData<Eps0x260260, true>();
-  AddRecvProtocolData<Esprpmf0x213213, true>();
-  AddRecvProtocolData<Esptq0x217217, true>();
-  AddRecvProtocolData<Gwictime0x581581, true>();
-  
-     AddRecvProtocolData<Gwnm0x460460, true>();
-  AddRecvProtocolData<Gwtpmstire0x361361, true>();
+
   AddRecvProtocolData<Insacc500, true>();
-    AddRecvProtocolData<Insdatainfo506, true>();
+  AddRecvProtocolData<Insdatainfo506, true>();
   AddRecvProtocolData<Insgyro501, true>();
   AddRecvProtocolData<Insheadingpitchroll502, true>();
   AddRecvProtocolData<Insheightandtime503, true>();
   AddRecvProtocolData<Inslatitudelongitude504, true>();
   AddRecvProtocolData<Insspeed505, true>();
   AddRecvProtocolData<Insstd507, true>();
-  AddRecvProtocolData<Sod0x275275, true>();
-  AddRecvProtocolData<Sodnm0x440440, true>();
-  
 }
 
 Cx75MessageManager::~Cx75MessageManager() {}

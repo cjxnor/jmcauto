@@ -69,33 +69,6 @@ message Chassis {
     ERROR=3;
   }
 
-  enum INS_GpsFlag {
-    NONE=0;
-    FIXEDPOS=1;
-    FIXEDHEIGHT=2;
-    DOPPLER_VELOCITY=8;
-    SINGLE=16;
-    PSRDIFF=17;
-    SBAS=18;
-    L1_FLOAT=32;
-    IONOFREE_FLOAT=33;
-    NARROW_FLOAT=34;
-    L1_INT=48;
-    WIDE_INT=49;
-    NARROW_INT=50;    
-
-  }
-  enum INS_Car_Status {
-    RECEIVE_WHEEL_SPEED = 0;
-    NO_RECEIVE = 1;
-  }
-
-  enum INS_Status {
-    INS_Status_NONE = 0;
-    ATTITUDE_INITI_ALIZATION = 1;
-    INS_STATUS_NAVIGATION = 2;
-  }
-
   optional bool engine_started = 3;
   // Engine speed in RPM.
   optional float engine_rpm = 4 [default = nan];
@@ -234,6 +207,17 @@ message Chassis {
   optional double ins_std_lon=79;
   optional double ins_std_locat_height=80;
   optional double ins_std_heading=81;
+
+  //底盘可用状态，是否能激活
+  optional int32 eps_lkacontrolstatus=82;//LKA的控制状态，0无请求，1有力矩请求，2、3无法进入自动驾驶
+  optional int32 esp_vlc_active=83;//VLC的控制是否激活，0未激活，1激活
+  optional int32 esp_vlc_available=84;//VLC的是否可用，0不可用，1可用
+  //APA
+  optional int32 esp_apa_gearboxenable=85;//apa换挡使能，0无请求，1换挡请求
+  optional int32 esp_vlc_apactive=86;//APA下VLC状态激活标志位，0未激活，1激活
+  optional int32 esp_vlcapa_available=87;//APA下VLC是否可用，0不可用，1可用
+  //EPB状态0x243
+  optional int32 esp_epbstatus=88;//0已经放下，1已经拉起，2正在放下，3正在拉起，4不知道，5错误
 
 }
 

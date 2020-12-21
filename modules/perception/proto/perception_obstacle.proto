@@ -52,6 +52,8 @@ message PerceptionObstacle {
   };
   optional ConfidenceType confidence_type = 14 [default = CONFIDENCE_CNN];
   repeated Point drops = 15;  // trajectory of object.
+  // The following fields are new added in Apollo 4.0
+  optional Point acceleration = 16;  // obstacle acceleration
 }
 
 message CIPVInfo {

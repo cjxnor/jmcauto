@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,8 +18,7 @@
  * @file speed_limit.h
  **/
 
-#ifndef MODULES_PLANNING_COMMON_SPEED_LIMIT_H_
-#define MODULES_PLANNING_COMMON_SPEED_LIMIT_H_
+#pragma once
 
 #include <utility>
 #include <vector>
@@ -48,5 +47,3 @@ class SpeedLimit {
 
 }  // namespace planning
 }  // namespace jmc_auto
-
-#endif  // MODULES_PLANNING_COMMON_SPEED_LIMIT_H_

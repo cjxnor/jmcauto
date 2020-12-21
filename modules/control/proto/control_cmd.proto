@@ -22,26 +22,21 @@ message LatencyStats {
 // next id : 27
 message ControlCommand {
   optional jmc_auto.common.Header header = 1;
-  // target throttle in percentage [0, 100]
-  optional double throttle = 3;
-
-  // target brake in percentage [0, 100]
-  optional double brake = 4;
-
   // target non-directional steering rate, in percentage of full scale per second [0, 100]
+  optional double throttle =2;
+  optional double brake = 3 ;
+//  optional double vehicle_speed = 4 ;
+  optional double planning_speed = 5;
   optional double steering_rate = 6;
-
   // target steering angle, in percentage of full scale [-100, 100]
-  optional double steering_target = 7;
-
-  // parking brake engage. true: engaged
-  optional bool parking_brake = 8;
+  optional double steering_target = 7;//方向盘目标角度
 
   // target speed, in m/s
   optional double speed = 9;
 
   // target acceleration in m`s^-2
   optional double acceleration = 10;
+ // optional double planning_acceleration = 32 ;
 
   // model reset
   optional bool reset_model = 16 [deprecated = true];
@@ -58,7 +53,6 @@ message ControlCommand {
   optional PadMessage pad_msg = 25;
   optional jmc_auto.common.EngageAdvice engage_advice = 26;
   optional bool is_in_safe_mode = 27 [default = false];
-
   // deprecated fields
   optional bool left_turn = 13 [deprecated = true];
   optional bool right_turn = 14 [deprecated = true];
@@ -66,6 +60,12 @@ message ControlCommand {
   optional bool low_beam = 12 [deprecated = true];
   optional bool horn = 15 [deprecated = true];
   optional TurnSignal turnsignal = 21 [deprecated = true];
+   //CX75
+  optional double steering_torque=28;
+  optional int32 pam_esp_stop_distance=29;
+  optional bool ACC_StandstillReq=30;
+  optional double steering_angle =31 ;
+  optional bool parking_brake=33;
 }
 
 message SimpleLongitudinalDebug {
@@ -84,8 +84,6 @@ message SimpleLongitudinalDebug {
   optional double acceleration_lookup = 13;
   optional double speed_lookup = 14;
   optional double calibration_value = 15;
-  optional double throttle_cmd = 16;
-  optional double brake_cmd = 17;
   optional bool is_full_stop = 18;
   optional double slope_offset_compensation = 19;
   optional double current_station = 20;
@@ -111,6 +109,7 @@ message SimpleLateralDebug {
   optional double ref_speed = 16;
   optional double steer_angle_limited = 17;
   optional double steer_targe_position_error = 18 ;
+  optional double steering_torque=19;
 }
 
 message InputDebug {

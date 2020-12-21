@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -22,22 +22,21 @@
 #include "modules/planning/reference_line/reference_line_provider.h"
 
 #include <algorithm>
-#include <chrono>
 #include <limits>
 #include <utility>
 
-#include "modules/common/adapters/adapter_manager.h"
-#include "modules/common/configs/vehicle_config_helper.h"
-#include "modules/common/time/time.h"
+//#include "cyber/common/file.h"
 #include "modules/common/util/file.h"
+//#include "cyber/task/task.h"
+#include "modules/common/configs/vehicle_config_helper.h"
+#include "modules/common/math/math_utils.h"
+#include "modules/common/time/time.h"
+#include "modules/common/util/point_factory.h"
 #include "modules/common/vehicle_state/vehicle_state_provider.h"
 #include "modules/map/hdmap/hdmap_util.h"
-
-#include "modules/map/pnc_map/route_segments.h"
-
 #include "modules/map/pnc_map/path.h"
+#include "modules/planning/common/planning_context.h"
 #include "modules/planning/common/planning_gflags.h"
-#include "modules/planning/common/planning_util.h"
 #include "modules/routing/common/routing_gflags.h"
 
 /**
@@ -49,12 +48,13 @@ namespace planning {
 
 using jmc_auto::common::VehicleConfigHelper;
 using jmc_auto::common::VehicleState;
-using jmc_auto::common::adapter::AdapterManager;
+using jmc_auto::common::math::AngleDiff;
 using jmc_auto::common::math::Vec2d;
 using jmc_auto::common::time::Clock;
 using jmc_auto::hdmap::HDMapUtil;
 using jmc_auto::hdmap::LaneWaypoint;
 using jmc_auto::hdmap::MapPathPoint;
+using jmc_auto::hdmap::PncMap;
 using jmc_auto::hdmap::RouteSegments;
 
 ReferenceLineProvider::~ReferenceLineProvider() {
@@ -63,24 +63,33 @@ ReferenceLineProvider::~ReferenceLineProvider() {
   }
 }
 
-ReferenceLineProvider::ReferenceLineProvider(const hdmap::HDMap *base_map) {
+ReferenceLineProvider::ReferenceLineProvider(
+    const hdmap::HDMap *base_map,
+    const std::shared_ptr<relative_map::MapMsg> &relative_map) {
   if (!FLAGS_use_navigation_mode) {
-    pnc_map_.reset(new hdmap::PncMap(base_map));
+    pnc_map_ = std::make_unique<hdmap::PncMap>(base_map);
+    relative_map_ = nullptr;
+  } else {
+    pnc_map_ = nullptr;
+    relative_map_ = relative_map;
   }
-  CHECK(common::util::GetProtoFromFile(FLAGS_smoother_config_filename,
-                                       &smoother_config_))
+
+  ACHECK(jmc_auto::common::util::GetProtoFromFile(FLAGS_smoother_config_filename,
+                                         &smoother_config_))
       << "Failed to load smoother config file "
       << FLAGS_smoother_config_filename;
   if (smoother_config_.has_qp_spline()) {
     smoother_.reset(new QpSplineReferenceLineSmoother(smoother_config_));
-  } else if (smoother_config_.has_spiral()) {
-    smoother_.reset(new SpiralReferenceLineSmoother(smoother_config_));
+  // } else if (smoother_config_.has_spiral()) {
+  //   smoother_.reset(new SpiralReferenceLineSmoother(smoother_config_));
+  } else if (smoother_config_.has_discrete_points()) {
+    smoother_.reset(new DiscretePointsReferenceLineSmoother(smoother_config_));
   } else {
-    CHECK(false) << "unknown smoother config "
-                 << smoother_config_.DebugString();
+    ACHECK(false) << "unknown smoother config "
+                  << smoother_config_.DebugString();
   }
   is_initialized_ = true;
-}  // namespace planning
+}
 
 bool ReferenceLineProvider::UpdateRoutingResponse(
     const routing::RoutingResponse &routing) {
@@ -92,8 +101,13 @@ bool ReferenceLineProvider::UpdateRoutingResponse(
 
 std::vector<routing::LaneWaypoint>
 ReferenceLineProvider::FutureRouteWaypoints() {
-  std::lock_guard<std::mutex> lock(pnc_map_mutex_);
-  return pnc_map_->FutureRouteWaypoints();
+  if (!FLAGS_use_navigation_mode) {
+    std::lock_guard<std::mutex> lock(pnc_map_mutex_);
+    return pnc_map_->FutureRouteWaypoints();
+  }
+
+  // return an empty routing::LaneWaypoint vector in Navigation mode.
+  return std::vector<routing::LaneWaypoint>();
 }
 
 void ReferenceLineProvider::UpdateVehicleState(
@@ -110,9 +124,11 @@ bool ReferenceLineProvider::Start() {
     AERROR << "ReferenceLineProvider has NOT been initiated.";
     return false;
   }
+
   if (FLAGS_enable_reference_line_provider_thread) {
     thread_.reset(
-        new std::thread(&ReferenceLineProvider::GenerateThread, this));
+      new std::thread(&ReferenceLineProvider::GenerateThread, this));
+    //task_future_ = cyber::Async(&ReferenceLineProvider::GenerateThread, this);
   }
   return true;
 }
@@ -123,6 +139,9 @@ void ReferenceLineProvider::Stop() {
       thread_->joinable()) {
     thread_->join();
   }
+  // if (FLAGS_enable_reference_line_provider_thread) {
+  //   task_future_.get();
+  // }
 }
 
 void ReferenceLineProvider::UpdateReferenceLine(
@@ -143,7 +162,11 @@ void ReferenceLineProvider::UpdateReferenceLine(
     auto segment_iter = route_segments.begin();
     auto internal_iter = reference_lines_.begin();
     auto internal_segment_iter = route_segments_.begin();
-    for (auto iter = reference_lines.begin(); iter != reference_lines.end();
+    for (auto iter = reference_lines.begin();
+         iter != reference_lines.end() &&
+         segment_iter != route_segments.end() &&
+         internal_iter != reference_lines_.end() &&
+         internal_segment_iter != route_segments_.end();
          ++iter, ++segment_iter, ++internal_iter, ++internal_segment_iter) {
       if (iter->reference_points().empty()) {
         *internal_iter = *iter;
@@ -166,7 +189,7 @@ void ReferenceLineProvider::UpdateReferenceLine(
   // update history
   reference_line_history_.push(reference_lines_);
   route_segments_history_.push(route_segments_);
-  constexpr int kMaxHistoryNum = 3;
+  static constexpr int kMaxHistoryNum = 3;
   if (reference_line_history_.size() > kMaxHistoryNum) {
     reference_line_history_.pop();
     route_segments_history_.pop();
@@ -174,27 +197,26 @@ void ReferenceLineProvider::UpdateReferenceLine(
 }
 
 void ReferenceLineProvider::GenerateThread() {
-  constexpr int32_t kSleepTime = 50;  // milliseconds
   while (!is_stop_) {
+    static constexpr int32_t kSleepTime = 50;  // milliseconds
     std::this_thread::yield();
     std::this_thread::sleep_for(
         std::chrono::duration<double, std::milli>(kSleepTime));
-    double start_time = Clock::NowInSeconds();
+    //cyber::SleepFor(std::chrono::milliseconds(kSleepTime));
+    const double start_time = Clock::NowInSeconds();
     if (!has_routing_) {
       AERROR << "Routing is not ready.";
       continue;
     }
-
- 
-    std::list<ReferenceLine> reference_lines; 
+    std::list<ReferenceLine> reference_lines;
     std::list<hdmap::RouteSegments> segments;
     if (!CreateReferenceLine(&reference_lines, &segments)) {
+      is_reference_line_updated_ = false;
       AERROR << "Fail to get reference line";
       continue;
     }
-
     UpdateReferenceLine(reference_lines, segments);
-    double end_time = Clock::NowInSeconds();
+    const double end_time = Clock::NowInSeconds();
     std::lock_guard<std::mutex> lock(reference_lines_mutex_);
     last_calculation_time_ = end_time - start_time;
   }
@@ -218,9 +240,7 @@ bool ReferenceLineProvider::GetReferenceLines(
 
   if (FLAGS_use_navigation_mode) {
     double start_time = Clock::NowInSeconds();
-    bool result = GetReferenceLinesFromRelativeMap(
-        AdapterManager::GetRelativeMap()->GetLatestObserved(), reference_lines,
-        segments);
+    bool result = GetReferenceLinesFromRelativeMap(reference_lines, segments);
     if (!result) {
       AERROR << "Failed to get reference line from relative map";
     }
@@ -235,26 +255,28 @@ bool ReferenceLineProvider::GetReferenceLines(
       reference_lines->assign(reference_lines_.begin(), reference_lines_.end());
       segments->assign(route_segments_.begin(), route_segments_.end());
       return true;
-    } else {
-      AWARN << "Reference line is NOT ready.";
-      if (reference_line_history_.empty()) {
-        return false;
-      }
-      reference_lines->assign(reference_line_history_.back().begin(),
-                              reference_line_history_.back().end());
-      segments->assign(route_segments_history_.back().begin(),
-                       route_segments_history_.back().end());
     }
   } else {
     double start_time = Clock::NowInSeconds();
-    if (!CreateReferenceLine(reference_lines, segments)) {
-      AERROR << "Failed to create reference line";
-      return false;
+    if (CreateReferenceLine(reference_lines, segments)) {
+      UpdateReferenceLine(*reference_lines, *segments);
+      double end_time = Clock::NowInSeconds();
+      last_calculation_time_ = end_time - start_time;
+      return true;
     }
-    UpdateReferenceLine(*reference_lines, *segments);
-    double end_time = Clock::NowInSeconds();
-    last_calculation_time_ = end_time - start_time;
   }
+
+  AWARN << "Reference line is NOT ready.";
+  if (reference_line_history_.empty()) {
+    AERROR << "Failed to use reference line latest history";
+    return false;
+  }
+
+  reference_lines->assign(reference_line_history_.back().begin(),
+                          reference_line_history_.back().end());
+  segments->assign(route_segments_history_.back().begin(),
+                   route_segments_history_.back().end());
+  AWARN << "Use reference line from history!";
   return true;
 }
 
@@ -272,19 +294,18 @@ void ReferenceLineProvider::PrioritzeChangeLane(
 }
 
 bool ReferenceLineProvider::GetReferenceLinesFromRelativeMap(
-    const relative_map::MapMsg &relative_map,
-    std::list<ReferenceLine> *reference_line,
+    std::list<ReferenceLine> *reference_lines,
     std::list<hdmap::RouteSegments> *segments) {
-  DCHECK_GE(relative_map.navigation_path_size(), 0);
-  DCHECK_NOTNULL(reference_line);
-  DCHECK_NOTNULL(segments);
+  CHECK_GE(relative_map_->navigation_path_size(), 0);
+  CHECK_NOTNULL(reference_lines);
+  CHECK_NOTNULL(segments);
 
-  if (relative_map.navigation_path().empty()) {
+  if (relative_map_->navigation_path().empty()) {
     AERROR << "There isn't any navigation path in current relative map.";
     return false;
   }
 
-  auto *hdmap = HDMapUtil::BaseMapPtr();
+  auto *hdmap = HDMapUtil::BaseMapPtr(*relative_map_);
   if (!hdmap) {
     AERROR << "hdmap is null";
     return false;
@@ -292,7 +313,7 @@ bool ReferenceLineProvider::GetReferenceLinesFromRelativeMap(
 
   // 1.get adc current lane info ,such as lane_id,lane_priority,neighbor lanes
   std::unordered_set<std::string> navigation_lane_ids;
-  for (const auto &path_pair : relative_map.navigation_path()) {
+  for (const auto &path_pair : relative_map_->navigation_path()) {
     const auto lane_id = path_pair.first;
     navigation_lane_ids.insert(lane_id);
   }
@@ -300,7 +321,7 @@ bool ReferenceLineProvider::GetReferenceLinesFromRelativeMap(
     AERROR << "navigation path ids is empty";
     return false;
   }
-  // get curent adc lane info by vehicle state
+  // get current adc lane info by vehicle state
   common::VehicleState vehicle_state =
       common::VehicleStateProvider::instance()->vehicle_state();
   hdmap::LaneWaypoint adc_lane_way_point;
@@ -309,13 +330,13 @@ bool ReferenceLineProvider::GetReferenceLinesFromRelativeMap(
     return false;
   }
   const std::string adc_lane_id = adc_lane_way_point.lane->id().id();
-  auto adc_navigation_path = relative_map.navigation_path().find(adc_lane_id);
-  if (adc_navigation_path == relative_map.navigation_path().end()) {
-    AERROR << "adc lane cannot be found in relative_map.navigation_path";
+  auto *adc_navigation_path = jmc_auto::common::util::FindOrNull(
+      relative_map_->navigation_path(), adc_lane_id);
+  if (adc_navigation_path == nullptr) {
+    AERROR << "adc lane cannot be found in relative_map_->navigation_path";
     return false;
   }
-  const uint32_t adc_lane_priority =
-      adc_navigation_path->second.path_priority();
+  const uint32_t adc_lane_priority = adc_navigation_path->path_priority();
   // get adc left neighbor lanes
   std::vector<std::string> left_neighbor_lane_ids;
   auto left_lane_ptr = adc_lane_way_point.lane;
@@ -350,9 +371,9 @@ bool ReferenceLineProvider::GetReferenceLinesFromRelativeMap(
   // than current lane and get the highest one as the target lane
   using LaneIdPair = std::pair<std::string, uint32_t>;
   std::vector<LaneIdPair> high_priority_lane_pairs;
-  ADEBUG << "relative_map.navigation_path_size = "
-         << relative_map.navigation_path_size();
-  for (const auto &path_pair : relative_map.navigation_path()) {
+  ADEBUG << "relative_map_->navigation_path_size = "
+         << relative_map_->navigation_path_size();
+  for (const auto &path_pair : relative_map_->navigation_path()) {
     const auto lane_id = path_pair.first;
     const uint32_t priority = path_pair.second.path_priority();
     ADEBUG << "lane_id = " << lane_id << " priority = " << priority
@@ -372,22 +393,23 @@ bool ReferenceLineProvider::GetReferenceLinesFromRelativeMap(
                 return left.second < right.second;
               });
     ADEBUG << "need to change lane";
-    // the higheast priority lane as the target naviagion lane
+    // the highest priority lane as the target navigation lane
     target_lane_pair = high_priority_lane_pairs.front();
     is_lane_change_needed = true;
   }
-  // 3.get current lane's the neareast neighbor lane to the target lane
+  // 3.get current lane's the nearest neighbor lane to the target lane
   // and make sure it position is left or right on the current lane
   routing::ChangeLaneType lane_change_type = routing::FORWARD;
-  std::string neareast_neighbor_lane_id;
+  std::string nearest_neighbor_lane_id;
   if (is_lane_change_needed) {
     // target on the left of adc
     if (left_neighbor_lane_ids.end() !=
         std::find(left_neighbor_lane_ids.begin(), left_neighbor_lane_ids.end(),
                   target_lane_pair.first)) {
       // take the id of the first adjacent lane on the left of adc as
-      // the neareast_neighbor_lane_id
-      neareast_neighbor_lane_id =
+      // the nearest_neighbor_lane_id
+      lane_change_type = routing::LEFT;
+      nearest_neighbor_lane_id =
           adc_lane_way_point.lane->lane().left_neighbor_forward_lane_id(0).id();
     } else if (right_neighbor_lane_ids.end() !=
                std::find(right_neighbor_lane_ids.begin(),
@@ -395,14 +417,15 @@ bool ReferenceLineProvider::GetReferenceLinesFromRelativeMap(
                          target_lane_pair.first)) {
       // target lane on the right of adc
       // take the id  of the first adjacent lane on the right of adc as
-      // the neareast_neighbor_lane_id
-      neareast_neighbor_lane_id = adc_lane_way_point.lane->lane()
-                                      .right_neighbor_forward_lane_id(0)
-                                      .id();
+      // the nearest_neighbor_lane_id
+      lane_change_type = routing::RIGHT;
+      nearest_neighbor_lane_id = adc_lane_way_point.lane->lane()
+                                     .right_neighbor_forward_lane_id(0)
+                                     .id();
     }
   }
 
-  for (const auto &path_pair : relative_map.navigation_path()) {
+  for (const auto &path_pair : relative_map_->navigation_path()) {
     const auto &lane_id = path_pair.first;
     const auto &path_points = path_pair.second.path().path_point();
     auto lane_ptr = hdmap->GetLaneById(hdmap::MakeMapId(lane_id));
@@ -415,9 +438,9 @@ bool ReferenceLineProvider::GetReferenceLinesFromRelativeMap(
     segment.SetPreviousAction(routing::FORWARD);
 
     if (is_lane_change_needed) {
-      if (lane_id == neareast_neighbor_lane_id) {
+      if (lane_id == nearest_neighbor_lane_id) {
         ADEBUG << "adc lane_id = " << adc_lane_id
-               << " neareast_neighbor_lane_id = " << lane_id;
+               << " nearest_neighbor_lane_id = " << lane_id;
         segment.SetIsNeighborSegment(true);
         segment.SetPreviousAction(lane_change_type);
       } else if (lane_id == adc_lane_id) {
@@ -435,7 +458,8 @@ bool ReferenceLineProvider::GetReferenceLinesFromRelativeMap(
                        LaneWaypoint(lane_ptr, path_point.s())},
           path_point.kappa(), path_point.dkappa());
     }
-    reference_line->emplace_back(ref_points.begin(), ref_points.end());
+    reference_lines->emplace_back(ref_points.begin(), ref_points.end());
+    reference_lines->back().SetPriority(path_pair.second.path_priority());
   }
   return !segments->empty();
 }
@@ -447,7 +471,7 @@ bool ReferenceLineProvider::GetNearestWayPointFromNavigationPath(
   const double kMaxDistance = 10.0;
   waypoint->lane = nullptr;
   std::vector<hdmap::LaneInfoConstPtr> lanes;
-  auto point = common::util::MakePointENU(state.x(), state.y(), state.z());
+  auto point = common::util::PointFactory::ToPointENU(state);
   if (std::isnan(point.x()) || std::isnan(point.y())) {
     AERROR << "vehicle state is invalid";
     return false;
@@ -467,7 +491,7 @@ bool ReferenceLineProvider::GetNearestWayPointFromNavigationPath(
     return false;
   }
 
-  // get lanes that exist in both map and navigation paths as vallid lanes
+  // get lanes that exist in both map and navigation paths as valid lanes
   std::vector<hdmap::LaneInfoConstPtr> valid_lanes;
   std::copy_if(lanes.begin(), lanes.end(), std::back_inserter(valid_lanes),
                [&](hdmap::LaneInfoConstPtr ptr) {
@@ -479,7 +503,7 @@ bool ReferenceLineProvider::GetNearestWayPointFromNavigationPath(
     return false;
   }
 
-  // get nearest lane wayponints for current adc position
+  // get nearest lane waypoints for current adc position
   double min_distance = std::numeric_limits<double>::infinity();
   for (const auto &lane : valid_lanes) {
     // project adc point to lane to check if it is out of lane range
@@ -488,16 +512,16 @@ bool ReferenceLineProvider::GetNearestWayPointFromNavigationPath(
     if (!lane->GetProjection({point.x(), point.y()}, &s, &l)) {
       continue;
     }
-    constexpr double kEpsilon = 1e-6;
+    static constexpr double kEpsilon = 1e-6;
     if (s > (lane->total_length() + kEpsilon) || (s + kEpsilon) < 0.0) {
       continue;
     }
 
-    // get the neareast distance between adc point and lane
+    // get the nearest distance between adc point and lane
     double distance = 0.0;
     common::PointENU map_point =
         lane->GetNearestPoint({point.x(), point.y()}, &distance);
-    // reord the near distance lane
+    // record the near distance lane
     if (distance < min_distance) {
       double s = 0.0;
       double l = 0.0;
@@ -520,12 +544,10 @@ bool ReferenceLineProvider::GetNearestWayPointFromNavigationPath(
 
 bool ReferenceLineProvider::CreateRouteSegments(
     const common::VehicleState &vehicle_state,
-    const double look_backward_distance, const double look_forward_distance,
     std::list<hdmap::RouteSegments> *segments) {
   {
     std::lock_guard<std::mutex> lock(pnc_map_mutex_);
-    if (!pnc_map_->GetRouteSegments(vehicle_state, look_backward_distance,
-                                    look_forward_distance, segments)) {
+    if (!pnc_map_->GetRouteSegments(vehicle_state, segments)) {
       AERROR << "Failed to extract segments from routing";
       return false;
     }
@@ -535,16 +557,6 @@ bool ReferenceLineProvider::CreateRouteSegments(
     PrioritzeChangeLane(segments);
   }
   return !segments->empty();
-}
-
-double ReferenceLineProvider::LookForwardDistance(const VehicleState &state) {
-  auto forward_distance = state.linear_velocity() * FLAGS_look_forward_time_sec;
-
-  if (forward_distance > FLAGS_look_forward_short_distance) {
-    return FLAGS_look_forward_long_distance;
-  }
-
-  return FLAGS_look_forward_short_distance;
 }
 
 bool ReferenceLineProvider::CreateReferenceLine(
@@ -567,54 +579,46 @@ bool ReferenceLineProvider::CreateReferenceLine(
   bool is_new_routing = false;
   {
     // Update routing in pnc_map
+    std::lock_guard<std::mutex> lock(pnc_map_mutex_);
     if (pnc_map_->IsNewRouting(routing)) {
       is_new_routing = true;
+      ADEBUG << "routing is NEW";
       if (!pnc_map_->UpdateRoutingResponse(routing)) {
         AERROR << "Failed to update routing in pnc map";
         return false;
       }
-    }}
+      //NEW ADD
+      is_reference_line_updated_ = true;
+      //vehicle_state = common::VehicleStateProvider::instance()->vehicle_state();
+    }
+  }
+  vehicle_state = common::VehicleStateProvider::instance()->vehicle_state();
 
-  double look_forward_distance = LookForwardDistance(vehicle_state);
-  double look_backward_distance = FLAGS_look_backward_distance;
-  if (!CreateRouteSegments(vehicle_state, look_backward_distance,
-                           look_forward_distance, segments)) {
+  if (!CreateRouteSegments(vehicle_state, segments)) {
     AERROR << "Failed to create reference line from routing";
     return false;
   }
   if (is_new_routing || !FLAGS_enable_reference_line_stitching) {
     for (auto iter = segments->begin(); iter != segments->end();) {
       reference_lines->emplace_back();
-  //*******   new add print
-      ADEBUG<<"routing_segments_end_point:";
-      for (auto its = segments->begin(); its != segments->end();its++) {
-       
-       // ADEBUG<<GetRoutingEndPoint()->DebugString();
-      ADEBUG<< "routing segments end point:"<<(*its).RouteEndWaypoint().DebugString();        
-      }
-
-
       if (!SmoothRouteSegment(*iter, &reference_lines->back())) {
         AERROR << "Failed to create reference line from route segments";
         reference_lines->pop_back();
         iter = segments->erase(iter);
       } else {
+        common::SLPoint sl;
+        if (!reference_lines->back().XYToSL(vehicle_state, &sl)) {
+          AWARN << "Failed to project point: {" << vehicle_state.x() << ","
+                << vehicle_state.y() << "} to stitched reference line";
+        }
+        Shrink(sl, &reference_lines->back(), &(*iter));
         ++iter;
       }
     }
-     ///// new add print
-     ADEBUG<<"refreence_line:";
-     for (auto it = reference_lines->begin(); it != reference_lines->end();it++) {
-        ADEBUG<<"refreence_line:"<<it->DebugString();
-      }
-
     return true;
   } else {  // stitching reference line
     for (auto iter = segments->begin(); iter != segments->end();) {
       reference_lines->emplace_back();
-     /////***********************new 
-      ADEBUG<< "routing segments end point:"<<iter->RouteEndWaypoint().DebugString();
-
       if (!ExtendReferenceLine(vehicle_state, &(*iter),
                                &reference_lines->back())) {
         AERROR << "Failed to extend reference line";
@@ -624,12 +628,6 @@ bool ReferenceLineProvider::CreateReferenceLine(
         ++iter;
       }
     }
-    //*************************new 
-      ADEBUG<<"refreence_line else:";
-
-    for (auto it = reference_lines->begin(); it != reference_lines->end();it++) {
-        ADEBUG<<"refreence_line:"<<it->DebugString();
-      }
   }
   return true;
 }
@@ -665,7 +663,8 @@ bool ReferenceLineProvider::ExtendReferenceLine(const VehicleState &state,
   }
   const double prev_segment_length = RouteSegments::Length(*prev_segment);
   const double remain_s = prev_segment_length - sl_point.s();
-  const double look_forward_required_distance = LookForwardDistance(state);
+  const double look_forward_required_distance =
+      PncMap::LookForwardDistance(state.linear_velocity());
   if (remain_s > look_forward_required_distance) {
     *segments = *prev_segment;
     segments->SetProperties(segment_properties);
@@ -696,8 +695,7 @@ bool ReferenceLineProvider::ExtendReferenceLine(const VehicleState &state,
     ADEBUG << "Could not further extend reference line";
     return true;
   }
-  hdmap::Path path;
-  hdmap::PncMap::CreatePathFromLaneSegments(shifted_segments, &path);
+  hdmap::Path path(shifted_segments);
   ReferenceLine new_ref(path);
   if (!SmoothPrefixedReferenceLine(*prev_ref, new_ref, reference_line)) {
     AWARN << "Failed to smooth forward shifted reference line";
@@ -718,16 +716,48 @@ bool ReferenceLineProvider::ExtendReferenceLine(const VehicleState &state,
     AWARN << "Failed to project point: " << vec2d.DebugString()
           << " to stitched reference line";
   }
+  return Shrink(sl, reference_line, segments);
+}
+
+bool ReferenceLineProvider::Shrink(const common::SLPoint &sl,
+                                   ReferenceLine *reference_line,
+                                   RouteSegments *segments) {
+  static constexpr double kMaxHeadingDiff = M_PI * 5.0 / 6.0;
+  // shrink reference line
+  double new_backward_distance = sl.s();
+  double new_forward_distance = reference_line->Length() - sl.s();
+  bool need_shrink = false;
   if (sl.s() > FLAGS_look_backward_distance * 1.5) {
     ADEBUG << "reference line back side is " << sl.s()
-           << ", shrink reference line: origin lenght: "
+           << ", shrink reference line: origin length: "
            << reference_line->Length();
-    if (!reference_line->Shrink(vec2d, FLAGS_look_backward_distance,
-                                std::numeric_limits<double>::infinity())) {
+    new_backward_distance = FLAGS_look_backward_distance;
+    need_shrink = true;
+  }
+  // check heading
+  const auto index = reference_line->GetNearestReferenceIndex(sl.s());
+  const auto &ref_points = reference_line->reference_points();
+  const double cur_heading = ref_points[index].heading();
+  auto last_index = index;
+  while (last_index < ref_points.size() &&
+         AngleDiff(cur_heading, ref_points[last_index].heading()) <
+             kMaxHeadingDiff) {
+    ++last_index;
+  }
+  --last_index;
+  if (last_index != ref_points.size() - 1) {
+    need_shrink = true;
+    common::SLPoint forward_sl;
+    reference_line->XYToSL(ref_points[last_index], &forward_sl);
+    new_forward_distance = forward_sl.s() - sl.s();
+  }
+  if (need_shrink) {
+    if (!reference_line->Segment(sl.s(), new_backward_distance,
+                                 new_forward_distance)) {
       AWARN << "Failed to shrink reference line";
     }
-    if (!segments->Shrink(vec2d, FLAGS_look_backward_distance,
-                          std::numeric_limits<double>::infinity())) {
+    if (!segments->Shrink(sl.s(), new_backward_distance,
+                          new_forward_distance)) {
       AWARN << "Failed to shrink route segment";
     }
   }
@@ -736,7 +766,7 @@ bool ReferenceLineProvider::ExtendReferenceLine(const VehicleState &state,
 
 bool ReferenceLineProvider::IsReferenceLineSmoothValid(
     const ReferenceLine &raw, const ReferenceLine &smoothed) const {
-  constexpr double kReferenceLineDiffCheckStep = 10.0;
+  static constexpr double kReferenceLineDiffCheckStep = 10.0;
   for (double s = 0.0; s < smoothed.Length();
        s += kReferenceLineDiffCheckStep) {
     auto xy_new = smoothed.GetReferencePoint(s);
@@ -766,93 +796,71 @@ AnchorPoint ReferenceLineProvider::GetAnchorPoint(
   auto ref_point = reference_line.GetReferencePoint(s);
   if (ref_point.lane_waypoints().empty()) {
     anchor.path_point = ref_point.ToPathPoint(s);
-    anchor.lateral_bound = smoother_config_.lateral_boundary_bound();
+    anchor.lateral_bound = smoother_config_.max_lateral_boundary_bound();
     return anchor;
   }
+
   const double adc_width =
       VehicleConfigHelper::GetConfig().vehicle_param().width();
-  const double adc_half_width = adc_width / 2.0;
   const Vec2d left_vec =
       Vec2d::CreateUnitVec2d(ref_point.heading() + M_PI / 2.0);
   auto waypoint = ref_point.lane_waypoints().front();
-  // shift to center
   double left_width = 0.0;
   double right_width = 0.0;
   waypoint.lane->GetWidth(waypoint.s, &left_width, &right_width);
-  double total_width = left_width + right_width;
-  // only need to track left side width shift
-  double shifted_left_width = total_width / 2.0;
+  const double kEpislon = 1e-8;
+  double effective_width = 0.0;
 
-  //NEW PRINT
-   ADEBUG << " road total_width:"<<total_width<<" left_width:"<<left_width<<" right_width:"<<right_width;
-   ADEBUG << " shifted_left_width:"<<shifted_left_width;
+  // shrink width by vehicle width, curb
+  double safe_lane_width = left_width + right_width;
+  safe_lane_width -= adc_width;
+  bool is_lane_width_safe = true;
 
-  // shift to left (or right) on wide lanes
-  if (total_width > adc_width * smoother_config_.wide_lane_threshold_factor()) {
-   ADEBUG << " adc_width:"<<adc_width<<" wide_lane_threshold_factor:"<<
-      smoother_config_.wide_lane_threshold_factor()<<" adc_width*factor:"<< adc_width * smoother_config_.wide_lane_threshold_factor();
-   ADEBUG << "driving_side: "<<smoother_config_.driving_side();
-   
-   
-    // if (smoother_config_.driving_side() == ReferenceLineSmootherConfig::RIGHT) {
-    //   shifted_left_width =
-    //       adc_half_width +
-    //       adc_width * smoother_config_.wide_lane_shift_remain_factor();
-    // } else {
-    //   shifted_left_width = std::fmax(
-    //       adc_half_width,
-    //       total_width -
-    //           (adc_half_width +
-    //            adc_width * smoother_config_.wide_lane_shift_remain_factor()));
-    // }
-    //新修改的 if－－esle互换了一下，shifted_left_width 是距离最近边界线的距离，即靠边行驶与边界的距离。wide_lane_shift_remain_factor保证车辆边界与车到边界有一定距离（间隙），设置成小于0.5
+  if (safe_lane_width < kEpislon) {
+    ADEBUG << "lane width [" << left_width + right_width << "] "
+           << "is smaller than adc width [" << adc_width << "]";
+    effective_width = kEpislon;
+    is_lane_width_safe = false;
+  }
 
-      if (smoother_config_.driving_side() == ReferenceLineSmootherConfig::RIGHT) {
-      shifted_left_width =
-          adc_half_width +
-          adc_width * smoother_config_.wide_lane_shift_remain_factor();
+  double center_shift = 0.0;
+  if (hdmap::RightBoundaryType(waypoint) == hdmap::LaneBoundaryType::CURB) {
+    safe_lane_width -= smoother_config_.curb_shift();
+    if (safe_lane_width < kEpislon) {
+      ADEBUG << "lane width smaller than adc width and right curb shift";
+      effective_width = kEpislon;
+      is_lane_width_safe = false;
     } else {
-      shifted_left_width = std::fmax(
-          adc_half_width,
-          total_width -
-              (adc_half_width +
-               adc_width * smoother_config_.wide_lane_shift_remain_factor()));
-      //shifted_left_width=total_width / 2.0;
-
+      center_shift += 0.5 * smoother_config_.curb_shift();
     }
   }
-ADEBUG <<"shifted_left_width11111: "<<shifted_left_width;
-  // shift away from curb boundary
-auto left_type = hdmap::LeftBoundaryType(waypoint);
-ADEBUG << "left_type: "<<left_type;
-
-if (left_type == hdmap::LaneBoundaryType::CURB) {
-    shifted_left_width += smoother_config_.curb_shift();
+  if (hdmap::LeftBoundaryType(waypoint) == hdmap::LaneBoundaryType::CURB) {
+    safe_lane_width -= smoother_config_.curb_shift();
+    if (safe_lane_width < kEpislon) {
+      ADEBUG << "lane width smaller than adc width and left curb shift";
+      effective_width = kEpislon;
+      is_lane_width_safe = false;
+    } else {
+      center_shift -= 0.5 * smoother_config_.curb_shift();
+    }
   }
-  auto right_type = hdmap::RightBoundaryType(waypoint);
-  ADEBUG << "right_type: "<<right_type;
-  if (right_type == hdmap::LaneBoundaryType::CURB) {
-    shifted_left_width -= smoother_config_.curb_shift();
+
+  //  apply buffer if possible
+  const double buffered_width =
+      safe_lane_width - 2.0 * smoother_config_.lateral_buffer();
+  safe_lane_width =
+      buffered_width < kEpislon ? safe_lane_width : buffered_width;
+
+  // shift center depending on the road width
+  if (is_lane_width_safe) {
+    effective_width = 0.5 * safe_lane_width;
   }
-ADEBUG << "矫正得到的平移距离：shifted_left_width: "<<shifted_left_width; 
 
-//add pcr
-left_width = 0.0;
-right_width = 0.0;
-shifted_left_width = 0;
-
-  //ref_point += left_vec * (left_width - shifted_left_width);
-  auto shifted_right_width = total_width - shifted_left_width;
+  ref_point += left_vec * center_shift;
   anchor.path_point = ref_point.ToPathPoint(s);
-  double effective_width = 0.45;
-   //double effective_width = std::min(shifted_left_width, shifted_right_width) -
-   //                         adc_half_width - FLAGS_reference_line_lateral_buffer;
-    ADEBUG << "effective_width" << effective_width;
-  anchor.lateral_bound = 0.1;
-     // std::max(smoother_config_.lateral_boundary_bound(), effective_width);
-      ADEBUG << "矫正得到的平移距离：shifted_left_width: "<<shifted_left_width; 
-      ADEBUG << "anchor.lateral_bound" << anchor.lateral_bound;
-
+  anchor.lateral_bound = common::math::Clamp(
+      effective_width, smoother_config_.min_lateral_boundary_bound(),
+      smoother_config_.max_lateral_boundary_bound());
   return anchor;
 }
 
@@ -867,7 +875,8 @@ void ReferenceLineProvider::GetAnchorPoints(
   common::util::uniform_slice(0.0, reference_line.Length(), num_of_anchors - 1,
                               &anchor_s);
   for (const double s : anchor_s) {
-    anchor_points->emplace_back(GetAnchorPoint(reference_line, s));
+    AnchorPoint anchor = GetAnchorPoint(reference_line, s);
+    anchor_points->emplace_back(anchor);
   }
   anchor_points->front().longitudinal_bound = 1e-6;
   anchor_points->front().lateral_bound = 1e-6;
@@ -879,8 +888,7 @@ void ReferenceLineProvider::GetAnchorPoints(
 
 bool ReferenceLineProvider::SmoothRouteSegment(const RouteSegments &segments,
                                                ReferenceLine *reference_line) {
-  hdmap::Path path;
-  hdmap::PncMap::CreatePathFromLaneSegments(segments, &path);
+  hdmap::Path path(segments);
   return SmoothReferenceLine(ReferenceLine(path), reference_line);
 }
 
@@ -897,10 +905,8 @@ bool ReferenceLineProvider::SmoothPrefixedReferenceLine(
   // modify anchor points based on prefix_ref
   for (auto &point : anchor_points) {
     common::SLPoint sl_point;
-    Vec2d xy{point.path_point.x(), point.path_point.y()};
-    if (!prefix_ref.XYToSL(xy, &sl_point)) {
-      AERROR << "Failed to get projection for point: " << xy.DebugString();
-      return false;
+    if (!prefix_ref.XYToSL(point.path_point, &sl_point)) {
+      continue;
     }
     if (sl_point.s() < 0 || sl_point.s() > prefix_ref.Length()) {
       continue;

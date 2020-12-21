@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,8 +18,7 @@
  * @file
  **/
 
-#ifndef MODULES_PLANNING_MATH_CURVE1D_CUBIC_POLYNOMIAL_CURVE1D_H_
-#define MODULES_PLANNING_MATH_CURVE1D_CUBIC_POLYNOMIAL_CURVE1D_H_
+#pragma once
 
 #include <array>
 #include <string>
@@ -46,10 +45,16 @@ class CubicPolynomialCurve1d : public PolynomialCurve1d {
   CubicPolynomialCurve1d(const double x0, const double dx0, const double ddx0,
                          const double x1, const double param);
 
+  void DerivedFromQuarticCurve(const PolynomialCurve1d& other);
+
   double Evaluate(const std::uint32_t order, const double p) const override;
 
-  double ParamLength() const { return param_; }
+  double ParamLength() const override { return param_; }
   std::string ToString() const override;
+
+  double Coef(const size_t order) const override;
+
+  size_t Order() const override { return 3; }
 
  private:
   void ComputeCoefficients(const double x0, const double dx0, const double ddx0,
@@ -61,5 +66,3 @@ class CubicPolynomialCurve1d : public PolynomialCurve1d {
 
 }  // namespace planning
 }  // namespace jmc_auto
-
-#endif  // MODULES_PLANNING_MATH_CURVE1D_CUBIC_POLYNOMIAL_CURVE1D_H_

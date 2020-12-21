@@ -138,6 +138,15 @@ class MapPathPoint : public common::math::Vec2d {
 
   void clear_lane_waypoints() { lane_waypoints_.clear(); }
 
+  static void RemoveDuplicates(std::vector<MapPathPoint>* points);
+
+  static std::vector<MapPathPoint> GetPointsFromSegment(
+      const LaneSegment& segment);
+
+  static std::vector<MapPathPoint> GetPointsFromLane(LaneInfoConstPtr lane,
+                                                     const double start_s,
+                                                     const double end_s);
+
   std::string DebugString() const;
 
  protected:
@@ -213,6 +222,8 @@ class Path {
   Path() = default;
   explicit Path(const std::vector<MapPathPoint>& path_points);
   explicit Path(std::vector<MapPathPoint>&& path_points);
+  explicit Path(std::vector<LaneSegment>&& path_points);
+  explicit Path(const std::vector<LaneSegment>& path_points);
 
   Path(const std::vector<MapPathPoint>& path_points,
        const std::vector<LaneSegment>& lane_segments);
@@ -300,6 +311,9 @@ class Path {
   const std::vector<PathOverlap>& junction_overlaps() const {
     return junction_overlaps_;
   }
+  const std::vector<PathOverlap>& pnc_junction_overlaps() const {
+    return pnc_junction_overlaps_;
+  }
   const std::vector<PathOverlap>& clear_area_overlaps() const {
     return clear_area_overlaps_;
   }
@@ -366,6 +380,7 @@ class Path {
   std::vector<PathOverlap> crosswalk_overlaps_;
   std::vector<PathOverlap> parking_space_overlaps_;
   std::vector<PathOverlap> junction_overlaps_;
+  std::vector<PathOverlap> pnc_junction_overlaps_;
   std::vector<PathOverlap> clear_area_overlaps_;
   std::vector<PathOverlap> speed_bump_overlaps_;
 };

@@ -36,7 +36,7 @@ cc_library(
         "//modules/prediction/common:prediction_map",
         "//modules/prediction/common:road_graph",
         "//modules/prediction/container/obstacles:obstacle_clusters",
-        "//modules/prediction/network/rnn_model",
+        # "//modules/prediction/network/rnn_model",
         "//modules/prediction/proto:feature_proto",
         "@eigen",
     ],

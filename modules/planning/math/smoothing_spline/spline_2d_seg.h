@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,8 +18,7 @@
  * @file spline_2d_seg.h
  **/
 
-#ifndef MODULES_PLANNING_SMOOTHER_SPLINE_SPLINE_2D_SEG_H_
-#define MODULES_PLANNING_SMOOTHER_SPLINE_SPLINE_2D_SEG_H_
+#pragma once
 
 #include <utility>
 #include <vector>
@@ -72,5 +71,3 @@ class Spline2dSeg {
 
 }  // namespace planning
 }  // namespace jmc_auto
-
-#endif  // MODULES_PLANNING_SMOOTHER_SPLINE_SMOOTHER_SPLINE2D_H_

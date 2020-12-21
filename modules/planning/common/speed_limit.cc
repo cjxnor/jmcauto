@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -22,6 +22,7 @@
 
 #include <algorithm>
 
+//#include "cyber/common/log.h"
 #include "modules/common/log.h"
 
 namespace jmc_auto {
@@ -40,7 +41,7 @@ const std::vector<std::pair<double, double>>& SpeedLimit::speed_limit_points()
 }
 
 double SpeedLimit::GetSpeedLimitByS(const double s) const {
-  DCHECK_GE(speed_limit_points_.size(), 2);
+  CHECK_GE(speed_limit_points_.size(), 2);
   DCHECK_GE(s, speed_limit_points_.front().first);
 
   auto compare_s = [](const std::pair<double, double>& point, const double s) {
