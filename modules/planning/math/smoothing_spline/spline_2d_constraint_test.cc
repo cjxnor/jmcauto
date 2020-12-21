@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,7 +19,6 @@
  **/
 #include "modules/planning/math/smoothing_spline/spline_2d_constraint.h"
 
-#include "glog/logging.h"
 #include "gtest/gtest.h"
 
 namespace jmc_auto {

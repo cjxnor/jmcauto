@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,8 +18,7 @@
  * @file curve1d.h
  **/
 
-#ifndef MODULES_PLANNING_MATH_CURVE1D_CURVE1D_H_
-#define MODULES_PLANNING_MATH_CURVE1D_CURVE1D_H_
+#pragma once
 
 #include <string>
 
@@ -44,5 +43,3 @@ class Curve1d {
 
 }  // namespace planning
 }  // namespace jmc_auto
-
-#endif  // MODULES_PLANNING_MATH_CURVE1D_CURVE1D_H_

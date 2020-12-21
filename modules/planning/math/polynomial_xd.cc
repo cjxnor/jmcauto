@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,6 +20,7 @@
 
 #include "modules/planning/math/polynomial_xd.h"
 
+//#include "cyber/common/log.h"
 #include "modules/common/log.h"
 
 namespace jmc_auto {
@@ -32,13 +33,15 @@ PolynomialXd::PolynomialXd(const std::uint32_t order)
 
 PolynomialXd::PolynomialXd(const std::vector<double>& params)
     : params_(params) {
-  CHECK(!params.empty());
+  ACHECK(!params.empty());
 }
 
-std::uint32_t PolynomialXd::order() const { return params_.size() - 1; }
+std::uint32_t PolynomialXd::order() const {
+  return static_cast<std::uint32_t>(params_.size()) - 1;
+}
 
 void PolynomialXd::SetParams(const std::vector<double>& params) {
-  CHECK(!params.empty());
+  ACHECK(!params.empty());
   params_ = params;
 }
 

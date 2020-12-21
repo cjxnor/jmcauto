@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2018 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2018 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,8 +19,7 @@
  * @brief This file provides the declaration of the class "NaviPlanner".
  */
 
-#ifndef MODULES_PLANNING_PLANNER_NAVI_NAVI_PLANNER_H_
-#define MODULES_PLANNING_PLANNER_NAVI_NAVI_PLANNER_H_
+#pragma once
 
 #include <memory>
 #include <string>
@@ -34,10 +33,10 @@
 #include "modules/common/util/factory.h"
 #include "modules/planning/common/reference_line_info.h"
 #include "modules/planning/math/curve1d/quintic_polynomial_curve1d.h"
+#include "modules/planning/navi/decider/navi_task.h"
 #include "modules/planning/planner/planner.h"
 #include "modules/planning/reference_line/reference_line.h"
 #include "modules/planning/reference_line/reference_point.h"
-#include "modules/planning/tasks/task.h"
 
 /**
  * @namespace jmc_auto::planning
@@ -55,11 +54,13 @@ namespace planning {
  * mode by setting "FLAGS_use_navigation_mode" to "true") and do not use it in
  * standard mode.
  */
-class NaviPlanner : public Planner {
+class NaviPlanner : public PlannerWithReferenceLine {
  public:
   NaviPlanner() = default;
 
   virtual ~NaviPlanner() = default;
+
+  std::string Name() override { return "NAVI"; }
 
   common::Status Init(const PlanningConfig& config) override;
 
@@ -70,7 +71,10 @@ class NaviPlanner : public Planner {
    * @return OK if planning succeeds; error otherwise.
    */
   common::Status Plan(const common::TrajectoryPoint& planning_init_point,
-                      Frame* frame) override;
+                      Frame* frame,
+                      ADCTrajectory* ptr_computed_trajectory) override;
+
+  void Stop() override {}
 
   /**
    * @brief Override function Plan in parent class Planner.
@@ -98,8 +102,7 @@ class NaviPlanner : public Planner {
   void GenerateFallbackPathProfile(const ReferenceLineInfo* reference_line_info,
                                    PathData* path_data);
 
-  void GenerateFallbackSpeedProfile(
-      const ReferenceLineInfo* reference_line_info, SpeedData* speed_data);
+  void GenerateFallbackSpeedProfile(SpeedData* speed_data);
 
   SpeedData GenerateStopProfile(const double init_speed,
                                 const double init_acc) const;
@@ -115,11 +118,9 @@ class NaviPlanner : public Planner {
                        const std::string& name, const double time_diff_ms);
 
  private:
-  jmc_auto::common::util::Factory<TaskType, Task> task_factory_;
-  std::vector<std::unique_ptr<Task>> tasks_;
+  jmc_auto::common::util::Factory<TaskConfig::TaskType, NaviTask> task_factory_;
+  std::vector<std::unique_ptr<NaviTask>> tasks_;
 };
 
 }  // namespace planning
 }  // namespace jmc_auto
-
-#endif  // MODULES_PLANNING_PLANNER_NAVI_NAVI_PLANNER_H_

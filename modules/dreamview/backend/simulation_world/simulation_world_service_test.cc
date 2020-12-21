@@ -361,7 +361,7 @@ TEST_F(SimulationWorldServiceTest, UpdateDecision) {
     }
   }
   obj_decision1->add_object_decision()->mutable_nudge()->set_distance_l(1.8);
-  obj_decision1->add_object_decision()->mutable_sidepass();
+  obj_decision1->add_object_decision()->mutable_side_pass();
   // The 2nd obstacle is virtual and has only 1 decision: yield.
   jmc_auto::planning::ObjectDecision* obj_decision2 =
       obj_decisions->add_decision();

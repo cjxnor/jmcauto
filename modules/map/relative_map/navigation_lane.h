@@ -61,32 +61,32 @@ typedef std::pair<int, double> ProjIndexPair;
 
 class NavigationLane {
  public:
-  NavigationLane() = default;
+  NavigationLane() = default;//构造函数
   explicit NavigationLane(const NavigationLaneConfig& config);
-  ~NavigationLane() = default;
+  ~NavigationLane() = default;//析够函数
 
-  void SetConfig(const NavigationLaneConfig& config);
+  void SetConfig(const NavigationLaneConfig& config);//设置配置
 
   void SetDefaultWidth(const double left_width, const double right_width) {
     default_left_width_ = left_width;
-    default_right_width_ = right_width;
+    default_right_width_ = right_width;//设置默认车道宽度
   }
 
-  bool GeneratePath();
+  bool GeneratePath();//生成路径
 
-  void UpdatePerception(
+  void UpdatePerception(//更新感知
       const perception::PerceptionObstacles& perception_obstacles) {
     perception_obstacles_ = perception_obstacles;
   }
 
-  void UpdateNavigationInfo(const NavigationInfo& navigation_info) {
+  void UpdateNavigationInfo(const NavigationInfo& navigation_info) {//更新导航信息
     navigation_info_ = navigation_info;
     last_project_index_map_.clear();
     navigation_path_list_.clear();
     current_navi_path_tuple_ = std::make_tuple(-1, -1.0, -1.0, nullptr);
   }
 
-  const NavigationPath Path() {
+  const NavigationPath Path() {//路径
     const auto& current_navi_path = std::get<3>(current_navi_path_tuple_);
     if (current_navi_path) {
       return *current_navi_path;
@@ -95,36 +95,36 @@ class NavigationLane {
   }
 
   bool CreateMap(const MapGenerationParam& map_config, MapMsg* map_msg) const;
-
+//生成地图
  private:
   double EvaluateCubicPolynomial(const double c0, const double c1,
                                  const double c2, const double c3,
-                                 const double z) const;
+                                 const double z) const;//多项式
 
   double GetKappa(const double c1, const double c2, const double c3,
                   const double x);
 
   void MergeNavigationLineAndLaneMarker(const int line_index,
-                                        common::Path* path);
+                                        common::Path* path);//合并导航车道与车道标记
 
   common::PathPoint GetPathPointByS(const common::Path& path,
                                     const int start_index, const double s,
                                     int* matched_index);
 
   void ConvertLaneMarkerToPath(const perception::LaneMarkers& lane_marker,
-                               common::Path* path);
+                               common::Path* path);//转换车道标记为路径
 
   bool ConvertNavigationLineToPath(const int line_index, common::Path* path);
-
+//转换导航线路为路径
   ProjIndexPair UpdateProjectionIndex(const common::Path& path, int line_index);
 
   NavigationLaneConfig config_;
 
   // received from topic: /jmc_auto/perception_obstacles
-  perception::PerceptionObstacles perception_obstacles_;
+  perception::PerceptionObstacles perception_obstacles_;//感知障碍物对象
 
   // received from topic: /jmc_auto/navigation
-  NavigationInfo navigation_info_;
+  NavigationInfo navigation_info_;//导航信息对象
 
   // navigation_path_list_ is a list of navigation paths. The internal paths
   // are arranged from left to right based on the vehicle's driving direction.
@@ -140,8 +140,8 @@ class NavigationLane {
   // when invalid, right_width_ < 0
   double perceived_right_width_ = -1.0;
 
-  double default_left_width_ = 1.75;
-  double default_right_width_ = 1.75;
+  double default_left_width_ = 1.75;//默认左边宽度
+  double default_right_width_ = 1.75;//默认右边宽度
 
   // key: line index,
   // value: last projection index pair in the "key" line.

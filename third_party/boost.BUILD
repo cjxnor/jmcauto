@@ -7,7 +7,7 @@ cc_library(
     copts = ["-fPIC"],
     includes = ["."],
     linkopts = [
-        "-L/usr/local/apollo/boost/lib",
+        "-L/usr/local/jmc_auto/boost/lib",
         "-lboost_system",
         "-lboost_filesystem",
         "-lboost_program_options",

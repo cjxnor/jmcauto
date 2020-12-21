@@ -77,13 +77,13 @@ class RelativeMap : public RelativeMapInterface {
 
   void OnReceiveNavigationInfo(const NavigationInfo& navigation_info);
 
-  common::adapter::AdapterManagerConfig adapter_conf_;
+  common::adapter::AdapterManagerConfig adapter_conf_;//adapter配置对象
   RelativeMapConfig config_;
-  jmc_auto::common::monitor::MonitorLogger monitor_logger_;
+  jmc_auto::common::monitor::MonitorLogger monitor_logger_;//日志对象
 
-  NavigationLane navigation_lane_;
-  std::mutex navigation_lane_mutex_;
-  ros::Timer timer_;
+  NavigationLane navigation_lane_;//车道对象
+  std::mutex navigation_lane_mutex_;//互斥体
+  ros::Timer timer_;//时间周期对象
 };
 
 }  // namespace relative_map

@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,9 +18,9 @@
  * @file frenet_frame_path.h
  **/
 
-#ifndef MODULES_PLANNING_COMMON_PATH_FRENET_FRAME_PATH_H_
-#define MODULES_PLANNING_COMMON_PATH_FRENET_FRAME_PATH_H_
+#pragma once
 
+#include <utility>
 #include <vector>
 
 #include "modules/common/proto/pnc_point.pb.h"
@@ -29,18 +29,12 @@
 namespace jmc_auto {
 namespace planning {
 
-class FrenetFramePath {
+class FrenetFramePath : public std::vector<common::FrenetFramePoint> {
  public:
   FrenetFramePath() = default;
-  explicit FrenetFramePath(
-      const std::vector<common::FrenetFramePoint> &sl_points);
-  virtual ~FrenetFramePath() = default;
+  explicit FrenetFramePath(std::vector<common::FrenetFramePoint> points);
 
-  void set_points(const std::vector<common::FrenetFramePoint> &points);
-  const std::vector<common::FrenetFramePoint> &points() const;
-  std::uint32_t NumOfPoints() const;
   double Length() const;
-  const common::FrenetFramePoint &PointAt(const std::uint32_t index) const;
   common::FrenetFramePoint EvaluateByS(const double s) const;
 
   /**
@@ -48,8 +42,6 @@ class FrenetFramePath {
    * smallest l() in SLBoundary's s range [start_s(), end_s()]
    */
   common::FrenetFramePoint GetNearestPoint(const SLBoundary &sl) const;
-
-  virtual void Clear();
 
  private:
   static bool LowerBoundComparator(const common::FrenetFramePoint &p,
@@ -60,11 +52,7 @@ class FrenetFramePath {
                                    const common::FrenetFramePoint &p) {
     return s < p.s();
   }
-
-  std::vector<common::FrenetFramePoint> points_;
 };
 
 }  // namespace planning
 }  // namespace jmc_auto
-
-#endif  // MODULES_PLANNING_COMMON_PATH_FRENET_FRAME_PATH_H_

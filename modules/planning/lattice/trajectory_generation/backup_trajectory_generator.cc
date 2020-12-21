@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -25,8 +25,7 @@ using jmc_auto::common::PathPoint;
 using State = std::array<double, 3>;
 
 BackupTrajectoryGenerator::BackupTrajectoryGenerator(
-    const State& init_s, const State& init_d,
-    const double init_relative_time,
+    const State& init_s, const State& init_d, const double init_relative_time,
     const std::shared_ptr<CollisionChecker>& ptr_collision_checker,
     const Trajectory1dGenerator* trajectory1d_generator)
     : init_relative_time_(init_relative_time),
@@ -35,8 +34,8 @@ BackupTrajectoryGenerator::BackupTrajectoryGenerator(
   GenerateTrajectory1dPairs(init_s, init_d);
 }
 
-void BackupTrajectoryGenerator::GenerateTrajectory1dPairs(
-    const State& init_s, const State& init_d) {
+void BackupTrajectoryGenerator::GenerateTrajectory1dPairs(const State& init_s,
+                                                          const State& init_d) {
   std::vector<std::shared_ptr<Curve1d>> lon_trajectories;
   std::array<double, 5> dds_condidates = {-0.1, -1.0, -2.0, -3.0, -4.0};
   for (const auto dds : dds_condidates) {
@@ -60,17 +59,16 @@ DiscretizedTrajectory BackupTrajectoryGenerator::GenerateTrajectory(
   while (trajectory_pair_pqueue_.size() > 1) {
     auto top_pair = trajectory_pair_pqueue_.top();
     trajectory_pair_pqueue_.pop();
-    DiscretizedTrajectory trajectory = TrajectoryCombiner::Combine(
-        discretized_ref_points, *top_pair.first, *top_pair.second,
-        init_relative_time_);
+    DiscretizedTrajectory trajectory =
+        TrajectoryCombiner::Combine(discretized_ref_points, *top_pair.first,
+                                    *top_pair.second, init_relative_time_);
     if (!ptr_collision_checker_->InCollision(trajectory)) {
       return trajectory;
     }
   }
   auto top_pair = trajectory_pair_pqueue_.top();
-  return TrajectoryCombiner::Combine(
-      discretized_ref_points, *top_pair.first, *top_pair.second,
-      init_relative_time_);
+  return TrajectoryCombiner::Combine(discretized_ref_points, *top_pair.first,
+                                     *top_pair.second, init_relative_time_);
 }
 
 }  // namespace planning

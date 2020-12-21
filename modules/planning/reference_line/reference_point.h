@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,8 +18,7 @@
  * @file reference_point.h
  **/
 
-#ifndef MODULES_PLANNING_REFERENCE_LINE_REFERENCE_POINT_H_
-#define MODULES_PLANNING_REFERENCE_LINE_REFERENCE_POINT_H_
+#pragma once
 
 #include <string>
 #include <vector>
@@ -54,5 +53,3 @@ class ReferencePoint : public hdmap::MapPathPoint {
 
 }  // namespace planning
 }  // namespace jmc_auto
-
-#endif  // MODULES_PLANNING_REFERENCE_LINE_REFERENCE_POINT_H_

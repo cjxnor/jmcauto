@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,10 +18,9 @@
  * @file
  **/
 
-#ifndef MODULES_PLANNING_PLANNER_LATTICE_LATTICE_PLANNER_H_
-#define MODULES_PLANNING_PLANNER_LATTICE_LATTICE_PLANNER_H_
+#pragma once
 
-#include <vector>
+#include <string>
 
 #include "modules/common/status/status.h"
 #include "modules/planning/common/frame.h"
@@ -32,15 +31,19 @@
 namespace jmc_auto {
 namespace planning {
 
-class LatticePlanner : public Planner {
+class LatticePlanner : public PlannerWithReferenceLine {
  public:
   LatticePlanner() = default;
 
   virtual ~LatticePlanner() = default;
 
+  std::string Name() override { return "LATTICE"; }
+
   common::Status Init(const PlanningConfig& config) override {
     return common::Status::OK();
   }
+
+  void Stop() override {}
 
   /**
    * @brief Override function Plan in parent class Planner.
@@ -49,7 +52,8 @@ class LatticePlanner : public Planner {
    * @return OK if planning succeeds; error otherwise.
    */
   common::Status Plan(const common::TrajectoryPoint& planning_init_point,
-                      Frame* frame) override;
+                      Frame* frame,
+                      ADCTrajectory* ptr_computed_trajectory) override;
 
   /**
    * @brief Override function Plan in parent class Planner.
@@ -61,18 +65,7 @@ class LatticePlanner : public Planner {
   common::Status PlanOnReferenceLine(
       const common::TrajectoryPoint& planning_init_point, Frame* frame,
       ReferenceLineInfo* reference_line_info) override;
-
- private:
-  DiscretizedTrajectory GetFutureTrajectory() const;
-
-  bool MapFutureTrajectoryToSL(
-      const DiscretizedTrajectory& future_trajectory,
-      const std::vector<common::PathPoint>& discretized_reference_line,
-      std::vector<common::SpeedPoint>* st_points,
-      std::vector<common::FrenetFramePoint>* sl_points);
 };
 
 }  // namespace planning
 }  // namespace jmc_auto
-
-#endif  // MODULES_PLANNING_PLANNER_LATTICE_LATTICE_PLANNER_H_

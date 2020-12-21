@@ -50,7 +50,7 @@ double Interpolation2D::Interpolate(const KeyType &xy) const {
     return InterpolateYz(xyz_.begin()->second, xy.second);
   }
 
-  auto itr_after = xyz_.lower_bound(xy.first);
+  auto itr_after = xyz_.lower_bound(xy.first);//$)A75;X<|V5>=8x6(T*KX5D5ZR;8vN;VC
   auto itr_before = itr_after;
   --itr_before;
 

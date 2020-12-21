@@ -16,10 +16,7 @@
 
 #include "modules/canbus/vehicle/cx75/protocol/ipm_0x245_245.h"
 
-#include "glog/logging.h"
-
 #include "modules/drivers/canbus/common/byte.h"
-#include "modules/drivers/canbus/common/canbus_consts.h"
 
 namespace jmc_auto {
 namespace canbus {
@@ -27,222 +24,402 @@ namespace cx75 {
 
 using ::jmc_auto::drivers::canbus::Byte;
 
-Ipm0x245245::Ipm0x245245() {}
 const int32_t Ipm0x245245::ID = 0x245;
 
-void Ipm0x245245::Parse(const std::uint8_t* bytes, int32_t length,
-                         ChassisDetail* chassis) const {
-  chassis->mutable_cx75()->mutable_ipm_0x245_245()->set_ipm_laneassit_torquereqstatus(ipm_laneassit_torquereqstatus(bytes, length));
-  chassis->mutable_cx75()->mutable_ipm_0x245_245()->set_ipm_laneassit_torquevalidity(ipm_laneassit_torquevalidity(bytes, length));
-  chassis->mutable_cx75()->mutable_ipm_0x245_245()->set_ipm_laneassit_sensitivity(ipm_laneassit_sensitivity(bytes, length));
-  chassis->mutable_cx75()->mutable_ipm_0x245_245()->set_ipm_laneassit_warningaudio(ipm_laneassit_warningaudio(bytes, length));
-  chassis->mutable_cx75()->mutable_ipm_0x245_245()->set_ipm_laneassit_leftvisualization(ipm_laneassit_leftvisualization(bytes, length));
-  chassis->mutable_cx75()->mutable_ipm_0x245_245()->set_ipm_laneassit_rightvisualization(ipm_laneassit_rightvisualization(bytes, length));
-  chassis->mutable_cx75()->mutable_ipm_0x245_245()->set_ipm_slaspdlimitunits(ipm_slaspdlimitunits(bytes, length));
-  chassis->mutable_cx75()->mutable_ipm_0x245_245()->set_ipm_slastate(ipm_slastate(bytes, length));
-  chassis->mutable_cx75()->mutable_ipm_0x245_245()->set_ipm_laneassit_status(ipm_laneassit_status(bytes, length));
-  chassis->mutable_cx75()->mutable_ipm_0x245_245()->set_ipm_slaspdlimit(ipm_slaspdlimit(bytes, length));
-  chassis->mutable_cx75()->mutable_ipm_0x245_245()->set_ipm_hma_status(ipm_hma_status(bytes, length));
-  chassis->mutable_cx75()->mutable_ipm_0x245_245()->set_ipm_tjaica_status(ipm_tjaica_status(bytes, length));
-  chassis->mutable_cx75()->mutable_ipm_0x245_245()->set_rolling_counter_0x245(rolling_counter_0x245(bytes, length));
-  chassis->mutable_cx75()->mutable_ipm_0x245_245()->set_ipm_ldwwarningtype(ipm_ldwwarningtype(bytes, length));
-  chassis->mutable_cx75()->mutable_ipm_0x245_245()->set_ipm_laneassit_handsonreq(ipm_laneassit_handsonreq(bytes, length));
-  chassis->mutable_cx75()->mutable_ipm_0x245_245()->set_ipm_hma_highbeamreq(ipm_hma_highbeamreq(bytes, length));
-  chassis->mutable_cx75()->mutable_ipm_0x245_245()->set_checksum_0x245(checksum_0x245(bytes, length));
-  chassis->mutable_cx75()->mutable_ipm_0x245_245()->set_ipm_laneassit_torquereq(ipm_laneassit_torquereq(bytes, length));
-  chassis->mutable_cx75()->mutable_ipm_0x245_245()->set_ipm_laneassittype(ipm_laneassittype(bytes, length));
-  chassis->mutable_cx75()->mutable_ipm_0x245_245()->set_ipm_laneassit_warningvibration(ipm_laneassit_warningvibration(bytes, length));
+// public
+Ipm0x245245::Ipm0x245245() { Reset(); }
+
+uint32_t Ipm0x245245::GetPeriod() const {
+  // TODO modify every protocol's period manually
+  static const uint32_t PERIOD = 20 * 1000;
+  return PERIOD;
 }
 
-// config detail: {'name': 'ipm_laneassit_torquereqstatus', 'enum': {0: 'IPM_LANEASSIT_TORQUEREQSTATUS_NO_REQUEST', 1: 'IPM_LANEASSIT_TORQUEREQSTATUS_TORQUE_REQUEST', 2: 'IPM_LANEASSIT_TORQUEREQSTATUS_RESERVED', 3: 'IPM_LANEASSIT_TORQUEREQSTATUS_RESERVED'}, 'precision': 1.0, 'len': 2, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|3]', 'bit': 11, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
-Ipm_0x245_245::Ipm_laneassit_torquereqstatusType Ipm0x245245::ipm_laneassit_torquereqstatus(const std::uint8_t* bytes, int32_t length) const {
-  Byte t0(bytes + 1);
-  int32_t x = t0.get_byte(2, 2);
-
-  Ipm_0x245_245::Ipm_laneassit_torquereqstatusType ret =  static_cast<Ipm_0x245_245::Ipm_laneassit_torquereqstatusType>(x);
-  return ret;
+void Ipm0x245245::UpdateData(uint8_t* data) {
+  set_p_ipm_laneassit_torquereqstatus(data, ipm_laneassit_torquereqstatus_);
+  set_p_ipm_laneassit_torquevalidity(data, ipm_laneassit_torquevalidity_);
+  set_p_ipm_laneassit_sensitivity(data, ipm_laneassit_sensitivity_);
+  set_p_ipm_laneassit_warningaudio(data, ipm_laneassit_warningaudio_);
+  set_p_ipm_laneassit_leftvisualization(data, ipm_laneassit_leftvisualization_);
+  set_p_ipm_laneassit_rightvisualization(data, ipm_laneassit_rightvisualization_);
+  set_p_ipm_slaspdlimitunits(data, ipm_slaspdlimitunits_);
+  set_p_ipm_slastate(data, ipm_slastate_);
+  set_p_ipm_laneassit_status(data, ipm_laneassit_status_);
+  set_p_ipm_slaspdlimit(data, ipm_slaspdlimit_);
+  set_p_ipm_hma_status(data, ipm_hma_status_);
+  set_p_ipm_tjaica_status(data, ipm_tjaica_status_);
+  set_p_rolling_counter_0x245(data, rolling_counter_0x245_);
+  set_p_ipm_ldwwarningtype(data, ipm_ldwwarningtype_);
+  set_p_ipm_laneassit_handsonreq(data, ipm_laneassit_handsonreq_);
+  set_p_ipm_hma_highbeamreq(data, ipm_hma_highbeamreq_);
+  set_p_ipm_laneassit_torquereq(data, ipm_laneassit_torquereq_);
+  set_p_ipm_laneassittype(data, ipm_laneassittype_);
+  set_p_ipm_laneassit_warningvibration(data, ipm_laneassit_warningvibration_);
+  set_p_checksum_0x245(data, checksum_0x245_);
 }
 
-// config detail: {'name': 'ipm_laneassit_torquevalidity', 'enum': {0: 'IPM_LANEASSIT_TORQUEVALIDITY_VALID', 1: 'IPM_LANEASSIT_TORQUEVALIDITY_INVALID'}, 'precision': 1.0, 'len': 1, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|1]', 'bit': 12, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
-Ipm_0x245_245::Ipm_laneassit_torquevalidityType Ipm0x245245::ipm_laneassit_torquevalidity(const std::uint8_t* bytes, int32_t length) const {
-  Byte t0(bytes + 1);
-  int32_t x = t0.get_byte(4, 1);
-
-  Ipm_0x245_245::Ipm_laneassit_torquevalidityType ret =  static_cast<Ipm_0x245_245::Ipm_laneassit_torquevalidityType>(x);
-  return ret;
+void Ipm0x245245::Reset() {
+  // TODO you should check this manually
+  ipm_laneassit_torquereqstatus_ = Ipm_0x245_245::IPM_LANEASSIT_TORQUEREQSTATUS_NO_REQUEST;
+  ipm_laneassit_torquevalidity_ = Ipm_0x245_245::IPM_LANEASSIT_TORQUEVALIDITY_VALID;
+  ipm_laneassit_sensitivity_ = Ipm_0x245_245::IPM_LANEASSIT_SENSITIVITY_HIGHSENSITIVITY;
+  ipm_laneassit_warningaudio_ = Ipm_0x245_245::IPM_LANEASSIT_WARNINGAUDIO_INACTIVE;
+  ipm_laneassit_leftvisualization_ = Ipm_0x245_245::IPM_LANEASSIT_LEFTVISUALIZATION_NO_DISPLAY;
+  ipm_laneassit_rightvisualization_ = Ipm_0x245_245::IPM_LANEASSIT_RIGHTVISUALIZATION_NO_DISPLAY;
+  ipm_slaspdlimitunits_ = Ipm_0x245_245::IPM_SLASPDLIMITUNITS_UNKNOWN;
+  ipm_slastate_ = Ipm_0x245_245::IPM_SLASTATE_OFF;
+  ipm_laneassit_status_ = Ipm_0x245_245::IPM_LANEASSIT_STATUS_OFF;
+  ipm_slaspdlimit_ = Ipm_0x245_245::IPM_SLASPDLIMIT_NO_DISPLAY;
+  ipm_hma_status_ = Ipm_0x245_245::IPM_HMA_STATUS_OFF;
+  ipm_tjaica_status_ = Ipm_0x245_245::IPM_TJAICA_STATUS_INACTIVE;
+  rolling_counter_0x245_ = 0;
+  ipm_ldwwarningtype_ = Ipm_0x245_245::IPM_LDWWARNINGTYPE_AUDIBLE_WARNING_AND_WHEELSTEER_SHAKE;
+  ipm_laneassit_handsonreq_ = Ipm_0x245_245::IPM_LANEASSIT_HANDSONREQ_INACTIVE;
+  ipm_hma_highbeamreq_ = Ipm_0x245_245::IPM_HMA_HIGHBEAMREQ_NO_REQUEST;
+  checksum_0x245_ = 0;
+  ipm_laneassit_torquereq_ = 0;
+  ipm_laneassittype_ = Ipm_0x245_245::IPM_LANEASSITTYPE_UNAVAILABLE;
+  ipm_laneassit_warningvibration_ = Ipm_0x245_245::IPM_LANEASSIT_WARNINGVIBRATION_INACTIVE;
 }
 
-// config detail: {'name': 'ipm_laneassit_sensitivity', 'enum': {0: 'IPM_LANEASSIT_SENSITIVITY_HIGHSENSITIVITY', 1: 'IPM_LANEASSIT_SENSITIVITY_LOWSENSITIVITY'}, 'precision': 1.0, 'len': 1, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|1]', 'bit': 16, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
-Ipm_0x245_245::Ipm_laneassit_sensitivityType Ipm0x245245::ipm_laneassit_sensitivity(const std::uint8_t* bytes, int32_t length) const {
-  Byte t0(bytes + 2);
-  int32_t x = t0.get_byte(0, 1);
+Ipm0x245245* Ipm0x245245::set_ipm_laneassit_torquereqstatus(
+    Ipm_0x245_245::Ipm_laneassit_torquereqstatusType ipm_laneassit_torquereqstatus) {
+  ipm_laneassit_torquereqstatus_ = ipm_laneassit_torquereqstatus;
+  return this;
+ }
 
-  Ipm_0x245_245::Ipm_laneassit_sensitivityType ret =  static_cast<Ipm_0x245_245::Ipm_laneassit_sensitivityType>(x);
-  return ret;
+// config detail: {'name': 'IPM_LaneAssit_TorqueReqStatus', 'enum': {0: 'IPM_LANEASSIT_TORQUEREQSTATUS_NO_REQUEST', 1: 'IPM_LANEASSIT_TORQUEREQSTATUS_TORQUE_REQUEST', 2: 'IPM_LANEASSIT_TORQUEREQSTATUS_RESERVED', 3: 'IPM_LANEASSIT_TORQUEREQSTATUS_RESERVED'}, 'precision': 1.0, 'len': 2, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|3]', 'bit': 11, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
+void Ipm0x245245::set_p_ipm_laneassit_torquereqstatus(uint8_t* data,
+    Ipm_0x245_245::Ipm_laneassit_torquereqstatusType ipm_laneassit_torquereqstatus) {
+  int x = ipm_laneassit_torquereqstatus;
+
+  Byte to_set(data + 1);
+  to_set.set_value(x, 2, 2);
 }
 
-// config detail: {'name': 'ipm_laneassit_warningaudio', 'enum': {0: 'IPM_LANEASSIT_WARNINGAUDIO_INACTIVE', 1: 'IPM_LANEASSIT_WARNINGAUDIO_ACTIVE'}, 'precision': 1.0, 'len': 1, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|1]', 'bit': 17, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
-Ipm_0x245_245::Ipm_laneassit_warningaudioType Ipm0x245245::ipm_laneassit_warningaudio(const std::uint8_t* bytes, int32_t length) const {
-  Byte t0(bytes + 2);
-  int32_t x = t0.get_byte(1, 1);
 
-  Ipm_0x245_245::Ipm_laneassit_warningaudioType ret =  static_cast<Ipm_0x245_245::Ipm_laneassit_warningaudioType>(x);
-  return ret;
+Ipm0x245245* Ipm0x245245::set_ipm_laneassit_torquevalidity(
+    Ipm_0x245_245::Ipm_laneassit_torquevalidityType ipm_laneassit_torquevalidity) {
+  ipm_laneassit_torquevalidity_ = ipm_laneassit_torquevalidity;
+  return this;
+ }
+
+// config detail: {'name': 'IPM_LaneAssit_TorqueValidity', 'enum': {0: 'IPM_LANEASSIT_TORQUEVALIDITY_VALID', 1: 'IPM_LANEASSIT_TORQUEVALIDITY_INVALID'}, 'precision': 1.0, 'len': 1, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|1]', 'bit': 12, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
+void Ipm0x245245::set_p_ipm_laneassit_torquevalidity(uint8_t* data,
+    Ipm_0x245_245::Ipm_laneassit_torquevalidityType ipm_laneassit_torquevalidity) {
+  int x = ipm_laneassit_torquevalidity;
+
+  Byte to_set(data + 1);
+  to_set.set_value(x, 4, 1);
 }
 
-// config detail: {'name': 'ipm_laneassit_leftvisualization', 'enum': {0: 'IPM_LANEASSIT_LEFTVISUALIZATION_NO_DISPLAY', 1: 'IPM_LANEASSIT_LEFTVISUALIZATION_LINE_TRACKING', 2: 'IPM_LANEASSIT_LEFTVISUALIZATION_INTERVENTION', 3: 'IPM_LANEASSIT_LEFTVISUALIZATION_WARNING'}, 'precision': 1.0, 'len': 2, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|3]', 'bit': 19, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
-Ipm_0x245_245::Ipm_laneassit_leftvisualizationType Ipm0x245245::ipm_laneassit_leftvisualization(const std::uint8_t* bytes, int32_t length) const {
-  Byte t0(bytes + 2);
-  int32_t x = t0.get_byte(2, 2);
 
-  Ipm_0x245_245::Ipm_laneassit_leftvisualizationType ret =  static_cast<Ipm_0x245_245::Ipm_laneassit_leftvisualizationType>(x);
-  return ret;
+Ipm0x245245* Ipm0x245245::set_ipm_laneassit_sensitivity(
+    Ipm_0x245_245::Ipm_laneassit_sensitivityType ipm_laneassit_sensitivity) {
+  ipm_laneassit_sensitivity_ = ipm_laneassit_sensitivity;
+  return this;
+ }
+
+// config detail: {'name': 'IPM_LaneAssit_Sensitivity', 'enum': {0: 'IPM_LANEASSIT_SENSITIVITY_HIGHSENSITIVITY', 1: 'IPM_LANEASSIT_SENSITIVITY_LOWSENSITIVITY'}, 'precision': 1.0, 'len': 1, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|1]', 'bit': 16, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
+void Ipm0x245245::set_p_ipm_laneassit_sensitivity(uint8_t* data,
+    Ipm_0x245_245::Ipm_laneassit_sensitivityType ipm_laneassit_sensitivity) {
+  int x = ipm_laneassit_sensitivity;
+
+  Byte to_set(data + 2);
+  to_set.set_value(x, 0, 1);
 }
 
-// config detail: {'name': 'ipm_laneassit_rightvisualization', 'enum': {0: 'IPM_LANEASSIT_RIGHTVISUALIZATION_NO_DISPLAY', 1: 'IPM_LANEASSIT_RIGHTVISUALIZATION_LINE_TRACKING', 2: 'IPM_LANEASSIT_RIGHTVISUALIZATION_INTERVENTION', 3: 'IPM_LANEASSIT_RIGHTVISUALIZATION_WARNING'}, 'precision': 1.0, 'len': 2, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|3]', 'bit': 21, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
-Ipm_0x245_245::Ipm_laneassit_rightvisualizationType Ipm0x245245::ipm_laneassit_rightvisualization(const std::uint8_t* bytes, int32_t length) const {
-  Byte t0(bytes + 2);
-  int32_t x = t0.get_byte(4, 2);
 
-  Ipm_0x245_245::Ipm_laneassit_rightvisualizationType ret =  static_cast<Ipm_0x245_245::Ipm_laneassit_rightvisualizationType>(x);
-  return ret;
+Ipm0x245245* Ipm0x245245::set_ipm_laneassit_warningaudio(
+    Ipm_0x245_245::Ipm_laneassit_warningaudioType ipm_laneassit_warningaudio) {
+  ipm_laneassit_warningaudio_ = ipm_laneassit_warningaudio;
+  return this;
+ }
+
+// config detail: {'name': 'IPM_LaneAssit_WarningAudio', 'enum': {0: 'IPM_LANEASSIT_WARNINGAUDIO_INACTIVE', 1: 'IPM_LANEASSIT_WARNINGAUDIO_ACTIVE'}, 'precision': 1.0, 'len': 1, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|1]', 'bit': 17, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
+void Ipm0x245245::set_p_ipm_laneassit_warningaudio(uint8_t* data,
+    Ipm_0x245_245::Ipm_laneassit_warningaudioType ipm_laneassit_warningaudio) {
+  int x = ipm_laneassit_warningaudio;
+
+  Byte to_set(data + 2);
+  to_set.set_value(x, 1, 1);
 }
 
-// config detail: {'name': 'ipm_slaspdlimitunits', 'enum': {0: 'IPM_SLASPDLIMITUNITS_UNKNOWN', 1: 'IPM_SLASPDLIMITUNITS_KMH', 2: 'IPM_SLASPDLIMITUNITS_MPH', 3: 'IPM_SLASPDLIMITUNITS_RESERVED'}, 'precision': 1.0, 'len': 2, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|3]', 'bit': 25, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
-Ipm_0x245_245::Ipm_slaspdlimitunitsType Ipm0x245245::ipm_slaspdlimitunits(const std::uint8_t* bytes, int32_t length) const {
-  Byte t0(bytes + 3);
-  int32_t x = t0.get_byte(0, 2);
 
-  Ipm_0x245_245::Ipm_slaspdlimitunitsType ret =  static_cast<Ipm_0x245_245::Ipm_slaspdlimitunitsType>(x);
-  return ret;
+Ipm0x245245* Ipm0x245245::set_ipm_laneassit_leftvisualization(
+    Ipm_0x245_245::Ipm_laneassit_leftvisualizationType ipm_laneassit_leftvisualization) {
+  ipm_laneassit_leftvisualization_ = ipm_laneassit_leftvisualization;
+  return this;
+ }
+
+// config detail: {'name': 'IPM_LaneAssit_LeftVisualization', 'enum': {0: 'IPM_LANEASSIT_LEFTVISUALIZATION_NO_DISPLAY', 1: 'IPM_LANEASSIT_LEFTVISUALIZATION_LINE_TRACKING', 2: 'IPM_LANEASSIT_LEFTVISUALIZATION_INTERVENTION', 3: 'IPM_LANEASSIT_LEFTVISUALIZATION_WARNING'}, 'precision': 1.0, 'len': 2, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|3]', 'bit': 19, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
+void Ipm0x245245::set_p_ipm_laneassit_leftvisualization(uint8_t* data,
+    Ipm_0x245_245::Ipm_laneassit_leftvisualizationType ipm_laneassit_leftvisualization) {
+  int x = ipm_laneassit_leftvisualization;
+
+  Byte to_set(data + 2);
+  to_set.set_value(x, 2, 2);
 }
 
-// config detail: {'name': 'ipm_slastate', 'enum': {0: 'IPM_SLASTATE_OFF', 1: 'IPM_SLASTATE_FUSION_MODE', 2: 'IPM_SLASTATE_VISION_MODE', 3: 'IPM_SLASTATE_NAVIGATION_ONLY_MODE', 4: 'IPM_SLASTATE_DEFECT'}, 'precision': 1.0, 'len': 3, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|7]', 'bit': 28, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
-Ipm_0x245_245::Ipm_slastateType Ipm0x245245::ipm_slastate(const std::uint8_t* bytes, int32_t length) const {
-  Byte t0(bytes + 3);
-  int32_t x = t0.get_byte(2, 3);
 
-  Ipm_0x245_245::Ipm_slastateType ret =  static_cast<Ipm_0x245_245::Ipm_slastateType>(x);
-  return ret;
+Ipm0x245245* Ipm0x245245::set_ipm_laneassit_rightvisualization(
+    Ipm_0x245_245::Ipm_laneassit_rightvisualizationType ipm_laneassit_rightvisualization) {
+  ipm_laneassit_rightvisualization_ = ipm_laneassit_rightvisualization;
+  return this;
+ }
+
+// config detail: {'name': 'IPM_LaneAssit_RightVisualization', 'enum': {0: 'IPM_LANEASSIT_RIGHTVISUALIZATION_NO_DISPLAY', 1: 'IPM_LANEASSIT_RIGHTVISUALIZATION_LINE_TRACKING', 2: 'IPM_LANEASSIT_RIGHTVISUALIZATION_INTERVENTION', 3: 'IPM_LANEASSIT_RIGHTVISUALIZATION_WARNING'}, 'precision': 1.0, 'len': 2, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|3]', 'bit': 21, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
+void Ipm0x245245::set_p_ipm_laneassit_rightvisualization(uint8_t* data,
+    Ipm_0x245_245::Ipm_laneassit_rightvisualizationType ipm_laneassit_rightvisualization) {
+  int x = ipm_laneassit_rightvisualization;
+
+  Byte to_set(data + 2);
+  to_set.set_value(x, 4, 2);
 }
 
-// config detail: {'name': 'ipm_laneassit_status', 'enum': {0: 'IPM_LANEASSIT_STATUS_OFF', 1: 'IPM_LANEASSIT_STATUS_STANDBY', 2: 'IPM_LANEASSIT_STATUS_LDW_ACTIVE_LKA_STANDBY', 3: 'IPM_LANEASSIT_STATUS_LDW_STANDBY_LKA_ACTIVE', 4: 'IPM_LANEASSIT_STATUS_ACTIVE', 5: 'IPM_LANEASSIT_STATUS_FAULT', 6: 'IPM_LANEASSIT_STATUS_CAMERA_BLOCKED', 7: 'IPM_LANEASSIT_STATUS_CAMERA_UNCALIBRATED'}, 'precision': 1.0, 'len': 3, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|7]', 'bit': 31, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
-Ipm_0x245_245::Ipm_laneassit_statusType Ipm0x245245::ipm_laneassit_status(const std::uint8_t* bytes, int32_t length) const {
-  Byte t0(bytes + 3);
-  int32_t x = t0.get_byte(5, 3);
 
-  Ipm_0x245_245::Ipm_laneassit_statusType ret =  static_cast<Ipm_0x245_245::Ipm_laneassit_statusType>(x);
-  return ret;
+Ipm0x245245* Ipm0x245245::set_ipm_slaspdlimitunits(
+    Ipm_0x245_245::Ipm_slaspdlimitunitsType ipm_slaspdlimitunits) {
+  ipm_slaspdlimitunits_ = ipm_slaspdlimitunits;
+  return this;
+ }
+
+// config detail: {'name': 'IPM_SLASpdlimitUnits', 'enum': {0: 'IPM_SLASPDLIMITUNITS_UNKNOWN', 1: 'IPM_SLASPDLIMITUNITS_KMH', 2: 'IPM_SLASPDLIMITUNITS_MPH', 3: 'IPM_SLASPDLIMITUNITS_RESERVED'}, 'precision': 1.0, 'len': 2, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|3]', 'bit': 25, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
+void Ipm0x245245::set_p_ipm_slaspdlimitunits(uint8_t* data,
+    Ipm_0x245_245::Ipm_slaspdlimitunitsType ipm_slaspdlimitunits) {
+  int x = ipm_slaspdlimitunits;
+
+  Byte to_set(data + 3);
+  to_set.set_value(x, 0, 2);
 }
 
-// config detail: {'name': 'ipm_slaspdlimit', 'enum': {0: 'IPM_SLASPDLIMIT_NO_DISPLAY', 1: 'IPM_SLASPDLIMIT_SPL_CANCELLED', 2: 'IPM_SLASPDLIMIT_SPL_5', 3: 'IPM_SLASPDLIMIT_SPL_10', 4: 'IPM_SLASPDLIMIT_SPL_15', 5: 'IPM_SLASPDLIMIT_SPL_20', 6: 'IPM_SLASPDLIMIT_SPL_25', 7: 'IPM_SLASPDLIMIT_SPL_30', 8: 'IPM_SLASPDLIMIT_SPL_35', 9: 'IPM_SLASPDLIMIT_SPL_40', 10: 'IPM_SLASPDLIMIT_SPL_45', 11: 'IPM_SLASPDLIMIT_SPL_50', 12: 'IPM_SLASPDLIMIT_SPL_55', 13: 'IPM_SLASPDLIMIT_SPL_60', 14: 'IPM_SLASPDLIMIT_SPL_65', 15: 'IPM_SLASPDLIMIT_SPL_70', 16: 'IPM_SLASPDLIMIT_SPL_75', 17: 'IPM_SLASPDLIMIT_SPL_80', 18: 'IPM_SLASPDLIMIT_SPL_85', 19: 'IPM_SLASPDLIMIT_SPL_90', 20: 'IPM_SLASPDLIMIT_SPL_95', 21: 'IPM_SLASPDLIMIT_SPL_100', 22: 'IPM_SLASPDLIMIT_SPL_105', 23: 'IPM_SLASPDLIMIT_SPL_110', 24: 'IPM_SLASPDLIMIT_SPL_115', 25: 'IPM_SLASPDLIMIT_SPL_120', 26: 'IPM_SLASPDLIMIT_SPL_125', 27: 'IPM_SLASPDLIMIT_SPL_130'}, 'precision': 1.0, 'len': 8, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|255]', 'bit': 39, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
-Ipm_0x245_245::Ipm_slaspdlimitType Ipm0x245245::ipm_slaspdlimit(const std::uint8_t* bytes, int32_t length) const {
-  Byte t0(bytes + 4);
-  int32_t x = t0.get_byte(0, 8);
 
-  Ipm_0x245_245::Ipm_slaspdlimitType ret =  static_cast<Ipm_0x245_245::Ipm_slaspdlimitType>(x);
-  return ret;
+Ipm0x245245* Ipm0x245245::set_ipm_slastate(
+    Ipm_0x245_245::Ipm_slastateType ipm_slastate) {
+  ipm_slastate_ = ipm_slastate;
+  return this;
+ }
+
+// config detail: {'name': 'IPM_SLAState', 'enum': {0: 'IPM_SLASTATE_OFF', 1: 'IPM_SLASTATE_FUSION_MODE', 2: 'IPM_SLASTATE_VISION_MODE', 3: 'IPM_SLASTATE_NAVIGATION_ONLY_MODE', 4: 'IPM_SLASTATE_DEFECT'}, 'precision': 1.0, 'len': 3, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|7]', 'bit': 28, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
+void Ipm0x245245::set_p_ipm_slastate(uint8_t* data,
+    Ipm_0x245_245::Ipm_slastateType ipm_slastate) {
+  int x = ipm_slastate;
+
+  Byte to_set(data + 3);
+  to_set.set_value(x, 2, 3);
 }
 
-// config detail: {'name': 'ipm_hma_status', 'enum': {0: 'IPM_HMA_STATUS_OFF', 1: 'IPM_HMA_STATUS_PASSIVE', 2: 'IPM_HMA_STATUS_STANDBY', 3: 'IPM_HMA_STATUS_ACTIVE', 4: 'IPM_HMA_STATUS_FAULT', 5: 'IPM_HMA_STATUS_CAMERA_BLOCKED', 6: 'IPM_HMA_STATUS_RESERVED', 7: 'IPM_HMA_STATUS_RESERVED'}, 'precision': 1.0, 'len': 3, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|7]', 'bit': 42, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
-Ipm_0x245_245::Ipm_hma_statusType Ipm0x245245::ipm_hma_status(const std::uint8_t* bytes, int32_t length) const {
-  Byte t0(bytes + 5);
-  int32_t x = t0.get_byte(0, 3);
 
-  Ipm_0x245_245::Ipm_hma_statusType ret =  static_cast<Ipm_0x245_245::Ipm_hma_statusType>(x);
-  return ret;
+Ipm0x245245* Ipm0x245245::set_ipm_laneassit_status(
+    Ipm_0x245_245::Ipm_laneassit_statusType ipm_laneassit_status) {
+  ipm_laneassit_status_ = ipm_laneassit_status;
+  return this;
+ }
+
+// config detail: {'name': 'IPM_LaneAssit_Status', 'enum': {0: 'IPM_LANEASSIT_STATUS_OFF', 1: 'IPM_LANEASSIT_STATUS_STANDBY', 2: 'IPM_LANEASSIT_STATUS_LDW_ACTIVE_LKA_STANDBY', 3: 'IPM_LANEASSIT_STATUS_LDW_STANDBY_LKA_ACTIVE', 4: 'IPM_LANEASSIT_STATUS_ACTIVE', 5: 'IPM_LANEASSIT_STATUS_FAULT', 6: 'IPM_LANEASSIT_STATUS_CAMERA_BLOCKED', 7: 'IPM_LANEASSIT_STATUS_CAMERA_UNCALIBRATED'}, 'precision': 1.0, 'len': 3, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|7]', 'bit': 31, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
+void Ipm0x245245::set_p_ipm_laneassit_status(uint8_t* data,
+    Ipm_0x245_245::Ipm_laneassit_statusType ipm_laneassit_status) {
+  int x = ipm_laneassit_status;
+
+  Byte to_set(data + 3);
+  to_set.set_value(x, 5, 3);
 }
 
-// config detail: {'name': 'ipm_tjaica_status', 'enum': {0: 'IPM_TJAICA_STATUS_INACTIVE', 1: 'IPM_TJAICA_STATUS_ACTIVE'}, 'precision': 1.0, 'len': 1, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|1]', 'bit': 47, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
-Ipm_0x245_245::Ipm_tjaica_statusType Ipm0x245245::ipm_tjaica_status(const std::uint8_t* bytes, int32_t length) const {
-  Byte t0(bytes + 5);
-  int32_t x = t0.get_byte(7, 1);
 
-  Ipm_0x245_245::Ipm_tjaica_statusType ret =  static_cast<Ipm_0x245_245::Ipm_tjaica_statusType>(x);
-  return ret;
+Ipm0x245245* Ipm0x245245::set_ipm_slaspdlimit(
+    Ipm_0x245_245::Ipm_slaspdlimitType ipm_slaspdlimit) {
+  ipm_slaspdlimit_ = ipm_slaspdlimit;
+  return this;
+ }
+
+// config detail: {'name': 'IPM_SLASpdlimit', 'enum': {0: 'IPM_SLASPDLIMIT_NO_DISPLAY', 1: 'IPM_SLASPDLIMIT_SPL_CANCELLED', 2: 'IPM_SLASPDLIMIT_SPL_5', 3: 'IPM_SLASPDLIMIT_SPL_10', 4: 'IPM_SLASPDLIMIT_SPL_15', 5: 'IPM_SLASPDLIMIT_SPL_20', 6: 'IPM_SLASPDLIMIT_SPL_25', 7: 'IPM_SLASPDLIMIT_SPL_30', 8: 'IPM_SLASPDLIMIT_SPL_35', 9: 'IPM_SLASPDLIMIT_SPL_40', 10: 'IPM_SLASPDLIMIT_SPL_45', 11: 'IPM_SLASPDLIMIT_SPL_50', 12: 'IPM_SLASPDLIMIT_SPL_55', 13: 'IPM_SLASPDLIMIT_SPL_60', 14: 'IPM_SLASPDLIMIT_SPL_65', 15: 'IPM_SLASPDLIMIT_SPL_70', 16: 'IPM_SLASPDLIMIT_SPL_75', 17: 'IPM_SLASPDLIMIT_SPL_80', 18: 'IPM_SLASPDLIMIT_SPL_85', 19: 'IPM_SLASPDLIMIT_SPL_90', 20: 'IPM_SLASPDLIMIT_SPL_95', 21: 'IPM_SLASPDLIMIT_SPL_100', 22: 'IPM_SLASPDLIMIT_SPL_105', 23: 'IPM_SLASPDLIMIT_SPL_110', 24: 'IPM_SLASPDLIMIT_SPL_115', 25: 'IPM_SLASPDLIMIT_SPL_120', 26: 'IPM_SLASPDLIMIT_SPL_125', 27: 'IPM_SLASPDLIMIT_SPL_130'}, 'precision': 1.0, 'len': 8, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|255]', 'bit': 39, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
+void Ipm0x245245::set_p_ipm_slaspdlimit(uint8_t* data,
+    Ipm_0x245_245::Ipm_slaspdlimitType ipm_slaspdlimit) {
+  int x = ipm_slaspdlimit;
+
+  Byte to_set(data + 4);
+  to_set.set_value(x, 0, 8);
 }
 
-// config detail: {'name': 'rolling_counter_0x245', 'offset': 0.0, 'precision': 1.0, 'len': 4, 'is_signed_var': False, 'physical_range': '[0|15]', 'bit': 51, 'type': 'int', 'order': 'motorola', 'physical_unit': ''}
-int Ipm0x245245::rolling_counter_0x245(const std::uint8_t* bytes, int32_t length) const {
-  Byte t0(bytes + 6);
-  int32_t x = t0.get_byte(0, 4);
 
-  int ret = x;
-  return ret;
+Ipm0x245245* Ipm0x245245::set_ipm_hma_status(
+    Ipm_0x245_245::Ipm_hma_statusType ipm_hma_status) {
+  ipm_hma_status_ = ipm_hma_status;
+  return this;
+ }
+
+// config detail: {'name': 'IPM_HMA_Status', 'enum': {0: 'IPM_HMA_STATUS_OFF', 1: 'IPM_HMA_STATUS_PASSIVE', 2: 'IPM_HMA_STATUS_STANDBY', 3: 'IPM_HMA_STATUS_ACTIVE', 4: 'IPM_HMA_STATUS_FAULT', 5: 'IPM_HMA_STATUS_CAMERA_BLOCKED', 6: 'IPM_HMA_STATUS_RESERVED', 7: 'IPM_HMA_STATUS_RESERVED'}, 'precision': 1.0, 'len': 3, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|7]', 'bit': 42, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
+void Ipm0x245245::set_p_ipm_hma_status(uint8_t* data,
+    Ipm_0x245_245::Ipm_hma_statusType ipm_hma_status) {
+  int x = ipm_hma_status;
+
+  Byte to_set(data + 5);
+  to_set.set_value(x, 0, 3);
 }
 
-// config detail: {'name': 'ipm_ldwwarningtype', 'enum': {0: 'IPM_LDWWARNINGTYPE_AUDIBLE_WARNING_AND_WHEELSTEER_SHAKE', 1: 'IPM_LDWWARNINGTYPE_AUDIBLE_WARNING', 2: 'IPM_LDWWARNINGTYPE_WHEELSTEER_SHAKE', 3: 'IPM_LDWWARNINGTYPE_RESERVED'}, 'precision': 1.0, 'len': 2, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|3]', 'bit': 53, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
-Ipm_0x245_245::Ipm_ldwwarningtypeType Ipm0x245245::ipm_ldwwarningtype(const std::uint8_t* bytes, int32_t length) const {
-  Byte t0(bytes + 6);
-  int32_t x = t0.get_byte(4, 2);
 
-  Ipm_0x245_245::Ipm_ldwwarningtypeType ret =  static_cast<Ipm_0x245_245::Ipm_ldwwarningtypeType>(x);
-  return ret;
+Ipm0x245245* Ipm0x245245::set_ipm_tjaica_status(
+    Ipm_0x245_245::Ipm_tjaica_statusType ipm_tjaica_status) {
+  ipm_tjaica_status_ = ipm_tjaica_status;
+  return this;
+ }
+
+// config detail: {'name': 'IPM_TJAICA_Status', 'enum': {0: 'IPM_TJAICA_STATUS_INACTIVE', 1: 'IPM_TJAICA_STATUS_ACTIVE'}, 'precision': 1.0, 'len': 1, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|1]', 'bit': 47, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
+void Ipm0x245245::set_p_ipm_tjaica_status(uint8_t* data,
+    Ipm_0x245_245::Ipm_tjaica_statusType ipm_tjaica_status) {
+  int x = ipm_tjaica_status;
+
+  Byte to_set(data + 5);
+  to_set.set_value(x, 7, 1);
 }
 
-// config detail: {'name': 'ipm_laneassit_handsonreq', 'enum': {0: 'IPM_LANEASSIT_HANDSONREQ_INACTIVE', 1: 'IPM_LANEASSIT_HANDSONREQ_ACTIVE'}, 'precision': 1.0, 'len': 1, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|1]', 'bit': 54, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
-Ipm_0x245_245::Ipm_laneassit_handsonreqType Ipm0x245245::ipm_laneassit_handsonreq(const std::uint8_t* bytes, int32_t length) const {
-  Byte t0(bytes + 6);
-  int32_t x = t0.get_byte(6, 1);
 
-  Ipm_0x245_245::Ipm_laneassit_handsonreqType ret =  static_cast<Ipm_0x245_245::Ipm_laneassit_handsonreqType>(x);
-  return ret;
+Ipm0x245245* Ipm0x245245::set_rolling_counter_0x245(
+    int rolling_counter_0x245) {
+  rolling_counter_0x245_ = rolling_counter_0x245;
+  return this;
+ }
+
+// config detail: {'name': 'Rolling_counter_0x245', 'offset': 0.0, 'precision': 1.0, 'len': 4, 'is_signed_var': False, 'physical_range': '[0|15]', 'bit': 51, 'type': 'int', 'order': 'motorola', 'physical_unit': ''}
+void Ipm0x245245::set_p_rolling_counter_0x245(uint8_t* data,
+    int rolling_counter_0x245) {
+  rolling_counter_0x245_++;
+  rolling_counter_0x245_=rolling_counter_0x245_<=15?rolling_counter_0x245_:0;
+  rolling_counter_0x245_ = ProtocolData::BoundedValue(0, 15, rolling_counter_0x245_);
+  int x = rolling_counter_0x245_;
+
+  Byte to_set(data + 6);
+  to_set.set_value(x, 0, 4);
 }
 
-// config detail: {'name': 'ipm_hma_highbeamreq', 'enum': {0: 'IPM_HMA_HIGHBEAMREQ_NO_REQUEST', 1: 'IPM_HMA_HIGHBEAMREQ_HIGH_BEAM_REQUEST'}, 'precision': 1.0, 'len': 1, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|1]', 'bit': 55, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
-Ipm_0x245_245::Ipm_hma_highbeamreqType Ipm0x245245::ipm_hma_highbeamreq(const std::uint8_t* bytes, int32_t length) const {
-  Byte t0(bytes + 6);
-  int32_t x = t0.get_byte(7, 1);
 
-  Ipm_0x245_245::Ipm_hma_highbeamreqType ret =  static_cast<Ipm_0x245_245::Ipm_hma_highbeamreqType>(x);
-  return ret;
+Ipm0x245245* Ipm0x245245::set_ipm_ldwwarningtype(
+    Ipm_0x245_245::Ipm_ldwwarningtypeType ipm_ldwwarningtype) {
+  ipm_ldwwarningtype_ = ipm_ldwwarningtype;
+  return this;
+ }
+
+// config detail: {'name': 'IPM_LDWWarningType', 'enum': {0: 'IPM_LDWWARNINGTYPE_AUDIBLE_WARNING_AND_WHEELSTEER_SHAKE', 1: 'IPM_LDWWARNINGTYPE_AUDIBLE_WARNING', 2: 'IPM_LDWWARNINGTYPE_WHEELSTEER_SHAKE', 3: 'IPM_LDWWARNINGTYPE_RESERVED'}, 'precision': 1.0, 'len': 2, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|3]', 'bit': 53, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
+void Ipm0x245245::set_p_ipm_ldwwarningtype(uint8_t* data,
+    Ipm_0x245_245::Ipm_ldwwarningtypeType ipm_ldwwarningtype) {
+  int x = ipm_ldwwarningtype;
+
+  Byte to_set(data + 6);
+  to_set.set_value(x, 4, 2);
 }
 
-// config detail: {'name': 'checksum_0x245', 'offset': 0.0, 'precision': 1.0, 'len': 8, 'is_signed_var': False, 'physical_range': '[0|255]', 'bit': 63, 'type': 'int', 'order': 'motorola', 'physical_unit': ''}
-int Ipm0x245245::checksum_0x245(const std::uint8_t* bytes, int32_t length) const {
-  Byte t0(bytes + 7);
-  int32_t x = t0.get_byte(0, 8);
 
-  int ret = x;
-  return ret;
+Ipm0x245245* Ipm0x245245::set_ipm_laneassit_handsonreq(
+    Ipm_0x245_245::Ipm_laneassit_handsonreqType ipm_laneassit_handsonreq) {
+  ipm_laneassit_handsonreq_ = ipm_laneassit_handsonreq;
+  return this;
+ }
+
+// config detail: {'name': 'IPM_LaneAssit_HandsonReq', 'enum': {0: 'IPM_LANEASSIT_HANDSONREQ_INACTIVE', 1: 'IPM_LANEASSIT_HANDSONREQ_ACTIVE'}, 'precision': 1.0, 'len': 1, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|1]', 'bit': 54, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
+void Ipm0x245245::set_p_ipm_laneassit_handsonreq(uint8_t* data,
+    Ipm_0x245_245::Ipm_laneassit_handsonreqType ipm_laneassit_handsonreq) {
+  int x = ipm_laneassit_handsonreq;
+
+  Byte to_set(data + 6);
+  to_set.set_value(x, 6, 1);
 }
 
-// config detail: {'name': 'ipm_laneassit_torquereq', 'offset': -10.24, 'precision': 0.01, 'len': 11, 'is_signed_var': False, 'physical_range': '[-10.24|10.22]', 'bit': 7, 'type': 'double', 'order': 'motorola', 'physical_unit': 'Nm'}
-double Ipm0x245245::ipm_laneassit_torquereq(const std::uint8_t* bytes, int32_t length) const {
-  Byte t0(bytes + 0);
-  int32_t x = t0.get_byte(0, 8);
 
-  Byte t1(bytes + 1);
-  int32_t t = t1.get_byte(5, 3);
-  x <<= 3;
-  x |= t;
+Ipm0x245245* Ipm0x245245::set_ipm_hma_highbeamreq(
+    Ipm_0x245_245::Ipm_hma_highbeamreqType ipm_hma_highbeamreq) {
+  ipm_hma_highbeamreq_ = ipm_hma_highbeamreq;
+  return this;
+ }
 
-  double ret = x * 0.010000 + -10.240000;
-  return ret;
+// config detail: {'name': 'IPM_HMA_HighbeamReq', 'enum': {0: 'IPM_HMA_HIGHBEAMREQ_NO_REQUEST', 1: 'IPM_HMA_HIGHBEAMREQ_HIGH_BEAM_REQUEST'}, 'precision': 1.0, 'len': 1, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|1]', 'bit': 55, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
+void Ipm0x245245::set_p_ipm_hma_highbeamreq(uint8_t* data,
+    Ipm_0x245_245::Ipm_hma_highbeamreqType ipm_hma_highbeamreq) {
+  int x = ipm_hma_highbeamreq;
+
+  Byte to_set(data + 6);
+  to_set.set_value(x, 7, 1);
 }
 
-// config detail: {'name': 'ipm_laneassittype', 'enum': {0: 'IPM_LANEASSITTYPE_UNAVAILABLE', 1: 'IPM_LANEASSITTYPE_LDW', 2: 'IPM_LANEASSITTYPE_LKA', 3: 'IPM_LANEASSITTYPE_LDW_LKA', 4: 'IPM_LANEASSITTYPE_TJA_ICA', 5: 'IPM_LANEASSITTYPE_TJA_ICA_LDW', 6: 'IPM_LANEASSITTYPE_RESERVED'}, 'precision': 1.0, 'len': 3, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|7]', 'bit': 8, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
-Ipm_0x245_245::Ipm_laneassittypeType Ipm0x245245::ipm_laneassittype(const std::uint8_t* bytes, int32_t length) const {
-  Byte t0(bytes + 1);
-  int32_t x = t0.get_byte(0, 1);
 
-  Byte t1(bytes + 2);
-  int32_t t = t1.get_byte(6, 2);
-  x <<= 2;
-  x |= t;
+Ipm0x245245* Ipm0x245245::set_checksum_0x245(
+    int checksum_0x245) {
+  checksum_0x245_ = checksum_0x245;
+  return this;
+ }
 
-  Ipm_0x245_245::Ipm_laneassittypeType ret =  static_cast<Ipm_0x245_245::Ipm_laneassittypeType>(x);
-  return ret;
+// config detail: {'name': 'Checksum_0x245', 'offset': 0.0, 'precision': 1.0, 'len': 8, 'is_signed_var': False, 'physical_range': '[0|255]', 'bit': 63, 'type': 'int', 'order': 'motorola', 'physical_unit': ''}
+void Ipm0x245245::set_p_checksum_0x245(uint8_t* data,
+    int checksum_0x245) {
+  checksum_0x245 = (data[0]^data[1]^data[2]^data[3]^data[4]^data[5]^data[6]);
+  checksum_0x245 = ProtocolData::BoundedValue(0, 255, checksum_0x245);
+  int x = checksum_0x245;
+
+  Byte to_set(data + 7);
+  to_set.set_value(x, 0, 8);
 }
 
-// config detail: {'name': 'ipm_laneassit_warningvibration', 'enum': {0: 'IPM_LANEASSIT_WARNINGVIBRATION_INACTIVE', 1: 'IPM_LANEASSIT_WARNINGVIBRATION_ACTIVE'}, 'precision': 1.0, 'len': 1, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|1]', 'bit': 9, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
-Ipm_0x245_245::Ipm_laneassit_warningvibrationType Ipm0x245245::ipm_laneassit_warningvibration(const std::uint8_t* bytes, int32_t length) const {
-  Byte t0(bytes + 1);
-  int32_t x = t0.get_byte(1, 1);
 
-  Ipm_0x245_245::Ipm_laneassit_warningvibrationType ret =  static_cast<Ipm_0x245_245::Ipm_laneassit_warningvibrationType>(x);
-  return ret;
+Ipm0x245245* Ipm0x245245::set_ipm_laneassit_torquereq(
+    double ipm_laneassit_torquereq) {
+  ipm_laneassit_torquereq_ = ipm_laneassit_torquereq;
+  return this;
+ }
+
+// config detail: {'name': 'IPM_LaneAssit_TorqueReq', 'enum': {2047: 'IPM_LANEASSIT_TORQUEREQ_INVALID'}, 'precision': 0.01, 'len': 11, 'is_signed_var': False, 'offset': -10.24, 'physical_range': '[-10.24|10.22]', 'bit': 7, 'type': 'enum', 'order': 'motorola', 'physical_unit': 'Nm'}
+void Ipm0x245245::set_p_ipm_laneassit_torquereq(uint8_t* data,
+    double ipm_laneassit_torquereq) {
+  int x = (ipm_laneassit_torquereq - -10.240000) / 0.010000;
+  uint8_t t = 0;
+
+  t = x & 0x7;
+  Byte to_set0(data + 1);
+  to_set0.set_value(t, 5, 3);
+  x >>= 3;
+
+  t = x & 0xFF;
+  Byte to_set1(data + 0);
+  to_set1.set_value(t, 0, 8);
 }
+
+
+Ipm0x245245* Ipm0x245245::set_ipm_laneassittype(
+    Ipm_0x245_245::Ipm_laneassittypeType ipm_laneassittype) {
+  ipm_laneassittype_ = ipm_laneassittype;
+  return this;
+ }
+
+// config detail: {'name': 'IPM_LaneAssitType', 'enum': {0: 'IPM_LANEASSITTYPE_UNAVAILABLE', 1: 'IPM_LANEASSITTYPE_LDW', 2: 'IPM_LANEASSITTYPE_LKA', 3: 'IPM_LANEASSITTYPE_LDW_LKA', 4: 'IPM_LANEASSITTYPE_TJA_ICA', 5: 'IPM_LANEASSITTYPE_TJA_ICA_LDW', 6: 'IPM_LANEASSITTYPE_RESERVED'}, 'precision': 1.0, 'len': 3, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|7]', 'bit': 8, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
+void Ipm0x245245::set_p_ipm_laneassittype(uint8_t* data,
+    Ipm_0x245_245::Ipm_laneassittypeType ipm_laneassittype) {
+  int x = ipm_laneassittype;
+  uint8_t t = 0;
+
+  t = x & 0x3;
+  Byte to_set0(data + 2);
+  to_set0.set_value(t, 6, 2);
+  x >>= 2;
+
+  t = x & 0x1;
+  Byte to_set1(data + 1);
+  to_set1.set_value(t, 0, 1);
+}
+
+
+Ipm0x245245* Ipm0x245245::set_ipm_laneassit_warningvibration(
+    Ipm_0x245_245::Ipm_laneassit_warningvibrationType ipm_laneassit_warningvibration) {
+  ipm_laneassit_warningvibration_ = ipm_laneassit_warningvibration;
+  return this;
+ }
+
+// config detail: {'name': 'IPM_LaneAssit_WarningVibration', 'enum': {0: 'IPM_LANEASSIT_WARNINGVIBRATION_INACTIVE', 1: 'IPM_LANEASSIT_WARNINGVIBRATION_ACTIVE'}, 'precision': 1.0, 'len': 1, 'is_signed_var': False, 'offset': 0.0, 'physical_range': '[0|1]', 'bit': 9, 'type': 'enum', 'order': 'motorola', 'physical_unit': ''}
+void Ipm0x245245::set_p_ipm_laneassit_warningvibration(uint8_t* data,
+    Ipm_0x245_245::Ipm_laneassit_warningvibrationType ipm_laneassit_warningvibration) {
+  int x = ipm_laneassit_warningvibration;
+
+  Byte to_set(data + 1);
+  to_set.set_value(x, 1, 1);
+}
+
 }  // namespace cx75
 }  // namespace canbus
 }  // namespace jmc_auto

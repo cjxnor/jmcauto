@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,13 +18,12 @@
  * @file quintic_spiral_path.h
  **/
 
-#ifndef MODULES_PLANNING_MATH_CURVE1D_QUINTIC_SPIRAL_PATH_H_
-#define MODULES_PLANNING_MATH_CURVE1D_QUINTIC_SPIRAL_PATH_H_
+#pragma once
 
-#include <cmath>
 #include <utility>
 
-#include "glog/logging.h"
+//#include "cyber/common/log.h"
+#include "modules/common/log.h"
 #include "modules/common/math/angle.h"
 #include "modules/common/math/integral.h"
 #include "modules/planning/math/curve1d/quintic_polynomial_curve1d.h"
@@ -48,7 +47,7 @@ class QuinticSpiralPath : public QuinticPolynomialCurve1d {
                     const double kappa1, const double dkappa1,
                     const double delta_s);
 
-  template <std::size_t N>
+  template <size_t N>
   double ComputeCartesianDeviationX(const double s) const {
     auto cos_theta = [this](const double s) {
       const auto a = Evaluate(0, s);
@@ -57,7 +56,7 @@ class QuinticSpiralPath : public QuinticPolynomialCurve1d {
     return common::math::IntegrateByGaussLegendre<N>(cos_theta, 0.0, s);
   }
 
-  template <std::size_t N>
+  template <size_t N>
   double ComputeCartesianDeviationY(const double s) const {
     auto sin_theta = [this](const double s) {
       const auto a = Evaluate(0, s);
@@ -66,15 +65,15 @@ class QuinticSpiralPath : public QuinticPolynomialCurve1d {
     return common::math::IntegrateByGaussLegendre<N>(sin_theta, 0.0, s);
   }
 
-  template <std::size_t N>
+  template <size_t N>
   std::pair<double, double> DeriveCartesianDeviation(
-      const std::size_t param_index) const {
+      const size_t param_index) const {
     auto gauss_points = common::math::GetGaussLegendrePoints<N>();
     std::array<double, N> x = gauss_points.first;
     std::array<double, N> w = gauss_points.second;
 
     std::pair<double, double> cartesian_deviation = {0.0, 0.0};
-    for (std::size_t i = 0; i < N; ++i) {
+    for (size_t i = 0; i < N; ++i) {
       double r = 0.5 * x[i] + 0.5;
       auto curr_theta = Evaluate(0, r * param_);
       double derived_theta = DeriveTheta(param_index, r);
@@ -88,7 +87,7 @@ class QuinticSpiralPath : public QuinticPolynomialCurve1d {
     cartesian_deviation.second *= param_ * 0.5;
 
     if (param_index == DELTA_S) {
-      for (std::size_t i = 0; i < N; ++i) {
+      for (size_t i = 0; i < N; ++i) {
         double r = 0.5 * x[i] + 0.5;
         auto theta_angle = Evaluate(0, r * param_);
 
@@ -99,25 +98,25 @@ class QuinticSpiralPath : public QuinticPolynomialCurve1d {
     return cartesian_deviation;
   }
 
-  double DeriveKappaDerivative(const std::size_t param_index,
+  double DeriveKappaDerivative(const size_t param_index,
                                const double ratio) const;
 
-  double DeriveDKappaDerivative(const std::size_t param_index,
+  double DeriveDKappaDerivative(const size_t param_index,
                                 const double ratio) const;
 
-  double DeriveD2KappaDerivative(const std::size_t param_index,
+  double DeriveD2KappaDerivative(const size_t param_index,
                                  const double r) const;
 
-  static const std::size_t THETA0 = 0;
-  static const std::size_t KAPPA0 = 1;
-  static const std::size_t DKAPPA0 = 2;
-  static const std::size_t THETA1 = 3;
-  static const std::size_t KAPPA1 = 4;
-  static const std::size_t DKAPPA1 = 5;
-  static const std::size_t DELTA_S = 6;
+  static const size_t THETA0 = 0;
+  static const size_t KAPPA0 = 1;
+  static const size_t DKAPPA0 = 2;
+  static const size_t THETA1 = 3;
+  static const size_t KAPPA1 = 4;
+  static const size_t DKAPPA1 = 5;
+  static const size_t DELTA_S = 6;
 
  private:
-  double DeriveTheta(const std::size_t param_index,
+  double DeriveTheta(const size_t param_index,
                      const double delta_s_ratio) const;
 
   std::array<std::array<double, 7>, 6> coef_deriv_;
@@ -125,5 +124,3 @@ class QuinticSpiralPath : public QuinticPolynomialCurve1d {
 
 }  // namespace planning
 }  // namespace jmc_auto
-
-#endif /* MODULES_PLANNING_MATH_CURVE1D_QUINTIC_SPIRAL_PATH_H_ */

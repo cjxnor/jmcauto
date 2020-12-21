@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2018 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2018 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,12 +20,8 @@
 
 #include "modules/planning/common/trajectory/discretized_trajectory.h"
 
-#include <iostream>
-#include <string>
-
+#include "cyber/common/file.h"
 #include "gtest/gtest.h"
-
-#include "modules/common/util/file.h"
 
 namespace jmc_auto {
 namespace planning {
@@ -34,8 +30,8 @@ TEST(basic_test, DiscretizedTrajectory) {
   const std::string path_of_standard_trajectory =
       "modules/planning/testdata/trajectory_data/standard_trajectory.pb.txt";
   ADCTrajectory trajectory;
-  EXPECT_TRUE(
-      common::util::GetProtoFromFile(path_of_standard_trajectory, &trajectory));
+  EXPECT_TRUE(cyber::common::GetProtoFromFile(path_of_standard_trajectory,
+                                              &trajectory));
   DiscretizedTrajectory discretized_trajectory(trajectory);
   EXPECT_DOUBLE_EQ(discretized_trajectory.GetTemporalLength(),
                    7.9999999999999885);
@@ -47,10 +43,10 @@ TEST(basic_test, DiscretizedTrajectory) {
   EXPECT_DOUBLE_EQ(p1.relative_time(), 4.0);
   EXPECT_DOUBLE_EQ(p1.v(), 5.4412586837131443);
 
-  int k1 = discretized_trajectory.QueryLowerBoundPoint(2.12);
+  auto k1 = discretized_trajectory.QueryLowerBoundPoint(2.12);
   EXPECT_EQ(k1, 62);
 
-  int k2 = discretized_trajectory.QueryNearestPoint({587264.0, 4140966.2});
+  auto k2 = discretized_trajectory.QueryNearestPoint({587264.0, 4140966.2});
   EXPECT_EQ(k2, 80);
 
   EXPECT_EQ(discretized_trajectory.NumOfPoints(), 121);

@@ -29,8 +29,8 @@ DEFINE_bool(is_control_test_mode, false, "True to run control in test mode");
 DEFINE_double(control_test_duration, -1.0,
               "Control testing duration in seconds. This number is will not "
               "take effect if negative");
-DEFINE_bool(use_preview_speed_for_table, false,
-            "True to use preview speed for table lookup");
+//DEFINE_bool(use_preview_speed_for_table, false,
+ //           "True to use preview speed for table lookup");
 
 DEFINE_bool(enable_input_timestamp_check, true,
             "True to enable input timestamp delay check");
@@ -45,7 +45,7 @@ DEFINE_int32(max_planning_miss_num, 20,
 DEFINE_double(max_acceleration_when_stopped, 0.01,
               "max acceleration can be observed when vehicle is stopped");
 
-DEFINE_double(steer_angle_rate, 100.0,
+DEFINE_double(steer_angle_rate, 80.0,
               "Steer angle change rate in percentage.");
 DEFINE_bool(enable_gain_scheduler, false,
             "Enable gain scheduler for higher vehicle speed");
@@ -56,9 +56,13 @@ DEFINE_bool(enable_slope_offset, false, "Enable slope offset compensation");
 DEFINE_double(lock_steer_speed, 0.081,
               "Minimum speed to lock the steer, in m/s");
 
-DEFINE_bool(enable_navigation_mode_handlilng, false,
-            "Enable special handling for navigation mode");
+//DEFINE_bool(enable_navigation_mode_handlilng, false,
+//            "Enable special handling for navigation mode");
 
 DEFINE_bool(enable_persistent_estop, false,
             "True to persistent keep estop status, "
             "pad reset can reset the estop status.");
+DEFINE_bool(enable_steering_calibration_compensate,true,"true to compensate steeing calibration") ;
+DEFINE_double(steering_calibration_coeff, 1.0, "the coeff of steering calibration");
+DEFINE_double(max_abs_speed_when_stopped, 0.01, "Stop speed");
+DEFINE_double(stop_path_remain, 0.3, "Stop path remain");

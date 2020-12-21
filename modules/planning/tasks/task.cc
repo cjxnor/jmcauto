@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -27,15 +27,20 @@ namespace planning {
 
 using jmc_auto::common::Status;
 
-Task::Task(const std::string& name) : name_(name) {}
+Task::Task(const TaskConfig& config) : config_(config) {
+  name_ = TaskConfig::TaskType_Name(config_.task_type());
+}
 
 const std::string& Task::Name() const { return name_; }
-
-bool Task::Init(const PlanningConfig&) { return true; }
 
 Status Task::Execute(Frame* frame, ReferenceLineInfo* reference_line_info) {
   frame_ = frame;
   reference_line_info_ = reference_line_info;
+  return Status::OK();
+}
+
+Status Task::Execute(Frame* frame) {
+  frame_ = frame;
   return Status::OK();
 }
 

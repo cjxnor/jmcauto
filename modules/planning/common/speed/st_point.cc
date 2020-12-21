@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,8 +20,6 @@
 
 #include "modules/planning/common/speed/st_point.h"
 
-#include <iomanip>
-
 #include "modules/common/util/string_util.h"
 
 namespace jmc_auto {
@@ -37,9 +35,9 @@ double STPoint::s() const { return y_; }
 
 double STPoint::t() const { return x_; }
 
-void STPoint::set_s(const double s) { return set_y(s); }
+void STPoint::set_s(const double s) { y_ = s; }
 
-void STPoint::set_t(const double t) { return set_x(t); }
+void STPoint::set_t(const double t) { x_ = t; }
 
 std::string STPoint::DebugString() const {
   return StringPrintf("{ \"s\" : %.6f, \"t\" : %.6f }", s(), t());

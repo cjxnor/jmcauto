@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -22,15 +22,14 @@
  *           P is the kernel of k-th smooth kernel
  **/
 
-#ifndef MODULES_PLANNING_MATH_SMOOTHING_SPLINE_SPLINE_SEG_KERNEL_H_
-#define MODULES_PLANNING_MATH_SMOOTHING_SPLINE_SPLINE_SEG_KERNEL_H_
+#pragma once
 
-#include <cstddef>
 #include <string>
 
 #include "Eigen/Core"
 
-#include "modules/common/macro.h"
+//#include "cyber/common/macros.h"
+#include "modules/common/macros.h"
 
 namespace jmc_auto {
 namespace planning {
@@ -67,10 +66,8 @@ class SplineSegKernel {
   Eigen::MatrixXd kernel_second_order_derivative_;
   Eigen::MatrixXd kernel_third_order_derivative_;
 
-  DECLARE_SINGLETON(SplineSegKernel);
+  DECLARE_SINGLETON_PTR(SplineSegKernel)
 };
 
 }  // namespace planning
 }  // namespace jmc_auto
-
-#endif  // MODULES_PLANNING_MATH_SMOOTHING_SPLINE_SPLINE_SEG_KERNEL_H_

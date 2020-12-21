@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,8 +20,7 @@
 
 #include "modules/planning/common/trajectory/publishable_trajectory.h"
 
-#include <utility>
-
+//#include "cyber/common/log.h"
 #include "modules/common/log.h"
 
 namespace jmc_auto {
@@ -43,10 +42,9 @@ void PublishableTrajectory::PopulateTrajectoryProtobuf(
     ADCTrajectory* trajectory_pb) const {
   CHECK_NOTNULL(trajectory_pb);
   trajectory_pb->mutable_header()->set_timestamp_sec(header_time_);
-  trajectory_pb->mutable_trajectory_point()->CopyFrom(
-      {trajectory_points_.begin(), trajectory_points_.end()});
-  if (!trajectory_points_.empty()) {
-    const auto& last_tp = trajectory_points_.back();
+  trajectory_pb->mutable_trajectory_point()->CopyFrom({begin(), end()});
+  if (!empty()) {
+    const auto& last_tp = back();
     trajectory_pb->set_total_path_length(last_tp.path_point().s());
     trajectory_pb->set_total_path_time(last_tp.relative_time());
   }

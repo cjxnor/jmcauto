@@ -75,6 +75,9 @@ class HDMapImpl {
       std::unordered_map<std::string, std::shared_ptr<RoadInfo>>;
   using ParkingSpaceTable =
       std::unordered_map<std::string, std::shared_ptr<ParkingSpaceInfo>>;
+  using PNCJunctionTable =
+      std::unordered_map<std::string, std::shared_ptr<PNCJunctionInfo>>;
+
 
  public:
   /**
@@ -102,6 +105,7 @@ class HDMapImpl {
   OverlapInfoConstPtr GetOverlapById(const Id& id) const;
   RoadInfoConstPtr GetRoadById(const Id& id) const;
   ParkingSpaceInfoConstPtr GetParkingSpaceById(const Id& id) const;
+  PNCJunctionInfoConstPtr GetPNCJunctionById(const Id& id) const;
 
   /**
    * @brief get all lanes in certain range
@@ -121,6 +125,18 @@ class HDMapImpl {
    */
   int GetJunctions(const jmc_auto::common::PointENU& point, double distance,
                    std::vector<JunctionInfoConstPtr>* junctions) const;
+
+  /**
+   * @brief get all pnc junctions in certain range
+   * @param point the central point of the range
+   * @param distance the search radius
+   * @param junctions store all junctions in target range
+   * @return 0:success, otherwise failed
+   */
+  int GetPNCJunctions(
+      const jmc_auto::common::PointENU& point, double distance,
+      std::vector<PNCJunctionInfoConstPtr>* pnc_junctions) const;
+
   /**
    * @brief get all crosswalks in certain range
    * @param point the central point of the range
@@ -249,6 +265,17 @@ class HDMapImpl {
                         std::vector<RoadROIBoundaryPtr>* road_boundaries,
                         std::vector<JunctionBoundaryPtr>* junctions) const;
   /**
+   * @brief get all road boundaries and junctions within certain range
+   * @param point the target position
+   * @param radius the search radius
+   * @param road_boundaries the roads' boundaries
+   * @param junctions the junctions
+   * @return 0:success, otherwise failed
+   */
+  int GetRoadBoundaries(const jmc_auto::common::PointENU& point, double radius,
+                        std::vector<RoadRoiPtr>* road_boundaries,
+                        std::vector<JunctionInfoConstPtr>* junctions) const;
+  /**
    * @brief get forward nearest signals within certain range on the lane
    *        if there are two signals related to one stop line,
    *        return both signals.
@@ -301,6 +328,9 @@ class HDMapImpl {
                        double distance,
                        std::vector<ParkingSpaceInfoConstPtr>*
                        parking_spaces) const;
+  int GetPNCJunctions(
+      const jmc_auto::common::math::Vec2d& point, double distance,
+      std::vector<PNCJunctionInfoConstPtr>* pnc_junctions) const;
   int GetNearestLane(const jmc_auto::common::math::Vec2d& point,
                      LaneInfoConstPtr* nearest_lane, double* nearest_s,
                      double* nearest_l) const;
@@ -357,6 +387,7 @@ class HDMapImpl {
   OverlapTable overlap_table_;
   RoadTable road_table_;
   ParkingSpaceTable parking_space_table_;
+  PNCJunctionTable pnc_junction_table_;
 
   std::vector<LaneSegmentBox> lane_segment_boxes_;
   std::unique_ptr<LaneSegmentKDTree> lane_segment_kdtree_;
@@ -384,6 +415,7 @@ class HDMapImpl {
 
   std::vector<ParkingSpacePolygonBox> parking_space_polygon_boxes_;
   std::unique_ptr<ParkingSpacePolygonKDTree> parking_space_polygon_kdtree_;
+  std::unique_ptr<PNCJunctionPolygonKDTree> pnc_junction_polygon_kdtree_;
 };
 
 }  // namespace hdmap

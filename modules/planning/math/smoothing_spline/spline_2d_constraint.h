@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,10 +18,10 @@
  * @file spline_2d_constraint.h
  **/
 
-#ifndef MODULES_PLANNING_SMOOTHING_SPLINE_SPLINE_2D_CONSTRAINT_H_
-#define MODULES_PLANNING_SMOOTHING_SPLINE_SPLINE_2D_CONSTRAINT_H_
+#pragma once
 
 #include <vector>
+
 #include "Eigen/Core"
 
 #include "modules/common/math/vec2d.h"
@@ -81,16 +81,16 @@ class Spline2dConstraint {
                                          const double dddy);
   bool AddPointAngleConstraint(const double t, const double angle);
 
-  // guarantee upto values are joint
+  // guarantee up to values are joint
   bool AddSmoothConstraint();
 
-  // guarantee upto derivative are joint
+  // guarantee up to derivative are joint
   bool AddDerivativeSmoothConstraint();
 
-  // guarantee upto second order derivative are joint
+  // guarantee up to second order derivative are joint
   bool AddSecondDerivativeSmoothConstraint();
 
-  // guarantee upto third order derivative are joint
+  // guarantee up to third order derivative are joint
   bool AddThirdDerivativeSmoothConstraint();
 
   /**
@@ -128,5 +128,3 @@ class Spline2dConstraint {
 
 }  // namespace planning
 }  // namespace jmc_auto
-
-#endif  // MODULES_PLANNING_SMOOTHING_SPLINE_SPLINE_2D_CONSTRAINT_H_

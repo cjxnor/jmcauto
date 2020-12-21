@@ -164,7 +164,7 @@ new_local_repository(
 new_local_repository(
     name = "local_integ",
     build_file = "third_party/local_integ.BUILD",
-    path = "/usr/local/apollo/local_integ",
+    path = "third_party/local_integ",
 )
 
 # Proj.4
@@ -194,14 +194,14 @@ http_archive(
 new_local_repository(
     name = "jsoncpp",
     build_file = "third_party/jsoncpp.BUILD",
-    path = "/usr/local/apollo/jsoncpp/",
+    path = "/usr/local/jmc_auto/jsoncpp/",
 )
 
 #adv_plat
 new_local_repository(
     name = "adv_plat",
     build_file = "third_party/adv_plat.BUILD",
-    path = "/usr/local/apollo/adv_plat",
+    path = "/usr/local/jmc_auto/adv_plat",
 )
 
 # websocket++/websocketpp
@@ -315,7 +315,7 @@ new_local_repository(
 new_local_repository(
     name = "boost",
     build_file = "third_party/boost.BUILD",
-    path = "/usr/local/apollo/boost/include",
+    path = "/usr/local/jmc_auto/boost/include",
 )
 
 # OSQP
@@ -337,4 +337,12 @@ http_archive(
      name = "com_google_absl",
      strip_prefix = "abseil-cpp-20180600",
      url = "file:///home/tmp/abseil-cpp-20180600.tar.gz",
+)
+
+# ad-rss-lib
+new_http_archive(
+    name = "ad_rss_lib",
+    build_file = "third_party/rss_lib.BUILD",
+    strip_prefix = "ad-rss-lib-1.1.0",
+    url = "file:///home/tmp/ad_rss_lib-1.1.0.tar.gz",
 )

@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,13 +18,9 @@
  * @file
  **/
 
-#include <memory>
-#include <unordered_map>
-#include <vector>
-
 #include "gtest/gtest.h"
 
-#include "modules/common/util/util.h"
+#include "modules/common/util/future.h"
 #include "modules/planning/common/indexed_queue.h"
 
 namespace jmc_auto {

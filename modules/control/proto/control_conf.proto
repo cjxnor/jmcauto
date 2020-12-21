@@ -12,7 +12,6 @@ message ControlConf {
     LAT_CONTROLLER = 0;
     LON_CONTROLLER = 1;
   };
-
   optional double control_period = 1;
   optional double max_planning_interval_sec = 2;
   optional double max_planning_delay_threshold = 3;
@@ -20,7 +19,7 @@ message ControlConf {
   optional jmc_auto.canbus.Chassis.DrivingMode driving_mode = 4;
   // 0: stop, at first should stop, then receive pad msg to start
   optional jmc_auto.control.DrivingAction action = 5;
-  optional double soft_estop_brake = 6;
+  optional double soft_estop_brake_acceleration = 6;
   repeated ControllerType active_controllers = 7;
   optional int32 max_steering_percentage_allowed = 8;
   optional double max_status_interval_sec = 9;
