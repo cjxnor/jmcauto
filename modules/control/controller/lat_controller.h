@@ -127,7 +127,7 @@ class LatController : public Controller {
 
   // vehicle parameter
   common::VehicleParam vehicle_param_;
-  std::unique_ptr<Interpolation2D> steer_torque_interpolation_;
+  std::unique_ptr<Interpolation1D> steer_torque_interpolation_;
 
   // a proxy to analyze the planning trajectory
   TrajectoryAnalyzer trajectory_analyzer_;
