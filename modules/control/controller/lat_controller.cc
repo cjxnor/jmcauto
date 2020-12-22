@@ -119,9 +119,6 @@ bool LatController::LoadControlConf(const ControlConf *control_conf) {
   lqr_eps_ = control_conf->lat_controller_conf().eps();
   lqr_max_iteration_ = control_conf->lat_controller_conf().max_iteration();
   minimum_speed_protection_ = control_conf->minimum_speed_protection();
-
- // const LatControllerConf &lat_controller_conf_ = control_conf->lat_controller_conf() ;
- // LoadSteerCalibrationTable(lat_controller_conf_) ;
   AINFO << "Load lat control conf file succeed!" ;
   return true;
 }
@@ -208,15 +205,9 @@ Status LatController::Init(const ControlConf *control_conf) {
   matrix_q_ = Matrix::Zero(matrix_size, matrix_size);
 
   int q_param_size = control_conf->lat_controller_conf().matrix_q_size();
-//  if (matrix_size != q_param_size) {
-//    const auto error_msg =
-//        StrCat("lateral controller error: matrix_q size: ", q_param_size,
-//               " in parameter file not equal to matrix_size: ", matrix_size);
-//    AERROR << error_msg;
-//    return Status(ErrorCode::CONTROL_COMPUTE_ERROR, error_msg);
-//  }
+
   for (int i = 0; i < q_param_size; ++i) {
-    matrix_q_(i, i) = control_conf->lat_controller_conf().matrix_q(i);//斜对角线上的元素值为linkon配置文件内的值
+    matrix_q_(i, i) = control_conf->lat_controller_conf().matrix_q(i);
   }
 
   matrix_q_updated_ = matrix_q_;
@@ -354,14 +345,8 @@ Status LatController::ComputeControlCommand(
   double steer_calibration = 0.0 ;
   AINFO << "CALIRABTION speed is :" << VehicleStateProvider::instance()->linear_velocity() ;
   AINFO << "CALIBRATION angle is :" << steering_angle_ ;
-  steer_calibration = steer_torque_interpolation_->Interpolate(
-          std::make_pair(VehicleStateProvider::instance()->linear_velocity(), steering_angle_)) ;
-  //cmd->set_vehicle_speed(VehicleStateProvider::instance()->linear_velocity());
-  //cmd->set_steering_target(steering_angle_);
-  //cmd->set_steering_angle(chassis->steering_percentage() / 100 * steer_single_direction_max_degree_);
-  if(FLAGS_enable_steering_calibration_compensate && (steer_calibration>1.0||steer_calibration<-1.0)){
-     steer_calibration  = FLAGS_steering_calibration_coeff * steer_calibration ;
-  }
+  steer_calibration = steer_torque_interpolation_->Interpolate(steering_angle_) ;
+     steer_calibration  =  VehicleStateProvider::instance()->linear_velocity() * FLAGS_steering_calibration_coeff * steer_calibration ;
   steer_calibration = common::math::Clamp(steer_calibration , -2.95 , 2.95) ;
   cmd->set_steering_torque(steer_calibration);
   AINFO << "Steering torque is " << steer_calibration ;
@@ -529,14 +514,14 @@ void LatController::LoadSteerCalibrationTable(const LatControllerConf &lat_contr
   const auto &steer_torque_table = lat_controller_conf.steer_calibration_table() ;
   AINFO << "Steer_torque calibration table is loaded,the size of calibration is" 
       << steer_torque_table.steer_calibration_size() ;
-  Interpolation2D::DataType xyz ;
+  Interpolation1D::DataType xy ;
   for (const auto &calibration : steer_torque_table.steer_calibration()){
-    xyz.push_back(std::make_tuple(calibration.speed(),
-                                  calibration.angle(),
+    xy.push_back(std::make_pair(calibration.angle(),
                                   calibration.torque())) ;
   }
-  steer_torque_interpolation_.reset(new Interpolation2D) ;
-  CHECK(steer_torque_interpolation_->Init(xyz))<<"Fail to init steer_torque_interpolation"  ;
+  steer_torque_interpolation_.reset(new Interpolation1D) ;
+  CHECK(steer_torque_interpolation_->Init(xy))<<"Fail to init steer_torque_interpolation"  ;
+   AINFO << "Load Lateral control steering-torque calibration succeed!";
 }
 
 
