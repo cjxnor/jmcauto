@@ -153,7 +153,10 @@ class LatController : public Controller {
   double steer_transmission_ratio_ = 0.0;
   // the maximum turn of steer
   double steer_single_direction_max_degree_ = 0.0;
-
+  //vehicle position x now
+  double vehicle_x = 0.0 ;
+  //vehicle position y now ;
+  double vehicle_y = 0.0 ;
   // limit steering to maximum theoretical lateral acceleration
   double max_lat_acc_ = 0.0;
 
