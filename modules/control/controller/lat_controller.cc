@@ -346,38 +346,27 @@ Status LatController::ComputeControlCommand(
   AINFO << "CALIRABTION speed is :" << VehicleStateProvider::instance()->linear_velocity() ;
   AINFO << "CALIBRATION angle is :" << steering_angle_ ;
   steer_calibration = steer_torque_interpolation_->Interpolate(steering_angle_) ;
-     steer_calibration  =  VehicleStateProvider::instance()->linear_velocity() * FLAGS_steering_calibration_coeff * steer_calibration ;
-  steer_calibration = common::math::Clamp(steer_calibration , -2.95 , 2.95) ;
+  //steer_calibration  =  VehicleStateProvider::instance()->linear_velocity() * FLAGS_steering_calibration_coeff * steer_calibration ;
+  const auto preview_point = trajectory_analyzer_.QueryNearestPointByRelativeTime(ts_*preview_window);
+  const auto matched_point = trajectory_analyzer_.QueryNearestPointByPosition(vehicle_x , vehicle_y);
+  auto matched_to_preview_time_t = (preview_point.path_point().s()-matched_point.path_point().s())
+                                  / VehicleStateProvider::instance()->linear_velocity() ;
+  auto steering_angle_change_rate = (steering_angle_ - chassis->steering_percentage())/matched_to_preview_time_t ;
+  AINFO << "matched_to_preview_time_t = " << matched_to_preview_time_t ;
+  AINFO << "Deta theta  = " << steering_angle_ - chassis->steering_percentage() ;
+  AINFO << "steering_angle_change_rate  = " << steering_angle_change_rate ;
+
+  steer_calibration = steer_calibration + steering_angle_change_rate * FLAGS_steering_angle_change_rate_coeff ;
+  steer_calibration = common::math::Clamp(steer_calibration , -3 , 3) ;
+  AINFO << "steering_angle_change_rate influence torque  = " <<  steering_angle_change_rate * FLAGS_steering_angle_change_rate_coeff;
   cmd->set_steering_torque(steer_calibration);
   AINFO << "Steering torque is " << steer_calibration ;
   cmd->set_steering_rate(FLAGS_steer_angle_rate);
-  // compute extra information for logging and debugging
- // const double steer_angle_lateral_contribution =
- //     -matrix_k_(0, 0) * matrix_state_(0, 0) * 180 / M_PI *
- //     steer_transmission_ratio_ / steer_single_direction_max_degree_ * 100;
-
- // const double steer_angle_lateral_rate_contribution =
-//      -matrix_k_(0, 1) * matrix_state_(1, 0) * 180 / M_PI *
- //     steer_transmission_ratio_ / steer_single_direction_max_degree_ * 100;
-
- // const double steer_angle_heading_contribution =
- //     -matrix_k_(0, 2) * matrix_state_(2, 0) * 180 / M_PI *
- //     steer_transmission_ratio_ / steer_single_direction_max_degree_ * 100;
-
- // const double steer_angle_heading_rate_contribution =
- //     -matrix_k_(0, 3) * matrix_state_(3, 0) * 180 / M_PI *
- //     steer_transmission_ratio_ / steer_single_direction_max_degree_ * 100;
 
   debug->set_heading(VehicleStateProvider::instance()->heading());
   debug->set_steer_angle(steering_angle_);
   debug->set_steering_torque(steer_calibration) ;
   debug->set_steer_angle_feedforward(steer_angle_feedforward);
-  // debug->set_steer_angle_lateral_contribution(steer_angle_lateral_contribution);
-  // debug->set_steer_angle_lateral_rate_contribution(
-  //     steer_angle_lateral_rate_contribution);
-  // debug->set_steer_angle_heading_contribution(steer_angle_heading_contribution);
-  // debug->set_steer_angle_heading_rate_contribution(
-  //     steer_angle_heading_rate_contribution);
   debug->set_steer_angle_feedback(steer_angle_feedback);
   debug->set_steering_position(chassis->steering_percentage());
   debug->set_ref_speed(VehicleStateProvider::instance()->linear_velocity());
@@ -392,6 +381,8 @@ Status LatController::Reset() {
 //更新状态矩阵
 void LatController::UpdateState(SimpleLateralDebug *debug) {
     const auto &com = VehicleStateProvider::instance()->ComputeCOMPosition(lr_);
+    vehicle_x = com.x() ;
+    vehicle_y = com.y() ;
     ComputeLateralErrors(com.x(), com.y(),
                          VehicleStateProvider::instance()->heading(),
                          VehicleStateProvider::instance()->linear_velocity(),
