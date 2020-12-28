@@ -290,13 +290,13 @@ Mrr0x239239* Mrr0x239239::set_rolling_counter_0x239(
 // config detail: {'name': 'Rolling_counter_0x239', 'offset': 0.0, 'precision': 1.0, 'len': 4, 'is_signed_var': False, 'physical_range': '[0|15]', 'bit': 51, 'type': 'int', 'order': 'motorola', 'physical_unit': ''}
 void Mrr0x239239::set_p_rolling_counter_0x239(uint8_t* data,
     int rolling_counter_0x239) {
-  rolling_counter_0x239_++;
-  rolling_counter_0x239_=rolling_counter_0x239_<=15?rolling_counter_0x239_:0;
-  rolling_counter_0x239_ = ProtocolData::BoundedValue(0, 15, rolling_counter_0x239_);
-  int x = rolling_counter_0x239_;
+  //rolling_counter_0x239_++;
+  //rolling_counter_0x239_=rolling_counter_0x239_<=15?rolling_counter_0x239_:0;
+  //rolling_counter_0x239_ = ProtocolData::BoundedValue(0, 15, rolling_counter_0x239_);
+  //int x = rolling_counter_0x239_;
 
-  Byte to_set(data + 6);
-  to_set.set_value(x, 0, 4);
+  //Byte to_set(data + 6);
+  //to_set.set_value(x, 0, 4);
 }
 
 
@@ -309,12 +309,12 @@ Mrr0x239239* Mrr0x239239::set_checksum_0x239(
 // config detail: {'name': 'Checksum_0x239', 'offset': 0.0, 'precision': 1.0, 'len': 8, 'is_signed_var': False, 'physical_range': '[0|255]', 'bit': 63, 'type': 'int', 'order': 'motorola', 'physical_unit': ''}
 void Mrr0x239239::set_p_checksum_0x239(uint8_t* data,
     int checksum_0x239) {
-  checksum_0x239 = (data[0]^data[1]^data[2]^data[3]^data[4]^data[5]^data[6]);
-  checksum_0x239 = ProtocolData::BoundedValue(0, 255, checksum_0x239);
-  int x = checksum_0x239;
+  //checksum_0x239 = (data[0]^data[1]^data[2]^data[3]^data[4]^data[5]^data[6]);
+  //checksum_0x239 = ProtocolData::BoundedValue(0, 255, checksum_0x239);
+  //int x = checksum_0x239;
 
-  Byte to_set(data + 7);
-  to_set.set_value(x, 0, 8);
+  //Byte to_set(data + 7);
+  //to_set.set_value(x, 0, 8);
 }
 
 
