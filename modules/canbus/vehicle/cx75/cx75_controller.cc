@@ -154,9 +154,9 @@ namespace jmc_auto
           return ErrorCode::CANBUS_ERROR;
         }
 
-        can_sender_->AddMessage(Pam0x270270::ID, pam_0x270_270_, false);
-        can_sender_->AddMessage(Pam0x271271::ID, pam_0x271_271_, false);
-        can_sender_->AddMessage(Pam0x272272::ID, pam_0x272_272_, false);
+        //can_sender_->AddMessage(Pam0x270270::ID, pam_0x270_270_, false);
+        //can_sender_->AddMessage(Pam0x271271::ID, pam_0x271_271_, false);
+        //can_sender_->AddMessage(Pam0x272272::ID, pam_0x272_272_, false);
         can_sender_->AddMessage(Mrr0x238238::ID, mrr_0x238_238_, false);
         can_sender_->AddMessage(Mrr0x239239::ID, mrr_0x239_239_, false);
         can_sender_->AddMessage(Mrr0x246246::ID, mrr_0x246_246_, false);

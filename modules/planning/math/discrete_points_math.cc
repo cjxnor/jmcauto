@@ -158,7 +158,7 @@ bool DiscretePointsMath::ComputePathProfile(
         (std::sqrt(xds * xds + yds * yds) * (xds * xds + yds * yds) + 1e-6);
     //NEW ADD
     if(kappa >= 0.04){
-      kappa = kappa*0.2;
+      kappa = 0.04;
 
    }
 
