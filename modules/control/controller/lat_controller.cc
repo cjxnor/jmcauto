@@ -346,19 +346,28 @@ Status LatController::ComputeControlCommand(
   AINFO << "CALIRABTION speed is :" << VehicleStateProvider::instance()->linear_velocity() ;
   AINFO << "CALIBRATION angle is :" << steering_angle_ ;
   steer_calibration = steer_torque_interpolation_->Interpolate(steering_angle_) ;
+ AINFO << "Steering calibration value = " << steer_calibration ;
   //steer_calibration  =  VehicleStateProvider::instance()->linear_velocity() * FLAGS_steering_calibration_coeff * steer_calibration ;
-  const auto preview_point = trajectory_analyzer_.QueryNearestPointByRelativeTime(ts_*preview_window);
+  const auto preview_point = trajectory_analyzer_.QueryNearestPointByRelativeTime(ts_*preview_window_);
   const auto matched_point = trajectory_analyzer_.QueryNearestPointByPosition(vehicle_x , vehicle_y);
-  auto matched_to_preview_time_t = (preview_point.path_point().s()-matched_point.path_point().s())
-                                  / VehicleStateProvider::instance()->linear_velocity() ;
-  auto steering_angle_change_rate = (steering_angle_ - chassis->steering_percentage())/matched_to_preview_time_t ;
-  AINFO << "matched_to_preview_time_t = " << matched_to_preview_time_t ;
-  AINFO << "Deta theta  = " << steering_angle_ - chassis->steering_percentage() ;
-  AINFO << "steering_angle_change_rate  = " << steering_angle_change_rate ;
+  double linear_v = VehicleStateProvider::instance()->linear_velocity() ;
+  if(linear_v !=0){
+   auto matched_to_preview_time_t =std::fabs((preview_point.path_point().s()-matched_point.path_point().s()) / linear_v);
+   AINFO << "preview s :" << preview_point.path_point().s() << ", matched s" << matched_point.path_point().s();
+   if(matched_to_preview_time_t !=0){
+   //auto steering_angle_change_rate = (steering_angle_ - chassis->steering_percentage())/matched_to_preview_time_t ;
 
-  steer_calibration = steer_calibration + steering_angle_change_rate * FLAGS_steering_angle_change_rate_coeff ;
-  steer_calibration = common::math::Clamp(steer_calibration , -3 , 3) ;
-  AINFO << "steering_angle_change_rate influence torque  = " <<  steering_angle_change_rate * FLAGS_steering_angle_change_rate_coeff;
+   auto steering_angle_change_rate = (common::math::NormalizeAngle(preview_point.path_point().theta()-VehicleStateProvider::instance()->heading()))/matched_to_preview_time_t ;
+   AINFO << "matched_to_preview_time_t = " << matched_to_preview_time_t ;
+  // AINFO << "DETA THETA  = " << steering_angle_ - chassis->steering_percentage() ;
+   AINFO << "Heading error  = " << common::math::NormalizeAngle(preview_point.path_point().theta()-VehicleStateProvider::instance()->heading());
+   AINFO << "heading_error_change_rate  = " << steering_angle_change_rate ;
+   steer_calibration = steer_calibration + steering_angle_change_rate * FLAGS_steering_angle_change_rate_coeff ;
+   AINFO << "steering_angle_change_rate influence torque  = " <<  steering_angle_change_rate * FLAGS_steering_angle_change_rate_coeff << ",the coeff is" << FLAGS_steering_angle_change_rate_coeff;
+
+}
+}
+  steer_calibration = common::math::Clamp(steer_calibration , -3.0 , 3.0) ;
   cmd->set_steering_torque(steer_calibration);
   AINFO << "Steering torque is " << steer_calibration ;
   cmd->set_steering_rate(FLAGS_steer_angle_rate);
