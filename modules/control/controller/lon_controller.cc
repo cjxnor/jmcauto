@@ -286,7 +286,7 @@ Status LonController::ComputeControlCommand(
 
 Status LonController::Reset() {
   speed_pid_controller_.Reset();
-  station_pid_controller_.Reset();
+  station_pid_controller_.Reset();//
   return Status::OK();
 }
 

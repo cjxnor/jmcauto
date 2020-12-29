@@ -213,8 +213,9 @@ Status LatController::Init(const ControlConf *control_conf) {
   matrix_q_updated_ = matrix_q_;
   InitializeFilters(control_conf);
   auto &lat_controller_conf = control_conf->lat_controller_conf();
-  LoadLatGainScheduler(lat_controller_conf);
-  LoadSteerCalibrationTable(lat_controller_conf);
+  LoadLatGainScheduler(lat_controller_conf); //加载系数表
+  LoadSteerCalibrationTable(lat_controller_conf); 
+  steering_pid_controller_.Init(lat_controller_conf.steering_pid_conf());
   LogInitParameters();
   return Status::OK();
   AINFO << "Lat init succeed!";
@@ -370,6 +371,7 @@ Status LatController::ComputeControlCommand(
 }
 
 Status LatController::Reset() {
+  steering_pid_controller_.Reset();
   return Status::OK();
 }
 //更新状态矩阵
@@ -400,7 +402,7 @@ void LatController::UpdateState(SimpleLateralDebug *debug) {
   //  AINFO << "lat use preview_window, lat preview_window size is :" << preview_window_ ;
     const double preview_time = ts_ * (i + 1);
     const auto preview_point =
-        trajectory_analyzer_.QueryNearestPointByRelativeTime(preview_time);//这应该是目标轨迹点
+        trajectory_analyzer_.QueryNearestPointByRelativeTime(preview_time);//预瞄目标轨迹点
    // AINFO << "preview_point information:" << preview_point.ShortDebugString() ;
     const auto matched_point = trajectory_analyzer_.QueryNearestPointByPosition(
         preview_point.path_point().x(), preview_point.path_point().y());//???matched point和preview——point为一个点？这应该是
