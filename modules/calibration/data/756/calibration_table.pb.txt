@@ -6,7 +6,7 @@ max_status_interval_sec: 0.5
 max_planning_interval_sec: 0.15
 max_planning_delay_threshold: 8
 action: STOP
-soft_estop_brake_acceleration: -0.02
+soft_estop_brake_acceleration: -1.0
 active_controllers: LON_CONTROLLER
 active_controllers: LAT_CONTROLLER
 max_steering_percentage_allowed: 100
@@ -23,7 +23,7 @@ lat_controller_conf {
   mass_rl: 250
   mass_rr: 250
   eps: 0.1
-  matrix_q: 0.3
+  matrix_q: 0.2
   matrix_q: 0.0
   matrix_q: 2.5
   matrix_q: 0.1
