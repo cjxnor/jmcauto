@@ -25,7 +25,7 @@ lat_controller_conf {
   eps: 0.1
   matrix_q: 0.2
   matrix_q: 0.0
-  matrix_q: 2.5
+  matrix_q: 2.25
   matrix_q: 0.1
   cutoff_freq: 10
   mean_filter_window_size: 10

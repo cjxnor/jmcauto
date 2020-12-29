@@ -263,11 +263,11 @@ Status Control::CheckInput() {
       trajectory_point.set_a(0.0);
       AINFO << "There are trajectroy points with velocity zero!";
     }
-  }
-
+    
   VehicleStateProvider::instance()->Update(localization_, chassis_);
   AINFO << "Input no problem!" ;
   return Status::OK();
+  }
 }
 }
 Status Control::CheckTimestamp()
