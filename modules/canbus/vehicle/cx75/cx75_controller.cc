@@ -38,7 +38,7 @@ namespace jmc_auto
       namespace
       {
 
-        const int32_t kMaxFailAttempt = 20;
+        const int32_t kMaxFailAttempt = 25;
         const int32_t CHECK_RESPONSE_STEER_UNIT_FLAG = 1;
         const int32_t CHECK_RESPONSE_SPEED_UNIT_FLAG = 2;
         const int32_t CHECK_RESPONSE_PAM_ESP_UNIT_FLAG = 3;
@@ -1072,6 +1072,7 @@ namespace jmc_auto
               CheckResponse(CHECK_RESPONSE_SPEED_UNIT_FLAG, false) == false)
           {
             ++vertical_ctrl_fail;
+			AINFO<<"vertical_ctrl_fail:"<<vertical_ctrl_fail;
             if (vertical_ctrl_fail >= kMaxFailAttempt)
             {
               emergency_mode = true;

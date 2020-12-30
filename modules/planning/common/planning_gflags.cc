@@ -162,7 +162,7 @@ DEFINE_double(change_lane_min_length, 30.0,
               "meters. If the change lane target has longer length than this "
               "threshold, it can shortcut the default lane.");
 
-DEFINE_double(replan_lateral_distance_threshold, 0.5,
+DEFINE_double(replan_lateral_distance_threshold, 1.5,
               "The lateral distance threshold of replan");
 DEFINE_double(replan_longitudinal_distance_threshold, 2.5,
               "The longitudinal distance threshold of replan");

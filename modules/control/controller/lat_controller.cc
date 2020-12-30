@@ -351,7 +351,7 @@ Status LatController::ComputeControlCommand(
   if (!FLAGS_enable_use_steering_pid){
      AINFO << "Not use steering PID" ;
      //steer_calibration  =  VehicleStateProvider::instance()->linear_velocity() * FLAGS_steering_calibration_coeff * steer_calibration ;
-     const auto preview_point = trajectory_analyzer_.QueryNearestPointByRelativeTime(ts_*preview_window_);
+     const auto preview_point = trajectory_analyzer_.QueryNearestPointByRelativeTime(2*ts_*preview_window_);
      const auto matched_point = trajectory_analyzer_.QueryNearestPointByPosition(vehicle_x , vehicle_y);
      double linear_v = VehicleStateProvider::instance()->linear_velocity() ;
      if(linear_v !=0){

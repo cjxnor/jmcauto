@@ -537,11 +537,12 @@ bool PncMap::GetRouteSegments(const VehicleState &vehicle_state,
 bool PncMap::GetNearestPointFromRouting(const VehicleState &state,
                                         LaneWaypoint *waypoint) const {
   const double kMaxDistance = 10.0;  // meters.
+  const double kHeadingBuffer = M_PI / 10;
   waypoint->lane = nullptr;
   std::vector<LaneInfoConstPtr> lanes;
   auto point = common::util::MakePointENU(state.x(), state.y(), state.z());
   const int status = hdmap_->GetLanesWithHeading(
-      point, kMaxDistance, state.heading(), M_PI / 2.0, &lanes);
+      point, kMaxDistance, state.heading(), M_PI / 2.0 + kHeadingBuffer, &lanes);
   if (status < 0) {
     AERROR << "failed to get lane from point " << point.ShortDebugString();
     return false;
@@ -575,7 +576,7 @@ bool PncMap::GetNearestPointFromRouting(const VehicleState &state,
       if (!lane->GetProjection({point.x(), point.y()}, &s, &l)) {
         return false;
       }
-      constexpr double kEpsilon = 1e-6;
+      constexpr double kEpsilon = 0.5;
       if (s > (lane->total_length() + kEpsilon) || (s + kEpsilon) < 0.0) {
         continue;
       }
@@ -598,8 +599,10 @@ bool PncMap::GetNearestPointFromRouting(const VehicleState &state,
   }
   if (waypoint->lane == nullptr) {
     AERROR << "failed to find nearest point " << point.ShortDebugString();
+    return false;
   }
-  return waypoint->lane != nullptr;
+  return true;
+  //return waypoint->lane != nullptr;
 }
 
 LaneInfoConstPtr PncMap::GetRouteSuccessor(LaneInfoConstPtr lane) const {
