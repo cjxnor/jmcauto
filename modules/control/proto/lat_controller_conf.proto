@@ -26,5 +26,5 @@ message LatControllerConf {
   optional jmc_auto.control.GainScheduler lat_err_gain_scheduler = 15;
   optional jmc_auto.control.GainScheduler heading_err_gain_scheduler = 16;
   optional steertorquecalibration.Steer_Torque_CalibrationTable steer_calibration_table = 17;
-  optional PidConf steering_pid_conf ;
+  optional PidConf steering_pid_conf =18;
 }
