@@ -37,7 +37,7 @@
 #include "modules/control/common/interpolation_2d.h"
 #include "modules/control/common/trajectory_analyzer.h"
 #include "modules/control/controller/controller.h"
-
+#include "modules/control/common/pid_controller.h"
 #include <map>
 /**
  * @namespace jmc_auto::control
@@ -131,7 +131,7 @@ class LatController : public Controller {
 
   // a proxy to analyze the planning trajectory
   TrajectoryAnalyzer trajectory_analyzer_;
-
+  
   // the following parameters are vehicle physics related.
   // control time interval
   double ts_ = 0.0;
@@ -213,7 +213,8 @@ class LatController : public Controller {
   double pre_steer_angle_ = 0.0;
 
   double minimum_speed_protection_ = 0.1;
-
+  
+  PIDController steering_pid_controller_ ; //转向PID定义
   //double current_trajectory_timestamp_ = -1.0;
 
   //double init_vehicle_x_ = 0.0;

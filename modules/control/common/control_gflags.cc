@@ -67,3 +67,4 @@ DEFINE_double(steering_calibration_coeff, 1.0, "the coeff of steering calibratio
 DEFINE_double(max_abs_speed_when_stopped, 0.01, "Stop speed");
 DEFINE_double(stop_path_remain, 0.5, "Stop path remain");
 DEFINE_double(steering_angle_change_rate_coeff , 0.5, "Steering change rate influence steering torque");
+DEFINE_bool(enable_use_steering_pid , false , "True to use pid control to compensate steering torque,false to use coeff compensation") ;
