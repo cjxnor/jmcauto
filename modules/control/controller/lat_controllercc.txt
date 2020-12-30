@@ -343,13 +343,12 @@ Status LatController::ComputeControlCommand(
   pre_steer_angle_ = steer_angle;
 //interpolation
   double steering_angle_ = steer_angle * steer_single_direction_max_degree_ / 100 ;
-  double steer_calibration = 0.0 ;
-  AINFO << "CALIRABTION speed is :" << VehicleStateProvider::instance()->linear_velocity() ;
+  double steer_calibr ON speed is :" << VehicleStateProvider::instance()->linear_velocity() ;
   AINFO << "CALIBRATION angle is :" << steering_angle_ ;
   steer_calibration = steer_torque_interpolation_->Interpolate(steering_angle_) ;
- AINFO << "Steering calibration value = " << steer_calibration ;
-   auto steering_angle_error = steering_angle_ - chassis->steering_percentage();
-    AINFO << "steering_angle_error  = " << steering_angle_ - chassis->steering_percentage() ;
+  AINFO << "Steering calibration value = " << steer_calibration ;
+  auto steering_angle_error = steering_angle_ - chassis->steering_percentage();
+  AINFO << "steering_angle_error  = " << steering_angle_ - chassis->steering_percentage() ;
    auto steering_torque_offset = steering_pid_controller_.Control(steering_angle_error , 0.01) ;
    steer_calibration = steer_calibration + steering_angle_change_rate * FLAGS_steering_angle_change_rate_coeff ;
 

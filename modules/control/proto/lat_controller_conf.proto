@@ -4,7 +4,7 @@ package jmc_auto.control;
 
 import "modules/control/proto/gain_scheduler_conf.proto";
 import "modules/control/proto/steer_torque_calibration.proto";
-
+import "modules/control/proto/pid_conf.proto";
 // simple optimal steer control param
 message LatControllerConf {
   optional double ts = 1;            // sample time (dt) 0.01 now, configurable
@@ -25,5 +25,6 @@ message LatControllerConf {
   optional double max_lateral_acceleration = 14;  // limit aggressive steering
   optional jmc_auto.control.GainScheduler lat_err_gain_scheduler = 15;
   optional jmc_auto.control.GainScheduler heading_err_gain_scheduler = 16;
-optional steertorquecalibration.Steer_Torque_CalibrationTable steer_calibration_table = 17;
+  optional steertorquecalibration.Steer_Torque_CalibrationTable steer_calibration_table = 17;
+  optional PidConf steering_pid_conf ;
 }
