@@ -113,7 +113,6 @@ Status LonController::Init(const ControlConf *control_conf)
 	lon_controller_conf.mean_filter_window_size()) ;
   LoadControlCalibrationTable(lon_controller_conf);
   controller_initialized_ = true;
-
   return Status::OK();
 }
 
@@ -152,11 +151,6 @@ Status LonController::ComputeControlCommand(
   localization_ = localization;
   chassis_ = chassis;
   trajectory_message_ = planning_published_trajectory;
-//  if (!control_interpolation_) {
-//    AERROR << "Fail to initialize calibration table.";
-//    return Status(ErrorCode::CONTROL_COMPUTE_ERROR,
-//                  "Fail to initialize calibration table.");
-//  }
 
   if (trajectory_analyzer_ == nullptr ||
       trajectory_analyzer_->seq_num() !=
