@@ -176,16 +176,16 @@ Status LatController::Init(const ControlConf *control_conf) {
   }
   // Matrix init operations.
   const int matrix_size = basic_state_size_ + preview_window_;
-  matrix_a_ = Matrix::Zero(basic_state_size_, basic_state_size_);
+  matrix_a_ = Matrix::Zero(basic_state_size_, basic_state_size_); //矩阵A初始化为全零矩阵
   matrix_ad_ = Matrix::Zero(basic_state_size_, basic_state_size_);
   matrix_adc_ = Matrix::Zero(matrix_size, matrix_size);
-
-  matrix_a_(0, 1) = 1.0;
+  //矩阵A中的常数项
+  matrix_a_(0, 1) = 1.0; 
   matrix_a_(1, 2) = (cf_ + cr_) / mass_;
   matrix_a_(2, 3) = 1.0;
   matrix_a_(3, 2) = (lf_ * cf_ - lr_ * cr_) / iz_;
-
-  matrix_a_coeff_ = Matrix::Zero(matrix_size, matrix_size);
+  //矩阵A中和速度V相关的变量
+  matrix_a_coeff_ = Matrix::Zero(matrix_size, matrix_size); 
   matrix_a_coeff_(1, 1) = -(cf_ + cr_) / mass_;
   matrix_a_coeff_(1, 3) = (lr_ * cr_ - lf_ * cf_) / mass_;
   matrix_a_coeff_(2, 3) = 1.0;
@@ -203,21 +203,20 @@ Status LatController::Init(const ControlConf *control_conf) {
   matrix_k_ = Matrix::Zero(1, matrix_size);
   matrix_r_ = Matrix::Identity(1, 1);
   matrix_q_ = Matrix::Zero(matrix_size, matrix_size);
-
   int q_param_size = control_conf->lat_controller_conf().matrix_q_size();
 
   for (int i = 0; i < q_param_size; ++i) {
     matrix_q_(i, i) = control_conf->lat_controller_conf().matrix_q(i);
   }
-
   matrix_q_updated_ = matrix_q_;
   InitializeFilters(control_conf);
   auto &lat_controller_conf = control_conf->lat_controller_conf();
   LoadLatGainScheduler(lat_controller_conf);
   LoadSteerCalibrationTable(lat_controller_conf);
+  steering_pid_controller_.Init(lat_controller_conf.steering_pid_conf()) ;
   LogInitParameters();
-  return Status::OK();
   AINFO << "Lat init succeed!";
+  return Status::OK();
 }
 
 void LatController::CloseLogFile() {
@@ -301,12 +300,13 @@ Status LatController::ComputeControlCommand(
   }
   AINFO << "Solve LQR succeed!" ;
   // feedback = - K * state
-  // Convert vehicle steer angle from rad to degree and then to steer degree
+  // Convert vehicle steer angle from rad to degree and then to steering degree
   // then to 100% ratio
   const double steer_angle_feedback = -(matrix_k_ * matrix_state_)(0, 0) * 180 /
                                       M_PI * steer_transmission_ratio_ /
                                       steer_single_direction_max_degree_ * 100;
   AINFO << "steer_angle_feedback = " << steer_angle_feedback ;
+  //计算前馈
   const double steer_angle_feedforward = ComputeFeedForward(debug->curvature());
   AINFO << "steer_angle_feedforward = " << steer_angle_feedforward ;
   // Clamp the steer angle to -100.0 to 100.0
@@ -325,7 +325,7 @@ Status LatController::ComputeControlCommand(
     // Clamp the steer angle
     double steer_angle_limited =
         common::math::Clamp(steer_angle, -steer_limit, steer_limit);//将计算出的车轮转角限制在最大转向角内
-    steer_angle_limited = digital_filter_.Filter(steer_angle_limited);//数字滤波，平滑处理
+    steer_angle_limited = digital_filter_.Filter(steer_angle_limited);//数字滤波，滤去高频信号
     steer_angle = steer_angle_limited;
     debug->set_steer_angle_limited(steer_angle_limited);
   } else {
@@ -394,6 +394,7 @@ Status LatController::ComputeControlCommand(
 }
 
 Status LatController::Reset() {
+  steering_pid_controller_.Reset();
   return Status::OK();
 }
 //更新状态矩阵
