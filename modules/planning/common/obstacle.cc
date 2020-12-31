@@ -198,47 +198,47 @@ bool Obstacle::IsValidPerceptionObstacle(const PerceptionObstacle& obstacle) {
 std::list<std::unique_ptr<Obstacle>> Obstacle::CreateObstacles(
     const prediction::PredictionObstacles& predictions) {
   std::list<std::unique_ptr<Obstacle>> obstacles;
-//  for (const auto& prediction_obstacle : predictions.prediction_obstacle()) {
-//    if (!IsValidPerceptionObstacle(prediction_obstacle.perception_obstacle())) {
-//      AERROR << "Invalid perception obstacle: "
-//             << prediction_obstacle.perception_obstacle().DebugString();
-//      continue;
-//    }
-//    const auto perception_id =
-//        std::to_string(prediction_obstacle.perception_obstacle().id());
-//    if (prediction_obstacle.trajectory().empty()) {
-//      obstacles.emplace_back(
-//          new Obstacle(perception_id, prediction_obstacle.perception_obstacle(),
-//                       prediction_obstacle.priority().priority(),
-//                       prediction_obstacle.is_static()));
-//      continue;
-//    }
+  for (const auto& prediction_obstacle : predictions.prediction_obstacle()) {
+    if (!IsValidPerceptionObstacle(prediction_obstacle.perception_obstacle())) {
+      AERROR << "Invalid perception obstacle: "
+             << prediction_obstacle.perception_obstacle().DebugString();
+      continue;
+    }
+    const auto perception_id =
+        std::to_string(prediction_obstacle.perception_obstacle().id());
+    if (prediction_obstacle.trajectory().empty()) {
+      obstacles.emplace_back(
+          new Obstacle(perception_id, prediction_obstacle.perception_obstacle(),
+                       prediction_obstacle.priority().priority(),
+                       prediction_obstacle.is_static()));
+      continue;
+    }
 
-//    int trajectory_index = 0;
-//    for (const auto& trajectory : prediction_obstacle.trajectory()) {
-//      bool is_valid_trajectory = true;
-//      for (const auto& point : trajectory.trajectory_point()) {
-//        if (!IsValidTrajectoryPoint(point)) {
-//          AERROR << "obj:" << perception_id
-//                 << " TrajectoryPoint: " << trajectory.ShortDebugString()
-//                 << " is NOT valid.";
-//          is_valid_trajectory = false;
-//          break;
-//        }
-//      }
-//      if (!is_valid_trajectory) {
-//        continue;
-//      }
+    int trajectory_index = 0;
+    for (const auto& trajectory : prediction_obstacle.trajectory()) {
+      bool is_valid_trajectory = true;
+      for (const auto& point : trajectory.trajectory_point()) {
+        if (!IsValidTrajectoryPoint(point)) {
+          AERROR << "obj:" << perception_id
+                 << " TrajectoryPoint: " << trajectory.ShortDebugString()
+                 << " is NOT valid.";
+          is_valid_trajectory = false;
+          break;
+        }
+      }
+      if (!is_valid_trajectory) {
+        continue;
+      }
 
-//      const std::string obstacle_id =
-//          absl::StrCat(perception_id, "_", trajectory_index);
-//      obstacles.emplace_back(
-//          new Obstacle(obstacle_id, prediction_obstacle.perception_obstacle(),
-//                       trajectory, prediction_obstacle.priority().priority(),
-//                       prediction_obstacle.is_static()));
-//      ++trajectory_index;
-//    }
-//  }
+      const std::string obstacle_id =
+          absl::StrCat(perception_id, "_", trajectory_index);
+      obstacles.emplace_back(
+          new Obstacle(obstacle_id, prediction_obstacle.perception_obstacle(),
+                       trajectory, prediction_obstacle.priority().priority(),
+                       prediction_obstacle.is_static()));
+      ++trajectory_index;
+    }
+  }
   return obstacles;
 }
 

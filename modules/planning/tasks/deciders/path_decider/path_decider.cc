@@ -108,7 +108,7 @@ bool PathDecider::MakeStaticObstacleDecision(
       const auto& adc_sl = reference_line_info_->AdcSlBoundary();
       double dis = obstacle->PerceptionSLBoundary().start_s() - adc_sl.end_s();
       ADEBUG << "dis:" << dis << " obs_sl:" << obstacle->PerceptionSLBoundary().start_l() << " adc_sl:" << adc_sl.start_l(); 
-      if(dis <= 4 && dis >= -0.3){
+      if(dis <= 6 && dis >= -0.3){
         if(!(obstacle->PerceptionSLBoundary().start_l() > adc_sl.end_l() || obstacle->PerceptionSLBoundary().end_l() < adc_sl.start_l())){
         ObjectDecisionType object_decision;
         ObjectStop object_stop;
@@ -127,8 +127,8 @@ bool PathDecider::MakeStaticObstacleDecision(
                                              obstacle->Id(), object_decision);
         }
       }
-      }
       continue;
+      }
     }
     // - skip decision making for obstacles with IGNORE/STOP decisions already.
     if (obstacle->HasLongitudinalDecision() &&
@@ -217,7 +217,7 @@ bool PathDecider::MakeStaticObstacleDecision(
             config_.path_decider_config().static_obstacle_buffer());
         path_decision->AddLateralDecision("PathDecider/left-nudge",
                                           obstacle->Id(), object_decision);
-        continue;
+        //continue;
       } else if (sl_boundary.start_l() > curr_l + min_nudge_l) {  // &&
         // sl_boundary.start_l() < curr_l + min_nudge_l + 0.3) {
         //                        
@@ -227,14 +227,14 @@ bool PathDecider::MakeStaticObstacleDecision(
             -config_.path_decider_config().static_obstacle_buffer());
         path_decision->AddLateralDecision("PathDecider/right-nudge",
                                           obstacle->Id(), object_decision);
-       continue;
+       //continue;
       }
     }
       const auto& adc_sl = reference_line_info_->AdcSlBoundary();
       double dis = obstacle->PerceptionSLBoundary().start_s() - adc_sl.end_s();
       //double overlap_distance = obstacle->PerceptionSLBoundary().end_s() - obstacle->PerceptionSLBoundary().start_s();
       ADEBUG << "dis:" << dis << " obs_sl:" << obstacle->PerceptionSLBoundary().start_l() << " adc_sl:" << adc_sl.start_l(); 
-      if(dis <= 4 && dis >= 0){
+      if(dis <= 6 && dis >= 0){
         if(!(obstacle->PerceptionSLBoundary().start_l() > adc_sl.end_l() || 
             obstacle->PerceptionSLBoundary().end_l() < adc_sl.start_l())){
         ObjectDecisionType object_decision;

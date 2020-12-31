@@ -34,7 +34,7 @@ lat_controller_conf {
   steering_pid_conf {
     integrator_enable: false
     integrator_saturation_level: 0.3
-    kp: 0.3
+    kp: 0.1
     ki: 0.0
     kd: 0.0
   }
