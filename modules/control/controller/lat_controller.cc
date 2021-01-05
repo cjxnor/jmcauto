@@ -1,4 +1,4 @@
-/******************************************************************************
+/*****************************************************************************
  * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -214,6 +214,7 @@ Status LatController::Init(const ControlConf *control_conf) {
   LoadLatGainScheduler(lat_controller_conf);
   LoadSteerCalibrationTable(lat_controller_conf);
   steering_pid_controller_.Init(lat_controller_conf.steering_pid_conf()) ;
+  AINFO << "LAT PID coeff " << lat_controller_conf.steering_pid_conf().kp() ;
   LogInitParameters();
   AINFO << "Lat init succeed!";
   return Status::OK();
@@ -342,15 +343,15 @@ Status LatController::ComputeControlCommand(
   pre_steer_angle_ = steer_angle;
   //将转角百分比转化到角度
   double steering_angle_ = steer_angle * steer_single_direction_max_degree_ / 100 ;
-  double steer_calibration = 0.0 ;
+ // double steer_calibration = 0.0 ;
   AINFO << "CALIRABTION speed is :" << VehicleStateProvider::instance()->linear_velocity() ;
   AINFO << "CALIBRATION angle is :" << steering_angle_ ;
   //插值求转矩
-  steer_calibration = steer_torque_interpolation_->Interpolate(steering_angle_) ;
+  double steer_calibration = steer_torque_interpolation_->Interpolate(steering_angle_) ;
   AINFO << "Steering calibration value = " << steer_calibration ;
   if (!FLAGS_enable_use_steering_pid){
      AINFO << "Not use steering PID" ;
-     //steer_calibration  =  VehicleStateProvider::instance()->linear_velocity() * FLAGS_steering_calibration_coeff * steer_calibration ;
+     steer_calibration  =  VehicleStateProvider::instance()->linear_velocity() * FLAGS_steering_calibration_coeff * steer_calibration ;
      const auto preview_point = trajectory_analyzer_.QueryNearestPointByRelativeTime(2*ts_*preview_window_);
      const auto matched_point = trajectory_analyzer_.QueryNearestPointByPosition(vehicle_x , vehicle_y);
      double linear_v = VehicleStateProvider::instance()->linear_velocity() ;
@@ -374,11 +375,15 @@ Status LatController::ComputeControlCommand(
     AINFO << "steering_angle_error  = " << (steering_angle_ - chassis->steering_percentage()) ;
     auto steering_torque_offset = steering_pid_controller_.Control(steering_angle_error , ts_) ;
     steer_calibration = steer_calibration + steering_torque_offset ;
+    //steering_torque_ = steering_torque_ + steering_torque_offset ;
     AINFO << "steering_torque_offset = " << steering_torque_offset ;
   }
   steer_calibration = common::math::Clamp(steer_calibration , -3.0 , 3.0) ;
   cmd->set_steering_torque(steer_calibration);
-  AINFO << "Steering torque is " << steer_calibration ;
+  //USING PID
+ // steering_torque_ = common::math::Clamp(steering_torque_,-3.0,3.0);
+ // cmd->set_steering_torque(steering_torque_);
+  AINFO << "Steering torque is " << cmd->steering_torque();
   cmd->set_steering_rate(FLAGS_steer_angle_rate);
 
   debug->set_heading(VehicleStateProvider::instance()->heading());
