@@ -16,6 +16,8 @@
 # limitations under the License.
 ###############################################################################
 
+import sys
+sys.path.append("/home/tmp/ros/lib/python2.7/dist-packages/")
 import rospy
 from modules.drivers.proto import mobileye_pb2
 from modules.perception.proto import perception_obstacle_pb2

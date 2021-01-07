@@ -16,6 +16,8 @@
 # limitations under the License.
 ###############################################################################
 """Protobuf utils."""
+import sys
+sys.path.append("/home/tmp/ros/lib/python2.7/dist-packages/")
 import google.protobuf.text_format as text_format
 
 

@@ -27,6 +27,8 @@ Example:
     ./sample_pnc_topics.py '/mnt/nfs/public_test/2018-04-??/*/mkz8/*/*.bag'
 """
 
+import sys
+sys.path.append("/home/tmp/ros/lib/python2.7/dist-packages/")
 import glob
 import os
 import sys

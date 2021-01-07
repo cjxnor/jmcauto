@@ -15,6 +15,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 ###############################################################################
+import sys
+sys.path.append("/home/tmp/ros/lib/python2.7/dist-packages/")
 import math
 
 class SubplotSTime:

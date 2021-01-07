@@ -184,6 +184,9 @@ Status LonController::ComputeControlCommand(
     station_error_limited = common::math::Clamp(
         debug->station_error(), -station_error_limit, station_error_limit);
   }
+     if(station_error_limited < 0.1){
+         station_error_limited = 0 ;
+     }
   double speed_offset =
       station_pid_controller_.Control(station_error_limited, ts);
 
@@ -199,6 +202,9 @@ Status LonController::ComputeControlCommand(
   speed_controller_input_limited =
       common::math::Clamp(speed_controller_input, -speed_controller_input_limit,
                           speed_controller_input_limit);
+     if(speed_controller_input_limited < 0.2){
+         speed_controller_input_limited = 0 ;
+     }
   AINFO << "speed_controller_input_limited: "<< speed_controller_input_limited;
 
   double acceleration_cmd_closeloop = 0.0;

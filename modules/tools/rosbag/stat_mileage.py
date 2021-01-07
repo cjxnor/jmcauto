@@ -21,6 +21,8 @@ Usage:
     ./stat_mileage.py bag1 bag2 ...
 """
 
+import sys
+sys.path.append("/home/tmp/ros/lib/python2.7/dist-packages/")
 import collections
 import math
 import sys

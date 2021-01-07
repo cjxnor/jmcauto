@@ -19,6 +19,8 @@
 This program can publish drive event message
 """
 
+import sys
+sys.path.append("/home/tmp/ros/lib/python2.7/dist-packages/")
 import rosbag
 import std_msgs
 import argparse

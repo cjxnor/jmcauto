@@ -17,6 +17,8 @@
 ###############################################################################
 """S T Item"""
 
+import sys
+sys.path.append("/home/tmp/ros/lib/python2.7/dist-packages/")
 import numpy as np
 from matplotlib import lines
 from matplotlib.patches import Polygon

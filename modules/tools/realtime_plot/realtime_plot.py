@@ -17,6 +17,8 @@
 ###############################################################################
 """Real Time Plotting of planning and control"""
 
+import sys
+sys.path.append("/home/tmp/ros/lib/python2.7/dist-packages/")
 import math
 import sys
 import threading

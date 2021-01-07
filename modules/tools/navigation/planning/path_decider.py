@@ -16,6 +16,8 @@
 # limitations under the License.
 ###############################################################################
 
+import sys
+sys.path.append("/home/tmp/ros/lib/python2.7/dist-packages/")
 import math
 from reference_path import ReferencePath
 from local_path import LocalPath

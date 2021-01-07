@@ -21,6 +21,8 @@ Copy bags between disks.
 """
 
 from __future__ import print_function
+import sys
+sys.path.append("/home/tmp/ros/lib/python2.7/dist-packages/")
 import argparse
 import glob
 import os

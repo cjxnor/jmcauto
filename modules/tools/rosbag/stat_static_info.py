@@ -22,6 +22,8 @@ Usage:
     ./stat_static_info.py <task_dir>  # <task_dir> contains a list of bags.
 """
 
+import sys
+sys.path.append("/home/tmp/ros/lib/python2.7/dist-packages/")
 import os
 import sys
 

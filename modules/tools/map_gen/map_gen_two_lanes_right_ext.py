@@ -17,6 +17,8 @@
 ###############################################################################
 
 import sys
+sys.path.append("/home/tmp/ros/lib/python2.7/dist-packages/")
+import sys
 
 from modules.map.proto import map_pb2
 from modules.map.proto import map_lane_pb2

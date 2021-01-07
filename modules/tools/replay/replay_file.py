@@ -18,6 +18,8 @@
 """
 This program can replay a planning output pb file via ros
 """
+import sys
+sys.path.append("/home/tmp/ros/lib/python2.7/dist-packages/")
 import os.path
 import sys
 import argparse

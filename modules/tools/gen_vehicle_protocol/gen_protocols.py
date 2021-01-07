@@ -18,6 +18,8 @@
 
 #-*- coding:utf-8 -*-
 
+import sys
+sys.path.append("/home/tmp/ros/lib/python2.7/dist-packages/")
 import datetime
 import os
 import shutil

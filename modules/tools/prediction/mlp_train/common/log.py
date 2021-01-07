@@ -16,6 +16,8 @@
 # limitations under the License.
 ###############################################################################
 
+import sys
+sys.path.append("/home/tmp/ros/lib/python2.7/dist-packages/")
 import os
 import logging
 import logging.handlers
