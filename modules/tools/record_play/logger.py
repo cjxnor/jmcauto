@@ -19,6 +19,8 @@
 This module provides the logging function.
 """
 
+import sys
+sys.path.append("/home/tmp/ros/lib/python2.7/dist-packages/")
 import logging
 import logging.handlers
 import os

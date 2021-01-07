@@ -17,6 +17,8 @@
 ###############################################################################
 """KV DB utils."""
 import sys
+sys.path.append("/home/tmp/ros/lib/python2.7/dist-packages/")
+import sys
 
 import gflags
 import plyvel

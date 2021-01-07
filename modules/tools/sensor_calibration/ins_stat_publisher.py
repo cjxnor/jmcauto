@@ -1,5 +1,7 @@
 #!/usr/bin/env python
 
+import sys
+sys.path.append("/home/tmp/ros/lib/python2.7/dist-packages/")
 import argparse
 import atexit
 import logging

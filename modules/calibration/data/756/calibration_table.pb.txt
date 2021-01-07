@@ -15,7 +15,7 @@ query_relative_time: 0.8
 minimum_speed_protection: 0.2
 lat_controller_conf {
   ts: 0.01
-  preview_window: 50
+  preview_window: 40
   cf: 155493.663
   cr: 155493.663
   mass_fl: 250
@@ -108,20 +108,20 @@ lat_controller_conf {
       torque : -1.8
     }
     steer_calibration{
-      angle : -65 
-      torque : -1.4
+      angle : -100 
+      torque : -1.6
     }
     steer_calibration{
       angle : -60 
-      torque : -1.2
+      torque : -1.4
     }
     steer_calibration{
       angle : -40 
-      torque : -1.0
+      torque : -1.2
     }
     steer_calibration{
       angle : -20
-      torque : -0.8
+      torque : -1.0
     }
     steer_calibration{
       angle : 0
@@ -169,13 +169,13 @@ lon_controller_conf {
   ts: 0.01
   speed_controller_input_limit: 2.0
   station_error_limit: 2.0
-  preview_window: 50
+  preview_window: 40
   standstill_acceleration: -2.0
-  mean_filter_window_size : 5
+  mean_filter_window_size : 10
   station_pid_conf {
     integrator_enable: false
     integrator_saturation_level: 0.3
-    kp: 0.3
+    kp: 0.2
     ki: 0.0
     kd: 0.0
   }

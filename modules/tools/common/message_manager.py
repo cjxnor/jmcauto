@@ -28,6 +28,8 @@ from modules.canbus.proto import chassis_pb2
 from modules.common.proto import drive_event_pb2
 from modules.map.relative_map.proto import navigation_pb2
 
+import sys
+sys.path.append("/home/tmp/ros/lib/python2.7/dist-packages/")
 import proto_utils
 
 

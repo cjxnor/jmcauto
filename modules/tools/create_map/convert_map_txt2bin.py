@@ -19,6 +19,8 @@
 Convert a base map from txt to bin format
 """
 
+import sys
+sys.path.append("/home/tmp/ros/lib/python2.7/dist-packages/")
 import argparse
 from modules.map.proto.map_pb2 import Map
 from google.protobuf import text_format

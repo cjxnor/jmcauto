@@ -19,6 +19,8 @@
 Create base map from localization and mobileye lane detection
 """
 
+import sys
+sys.path.append("/home/tmp/ros/lib/python2.7/dist-packages/")
 import argparse
 import csv
 import math

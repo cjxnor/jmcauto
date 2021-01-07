@@ -22,6 +22,8 @@ dump_gpsbin.py rosbag_input_directory
 
 """
 
+import sys
+sys.path.append("/home/tmp/ros/lib/python2.7/dist-packages/")
 import argparse
 import glob
 import os
