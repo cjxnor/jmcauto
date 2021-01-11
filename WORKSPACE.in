@@ -57,6 +57,19 @@ new_http_archive(
     url = "file:///home/tmp/eigen-3.2.10.tar.gz",
 )
 
+#  ceres
+http_archive(
+    name = "com_google_ceres_solver",
+    strip_prefix = "ceres-solver-1.14.0",
+    url = "file:///home/tmp/ceres-solver-1.14.0.zip",
+)
+
+bind(
+    name = "ceres",
+    actual = "@com_google_ceres_solver//:ceres",
+)
+
+
 # CivetWeb (web server)
 new_http_archive(
     name = "civetweb",
