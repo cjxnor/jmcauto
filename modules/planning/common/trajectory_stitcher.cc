@@ -61,16 +61,16 @@ TrajectoryStitcher::ComputeReinitStitchingTrajectory(
   static constexpr double kEpsilon_v = 0.1;
   static constexpr double kEpsilon_a = 0.4;
   // TODO(Jinyun/Yu): adjust kEpsilon if corrected IMU acceleration provided
-  if (std::abs(vehicle_state.linear_velocity()) < kEpsilon_v &&
-      std::abs(vehicle_state.linear_acceleration()) < kEpsilon_a) {
+  //if (std::abs(vehicle_state.linear_velocity()) < kEpsilon_v &&
+  //    std::abs(vehicle_state.linear_acceleration()) < kEpsilon_a) {
     reinit_point = ComputeTrajectoryPointFromVehicleState(vehicle_state);
-  } else {
-    VehicleState predicted_vehicle_state;
-    predicted_vehicle_state =
-        VehicleModel::Predict(planning_cycle_time, vehicle_state);
-    reinit_point =
-        ComputeTrajectoryPointFromVehicleState(predicted_vehicle_state);
-  }
+ // } else {
+ //   VehicleState predicted_vehicle_state;
+ //   predicted_vehicle_state =
+ //       VehicleModel::Predict(planning_cycle_time, vehicle_state);
+ //   reinit_point =
+ //       ComputeTrajectoryPointFromVehicleState(predicted_vehicle_state);
+ // }
 
   return std::vector<TrajectoryPoint>(1, reinit_point);
 }
