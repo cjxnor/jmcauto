@@ -309,6 +309,9 @@ class AdapterManager {
 
   //for remotecontrol
   REGISTER_ADAPTER(RemoteControl); 
+
+  REGISTER_ADAPTER(Localizationdy); 
+
   DECLARE_SINGLETON(AdapterManager);
 };
 

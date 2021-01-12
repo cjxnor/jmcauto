@@ -90,4 +90,6 @@ DECLARE_string(guardian_topic);
 
 //for remotecontrol
 DECLARE_string(remote_control_topic);
+
+DECLARE_string(localization_dy_topic);
 #endif  // MODULES_COMMON_ADAPTERS_ADAPTER_GFLAGS_H_
