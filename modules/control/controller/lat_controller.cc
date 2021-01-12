@@ -375,14 +375,11 @@ Status LatController::ComputeControlCommand(
     AINFO << "steering_angle_error  = " << (steering_angle_ - chassis->steering_percentage()) ;
     auto steering_torque_offset = steering_pid_controller_.Control(steering_angle_error , ts_) ;
     steer_calibration = steer_calibration + steering_torque_offset ;
-    //steering_torque_ = steering_torque_ + steering_torque_offset ;
     AINFO << "steering_torque_offset = " << steering_torque_offset ;
   }
   steer_calibration = common::math::Clamp(steer_calibration , -3.0 , 3.0) ;
   cmd->set_steering_torque(steer_calibration);
   //USING PID
- // steering_torque_ = common::math::Clamp(steering_torque_,-3.0,3.0);
- // cmd->set_steering_torque(steering_torque_);
   AINFO << "Steering torque is " << cmd->steering_torque();
   cmd->set_steering_rate(FLAGS_steer_angle_rate);
 
@@ -407,7 +404,9 @@ void LatController::UpdateState(SimpleLateralDebug *debug) {
     const auto &com = VehicleStateProvider::instance()->ComputeCOMPosition(lr_);
     vehicle_x = com.x() ;
     vehicle_y = com.y() ;
-    ComputeLateralErrors(com.x(), com.y(),
+   // vehicle_x = VehicleStateProvider::instance()->x() ;
+   // vehicle_y = VehicleStateProvider::instance()->y();
+     ComputeLateralErrors(com.x(),com.y(),
                          VehicleStateProvider::instance()->heading(),
                          VehicleStateProvider::instance()->linear_velocity(),
                          VehicleStateProvider::instance()->angular_velocity(),
@@ -513,6 +512,8 @@ void LatController::ComputeLateralErrors(
   debug->set_lateral_error(lateral_error);
 
   const double heading_error = common::math::NormalizeAngle(theta - target_point.path_point().theta());
+  AINFO << "cos_target_heading =" << cos_target_heading << ",sin_target_heading = " << sin_target_heading ;
+  AINFO << "dx = " << dx << ",dy = " << dy << ",lateral_error =" << lateral_error ;
   debug->set_heading_error(heading_error);
   auto lateral_error_rate = linear_v * std::sin(heading_error);
   debug->set_lateral_error_rate(lateral_error_rate);//横向误差变化率

@@ -189,7 +189,7 @@ Status LonController::ComputeControlCommand(
      }
   double speed_offset =
       station_pid_controller_.Control(station_error_limited, ts);
-
+  AINFO << "Station PID speed_offset = " << speed_offset ;
   double speed_controller_input = 0.0;
   double speed_controller_input_limit =
       lon_controller_conf.speed_controller_input_limit();
@@ -216,6 +216,7 @@ Status LonController::ComputeControlCommand(
     speed_pid_controller_.SetPID(lon_controller_conf.low_speed_pid_conf());
     acceleration_cmd_closeloop =
         speed_pid_controller_.Control(speed_controller_input_limited, ts);
+    AINFO << "acceleration_cmd_closeloop = "<< acceleration_cmd_closeloop ;
   } 
   else 
   {
@@ -234,6 +235,8 @@ Status LonController::ComputeControlCommand(
   double acceleration_cmd =
       acceleration_cmd_closeloop + debug->preview_acceleration_reference() +
       FLAGS_enable_slope_offset * debug->slope_offset_compensation();
+  AINFO << "acceleration_cmd_closeloop = " << acceleration_cmd_closeloop ;
+  AINFO << "preview_acceleration_reference = " << debug->preview_acceleration_reference();
   debug->set_is_full_stop(false);
   GetPathRemain(debug);
   if (std::fabs(debug->preview_acceleration_reference()) <=

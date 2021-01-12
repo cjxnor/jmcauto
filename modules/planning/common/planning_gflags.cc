@@ -24,7 +24,7 @@ DEFINE_string(planning_adapter_config_filename,
 
 DEFINE_bool(planning_test_mode, false, "Enable planning test mode.");
 
-DEFINE_int32(planning_loop_rate, 10, "Loop rate for planning node");
+DEFINE_int32(planning_loop_rate, 20, "Loop rate for planning node");
 
 DEFINE_int32(history_max_record_num, 5,
              "the number of planning history frame to keep");
@@ -162,7 +162,7 @@ DEFINE_double(change_lane_min_length, 30.0,
               "meters. If the change lane target has longer length than this "
               "threshold, it can shortcut the default lane.");
 
-DEFINE_double(replan_lateral_distance_threshold, 0.5,
+DEFINE_double(replan_lateral_distance_threshold, 1.0,
               "The lateral distance threshold of replan");
 DEFINE_double(replan_longitudinal_distance_threshold, 2.5,
               "The longitudinal distance threshold of replan");
