@@ -235,6 +235,11 @@ Status LonController::ComputeControlCommand(
       acceleration_cmd_closeloop + debug->preview_acceleration_reference() +
       FLAGS_enable_slope_offset * debug->slope_offset_compensation();
   debug->set_is_full_stop(false);
+  if (acceleration_cmd < -0.3 && std::fabs(debug->preview_kappa()) > 0.05 )
+  {
+    acceleration_cmd = 0.5 * acceleration_cmd ;
+    AINFO << "Turnning ,acceleration_cmd = " << acceleration_cmd ;
+  }
   GetPathRemain(debug);
   if (std::fabs(debug->preview_acceleration_reference()) <=
            FLAGS_max_acceleration_when_stopped &&
@@ -338,6 +343,7 @@ void LonController::ComputeLongitudinalErrors(
   debug->set_preview_speed_reference(preview_point.v());
   debug->set_preview_acceleration_reference(preview_point.a());
   debug->set_current_station(s_matched);
+  debug->set_preview_kappa(preview_point.path_point().kappa());
 }
 
 void LonController::SetDigitalFilter(double ts, double cutoff_freq,
