@@ -79,8 +79,8 @@ message SimpleLongitudinalDebug {
   optional double preview_speed_reference = 8;
   optional double preview_speed_error = 9;
   optional double preview_acceleration_reference = 10;
-  optional double acceleration_cmd_closeloop = 11;
   optional double acceleration_cmd = 12;
+  optional double acceleration_cmd_closeloop = 11;
   optional double acceleration_lookup = 13;
   optional double speed_lookup = 14;
   optional double calibration_value = 15;
@@ -88,6 +88,7 @@ message SimpleLongitudinalDebug {
   optional double slope_offset_compensation = 19;
   optional double current_station = 20;
   optional double path_remain = 21;
+  optional double preview_kappa = 22;
 }
 
 message SimpleLateralDebug {
