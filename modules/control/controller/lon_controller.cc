@@ -238,6 +238,11 @@ Status LonController::ComputeControlCommand(
   AINFO << "acceleration_cmd_closeloop = " << acceleration_cmd_closeloop ;
   AINFO << "preview_acceleration_reference = " << debug->preview_acceleration_reference();
   debug->set_is_full_stop(false);
+  if (acceleration_cmd < -0.3 && std::fabs(debug->preview_kappa()) > 0.05 )
+  {
+    acceleration_cmd = 0.5 * acceleration_cmd ;
+    AINFO << "Turnning ,acceleration_cmd = " << acceleration_cmd ;
+  }
   GetPathRemain(debug);
   if (std::fabs(debug->preview_acceleration_reference()) <=
            FLAGS_max_acceleration_when_stopped &&
@@ -273,8 +278,7 @@ Status LonController::ComputeControlCommand(
   cmd->set_acceleration(acceleration_cmd) ;
   AINFO << "PPPPlanning speed is :" << debug->preview_speed_reference() ;
   AINFO << "PPPPlanning acceleration is :" << debug->preview_acceleration_reference();
- // cmd->set_planning_acceleration(debug->preview_acceleration_reference());
- // cmd->set_vehicle_speed(debug->speed_lookup());
+
   AINFO << "AAAAcceleration command is :" << acceleration_cmd ;
   if (std::fabs(VehicleStateProvider::instance()->linear_velocity()) <=FLAGS_max_abs_speed_when_stopped ||
       chassis->gear_location() == trajectory_message_->gear() ||
@@ -341,6 +345,7 @@ void LonController::ComputeLongitudinalErrors(
   debug->set_preview_speed_reference(preview_point.v());
   debug->set_preview_acceleration_reference(preview_point.a());
   debug->set_current_station(s_matched);
+  debug->set_preview_kappa(preview_point.path_point().kappa());
 }
 
 void LonController::SetDigitalFilter(double ts, double cutoff_freq,
