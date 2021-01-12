@@ -57,6 +57,7 @@
 #include "modules/routing/proto/routing.pb.h"
 #include "modules/remotecontrol/proto/remote_control.pb.h"
 
+#include "modules/localization_dy/proto/localization.pb.h"
 #include "modules/common/adapters/adapter.h"
 
 /**
@@ -142,6 +143,8 @@ using PointCloudRaw1Adapter = Adapter<::sensor_msgs::PointCloud2>;
 using PointCloudFusionAdapter = Adapter<::sensor_msgs::PointCloud2>;
 //for remotecontrol
 using RemoteControlAdapter = Adapter<::jmc_auto::remote::RemoteControl>;   
+
+using LocalizationdyAdapter = Adapter<jmc_auto::localization_dy::LocalizationEstimate>;
 }  // namespace adapter
 }  // namespace common
 }  // namespace jmc_auto

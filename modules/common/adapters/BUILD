@@ -104,6 +104,8 @@ cc_library(
         "//modules/routing/proto:routing_proto",
         "//modules/guardian/proto:guardian_proto",
         "//modules/remotecontrol/proto:remotecontrol_proto",
+
+        "//modules/localization_dy/proto:localization_proto",
         "@glog",
     ],
 )

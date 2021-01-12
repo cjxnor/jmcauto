@@ -238,9 +238,9 @@ Status LonController::ComputeControlCommand(
   AINFO << "acceleration_cmd_closeloop = " << acceleration_cmd_closeloop ;
   AINFO << "preview_acceleration_reference = " << debug->preview_acceleration_reference();
   debug->set_is_full_stop(false);
-  if (acceleration_cmd < -0.3 && std::fabs(debug->preview_kappa()) > 0.05 )
+  if (acceleration_cmd < -0.3 && (debug->preview_kappa() > 0.03 || debug->preview_kappa() < -0.02) )
   {
-    acceleration_cmd = 0.5 * acceleration_cmd ;
+    acceleration_cmd = 0.3 * acceleration_cmd ;
     AINFO << "Turnning ,acceleration_cmd = " << acceleration_cmd ;
   }
   GetPathRemain(debug);
