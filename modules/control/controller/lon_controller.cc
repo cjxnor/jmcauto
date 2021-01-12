@@ -275,8 +275,7 @@ Status LonController::ComputeControlCommand(
   cmd->set_acceleration(acceleration_cmd) ;
   AINFO << "PPPPlanning speed is :" << debug->preview_speed_reference() ;
   AINFO << "PPPPlanning acceleration is :" << debug->preview_acceleration_reference();
- // cmd->set_planning_acceleration(debug->preview_acceleration_reference());
- // cmd->set_vehicle_speed(debug->speed_lookup());
+
   AINFO << "AAAAcceleration command is :" << acceleration_cmd ;
   if (std::fabs(VehicleStateProvider::instance()->linear_velocity()) <=FLAGS_max_abs_speed_when_stopped ||
       chassis->gear_location() == trajectory_message_->gear() ||
