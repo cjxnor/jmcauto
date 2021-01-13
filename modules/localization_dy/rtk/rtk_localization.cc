@@ -127,14 +127,19 @@ void RTKLocalization::PrepareLocalizationMsg(LocalizationEstimate *localization_
 
 
            // 2. orientation 欧拉角以正北为0，航向角以正东为0
-         double CarHeadingAngle=chassis_.ins_headingangle()<-90?-(270+chassis_.ins_headingangle()):-(chassis_.ins_headingangle()-90);
+         //double CarHeadingAngle=chassis_.ins_headingangle()<-90?-(270+chassis_.ins_headingangle()):-(chassis_.ins_headingangle()-90);
 		//  double CarHeadingAngle=-(chassis_.ins_headingangle()-90);
-		// double CarHeadingAngle=chassis_.ins_headingangle()-90;
+        //  Eigen::Quaterniond q =
+        //  Eigen::AngleAxisd(CarHeadingAngle* DEG_TO_RAD_LOCAL,
+        //                    Eigen::Vector3d::UnitZ()) *
+        //  Eigen::AngleAxisd(chassis_.ins_rollangle()* DEG_TO_RAD_LOCAL, Eigen::Vector3d::UnitX()) *
+        //  Eigen::AngleAxisd(chassis_.ins_pitchangle()* DEG_TO_RAD_LOCAL, Eigen::Vector3d::UnitY());//欧拉角
+
          Eigen::Quaterniond q =
-         Eigen::AngleAxisd(CarHeadingAngle* DEG_TO_RAD_LOCAL,
+         Eigen::AngleAxisd(-chassis_.ins_headingangle(),
                            Eigen::Vector3d::UnitZ()) *
-         Eigen::AngleAxisd(chassis_.ins_rollangle()* DEG_TO_RAD_LOCAL, Eigen::Vector3d::UnitX()) *
-         Eigen::AngleAxisd(chassis_.ins_pitchangle()* DEG_TO_RAD_LOCAL, Eigen::Vector3d::UnitY());//欧拉角
+         Eigen::AngleAxisd(-chassis_.ins_rollangle()* DEG_TO_RAD_LOCAL, Eigen::Vector3d::UnitX()) *
+         Eigen::AngleAxisd(-chassis_.ins_pitchangle()* DEG_TO_RAD_LOCAL, Eigen::Vector3d::UnitY());//欧拉角
          localization_dy->mutable_pose()->mutable_orientation()->set_qx(q.x());
          localization_dy->mutable_pose()->mutable_orientation()->set_qy(q.y());
          localization_dy->mutable_pose()->mutable_orientation()->set_qz(q.z());
@@ -142,16 +147,20 @@ void RTKLocalization::PrepareLocalizationMsg(LocalizationEstimate *localization_
 
 
           //坐标偏移
-         Eigen::Vector3d v(0.0, 0.0, 0.0);
-         Eigen::Vector3d orig_pos(x, y,chassis_.ins_locatheight());
-            // Initialize the COM position without rotation
-         Eigen::Vector3d pose_ves = common::math::QuaternionRotate(
-                 localization_dy->pose().orientation(), v);
-         Eigen::Vector3d com_pos_3d=pose_ves+orig_pos;
+        //  Eigen::Vector3d v(0.0, 1.4, 0.0);
+        //  Eigen::Vector3d orig_pos(x, y,chassis_.ins_locatheight());
+        //     // Initialize the COM position without rotation
+        //  Eigen::Vector3d pose_ves = common::math::QuaternionRotate(
+        //          localization_dy->pose().orientation(), v);
+        //  Eigen::Vector3d com_pos_3d=pose_ves+orig_pos;
 
-         localization_dy->mutable_pose()->mutable_position()->set_x(com_pos_3d[0]);
-         localization_dy->mutable_pose()->mutable_position()->set_y(com_pos_3d[1]);
-         localization_dy->mutable_pose()->mutable_position()->set_z(com_pos_3d[2]);
+        //  localization_dy->mutable_pose()->mutable_position()->set_x(com_pos_3d[0]);
+        //  localization_dy->mutable_pose()->mutable_position()->set_y(com_pos_3d[1]);
+        //  localization_dy->mutable_pose()->mutable_position()->set_z(com_pos_3d[2]);
+
+         localization_dy->mutable_pose()->mutable_position()->set_x(x);
+         localization_dy->mutable_pose()->mutable_position()->set_y(y);
+         localization_dy->mutable_pose()->mutable_position()->set_z(chassis_.ins_locatheight());
 
 
          localization_dy->mutable_pose()->mutable_linear_velocity()->set_x(chassis_.ins_northspd());
@@ -168,9 +177,10 @@ void RTKLocalization::PrepareLocalizationMsg(LocalizationEstimate *localization_
              localization_dy->mutable_pose()->mutable_linear_acceleration()->set_z(vec[2]);
 
           }
-         localization_dy->mutable_pose()->mutable_linear_acceleration_vrf()->set_x(chassis_.acc_y());
-         localization_dy->mutable_pose()->mutable_linear_acceleration_vrf()->set_y(chassis_.acc_x());
-         localization_dy->mutable_pose()->mutable_linear_acceleration_vrf()->set_z(-chassis_.acc_z());
+	double g=9.8;
+         localization_dy->mutable_pose()->mutable_linear_acceleration_vrf()->set_x(chassis_.acc_y()*g);
+         localization_dy->mutable_pose()->mutable_linear_acceleration_vrf()->set_y(chassis_.acc_x()*g);
+         localization_dy->mutable_pose()->mutable_linear_acceleration_vrf()->set_z(-chassis_.acc_z()*g);
 
          if (localization_dy->pose().has_orientation()) {
                Vector3d orig(chassis_.gyro_y(), chassis_.gyro_x(),
@@ -181,15 +191,20 @@ void RTKLocalization::PrepareLocalizationMsg(LocalizationEstimate *localization_
                    localization_dy->mutable_pose()->mutable_angular_velocity()->set_y(vec[1]);
                    localization_dy->mutable_pose()->mutable_angular_velocity()->set_z(vec[2]);
          }
-         localization_dy->mutable_pose()->mutable_angular_velocity_vrf()->set_x(chassis_.gyro_y());
-         localization_dy->mutable_pose()->mutable_angular_velocity_vrf()->set_y(chassis_.gyro_x());
-         localization_dy->mutable_pose()->mutable_angular_velocity_vrf()->set_z(chassis_.gyro_z());
+         localization_dy->mutable_pose()->mutable_angular_velocity_vrf()->set_x(chassis_.gyro_y()* DEG_TO_RAD_LOCAL);
+         localization_dy->mutable_pose()->mutable_angular_velocity_vrf()->set_y(chassis_.gyro_x()* DEG_TO_RAD_LOCAL);
+         localization_dy->mutable_pose()->mutable_angular_velocity_vrf()->set_z(-chassis_.gyro_z()* DEG_TO_RAD_LOCAL);
 
-         localization_dy->mutable_pose()->set_heading(CarHeadingAngle* DEG_TO_RAD_LOCAL);
+          //double heading = common::math::QuaternionToHeading(
+          //localization_dy->pose().orientation().qw(), localization_dy->pose().orientation().qx(),
+          //localization_dy->pose().orientation().qy(), localization_dy->pose().orientation().qz());
+          double heading=chassis_.ins_headingangle()<-90?-(270+chassis_.ins_headingangle()):-(chassis_.ins_headingangle()-90);
+
+         localization_dy->mutable_pose()->set_heading(heading* DEG_TO_RAD_LOCAL);
 
          localization_dy->mutable_pose()->mutable_euler_angles()->set_x(chassis_.ins_rollangle()* DEG_TO_RAD_LOCAL);
          localization_dy->mutable_pose()->mutable_euler_angles()->set_y(chassis_.ins_pitchangle()* DEG_TO_RAD_LOCAL);
-         localization_dy->mutable_pose()->mutable_euler_angles()->set_z(CarHeadingAngle* DEG_TO_RAD_LOCAL);
+         localization_dy->mutable_pose()->mutable_euler_angles()->set_z(-chassis_.ins_headingangle()* DEG_TO_RAD_LOCAL);
 
          //localization_dy->mutable_pose()->mutable_uncertainty()->mutable_position_std_dev()->set_x(ins_std_lat);
          AdapterManager::FillLocalizationdyHeader("localization_dy",
