@@ -406,7 +406,7 @@ void LatController::UpdateState(SimpleLateralDebug *debug) {
     vehicle_y = com.y() ;
    // vehicle_x = VehicleStateProvider::instance()->x() ;
    // vehicle_y = VehicleStateProvider::instance()->y();
-     ComputeLateralErrors(com.x(),com.y(),
+     ComputeLateralErrors(vehicle_x,vehicle_y,
                          VehicleStateProvider::instance()->heading(),
                          VehicleStateProvider::instance()->linear_velocity(),
                          VehicleStateProvider::instance()->angular_velocity(),
