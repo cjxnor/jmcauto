@@ -252,6 +252,9 @@ Status LonController::ComputeControlCommand(
     acceleration_cmd = lon_controller_conf.standstill_acceleration();
     AINFO << "Stop location reached";
     debug->set_is_full_stop(true);
+  } else {
+     AINFO << "NOT reached Stop location" ;
+     acceleration_cmd = common::math::Clamp(acceleration_cmd,-0.5,5);
   }
 
   debug->set_station_error_limited(station_error_limited);
@@ -278,7 +281,6 @@ Status LonController::ComputeControlCommand(
   cmd->set_acceleration(acceleration_cmd) ;
   AINFO << "PPPPlanning speed is :" << debug->preview_speed_reference() ;
   AINFO << "PPPPlanning acceleration is :" << debug->preview_acceleration_reference();
-
   AINFO << "AAAAcceleration command is :" << acceleration_cmd ;
   if (std::fabs(VehicleStateProvider::instance()->linear_velocity()) <=FLAGS_max_abs_speed_when_stopped ||
       chassis->gear_location() == trajectory_message_->gear() ||
@@ -371,14 +373,13 @@ void LonController::GetPathRemain(SimpleLongitudinalDebug *debug) {
     --stop_index;
     if (fabs(trajectory_message_->trajectory_point(stop_index).v()) < 0.01) {
       AINFO << "the last point is selected as parking point";
+      debug->set_path_remain(trajectory_message_->trajectory_point(stop_index).path_point().s() - 
+		      debug->current_station()) ;
     } else {
       AINFO << "the last point found in path and speed > speed_deadzone";
       debug->set_path_remain(10000);
     }
   }
-  debug->set_path_remain(
-      trajectory_message_->trajectory_point(stop_index).path_point().s() -
-      debug->current_station());
 }
 
 }  // namespace control
