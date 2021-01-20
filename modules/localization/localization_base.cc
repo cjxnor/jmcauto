@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2018 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2018 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,10 +20,12 @@
 #include "modules/common/log.h"
 #include "modules/localization/common/localization_gflags.h"
 #include "modules/common/math/euler_angles_zxy.h"
+#include "modules/common/math/quaternion.h"
 
 namespace jmc_auto {
 namespace localization {
 
+using ::Eigen::Vector3d;
 void LocalizationBase::PublishPoseBroadcastTF(
     const LocalizationEstimate &localization) {
   if (!tf2_broadcaster_) {
@@ -45,17 +47,30 @@ void LocalizationBase::PublishPoseBroadcastTF(
   tf2_msg.transform.rotation.y = localization.pose().orientation().qy();
   tf2_msg.transform.rotation.z = localization.pose().orientation().qz();
   tf2_msg.transform.rotation.w = localization.pose().orientation().qw();
-/*  AINFO << "localization tf2_msg transXYZ:" <<tf2_msg.transform.translation.x << " " <<tf2_msg.transform.translation.y
-                                             << " " <<tf2_msg.transform.translation.z <<"\n";
-  AINFO << "localization tf2_msg rotationXYZW:" << tf2_msg.transform.rotation.x << " " << tf2_msg.transform.rotation.y
-                                              << " " << tf2_msg.transform.rotation.z <<" "<< tf2_msg.transform.rotation.w <<"\n";
-  common::math::EulerAnglesZXYd world_localization_euler(tf2_msg.transform.rotation.w,
-                                      tf2_msg.transform.rotation.x,
-                                      tf2_msg.transform.rotation.y,
-                                      tf2_msg.transform.rotation.z);
-        AINFO <<"from world to localization,get world_localization_eulerRPY:"
-              <<world_localization_euler.roll()*RAD_TO_DEG << " " <<world_localization_euler.pitch()*RAD_TO_DEG << " " <<world_localization_euler.yaw()*RAD_TO_DEG <<"\n";*/
+  //AINFO << "localization tf2_msg transXYZ:" <<tf2_msg.transform.translation.x << " " <<tf2_msg.transform.translation.y
+                                             //<< " " <<tf2_msg.transform.translation.z <<"\n";
+  //AINFO << "localization tf2_msg rotationXYZW:" << tf2_msg.transform.rotation.x << " " << tf2_msg.transform.rotation.y
+                                              //<< " " << tf2_msg.transform.rotation.z <<" "<< tf2_msg.transform.rotation.w <<"\n";                                 
 
+
+  //导远设备发送 frame_id: "world"  child_frame_id: "novatel"
+  geometry_msgs::TransformStamped tf1_msg;
+  tf1_msg.header.stamp = ros::Time(localization.measurement_time());
+  tf1_msg.header.frame_id = "world";
+  tf1_msg.child_frame_id = "novatel";
+  Vector3d orig(-0.55,-0.15,-0.25);
+  Vector3d vec = common::math::QuaternionRotate(
+              localization.pose().orientation(), orig);
+  tf1_msg.transform.translation.x = localization.pose().position().x()-vec[0];
+  tf1_msg.transform.translation.y = localization.pose().position().y()-vec[1];
+  tf1_msg.transform.translation.z = localization.pose().position().z()-vec[2];
+  tf1_msg.transform.rotation.x = localization.pose().orientation().qx();
+  tf1_msg.transform.rotation.y = localization.pose().orientation().qy();
+  tf1_msg.transform.rotation.z = localization.pose().orientation().qz();
+  tf1_msg.transform.rotation.w = localization.pose().orientation().qw();
+   
+
+  tf2_broadcaster_->sendTransform(tf1_msg);
   tf2_broadcaster_->sendTransform(tf2_msg);
 }
 
