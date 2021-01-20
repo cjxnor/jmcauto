@@ -35,7 +35,7 @@ lat_controller_conf {
     integrator_enable: true
     integrator_saturation_level: 0.3
     kp: 0.02
-    ki: 0.01
+    ki: 0.001
     kd: 0.0
   }
   lat_err_gain_scheduler {
@@ -109,23 +109,23 @@ lat_controller_conf {
     }
     steer_calibration{
       angle : -220 
-      torque : -2.4
+      torque : -2.3
     }
     steer_calibration{
       angle : -200 
-      torque : -2.2
+      torque : -2.1
     }
     steer_calibration{
       angle : -180 
-      torque : -2.0
-    }
-    steer_calibration{
-      angle : -160
       torque : -1.9
     }
     steer_calibration{
-      angle : -140
+      angle : -160
       torque : -1.8
+    }
+    steer_calibration{
+      angle : -140
+      torque : -1.7
     }
     steer_calibration{
       angle : -120 
@@ -152,8 +152,8 @@ lat_controller_conf {
       torque : 1.5
     }
     steer_calibration{
-      angle : 68
-      torque : 1.7
+      angle : 80
+      torque : 1.8
     } 
     steer_calibration{
       angle : 107
@@ -161,15 +161,15 @@ lat_controller_conf {
     }
     steer_calibration{
       angle : 194
-      torque : 2.6
+      torque : 2.2
     } 
     steer_calibration{
       angle : 300
-      torque : 2.7
+      torque : 2.6
     }
     steer_calibration{
       angle : 320
-      torque : 2.8
+      torque : 2.7
     } 
     steer_calibration{
       angle : 340

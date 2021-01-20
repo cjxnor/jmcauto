@@ -10,6 +10,12 @@ cc_library(
     hdrs = [
         "rtk_localization.h",
     ],
+    # linkopts = [
+    #     "-lz",
+    #     "-lopencv_core",
+    #     "-lopencv_highgui",
+    #     "-lopencv_imgproc",
+    # ],
     deps = [
         "//modules/common",
         "//modules/common/adapters:adapter_manager",
@@ -23,6 +29,10 @@ cc_library(
         "//modules/localization/proto:localization_proto",
         "@gtest",
         "@ros//:ros_common",
+
+        "//modules/canbus/proto:canbus_proto",
+        "@proj4//:proj4",
+
     ],
 )
 

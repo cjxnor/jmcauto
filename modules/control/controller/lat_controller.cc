@@ -341,6 +341,15 @@ Status LatController::ComputeControlCommand(
     AINFO << "vehicle speed <lock_steer_speed, Use pre_steer_angle!" ;
   }
   pre_steer_angle_ = steer_angle;
+  //xian zhi liangcijisuande zhuanjiao chazhi
+  ADEBUG << "oringin steer_angle " << steer_angle ;
+  double steer_angle_diff = steer_angle - previous_steer_angle ;
+  ADEBUG << "previous_steer_angle " << previous_steer_angle ;
+  ADEBUG << "steer_angle_diff " << steer_angle_diff ;
+  steer_angle_diff = common::math::Clamp(steer_angle_diff,-10.0,10.0);
+  steer_angle = previous_steer_angle+steer_angle_diff ;
+  previous_steer_angle = steer_angle ;
+  ADEBUG << "final steer_angle " << steer_angle ;
   //将转角百分比转化到角度
   double steering_angle_ = steer_angle * steer_single_direction_max_degree_ / 100 ;
  // double steer_calibration = 0.0 ;
@@ -372,8 +381,10 @@ Status LatController::ComputeControlCommand(
   } else{
     AINFO << "Use steering PID";
     auto steering_angle_error = steering_angle_ - chassis->steering_percentage();
+    steering_angle_error = common::math::Clamp(steering_angle_error,-100.0,100.0);
     AINFO << "steering_angle_error  = " << (steering_angle_ - chassis->steering_percentage()) ;
     auto steering_torque_offset = steering_pid_controller_.Control(steering_angle_error , ts_) ;
+    steering_torque_offset = common::math::Clamp(steering_torque_offset,-2.0,2.0);
     steer_calibration = steer_calibration + steering_torque_offset ;
     AINFO << "steering_torque_offset = " << steering_torque_offset ;
   }

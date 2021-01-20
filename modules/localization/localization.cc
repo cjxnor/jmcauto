@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,16 +19,18 @@
 #include "modules/common/log.h"
 #include "modules/common/util/file.h"
 #include "modules/localization/common/localization_gflags.h"
-#ifdef __x86_64__
-#include "modules/localization/msf/msf_localization.h"
-#endif
+// #ifdef __x86_64__
+// #include "modules/localization/msf/msf_localization.h"
+// #endif
 #include "modules/localization/rtk/rtk_localization.h"
+#include "modules/localization/vins/vins_localization.h"
 
 namespace jmc_auto {
 namespace localization {
 
 using jmc_auto::common::ErrorCode;
 using jmc_auto::common::Status;
+
 
 std::string Localization::Name() const {
   return FLAGS_localization_module_name;
@@ -39,11 +41,15 @@ void Localization::RegisterLocalizationMethods() {
       LocalizationConfig::RTK,
       []() -> LocalizationBase* { return new RTKLocalization(); });
 
-#ifdef __x86_64__
+// #ifdef __x86_64__
+//   localization_factory_.Register(
+//       LocalizationConfig::MSF,
+//       []() -> LocalizationBase* { return new MSFLocalization(); });
+// #endif
   localization_factory_.Register(
-      LocalizationConfig::MSF,
-      []() -> LocalizationBase* { return new MSFLocalization(); });
-#endif
+      LocalizationConfig::VINS,
+      []() -> LocalizationBase* { return new VINSLocalization(); });
+
 }
 
 Status Localization::Init() {

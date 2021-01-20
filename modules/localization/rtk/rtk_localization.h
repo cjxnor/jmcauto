@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
+ * Copyright 2017 The jmc_auto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -29,8 +29,9 @@
 
 #include "ros/include/ros/ros.h"
 
-#include "modules/localization/proto/gps.pb.h"
-#include "modules/localization/proto/imu.pb.h"
+// #include "modules/localization/proto/gps.pb.h"
+// #include "modules/localization/proto/imu.pb.h"
+#include "modules/canbus/proto/chassis.pb.h"
 #include "modules/localization/proto/localization.pb.h"
 
 #include "glog/logging.h"
@@ -39,6 +40,8 @@
 #include "modules/common/monitor_log/monitor_log_buffer.h"
 #include "modules/common/status/status.h"
 #include "modules/localization/localization_base.h"
+#include <proj_api.h>
+
 
 /**
  * @namespace jmc_auto::localization
@@ -71,18 +74,19 @@ class RTKLocalization : public LocalizationBase {
 
  private:
   void OnTimer(const ros::TimerEvent &event);
+  // void OnChassis(const jmc_auto::canbus::Chassis &Chassis);
   void PublishLocalization();
-  void RunWatchDog();
+  void RunWatchDog(LocalizationEstimate *localization);
 
   void PrepareLocalizationMsg(LocalizationEstimate *localization);
-  void ComposeLocalizationMsg(const localization::Gps &gps,
-                              const localization::CorrectedImu &imu,
-                              LocalizationEstimate *localization);
-  bool FindMatchingIMU(const double gps_timestamp_sec, CorrectedImu *imu_msg);
-  bool InterpolateIMU(const CorrectedImu &imu1, const CorrectedImu &imu2,
-                      const double timestamp_sec, CorrectedImu *msgbuf);
-  template <class T>
-  T InterpolateXYZ(const T &p1, const T &p2, const double frac1);
+  // void ComposeLocalizationMsg(const localization::Gps &gps,
+  //                             const localization::CorrectedImu &imu,
+  //                             LocalizationEstimate *localization);
+  // bool FindMatchingIMU(const double gps_timestamp_sec, CorrectedImu *imu_msg);
+  // bool InterpolateIMU(const CorrectedImu &imu1, const CorrectedImu &imu2,
+  //                     const double timestamp_sec, CorrectedImu *msgbuf);
+  // template <class T>
+  // T InterpolateXYZ(const T &p1, const T &p2, const double frac1);
 
  private:
   ros::Timer timer_;
@@ -90,10 +94,15 @@ class RTKLocalization : public LocalizationBase {
   const std::vector<double> map_offset_;
   double last_received_timestamp_sec_ = 0.0;
   double last_reported_timestamp_sec_ = 0.0;
-  bool service_started_ = false;
+  // bool service_started_ = false;
+  projPJ wgs84pj_source_;
+  projPJ utm_target_;
+  jmc_auto::canbus::Chassis chassis_;
+  // FRIEND_TEST(RTKLocalizationTest, InterpolateIMU);
+  // FRIEND_TEST(RTKLocalizationTest, ComposeLocalizationMsg);
 
-  FRIEND_TEST(RTKLocalizationTest, InterpolateIMU);
-  FRIEND_TEST(RTKLocalizationTest, ComposeLocalizationMsg);
+  const double DEG_TO_RAD_LOCAL = M_PI / 180.0;
+  const char *WGS84_TEXT = "+proj=latlong +ellps=WGS84";
 };
 
 }  // namespace localization

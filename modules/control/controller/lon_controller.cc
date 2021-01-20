@@ -254,7 +254,7 @@ Status LonController::ComputeControlCommand(
     debug->set_is_full_stop(true);
   } else {
      AINFO << "NOT reached Stop location" ;
-     acceleration_cmd = common::math::Clamp(acceleration_cmd,-0.5,5);
+     acceleration_cmd = common::math::Clamp(acceleration_cmd,-0.2,3.0);
   }
 
   debug->set_station_error_limited(station_error_limited);
@@ -373,13 +373,14 @@ void LonController::GetPathRemain(SimpleLongitudinalDebug *debug) {
     --stop_index;
     if (fabs(trajectory_message_->trajectory_point(stop_index).v()) < 0.01) {
       AINFO << "the last point is selected as parking point";
-      debug->set_path_remain(trajectory_message_->trajectory_point(stop_index).path_point().s() - 
-		      debug->current_station()) ;
     } else {
       AINFO << "the last point found in path and speed > speed_deadzone";
       debug->set_path_remain(10000);
     }
   }
+      debug->set_path_remain(trajectory_message_->trajectory_point(stop_index).path_point().s() -
+                      debug->current_station()) ;
+
 }
 
 }  // namespace control
