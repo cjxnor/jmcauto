@@ -518,15 +518,13 @@ void LatController::ComputeLateralErrors(
 
   const double cos_target_heading = std::cos(target_point.path_point().theta());
   const double sin_target_heading = std::sin(target_point.path_point().theta());
-
+  const double es = dx * cos_target_heading + dy * sin_target_heading ;
   const double lateral_error =cos_target_heading * dy - sin_target_heading * dx;
   AINFO << "cos_target_heading =" << cos_target_heading << ",sin_target_heading = " << sin_target_heading ;
   AINFO << "dx = " << dx << ",dy = " << dy << ",lateral_error =" << lateral_error ;
   debug->set_lateral_error(lateral_error);
 
-  const double heading_error = common::math::NormalizeAngle(theta - target_point.path_point().theta());
-  AINFO << "cos_target_heading =" << cos_target_heading << ",sin_target_heading = " << sin_target_heading ;
-  AINFO << "dx = " << dx << ",dy = " << dy << ",lateral_error =" << lateral_error ;
+  const double heading_error = common::math::NormalizeAngle(theta - (target_point.path_point().theta()+target_point.path_point().kappa()*es));
   debug->set_heading_error(heading_error);
   auto lateral_error_rate = linear_v * std::sin(heading_error);
   debug->set_lateral_error_rate(lateral_error_rate);//横向误差变化率
