@@ -233,14 +233,14 @@ Status LonController::ComputeControlCommand(
   debug->set_slope_offset_compensation(slope_offset_compenstaion);
 
   double acceleration_cmd =
-      acceleration_cmd_closeloop + debug->preview_acceleration_reference() +
+      acceleration_cmd_closeloop + debug->match_acceleration_reference() +
       FLAGS_enable_slope_offset * debug->slope_offset_compensation();
   AINFO << "acceleration_cmd_closeloop = " << acceleration_cmd_closeloop ;
-  AINFO << "preview_acceleration_reference = " << debug->preview_acceleration_reference();
+  AINFO << "match_acceleration_reference = " << debug->match_acceleration_reference();
   debug->set_is_full_stop(false);
   if (acceleration_cmd < -0.2 && (debug->preview_kappa() > 0.03 || debug->preview_kappa() < -0.02) )
   {
-    acceleration_cmd = 0.2 * acceleration_cmd ;
+    acceleration_cmd = 0.25 * acceleration_cmd ;
     AINFO << "Turnning ,acceleration_cmd = " << acceleration_cmd ;
   }
   GetPathRemain(debug);
@@ -254,7 +254,7 @@ Status LonController::ComputeControlCommand(
     debug->set_is_full_stop(true);
   } else {
      AINFO << "NOT reached Stop location" ;
-     acceleration_cmd = common::math::Clamp(acceleration_cmd,-0.2,3.0);
+     acceleration_cmd = common::math::Clamp(acceleration_cmd,-0.5,3.0);
   }
 
   debug->set_station_error_limited(station_error_limited);
@@ -348,6 +348,7 @@ void LonController::ComputeLongitudinalErrors(
   debug->set_preview_acceleration_reference(preview_point.a());
   debug->set_current_station(s_matched);
   debug->set_preview_kappa(preview_point.path_point().kappa());
+  debug->set_match_acceleration_reference(reference_point.a());
 }
 
 void LonController::SetDigitalFilter(double ts, double cutoff_freq,
