@@ -40,7 +40,7 @@ bool CameraProcessSubnode::InitInternal() {
 
   InitModules();
 
-  AdapterManager::AddImageShortCallback(&CameraProcessSubnode::ImgCallback,
+  AdapterManager::AddImageFrontCallback(&CameraProcessSubnode::ImgCallback,
                                         this);
   if (pb_obj_) {
     AdapterManager::AddChassisCallback(&CameraProcessSubnode::ChassisCallback,
