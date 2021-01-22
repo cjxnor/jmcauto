@@ -24,7 +24,7 @@ lat_controller_conf {
   mass_rr: 250
   eps: 0.1
   matrix_q: 0.2
-  matrix_q: 0.0
+  matrix_q: 0.01
   matrix_q: 3.0
   matrix_q: 0.1
   cutoff_freq: 10
