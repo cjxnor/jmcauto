@@ -394,10 +394,8 @@ Status LatController::ComputeControlCommand(
   }
   steer_calibration = common::math::Clamp(steer_calibration , -3.0 , 3.0) ;
   cmd->set_steering_torque(steer_calibration);
-  //USING PID
   AINFO << "Steering torque is " << cmd->steering_torque();
   cmd->set_steering_rate(FLAGS_steer_angle_rate);
-
   debug->set_heading(VehicleStateProvider::instance()->heading());
   debug->set_steer_angle(steering_angle_);
   debug->set_steering_torque(steer_calibration) ;
@@ -439,6 +437,8 @@ void LatController::UpdateState(SimpleLateralDebug *debug) {
   matrix_state_(1, 0) = debug->lateral_error_rate();
   matrix_state_(2, 0) = debug->heading_error();
   matrix_state_(3, 0) = debug->heading_error_rate();
+  if(!FLAGS_use_preview_point){
+   //用apollo原始的预瞄方法FLAGS_use_preview_point = false
   // Next elements are depending on preview window size;后四个元素取决于预瞄窗口的大小，设置的preview_window=0 ;
   for (int i = 0; i < preview_window_; ++i) {
   //  AINFO << "lat use preview_window, lat preview_window size is :" << preview_window_ ;
@@ -462,6 +462,7 @@ void LatController::UpdateState(SimpleLateralDebug *debug) {
         cos_matched_theta * dy - sin_matched_theta * dx;//预瞄横向误差
     matrix_state_(basic_state_size_ + i, 0) = preview_d_error;//在X的下一行增加预瞄横向误差
   }
+  }
   AINFO << "Update state X succeed!";
 }
 
@@ -482,12 +483,14 @@ void LatController::UpdateMatrixCompound() {
   // Initialize preview matrix
   matrix_adc_.block(0, 0, basic_state_size_, basic_state_size_) = matrix_ad_;
   matrix_bdc_.block(0, 0, basic_state_size_, 1) = matrix_bd_;
-  if (preview_window_ > 0) {
+  if(!FLAGS_use_preview_point){
+      if (preview_window_ > 0) {
     matrix_bdc_(matrix_bdc_.rows() - 1, 0) = 1;
     // Update A matrix;
     for (int i = 0; i < preview_window_ - 1; ++i) {
       matrix_adc_(basic_state_size_ + i, basic_state_size_ + 1 + i) = 1;
     }
+  }
   }
   AINFO << "UpdateMatrixCompound succeed!" ;
 }
@@ -513,6 +516,35 @@ void LatController::ComputeLateralErrors(
     const double x, const double y, const double theta, const double linear_v,
     const double angular_v, const TrajectoryAnalyzer &trajectory_analyzer,
     SimpleLateralDebug *debug) {
+  if(FLAGS_use_preview_point){
+      ADEBUG << "use preview point methed";
+      const auto &preview_xy = VehicleStateProvider::instance()->EstimateFuturePosition(ts_*preview_window_);
+      auto d_theta = linear_v * std::tan(debug->steering_position()) / wheelbase_ ;
+      auto preview_theta = theta + d_theta * ts_ * preview_window_ ;
+      TrajectoryPoint target_point = trajectory_analyzer.QueryNearestPointByPosition(preview_xy.x(), preview_xy.y());
+      const double dx = preview_xy.x() - target_point.path_point().x();
+      const double dy = preview_xy.y() - target_point.path_point().y(); 
+      const double cos_target_heading = std::cos(target_point.path_point().theta());
+      const double sin_target_heading = std::sin(target_point.path_point().theta());
+      const double es = dx * cos_target_heading + dy * sin_target_heading ;
+      const double lateral_error =cos_target_heading * dy - sin_target_heading * dx;
+      AINFO << "cos_target_heading =" << cos_target_heading << ",sin_target_heading = " << sin_target_heading ;
+      AINFO << "dx = " << dx << ",dy = " << dy << ",lateral_error =" << lateral_error ;
+      debug->set_lateral_error(lateral_error);
+      // heading error
+      const double heading_error = common::math::NormalizeAngle(preview_theta - (target_point.path_point().theta()+target_point.path_point().kappa()*es));
+      debug->set_heading_error(heading_error);
+      //横向误差变化率
+      auto lateral_error_rate = linear_v * std::sin(heading_error);
+      debug->set_lateral_error_rate(lateral_error_rate);
+      //heading error rate
+      auto heading_error_rate = angular_v - target_point.path_point().kappa() * target_point.v() ;
+      debug->set_heading_error_rate(heading_error_rate);
+
+      debug->set_ref_heading(target_point.path_point().theta());//参考航向
+      debug->set_curvature(target_point.path_point().kappa());//参考曲率
+  } else {
+  ADEBUG << "use origin methed" ;
   TrajectoryPoint target_point = trajectory_analyzer.QueryNearestPointByPosition(x, y);
   const double dx = x - target_point.path_point().x();
   const double dy = y - target_point.path_point().y();
@@ -538,6 +570,7 @@ void LatController::ComputeLateralErrors(
 
   debug->set_ref_heading(target_point.path_point().theta());//参考航向
   debug->set_curvature(target_point.path_point().kappa());//参考曲率
+}
 }
 
 //load steer_torque calibration
