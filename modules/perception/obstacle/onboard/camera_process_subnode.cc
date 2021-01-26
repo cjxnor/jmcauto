@@ -166,7 +166,7 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
   ADEBUG << "camera process succ, there are " << (out_objs->objects).size()
          << " objects.";
 
-  if (pb_obj_) PublishPerceptionPbObj(out_objs);
+  PublishPerceptionPbObj(out_objs);
   if (pb_ln_msk_) PublishPerceptionPbLnMsk(mask, message);
 }
 
