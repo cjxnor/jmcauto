@@ -58,4 +58,5 @@ DECLARE_double(max_abs_speed_when_stopped);
 DECLARE_double(stop_path_remain);
 DECLARE_double(steering_angle_change_rate_coeff);
 DECLARE_bool(enable_use_steering_pid) ;
+DECLARE_bool(use_preview_point);
 #endif  // MODULES_CONTROL_COMMON_CONTROL_GFLAGS_H_
