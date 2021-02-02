@@ -136,7 +136,7 @@ class LonController : public Controller {
   common::DigitalFilter digital_filter_pitch_angle_;
   common::MeanFilter lon_acc_filter_ ;
   const ControlConf *control_conf_ = nullptr;
-
+  double previous_station_error = 0.0 ;
   // vehicle parameter
   common::VehicleParam vehicle_param_;
 };

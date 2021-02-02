@@ -165,7 +165,7 @@ Status GriddedPathTimeGraph::InitCostTable() {
   dimension_t_ = static_cast<uint32_t>(std::ceil(
                      total_length_t_ / static_cast<double>(unit_t_))) +
                  1;
-
+  ADEBUG << "total_length_t: " << total_length_t_ << "dimension_t_:" << dimension_t_;
   double sparse_length_s =
       total_length_s_ -
       static_cast<double>(dense_dimension_s_ - 1) * dense_unit_s_;
@@ -179,6 +179,8 @@ Status GriddedPathTimeGraph::InitCostTable() {
           : static_cast<uint32_t>(std::ceil(total_length_s_ / dense_unit_s_)) +
                 1;
   dimension_s_ = dense_dimension_s_ + sparse_dimension_s_;
+ 
+  ADEBUG << "dimension_s_:" << dimension_s_;
 
   // Sanity Check
   if (dimension_t_ < 1 || dimension_s_ < 1) {
