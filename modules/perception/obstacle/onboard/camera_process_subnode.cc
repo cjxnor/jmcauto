@@ -114,12 +114,14 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
   PERF_BLOCK_START();
 
   cv::Mat img;
+  cv::Mat result_vis;
   if (!FLAGS_image_file_debug) {
     MessageToMat(message, &img);
   } else {
     img = cv::imread(FLAGS_image_file_path, CV_LOAD_IMAGE_COLOR);
   }
   cv::resize(img, img, cv::Size(1920, 1080), 0, 0);
+  result_vis = img.clone();
   std::vector<std::shared_ptr<VisualObject>> objects;
   cv::Mat mask;
 
@@ -165,9 +167,29 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
   PERF_BLOCK_END("CameraProcessSubnode publish in DAG");
   ADEBUG << "camera process succ, there are " << (out_objs->objects).size()
          << " objects.";
-
-  PublishPerceptionPbObj(out_objs);
+  //Add Image Visualization
+  int x_min = 0;
+  int y_min = 0;
+  int x_max = 0;
+  int y_max = 0;
+  for(size_t i = 0;i < objects.size();++i){
+    x_min = objects[i]-> upper_left.x();
+    y_min = objects[i]-> upper_left.y();
+    x_max = objects[i]-> lower_right.x();
+    y_max = objects[i]-> lower_right.y();
+    std::cout<<"object corner1:x:"<<x_min<<"y:"<<y_min<<std::endl;
+    std::cout<<"object corner2:x:"<<x_max<<"y:"<<y_max<<std::endl;
+    cv::rectangle(result_vis,cvPoint(x_min,y_min),cvPoint(x_max,y_max),cv::Scalar(0,255,255),1,1,0);
+  }
+  cv::string out_path;
+  out_path = "test_result/result_vis_"+std::to_string(count)+".jpg";
+  //cv::imwrite(out_path,result_vis);
+  sensor_msgs::Image pub_msg;
+  MatToMessage(result_vis,&pub_msg);
+  AdapterManager::PublishImageShort(pub_msg);
+  //PublishPerceptionPbObj(out_objs);
   if (pb_ln_msk_) PublishPerceptionPbLnMsk(mask, message);
+  count++;
 }
 
 void CameraProcessSubnode::ChassisCallback(

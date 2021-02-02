@@ -307,7 +307,7 @@ Status LatController::ComputeControlCommand(
                                       M_PI * steer_transmission_ratio_ /
                                       steer_single_direction_max_degree_ * 100;
   double steer_angle_feedback_diff = steer_angle_feedback - previous_steer_angle_feedback ;
-  steer_angle_feedback_diff = common::math::Clamp(steer_angle_feedback_diff,-5.0,5.0);
+  steer_angle_feedback_diff = common::math::Clamp(steer_angle_feedback_diff,-4.0,4.0);
   steer_angle_feedback = previous_steer_angle_feedback + steer_angle_feedback_diff ;
   previous_steer_angle_feedback = steer_angle_feedback ;
   AINFO << "steer_angle_feedback = " << steer_angle_feedback ;
@@ -350,7 +350,7 @@ Status LatController::ComputeControlCommand(
   double steer_angle_diff = steer_angle - previous_steer_angle ;
   ADEBUG << "previous_steer_angle " << previous_steer_angle ;
   ADEBUG << "steer_angle_diff " << steer_angle_diff ;
-  steer_angle_diff = common::math::Clamp(steer_angle_diff,-5.0,5.0);
+  steer_angle_diff = common::math::Clamp(steer_angle_diff,-4.5,4.5);
   steer_angle = previous_steer_angle+steer_angle_diff ;
   previous_steer_angle = steer_angle ;
   ADEBUG << "final steer_angle " << steer_angle ;
@@ -385,7 +385,7 @@ Status LatController::ComputeControlCommand(
   } else{
     AINFO << "Use steering PID";
     auto steering_angle_error = steering_angle_ - chassis->steering_percentage();
-    steering_angle_error = common::math::Clamp(steering_angle_error,-20.0,20.0);
+    steering_angle_error = common::math::Clamp(steering_angle_error,-18.0,18.0);
     AINFO << "steering_angle_error  = " << steering_angle_error ;
     auto steering_torque_offset = steering_pid_controller_.Control(steering_angle_error , ts_) ;
     steering_torque_offset = common::math::Clamp(steering_torque_offset,-2.0,2.0);

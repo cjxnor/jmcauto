@@ -213,7 +213,12 @@ std::vector<TrajectoryPoint> TrajectoryStitcher::ComputeStitchingTrajectory(
               "disabled";
   }
 
-  double forward_rel_time = veh_rel_time + planning_cycle_time;
+//  double forward_rel_time = veh_rel_time + planning_cycle_time;
+
+//NEW ADD
+  auto position_matched_point = prev_trajectory->TrajectoryPointAt(
+      static_cast<uint32_t>(position_matched_index));
+  double forward_rel_time = position_matched_point.relative_time() + 0.5;
 
   size_t forward_time_index =
       prev_trajectory->QueryLowerBoundPoint(forward_rel_time);
