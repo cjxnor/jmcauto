@@ -15,7 +15,7 @@ query_relative_time: 0.8
 minimum_speed_protection: 0.2
 lat_controller_conf {
   ts: 0.01
-  preview_window: 20
+  preview_window: 50
   cf: 155493.663
   cr: 155493.663
   mass_fl: 400
@@ -23,7 +23,7 @@ lat_controller_conf {
   mass_rl: 400
   mass_rr: 400
   eps: 0.1
-  matrix_q: 0.2
+  matrix_q: 0.1
   matrix_q: 0.01
   matrix_q: 3.0
   matrix_q: 0.1
@@ -187,20 +187,20 @@ lon_controller_conf {
   station_error_limit: 2.0
   preview_window: 40
   standstill_acceleration: -2.0
-  mean_filter_window_size : 10
+  mean_filter_window_size : 1
   station_pid_conf {
     integrator_enable: false
     integrator_saturation_level: 0.3
-    kp: 0.2
+    kp: 0.15
     ki: 0.0
-    kd: 0.0
+    kd: 0.001
   }
   low_speed_pid_conf {
     integrator_enable: true
     integrator_saturation_level: 0.3
-    kp: 0.15
-    ki: 0.0005
-    kd: 0.0
+    kp: 0.25
+    ki: 0.001
+    kd: 0.1
   }
   high_speed_pid_conf {
     integrator_enable: true

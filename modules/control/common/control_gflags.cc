@@ -30,7 +30,7 @@ DEFINE_double(control_test_duration, -1.0,
               "Control testing duration in seconds. This number is will not "
               "take effect if negative");
 //DEFINE_bool(use_preview_speed_for_table, false,
- //           "True to use preview speed for table lookup");
+  //          "True to use preview speed for table lookup");
 
 DEFINE_bool(enable_input_timestamp_check, true,
             "True to enable input timestamp delay check");

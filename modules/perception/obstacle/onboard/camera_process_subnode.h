@@ -120,6 +120,7 @@ class CameraProcessSubnode : public Subnode {
   jmc_auto::canbus::Chassis chassis_;
   bool pb_ln_msk_ = false;  // Lane marking mask
   const float ln_msk_threshold_ = 0.95f;
+  int count = 0;//add count number
 
   // Modules
   std::unique_ptr<BaseCameraDetector> detector_;
