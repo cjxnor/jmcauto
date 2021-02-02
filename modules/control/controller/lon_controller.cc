@@ -184,8 +184,8 @@ Status LonController::ComputeControlCommand(
     station_error_limited = common::math::Clamp(
         debug->station_error(), -station_error_limit, station_error_limit);
   }
-     if(station_error_limited < 0.1){
-         station_error_limited = 0 ;
+     if(station_error_limited < 0){
+         station_pid_controller_.SetPID(lon_controller_conf.high_speed_pid_conf()) ;
      }
   double speed_offset =
       station_pid_controller_.Control(station_error_limited, ts);
