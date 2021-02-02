@@ -184,9 +184,13 @@ Status LonController::ComputeControlCommand(
     station_error_limited = common::math::Clamp(
         debug->station_error(), -station_error_limit, station_error_limit);
   }
+  double station_error_diff = station_error_limited - previous_station_error ;
+  previous_station_error = station_error_limited ;
      if(station_error_limited < 0){
          station_pid_controller_.SetPID(lon_controller_conf.high_speed_pid_conf()) ;
      }
+  ADEBUG << "station error" << station_error_limited << " PID coeff "<< lon_controller_conf.high_speed_pid_conf().kp() ;
+
   double speed_offset =
       station_pid_controller_.Control(station_error_limited, ts);
   AINFO << "Station PID speed_offset = " << speed_offset ;
@@ -224,7 +228,7 @@ Status LonController::ComputeControlCommand(
     acceleration_cmd_closeloop =
         speed_pid_controller_.Control(speed_controller_input_limited, ts);
   }
-
+ // acceleration_cmd_closeloop = common::math::Clamp(acceleration_cmd_closeloop,-1.0,1.0);
   double slope_offset_compenstaion = digital_filter_pitch_angle_.Filter(
       GRA_ACC * std::sin(VehicleStateProvider::instance()->pitch()));
   if (isnan(slope_offset_compenstaion)) {
@@ -254,9 +258,11 @@ Status LonController::ComputeControlCommand(
     debug->set_is_full_stop(true);
   } else {
      AINFO << "NOT reached Stop location" ;
-     acceleration_cmd = common::math::Clamp(acceleration_cmd,-0.5,3.0);
+     acceleration_cmd = common::math::Clamp(acceleration_cmd,-0.3,3.0);
   }
-
+  if(station_error_diff < 0){
+     acceleration_cmd = 0.5 * acceleration_cmd ;
+}
   debug->set_station_error_limited(station_error_limited);
   debug->set_speed_controller_input_limited(speed_controller_input_limited);
   debug->set_acceleration_cmd(acceleration_cmd);

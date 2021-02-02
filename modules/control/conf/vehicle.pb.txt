@@ -184,16 +184,16 @@ lat_controller_conf {
 lon_controller_conf {
   ts: 0.01
   speed_controller_input_limit: 2.0
-  station_error_limit: 1.0
+  station_error_limit: 2.0
   preview_window: 40
   standstill_acceleration: -2.0
   mean_filter_window_size : 1
   station_pid_conf {
-    integrator_enable: false
+    integrator_enable: true
     integrator_saturation_level: 0.3
     kp: 0.15
     ki: 0.0
-    kd: 0.0
+    kd: 0.001
   }
   low_speed_pid_conf {
     integrator_enable: true
@@ -206,8 +206,8 @@ lon_controller_conf {
     integrator_enable: true
     integrator_saturation_level: 0.3
     kp: 0.3
-    ki: 0.1
-    kd: 0.0
+    ki: 0.0
+    kd: 0.05
   }
   switch_speed: 20.0
   pitch_angle_filter_conf {
