@@ -172,6 +172,7 @@ Status LonController::ComputeControlCommand(
     AERROR << error_msg;
     return Status(ErrorCode::CONTROL_COMPUTE_ERROR, error_msg);
   }
+  // 计算纵向误差
   ComputeLongitudinalErrors(trajectory_analyzer_.get(), preview_time, debug);
 
   double station_error_limit = lon_controller_conf.station_error_limit();
@@ -237,7 +238,7 @@ Status LonController::ComputeControlCommand(
   debug->set_slope_offset_compensation(slope_offset_compenstaion);
 
   double acceleration_cmd =
-      acceleration_cmd_closeloop + debug->match_acceleration_reference() +
+      acceleration_cmd_closeloop + debug->preview_acceleration_reference() +
       FLAGS_enable_slope_offset * debug->slope_offset_compensation();
   AINFO << "acceleration_cmd_closeloop = " << acceleration_cmd_closeloop ;
   AINFO << "match_acceleration_reference = " << debug->match_acceleration_reference();
