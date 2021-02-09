@@ -140,7 +140,7 @@ void TrajectoryAnalyzer::ToTrajectoryFrame(const double x, const double y,
     one_minus_kappa_r_d = 0.01;
   }
 
-  *ptr_s_dot = v * cos_delta_theta / one_minus_kappa_r_d;
+  *ptr_s_dot = v * cos_delta_theta / one_minus_kappa_r_d;//S方向速度
 }
 
 TrajectoryPoint TrajectoryAnalyzer::QueryNearestPointByAbsoluteTime(
