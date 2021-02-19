@@ -25,8 +25,6 @@ message ControlCommand {
   // target non-directional steering rate, in percentage of full scale per second [0, 100]
   optional double throttle =2;
   optional double brake = 3 ;
-//  optional double vehicle_speed = 4 ;
-  optional double planning_speed = 5;
   optional double steering_rate = 6;
   // target steering angle, in percentage of full scale [-100, 100]
   optional double steering_target = 7;//方向盘目标角度
@@ -87,7 +85,7 @@ message SimpleLongitudinalDebug {
   optional double acceleration_cmd = 12;
   optional double acceleration_cmd_closeloop = 11;
   optional double acceleration_lookup = 13;
-  optional double speed_lookup = 14;
+  optional double speed_real = 14;
   optional double calibration_value = 15;
   optional bool is_full_stop = 18;
   optional double slope_offset_compensation = 19;
@@ -95,6 +93,7 @@ message SimpleLongitudinalDebug {
   optional double path_remain = 21;
   optional double preview_kappa = 22;
   optional double match_acceleration_reference = 23 ;
+  optional double speed_offset = 24 ;
 }
 
 message SimpleLateralDebug {

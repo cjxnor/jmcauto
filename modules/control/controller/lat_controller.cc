@@ -260,10 +260,11 @@ Status LatController::ComputeControlCommand(
     const canbus::Chassis *chassis,
     const planning::ADCTrajectory *planning_published_trajectory,
     ControlCommand *cmd) {
-  if(!steer_torque_interpolation_){
-      AERROR << "Fail to initialize steer calibration table ." ;
-      return Status(ErrorCode::CONTROL_COMPUTE_ERROR,"Fail to initialize steer calibration table .") ;
-  } 
+  // if(!steer_torque_interpolation_){
+  //     AERROR << "Fail to initialize steer calibration table ." ;
+  //     return Status(ErrorCode::CONTROL_COMPUTE_ERROR,"Fail to initialize steer calibration table .") ;
+  // } 
+  auto vehicle_state = VehicleStateProvider::instance() ;
   VehicleStateProvider::instance()->set_linear_velocity(chassis->speed_mps());
 //planning发布的轨迹
    trajectory_analyzer_ =
@@ -271,6 +272,14 @@ Status LatController::ComputeControlCommand(
 
    SimpleLateralDebug *debug = cmd->mutable_debug()->mutable_simple_lat_debug();
   debug->Clear();
+  //将planning轨迹点由后轴中心转化为车辆质心
+  if ((FLAGS_trajectory_transform_to_com_reverse && vehicle_state->gear()==canbus::Chassis::GEAR_REVERSE)||
+       FLAGS_trajectory_transform_to_com_drive && vehicle_state->gear()==canbus::Chassis::GEAR_DRIVE))
+  {
+    
+  }
+  
+  //判断档位
   // Update state = [Lateral Error, Lateral Error Rate, Heading Error, Heading
   // Error Rate, preview lateral error1 , preview lateral error2, ...]
   UpdateState(debug);    //state matrix X
@@ -360,45 +369,45 @@ Status LatController::ComputeControlCommand(
   AINFO << "CALIRABTION speed is :" << VehicleStateProvider::instance()->linear_velocity() ;
   AINFO << "CALIBRATION angle is :" << steering_angle_ ;
   //插值求转矩
-  double steer_calibration = steer_torque_interpolation_->Interpolate(steering_angle_) ;
-  AINFO << "Steering calibration value = " << steer_calibration ;
-  if (!FLAGS_enable_use_steering_pid){
-     AINFO << "Not use steering PID" ;
-     steer_calibration  =  VehicleStateProvider::instance()->linear_velocity() * FLAGS_steering_calibration_coeff * steer_calibration ;
-     const auto preview_point = trajectory_analyzer_.QueryNearestPointByRelativeTime(2*ts_*preview_window_);
-     const auto matched_point = trajectory_analyzer_.QueryNearestPointByPosition(vehicle_x , vehicle_y);
-     double linear_v = VehicleStateProvider::instance()->linear_velocity() ;
-     if(linear_v !=0){
-        auto matched_to_preview_time_t =std::fabs((preview_point.path_point().s()-matched_point.path_point().s()) / linear_v);
-        AINFO << "preview s :" << preview_point.path_point().s() << ", matched s" << matched_point.path_point().s();
-        if(matched_to_preview_time_t !=0){
-           //auto steering_angle_change_rate = (steering_angle_ - chassis->steering_percentage())/matched_to_preview_time_t ;
-          auto steering_angle_change_rate = (common::math::NormalizeAngle(preview_point.path_point().theta()-VehicleStateProvider::instance()->heading()))/matched_to_preview_time_t ;
-          AINFO << "matched_to_preview_time_t = " << matched_to_preview_time_t ;
-            // AINFO << "DETA THETA  = " << steering_angle_ - chassis->steering_percentage() ;
-          AINFO << "Heading error  = " << common::math::NormalizeAngle(preview_point.path_point().theta()-VehicleStateProvider::instance()->heading());
-          AINFO << "heading_error_change_rate  = " << steering_angle_change_rate ;
-          steer_calibration = steer_calibration + steering_angle_change_rate * FLAGS_steering_angle_change_rate_coeff ;
-          AINFO << "steering_angle_change_rate influence torque  = " <<  steering_angle_change_rate * FLAGS_steering_angle_change_rate_coeff << ",the coeff is" << FLAGS_steering_angle_change_rate_coeff;
-        }
-     }
-  } else{
-    AINFO << "Use steering PID";
-    auto steering_angle_error = steering_angle_ - chassis->steering_percentage();
-    steering_angle_error = common::math::Clamp(steering_angle_error,-18.0,18.0);
-    AINFO << "steering_angle_error  = " << steering_angle_error ;
-    auto steering_torque_offset = steering_pid_controller_.Control(steering_angle_error , ts_) ;
-    steering_torque_offset = common::math::Clamp(steering_torque_offset,-2.0,2.0);
-    steer_calibration = steer_calibration + steering_torque_offset ;
-    AINFO << "steering_torque_offset = " << steering_torque_offset ;
-  }
-  steer_calibration = common::math::Clamp(steer_calibration , -3.0 , 3.0) ;
-  cmd->set_steering_torque(steer_calibration);
-  AINFO << "Steering torque is " << cmd->steering_torque();
+//double steer_calibration = steer_torque_interpolation_->Interpolate(steering_angle_) ;
+//  AINFO << "Steering calibration value = " << steer_calibration ;
+  // if (!FLAGS_enable_use_steering_pid){
+  //    AINFO << "Not use steering PID" ;
+  //    steer_calibration  =  VehicleStateProvider::instance()->linear_velocity() * FLAGS_steering_calibration_coeff * steer_calibration ;
+  //    const auto preview_point = trajectory_analyzer_.QueryNearestPointByRelativeTime(2*ts_*preview_window_);
+  //    const auto matched_point = trajectory_analyzer_.QueryNearestPointByPosition(vehicle_x , vehicle_y);
+  //    double linear_v = VehicleStateProvider::instance()->linear_velocity() ;
+  //    if(linear_v !=0){
+  //       auto matched_to_preview_time_t =std::fabs((preview_point.path_point().s()-matched_point.path_point().s()) / linear_v);
+  //       AINFO << "preview s :" << preview_point.path_point().s() << ", matched s" << matched_point.path_point().s();
+  //       if(matched_to_preview_time_t !=0){
+  //          //auto steering_angle_change_rate = (steering_angle_ - chassis->steering_percentage())/matched_to_preview_time_t ;
+  //         auto steering_angle_change_rate = (common::math::NormalizeAngle(preview_point.path_point().theta()-VehicleStateProvider::instance()->heading()))/matched_to_preview_time_t ;
+  //         AINFO << "matched_to_preview_time_t = " << matched_to_preview_time_t ;
+  //           // AINFO << "DETA THETA  = " << steering_angle_ - chassis->steering_percentage() ;
+  //         AINFO << "Heading error  = " << common::math::NormalizeAngle(preview_point.path_point().theta()-VehicleStateProvider::instance()->heading());
+  //         AINFO << "heading_error_change_rate  = " << steering_angle_change_rate ;
+  //         steer_calibration = steer_calibration + steering_angle_change_rate * FLAGS_steering_angle_change_rate_coeff ;
+  //         AINFO << "steering_angle_change_rate influence torque  = " <<  steering_angle_change_rate * FLAGS_steering_angle_change_rate_coeff << ",the coeff is" << FLAGS_steering_angle_change_rate_coeff;
+  //       }
+  //    }
+  // } else{
+  //   AINFO << "Use steering PID";
+  //   auto steering_angle_error = steering_angle_ - chassis->steering_percentage();
+  //   steering_angle_error = common::math::Clamp(steering_angle_error,-18.0,18.0);
+  //   AINFO << "steering_angle_error  = " << steering_angle_error ;
+  //   auto steering_torque_offset = steering_pid_controller_.Control(steering_angle_error , ts_) ;
+  //   steering_torque_offset = common::math::Clamp(steering_torque_offset,-2.0,2.0);
+  //   steer_calibration = steer_calibration + steering_torque_offset ;
+  //   AINFO << "steering_torque_offset = " << steering_torque_offset ;
+  // }
+  // steer_calibration = common::math::Clamp(steer_calibration , -3.0 , 3.0) ;
+  // cmd->set_steering_torque(steer_calibration);
+  // AINFO << "Steering torque is " << cmd->steering_torque();
+  cmd->set_steering_target(steering_angle_);
   cmd->set_steering_rate(FLAGS_steer_angle_rate);
   debug->set_heading(VehicleStateProvider::instance()->heading());
-  debug->set_steer_angle(steering_angle_);
-  debug->set_steering_torque(steer_calibration) ;
+ // debug->set_steer_angle(steering_angle_);
   debug->set_steer_angle_feedforward(steer_angle_feedforward);
   debug->set_steer_angle_feedback(steer_angle_feedback);
   debug->set_steering_position(chassis->steering_percentage());
