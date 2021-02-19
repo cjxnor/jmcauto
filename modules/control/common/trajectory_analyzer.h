@@ -121,7 +121,9 @@ class TrajectoryAnalyzer {
                          const double v, const common::PathPoint &matched_point,
                          double *ptr_s, double *ptr_s_dot, double *ptr_d,
                          double *ptr_d_dot) const;
-
+                         
+  /*将规划轨迹点由后轴中心转化到质心*/
+  void TrajectoryTransformToCom(const double rear_to_com_distance);
   /**
    * @brief get all points of the trajectory
    * @return a vector of trajectory points
