@@ -226,5 +226,18 @@ PathPoint TrajectoryAnalyzer::FindMinDistancePoint(const TrajectoryPoint &p0,
   return p;
 }
 
+///*将规划轨迹点由后轴中心转化到质心*/
+void TrajectoryAnalyzer::TrajectoryTransformToCOM(
+    const double rear_to_com_distance) {
+  CHECK_GT(trajectory_points_.size(), 0);
+  for (size_t i = 0; i < trajectory_points_.size(); ++i) {
+    auto com = ComputeCOMPosition(rear_to_com_distance,
+                                  trajectory_points_[i].path_point());
+    trajectory_points_[i].mutable_path_point()->set_x(com.x());
+    trajectory_points_[i].mutable_path_point()->set_y(com.y());
+  }
+}
+
+
 }  // namespace control
 }  // namespace jmc_auto
