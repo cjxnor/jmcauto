@@ -265,7 +265,7 @@ Status LatController::ComputeControlCommand(
   //     return Status(ErrorCode::CONTROL_COMPUTE_ERROR,"Fail to initialize steer calibration table .") ;
   // } 
   auto vehicle_state = VehicleStateProvider::instance() ;
-  VehicleStateProvider::instance()->set_linear_velocity(chassis->speed_mps());
+  vehicle_state->set_linear_velocity(chassis->speed_mps());
 //planning发布的轨迹
    trajectory_analyzer_ =
       std::move(TrajectoryAnalyzer(planning_published_trajectory)); 
@@ -274,12 +274,42 @@ Status LatController::ComputeControlCommand(
   debug->Clear();
   //将planning轨迹点由后轴中心转化为车辆质心
   if ((FLAGS_trajectory_transform_to_com_reverse && vehicle_state->gear()==canbus::Chassis::GEAR_REVERSE)||
-       FLAGS_trajectory_transform_to_com_drive && vehicle_state->gear()==canbus::Chassis::GEAR_DRIVE))
-  {
-    
+       FLAGS_trajectory_transform_to_com_drive && vehicle_state->gear()==canbus::Chassis::GEAR_DRIVE)){
+    trajectory_analyzer_.TrajectoryTransformToCOM(lr_);
+  }
+
+  //判断档位,根据档位设置模型参数
+   if (vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE) {
+    /*
+    A matrix (Gear Reverse)
+    [0.0, 0.0, 1.0 * v 0.0;
+     0.0, (-(c_f + c_r) / m) / v, (c_f + c_r) / m,
+     (l_r * c_r - l_f * c_f) / m / v;
+     0.0, 0.0, 0.0, 1.0;
+     0.0, ((lr * cr - lf * cf) / i_z) / v, (l_f * c_f - l_r * c_r) / i_z,
+     (-1.0 * (l_f^2 * c_f + l_r^2 * c_r) / i_z) / v;]
+    */
+    cf_ = -control_conf_->lat_controller_conf().cf();
+    cr_ = -control_conf_->lat_controller_conf().cr();
+    matrix_a_(0, 1) = 0.0;
+    matrix_a_coeff_(0, 2) = 1.0;
+  } else {
+    /*
+    A matrix (Gear Drive)
+    [0.0, 1.0, 0.0, 0.0;
+     0.0, (-(c_f + c_r) / m) / v, (c_f + c_r) / m,
+     (l_r * c_r - l_f * c_f) / m / v;
+     0.0, 0.0, 0.0, 1.0;
+     0.0, ((lr * cr - lf * cf) / i_z) / v, (l_f * c_f - l_r * c_r) / i_z,
+     (-1.0 * (l_f^2 * c_f + l_r^2 * c_r) / i_z) / v;]
+    */
+    cf_ = control_conf_->lat_controller_conf().cf();
+    cr_ = control_conf_->lat_controller_conf().cr();
+    matrix_a_(0, 1) = 1.0;
+    matrix_a_coeff_(0, 2) = 0.0;
   }
   
-  //判断档位
+  UpdateDrivingOrientation();
   // Update state = [Lateral Error, Lateral Error Rate, Heading Error, Heading
   // Error Rate, preview lateral error1 , preview lateral error2, ...]
   UpdateState(debug);    //state matrix X
@@ -596,7 +626,21 @@ void LatController::LoadSteerCalibrationTable(const LatControllerConf &lat_contr
   CHECK(steer_torque_interpolation_->Init(xy))<<"Fail to init steer_torque_interpolation"  ;
    AINFO << "Load Lateral control steering-torque calibration succeed!";
 }
-
+void LatController::UpdateDrivingOrientation() {
+  auto vehicle_state = VehicleStateProvider::Instance();
+  driving_orientation_ = vehicle_state->heading();
+  matrix_bd_ = matrix_b_ * ts_;
+  // Reverse the driving direction if the vehicle is in reverse mode
+  if (FLAGS_reverse_heading_control) {
+    if (vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE) {
+      driving_orientation_ =
+          common::math::NormalizeAngle(driving_orientation_ + M_PI);
+      // Update Matrix_b for reverse mode
+      matrix_bd_ = -matrix_b_ * ts_;
+      ADEBUG << "Matrix_b changed due to gear direction";
+    }
+  }
+}
 
 }  // namespace control
 }  // namespace jmc_auto

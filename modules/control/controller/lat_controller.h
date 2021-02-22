@@ -104,6 +104,9 @@ class LatController : public Controller {
   std::string Name() const override;
 
  protected:
+ // logic for reverse driving mode
+  void UpdateDrivingOrientation();
+  
   void UpdateState(SimpleLateralDebug *debug);
 
   void UpdateMatrix();
