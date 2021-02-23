@@ -227,8 +227,7 @@ PathPoint TrajectoryAnalyzer::FindMinDistancePoint(const TrajectoryPoint &p0,
 }
 
 ///*将规划轨迹点由后轴中心转化到质心*/
-void TrajectoryAnalyzer::TrajectoryTransformToCOM(
-    const double rear_to_com_distance) {
+void TrajectoryAnalyzer::TrajectoryTransformToCOM(const double rear_to_com_distance){
   CHECK_GT(trajectory_points_.size(), 0);
   for (size_t i = 0; i < trajectory_points_.size(); ++i) {
     auto com = ComputeCOMPosition(rear_to_com_distance,
