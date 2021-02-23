@@ -50,3 +50,5 @@
 --map_dir=/jmcauto/modules/map/data/jinzong_parking
 
 --map_dir=/jmcauto/modules/map/data/new_parking
+
+--map_dir=/jmcauto/modules/map/data/xiaolanchangqu_test2
