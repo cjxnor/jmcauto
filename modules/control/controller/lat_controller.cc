@@ -212,8 +212,8 @@ Status LatController::Init(const ControlConf *control_conf) {
   InitializeFilters(control_conf);
   auto &lat_controller_conf = control_conf->lat_controller_conf();
   LoadLatGainScheduler(lat_controller_conf);
-  LoadSteerCalibrationTable(lat_controller_conf);
-  steering_pid_controller_.Init(lat_controller_conf.steering_pid_conf()) ;
+//  LoadSteerCalibrationTable(lat_controller_conf);
+//  steering_pid_controller_.Init(lat_controller_conf.steering_pid_conf()) ;
   AINFO << "LAT PID coeff " << lat_controller_conf.steering_pid_conf().kp() ;
   LogInitParameters();
   AINFO << "Lat init succeed!";
@@ -274,7 +274,7 @@ Status LatController::ComputeControlCommand(
   debug->Clear();
   //将planning轨迹点由后轴中心转化为车辆质心
   if ((FLAGS_trajectory_transform_to_com_reverse && vehicle_state->gear()==canbus::Chassis::GEAR_REVERSE)||
-       FLAGS_trajectory_transform_to_com_drive && vehicle_state->gear()==canbus::Chassis::GEAR_DRIVE)){
+       FLAGS_trajectory_transform_to_com_drive && vehicle_state->gear()==canbus::Chassis::GEAR_DRIVE){
     trajectory_analyzer_.TrajectoryTransformToCOM(lr_);
   }
 
@@ -398,17 +398,18 @@ Status LatController::ComputeControlCommand(
     AINFO << "vehicle speed <lock_steer_speed, Use pre_steer_angle!" ;
   }
   pre_steer_angle_ = steer_angle;
+ double steering_angle_ = steer_angle * steer_single_direction_max_degree_ / 100 ;
   //xian zhi liangcijisuande zhuanjiao chazhi
-  ADEBUG << "oringin steer_angle " << steer_angle ;
-  double steer_angle_diff = steer_angle - previous_steer_angle ;
-  ADEBUG << "previous_steer_angle " << previous_steer_angle ;
-  ADEBUG << "steer_angle_diff " << steer_angle_diff ;
-  steer_angle_diff = common::math::Clamp(steer_angle_diff,-4.5,4.5);
-  steer_angle = previous_steer_angle+steer_angle_diff ;
-  previous_steer_angle = steer_angle ;
-  ADEBUG << "final steer_angle " << steer_angle ;
+  ADEBUG << "oringin steering_angle " << steering_angle_ ;
+  double steering_angle_diff = steering_angle_ - previous_steering_angle ;
+  ADEBUG << "previous_steer_angle " << previous_steering_angle ;
+  ADEBUG << "steering_angle_diff " << steering_angle_diff ;
+  steering_angle_diff = common::math::Clamp(steering_angle_diff,-89.9,89.9);
+  steering_angle_ = previous_steering_angle + steering_angle_diff ;
+  previous_steering_angle = steering_angle_ ;
+  ADEBUG << "final steering_angle " << steering_angle_ ;
   //将前轮转角百分比转化到方向盘角度
-  double steering_angle_ = steer_angle * steer_single_direction_max_degree_ / 100 ;
+ // double steering_angle_ = steer_angle * steer_single_direction_max_degree_ / 100 ;
  // double steer_calibration = 0.0 ;
   // AINFO << "CALIRABTION speed is :" << VehicleStateProvider::instance()->linear_velocity() ;
   // AINFO << "CALIBRATION angle is :" << steering_angle_ ;

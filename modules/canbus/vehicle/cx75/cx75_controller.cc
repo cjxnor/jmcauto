@@ -41,8 +41,8 @@ namespace jmc_auto
         const int32_t kMaxFailAttempt = 25;
         const int32_t CHECK_RESPONSE_STEER_UNIT_FLAG = 1;
         const int32_t CHECK_RESPONSE_SPEED_UNIT_FLAG = 2;
-        const int32_t CHECK_RESPONSE_PAM_ESP_UNIT_FLAG = 3;
-        const int32_t CHECK_RESPONSE_PAM_EPS_UNIT_FLAG = 3;
+        const int32_t CHECK_RESPONSE_APA_UNIT_FLAG = 4;
+        const int32_t CHECK_RESPONSE_ESPPAM_UNIT_FLAG = 8;
       } // namespace
 
       ErrorCode Cx75Controller::Init(
@@ -154,15 +154,15 @@ namespace jmc_auto
           return ErrorCode::CANBUS_ERROR;
         }
 
-        //can_sender_->AddMessage(Pam0x270270::ID, pam_0x270_270_, false);
+        can_sender_->AddMessage(Pam0x270270::ID, pam_0x270_270_, false,6);
         //can_sender_->AddMessage(Pam0x271271::ID, pam_0x271_271_, false);
         //can_sender_->AddMessage(Pam0x272272::ID, pam_0x272_272_, false);
-        can_sender_->AddMessage(Mrr0x238238::ID, mrr_0x238_238_, false,6);
-        can_sender_->AddMessage(Mrr0x239239::ID, mrr_0x239_239_, false,6);
+        // can_sender_->AddMessage(Mrr0x238238::ID, mrr_0x238_238_, false,6);
+        // can_sender_->AddMessage(Mrr0x239239::ID, mrr_0x239_239_, false,6);
         //can_sender_->AddMessage(Mrr0x246246::ID, mrr_0x246_246_, false);
         //can_sender_->AddMessage(Mrrfrobj0x279279::ID, mrr_frobj_0x279_279_, false);
         //can_sender_->AddMessage(Mrrfrobj0x480480::ID, mrr_frobj_0x480_480_, false);
-        can_sender_->AddMessage(Ipm0x245245::ID, ipm_0x245_245_, false,6);
+        // can_sender_->AddMessage(Ipm0x245245::ID, ipm_0x245_245_, false,6);
         //can_sender_->AddMessage(Ipmleftline0x278278::ID, ipm_leftline_0x278_278_, false);
         //can_sender_->AddMessage(Ipmrightline0x490490::ID, ipm_rightline_0x490_490_, false);
 
@@ -647,23 +647,37 @@ namespace jmc_auto
           return ErrorCode::OK;
         }
 
-        if (chassis_.esp_vlc_available()==0)
+        // if (chassis_.esp_vlc_available()==0)
+        // {
+        //   AERROR<<"esp_vlc is not available,check esp ErrorCode";
+        //   return ErrorCode::CANBUS_ERROR;
+        // }
+        // if (chassis_.eps_lkacontrolstatus()==3)
+        // {
+        //   AERROR<<"eps_lka is not available,check eps ErrorCode";
+        //   return ErrorCode::CANBUS_ERROR;
+        // }
+
+        if (chassis_.esp_vlcapa_available()==0)
         {
-          AERROR<<"esp_vlc is not available,check esp ErrorCode";
-          return ErrorCode::CANBUS_ERROR;
-        }
-        if (chassis_.eps_lkacontrolstatus()==3)
-        {
-          AERROR<<"eps_lka is not available,check eps ErrorCode";
+          AERROR<<"esp_vlcapa is not available,check esp ErrorCode";
           return ErrorCode::CANBUS_ERROR;
         }
         
-        mrr_0x239_239_->set_acc_state(Mrr_0x239_239::ACC_STATE_ACTIVE_CONTROL_MODE);
-        ipm_0x245_245_->set_ipm_laneassit_torquereqstatus(Ipm_0x245_245::IPM_LANEASSIT_TORQUEREQSTATUS_TORQUE_REQUEST);
+        // mrr_0x239_239_->set_acc_state(Mrr_0x239_239::ACC_STATE_ACTIVE_CONTROL_MODE);
+        // ipm_0x245_245_->set_ipm_laneassit_torquereqstatus(Ipm_0x245_245::IPM_LANEASSIT_TORQUEREQSTATUS_TORQUE_REQUEST);
+        pam_0x270_270_->set_pam_brakemodests(Pam_0x270_270::PAM_BRAKEMODESTS_ACTIVE);
+        pam_0x270_270_->set_pam_brakefunctionmode(Pam_0x270_270::PAM_BRAKEFUNCTIONMODE_AUTOMATICPARK);//需不需要
+        pam_0x270_270_->set_pam_cmdepssts(Pam_0x270_270::PAM_CMDEPSSTS_EPS_CONTROL);//需不需要
+        pam_0x270_270_->set_stopstartinhibit_apa(Pam_0x270_270::STOPSTARTINHIBIT_APA_TRUE);
+
+
         // mrr_0x239_239_->set_acc_driveoff(Mrr_0x239_239::ACC_DRIVEOFF_DEMAND);
         can_sender_->Update();
+        // const int32_t flag =
+        //     CHECK_RESPONSE_STEER_UNIT_FLAG | CHECK_RESPONSE_SPEED_UNIT_FLAG;
         const int32_t flag =
-            CHECK_RESPONSE_STEER_UNIT_FLAG | CHECK_RESPONSE_SPEED_UNIT_FLAG;
+            CHECK_RESPONSE_APA_UNIT_FLAG | CHECK_RESPONSE_ESPPAM_UNIT_FLAG;
         /*if (!CheckResponse(flag, true))
         {
           AERROR << "Failed to switch to COMPLETE_AUTO_DRIVE mode.";
@@ -772,7 +786,7 @@ namespace jmc_auto
 
         //can_sender_->Update();
         const int32_t flag =
-            CHECK_RESPONSE_PAM_ESP_UNIT_FLAG | CHECK_RESPONSE_PAM_EPS_UNIT_FLAG;
+            CHECK_RESPONSE_APA_UNIT_FLAG ;
         if (CheckResponse(flag, true) == false)
         {
           AERROR << "Failed to switch to APAMode mode.";
@@ -803,9 +817,9 @@ namespace jmc_auto
       void Cx75Controller::Acceleration(double acc)
       {
         if (!(driving_mode() == Chassis::COMPLETE_AUTO_DRIVE ||
-              driving_mode() == Chassis::AUTO_STEER_ONLY))
+              driving_mode() == Chassis::AUTO_SPEED_ONLY))
         {
-          AINFO << "this drive mode no need to set gear.";
+          AINFO << "this drive mode no need to set Acceleration.";
           return;
         }
         mrr_0x238_238_->set_acc_tgtax(acc);
@@ -828,9 +842,10 @@ namespace jmc_auto
       // NEUTRAL, REVERSE, DRIVE
       void Cx75Controller::Gear(Chassis::GearPosition gear_position)
       {
-        if (!driving_mode() == Chassis::APA_MODE)
+        if (!(driving_mode() == Chassis::COMPLETE_AUTO_DRIVE ||
+              driving_mode() == Chassis::AUTO_SPEED_ONLY))
         {
-          AINFO << "The current driving mode does not need to set steer angle.";
+          AINFO << "this drive mode no need to set gear.";
           return;
         }
 
@@ -910,16 +925,18 @@ namespace jmc_auto
           AINFO << "The current driving mode does not need to set steer.";
           return;
         }
-        AINFO << "SteerTorque��" << angle;
-        ipm_0x245_245_->set_ipm_laneassit_torquereq(angle);
-        ipm_0x245_245_->set_ipm_laneassit_torquevalidity(Ipm_0x245_245::IPM_LANEASSIT_TORQUEVALIDITY_VALID);
+        // AINFO << "SteerTorque��" << angle;
+        // ipm_0x245_245_->set_ipm_laneassit_torquereq(angle);
+        // ipm_0x245_245_->set_ipm_laneassit_torquevalidity(Ipm_0x245_245::IPM_LANEASSIT_TORQUEVALIDITY_VALID);
+        pam_0x270_270_->set_pam_trgtepsstrgwhlang(angle);
       }
 
       void Cx75Controller::PamStopDistance(int distance)
       {
-        if (!driving_mode() == Chassis::APA_MODE)
+        if (!(driving_mode() == Chassis::COMPLETE_AUTO_DRIVE ||
+              driving_mode() == Chassis::AUTO_SPEED_ONLY))
         {
-          AINFO << "The current driving mode does not need to set steer angle.";
+          AINFO << "this drive mode no need to set PamStopDistance.";
           return;
         }
         pam_0x270_270_->set_pam_esp_stop_distance(distance);
@@ -927,9 +944,10 @@ namespace jmc_auto
 
       void Cx75Controller::SpeedTarget(float speed)
       {
-        if (!driving_mode() == Chassis::APA_MODE)
+        if (!(driving_mode() == Chassis::COMPLETE_AUTO_DRIVE ||
+              driving_mode() == Chassis::AUTO_SPEED_ONLY))
         {
-          AINFO << "The current driving mode does not need to set steer angle.";
+          AINFO << "this drive mode no need to set SpeedTarget.";
           return;
         }
         pam_0x270_270_->set_pam_esp_speed_target(speed);
@@ -1119,6 +1137,8 @@ namespace jmc_auto
         bool is_eps_online = false;
         bool is_vcu_online = false;
         bool is_esp_online = false;
+        bool is_apa_online=false;
+        bool is_epspam_online=false;
 
         do
         {
@@ -1147,7 +1167,21 @@ namespace jmc_auto
             // check_ok = check_ok && is_vcu_online && is_esp_online;
             check_ok = check_ok && is_esp_online;
           }
-          AINFO << "check_ok." << check_ok << "  is_vcu_online." << is_vcu_online << "  is_esp_online." << is_esp_online;
+          if (flags & CHECK_RESPONSE_APA_UNIT_FLAG){
+            is_apa_online = chassis_detail.has_check_response() &&
+                            chassis_detail.check_response().has_is_apa_online() &&
+                            chassis_detail.check_response().is_apa_online();
+            check_ok = check_ok && is_apa_online;
+          }
+          
+          if (flags & CHECK_RESPONSE_ESPPAM_UNIT_FLAG){
+            is_epspam_online = chassis_detail.has_check_response() &&
+                            chassis_detail.check_response().has_is_epspam_online() &&
+                            chassis_detail.check_response().is_epspam_online();
+            check_ok = check_ok && is_epspam_online;
+          }
+
+          AINFO << "check_ok." << check_ok << "  is_vcu_online." << is_vcu_online << "  is_esp_online." << is_esp_online<<" is_apa_online."<<is_apa_online<<"is_epspam_online."<<is_epspam_online;
           if (check_ok)
           {
 		    //CANBUS正常时，恢复正常
