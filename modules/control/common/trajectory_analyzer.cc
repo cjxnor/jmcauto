@@ -25,7 +25,7 @@
 #include "modules/common/math/math_utils.h"
 #include "modules/common/math/search.h"
 #include "Eigen/Core"
-#include "modules/control/common/control_gflags.h"
+
 namespace math = jmc_auto::common::math;
 using jmc_auto::common::PathPoint;
 using jmc_auto::common::TrajectoryPoint;
