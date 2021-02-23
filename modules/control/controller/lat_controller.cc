@@ -308,13 +308,27 @@ Status LatController::ComputeControlCommand(
     matrix_a_(0, 1) = 1.0;
     matrix_a_coeff_(0, 2) = 0.0;
   }
-  
+  //更新R档下的航向，航向角在原基础上增加派
   UpdateDrivingOrientation();
   // Update state = [Lateral Error, Lateral Error Rate, Heading Error, Heading
   // Error Rate, preview lateral error1 , preview lateral error2, ...]
   UpdateState(debug);    //state matrix X
   UpdateMatrix();    //获取系数矩阵A，  matrix_a_，采用离散化公式获得matrix_ad_
   UpdateMatrixCompound(); //道路预览模型复合化离散矩阵 matrix_adc_
+
+  //R档下更新q
+  if (VehicleStateProvider::Instance()->gear() ==
+      canbus::Chassis::GEAR_REVERSE) {
+    for (int i = 0; i < 4; ++i) {
+      matrix_q_(i, i) =
+          control_conf_->lat_controller_conf().reverse_matrix_q(i);
+    }
+  } else {
+    for (int i = 0; i < 4; ++i) {
+      matrix_q_(i, i) = control_conf_->lat_controller_conf().matrix_q(i);
+    }
+  }
+
   // Add gain sheduler for higher speed steering增加增益sheduler以实现更高的转向速度，
   //在原来的q矩阵的基础上乘以系数，速度越大，系数越小
   if (FLAGS_enable_gain_scheduler) {
@@ -393,11 +407,11 @@ Status LatController::ComputeControlCommand(
   steer_angle = previous_steer_angle+steer_angle_diff ;
   previous_steer_angle = steer_angle ;
   ADEBUG << "final steer_angle " << steer_angle ;
-  //将转角百分比转化到角度
+  //将前轮转角百分比转化到方向盘角度
   double steering_angle_ = steer_angle * steer_single_direction_max_degree_ / 100 ;
  // double steer_calibration = 0.0 ;
-  AINFO << "CALIRABTION speed is :" << VehicleStateProvider::instance()->linear_velocity() ;
-  AINFO << "CALIBRATION angle is :" << steering_angle_ ;
+  // AINFO << "CALIRABTION speed is :" << VehicleStateProvider::instance()->linear_velocity() ;
+  // AINFO << "CALIBRATION angle is :" << steering_angle_ ;
   //插值求转矩
 //double steer_calibration = steer_torque_interpolation_->Interpolate(steering_angle_) ;
 //  AINFO << "Steering calibration value = " << steer_calibration ;
@@ -434,7 +448,7 @@ Status LatController::ComputeControlCommand(
   // steer_calibration = common::math::Clamp(steer_calibration , -3.0 , 3.0) ;
   // cmd->set_steering_torque(steer_calibration);
   // AINFO << "Steering torque is " << cmd->steering_torque();
-  cmd->set_steering_target(steering_angle_);
+  cmd->set_steering_angle(steering_angle_);
   cmd->set_steering_rate(FLAGS_steer_angle_rate);
   debug->set_heading(VehicleStateProvider::instance()->heading());
  // debug->set_steer_angle(steering_angle_);
@@ -453,28 +467,31 @@ Status LatController::Reset() {
 }
 //更新状态矩阵
 void LatController::UpdateState(SimpleLateralDebug *debug) {
-    const auto &com = VehicleStateProvider::instance()->ComputeCOMPosition(lr_);
+  auto vehicle_state = VehicleStateProvider::instance();
+    const auto &com = vehicle_state->ComputeCOMPosition(lr_);
     vehicle_x = com.x() ;
     vehicle_y = com.y() ;
-   // vehicle_x = VehicleStateProvider::instance()->x() ;
-   // vehicle_y = VehicleStateProvider::instance()->y();
      ComputeLateralErrors(vehicle_x,vehicle_y,
-                         VehicleStateProvider::instance()->heading(),
+                         driving_orientation_,
                          VehicleStateProvider::instance()->linear_velocity(),
                          VehicleStateProvider::instance()->angular_velocity(),
                          trajectory_analyzer_, debug);
-  // Reverse heading error if vehicle is going in reverse
-  if (VehicleStateProvider::instance()->gear() ==
-      canbus::Chassis::GEAR_REVERSE) {
-    debug->set_heading_error(-debug->heading_error());
-    AINFO << "vehicle is going in reverse!" ;
+  // // Reverse heading error if vehicle is going in reverse
+  // if (VehicleStateProvider::instance()->gear() ==
+  //     canbus::Chassis::GEAR_REVERSE) {
+  //   debug->set_heading_error(-debug->heading_error());
+  //   AINFO << "vehicle is going in reverse!" ;
+  // }
+// State matrix update;
+  // First four elements are fixed;
+  if (control_conf_->lat_controller_conf().enable_look_ahead_back_control()) {
+    matrix_state_(0, 0) = debug->lateral_error_feedback();
+    matrix_state_(2, 0) = debug->heading_error_feedback();
+  } else {
+    matrix_state_(0, 0) = debug->lateral_error();
+    matrix_state_(2, 0) = debug->heading_error();
   }
-  // State matrix update;First four elements are fixed;
-  AINFO << "Lateral error is :" << debug->lateral_error() ;
-  AINFO << "Heading error is :" << debug->heading_error() ;
-  matrix_state_(0, 0) = debug->lateral_error();
   matrix_state_(1, 0) = debug->lateral_error_rate();
-  matrix_state_(2, 0) = debug->heading_error();
   matrix_state_(3, 0) = debug->heading_error_rate();
   if(!FLAGS_use_preview_point){
    //用apollo原始的预瞄方法FLAGS_use_preview_point = false
@@ -506,8 +523,17 @@ void LatController::UpdateState(SimpleLateralDebug *debug) {
 }
 
 void LatController::UpdateMatrix() {
-  const double v = std::max(VehicleStateProvider::instance()->linear_velocity(),
-                            minimum_speed_protection_);
+  // 倒车模式下，用运动模型替代动力学模型
+    if (VehicleStateProvider::Instance()->gear() ==
+      canbus::Chassis::GEAR_REVERSE) {
+    v = std::min(VehicleStateProvider::instance()->linear_velocity(),
+                 -minimum_speed_protection_);
+    matrix_a_(0, 2) = matrix_a_coeff_(0, 2) * v;
+  } else {
+    v = std::max(VehicleStateProvider::instance()->linear_velocity(),
+                 minimum_speed_protection_);
+    matrix_a_(0, 2) = 0.0;
+  }
   matrix_a_(1, 1) = matrix_a_coeff_(1, 1) / v;
   matrix_a_(1, 3) = matrix_a_coeff_(1, 3) / v;
   matrix_a_(3, 1) = matrix_a_coeff_(3, 1) / v;
@@ -610,6 +636,82 @@ void LatController::ComputeLateralErrors(
   debug->set_ref_heading(target_point.path_point().theta());//参考航向
   debug->set_curvature(target_point.path_point().kappa());//参考曲率
 }
+// Estimate the heading error with look-ahead/look-back windows as feedback
+  // signal for special driving scenarios
+  double heading_error_feedback;
+  if (VehicleStateProvider::instance()->gear() ==
+      canbus::Chassis::GEAR_REVERSE) {
+    heading_error_feedback = heading_error;
+  } else {
+    auto lookahead_point = trajectory_analyzer.QueryNearestPointByRelativeTime(
+        target_point.relative_time() +
+        lookahead_station_ /
+            (std::max(std::fabs(linear_v), 0.1) * std::cos(heading_error)));
+    heading_error_feedback = common::math::NormalizeAngle(
+        heading_error + target_point.path_point().theta() -
+        lookahead_point.path_point().theta());
+  }
+  debug->set_heading_error_feedback(heading_error_feedback);
+
+  // Estimate the lateral error with look-ahead/look-back windows as feedback
+  // signal for special driving scenarios
+  double lateral_error_feedback;
+  if (VehicleStateProvider::instance()->gear() ==
+      canbus::Chassis::GEAR_REVERSE) {
+    lateral_error_feedback =
+        lateral_error - lookback_station_ * std::sin(heading_error);
+  } else {
+    lateral_error_feedback =
+        lateral_error + lookahead_station_ * std::sin(heading_error);
+  }
+  debug->set_lateral_error_feedback(lateral_error_feedback);
+
+  auto lateral_error_dot = linear_v * std::sin(heading_error);
+  auto lateral_error_dot_dot = linear_a * std::sin(heading_error);
+  if (FLAGS_reverse_heading_control) {
+    if (VehicleStateProvider::instance()->gear() ==
+        canbus::Chassis::GEAR_REVERSE) {
+      lateral_error_dot = -lateral_error_dot;
+      lateral_error_dot_dot = -lateral_error_dot_dot;
+    }
+  }
+  debug->set_lateral_error_rate(lateral_error_dot);
+  debug->set_lateral_acceleration(lateral_error_dot_dot);
+  debug->set_lateral_jerk(
+      (debug->lateral_acceleration() - previous_lateral_acceleration_) / ts_);
+  previous_lateral_acceleration_ = debug->lateral_acceleration();
+
+  if (VehicleStateProvider::instance()->gear() ==
+      canbus::Chassis::GEAR_REVERSE) {
+    debug->set_heading_rate(-angular_v);
+  } else {
+    debug->set_heading_rate(angular_v);
+  }
+  debug->set_ref_heading_rate(target_point.path_point().kappa() *
+                              target_point.v());
+  debug->set_heading_error_rate(debug->heading_rate() -
+                                debug->ref_heading_rate());
+
+  debug->set_heading_acceleration(
+      (debug->heading_rate() - previous_heading_rate_) / ts_);
+  debug->set_ref_heading_acceleration(
+      (debug->ref_heading_rate() - previous_ref_heading_rate_) / ts_);
+  debug->set_heading_error_acceleration(debug->heading_acceleration() -
+                                        debug->ref_heading_acceleration());
+  previous_heading_rate_ = debug->heading_rate();
+  previous_ref_heading_rate_ = debug->ref_heading_rate();
+
+  debug->set_heading_jerk(
+      (debug->heading_acceleration() - previous_heading_acceleration_) / ts_);
+  debug->set_ref_heading_jerk(
+      (debug->ref_heading_acceleration() - previous_ref_heading_acceleration_) /
+      ts_);
+  debug->set_heading_error_jerk(debug->heading_jerk() -
+                                debug->ref_heading_jerk());
+  previous_heading_acceleration_ = debug->heading_acceleration();
+  previous_ref_heading_acceleration_ = debug->ref_heading_acceleration();
+
+  debug->set_curvature(target_point.path_point().kappa());
 }
 
 //load steer_torque calibration
@@ -627,7 +729,7 @@ void LatController::LoadSteerCalibrationTable(const LatControllerConf &lat_contr
    AINFO << "Load Lateral control steering-torque calibration succeed!";
 }
 void LatController::UpdateDrivingOrientation() {
-  auto vehicle_state = VehicleStateProvider::Instance();
+  auto vehicle_state = VehicleStateProvider::instance();
   driving_orientation_ = vehicle_state->heading();
   matrix_bd_ = matrix_b_ * ts_;
   // Reverse the driving direction if the vehicle is in reverse mode

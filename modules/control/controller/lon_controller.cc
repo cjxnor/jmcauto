@@ -254,8 +254,8 @@ Status LonController::ComputeControlCommand(
      AINFO << "NOT reached Stop location" ;
     // speed_cmd = common::math::Clamp(speed_cmd,-0.3,3.0);
   }
-//  if(debug->preview_station_error < -2.0 && station_error_diff < 0){
-//     acceleration_cmd = 0.5 * acceleration_cmd ;
+    //  if(debug->preview_station_error < -2.0 && station_error_diff < 0){
+    //     acceleration_cmd = 0.5 * acceleration_cmd ;
 }
   if (FLAGS_enable_csv_debug && speed_log_file_ != nullptr) {
     fprintf(speed_log_file_,
@@ -272,6 +272,7 @@ Status LonController::ComputeControlCommand(
   }
   speed_cmd = lon_acc_filter_.Update(speed_cmd) ;
   cmd->set_speed(speed_cmd) ;
+  cmd->set_pam_esp_stop_distance(debug->path_remain());
   AINFO << "PPPPlanning speed is :" << debug->preview_speed_reference() ;
  // AINFO << "PPPPlanning acceleration is :" << debug->preview_acceleration_reference();
   AINFO << "speed command is :" << speed_cmd ;

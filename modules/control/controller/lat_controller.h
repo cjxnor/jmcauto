@@ -222,8 +222,10 @@ class LatController : public Controller {
   double previous_steer_angle = 0.0 ;
   //double current_trajectory_timestamp_ = -1.0;
 
-  //double init_vehicle_x_ = 0.0;
-
+  //5.5
+  double lookahead_station_ = 0.0 ;
+  double lookback_station_ = 0.0 ;
+  double driving_orientation_ = 0.0 ;
   //double init_vehicle_y_ = 0.0;
 
   //double init_vehicle_heading_ = 0.0;
