@@ -1069,7 +1069,8 @@ namespace jmc_auto
           // 1. horizontal control check
           if ((mode == Chassis::COMPLETE_AUTO_DRIVE ||
                mode == Chassis::AUTO_STEER_ONLY) &&
-              CheckResponse(CHECK_RESPONSE_STEER_UNIT_FLAG, false) == false)
+              // CheckResponse(CHECK_RESPONSE_STEER_UNIT_FLAG, false) == false)
+              CheckResponse(CHECK_RESPONSE_ESPPAM_UNIT_FLAG, false) == false)
           {
             ++horizontal_ctrl_fail;
             if (horizontal_ctrl_fail >= kMaxFailAttempt)
@@ -1087,7 +1088,8 @@ namespace jmc_auto
           // 2. vertical control check
           if ((mode == Chassis::COMPLETE_AUTO_DRIVE ||
                mode == Chassis::AUTO_SPEED_ONLY) &&
-              CheckResponse(CHECK_RESPONSE_SPEED_UNIT_FLAG, false) == false)
+              // CheckResponse(CHECK_RESPONSE_SPEED_UNIT_FLAG, false) == false)
+              CheckResponse(CHECK_RESPONSE_APA_UNIT_FLAG, false) == false)
           {
             ++vertical_ctrl_fail;
 			AINFO<<"vertical_ctrl_fail:"<<vertical_ctrl_fail;
