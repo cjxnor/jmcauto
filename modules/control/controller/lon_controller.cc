@@ -256,23 +256,23 @@ Status LonController::ComputeControlCommand(
   }
     //  if(debug->preview_station_error < -2.0 && station_error_diff < 0){
     //     acceleration_cmd = 0.5 * acceleration_cmd ;
-}
-  if (FLAGS_enable_csv_debug && speed_log_file_ != nullptr) {
-    fprintf(speed_log_file_,
-            "%.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f,"
-            "%.6f, %.6f, %.6f, %.6f, %d,\r\n",
-            debug->station_reference(), debug->station_error(),
-            station_error_limited, debug->preview_station_error(),
-            debug->speed_reference(), debug->speed_error(),
-            speed_controller_input_limited, debug->preview_speed_reference(),
-            debug->preview_speed_error(),
-            debug->preview_acceleration_reference(), acceleration_cmd_closeloop,
-            acceleration_cmd, debug->acceleration_lookup(),
-            debug->speed_real(), debug->is_full_stop());
-  }
-  speed_cmd = lon_acc_filter_.Update(speed_cmd) ;
-  cmd->set_speed(speed_cmd) ;
-  cmd->set_pam_esp_stop_distance(debug->path_remain());
+//}
+//  if(FLAGS_enable_csv_debug && speed_log_file_ != nullptr) {
+//    fprintf(speed_log_file_,
+//            "%.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f,"
+//            "%.6f, %.6f, %.6f, %.6f, %d,\r\n",
+//            debug->station_reference(), debug->station_error(),
+//            station_error_limited, debug->preview_station_error(),
+//            debug->speed_reference(), debug->speed_error(),
+//            speed_controller_input_limited, debug->preview_speed_reference(),
+//            debug->preview_speed_error(),
+//            debug->preview_acceleration_reference(), acceleration_cmd_closeloop,
+//            acceleration_cmd, debug->acceleration_lookup(),
+//            debug->speed_real(), debug->is_full_stop());
+//  }
+//  speed_cmd = lon_acc_filter_.Update(speed_cmd) ;
+  cmd->set_speed(speed_cmd*3.6);
+  cmd->set_pam_esp_stop_distance(debug->path_remain()*100);
   AINFO << "PPPPlanning speed is :" << debug->preview_speed_reference() ;
  // AINFO << "PPPPlanning acceleration is :" << debug->preview_acceleration_reference();
   AINFO << "speed command is :" << speed_cmd ;

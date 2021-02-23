@@ -23,7 +23,7 @@
 namespace jmc_auto {
 namespace control {
 
-double PIDController::Control(const double error, const double dt) {
+double PIDIncrement::Control(const double error, const double dt) {
   if (dt <= 0) {
     AWARN << "dt <= 0, will use the last output, dt: " << dt;
     return previous_output_;
@@ -59,7 +59,7 @@ double PIDController::Control(const double error, const double dt) {
   return output;
 }
 
-void PIDController::Reset() {
+void PIDIncrement::Reset() {
   previous_error_ = 0.0;
   previous_output_ = 0.0;
   integral_ = 0.0;
@@ -68,7 +68,7 @@ void PIDController::Reset() {
   output_saturation_status_ = 0;
 }
 
-void PIDController::Init(const PidConf &pid_conf) {
+void PIDIncrement::Init(const PidConf &pid_conf) {
   previous_error_ = 0.0;
   previous_output_ = 0.0;
   integral_ = 0.0;
@@ -86,22 +86,22 @@ void PIDController::Init(const PidConf &pid_conf) {
   SetPID(pid_conf);
 }
 
-void PIDController::SetPID(const PidConf &pid_conf) {
+void PIDIncrement::SetPID(const PidConf &pid_conf) {
   kp_ = pid_conf.kp();
   ki_ = pid_conf.ki();
   kd_ = pid_conf.kd();
   kaw_ = pid_conf.kaw();
 }
 
-int PIDController::IntegratorSaturationStatus() const {
+int PIDIncrement::IntegratorSaturationStatus() const {
   return integrator_saturation_status_;
 }
 
-bool PIDController::IntegratorHold() const {
+bool PIDIncrement::IntegratorHold() const {
   return integrator_hold_;
 }
 
-void PIDController::SetIntegratorHold(bool hold) {
+void PIDIncrement::SetIntegratorHold(bool hold) {
   integrator_hold_ = hold;
 }
 

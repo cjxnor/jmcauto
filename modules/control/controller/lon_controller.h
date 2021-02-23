@@ -32,7 +32,7 @@
 #include "modules/common/filters/digital_filter_coefficients.h"
 #include "modules/common/vehicle_state/vehicle_state_provider.h"
 #include "modules/control/common/interpolation_2d.h"
-#include "modules/control/common/pid_increment.h"
+#include "modules/control/common/pid_controller.h"
 #include "modules/control/common/trajectory_analyzer.h"
 #include "modules/control/controller/controller.h"
 #include "modules/common/filters/mean_filter.h"
@@ -127,8 +127,8 @@ class LonController : public Controller {
   std::string name_;
   bool controller_initialized_ = false;
 
-  PIDIncrement speed_pid_controller_;
-  PIDIncrement station_pid_controller_;
+  PIDController speed_pid_controller_;
+  PIDController station_pid_controller_;
 
   FILE *speed_log_file_ = nullptr;
 
