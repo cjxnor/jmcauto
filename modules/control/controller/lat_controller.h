@@ -117,6 +117,7 @@ class LatController : public Controller {
 
   void ComputeLateralErrors(const double x, const double y, const double theta,
                             const double linear_v, const double angular_v,
+                            const double linear_a ,
                             const TrajectoryAnalyzer &trajectory_analyzer,
                             SimpleLateralDebug *debug);
   bool LoadControlConf(const ControlConf *control_conf);
@@ -129,6 +130,7 @@ class LatController : public Controller {
   void CloseLogFile();
 
   // vehicle parameter
+  const ControlConf *control_conf_ = nullptr;
   common::VehicleParam vehicle_param_;
   std::unique_ptr<Interpolation1D> steer_torque_interpolation_;
 
@@ -226,6 +228,13 @@ class LatController : public Controller {
   double lookahead_station_ = 0.0 ;
   double lookback_station_ = 0.0 ;
   double driving_orientation_ = 0.0 ;
+  double previous_lateral_acceleration_ = 0.0;
+
+  double previous_heading_rate_ = 0.0;
+  double previous_ref_heading_rate_ = 0.0;
+
+  double previous_heading_acceleration_ = 0.0;
+  double previous_ref_heading_acceleration_ = 0.0;
   //double init_vehicle_y_ = 0.0;
 
   //double init_vehicle_heading_ = 0.0;

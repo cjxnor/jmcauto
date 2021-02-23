@@ -116,6 +116,33 @@ message SimpleLateralDebug {
   optional double steer_angle_limited = 17;
   optional double steer_targe_position_error = 18 ;
   optional double steering_torque=19;
+// time derivative of lateral error rate, in m/s^2
+  optional double lateral_acceleration = 20;
+  // second time derivative of lateral error rate, in m/s^3
+  optional double lateral_jerk = 21;
+  optional double ref_heading_rate = 22;
+  optional double heading_rate = 23;
+
+  // heading_acceleration, as known as yaw acceleration, is the time derivative
+  // of heading rate,  in rad/s^2
+  optional double ref_heading_acceleration = 24;
+  optional double heading_acceleration = 25;
+  optional double heading_error_acceleration = 26;
+
+  // heading_jerk, as known as yaw jerk, is the second time derivative of
+  // heading rate, in rad/s^3
+  optional double ref_heading_jerk = 27;
+  optional double heading_jerk = 28;
+  optional double heading_error_jerk = 29;
+
+  // modified lateral_error and heading_error with look-ahead or look-back
+  // station, as the feedback term for control usage
+  optional double lateral_error_feedback = 30;
+  optional double heading_error_feedback = 31;
+
+  // current planning target point
+  // Augmented feedback control term in addition to LQR control
+  optional double steer_angle_feedback_augment = 33;
 }
 
 message InputDebug {

@@ -72,11 +72,11 @@ DEFINE_bool(use_preview_point,true,"True to use new preview methed");
 DEFINE_bool(reverse_heading_control, false, "test vehicle reverse control");
 
 DEFINE_bool(
-    trajectory_transform_to_com_reverse, false,
+    trajectory_transform_to_com_reverse, true,
     "Enable planning trajectory coordinate transformation from center of "
     "rear-axis to center of mass, during reverse driving");
 DEFINE_bool(
-    trajectory_transform_to_com_drive, false,
+    trajectory_transform_to_com_drive, true,
     "Enable planning trajectory coordinate transformation from center of "
     "rear-axis to center of mass, during forward driving");
 

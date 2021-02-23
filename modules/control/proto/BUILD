@@ -19,6 +19,7 @@ proto_library(
         "pad_msg.proto",
         "pid_conf.proto",
         "steer_torque_calibration.proto",
+        "leadlag_conf.proto",
     ],
     deps = [
         "//modules/canbus/proto:canbus_proto_lib",
@@ -28,3 +29,4 @@ proto_library(
         "//modules/common/proto:vehicle_signal_proto_lib",
     ],
 )
+
