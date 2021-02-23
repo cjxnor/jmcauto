@@ -191,7 +191,10 @@ Status LonController::ComputeControlCommand(
 //         station_pid_controller_.SetPID(lon_controller_conf.high_speed_pid_conf()) ;
 //     }
 //  ADEBUG << "station error" << station_error_limited << " PID coeff "<< lon_controller_conf.high_speed_pid_conf().kp() ;
-
+if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
+    station_pid_controller_.SetPID(
+        lon_controller_conf.reverse_station_pid_conf());
+    speed_pid_controller_.SetPID(lon_controller_conf.reverse_speed_pid_conf());
   double speed_offset =
       station_pid_controller_.Control(station_error_limited, ts);
   ADEBUG << "Station PID speed_offset = " << speed_offset ;
@@ -356,28 +359,48 @@ void LonController::SetDigitalFilter(double ts, double cutoff_freq,
 }
 
 void LonController::GetPathRemain(SimpleLongitudinalDebug *debug) {
-  int stop_index = 0;
-  while (stop_index < trajectory_message_->trajectory_point_size()) {
-    if (fabs(trajectory_message_->trajectory_point(stop_index).v()) < 1e-3 &&
-        trajectory_message_->trajectory_point(stop_index).a() > -0.01 &&
-        trajectory_message_->trajectory_point(stop_index).a() < 0.0) {
-      break;
-    } else {
+    int stop_index = 0;
+  static constexpr double kSpeedThreshold = 1e-3;
+  static constexpr double kForwardAccThreshold = -1e-2;
+  static constexpr double kBackwardAccThreshold = 1e-1;
+  static constexpr double kParkingSpeed = 0.1;
+
+  if (trajectory_message_->gear() == canbus::Chassis::GEAR_DRIVE) {
+    while (stop_index < trajectory_message_->trajectory_point_size()) {
+      auto &current_trajectory_point =
+          trajectory_message_->trajectory_point(stop_index);
+      if (fabs(current_trajectory_point.v()) < kSpeedThreshold &&
+          current_trajectory_point.a() > kForwardAccThreshold &&
+          current_trajectory_point.a() < 0.0) {
+        break;
+      }
+      ++stop_index;
+    }
+  } else {
+    while (stop_index < trajectory_message_->trajectory_point_size()) {
+      auto &current_trajectory_point =
+          trajectory_message_->trajectory_point(stop_index);
+      if (current_trajectory_point.v() < kSpeedThreshold &&
+          current_trajectory_point.a() < kBackwardAccThreshold &&
+          current_trajectory_point.a() > 0.0) {
+        break;
+      }
       ++stop_index;
     }
   }
   if (stop_index == trajectory_message_->trajectory_point_size()) {
     --stop_index;
-    if (fabs(trajectory_message_->trajectory_point(stop_index).v()) < 0.01) {
-      AINFO << "the last point is selected as parking point";
+    if (fabs(trajectory_message_->trajectory_point(stop_index).v()) <
+        kParkingSpeed) {
+      ADEBUG << "the last point is selected as parking point";
     } else {
-      AINFO << "the last point found in path and speed > speed_deadzone";
+      ADEBUG << "the last point found in path and speed > speed_deadzone";
       debug->set_path_remain(10000);
     }
   }
-      debug->set_path_remain(trajectory_message_->trajectory_point(stop_index).path_point().s() -
-                      debug->current_station()) ;
-
+  debug->set_path_remain(
+      trajectory_message_->trajectory_point(stop_index).path_point().s() -
+      debug->current_station());
 }
 
 }  // namespace control
