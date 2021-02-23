@@ -18,19 +18,27 @@ lat_controller_conf {
   preview_window: 50
   cf: 155493.663
   cr: 155493.663
-  mass_fl: 400
-  mass_fr: 400
-  mass_rl: 400
-  mass_rr: 400
+  mass_fl: 520
+  mass_fr: 520
+  mass_rl: 520
+  mass_rr: 520
   eps: 0.1
   matrix_q: 0.1
   matrix_q: 0.01
   matrix_q: 3.0
   matrix_q: 0.1
+  reverse_matrix_q: 0.05
+  reverse_matrix_q: 0.0
+  reverse_matrix_q: 1.0
+  reverse_matrix_q: 0.0
   cutoff_freq: 10
   mean_filter_window_size: 10
   max_iteration: 50
   max_lateral_acceleration: 2.5
+  enable_reverse_leadlag_compensation: true
+  enable_look_ahead_back_control:false
+  lookahead_station: 1.4224
+  lookback_station: 2.8448
   steering_pid_conf {
     integrator_enable: true
     integrator_saturation_level: 0.3
@@ -81,6 +89,12 @@ lat_controller_conf {
       speed: 25.0
       ratio: 0.1
     }
+  }
+  reverse_leadlag_conf{
+    innerstate_saturation_level:3000
+    alpha:1.0
+    beta:1.0
+    tau:0.0
   }
   steer_calibration_table{
     steer_calibration{

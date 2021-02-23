@@ -65,9 +65,9 @@ message ControlCommand {
   optional double steering_angle =31 ;
   optional bool parking_brake=33;
   //CX756 APA
-  optional double PAM_TrgtEPSStrgWhlAng = 34 ;//APA转向方向盘角度，deg，[-780,780],0.0238
-  optional double PAM_ESP_Stop_Distance = 35 ; //APA停车距离，cm ，[0,4094] , 1
-  optional double PAM_ESP_Speed_Target = 36 ; //APA 速度 kph ，[0,25.4], 0.1
+//APA转向方向盘角度，deg，[-780,780],0.0238
+ //APA停车距离，cm ，[0,4094] , 1
+   //APA 速度 kph ，[0,25.4], 0.1
   optional int32 PAM_ESP_Target_Gear_Request = 37 ;
 }
 
