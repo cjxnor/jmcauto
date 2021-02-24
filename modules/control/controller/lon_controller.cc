@@ -195,6 +195,7 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
     station_pid_controller_.SetPID(
         lon_controller_conf.reverse_station_pid_conf());
     speed_pid_controller_.SetPID(lon_controller_conf.reverse_speed_pid_conf());
+}
   double speed_offset =
       station_pid_controller_.Control(station_error_limited, ts);
   ADEBUG << "Station PID speed_offset = " << speed_offset ;
@@ -401,6 +402,6 @@ void LonController::GetPathRemain(SimpleLongitudinalDebug *debug) {
       trajectory_message_->trajectory_point(stop_index).path_point().s() -
       debug->current_station());
 }
-}
+
 }  // namespace control
 }  // namespace jmc_auto
