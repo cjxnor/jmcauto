@@ -401,6 +401,6 @@ void LonController::GetPathRemain(SimpleLongitudinalDebug *debug) {
       trajectory_message_->trajectory_point(stop_index).path_point().s() -
       debug->current_station());
 }
-
+}
 }  // namespace control
 }  // namespace jmc_auto
