@@ -245,9 +245,7 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
     AINFO << "Turnning ,speed_cmd = " << speed_cmd ;
   }
   GetPathRemain(debug);
-  if (std::fabs(debug->preview_acceleration_reference()) <=
-           FLAGS_max_acceleration_when_stopped &&
-       std::fabs(debug->preview_speed_reference()) <=
+  if (std::fabs(debug->preview_speed_reference()) <=
            FLAGS_max_abs_speed_when_stopped ||
       (debug->path_remain() < FLAGS_stop_path_remain)) {
     speed_cmd = 0 ;
@@ -274,11 +272,7 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
 //            debug->speed_real(), debug->is_full_stop());
 //  }
 //  speed_cmd = lon_acc_filter_.Update(speed_cmd) ;
-  cmd->set_speed(speed_cmd*3.6);
-  cmd->set_pam_esp_stop_distance(debug->path_remain()*100);
-  AINFO << "PPPPlanning speed is :" << debug->preview_speed_reference() ;
- // AINFO << "PPPPlanning acceleration is :" << debug->preview_acceleration_reference();
-  AINFO << "speed command is :" << speed_cmd ;
+
   //档位控制，只有停车状态或者空档状态下才能换档
   if (std::fabs(VehicleStateProvider::instance()->linear_velocity()) <=FLAGS_max_abs_speed_when_stopped ||
       chassis->gear_location() == trajectory_message_->gear() ||
@@ -287,6 +281,11 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
   } else {
     cmd->set_gear_location(chassis->gear_location());
   }
+  cmd->set_speed(speed_cmd*3.6);
+  cmd->set_pam_esp_stop_distance(debug->path_remain()*100);
+  AINFO << "PPPPlanning speed is :" << debug->preview_speed_reference() ;
+ // AINFO << "PPPPlanning acceleration is :" << debug->preview_acceleration_reference();
+  AINFO << "speed command is :" << speed_cmd ;
   debug->set_speed_offset(speed_offset);
   debug->set_speed_real(chassis_->speed_mps());
   return Status::OK();
