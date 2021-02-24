@@ -248,7 +248,7 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
   GetPathRemain(debug);
   if (std::fabs(debug->preview_speed_reference()) <=
            FLAGS_max_abs_speed_when_stopped ||
-      (debug->path_remain() < FLAGS_stop_path_remain)) {
+      (std::fabs(debug->path_remain()) < FLAGS_stop_path_remain)) {
     speed_cmd = 0 ;
     AINFO << "Stop location reached";
     debug->set_is_full_stop(true);
@@ -279,8 +279,10 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
       chassis->gear_location() == trajectory_message_->gear() ||
       chassis->gear_location() == canbus::Chassis::GEAR_NEUTRAL) {
     cmd->set_gear_location(trajectory_message_->gear());
+    ADEBUG <<"换档" ;
   } else {
     cmd->set_gear_location(chassis->gear_location());
+    ADEBUG << "保持档位" ;
   }
   cmd->set_speed(speed_cmd*3.6);
   cmd->set_pam_esp_stop_distance(debug->path_remain()*100);
