@@ -224,6 +224,20 @@ lon_controller_conf {
     kd: 0.05
   }
   switch_speed: 20.0
+  reverse_station_pid_conf {
+    integrator_enable: true
+    integrator_saturation_level: 0.5
+    kp: 0.4
+    ki: 0.1
+    kd: 0.0
+  }
+  reverse_speed_pid_conf {
+    integrator_enable: true
+    integrator_saturation_level: 0.5
+    kp: 2.0
+    ki: 0.3
+    kd: 0.0
+  }
   pitch_angle_filter_conf {
     cutoff_freq: 5
   }
