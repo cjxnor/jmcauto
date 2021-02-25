@@ -241,8 +241,9 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
   // AINFO << "match_acceleration_reference = " << debug->match_acceleration_reference();
   debug->set_is_full_stop(false);
   GetPathRemain(debug);
+//??
   if (std::fabs(debug->preview_speed_reference()) <=
-           FLAGS_max_abs_speed_when_stopped ||
+           FLAGS_max_abs_speed_when_stopped &&
       std::fabs(debug->path_remain()) < FLAGS_stop_path_remain) {
     speed_cmd = 0 ;
     debug->set_path_remain(0);
@@ -276,16 +277,18 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
 //  }
 //  speed_cmd = lon_acc_filter_.Update(speed_cmd) ;
 //档位控制，只有停车状态或者空档状态下才能换档
-  if ((std::fabs(VehicleStateProvider::instance()->linear_velocity()) <=FLAGS_max_abs_speed_when_stopped &&
-      std::fabs(debug->path_remain()) == 0)||
+  if (std::fabs(VehicleStateProvider::instance()->linear_velocity()) <=FLAGS_max_abs_speed_when_stopped ||
       chassis->gear_location() == trajectory_message_->gear() ||
       chassis->gear_location() == canbus::Chassis::GEAR_NEUTRAL) {
     cmd->set_gear_location(trajectory_message_->gear());
-    ADEBUG <<"换档";
+    ADEBUG << "planning gear " << trajectory_message_->gear() ;
+    ADEBUG << "chassis gear " << chassis->gear_location();
+    ADEBUG <<"gear change";
   } else {
     cmd->set_gear_location(chassis->gear_location());
-    ADEBUG << "保持档位" ;
+    ADEBUG << "keep gear" ;
   }
+  ADEBUG << "control gear " <<cmd->gear_location() ; 
   cmd->set_speed(speed_cmd*3.6);
   cmd->set_pam_esp_stop_distance(debug->path_remain()*100);
   AINFO << "PPPPlanning speed is :" << debug->preview_speed_reference() ;
@@ -384,9 +387,9 @@ void LonController::GetPathRemain(SimpleLongitudinalDebug *debug) {
     while (stop_index < trajectory_message_->trajectory_point_size()) {
       auto &current_trajectory_point =
           trajectory_message_->trajectory_point(stop_index);
-      if (current_trajectory_point.v() < kSpeedThreshold &&
+      if (current_trajectory_point.v() < kSpeedThreshold&&
           current_trajectory_point.a() < kBackwardAccThreshold &&
-          current_trajectory_point.a() > 0.0) {
+          current_trajectory_point.a() > 0.0 ) {
         break;
       }
       ++stop_index;
