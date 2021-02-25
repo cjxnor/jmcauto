@@ -202,8 +202,8 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
     }
     AWARN_EVERY(100) << "Estop triggered! No control core method executed!";
     // set Estop command
-    control_command->set_steering_torque(0);
-    control_command->set_acceleration(control_conf_.soft_estop_brake_acceleration());
+  //  control_command->set_steering_torque(0);
+  //  control_command->set_acceleration(control_conf_.soft_estop_brake_acceleration());
     control_command->set_speed(0);
     control_command->set_pam_esp_stop_distance(0);
     control_command->set_gear_location(Chassis::GEAR_DRIVE);

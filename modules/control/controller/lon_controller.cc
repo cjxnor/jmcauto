@@ -172,16 +172,7 @@ Status LonController::ComputeControlCommand(
     AERROR << error_msg;
     return Status(ErrorCode::CONTROL_COMPUTE_ERROR, error_msg);
   }
-    //档位控制，只有停车状态或者空档状态下才能换档
-  if (std::fabs(VehicleStateProvider::instance()->linear_velocity()) <=FLAGS_max_abs_speed_when_stopped &&
-      chassis->gear_location() == trajectory_message_->gear() ||
-      chassis->gear_location() == canbus::Chassis::GEAR_NEUTRAL) {
-    cmd->set_gear_location(trajectory_message_->gear());
-    ADEBUG <<"换档" << cmd->gear_location();
-  } else {
-    cmd->set_gear_location(chassis->gear_location());
-    ADEBUG << "保持档位" ;
-  }
+    
   // 计算纵向误差
   ComputeLongitudinalErrors(trajectory_analyzer_.get(), preview_time, debug);
 
@@ -260,6 +251,7 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
            FLAGS_max_abs_speed_when_stopped ||
       (std::fabs(debug->path_remain()) < FLAGS_stop_path_remain)) {
     speed_cmd = 0 ;
+    debug->set_path_remain(0);
     AINFO << "Stop location reached";
     debug->set_is_full_stop(true);
   } else {
@@ -283,8 +275,15 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
 //            debug->speed_real(), debug->is_full_stop());
 //  }
 //  speed_cmd = lon_acc_filter_.Update(speed_cmd) ;
-
-
+//档位控制，只有停车状态或者空档状态下才能换档
+  if ((std::fabs(VehicleStateProvider::instance()->linear_velocity()) <=FLAGS_max_abs_speed_when_stopped &&
+      std::fabs(debug->path_remain()) == 0) {
+    cmd->set_gear_location(trajectory_message_->gear());
+    ADEBUG <<"换档";
+  } else {
+    cmd->set_gear_location(chassis->gear_location());
+    ADEBUG << "保持档位" ;
+  }
   cmd->set_speed(speed_cmd*3.6);
   cmd->set_pam_esp_stop_distance(debug->path_remain()*100);
   AINFO << "PPPPlanning speed is :" << debug->preview_speed_reference() ;
