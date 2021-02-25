@@ -243,7 +243,7 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
   GetPathRemain(debug);
   if (std::fabs(debug->preview_speed_reference()) <=
            FLAGS_max_abs_speed_when_stopped ||
-      (std::fabs(debug->path_remain()) < FLAGS_stop_path_remain)) {
+      std::fabs(debug->path_remain()) < FLAGS_stop_path_remain) {
     speed_cmd = 0 ;
     debug->set_path_remain(0);
     AINFO << "Stop location reached";
@@ -256,7 +256,7 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
     //acceleration_cmd = 0.25 * acceleration_cmd ;
     AINFO << "Turnning ,speed_cmd = " << speed_cmd ;
    }
-     speed_cmd = common::math::Clamp(speed_cmd,0,3.0);
+ //    speed_cmd = common::math::Clamp(speed_cmd,0,3.0);
   }
     //  if(debug->preview_station_error < -2.0 && station_error_diff < 0){
     //     acceleration_cmd = 0.5 * acceleration_cmd ;
@@ -277,7 +277,7 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
 //  speed_cmd = lon_acc_filter_.Update(speed_cmd) ;
 //档位控制，只有停车状态或者空档状态下才能换档
   if ((std::fabs(VehicleStateProvider::instance()->linear_velocity()) <=FLAGS_max_abs_speed_when_stopped &&
-      std::fabs(debug->path_remain()) == 0) {
+      std::fabs(debug->path_remain()) == 0)) {
     cmd->set_gear_location(trajectory_message_->gear());
     ADEBUG <<"换档";
   } else {
