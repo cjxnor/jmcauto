@@ -122,7 +122,7 @@ void Control::OnTimer(const ros::TimerEvent &) {
       control_command.mutable_header()->mutable_status()->set_msg(estop_reason_);
       estop_ = false ;
       AINFO << "Reset estop to false" ;
-    
+    }
     SendCmd(&control_command);
 }
 
