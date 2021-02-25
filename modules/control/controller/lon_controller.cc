@@ -200,7 +200,7 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
   double speed_offset =
       station_pid_controller_.Control(station_error_limited, ts);
   ADEBUG << "Station PID speed_offset = " << speed_offset ;
-  double speed_cmd =speed_offset + debug->preview_speed_reference();
+ double speed_cmd =speed_offset + debug->preview_speed_reference();
 
   // double speed_controller_input = 0.0;
   // double speed_controller_input_limit =
@@ -240,12 +240,6 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
   // AINFO << "acceleration_cmd_closeloop = " << acceleration_cmd_closeloop ;
   // AINFO << "match_acceleration_reference = " << debug->match_acceleration_reference();
   debug->set_is_full_stop(false);
-  //TODO
-  if (speed_cmd < 3 && (debug->preview_kappa() > 0.03 || debug->preview_kappa() < -0.02) )
-  {
-    //acceleration_cmd = 0.25 * acceleration_cmd ;
-    AINFO << "Turnning ,speed_cmd = " << speed_cmd ;
-  }
   GetPathRemain(debug);
   if (std::fabs(debug->preview_speed_reference()) <=
            FLAGS_max_abs_speed_when_stopped ||
@@ -255,8 +249,14 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
     AINFO << "Stop location reached";
     debug->set_is_full_stop(true);
   } else {
-     AINFO << "NOT reached Stop location" ;
-    // speed_cmd = common::math::Clamp(speed_cmd,-0.3,3.0);
+    AINFO << "NOT reached Stop location" ;
+    speed_cmd =speed_offset + debug->preview_speed_reference();
+       //TODO
+    if (speed_cmd < 3 && (debug->preview_kappa() > 0.03 || debug->preview_kappa() < -0.02) ){
+    //acceleration_cmd = 0.25 * acceleration_cmd ;
+    AINFO << "Turnning ,speed_cmd = " << speed_cmd ;
+   }
+     speed_cmd = common::math::Clamp(speed_cmd,0,3.0);
   }
     //  if(debug->preview_station_error < -2.0 && station_error_diff < 0){
     //     acceleration_cmd = 0.5 * acceleration_cmd ;
