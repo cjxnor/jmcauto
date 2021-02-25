@@ -277,7 +277,9 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
 //  speed_cmd = lon_acc_filter_.Update(speed_cmd) ;
 //档位控制，只有停车状态或者空档状态下才能换档
   if ((std::fabs(VehicleStateProvider::instance()->linear_velocity()) <=FLAGS_max_abs_speed_when_stopped &&
-      std::fabs(debug->path_remain()) == 0)) {
+      std::fabs(debug->path_remain()) == 0)||
+      chassis->gear_location() == trajectory_message_->gear() ||
+      chassis->gear_location() == canbus::Chassis::GEAR_NEUTRAL) {
     cmd->set_gear_location(trajectory_message_->gear());
     ADEBUG <<"换档";
   } else {
