@@ -29,11 +29,11 @@ using jmc_auto::planning::ADCTrajectory;
 std::string Control::Name() const { return FLAGS_control_node_name; }
 
 Status Control::Init() {
-  init_time_ = Clock::NowInSeconds();//当前时间，单位秒
   AINFO << "Control init, starting ...";
+  init_time_ = Clock::NowInSeconds();//当前时间，单位秒
   CHECK(common::util::GetProtoFromFile(FLAGS_control_conf_file, &control_conf_))
       << "Unable to load control conf file: " + FLAGS_control_conf_file;  //读控制配置文件lincoln.pb.txt
-  AINFO << "Conf file: " << FLAGS_control_conf_file << " is loaded.";
+  ADEBUG << "Conf file: " << FLAGS_control_conf_file << " is loaded.";
   AdapterManager::Init(FLAGS_control_adapter_config_filename);//读message消息类别，adapter.conf
   common::monitor::MonitorLogBuffer buffer(&monitor_logger_); //
   // set controller
@@ -118,12 +118,11 @@ void Control::OnTimer(const ros::TimerEvent &) {
       time_diff_ms < control_conf_.control_period());
   AINFO << "control cycle time is: " << time_diff_ms << " ms.";
   status.Save(control_command.mutable_header()->mutable_status());
-  if (estop_)
-    {
+  if (estop_){
       control_command.mutable_header()->mutable_status()->set_msg(estop_reason_);
       estop_ = false ;
       AINFO << "Reset estop to false" ;
-    }
+    
     SendCmd(&control_command);
 }
 
@@ -192,10 +191,8 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
       estop_reason_ = status_compute.error_message();
       status = status_compute;
     }
-  }
-  else
-  {
-  //急停模式
+  }else{
+     //急停模式
     if (trajectory_.estop().is_estop()) {
     estop_reason_ = "estop from planning";
     AINFO << estop_reason_ ;
