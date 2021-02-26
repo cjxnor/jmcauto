@@ -238,8 +238,9 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
   GetPathRemain(debug);
   ADEBUG << "path remain " << debug->path_remain() ;
 //??
+  ADEBUG << "preview speed "<< debug->preview_speed_reference();
   if (std::fabs(debug->preview_speed_reference()) <=
-           FLAGS_max_abs_speed_when_stopped &&
+           FLAGS_max_abs_speed_when_stopped ||
       std::fabs(debug->path_remain()) < FLAGS_stop_path_remain) {
     speed_cmd = 0 ;
     debug->set_path_remain(0);
@@ -247,6 +248,7 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
     debug->set_is_full_stop(true);
   } else {
     AINFO << "NOT reached Stop location" ;
+    debug->set_path_remain(1000);
     speed_cmd =speed_controller_offset + debug->preview_speed_reference();
        //TODO
     if (speed_cmd < 3 && (debug->preview_kappa() > 0.03 || debug->preview_kappa() < -0.02) ){
@@ -277,6 +279,7 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
 //  speed_cmd = lon_acc_filter_.Update(speed_cmd) ;
 //LJXCU3CB4LTP71792
 //档位控制，只有停车状态或者空档状态下才能换档
+  ADEBUG << "car speed"<<VehicleStateProvider::instance()->linear_velocity();
   if (std::fabs(VehicleStateProvider::instance()->linear_velocity()) <=FLAGS_max_abs_speed_when_stopped ||
       chassis->gear_location() == trajectory_message_->gear() ||
       chassis->gear_location() == canbus::Chassis::GEAR_NEUTRAL) {
