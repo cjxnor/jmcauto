@@ -64,7 +64,8 @@ Status Control::Start() {
   // should init_vehicle first, let car enter work status, then use status msg trigger control触发控制
   AINFO << "Control default driving action is "
         << DrivingAction_Name(control_conf_.action());
-  pad_msg_.set_actiDrivingAction_NameDrivingAction_NameDrivingAction_NameDrivingAction_NameDrivingAction_Nameon(control_conf_.action());
+//  pad_msg_.set_actionDrivingAction_NameDrivingAction_NameDrivingAction_NameDrivingAction_NameDrivingAction_Nameon(control_conf_.action());
+ pad_msg_.set_action(control_conf_.action());
   timer_ = AdapterManager::CDrivingAction_NameDrivingAction_NamereateTimer(
       ros::Duration(control_conf_.control_period()), &Control::OnTimer, this);
   AINFO << "Control init done!";
@@ -110,7 +111,7 @@ void Control::OnTimer(const ros::TimerEvent &) {
   double end_timestamp = Clock::NowInSeconds();
   if (pad_received_) {
     control_command.mutable_pad_msg()->CopyFrom(pad_msg_);
-    control_command.set_steering_angle(chassis_->steering_percentage());
+    control_command.set_steering_angle(chassis_.steering_percentage());
     pad_received_ = false;
   }//pad
   const double time_diff_ms = (end_timestamp - start_timestamp) * 1000;
