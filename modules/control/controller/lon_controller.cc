@@ -298,6 +298,7 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
   AINFO << "PPPPlanning speed is :" << debug->preview_speed_reference() ;
  // AINFO << "PPPPlanning acceleration is :" << debug->preview_acceleration_reference();
   AINFO << "speed command is :" << speed_cmd ;
+  AINFO << "Distance command" << cmd->pam_esp_stop_distance();
   debug->set_speed_offset(speed_offset);
   debug->set_speed_real(chassis_->speed_mps());
   return Status::OK();
@@ -391,9 +392,8 @@ void LonController::GetPathRemain(SimpleLongitudinalDebug *debug) {
     while (stop_index < trajectory_message_->trajectory_point_size()) {
       auto &current_trajectory_point =
           trajectory_message_->trajectory_point(stop_index);
-      if (current_trajectory_point.v() < kSpeedThreshold&&
-          current_trajectory_point.a() < kBackwardAccThreshold &&
-          current_trajectory_point.a() > 0.0 ) {
+      if (current_trajectory_point.v() < kSpeedThreshold ) {
+            //0<a<0.1
         break;
       }
       ++stop_index;
