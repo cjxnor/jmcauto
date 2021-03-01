@@ -35,8 +35,8 @@ lat_controller_conf {
   mean_filter_window_size: 10
   max_iteration: 50
   max_lateral_acceleration: 2.5
-  enable_reverse_leadlag_compensation: true
-  enable_look_ahead_back_control:true
+  enable_reverse_leadlag_compensation: false
+  enable_look_ahead_back_control:false
   lookahead_station: 1.4224
   lookback_station: 2.8448
   steering_pid_conf {
