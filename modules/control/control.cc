@@ -64,8 +64,8 @@ Status Control::Start() {
   // should init_vehicle first, let car enter work status, then use status msg trigger control触发控制
   AINFO << "Control default driving action is "
         << DrivingAction_Name(control_conf_.action());
-  pad_msg_.set_action(control_conf_.action());
-  timer_ = AdapterManager::CreateTimer(
+  pad_msg_.set_actiDrivingAction_NameDrivingAction_NameDrivingAction_NameDrivingAction_NameDrivingAction_Nameon(control_conf_.action());
+  timer_ = AdapterManager::CDrivingAction_NameDrivingAction_NamereateTimer(
       ros::Duration(control_conf_.control_period()), &Control::OnTimer, this);
   AINFO << "Control init done!";
   common::monitor::MonitorLogBuffer buffer(&monitor_logger_);
@@ -102,7 +102,7 @@ void Control::OnTimer(const ros::TimerEvent &) {
     AERROR << "Control finished testing. exit";
     ros::shutdown();
   }
-  ControlCommand control_command;
+
   Status status = ProduceControlCommand(&control_command);
   AERROR_IF(!status.ok()) << "Failed to produce control command:"
                           << status.error_message();
@@ -128,8 +128,6 @@ void Control::OnTimer(const ros::TimerEvent &) {
 
 Status Control::ProduceControlCommand(ControlCommand *control_command) {
   Status status = CheckInput();
-
-  // check data
   if (!status.ok()) {
     AERROR_EVERY(10) << "Control input data failed: "
                       << status.error_message();//ERROR消息发布频率100hz
@@ -139,12 +137,9 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
         status.error_message());   //???
     estop_ = true;
     estop_reason_ = status.error_message();
-  }
-  else
-  {
+  }else{
     Status status_ts = CheckTimestamp();
-    if (!status_ts.ok())
-    {
+    if (!status_ts.ok()){
       AERROR << "Input messages timeout";
       estop_ = true;
       status = status_ts;
@@ -157,9 +152,7 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
             status.error_message());
             AINFO << "chassis_.driving_mode() != jmc_auto::canbus::Chassis::COMPLETE_AUTO_DRIVE";
       }
-    }
-    else
-    {
+    }else{
       control_command->mutable_engage_advice()->set_advice(
           jmc_auto::common::EngageAdvice::READY_TO_ENGAGE);
     }
@@ -203,7 +196,8 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
   //  control_command->set_acceleration(control_conf_.soft_estop_brake_acceleration());
     control_command->set_speed(0);
     control_command->set_pam_esp_stop_distance(0);
-    control_command->set_gear_location(Chassis::GEAR_DRIVE);
+    control_command->set_steering_angle(chassis_->steering_percentage());
+    control_command->set_gear_location(Chassis::GEAR_NEUTRAL);
    // AINFO << control_command->ShortDebugString() ;
   }
   // check signal
