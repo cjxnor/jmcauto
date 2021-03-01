@@ -66,7 +66,7 @@ Status Control::Start() {
         << DrivingAction_Name(control_conf_.action());
 //  pad_msg_.set_actionDrivingAction_NameDrivingAction_NameDrivingAction_NameDrivingAction_NameDrivingAction_Nameon(control_conf_.action());
  pad_msg_.set_action(control_conf_.action());
-  timer_ = AdapterManager::CDrivingAction_NameDrivingAction_NamereateTimer(
+  timer_ = AdapterManager::CreateTimer(
       ros::Duration(control_conf_.control_period()), &Control::OnTimer, this);
   AINFO << "Control init done!";
   common::monitor::MonitorLogBuffer buffer(&monitor_logger_);
@@ -198,7 +198,7 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
   //  control_command->set_acceleration(control_conf_.soft_estop_brake_acceleration());
     control_command->set_speed(0);
     control_command->set_pam_esp_stop_distance(0);
-    control_command->set_steering_angle(chassis_->steering_percentage());
+    control_command->set_steering_angle(chassis_.steering_percentage());
     control_command->set_gear_location(Chassis::GEAR_NEUTRAL);
    // AINFO << control_command->ShortDebugString() ;
   }
