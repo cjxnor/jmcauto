@@ -102,7 +102,7 @@ void Control::OnTimer(const ros::TimerEvent &) {
     AERROR << "Control finished testing. exit";
     ros::shutdown();
   }
-
+  ControlCommand control_command;
   Status status = ProduceControlCommand(&control_command);
   AERROR_IF(!status.ok()) << "Failed to produce control command:"
                           << status.error_message();
@@ -110,6 +110,7 @@ void Control::OnTimer(const ros::TimerEvent &) {
   double end_timestamp = Clock::NowInSeconds();
   if (pad_received_) {
     control_command.mutable_pad_msg()->CopyFrom(pad_msg_);
+    control_command.set_steering_angle(chassis_->steering_percentage());
     pad_received_ = false;
   }//pad
   const double time_diff_ms = (end_timestamp - start_timestamp) * 1000;
