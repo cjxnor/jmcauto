@@ -392,7 +392,8 @@ void LonController::GetPathRemain(SimpleLongitudinalDebug *debug) {
     while (stop_index < trajectory_message_->trajectory_point_size()) {
       auto &current_trajectory_point =
           trajectory_message_->trajectory_point(stop_index);
-      if (current_trajectory_point.v() < kSpeedThreshold ) {
+      if (current_trajectory_point.v() < kSpeedThreshold&&
+          current_trajectory_point.a() > 0.0 ) {
             //0<a<0.1
         break;
       }
