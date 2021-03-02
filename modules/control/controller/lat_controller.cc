@@ -405,9 +405,9 @@ Status LatController::ComputeControlCommand(
   double steering_angle_diff = steering_angle_ - previous_steering_angle ;
   ADEBUG << "previous_steer_angle " << previous_steering_angle ;
   ADEBUG << "steering_angle_diff " << steering_angle_diff ;
-  steering_angle_diff = common::math::Clamp(steering_angle_diff,-89.9,89.9);
+  steering_angle_diff = common::math::Clamp(steering_angle_diff,-89,89);
   steering_angle_ = previous_steering_angle + steering_angle_diff ;
-  previous_steering_angle = steering_angle_ ;
+  previous_steering_angle = chassis->steering_percentage() ;
   ADEBUG << "final steering_angle " << steering_angle_ ;
   //将前轮转角百分比转化到方向盘角度
  // double steering_angle_ = steer_angle * steer_single_direction_max_degree_ / 100 ;
