@@ -84,7 +84,7 @@ message Chassis {
   optional float brake_percentage = 9 [default = nan];
   // Real gear location.
   // optional int32 gear_location = 10; deprecated use enum replace this [id 23]
-  // Real steering location.
+  // Real steering location.is deg angle
   optional float steering_percentage = 11 [default = nan];
   // Applied steering torque in [Nm].
   optional float steering_torque_nm = 12 [default = nan];

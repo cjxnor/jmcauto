@@ -279,6 +279,11 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
 //  speed_cmd = lon_acc_filter_.Update(speed_cmd) ;
 //LJXCU3CB4LTP71792
 //档位控制，只有停车状态或者空档状态下才能换档
+if (chassis->gear_location() != trajectory_message_->gear()){
+  ADEBUG << "Planning change gear,send stop command!";
+  speed_cmd = 0;
+  debug->set_path_remain(0);
+}
   ADEBUG << "car speed"<<VehicleStateProvider::instance()->linear_velocity();
   if (std::fabs(VehicleStateProvider::instance()->linear_velocity()) <=FLAGS_max_abs_speed_when_stopped ||
       chassis->gear_location() == trajectory_message_->gear() ||
@@ -372,15 +377,18 @@ void LonController::SetDigitalFilter(double ts, double cutoff_freq,
 
 void LonController::GetPathRemain(SimpleLongitudinalDebug *debug) {
     int stop_index = 0;
-  static constexpr double kSpeedThreshold = 1e-3;
-  static constexpr double kForwardAccThreshold = -1e-2;
-  static constexpr double kBackwardAccThreshold = 1e-1;
+  static constexpr double kSpeedThreshold = 0.001;
+  static constexpr double kForwardAccThreshold = -0.01;
+  static constexpr double kBackwardAccThreshold = 0.01;
   static constexpr double kParkingSpeed = 0.1;
 
   if (trajectory_message_->gear() == canbus::Chassis::GEAR_DRIVE) {
+    ADEBUG << "Planning gear location D" ;
     while (stop_index < trajectory_message_->trajectory_point_size()) {
       auto &current_trajectory_point =
           trajectory_message_->trajectory_point(stop_index);
+      ADEBUG << "current_trajectory_point.v() = " << current_trajectory_point.v() ;
+      ADEBUG << "current_trajectory_point.a() = " << current_trajectory_point.a() ;
       if (fabs(current_trajectory_point.v()) < kSpeedThreshold &&
           current_trajectory_point.a() > kForwardAccThreshold &&
           current_trajectory_point.a() < 0.0) {
@@ -389,10 +397,14 @@ void LonController::GetPathRemain(SimpleLongitudinalDebug *debug) {
       ++stop_index;
     }
   } else {
+    ADEBUG << "Planning gear location D" ;
     while (stop_index < trajectory_message_->trajectory_point_size()) {
       auto &current_trajectory_point =
           trajectory_message_->trajectory_point(stop_index);
+      ADEBUG << "current_trajectory_point.v() = " << current_trajectory_point.v() ;
+      ADEBUG << "current_trajectory_point.a() = " << current_trajectory_point.a() ;
       if (current_trajectory_point.v() < kSpeedThreshold&&
+          current_trajectory_point.a() < kBackwardAccThreshold &&
           current_trajectory_point.a() > 0.0 ) {
             //0<a<0.1
         break;
