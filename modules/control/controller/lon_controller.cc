@@ -242,7 +242,7 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
   if (std::fabs(debug->preview_speed_reference()) <=
            FLAGS_max_abs_speed_when_stopped ||
       std::fabs(debug->path_remain()) < FLAGS_stop_path_remain) {
-    speed_cmd = 0 ;
+    speed_cmd = 0.0 ;
     debug->set_path_remain(0);
     AINFO << "Stop location reached";
     debug->set_is_full_stop(true);
@@ -297,7 +297,7 @@ if (chassis->gear_location() != trajectory_message_->gear()){
   ADEBUG << "planning gear " << trajectory_message_->gear() ;
   ADEBUG << "chassis gear " << chassis->gear_location();
   ADEBUG << "control gear " <<cmd->gear_location() ; 
-  
+  previous_speed_cmd = speed_cmd ;
   cmd->set_speed(speed_cmd*3.6);
   cmd->set_pam_esp_stop_distance(debug->path_remain()*100);
   AINFO << "PPPPlanning speed is :" << debug->preview_speed_reference() ;
@@ -379,7 +379,7 @@ void LonController::GetPathRemain(SimpleLongitudinalDebug *debug) {
     int stop_index = 0;
   static constexpr double kSpeedThreshold = 0.001;
   static constexpr double kForwardAccThreshold = -0.01;
-  static constexpr double kBackwardAccThreshold = 0.01;
+  static constexpr double kBackwardAccThreshold = 0.0001;
   static constexpr double kParkingSpeed = 0.1;
 
   if (trajectory_message_->gear() == canbus::Chassis::GEAR_DRIVE) {
@@ -387,8 +387,8 @@ void LonController::GetPathRemain(SimpleLongitudinalDebug *debug) {
     while (stop_index < trajectory_message_->trajectory_point_size()) {
       auto &current_trajectory_point =
           trajectory_message_->trajectory_point(stop_index);
-      ADEBUG << "current_trajectory_point.v() = " << current_trajectory_point.v() ;
-      ADEBUG << "current_trajectory_point.a() = " << current_trajectory_point.a() ;
+    //  ADEBUG << "current_trajectory_point.v() = " << current_trajectory_point.v() ;
+    //  ADEBUG << "current_trajectory_point.a() = " << current_trajectory_point.a() ;
       if (fabs(current_trajectory_point.v()) < kSpeedThreshold &&
           current_trajectory_point.a() > kForwardAccThreshold &&
           current_trajectory_point.a() < 0.0) {
@@ -397,15 +397,20 @@ void LonController::GetPathRemain(SimpleLongitudinalDebug *debug) {
       ++stop_index;
     }
   } else {
-    ADEBUG << "Planning gear location D" ;
-    while (stop_index < trajectory_message_->trajectory_point_size()) {
+    ADEBUG << "Planning gear location R" ;
+    while (stop_index < trajectory_message_->trajectory_point_size()-1) {
       auto &current_trajectory_point =
           trajectory_message_->trajectory_point(stop_index);
-      ADEBUG << "current_trajectory_point.v() = " << current_trajectory_point.v() ;
-      ADEBUG << "current_trajectory_point.a() = " << current_trajectory_point.a() ;
-      if (current_trajectory_point.v() < kSpeedThreshold&&
+      auto &next_trajectory_point =
+          trajectory_message_->trajectory_point(stop_index+1);
+    //  ADEBUG << "current_trajectory_point.v() = " << current_trajectory_point.v() ;
+    //  ADEBUG << "current_trajectory_point.a() = " << current_trajectory_point.a() ;
+      if ((current_trajectory_point.v() < kSpeedThreshold&&
           current_trajectory_point.a() < kBackwardAccThreshold &&
-          current_trajectory_point.a() > 0.0 ) {
+          current_trajectory_point.a() > 0.0 )&&
+          (next_trajectory_point.v() < kSpeedThreshold&&
+          next_trajectory_point.a() < kBackwardAccThreshold &&
+          next_trajectory_point.a() > 0.0)) {
             //0<a<0.1
         break;
       }

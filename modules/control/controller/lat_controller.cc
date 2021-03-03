@@ -405,9 +405,9 @@ Status LatController::ComputeControlCommand(
   double steering_angle_diff = steering_angle_ - previous_steering_angle ;
   ADEBUG << "previous_steer_angle " << previous_steering_angle ;
   ADEBUG << "steering_angle_diff " << steering_angle_diff ;
-  steering_angle_diff = common::math::Clamp(steering_angle_diff,-89,89);
+  steering_angle_diff = common::math::Clamp(steering_angle_diff,-89.0,89.0);
   steering_angle_ = previous_steering_angle + steering_angle_diff ;
-  previous_steering_angle = chassis->steering_percentage() ;
+  previous_steering_angle = steering_angle_ ;
   ADEBUG << "final steering_angle " << steering_angle_ ;
   //将前轮转角百分比转化到方向盘角度
  // double steering_angle_ = steer_angle * steer_single_direction_max_degree_ / 100 ;
@@ -451,6 +451,7 @@ Status LatController::ComputeControlCommand(
   // cmd->set_steering_torque(steer_calibration);
   // AINFO << "Steering torque is " << cmd->steering_torque();
   cmd->set_steering_angle(steering_angle_);
+  ADEBUG << "steering angle command " << steering_angle_ ;
   cmd->set_steering_rate(FLAGS_steer_angle_rate);
   debug->set_heading(VehicleStateProvider::instance()->heading());
  // debug->set_steer_angle(steering_angle_);
