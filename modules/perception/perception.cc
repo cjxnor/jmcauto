@@ -71,25 +71,25 @@ void Perception::RegistAllOnboardClass() {
   RegisterFactoryRadarObjectData();
   RegisterFactoryCameraObjectData();
   RegisterFactoryCameraSharedData();
-  RegisterFactoryCIPVObjectData();
-  RegisterFactoryLaneSharedData();
+//  RegisterFactoryCIPVObjectData();
+//  RegisterFactoryLaneSharedData();
   RegisterFactoryFusionSharedData();
-  traffic_light::RegisterFactoryTLPreprocessingData();
+//  traffic_light::RegisterFactoryTLPreprocessingData();
 
   /// register subnode
   RegisterFactoryLidar64ProcessSubnode();
   RegisterFactoryLidar16ProcessSubnode();
   RegisterFactoryRadarProcessSubnode();
   RegisterFactoryCameraProcessSubnode();
-  RegisterFactoryCIPVSubnode();
-  RegisterFactoryLanePostProcessingSubnode();
+//  RegisterFactoryCIPVSubnode();
+//  RegisterFactoryLanePostProcessingSubnode();
   RegisterFactoryAsyncFusionSubnode();
   RegisterFactoryFusionSubnode();
   RegisterFactoryMotionService();
   RegisterFactoryUltrasonicObstacleSubnode();
   lowcostvisualizer::RegisterFactoryVisualizationSubnode();
-  traffic_light::RegisterFactoryTLPreprocessorSubnode();
-  traffic_light::RegisterFactoryTLProcSubnode();
+//  traffic_light::RegisterFactoryTLPreprocessorSubnode();
+//  traffic_light::RegisterFactoryTLProcSubnode();
 }
 
 Status Perception::Start() {
