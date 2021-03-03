@@ -361,7 +361,7 @@ Status LatController::ComputeControlCommand(
                                       M_PI * steer_transmission_ratio_ /
                                       steer_single_direction_max_degree_ * 100;
   double steer_angle_feedback_diff = steer_angle_feedback - previous_steer_angle_feedback ;
-  steer_angle_feedback_diff = common::math::Clamp(steer_angle_feedback_diff,-4.0,4.0);
+  steer_angle_feedback_diff = common::math::Clamp(steer_angle_feedback_diff,-50.0,50.0);
   steer_angle_feedback = previous_steer_angle_feedback + steer_angle_feedback_diff ;
   previous_steer_angle_feedback = steer_angle_feedback ;
   AINFO << "steer_angle_feedback = " << steer_angle_feedback ;
