@@ -38,7 +38,7 @@ namespace jmc_auto
       namespace
       {
 
-        const int32_t kMaxFailAttempt = 25;
+        const int32_t kMaxFailAttempt = 1000;
         const int32_t CHECK_RESPONSE_STEER_UNIT_FLAG = 1;
         const int32_t CHECK_RESPONSE_SPEED_UNIT_FLAG = 2;
         const int32_t CHECK_RESPONSE_APA_UNIT_FLAG = 4;
@@ -616,6 +616,11 @@ namespace jmc_auto
         chassis_.set_esp_vlcapa_available(static_cast<int>(
                 chassis_detail.cx75().esp_vlc_0x223_223().esp_vlcapa_available()));   
       }
+	   if (chassis_detail.cx75().has_eps_advanced_0x176_176())
+      {
+        chassis_.set_eps_epspamsts(static_cast<int>(
+                chassis_detail.cx75().eps_advanced_0x176_176().eps_epspamsts()));
+      }
       if (chassis_detail.cx75().has_eps_advanced_0x176_176())
       {
         chassis_.set_eps_lkacontrolstatus(static_cast<int>(
@@ -663,12 +668,17 @@ namespace jmc_auto
           AERROR<<"esp_vlcapa is not available,check esp ErrorCode";
           return ErrorCode::CANBUS_ERROR;
         }
-        
+		//if (chassis_.eps_epspamsts()==1)
+        //{
+        //  AERROR<<"eps_epspamsts is not available,check esp ErrorCode";
+        //  return ErrorCode::CANBUS_ERROR;
+        //}
         // mrr_0x239_239_->set_acc_state(Mrr_0x239_239::ACC_STATE_ACTIVE_CONTROL_MODE);
         // ipm_0x245_245_->set_ipm_laneassit_torquereqstatus(Ipm_0x245_245::IPM_LANEASSIT_TORQUEREQSTATUS_TORQUE_REQUEST);
         pam_0x270_270_->set_pam_brakemodests(Pam_0x270_270::PAM_BRAKEMODESTS_ACTIVE);
         pam_0x270_270_->set_pam_brakefunctionmode(Pam_0x270_270::PAM_BRAKEFUNCTIONMODE_AUTOMATICPARK);//需不需要
-        pam_0x270_270_->set_pam_cmdepssts(Pam_0x270_270::PAM_CMDEPSSTS_EPS_CONTROL);//需不需要
+        //pam_0x270_270_->set_pam_cmdepssts(Pam_0x270_270::PAM_CMDEPSSTS_EPS_CONTROL);//需不需要
+		pam_0x270_270_->set_pam_cmdepssts(Pam_0x270_270::PAM_CMDEPSSTS_CONTROL_EPS_REQUEST);
         pam_0x270_270_->set_stopstartinhibit_apa(Pam_0x270_270::STOPSTARTINHIBIT_APA_TRUE);
 
 
@@ -928,6 +938,21 @@ namespace jmc_auto
         // AINFO << "SteerTorque��" << angle;
         // ipm_0x245_245_->set_ipm_laneassit_torquereq(angle);
         // ipm_0x245_245_->set_ipm_laneassit_torquevalidity(Ipm_0x245_245::IPM_LANEASSIT_TORQUEVALIDITY_VALID);
+		if (chassis_.eps_epspamsts()==1)
+        {
+		  AERROR<<"1";
+          pam_0x270_270_->set_pam_cmdepssts(Pam_0x270_270::PAM_CMDEPSSTS_CONTROL_EPS_REQUEST);
+        }
+		else if (chassis_.eps_epspamsts()==4||chassis_.eps_epspamsts()==2)
+        {
+			AERROR<<"2and4";
+          pam_0x270_270_->set_pam_cmdepssts(Pam_0x270_270::PAM_CMDEPSSTS_EPS_CONTROL);
+        }
+		else 
+        {
+			AERROR<<"eps erro";
+          pam_0x270_270_->set_pam_cmdepssts(Pam_0x270_270::PAM_CMDEPSSTS_NO_REQUEST);
+        }
         pam_0x270_270_->set_pam_trgtepsstrgwhlang(angle);
       }
 

@@ -68,3 +68,5 @@
 --map_dir=/jmcauto/modules/map/data/jinzong_parking
 
 --map_dir=/jmcauto/modules/map/data/parking_test
+
+--map_dir=/jmcauto/modules/map/data/jinzong_test
