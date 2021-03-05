@@ -57,7 +57,8 @@ void Pam0x270270::Reset() {
   pam_brakefunctionmode_ = Pam_0x270_270::PAM_BRAKEFUNCTIONMODE_NO_ACTION;
   stopstartinhibit_apa_ = Pam_0x270_270::STOPSTARTINHIBIT_APA_FALSE;
   pam_apaf_ = Pam_0x270_270::PAM_APAF_NORMAL;
-  pam_cmdepssts_ = Pam_0x270_270::PAM_CMDEPSSTS_CONTROL_EPS_REQUEST;
+  //pam_cmdepssts_ = Pam_0x270_270::PAM_CMDEPSSTS_CONTROL_EPS_REQUEST;
+  pam_cmdepssts_ = Pam_0x270_270::PAM_CMDEPSSTS_NO_REQUEST;
   pam_sts_ = Pam_0x270_270::PAM_STS_OFF;
   pam_brakemodests_ = Pam_0x270_270::PAM_BRAKEMODESTS_INIT;
   pam_failurebrakemode_ = Pam_0x270_270::PAM_FAILUREBRAKEMODE_IDLE_NO_BRAKING;
