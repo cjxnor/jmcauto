@@ -214,7 +214,7 @@ Status LatController::Init(const ControlConf *control_conf) {
   auto &lat_controller_conf = control_conf->lat_controller_conf();
   LoadLatGainScheduler(lat_controller_conf);
 //  LoadSteerCalibrationTable(lat_controller_conf);
-//  steering_pid_controller_.Init(lat_controller_conf.steering_pid_conf()) ;
+  steering_pid_controller_.Init(lat_controller_conf.steering_pid_conf()) ;
   AINFO << "LAT PID coeff " << lat_controller_conf.steering_pid_conf().kp() ;
   LogInitParameters();
   AINFO << "Lat init succeed!";
@@ -454,7 +454,7 @@ Status LatController::ComputeControlCommand(
      ADEBUG << "chassis steering angle " << chassis->steering_percentage() ;
      AINFO << "steering_angle_error  = " << steering_angle_error ;
      auto steering_offset = steering_pid_controller_.Control(steering_angle_error , ts_) ;
-     steering_offset = common::math::Clamp(steering_torque_offset,-20.0,20.0);
+     steering_offset = common::math::Clamp(steering_offset,-20.0,20.0);
      steering_angle_ = steering_angle_ + steering_offset ;
      AINFO << "steering_offset = " << steering_offset ;
   cmd->set_steering_angle(steering_angle_);
