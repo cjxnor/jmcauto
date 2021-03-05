@@ -403,10 +403,10 @@ Status LatController::ComputeControlCommand(
   double steering_angle_diff = steering_angle_ - previous_steering_angle ;
   ADEBUG << "previous_steer_angle " << previous_steering_angle ;
   ADEBUG << "steering_angle_diff " << steering_angle_diff ;
-  steering_angle_diff = common::math::Clamp(steering_angle_diff,-89.0,89.0);
+  steering_angle_diff = common::math::Clamp(steering_angle_diff,-20.0,20.0);
   steering_angle_ = previous_steering_angle + steering_angle_diff ;
-  previous_steering_angle = steering_angle_ ;
-  ADEBUG << "final steering_angle " << steering_angle_ ;
+  previous_steering_angle = chassis->steering_percentage() ;
+ // ADEBUG << "final steering_angle " << steering_angle_ ;
   //将前轮转角百分比转化到方向盘角度
  // double steering_angle_ = steer_angle * steer_single_direction_max_degree_ / 100 ;
  // double steer_calibration = 0.0 ;
@@ -448,6 +448,15 @@ Status LatController::ComputeControlCommand(
   // steer_calibration = common::math::Clamp(steer_calibration , -3.0 , 3.0) ;
   // cmd->set_steering_torque(steer_calibration);
   // AINFO << "Steering torque is " << cmd->steering_torque();
+     AINFO << "Use steering PID";
+     auto steering_angle_error = steering_angle_ - chassis->steering_percentage();
+     steering_angle_error = common::math::Clamp(steering_angle_error,-18.0,18.0);
+     ADEBUG << "chassis steering angle " << chassis->steering_percentage() ;
+     AINFO << "steering_angle_error  = " << steering_angle_error ;
+     auto steering_offset = steering_pid_controller_.Control(steering_angle_error , ts_) ;
+     steering_offset = common::math::Clamp(steering_torque_offset,-20.0,20.0);
+     steering_angle_ = steering_angle_ + steering_offset ;
+     AINFO << "steering_offset = " << steering_offset ;
   cmd->set_steering_angle(steering_angle_);
   ADEBUG << "steering angle command " << steering_angle_ ;
   cmd->set_steering_rate(FLAGS_steer_angle_rate);
@@ -590,7 +599,7 @@ void LatController::ComputeLateralErrors(
    double lateral_error = 0.0 ;
    double heading_error_rate = 0.0 ;
    double lateral_error_rate = 0.0 ;
- TrajectoryPoint target_point = trajectory_analyzer.QueryNearestPointByPosition(x, y);
+   TrajectoryPoint target_point = trajectory_analyzer.QueryNearestPointByPosition(x, y);
   if(FLAGS_use_preview_point){
       ADEBUG << "use new preview methed";
       const auto &preview_xy = VehicleStateProvider::instance()->EstimateFuturePosition(ts_*preview_window_);
@@ -610,10 +619,10 @@ void LatController::ComputeLateralErrors(
        heading_error = common::math::NormalizeAngle(preview_theta - (target_point.path_point().theta()+target_point.path_point().kappa()*es));
       debug->set_heading_error(heading_error);
       //横向误差变化率
-       lateral_error_rate = linear_v * std::sin(heading_error);
+      lateral_error_rate = linear_v * std::sin(heading_error);
       debug->set_lateral_error_rate(lateral_error_rate);
       //heading error rate
-       heading_error_rate = angular_v - target_point.path_point().kappa() * target_point.v() ;
+      heading_error_rate = angular_v - target_point.path_point().kappa() * target_point.v() ;
       debug->set_heading_error_rate(heading_error_rate);
 
       debug->set_ref_heading(target_point.path_point().theta());//参考航向
