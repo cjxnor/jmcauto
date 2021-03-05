@@ -261,10 +261,6 @@ Status LatController::ComputeControlCommand(
     const canbus::Chassis *chassis,
     const planning::ADCTrajectory *planning_published_trajectory,
     ControlCommand *cmd) {
-  // if(!steer_torque_interpolation_){
-  //     AERROR << "Fail to initialize steer calibration table ." ;
-  //     return Status(ErrorCode::CONTROL_COMPUTE_ERROR,"Fail to initialize steer calibration table .") ;
-  // } 
   auto vehicle_state = VehicleStateProvider::instance() ;
   vehicle_state->set_linear_velocity(chassis->speed_mps());
 //planning发布的轨迹
@@ -290,6 +286,7 @@ Status LatController::ComputeControlCommand(
      0.0, ((lr * cr - lf * cf) / i_z) / v, (l_f * c_f - l_r * c_r) / i_z,
      (-1.0 * (l_f^2 * c_f + l_r^2 * c_r) / i_z) / v;]
     */
+    ADEBUG << "Gear R coeff" ;
     cf_ = -control_conf_->lat_controller_conf().cf();
     cr_ = -control_conf_->lat_controller_conf().cr();
     matrix_a_(0, 1) = 0.0;
@@ -304,6 +301,7 @@ Status LatController::ComputeControlCommand(
      0.0, ((lr * cr - lf * cf) / i_z) / v, (l_f * c_f - l_r * c_r) / i_z,
      (-1.0 * (l_f^2 * c_f + l_r^2 * c_r) / i_z) / v;]
     */
+    ADEBUG << "Gear D coeff" ;
     cf_ = control_conf_->lat_controller_conf().cf();
     cr_ = control_conf_->lat_controller_conf().cr();
     matrix_a_(0, 1) = 1.0;
@@ -360,10 +358,10 @@ Status LatController::ComputeControlCommand(
   double steer_angle_feedback = -(matrix_k_ * matrix_state_)(0, 0) * 180 /
                                       M_PI * steer_transmission_ratio_ /
                                       steer_single_direction_max_degree_ * 100;
-  double steer_angle_feedback_diff = steer_angle_feedback - previous_steer_angle_feedback ;
-  steer_angle_feedback_diff = common::math::Clamp(steer_angle_feedback_diff,-50.0,50.0);
-  steer_angle_feedback = previous_steer_angle_feedback + steer_angle_feedback_diff ;
-  previous_steer_angle_feedback = steer_angle_feedback ;
+//  double steer_angle_feedback_diff = steer_angle_feedback - previous_steer_angle_feedback ;
+//  steer_angle_feedback_diff = common::math::Clamp(steer_angle_feedback_diff,-50.0,50.0);
+//  steer_angle_feedback = previous_steer_angle_feedback + steer_angle_feedback_diff ;
+//  previous_steer_angle_feedback = steer_angle_feedback ;
   AINFO << "steer_angle_feedback = " << steer_angle_feedback ;
   //计算前馈
   const double steer_angle_feedforward = ComputeFeedForward(debug->curvature());
@@ -405,10 +403,10 @@ Status LatController::ComputeControlCommand(
   double steering_angle_diff = steering_angle_ - previous_steering_angle ;
   ADEBUG << "previous_steer_angle " << previous_steering_angle ;
   ADEBUG << "steering_angle_diff " << steering_angle_diff ;
-  steering_angle_diff = common::math::Clamp(steering_angle_diff,-89.0,89.0);
+  steering_angle_diff = common::math::Clamp(steering_angle_diff,-20.0,20.0);
   steering_angle_ = previous_steering_angle + steering_angle_diff ;
-  previous_steering_angle = steering_angle_ ;
-  ADEBUG << "final steering_angle " << steering_angle_ ;
+  previous_steering_angle = chassis->steering_percentage() ;
+ // ADEBUG << "final steering_angle " << steering_angle_ ;
   //将前轮转角百分比转化到方向盘角度
  // double steering_angle_ = steer_angle * steer_single_direction_max_degree_ / 100 ;
  // double steer_calibration = 0.0 ;
@@ -450,6 +448,15 @@ Status LatController::ComputeControlCommand(
   // steer_calibration = common::math::Clamp(steer_calibration , -3.0 , 3.0) ;
   // cmd->set_steering_torque(steer_calibration);
   // AINFO << "Steering torque is " << cmd->steering_torque();
+     AINFO << "Use steering PID";
+     auto steering_angle_error = steering_angle_ - chassis->steering_percentage();
+     steering_angle_error = common::math::Clamp(steering_angle_error,-18.0,18.0);
+     ADEBUG << "chassis steering angle " << chassis->steering_percentage() ;
+     AINFO << "steering_angle_error  = " << steering_angle_error ;
+     auto steering_offset = steering_pid_controller_.Control(steering_angle_error , ts_) ;
+     steering_offset = common::math::Clamp(steering_torque_offset,-20.0,20.0);
+     steering_angle_ = steering_angle_ + steering_offset ;
+     AINFO << "steering_offset = " << steering_offset ;
   cmd->set_steering_angle(steering_angle_);
   ADEBUG << "steering angle command " << steering_angle_ ;
   cmd->set_steering_rate(FLAGS_steer_angle_rate);
@@ -494,6 +501,8 @@ void LatController::UpdateState(SimpleLateralDebug *debug) {
   } else {
     matrix_state_(0, 0) = debug->lateral_error();
     matrix_state_(2, 0) = debug->heading_error();
+    ADEBUG << "lateral_error" <<debug->lateral_error();
+    ADEBUG << "heading_error" <<debug->heading_error();
   }
   matrix_state_(1, 0) = debug->lateral_error_rate();
   matrix_state_(3, 0) = debug->heading_error_rate();
@@ -590,9 +599,9 @@ void LatController::ComputeLateralErrors(
    double lateral_error = 0.0 ;
    double heading_error_rate = 0.0 ;
    double lateral_error_rate = 0.0 ;
- TrajectoryPoint target_point = trajectory_analyzer.QueryNearestPointByPosition(x, y);
+   TrajectoryPoint target_point = trajectory_analyzer.QueryNearestPointByPosition(x, y);
   if(FLAGS_use_preview_point){
-      ADEBUG << "use preview point methed";
+      ADEBUG << "use new preview methed";
       const auto &preview_xy = VehicleStateProvider::instance()->EstimateFuturePosition(ts_*preview_window_);
       auto d_theta = linear_v * std::tan(debug->steering_position()) / wheelbase_ ;
       auto preview_theta = theta + d_theta * ts_ * preview_window_ ;
@@ -610,16 +619,16 @@ void LatController::ComputeLateralErrors(
        heading_error = common::math::NormalizeAngle(preview_theta - (target_point.path_point().theta()+target_point.path_point().kappa()*es));
       debug->set_heading_error(heading_error);
       //横向误差变化率
-       lateral_error_rate = linear_v * std::sin(heading_error);
+      lateral_error_rate = linear_v * std::sin(heading_error);
       debug->set_lateral_error_rate(lateral_error_rate);
       //heading error rate
-       heading_error_rate = angular_v - target_point.path_point().kappa() * target_point.v() ;
+      heading_error_rate = angular_v - target_point.path_point().kappa() * target_point.v() ;
       debug->set_heading_error_rate(heading_error_rate);
 
       debug->set_ref_heading(target_point.path_point().theta());//参考航向
       debug->set_curvature(target_point.path_point().kappa());//参考曲率
   } else {
-  ADEBUG << "use origin methed" ;
+  ADEBUG << "use apollo methed" ;
   target_point = trajectory_analyzer.QueryNearestPointByPosition(x, y);
   const double dx = x - target_point.path_point().x();
   const double dy = y - target_point.path_point().y();
