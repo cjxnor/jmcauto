@@ -23,7 +23,7 @@ DEFINE_string(control_adapter_config_filename,
               "modules/control/conf/adapter.conf", "The adapter config file");
 
 DEFINE_bool(enable_csv_debug, false, "True to write out csv debug file.");
-DEFINE_bool(enable_speed_station_preview, true, "enable speed/station preview");
+DEFINE_bool(enable_speed_station_preview, false, "enable speed/station preview");
 DEFINE_string(control_node_name, "control", "The control node name in proto");
 DEFINE_bool(is_control_test_mode, false, "True to run control in test mode");
 DEFINE_double(control_test_duration, -1.0,
@@ -69,7 +69,7 @@ DEFINE_double(stop_path_remain, 0.5, "Stop path remain");
 DEFINE_double(steering_angle_change_rate_coeff , 0.5, "Steering change rate influence steering torque");
 DEFINE_bool(enable_use_steering_pid , true , "True to use pid control to compensate steering torque,false to use coeff compensation") ;
 DEFINE_bool(use_preview_point,true,"True to use new preview methed");
-DEFINE_bool(reverse_heading_control,false, "test vehicle reverse control");
+DEFINE_bool(reverse_heading_control,true, "test vehicle reverse control");
 
 DEFINE_bool(
     trajectory_transform_to_com_reverse, true,

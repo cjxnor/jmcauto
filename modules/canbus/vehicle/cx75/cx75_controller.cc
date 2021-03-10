@@ -38,7 +38,7 @@ namespace jmc_auto
       namespace
       {
 
-        const int32_t kMaxFailAttempt = 1000;
+        const int32_t kMaxFailAttempt = 25;
         const int32_t CHECK_RESPONSE_STEER_UNIT_FLAG = 1;
         const int32_t CHECK_RESPONSE_SPEED_UNIT_FLAG = 2;
         const int32_t CHECK_RESPONSE_APA_UNIT_FLAG = 4;
@@ -625,6 +625,8 @@ namespace jmc_auto
       {
         chassis_.set_eps_lkacontrolstatus(static_cast<int>(
                 chassis_detail.cx75().eps_advanced_0x176_176().eps_lkacontrolstatus())); 
+        chassis_.set_eps_epspaminh(static_cast<int>(
+                chassis_detail.cx75().eps_advanced_0x176_176().eps_epspaminh()));
       }
       if (chassis_detail.cx75().has_esp_status_0x243_243())
       {
@@ -678,7 +680,7 @@ namespace jmc_auto
         pam_0x270_270_->set_pam_brakemodests(Pam_0x270_270::PAM_BRAKEMODESTS_ACTIVE);
         pam_0x270_270_->set_pam_brakefunctionmode(Pam_0x270_270::PAM_BRAKEFUNCTIONMODE_AUTOMATICPARK);//需不需要
         //pam_0x270_270_->set_pam_cmdepssts(Pam_0x270_270::PAM_CMDEPSSTS_EPS_CONTROL);//需不需要
-		pam_0x270_270_->set_pam_cmdepssts(Pam_0x270_270::PAM_CMDEPSSTS_CONTROL_EPS_REQUEST);
+		    pam_0x270_270_->set_pam_cmdepssts(Pam_0x270_270::PAM_CMDEPSSTS_CONTROL_EPS_REQUEST);
         pam_0x270_270_->set_stopstartinhibit_apa(Pam_0x270_270::STOPSTARTINHIBIT_APA_TRUE);
 
 
@@ -938,21 +940,21 @@ namespace jmc_auto
         // AINFO << "SteerTorque��" << angle;
         // ipm_0x245_245_->set_ipm_laneassit_torquereq(angle);
         // ipm_0x245_245_->set_ipm_laneassit_torquevalidity(Ipm_0x245_245::IPM_LANEASSIT_TORQUEVALIDITY_VALID);
-		if (chassis_.eps_epspamsts()==1)
-        {
-		  AERROR<<"1";
-          pam_0x270_270_->set_pam_cmdepssts(Pam_0x270_270::PAM_CMDEPSSTS_CONTROL_EPS_REQUEST);
-        }
-		else if (chassis_.eps_epspamsts()==4||chassis_.eps_epspamsts()==2)
-        {
-			AERROR<<"2and4";
-          pam_0x270_270_->set_pam_cmdepssts(Pam_0x270_270::PAM_CMDEPSSTS_EPS_CONTROL);
-        }
-		else 
-        {
-			AERROR<<"eps erro";
-          pam_0x270_270_->set_pam_cmdepssts(Pam_0x270_270::PAM_CMDEPSSTS_NO_REQUEST);
-        }
+		// if (chassis_.eps_epspamsts()==1)
+    //     {
+		//   AERROR<<"1";
+    //       pam_0x270_270_->set_pam_cmdepssts(Pam_0x270_270::PAM_CMDEPSSTS_CONTROL_EPS_REQUEST);
+    //     }
+		// else if (chassis_.eps_epspamsts()==4||chassis_.eps_epspamsts()==2)
+    //     {
+		// 	AERROR<<"2and4";
+    //       pam_0x270_270_->set_pam_cmdepssts(Pam_0x270_270::PAM_CMDEPSSTS_EPS_CONTROL);
+    //     }
+		// else 
+    //     {
+		// 	AERROR<<"eps erro";
+    //       pam_0x270_270_->set_pam_cmdepssts(Pam_0x270_270::PAM_CMDEPSSTS_NO_REQUEST);
+    //     }
         pam_0x270_270_->set_pam_trgtepsstrgwhlang(angle);
       }
 
@@ -1086,9 +1088,40 @@ namespace jmc_auto
         int64_t end = 0;
         while (can_sender_->IsRunning())
         {
+          
+
           start = ::jmc_auto::common::time::AsInt64<::jmc_auto::common::time::micros>(
               ::jmc_auto::common::time::Clock::Now());
           const Chassis::DrivingMode mode = driving_mode();
+          //循环验证转向状态，切换转向状态，防止EPS一直报错
+          if (mode == Chassis::COMPLETE_AUTO_DRIVE ||
+               mode == Chassis::AUTO_STEER_ONLY) 
+               {
+                 AERROR<<"EPS错误码"<<chassis_.eps_epspaminh();
+                 AERROR<<"EPS状态"<<chassis_.eps_epspamsts();
+                 if (chassis_.eps_epspamsts() == 1)
+                 {
+                   AERROR << "eps ready";
+                   pam_0x270_270_->set_pam_cmdepssts(Pam_0x270_270::PAM_CMDEPSSTS_CONTROL_EPS_REQUEST);
+                 }
+                 else if (chassis_.eps_epspamsts() == 4)
+                 {
+                   AERROR << "eps ok";
+                   pam_0x270_270_->set_pam_cmdepssts(Pam_0x270_270::PAM_CMDEPSSTS_EPS_CONTROL);
+                 }
+                 else if (chassis_.eps_epspamsts() == 2)
+                 {
+                   AERROR << "eps very good";
+                 }
+                 else if (chassis_.eps_epspamsts() == 3)                 
+                 {
+                   AERROR << "eps erro";
+                   pam_0x270_270_->set_pam_cmdepssts(Pam_0x270_270::PAM_CMDEPSSTS_NO_REQUEST);
+                 }
+               }
+
+
+         
           bool emergency_mode = false;
 
           // 1. horizontal control check

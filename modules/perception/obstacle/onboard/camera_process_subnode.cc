@@ -15,6 +15,15 @@
  *****************************************************************************/
 
 #include "modules/perception/obstacle/onboard/camera_process_subnode.h"
+//20210310 add head file
+#include "modules/perception/onboard/transform_input.h"
+#include "eigen_conversions/eigen_msg.h"
+#include "ros/include/ros/ros.h"
+
+#include "modules/common/adapters/adapter_manager.h"
+#include "modules/common/log.h"
+#include "modules/perception/common/perception_gflags.h"
+//20210310
 
 namespace jmc_auto {
 namespace perception {
@@ -156,6 +165,36 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
   calibrator->SetCar2CameraExtrinsicsAdj(camera_to_car_adj_,
                                          adjusted_extrinsics_);
 
+  //20210310 add - Get car to world trans
+  const double query_time = message.header.stamp.toSec();
+  ros::Time query_stamp(query_time);
+  const auto& tf2_buffer = common::adapter::AdapterManager::Tf2Buffer();
+  const double kTf2BuffSize = 20 / 1000.0;
+  std::string err_msg;
+  if (!tf2_buffer.canTransform("novatel",
+                               "short_camera", query_stamp,
+                               ros::Duration(kTf2BuffSize), &err_msg)) {
+    AERROR << "Cannot transform frame: " << "novatel"
+           << " to frame " << "short_camera"
+           << " , err: " << err_msg
+           << ". Frames: " << tf2_buffer.allFramesAsString();
+  }
+  geometry_msgs::TransformStamped transform_stamped;
+  try {
+    transform_stamped = tf2_buffer.lookupTransform(
+        "novatel", "short_camera", query_stamp);
+  } catch (tf2::TransformException& ex) {
+    AERROR << "Exception: " << ex.what();
+  }
+  Eigen::Affine3d affine_camera_3d;
+  tf::transformMsgToEigen(transform_stamped.transform, affine_camera_3d);
+  Eigen::Matrix4d car2world = affine_camera_3d.matrix();
+  ADEBUG << "get " << "novatel" << " to "
+         << "short_camera" << " trans: " << car2world;
+  camera_to_car_adj_ = camera_to_car_adj_ * car2world;
+  camera_to_car_ = camera_to_car_ * car2world;
+  //20210310
+
   std::shared_ptr<SensorObjects> out_objs(new SensorObjects);
   out_objs->timestamp = timestamp;
   VisualObjToSensorObj(objects, &out_objs);
@@ -167,7 +206,7 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
   PERF_BLOCK_END("CameraProcessSubnode publish in DAG");
   ADEBUG << "camera process succ, there are " << (out_objs->objects).size()
          << " objects.";
-  //Add Image Visualization
+  //20210201 - Add Image Visualization
   int x_min = 0;
   int y_min = 0;
   int x_max = 0;
@@ -184,12 +223,12 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
   cv::string out_path;
   out_path = "test_result/result_vis_"+std::to_string(count)+".jpg";
   //cv::imwrite(out_path,result_vis);
-  sensor_msgs::Image pub_msg;
-  MatToMessage(result_vis,&pub_msg);
-  AdapterManager::PublishImageShort(pub_msg);
+  //sensor_msgs::Image pub_msg;
+  //MatToMessage(result_vis,&pub_msg);
+  //AdapterManager::PublishImageShort(pub_msg);
   //PublishPerceptionPbObj(out_objs);
-  if (pb_ln_msk_) PublishPerceptionPbLnMsk(mask, message);
   count++;
+  //20210201
 }
 
 void CameraProcessSubnode::ChassisCallback(
