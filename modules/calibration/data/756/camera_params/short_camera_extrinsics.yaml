@@ -3,15 +3,15 @@ header:
   stamp:
     nsecs: 0
     secs: 0
-  frame_id: Velodyne64
+  frame_id: velodyne64
 child_frame_id: short_camera
 transform:
   rotation:
-    w: -0.002581495919619935
-    x: 0.0003491373155741749
-    y: -0.7180443855018678
-    z: 0.6959924384870836
+    w: 0.7071068
+    x: 0
+    y: 0.7071068
+    z: 0
   translation:
-    x: 0.07203631566290486
-    y: 0.008745196934123201
+    x: 4.0
+    y: 0
     z: -0.390263847865843
