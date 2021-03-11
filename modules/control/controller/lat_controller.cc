@@ -587,6 +587,9 @@ void LatController::ComputeLateralErrors(
       debug->set_heading_error_rate(heading_error_rate);
 
       debug->set_ref_heading(target_point.path_point().theta());//参考航向
+if(target_point.path_point().kappa() > 0.03 || target_point.path_point().kappa() < -0.02){
+   debug->set_curvature(target_point.path_point().kappa()*2);//参考曲率
+}
       debug->set_curvature(target_point.path_point().kappa());//参考曲率
   } else {
   ADEBUG << "use apollo methed" ;
