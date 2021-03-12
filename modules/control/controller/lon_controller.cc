@@ -241,7 +241,7 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
   ADEBUG << "preview speed "<< debug->preview_speed_reference();
   if (std::fabs(debug->preview_speed_reference()) <=
            FLAGS_max_abs_speed_when_stopped ||
-      std::fabs(debug->path_remain()) < FLAGS_stop_path_remain) {
+      debug->path_remain() < FLAGS_stop_path_remain) {
     speed_cmd = 0.0 ;
     debug->set_path_remain(0);
     AINFO << "Stop location reached";
@@ -299,7 +299,7 @@ if (chassis->gear_location() != trajectory_message_->gear()){
   ADEBUG << "control gear " <<cmd->gear_location() ; 
   previous_speed_cmd = speed_cmd ;
   cmd->set_speed(speed_cmd*3.6);
-  cmd->set_pam_esp_stop_distance(debug->path_remain()*100);
+  cmd->set_pam_esp_stop_distance(debug->path_remain());
   AINFO << "PPPPlanning speed is :" << debug->preview_speed_reference() ;
  // AINFO << "PPPPlanning acceleration is :" << debug->preview_acceleration_reference();
   AINFO << "speed command is :" << speed_cmd ;
@@ -398,6 +398,7 @@ void LonController::GetPathRemain(SimpleLongitudinalDebug *debug) {
     }
   } else {
     ADEBUG << "Planning gear location R" ;
+   ADEBUG << "trajectory point size" << trajectory_message_->trajectory_point_size() ;
     while (stop_index < trajectory_message_->trajectory_point_size()-1) {
       auto &current_trajectory_point =
           trajectory_message_->trajectory_point(stop_index);
@@ -411,12 +412,12 @@ void LonController::GetPathRemain(SimpleLongitudinalDebug *debug) {
           (next_trajectory_point.v() < kSpeedThreshold&&
           next_trajectory_point.a() < kBackwardAccThreshold &&
           next_trajectory_point.a() > 0.0)) {
-            //0<a<0.1
-        break;
-      }
+            //0<a<0.0001
+               break;
+           }
       ++stop_index;
     }
-  }
+    }
   if (stop_index == trajectory_message_->trajectory_point_size()) {
     --stop_index;
     if (fabs(trajectory_message_->trajectory_point(stop_index).v()) <
@@ -426,10 +427,14 @@ void LonController::GetPathRemain(SimpleLongitudinalDebug *debug) {
       ADEBUG << "the last point found in path and speed > speed_deadzone";
       debug->set_path_remain(10000);
     }
-  }
+  } 
   debug->set_path_remain(
       trajectory_message_->trajectory_point(stop_index).path_point().s() -
       debug->current_station());
+  if(trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE&&stop_index>0){
+  debug->set_path_remain(100);
+}
+ 
 }
 
 }  // namespace control

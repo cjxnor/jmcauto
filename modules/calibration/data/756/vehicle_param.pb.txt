@@ -10,7 +10,7 @@ vehicle_param {
   min_turn_radius: 2.50000000
   max_acceleration: 4.0
   max_deceleration: -6.0
-  max_steer_angle: 9.0
+  max_steer_angle: 8.0
   max_steer_angle_rate: 6.98131700798
   min_steer_angle_rate:0
   steer_ratio: 16

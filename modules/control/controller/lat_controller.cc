@@ -345,8 +345,8 @@ Status LatController::ComputeControlCommand(
                                   matrix_r_, lqr_eps_, lqr_max_iteration_,
                                   &matrix_k_);
   } else {
-    AINFO << "Q(0) = " << matrix_q_updated_(0, 0) ;
-    AINFO << "Q(2) = " << matrix_q_updated_(2, 2) ;
+    AINFO << "Q(0) = " << matrix_q_(0, 0) ;
+    AINFO << "Q(2) = " << matrix_q_(2, 2) ;
     common::math::SolveLQRProblem(matrix_adc_, matrix_bdc_, matrix_q_,
                                   matrix_r_, lqr_eps_, lqr_max_iteration_,
                                   &matrix_k_);
@@ -416,7 +416,7 @@ Status LatController::ComputeControlCommand(
      AINFO << "steering_offset = " << steering_offset ;
      steering_angle_ = steering_angle_ + steering_offset ;
      steering_angle_error = steering_angle_ - chassis->steering_percentage();
-     steering_angle_error = common::math::Clamp(steering_angle_error,-89.0,89.0);
+     steering_angle_error = common::math::Clamp(steering_angle_error,-80.0,80.0);
      steering_angle_ = chassis->steering_percentage() + steering_angle_error ;
   cmd->set_steering_angle(steering_angle_);
   ADEBUG << "steering angle command " << steering_angle_ ;

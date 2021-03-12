@@ -373,7 +373,7 @@ Status PathBoundsDecider::GenerateLaneChangePathBound(
   // 2. Decide a rough boundary based on lane info and ADC's position
   std::string dummy_borrow_lane_type;
   if (!GetBoundaryFromLanesAndADC(reference_line_info,
-                                  LaneBorrowInfo::NO_BORROW, 0.1, path_bound,
+                                  LaneBorrowInfo::LEFT_BORROW, 0.1, path_bound,
                                   &dummy_borrow_lane_type)) {
     const std::string msg =
         "Failed to decide a rough boundary based on "
@@ -528,7 +528,7 @@ Status PathBoundsDecider::GenerateFallbackPathBound(
   // 2. Decide a rough boundary based on lane info and ADC's position
   std::string dummy_borrow_lane_type;
   if (!GetBoundaryFromLanesAndADC(reference_line_info,
-                                  LaneBorrowInfo::NO_BORROW, 0.5, path_bound,
+                                  LaneBorrowInfo::LEFT_BORROW, 0.1, path_bound,
                                   &dummy_borrow_lane_type)) {
     const std::string msg =
         "Failed to decide a rough fallback boundary based on "
