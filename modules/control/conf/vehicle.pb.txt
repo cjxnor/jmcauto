@@ -15,7 +15,7 @@ query_relative_time: 0.8
 minimum_speed_protection: 0.2
 lat_controller_conf {
   ts: 0.01
-  preview_window: 50
+  preview_window: 0
   cf: 155493.663
   cr: 155493.663
   mass_fl: 520
@@ -23,20 +23,20 @@ lat_controller_conf {
   mass_rl: 520
   mass_rr: 520
   eps: 0.1
-  matrix_q: 0.1
+  matrix_q: 0.25
   matrix_q: 0.0
+  matrix_q: 50.0
   matrix_q: 1.0
-  matrix_q: 0.0
   reverse_matrix_q: 0.005
   reverse_matrix_q: 0.0
-  reverse_matrix_q: 0.5
+  reverse_matrix_q: 0.25
   reverse_matrix_q: 0.0
   cutoff_freq: 10
   mean_filter_window_size: 1
   max_iteration: 50
   max_lateral_acceleration: 2.5
   enable_reverse_leadlag_compensation: false
-  enable_look_ahead_back_control:false
+  enable_look_ahead_back_control:true
   lookahead_station: 1.4224
   lookback_station: 2.8448
   steering_pid_conf {
@@ -199,7 +199,7 @@ lon_controller_conf {
   ts: 0.01
   speed_controller_input_limit: 2.0
   station_error_limit: 2.0
-  preview_window: 5
+  preview_window: 20
   standstill_acceleration: -2.0
   mean_filter_window_size : 1
   station_pid_conf {
