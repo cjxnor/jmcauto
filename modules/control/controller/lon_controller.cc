@@ -431,6 +431,9 @@ void LonController::GetPathRemain(SimpleLongitudinalDebug *debug) {
   debug->set_path_remain(
       trajectory_message_->trajectory_point(stop_index).path_point().s() -
       debug->current_station());
+  ADEBUG << "stop index " << stop_index ; 
+  ADEBUG << "trajectory station " << trajectory_message_->trajectory_point(stop_index).path_point().s() ;
+ ADEBUG << "current station " << debug->current_station() ;
   if(trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE&&stop_index>0){
   debug->set_path_remain(100);
 }

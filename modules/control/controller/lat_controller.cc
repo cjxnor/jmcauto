@@ -448,12 +448,12 @@ void LatController::UpdateState(SimpleLateralDebug *debug) {
                          vehicle_state->angular_velocity(),
                          vehicle_state->linear_acceleration(),
                          trajectory_analyzer_, debug);
-  // // Reverse heading error if vehicle is going in reverse
-  // if (VehicleStateProvider::instance()->gear() ==
-  //     canbus::Chassis::GEAR_REVERSE) {
-  //   debug->set_heading_error(-debug->heading_error());
-  //   AINFO << "vehicle is going in reverse!" ;
-  // }
+  // Reverse heading error if vehicle is going in reverse
+   if (VehicleStateProvider::instance()->gear() ==
+       canbus::Chassis::GEAR_REVERSE) {
+    debug->set_heading_error(-debug->heading_error());
+     AINFO << "vehicle is going in reverse!" ;
+   }
 // State matrix update;
   // First four elements are fixed;
   if (control_conf_->lat_controller_conf().enable_look_ahead_back_control()) {
@@ -718,8 +718,8 @@ void LatController::UpdateDrivingOrientation() {
   // Reverse the driving direction if the vehicle is in reverse mode
   if (FLAGS_reverse_heading_control) {
     if (vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE) {
-      driving_orientation_ =
-          common::math::NormalizeAngle(driving_orientation_ + M_PI);
+    //  driving_orientation_ =
+     //     common::math::NormalizeAngle(driving_orientation_ + M_PI);
       // Update Matrix_b for reverse mode
       matrix_bd_ = -matrix_b_ * ts_;
       ADEBUG << "Matrix_b changed due to gear direction";
