@@ -27,16 +27,16 @@ lat_controller_conf {
   matrix_q: 0.0
   matrix_q: 50.0
   matrix_q: 1.0
-  reverse_matrix_q: 0.005
+  reverse_matrix_q: 0.0001
   reverse_matrix_q: 0.0
-  reverse_matrix_q: 0.25
+  reverse_matrix_q: 0.1
   reverse_matrix_q: 0.0
   cutoff_freq: 10
   mean_filter_window_size: 1
   max_iteration: 50
   max_lateral_acceleration: 2.5
   enable_reverse_leadlag_compensation: false
-  enable_look_ahead_back_control:true
+  enable_look_ahead_back_control:false
   lookahead_station: 1.4224
   lookback_station: 2.8448
   steering_pid_conf {
