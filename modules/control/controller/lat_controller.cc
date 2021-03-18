@@ -368,7 +368,7 @@ Status LatController::ComputeControlCommand(
   AINFO << "steer_angle_feedforward = " << steer_angle_feedforward ;
   // Clamp the steer angle to -100.0 to 100.0
   double steer_angle = common::math::Clamp(
-      steer_angle_feedback + steer_angle_feedforward, -100.0, 100.0);
+      steer_angle_feedback + steer_angle_feedforward, -200.0, 200.0);
    AINFO << "steer_angle = " << steer_angle ;
   if (FLAGS_set_steer_limit) {
     AINFO << "Limited steer angle according to vehicle speed";
@@ -402,7 +402,7 @@ Status LatController::ComputeControlCommand(
   double steering_angle_diff = steering_angle_ - previous_steering_angle ;
   ADEBUG << "previous_steer_angle " << previous_steering_angle ;
   ADEBUG << "steering_angle_diff " << steering_angle_diff ;
-//  steering_angle_diff = common::math::Clamp(steering_angle_diff,-89.0,89.0);
+  steering_angle_diff = common::math::Clamp(steering_angle_diff,-20.0,20.0);
   steering_angle_ = previous_steering_angle + steering_angle_diff ;
   previous_steering_angle = chassis->steering_percentage() ;
   ADEBUG << "final steering_angle " << steering_angle_ ;
@@ -416,8 +416,9 @@ Status LatController::ComputeControlCommand(
      AINFO << "steering_offset = " << steering_offset ;
      steering_angle_ = steering_angle_ + steering_offset ;
      steering_angle_error = steering_angle_ - chassis->steering_percentage();
-     steering_angle_error = common::math::Clamp(steering_angle_error,-80.0,80.0);
+     steering_angle_error = common::math::Clamp(steering_angle_error,-85.0,85.0);
      steering_angle_ = chassis->steering_percentage() + steering_angle_error ;
+  steering_angle_ = common::math::Clamp(steering_angle_,-484.0,484.0);
   cmd->set_steering_angle(steering_angle_);
   ADEBUG << "steering angle command " << steering_angle_ ;
   cmd->set_steering_rate(FLAGS_steer_angle_rate);

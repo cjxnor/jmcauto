@@ -1202,6 +1202,8 @@ bool PathBoundsDecider::GetBoundaryFromLanesAndADC(
            << ", left_lane_bound = " << curr_lane_left_width
            << ", right_lane_bound = " << curr_lane_right_width
            << ", offset = " << offset_to_map;
+   //NEW ADD
+   //curr_left_bound = 2*curr_left_bound;
 
     // 4. Update the boundary.
     if (!UpdatePathBoundaryWithBuffer(i, curr_left_bound, curr_right_bound,

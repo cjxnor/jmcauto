@@ -48,7 +48,7 @@ default_task_config: {
   speed_heuristic_config {
     default_speed_config {
       unit_t: 1.0
-      dense_dimension_s: 71
+      dense_dimension_s: 61
       dense_unit_s: 0.1
       sparse_unit_s: 1.0
       speed_weight: 0.0
@@ -126,13 +126,13 @@ default_task_config: {
 default_task_config: {
   task_type: ST_BOUNDS_DECIDER
   st_bounds_decider_config {
-    total_time: 10.0
+    total_time: 8.0
   }
 }
 default_task_config: {
   task_type: SPEED_BOUNDS_PRIORI_DECIDER
   speed_bounds_decider_config {
-    total_time: 10.0
+    total_time: 8.0
     boundary_buffer: 0.25
     max_centric_acceleration_limit: 0.1
     point_extension: 0.0
@@ -144,7 +144,7 @@ default_task_config: {
 default_task_config: {
   task_type: SPEED_BOUNDS_FINAL_DECIDER
   speed_bounds_decider_config {
-    total_time: 10.0
+    total_time: 8.0
     boundary_buffer: 0.1
     max_centric_acceleration_limit: 0.1
     point_extension: 0.0
