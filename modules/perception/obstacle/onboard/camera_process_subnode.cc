@@ -222,7 +222,7 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
   }
   cv::string out_path;
   out_path = "test_result/result_vis_"+std::to_string(count)+".jpg";
-  //cv::imwrite(out_path,result_vis);
+  cv::imwrite(out_path,result_vis);
   //sensor_msgs::Image pub_msg;
   //MatToMessage(result_vis,&pub_msg);
   //AdapterManager::PublishImageShort(pub_msg);
