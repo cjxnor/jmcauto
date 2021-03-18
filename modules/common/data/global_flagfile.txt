@@ -124,3 +124,21 @@
 --map_dir=/jmcauto/modules/map/data/jinzong_parking
 
 --map_dir=/jmcauto/modules/map/data/parking
+
+--map_dir=/jmcauto/modules/map/data/jinzong_test
+
+--map_dir=/jmcauto/modules/map/data/new_parking
+
+--map_dir=/jmcauto/modules/map/data/jinzong_parking
+
+--map_dir=/jmcauto/modules/map/data/jinzong_test
+
+--map_dir=/jmcauto/modules/map/data/new_parking
+
+--map_dir=/jmcauto/modules/map/data/parking
+
+--map_dir=/jmcauto/modules/map/data/jinzong_parking_3_17
+
+--map_dir=/jmcauto/modules/map/data/jinzong_test
+
+--map_dir=/jmcauto/modules/map/data/jinzong_test_3_17
