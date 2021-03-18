@@ -378,9 +378,9 @@ void LonController::SetDigitalFilter(double ts, double cutoff_freq,
 void LonController::GetPathRemain(SimpleLongitudinalDebug *debug) {
     int stop_index = 0;
   static constexpr double kSpeedThreshold = 0.001;
-  static constexpr double kForwardAccThreshold = -0.01;
+  static constexpr double kForwardAccThreshold = -0.0001;
   static constexpr double kBackwardAccThreshold = 0.0001;
-  static constexpr double kParkingSpeed = 0.1;
+  static constexpr double kParkingSpeed = 0.01;
 
   if (trajectory_message_->gear() == canbus::Chassis::GEAR_DRIVE) {
     ADEBUG << "Planning gear location D" ;
