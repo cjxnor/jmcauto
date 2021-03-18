@@ -164,7 +164,7 @@ DEFINE_double(change_lane_min_length, 30.0,
 
 DEFINE_double(replan_lateral_distance_threshold, 0.5,
               "The lateral distance threshold of replan");
-DEFINE_double(replan_longitudinal_distance_threshold, 2,
+DEFINE_double(replan_longitudinal_distance_threshold, 2.5,
               "The longitudinal distance threshold of replan");
 
 DEFINE_bool(enable_reference_line_provider_thread, true,
@@ -214,6 +214,7 @@ DEFINE_double(lateral_jerk_bound, 4.0,
               "Bound of lateral jerk; symmetric for left and right");
 
 DEFINE_double(kappa_bound, 0.1979, "The bound for trajectory curvature");
+
 
 // ST Boundary
 DEFINE_double(st_max_s, 100, "the maximum s of st boundary");

@@ -86,6 +86,7 @@ options:
     showMapRoad: false
     showMapSignal: true
     showMapStopSign: true
+    showMapParkingSpace: true
     cameraAngle: Default
 
 navigation:

@@ -402,9 +402,16 @@ Status LatController::ComputeControlCommand(
   double steering_angle_diff = steering_angle_ - previous_steering_angle ;
   ADEBUG << "previous_steer_angle " << previous_steering_angle ;
   ADEBUG << "steering_angle_diff " << steering_angle_diff ;
-  steering_angle_diff = common::math::Clamp(steering_angle_diff,-20.0,20.0);
+if(steering_angle_ <= -100 && debug->curvature() < 0){
+     steering_angle_diff = common::math::Clamp(steering_angle_diff,-20.0,20.0);
+  } else if(steering_angle_ > 100 && debug->curvature() > 0){
+    steering_angle_diff = common::math::Clamp(steering_angle_diff,-5.0,100.0);
+  } else {
+    steering_angle_diff = common::math::Clamp(steering_angle_diff,-5.0,5.0);
+  }
+//  steering_angle_diff = common::math::Clamp(steering_angle_diff,-20.0,20.0);
   steering_angle_ = previous_steering_angle + steering_angle_diff ;
-  previous_steering_angle = chassis->steering_percentage() ;
+//  previous_steering_angle = steering_angle_ ;
   ADEBUG << "final steering_angle " << steering_angle_ ;
      AINFO << "Use steering PID";
      auto steering_angle_error = steering_angle_ - chassis->steering_percentage();
@@ -416,9 +423,10 @@ Status LatController::ComputeControlCommand(
      AINFO << "steering_offset = " << steering_offset ;
      steering_angle_ = steering_angle_ + steering_offset ;
      steering_angle_error = steering_angle_ - chassis->steering_percentage();
-     steering_angle_error = common::math::Clamp(steering_angle_error,-85.0,85.0);
+     steering_angle_error = common::math::Clamp(steering_angle_error,-80.0,80.0);
      steering_angle_ = chassis->steering_percentage() + steering_angle_error ;
-  steering_angle_ = common::math::Clamp(steering_angle_,-484.0,484.0);
+  steering_angle_ = common::math::Clamp(steering_angle_,-480.0,480.0);
+  previous_steering_angle = chassis->steering_percentage() ;
   cmd->set_steering_angle(steering_angle_);
   ADEBUG << "steering angle command " << steering_angle_ ;
   cmd->set_steering_rate(FLAGS_steer_angle_rate);
