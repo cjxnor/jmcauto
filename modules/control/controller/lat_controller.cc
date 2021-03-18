@@ -402,7 +402,14 @@ Status LatController::ComputeControlCommand(
   double steering_angle_diff = steering_angle_ - previous_steering_angle ;
   ADEBUG << "previous_steer_angle " << previous_steering_angle ;
   ADEBUG << "steering_angle_diff " << steering_angle_diff ;
-  steering_angle_diff = common::math::Clamp(steering_angle_diff,-20.0,20.0);
+  if(steering_angle_ <= -100 && debug->curvature <= -0.02){
+     steering_angle_diff = common::math::Clamp(steering_angle_diff,-20.0,20.0);
+  } else if(steering_angle_ > 100 && debug->curvature > 0.02){
+    steering_angle_diff = common::math::Clamp(steering_angle_diff,-5,100.0);
+  } else {
+    steering_angle_diff = common::math::Clamp(steering_angle_diff,-5.0,5.0);
+  }
+  //steering_angle_diff = common::math::Clamp(steering_angle_diff,-20.0,20.0);
   steering_angle_ = previous_steering_angle + steering_angle_diff ;
   previous_steering_angle = chassis->steering_percentage() ;
   ADEBUG << "final steering_angle " << steering_angle_ ;
