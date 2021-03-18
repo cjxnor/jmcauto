@@ -257,7 +257,7 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
    }
   }
   if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
-    speed_cmd = common::math::Clamp(speed_cmd,0.0,1.5);
+    speed_cmd = common::math::Clamp(speed_cmd,0.0,1.0);
  } else
  {
    speed_cmd = common::math::Clamp(speed_cmd,0.0,2.0);
@@ -396,7 +396,7 @@ void LonController::GetPathRemain(SimpleLongitudinalDebug *debug) {
       }
       ++stop_index;
     }
-  } else {
+  } else if(trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE){
     ADEBUG << "Planning gear location R" ;
    ADEBUG << "trajectory point size" << trajectory_message_->trajectory_point_size() ;
     while (stop_index < trajectory_message_->trajectory_point_size()-1) {
@@ -417,27 +417,39 @@ void LonController::GetPathRemain(SimpleLongitudinalDebug *debug) {
            }
       ++stop_index;
     }
+    } else {
+      stop_index = 0 ;
     }
   if (stop_index == trajectory_message_->trajectory_point_size()) {
     --stop_index;
     if (fabs(trajectory_message_->trajectory_point(stop_index).v()) <
         kParkingSpeed) {
       ADEBUG << "the last point is selected as parking point";
+      debug->set_path_remain(
+      trajectory_message_->trajectory_point(stop_index).path_point().s() -
+      debug->current_station());
+      return ;
     } else {
       ADEBUG << "the last point found in path and speed > speed_deadzone";
       debug->set_path_remain(10000);
+      return ;
     }
-  } 
+  } else if (stop_index == 0)
+  {
+    debug->set_path_remain(0);
+    ADEBUG << "Planning start point is stop point" ;
+    return ;
+  }
+  
   debug->set_path_remain(
       trajectory_message_->trajectory_point(stop_index).path_point().s() -
       debug->current_station());
   ADEBUG << "stop index " << stop_index ; 
   ADEBUG << "trajectory station " << trajectory_message_->trajectory_point(stop_index).path_point().s() ;
  ADEBUG << "current station " << debug->current_station() ;
-  if(trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE&&stop_index>0){
+  if(trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE && stop_index>0){
   debug->set_path_remain(100);
 }
- 
 }
 
 }  // namespace control
