@@ -391,7 +391,7 @@ Status LatController::ComputeControlCommand(
   if (VehicleStateProvider::instance()->linear_velocity() <
           FLAGS_lock_steer_speed &&
       VehicleStateProvider::instance()->gear() == canbus::Chassis::GEAR_DRIVE &&
-      chassis->driving_mode() == canbus::Chassis::COMPLETE_AUTO_DRIVE) {
+      chassis->driving_mode() == canbus::Chassis::COMPLETE_AUTO_DRIVE && VehicleStateProvider::instance()->linear_velocity() > 0.01) {
     steer_angle = pre_steer_angle_;
     AINFO << "vehicle speed <lock_steer_speed, Use pre_steer_angle!" ;
   }

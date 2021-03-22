@@ -41,6 +41,7 @@ cc_library(
         "//modules/planning/common:planning_context",
         "//modules/planning/common/util:util_lib",
         "//modules/planning/scenarios/lane_follow",
+        "//modules/planning/scenarios/park/valet_parking",
     ],
 )
 

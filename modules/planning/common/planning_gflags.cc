@@ -22,6 +22,10 @@ DEFINE_string(planning_adapter_config_filename,
               "modules/planning/conf/adapter.conf",
               "The adapter configuration file");
 
+DEFINE_string(test_parkingspace_id,
+              "1261",
+              "The id is test parkingspace id");
+
 DEFINE_bool(planning_test_mode, false, "Enable planning test mode.");
 
 DEFINE_int32(planning_loop_rate, 10, "Loop rate for planning node");
