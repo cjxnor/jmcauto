@@ -128,8 +128,8 @@ bool Destination::SetParkingSpotStopFence(
   if (target_vehicle_offset > stop_distance_to_target) {
     stop_line_s = target_s + stop_distance_to_target;
   } else if (std::abs(target_vehicle_offset) < stop_distance_to_target) {
-    //stop_line_s = target_s + stop_distance_to_target;
-    stop_line_s = adc_front_edge_s;
+    stop_line_s = target_s + stop_distance_to_target;
+    //stop_line_s = adc_front_edge_s;
   } else if (target_vehicle_offset < -stop_distance_to_target) {
     if (!frame->open_space_info().pre_stop_rightaway_flag()) {
       // TODO(Jinyun) Use constant comfortable deacceleration rather than
