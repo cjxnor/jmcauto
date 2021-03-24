@@ -65,13 +65,14 @@ Status OpenSpaceRoiDecider::Process(Frame *frame) {
 
   const auto &roi_type = config_.open_space_roi_decider_config().roi_type();
   if (roi_type == OpenSpaceRoiDeciderConfig::PARKING) {
-    const auto &routing_request =
-        frame->local_view().routing->routing_request();
+    // const auto &routing_request =
+    //     frame->local_view().routing->routing_request();
 
     // if (routing_request.has_parking_info() &&
     //     routing_request.parking_info().has_parking_space_id()) {
     //   target_parking_spot_id_ =
     //       routing_request.parking_info().parking_space_id();
+    target_parking_spot_id_ = frame->local_view().parkingspace_id;
     // } else {
     //   const std::string msg = "Failed to get parking space id from routing";
     //   AERROR << msg;
@@ -261,7 +262,7 @@ void OpenSpaceRoiDecider::SetParkingSpotEndPose(
                                parking_depth_buffer);
     }
   }
-
+  
   auto *end_pose =
       frame->mutable_open_space_info()->mutable_open_space_end_pose();
   end_pose->push_back(end_x);
@@ -270,9 +271,13 @@ void OpenSpaceRoiDecider::SetParkingSpotEndPose(
     end_pose->push_back(parking_spot_heading);
   } else {
     end_pose->push_back(
-        common::math::NormalizeAngle(parking_spot_heading + M_PI));
+        common::math::NormalizeAngle(parking_spot_heading + 2*M_PI));
   }
   end_pose->push_back(0.0);
+
+  ADEBUG << "end_pose:  x:" << end_x << " y:" << end_y;
+  ADEBUG << " heading:" << end_pose->at(2);
+  ADEBUG << "parking_inwards: " << config_.open_space_roi_decider_config().parking_inwards();
 }
 
 void OpenSpaceRoiDecider::SetPullOverSpotEndPose(Frame *const frame) {
@@ -1255,18 +1260,26 @@ bool OpenSpaceRoiDecider::GetParkingSpot(Frame *const frame,
     return false;
   }
 
-  if (!CheckDistanceToParkingSpot(*nearby_path, target_parking_spot)) {
-    AERROR << "target parking spot found, but too far, distance larger than "
-              "pre-defined distance";
-    return false;
-  }
+//NEW ADD 暂时注释
+  // if (!CheckDistanceToParkingSpot(*nearby_path, target_parking_spot)) {
+  //   AERROR << "target parking spot found, but too far, distance larger than "
+  //             "pre-defined distance";
+  //   return false;
+  // }
 
   // left or right of the parking lot is decided when viewing the parking spot
   // open upward
-  Vec2d left_top = target_parking_spot->polygon().points().at(3);
-  Vec2d left_down = target_parking_spot->polygon().points().at(0);
-  Vec2d right_down = target_parking_spot->polygon().points().at(1);
-  Vec2d right_top = target_parking_spot->polygon().points().at(2);
+  // 金融厂区地图停车位
+  Vec2d left_top = target_parking_spot->polygon().points().at(0);
+  Vec2d left_down = target_parking_spot->polygon().points().at(3);
+  Vec2d right_down = target_parking_spot->polygon().points().at(2);
+  Vec2d right_top = target_parking_spot->polygon().points().at(1);
+
+// 晶众厂区地图停车位
+  // Vec2d left_top = target_parking_spot->polygon().points().at(0);
+  // Vec2d left_down = target_parking_spot->polygon().points().at(1);
+  // Vec2d right_down = target_parking_spot->polygon().points().at(2);
+  // Vec2d right_top = target_parking_spot->polygon().points().at(3);
 
   std::array<Vec2d, 4> parking_vertices{left_top, left_down, right_down,
                                         right_top};
@@ -1340,21 +1353,34 @@ bool OpenSpaceRoiDecider::GetPullOverSpot(
 void OpenSpaceRoiDecider::SearchTargetParkingSpotOnPath(
     const hdmap::Path &nearby_path,
     ParkingSpaceInfoConstPtr *target_parking_spot) {
-  const auto &parking_space_overlaps = nearby_path.parking_space_overlaps();
-  for (const auto &parking_overlap : parking_space_overlaps) {
-    if (parking_overlap.object_id == target_parking_spot_id_) {
-      hdmap::Id id;
-      id.set_id(parking_overlap.object_id);
-      *target_parking_spot = hdmap_->GetParkingSpaceById(id);
-    }
-  }
+  // const auto &parking_space_overlaps = nearby_path.parking_space_overlaps();
+  // for (const auto &parking_overlap : parking_space_overlaps) {
+  //   if (parking_overlap.object_id == target_parking_spot_id_) {
+  //     hdmap::Id id;
+  //     id.set_id(parking_overlap.object_id);
+  //     *target_parking_spot = hdmap_->GetParkingSpaceById(id);
+  //   }
+  // }
+  hdmap::Id id;
+  id.set_id(target_parking_spot_id_);
+  *target_parking_spot = hdmap_->GetParkingSpaceById(id);
 }
 
 bool OpenSpaceRoiDecider::CheckDistanceToParkingSpot(
     const hdmap::Path &nearby_path,
     const hdmap::ParkingSpaceInfoConstPtr &target_parking_spot) {
-  Vec2d left_bottom_point = target_parking_spot->polygon().points().at(0);
-  Vec2d right_bottom_point = target_parking_spot->polygon().points().at(1);
+    // 金融厂区地图停车位
+  Vec2d left_bottom_point = target_parking_spot->polygon().points().at(3);
+  Vec2d right_bottom_point = target_parking_spot->polygon().points().at(2);
+
+
+// 晶众厂区地图停车位
+  // Vec2d left_bottom_point = target_parking_spot->polygon().points().at(1);
+  // Vec2d right_bottom_point = target_parking_spot->polygon().points().at(2);
+
+
+  // Vec2d left_bottom_point = target_parking_spot->polygon().points().at(0);
+  // Vec2d right_bottom_point = target_parking_spot->polygon().points().at(1);
   double left_bottom_point_s = 0.0;
   double left_bottom_point_l = 0.0;
   double right_bottom_point_s = 0.0;
@@ -1682,10 +1708,23 @@ void OpenSpaceRoiDecider::GetParkSpotFromMap(
     ParkingSpaceInfoConstPtr parking_lot, std::array<Vec2d, 4> *vertices) {
   // left or right of the parking lot is decided when viewing the parking spot
   // open upward
-  Vec2d left_top = parking_lot->polygon().points().at(3);
-  Vec2d left_down = parking_lot->polygon().points().at(0);
-  Vec2d right_down = parking_lot->polygon().points().at(1);
-  Vec2d right_top = parking_lot->polygon().points().at(2);
+  // 金融厂区地图停车位
+  Vec2d left_top = parking_lot->polygon().points().at(0);
+  Vec2d left_down = parking_lot->polygon().points().at(3);
+  Vec2d right_down = parking_lot->polygon().points().at(2);
+  Vec2d right_top = parking_lot->polygon().points().at(1);
+
+// 晶众厂区地图停车位
+  // Vec2d left_top = parking_lot->polygon().points().at(0);
+  // Vec2d left_down = parking_lot->polygon().points().at(1);
+  // Vec2d right_down = parking_lot->polygon().points().at(2);
+  // Vec2d right_top = parking_lot->polygon().points().at(3);
+
+
+  // Vec2d left_top = parking_lot->polygon().points().at(3);
+  // Vec2d left_down = parking_lot->polygon().points().at(0);
+  // Vec2d right_down = parking_lot->polygon().points().at(1);
+  // Vec2d right_top = parking_lot->polygon().points().at(2);
 
   std::array<Vec2d, 4> parking_vertices{left_top, left_down, right_down,
                                         right_top};

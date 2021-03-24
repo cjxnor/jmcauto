@@ -81,6 +81,8 @@ class Factory {
 
   bool Empty() const { return producers_.empty(); }
 
+  void Clear() { producers_.clear(); }
+
   /**
    * @brief Creates and transfers membership of an object of type matching id.
    * Need to register id before CreateObject is called. May return NULL

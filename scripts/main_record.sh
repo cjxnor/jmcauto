@@ -12,10 +12,11 @@ source ${JMC_AUTO_ROOT_DIR}/scripts/jmc_auto_base.sh
 
 #硬盘大小
 disk_size=2000
+disk_type=exfat
 disk_dir=/media/${USER}/mnt
 
 #需要启动的模块
-MODULES="gnss localization canbus usb_cam conti_radar pandora" #...
+MODULES="canbus usb_cam" #...
 #硬盘最大存放容量
 MAX_PERCENT=95
 
@@ -25,7 +26,7 @@ function check_ssd() {
     flag=$(sudo df -h |grep "${disk}")
     if [ -n "$disk" ]; then
         if [ -z "$flag" ]; then
-             sudo mount -t ext4 ${disk} ${disk_dir}
+             sudo mount -t ${disk_type} ${disk} ${disk_dir}
              sudo chown ${USER}:${USER} ${disk_dir}
              sudo chmod -R 755 ${disk_dir}
              check_space
@@ -253,6 +254,6 @@ if (whiptail --yesno "是否拷贝日志并关机?" --yes-button "是" --no-butt
     sudo poweroff
 else
     sleep 1
-    sudo umount ${DISK}
+    #sudo umount ${DISK}
     whiptail --msgbox "退出程序,请拔出硬盘." --ok-button "确定" 20 50 3>&1 1>&2 2>&3
 fi

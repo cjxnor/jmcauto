@@ -89,6 +89,7 @@ export default [
             mapRoad: 'Road',
             mapSignal: 'Signal',
             mapStopSign: 'Stop Sign',
+            mapParkingSpace: 'Parking Space',
         },
         supportInOfflineView: false,
     },
