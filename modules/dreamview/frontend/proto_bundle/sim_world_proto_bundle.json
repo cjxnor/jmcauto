@@ -416,6 +416,11 @@
                   "rule": "repeated",
                   "type": "string",
                   "id": 9
+                },
+                "parkingSpace": {
+                  "rule": "repeated",
+                  "type": "string",
+                  "id": 10
                 }
               }
             },
@@ -1692,7 +1697,8 @@
                         "HMI": 12,
                         "RELATIVE_MAP": 13,
                         "GNSS": 14,
-                        "REMOTECONTROL": 15
+                        "REMOTECONTROL": 15,
+                        "LOCALIZATION_DY": 16
                       }
                     },
                     "LogLevel": {
@@ -2243,6 +2249,42 @@
                 "insStdHeading": {
                   "type": "double",
                   "id": 81
+                },
+                "epsLkacontrolstatus": {
+                  "type": "int32",
+                  "id": 82
+                },
+                "espVlcActive": {
+                  "type": "int32",
+                  "id": 83
+                },
+                "espVlcAvailable": {
+                  "type": "int32",
+                  "id": 84
+                },
+                "espApaGearboxenable": {
+                  "type": "int32",
+                  "id": 85
+                },
+                "espVlcApactive": {
+                  "type": "int32",
+                  "id": 86
+                },
+                "espVlcapaAvailable": {
+                  "type": "int32",
+                  "id": 87
+                },
+                "epsEpspamsts": {
+                  "type": "int32",
+                  "id": 89
+                },
+                "epsEpspaminh": {
+                  "type": "int32",
+                  "id": 90
+                },
+                "espEpbstatus": {
+                  "type": "int32",
+                  "id": 88
                 }
               },
               "nested": {
@@ -3679,7 +3721,7 @@
                   "type": "double",
                   "id": 3,
                   "options": {
-                    "default": 0.5
+                    "default": 0.25
                   }
                 },
                 "sparseUnitS": {
@@ -3784,7 +3826,7 @@
                   "type": "double",
                   "id": 40,
                   "options": {
-                    "default": 2
+                    "default": 3
                   }
                 },
                 "decelPenalty": {
@@ -8543,7 +8585,7 @@
                   "type": "double",
                   "id": 6,
                   "options": {
-                    "default": 2.5
+                    "default": 2.2
                   }
                 },
                 "collisionSafetyRange": {

@@ -418,7 +418,7 @@ export default class Map {
     appendMapData(newData, coordinates, scene) {
         // Note: drawing order matter since "stopSign" and "signal" are dependent on "overlap"
         const kinds = ["overlap", "lane", "junction", "road",
-                       "clearArea", "signal", "stopSign", "crosswalk"];
+                       "clearArea", "signal", "stopSign", "crosswalk","parkingSpace"];
         for (const kind of kinds) {
             if (!newData[kind]) {
                 continue;
@@ -476,6 +476,13 @@ export default class Map {
                         this.data[kind].push(Object.assign(newData[kind][i], {
                             drewObjects: this.addRoad(road, coordinates, scene)
                         }));
+                        break;
+                    case 'parkingSpace':
+                        this.data[kind].push(Object.assign(newData[kind][i], {
+                            drewObjects: this.addBorder(
+                                newData[kind][i], colorMapping.YELLOW, coordinates, scene)
+                        //     text: this.addParkingSpaceId(newData[kind][i], coordinates, scene)
+                            }));
                         break;
                     default:
                         this.data[kind].push(newData[kind][i]);

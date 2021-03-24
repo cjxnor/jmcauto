@@ -30,6 +30,7 @@ using jmc_auto::common::PointENU;
 using jmc_auto::common::util::JsonUtil;
 using jmc_auto::hdmap::ClearAreaInfoConstPtr;
 using jmc_auto::hdmap::CrosswalkInfoConstPtr;
+using jmc_auto::hdmap::ParkingSpaceInfoConstPtr;
 using jmc_auto::hdmap::HDMapUtil;
 using jmc_auto::hdmap::Id;
 using jmc_auto::hdmap::JunctionInfoConstPtr;
@@ -230,6 +231,12 @@ void MapService::CollectMapElementIds(const PointENU &point, double radius,
     AERROR << "Failed to get yield signs from sim_map.";
   }
   ExtractIds(yield_signs, ids->mutable_yield());
+
+  std::vector<ParkingSpaceInfoConstPtr> parking_spaces;
+  if (SimMap()->GetParkingSpaces(point, radius, &parking_spaces) != 0) {
+    AERROR << "Failed to get parking spaces from sim_map.";
+  }
+  ExtractIds(parking_spaces, ids->mutable_parking_space());
 }
 
 Map MapService::RetrieveMapElements(const MapElementIds &ids) const {
@@ -315,6 +322,14 @@ Map MapService::RetrieveMapElements(const MapElementIds &ids) const {
     auto element = SimMap()->GetOverlapById(map_id);
     if (element) {
       *result.add_overlap() = element->overlap();
+    }
+  }
+
+  for (const auto &id : ids.parking_space()) {
+    map_id.set_id(id);
+    auto element = SimMap()->GetParkingSpaceById(map_id);
+    if (element) {
+      *result.add_parking_space() = element->parking_space();
     }
   }
 
