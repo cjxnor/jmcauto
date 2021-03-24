@@ -211,9 +211,6 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
    speed_controller_offset = speed_pid_controller_.Control(speed_controller_input_limited, ts);
    AINFO << "speed_controller_offset = "<< speed_controller_offset ;
     double speed_cmd =speed_controller_offset + debug->preview_speed_reference();
-    if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
-    speed_cmd = common::math::Clamp(speed_cmd,0.0,2.0);
-}
   //double acceleration_cmd_closeloop = 0.0;
   //   AINFO << "Vehicle speed:" << VehicleStateProvider::instance()->linear_velocity() ; 
   //   speed_pid_controller_.SetPID(lon_controller_conf.low_speed_pid_conf());
@@ -257,12 +254,11 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
    }
   }
   if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
+    speed_cmd = std::fabs(speed_cmd);
     speed_cmd = common::math::Clamp(speed_cmd,0.0,1.0);
- } else
- {
+ } else {
    speed_cmd = common::math::Clamp(speed_cmd,0.0,2.0);
  }
- 
 //  if(FLAGS_enable_csv_debug && speed_log_file_ != nullptr) {
 //    fprintf(speed_log_file_,
 //            "%.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f,"

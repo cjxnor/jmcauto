@@ -9,7 +9,8 @@
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ 
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
  *****************************************************************************/
@@ -271,7 +272,8 @@ void OpenSpaceRoiDecider::SetParkingSpotEndPose(
     end_pose->push_back(parking_spot_heading);
   } else {
     end_pose->push_back(
-        common::math::NormalizeAngle(parking_spot_heading + 2*M_PI));
+        common::math::NormalizeAngle(parking_spot_heading));
+  // + 2*M_PI));
   }
   end_pose->push_back(0.0);
 
