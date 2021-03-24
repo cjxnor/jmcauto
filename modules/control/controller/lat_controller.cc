@@ -457,11 +457,12 @@ void LatController::UpdateState(SimpleLateralDebug *debug) {
                          vehicle_state->linear_acceleration(),
                          trajectory_analyzer_, debug);
   // Reverse heading error if vehicle is going in reverse
-   if (VehicleStateProvider::instance()->gear() ==
-       canbus::Chassis::GEAR_REVERSE) {
-    debug->set_heading_error(-debug->heading_error());
-     AINFO << "vehicle is going in reverse!" ;
-   }
+  //  if (VehicleStateProvider::instance()->gear() ==
+  //      canbus::Chassis::GEAR_REVERSE) {
+  //   debug->set_heading_error(-debug->heading_error());
+  //   debug->set_heading_error_rate(-debug->) ;
+  //    AINFO << "vehicle is going in reverse!" ;
+  //  }
 // State matrix update;
   // First four elements are fixed;
   if (control_conf_->lat_controller_conf().enable_look_ahead_back_control()) {
@@ -549,13 +550,20 @@ double LatController::ComputeFeedForward(double ref_curvature) const {
 
   // then change it from rad to %
   const double v = VehicleStateProvider::instance()->linear_velocity();
-  const double steer_angle_feedforwardterm =
-      (wheelbase_ * ref_curvature + kv * v * v * ref_curvature -
-       matrix_k_(0, 2) *
-           (lr_ * ref_curvature -
-            lf_ * mass_ * v * v * ref_curvature / 2 / cr_ / wheelbase_)) *
-      180 / M_PI * steer_transmission_ratio_ /
-      steer_single_direction_max_degree_ * 100;
+  double steer_angle_feedforwardterm;
+  if (VehicleStateProvider::instance()->gear() ==
+      canbus::Chassis::GEAR_REVERSE) {
+    steer_angle_feedforwardterm = wheelbase_ * ref_curvature * 180 / M_PI *
+                                  steer_ratio_ /
+                                  steer_single_direction_max_degree_ * 100;
+  } else {
+    steer_angle_feedforwardterm =
+        (wheelbase_ * ref_curvature + kv * v * v * ref_curvature -
+         matrix_k_(0, 2) *
+             (lr_ * ref_curvature -
+              lf_ * mass_ * v * v * ref_curvature / 2 / cr_ / wheelbase_)) *
+        180 / M_PI * steer_ratio_ / steer_single_direction_max_degree_ * 100;
+  }
   AINFO << "ComputeFeedForward succeed!" ;
   return steer_angle_feedforwardterm;
 }
@@ -618,12 +626,10 @@ if(target_point.path_point().kappa() > 0.03 || target_point.path_point().kappa()
 
   heading_error = common::math::NormalizeAngle(theta - (target_point.path_point().theta()+target_point.path_point().kappa()*es));
   debug->set_heading_error(heading_error);
-  lateral_error_rate = linear_v * std::sin(heading_error);
-  debug->set_lateral_error_rate(lateral_error_rate);//横向误差变化率
-
-  heading_error_rate = angular_v - target_point.path_point().kappa() * target_point.v() ;
-  debug->set_heading_error_rate(heading_error_rate);//航向误差率
-
+  //lateral_error_rate = linear_v * std::sin(heading_error);
+ // debug->set_lateral_error_rate(lateral_error_rate);//横向误差变化率
+ // heading_error_rate = angular_v - target_point.path_point().kappa() * target_point.v() ;
+ // debug->set_heading_error_rate(heading_error_rate);//航向误差率
   debug->set_ref_heading(target_point.path_point().theta());//参考航向
   debug->set_curvature(target_point.path_point().kappa());//参考曲率
 }
@@ -726,8 +732,8 @@ void LatController::UpdateDrivingOrientation() {
   // Reverse the driving direction if the vehicle is in reverse mode
   if (FLAGS_reverse_heading_control) {
     if (vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE) {
-    //  driving_orientation_ =
-     //     common::math::NormalizeAngle(driving_orientation_ + M_PI);
+      driving_orientation_ =
+          common::math::NormalizeAngle(driving_orientation_ + M_PI);
       // Update Matrix_b for reverse mode
       matrix_bd_ = -matrix_b_ * ts_;
       ADEBUG << "Matrix_b changed due to gear direction";
