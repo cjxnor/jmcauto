@@ -241,26 +241,36 @@ void OpenSpaceRoiDecider::SetParkingSpotEndPose(
   const double top_to_down_distance = left_top.y() - left_down.y();
   if (parking_spot_heading > common::math::kMathEpsilon) {
     if (parking_inwards) {
-      end_y =
-          left_down.y() - (std::max(3.0 * -top_to_down_distance / 4.0,
-                                    vehicle_params_.front_edge_to_center()) +
-                           parking_depth_buffer);
+      end_y = left_down.y() - (vehicle_params_.front_edge_to_center() +
+                           parking_depth_buffer + 1.8);
+//NEW ADD   
+      // left_down.y() - (std::max(3.0 * -top_to_down_distance / 4.0,
+      //                              vehicle_params_.front_edge_to_center()) +
+      //                     parking_depth_buffer);
 
     } else {
-      end_y = left_down.y() - (std::max(-top_to_down_distance / 4.0,
-                                        vehicle_params_.back_edge_to_center()) +
-                               parking_depth_buffer);
+      end_y = left_down.y() - (vehicle_params_.back_edge_to_center() +
+                           parking_depth_buffer + 1.8);
+//NEW ADD
+//left_down.y() - (std::max(-top_to_down_distance / 4.0,
+  //                                   vehicle_params_.back_edge_to_center()) +
+   //                            parking_depth_buffer);
     }
   } else {
     if (parking_inwards) {
-      end_y =
-          left_down.y() + (std::max(3.0 * top_to_down_distance / 4.0,
-                                    vehicle_params_.front_edge_to_center()) +
-                           parking_depth_buffer);
+      end_y = left_down.y() + (vehicle_params_.front_edge_to_center() +
+                           parking_depth_buffer + 1.8);
+//NEW ADD
+   //       left_down.y() + (std::max(3.0 * top_to_down_distance / 4.0,
+   //                                 vehicle_params_.front_edge_to_center()) +
+   //                        parking_depth_buffer);
     } else {
-      end_y = left_down.y() + (std::max(top_to_down_distance / 4.0,
-                                        vehicle_params_.back_edge_to_center()) +
-                               parking_depth_buffer);
+      end_y = left_down.y() + (vehicle_params_.back_edge_to_center() +
+                           parking_depth_buffer + 1.8);
+//NEW ADD
+//left_down.y() + (std::max(top_to_down_distance / 4.0,
+  //                                   vehicle_params_.back_edge_to_center()) +
+  //                             parking_depth_buffer);
     }
   }
   
