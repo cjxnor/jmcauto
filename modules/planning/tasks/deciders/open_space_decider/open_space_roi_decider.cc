@@ -9,7 +9,8 @@
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ 
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
  *****************************************************************************/
@@ -240,26 +241,36 @@ void OpenSpaceRoiDecider::SetParkingSpotEndPose(
   const double top_to_down_distance = left_top.y() - left_down.y();
   if (parking_spot_heading > common::math::kMathEpsilon) {
     if (parking_inwards) {
-      end_y =
-          left_down.y() - (std::max(3.0 * -top_to_down_distance / 4.0,
-                                    vehicle_params_.front_edge_to_center()) +
-                           parking_depth_buffer);
+      end_y = left_down.y() - (vehicle_params_.front_edge_to_center() +
+                           parking_depth_buffer + 1.8);
+//NEW ADD   
+      // left_down.y() - (std::max(3.0 * -top_to_down_distance / 4.0,
+      //                              vehicle_params_.front_edge_to_center()) +
+      //                     parking_depth_buffer);
 
     } else {
-      end_y = left_down.y() - (std::max(-top_to_down_distance / 4.0,
-                                        vehicle_params_.back_edge_to_center()) +
-                               parking_depth_buffer);
+      end_y = left_down.y() - (vehicle_params_.back_edge_to_center() +
+                           parking_depth_buffer + 1.8);
+//NEW ADD
+//left_down.y() - (std::max(-top_to_down_distance / 4.0,
+  //                                   vehicle_params_.back_edge_to_center()) +
+   //                            parking_depth_buffer);
     }
   } else {
     if (parking_inwards) {
-      end_y =
-          left_down.y() + (std::max(3.0 * top_to_down_distance / 4.0,
-                                    vehicle_params_.front_edge_to_center()) +
-                           parking_depth_buffer);
+      end_y = left_down.y() + (vehicle_params_.front_edge_to_center() +
+                           parking_depth_buffer + 1.8);
+//NEW ADD
+   //       left_down.y() + (std::max(3.0 * top_to_down_distance / 4.0,
+   //                                 vehicle_params_.front_edge_to_center()) +
+   //                        parking_depth_buffer);
     } else {
-      end_y = left_down.y() + (std::max(top_to_down_distance / 4.0,
-                                        vehicle_params_.back_edge_to_center()) +
-                               parking_depth_buffer);
+      end_y = left_down.y() + (vehicle_params_.back_edge_to_center() +
+                           parking_depth_buffer + 1.8);
+//NEW ADD
+//left_down.y() + (std::max(top_to_down_distance / 4.0,
+  //                                   vehicle_params_.back_edge_to_center()) +
+  //                             parking_depth_buffer);
     }
   }
   
@@ -271,7 +282,8 @@ void OpenSpaceRoiDecider::SetParkingSpotEndPose(
     end_pose->push_back(parking_spot_heading);
   } else {
     end_pose->push_back(
-        common::math::NormalizeAngle(parking_spot_heading + 2*M_PI));
+        common::math::NormalizeAngle(parking_spot_heading));
+  // + 2*M_PI));
   }
   end_pose->push_back(0.0);
 
