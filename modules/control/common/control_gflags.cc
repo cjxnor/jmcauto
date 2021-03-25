@@ -69,7 +69,7 @@ DEFINE_double(stop_path_remain, 0.1, "Stop path remain");
 DEFINE_double(steering_angle_change_rate_coeff , 0.5, "Steering change rate influence steering torque");
 DEFINE_bool(enable_use_steering_pid , true , "True to use pid control to compensate steering torque,false to use coeff compensation") ;
 DEFINE_bool(use_preview_point,false,"True to use new preview methed");
-DEFINE_bool(reverse_heading_control,false, "test vehicle reverse control");
+DEFINE_bool(reverse_heading_control,true, "test vehicle reverse control");
 
 DEFINE_bool(
     trajectory_transform_to_com_reverse, false,

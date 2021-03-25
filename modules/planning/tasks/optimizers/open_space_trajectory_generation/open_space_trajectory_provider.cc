@@ -126,7 +126,7 @@ Status OpenSpaceTrajectoryProvider::Process() {
     const double start_timestamp = Clock::NowInSeconds();
     stitching_trajectory = TrajectoryStitcher::ComputeStitchingTrajectory(
         vehicle_state, start_timestamp, planning_cycle_time,
-        FLAGS_open_space_trajectory_stitching_preserved_length, false,
+        FLAGS_open_space_trajectory_stitching_preserved_length, true,
         &last_frame_complete_trajectory, &replan_reason);
   } else {
     ADEBUG << "Replan due to fallback stop";
@@ -342,7 +342,7 @@ bool OpenSpaceTrajectoryProvider::IsVehicleStopDueToFallBack(
   if (!is_on_fallback) {
     return false;
   }
-  static constexpr double kEpsilon = 1.0e-1;
+  static constexpr double kEpsilon = 1.0e-1;// new add -1
   const double adc_speed = vehicle_state.linear_velocity();
   const double adc_acceleration = vehicle_state.linear_acceleration();
   if (std::abs(adc_speed) < kEpsilon && std::abs(adc_acceleration) < kEpsilon) {

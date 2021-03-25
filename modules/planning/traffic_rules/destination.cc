@@ -135,7 +135,7 @@ bool Destination::SetParkingSpotStopFence(
       // TODO(Jinyun) Use constant comfortable deacceleration rather than
       // distance by config to set stop fence
       stop_line_s =
-          adc_front_edge_s + 1.0;
+          adc_front_edge_s + 0.1;
       if (std::abs(vehicle_state.linear_velocity()) <
           static_linear_velocity_epsilon) {
         stop_line_s = adc_front_edge_s;
@@ -161,6 +161,13 @@ bool Destination::SetParkingSpotStopFence(
                           StopReasonCode::STOP_REASON_DESTINATION,
                           wait_for_obstacles, "ParkingSpaceStopDecider", frame,
                           reference_line_info);
+
+//NEW ADD
+  // util::BuildStopDecision(stop_wall_id, "0", stop_line_s, 0.0,
+    //                      StopReasonCode::STOP_REASON_DESTINATION,
+      //                    wait_for_obstacles, "ParkingSpaceStopDecider", frame,
+        //                  reference_line_info); 
+
   return true;
 }
 
