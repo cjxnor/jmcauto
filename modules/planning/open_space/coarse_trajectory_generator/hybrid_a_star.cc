@@ -383,10 +383,10 @@ bool HybridAStar::GenerateSCurveSpeedAcceleration(HybridAStartResult* result) {
 
   // minimum time speed optimization
   // TODO(Jinyun): move to confs
-  const double max_forward_v = 2.0;
-  const double max_reverse_v = 1.0;
-  const double max_forward_acc = 2.0;
-  const double max_reverse_acc = 1.0;
+  const double max_forward_v = 1.0;
+  const double max_reverse_v = 0.8;
+  const double max_forward_acc = 1.0;
+  const double max_reverse_acc = 0.8;
   const double max_acc_jerk = 0.5;
   const double delta_t = 0.2;
 
