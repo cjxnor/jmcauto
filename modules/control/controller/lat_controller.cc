@@ -415,6 +415,7 @@ Status LatController::ComputeControlCommand(
   double steering_angle_diff = steering_angle_ - previous_steering_angle ;
   ADEBUG << "previous_steer_angle " << previous_steering_angle ;
   ADEBUG << "steering_angle_diff " << steering_angle_diff ;
+if(VehicleStateProvider::instance()->gear() == canbus::Chassis::GEAR_DRIVE){
 if(steering_angle_ <= -100 && debug->curvature() < -0.01){
      steering_angle_diff = common::math::Clamp(steering_angle_diff,-20.0,20.0);
   } else if(steering_angle_ > 100 && debug->curvature() > 0.01){
@@ -422,6 +423,7 @@ if(steering_angle_ <= -100 && debug->curvature() < -0.01){
   } else {
     steering_angle_diff = common::math::Clamp(steering_angle_diff,-5.0,5.0);
   }
+}
   steering_angle_ = previous_steering_angle + steering_angle_diff ;
 //  previous_steering_angle = steering_angle_ ;
   ADEBUG << "final steering_angle " << steering_angle_ ;
@@ -623,6 +625,10 @@ void LatController::ComputeLateralErrors(
   AINFO << "dx = " << dx << ",dy = " << dy << ",lateral_error =" << lateral_error ;
   debug->set_lateral_error(lateral_error);
   debug->set_ref_heading(target_point.path_point().theta());
+  if(VehicleStateProvider::instance()->gear() ==
+      canbus::Chassis::GEAR_REVERSE){
+   debug->set_ref_heading(common::math::NormalizeAngle(target_point.path_point().theta()+M_PI));
+}
       ADEBUG << "vehile_theta " << theta ;
 	      ADEBUG << "target_theta " << debug->ref_heading() ;
 	  heading_error = common::math::NormalizeAngle(theta - debug->ref_heading());
