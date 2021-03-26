@@ -56,9 +56,9 @@ DECLARE_bool(enable_steering_calibration_compensate);
 DECLARE_double(steering_calibration_coeff);
 DECLARE_double(max_abs_speed_when_stopped);
 DECLARE_double(stop_path_remain);
-DECLARE_double(steering_angle_change_rate_coeff);
-DECLARE_bool(enable_use_steering_pid) ;
-DECLARE_bool(use_preview_point);
+
+
+
 //5.5
 DECLARE_bool(reverse_heading_control);
 DECLARE_bool(trajectory_transform_to_com_reverse);
