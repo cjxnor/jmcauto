@@ -113,9 +113,9 @@ bool LatController::LoadControlConf(const ControlConf *control_conf) {
   const double mass_front = mass_fl + mass_fr;//
   const double mass_rear = mass_rl + mass_rr;
   mass_ = mass_front + mass_rear;
-
+   //车辆前端距车辆质心距离
   lf_ = wheelbase_ * (1.0 - mass_front / mass_);// mass_front越大，Lf越小
-  lr_ = wheelbase_ * (1.0 - mass_rear / mass_);
+  lr_ = wheelbase_ * (1.0 - mass_rear / mass_);//后端距质心距离
   // moment of inertia
   iz_ = lf_ * lf_ * mass_front + lr_ * lr_ * mass_rear;
   lqr_eps_ = control_conf->lat_controller_conf().eps();
@@ -273,7 +273,8 @@ Status LatController::ComputeControlCommand(
   //将planning轨迹点由后轴中心转化为车辆质心
   if ((FLAGS_trajectory_transform_to_com_reverse && vehicle_state->gear()==canbus::Chassis::GEAR_REVERSE)||
        FLAGS_trajectory_transform_to_com_drive && vehicle_state->gear()==canbus::Chassis::GEAR_DRIVE){
-    trajectory_analyzer_.TrajectoryTransformToCOM(lr_);
+        ADEBUG << "R,planning trajectory coordinate change to center of mass" ;
+        trajectory_analyzer_.TrajectoryTransformToCOM(lr_);
   }
 
   //判断档位,根据档位设置模型参数
@@ -378,6 +379,7 @@ Status LatController::ComputeControlCommand(
   AINFO << "steer_angle_feedback = " << steer_angle_feedback ;
   //计算前馈
   const double steer_angle_feedforward = ComputeFeedForward(debug->curvature());
+  steer_angle_feedforward =common::math::Clamp(steer_angle_feedforward, -100.0, 100.0);
   AINFO << "steer_angle_feedforward = " << steer_angle_feedforward ;
   // Clamp the steer angle to -100.0 to 100.0
   double steer_angle = common::math::Clamp(
@@ -411,9 +413,9 @@ Status LatController::ComputeControlCommand(
   pre_steer_angle_ = steer_angle;
  double steering_angle_ = steer_angle * steer_single_direction_max_degree_ / 100 ;
   //xian zhi liangcijisuande zhuanjiao chazhi
-  ADEBUG << "oringin steering_angle " << steering_angle_ ;
+  ADEBUG << "LQR+FeedForward steering_angle " << steering_angle_ ;
   double steering_angle_diff = steering_angle_ - previous_steering_angle ;
-  ADEBUG << "previous_steer_angle " << previous_steering_angle ;
+  ADEBUG << "Last chassis steering angle " << previous_steering_angle ;
   ADEBUG << "steering_angle_diff " << steering_angle_diff ;
 if(VehicleStateProvider::instance()->gear() == canbus::Chassis::GEAR_DRIVE){
 if(steering_angle_ <= -100 && debug->curvature() < -0.01){
@@ -426,22 +428,28 @@ if(steering_angle_ <= -100 && debug->curvature() < -0.01){
 }
   steering_angle_ = previous_steering_angle + steering_angle_diff ;
 //  previous_steering_angle = steering_angle_ ;
-  ADEBUG << "final steering_angle " << steering_angle_ ;
+     ADEBUG << "After limited steering_angle " << steering_angle_ ;
+  double steering_angle_error = 0.0 ;
+if(VehicleStateProvider::instance()->gear() == canbus::Chassis::GEAR_DRIVE){
      AINFO << "Use steering PID";
-     auto steering_angle_error = steering_angle_ - chassis->steering_percentage();
+      steering_angle_error = steering_angle_ - chassis->steering_percentage();
      //steering_angle_error = common::math::Clamp(steering_angle_error,-89.0,89.0);
-     ADEBUG << "chassis steering angle " << chassis->steering_percentage() ;
      AINFO << "steering_angle_error  = " << steering_angle_error ;
      auto steering_offset = steering_pid_controller_.Control(steering_angle_error , ts_) ;
   //   steering_offset = common::math::Clamp(steering_offset,-89.0,89.0);
      AINFO << "steering_offset = " << steering_offset ;
      steering_angle_ = steering_angle_ + steering_offset ;
-     steering_angle_error = steering_angle_ - chassis->steering_percentage();
-     steering_angle_error = common::math::Clamp(steering_angle_error,-80.0,80.0);
-     steering_angle_ = chassis->steering_percentage() + steering_angle_error ;
+}
+
+  steering_angle_error = steering_angle_ - chassis->steering_percentage();
+  steering_angle_error = common::math::Clamp(steering_angle_error,-80.0,80.0);
+  steering_angle_ = chassis->steering_percentage() + steering_angle_error ;
   steering_angle_ = common::math::Clamp(steering_angle_,-480.0,480.0);
   previous_steering_angle = chassis->steering_percentage() ;
+
+
   cmd->set_steering_angle(steering_angle_);
+  ADEBUG << "CAR speed" << VehicleStateProvider::instance()->linear_velocity() ;
   ADEBUG << "steering angle command " << steering_angle_ ;
   cmd->set_steering_rate(FLAGS_steer_angle_rate);
   const double steer_angle_lateral_contribution =
