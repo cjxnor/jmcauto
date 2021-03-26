@@ -135,7 +135,7 @@ bool Destination::SetParkingSpotStopFence(
       // TODO(Jinyun) Use constant comfortable deacceleration rather than
       // distance by config to set stop fence
       stop_line_s =
-          adc_front_edge_s + 0.1;
+          adc_front_edge_s + 0.05;
       if (std::abs(vehicle_state.linear_velocity()) <
           static_linear_velocity_epsilon) {
         stop_line_s = adc_front_edge_s;

@@ -255,7 +255,7 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
   }
   if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
     speed_cmd = std::fabs(speed_cmd);
-    speed_cmd = common::math::Clamp(speed_cmd,0.0,1.0);
+    speed_cmd = common::math::Clamp(speed_cmd,0.0,0.8);
  } else {
    speed_cmd = common::math::Clamp(speed_cmd,0.0,2.0);
  }

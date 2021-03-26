@@ -378,8 +378,13 @@ Status LatController::ComputeControlCommand(
   previous_steer_angle_feedback = steer_angle_feedback ;
   AINFO << "steer_angle_feedback = " << steer_angle_feedback ;
   //计算前馈
-  const double steer_angle_feedforward = ComputeFeedForward(debug->curvature());
-  steer_angle_feedforward =common::math::Clamp(steer_angle_feedforward, -100.0, 100.0);
+   double steer_angle_feedforward = ComputeFeedForward(debug->curvature());
+ double steer_angle_feedforward_diff = steer_angle_feedforward - previous_steer_angle_feedforward ;
+  steer_angle_feedforward_diff = common::math::Clamp(steer_angle_feedforward_diff,-20.0,20.0);
+  steer_angle_feedforward = previous_steer_angle_feedforward + steer_angle_feedforward_diff ;
+  previous_steer_angle_feedforward = steer_angle_feedforward ;
+
+  steer_angle_feedforward =common::math::Clamp(steer_angle_feedforward, -150.0, 150.0);
   AINFO << "steer_angle_feedforward = " << steer_angle_feedforward ;
   // Clamp the steer angle to -100.0 to 100.0
   double steer_angle = common::math::Clamp(
@@ -593,9 +598,16 @@ double LatController::ComputeFeedForward(double ref_curvature) const {
   double steer_angle_feedforwardterm = 0.0;
   if (VehicleStateProvider::instance()->gear() ==
       canbus::Chassis::GEAR_REVERSE) {
-    steer_angle_feedforwardterm = wheelbase_ * ref_curvature * 180 / M_PI *
-                                  steer_transmission_ratio_ /
-                                  steer_single_direction_max_degree_ * 100;
+    steer_angle_feedforwardterm =
+        (wheelbase_ * ref_curvature + kv * v * v * ref_curvature -
+         matrix_k_(0, 2) *
+             (lr_ * ref_curvature -
+              lf_ * mass_ * v * v * ref_curvature / 2 / cr_ / wheelbase_)) *
+        180 / M_PI * steer_transmission_ratio_ / steer_single_direction_max_degree_ * 100;
+
+//    steer_angle_feedforwardterm = wheelbase_ * ref_curvature * 180 / M_PI *
+//                                  steer_transmission_ratio_ /
+//                                  steer_single_direction_max_degree_ * 100;
   } else {
     steer_angle_feedforwardterm =
         (wheelbase_ * ref_curvature + kv * v * v * ref_curvature -
@@ -632,6 +644,11 @@ void LatController::ComputeLateralErrors(
   AINFO << "cos_target_heading =" << cos_target_heading << ",sin_target_heading = " << sin_target_heading ;
   AINFO << "dx = " << dx << ",dy = " << dy << ",lateral_error =" << lateral_error ;
   debug->set_lateral_error(lateral_error);
+if(VehicleStateProvider::instance()->gear() ==
+      canbus::Chassis::GEAR_REVERSE){
+ debug->set_lateral_error(lateral_error);
+}
+
   debug->set_ref_heading(target_point.path_point().theta());
   if(VehicleStateProvider::instance()->gear() ==
       canbus::Chassis::GEAR_REVERSE){
@@ -641,6 +658,11 @@ void LatController::ComputeLateralErrors(
 	      ADEBUG << "target_theta " << debug->ref_heading() ;
 	  heading_error = common::math::NormalizeAngle(theta - debug->ref_heading());
   debug->set_heading_error(heading_error);
+  if(VehicleStateProvider::instance()->gear() ==
+      canbus::Chassis::GEAR_REVERSE){
+   debug->set_heading_error(-heading_error);
+
+}
   //lateral_error_rate = linear_v * std::sin(heading_error);
  // debug->set_lateral_error_rate(lateral_error_rate);//横向误差变化率
  // heading_error_rate = angular_v - target_point.path_point().kappa() * target_point.v() ;
@@ -683,8 +705,8 @@ void LatController::ComputeLateralErrors(
   if (FLAGS_reverse_heading_control) {
     if (VehicleStateProvider::instance()->gear() ==
         canbus::Chassis::GEAR_REVERSE) {
-      lateral_error_dot = -lateral_error_dot;
-      lateral_error_dot_dot = -lateral_error_dot_dot;
+      lateral_error_dot = lateral_error_dot;
+      lateral_error_dot_dot = lateral_error_dot_dot;
     }
   }
   debug->set_lateral_error_rate(lateral_error_dot);
