@@ -15,7 +15,7 @@ query_relative_time: 0.8
 minimum_speed_protection: 0.1
 lat_controller_conf {
   ts: 0.01
-  preview_window: 10
+  preview_window: 20
   cf: 155493.663
   cr: 155493.663
   mass_fl: 520
@@ -28,9 +28,9 @@ lat_controller_conf {
   matrix_q: 100.0
   matrix_q: 65.0
   reverse_matrix_q: 20
-  reverse_matrix_q: 1
-  reverse_matrix_q: 40
-  reverse_matrix_q: 20
+  reverse_matrix_q: 10
+  reverse_matrix_q: 1000
+  reverse_matrix_q: 1000
   cutoff_freq: 10
   mean_filter_window_size: 1
   max_iteration: 50
@@ -199,7 +199,7 @@ lon_controller_conf {
   ts: 0.01
   speed_controller_input_limit: 2.0
   station_error_limit: 2.0
-  preview_window: 2
+  preview_window: 10
   standstill_acceleration: -2.0
   mean_filter_window_size : 1
   station_pid_conf {

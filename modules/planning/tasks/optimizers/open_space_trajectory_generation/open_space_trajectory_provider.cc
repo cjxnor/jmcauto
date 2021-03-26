@@ -310,6 +310,7 @@ bool OpenSpaceTrajectoryProvider::IsVehicleNearDestination(
 
 ADEBUG << "end_pose_to_world_frame.(x): " << std::setprecision(9) << end_pose_to_world_frame.x();
 ADEBUG << "end_pose_to_world_frame.(y): " << std::setprecision(9) << end_pose_to_world_frame.y();
+ADEBUG << "distance_to_vehicle: " << distance_to_vehicle;
 
   double theta_to_vehicle = std::abs(common::math::AngleDiff(
       vehicle_state.heading(), end_theta_to_world_frame));

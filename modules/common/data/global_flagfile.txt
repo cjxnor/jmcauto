@@ -156,3 +156,11 @@
 --map_dir=/jmcauto/modules/map/data/jinzong_test_3_22
 
 --map_dir=/jmcauto/modules/map/data/xiaolanchangqu_test2
+
+--map_dir=/jmcauto/modules/map/data/jinzong_test_3_22
+
+--map_dir=/jmcauto/modules/map/data/xiaolanchangqu_test2
+
+--map_dir=/jmcauto/modules/map/data/jinzong_test_3_22
+
+--map_dir=/jmcauto/modules/map/data/xiaolanchangqu_test2
