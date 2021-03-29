@@ -250,11 +250,12 @@ void OpenSpaceRoiDecider::SetParkingSpotEndPose(
       //                     parking_depth_buffer);
 
     } else {
-     end_y = vehicle_params_.back_edge_to_center() + parking_depth_buffer + 0.5;
+     end_y =
+// vehicle_params_.back_edge_to_center() + parking_depth_buffer + 0.5;
 //NEW ADD
-   //     end_y = left_down.y() - (std::max(-top_to_down_distance / 4.0,
-   //                                  vehicle_params_.back_edge_to_center()) +
-   //                            parking_depth_buffer);
+        end_y = left_down.y() - (std::max(-top_to_down_distance / 4.0,
+                                     vehicle_params_.back_edge_to_center()) +
+                               parking_depth_buffer + 0.5);
     }
   } else {
     if (parking_inwards) {
