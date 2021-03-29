@@ -388,7 +388,7 @@ bool HybridAStar::GenerateSCurveSpeedAcceleration(HybridAStartResult* result) {
   const double max_forward_acc = 1.0;
   const double max_reverse_acc = 0.8;
   const double max_acc_jerk = 0.5;
-  const double delta_t = 0.2;
+  const double delta_t = 0.1;
 
   SpeedData speed_data;
 
@@ -458,6 +458,7 @@ bool HybridAStar::GenerateSCurveSpeedAcceleration(HybridAStartResult* result) {
              << total_t;
       break;
     }
+    ADEBUG << "s:" << s[i] << " v:" << ds[i];
     speed_data.AppendSpeedPoint(s[i], delta_t * static_cast<double>(i), ds[i],
                                 dds[i], (dds[i] - dds[i - 1]) / delta_t);
     // cut the speed data when it is about to meet end condition
@@ -480,7 +481,7 @@ bool HybridAStar::GenerateSCurveSpeedAcceleration(HybridAStartResult* result) {
   HybridAStartResult combined_result;
 
   // TODO(Jinyun): move to confs
-  const double kDenseTimeResoltuion = 0.5;
+  const double kDenseTimeResoltuion = 0.1;//NEW ADD 0.5
   const double time_horizon =
       speed_data.TotalTime() + kDenseTimeResoltuion * 1.0e-6;
   if (path_data.empty()) {
@@ -505,6 +506,7 @@ bool HybridAStar::GenerateSCurveSpeedAcceleration(HybridAStartResult* result) {
     combined_result.y.push_back(path_point.y());
     combined_result.phi.push_back(path_point.theta());
     combined_result.accumulated_s.push_back(path_point.s());
+    ADEBUG << "speed_point.v:" << speed_point.v();
     if (!gear) {
       combined_result.v.push_back(-speed_point.v());
       combined_result.a.push_back(-speed_point.a());
@@ -529,6 +531,7 @@ bool HybridAStar::GenerateSCurveSpeedAcceleration(HybridAStartResult* result) {
     discrete_steer =
         gear ? std::atan(discrete_steer) : std::atan(-discrete_steer);
     combined_result.steer.push_back(discrete_steer);
+    ADEBUG << "STEER:" << discrete_steer;
   }
 
   *result = combined_result;

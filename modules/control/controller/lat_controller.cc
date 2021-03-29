@@ -668,7 +668,7 @@ if(VehicleStateProvider::instance()->gear() ==
  // heading_error_rate = angular_v - target_point.path_point().kappa() * target_point.v() ;
  // debug->set_heading_error_rate(heading_error_rate);//航向误差率  
  // debug->set_ref_heading(target_point.path_point().theta());//参考航向
-  debug->set_curvature(target_point.path_point().kappa());//参考曲率
+  debug->set_curvature(target_point.path_point().kappa()/10);//参考曲率
 
 // Estimate the heading error with look-ahead/look-back windows as feedback
   // signal for special driving scenarios

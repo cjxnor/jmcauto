@@ -364,9 +364,10 @@ void OpenSpaceTrajectoryProvider::GenerateStopTrajectory(
   static constexpr double relative_stop_time = 0.1;
   static constexpr double vEpsilon = 0.00001;
   double standstill_acceleration =
-      frame_->vehicle_state().linear_velocity() >= -vEpsilon
-          ? -FLAGS_open_space_standstill_acceleration
-          : FLAGS_open_space_standstill_acceleration;
+        frame_->vehicle_state().gear() == canbus::Chassis::GEAR_REVERSE
+//      frame_->vehicle_state().linear_velocity() >= -vEpsilon
+          ? FLAGS_open_space_standstill_acceleration
+          : -FLAGS_open_space_standstill_acceleration;
   trajectory_data->clear();
   for (size_t i = 0; i < stop_trajectory_length; i++) {
     TrajectoryPoint point;

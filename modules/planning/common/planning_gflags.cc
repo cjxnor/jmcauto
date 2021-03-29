@@ -519,7 +519,7 @@ DEFINE_double(smoother_stop_distance, 10.0,
 DEFINE_bool(enable_parallel_hybrid_a, false,
             "True to enable hybrid a* parallel implementation.");
 
-DEFINE_double(open_space_standstill_acceleration, 0.0,
+DEFINE_double(open_space_standstill_acceleration, 1.0,
               "(unit: meter/sec^2) for open space stand still at destination");
 
 DEFINE_bool(enable_dp_reference_speed, true,
