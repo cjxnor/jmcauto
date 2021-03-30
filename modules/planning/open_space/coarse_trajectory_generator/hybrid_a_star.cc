@@ -337,6 +337,7 @@ bool HybridAStar::GenerateSpeedAcceleration(HybridAStartResult* result) {
       discrete_steer = std::atan(-discrete_steer);
     }
     result->steer.push_back(discrete_steer);
+    ADEBUG << "I: " << i << " STEER: " << discrete_steer;
   }
   return true;
 }
@@ -531,7 +532,7 @@ bool HybridAStar::GenerateSCurveSpeedAcceleration(HybridAStartResult* result) {
     discrete_steer =
         gear ? std::atan(discrete_steer) : std::atan(-discrete_steer);
     combined_result.steer.push_back(discrete_steer);
-    ADEBUG << "STEER:" << discrete_steer;
+    ADEBUG << "i: " << i << " STEER:" << discrete_steer;
   }
 
   *result = combined_result;

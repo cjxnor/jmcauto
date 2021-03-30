@@ -380,7 +380,7 @@ Status LatController::ComputeControlCommand(
   //计算前馈
    double steer_angle_feedforward = ComputeFeedForward(debug->curvature());
  double steer_angle_feedforward_diff = steer_angle_feedforward - previous_steer_angle_feedforward ;
-  steer_angle_feedforward_diff = common::math::Clamp(steer_angle_feedforward_diff,-20.0,20.0);
+  steer_angle_feedforward_diff = common::math::Clamp(steer_angle_feedforward_diff,-10.0,10.0);
   steer_angle_feedforward = previous_steer_angle_feedforward + steer_angle_feedforward_diff ;
   previous_steer_angle_feedforward = steer_angle_feedforward ;
 
@@ -598,11 +598,12 @@ double LatController::ComputeFeedForward(double ref_curvature) const {
   double steer_angle_feedforwardterm = 0.0;
   if (VehicleStateProvider::instance()->gear() ==
       canbus::Chassis::GEAR_REVERSE) {
+   ADEBUG << "kappa " << ref_curvature ;
     steer_angle_feedforwardterm =
-        (wheelbase_ * ref_curvature + kv * v * v * ref_curvature -
+        (wheelbase_ * ref_curvature  + kv * v * v * ref_curvature  -
          matrix_k_(0, 2) *
-             (lr_ * ref_curvature -
-              lf_ * mass_ * v * v * ref_curvature / 2 / cr_ / wheelbase_)) *
+             (lr_ * ref_curvature  -
+              lf_ * mass_ * v * v * ref_curvature  / 2 / cr_ / wheelbase_)) *
         180 / M_PI * steer_transmission_ratio_ / steer_single_direction_max_degree_ * 100;
 
 //    steer_angle_feedforwardterm = wheelbase_ * ref_curvature * 180 / M_PI *
@@ -668,8 +669,8 @@ if(VehicleStateProvider::instance()->gear() ==
  // heading_error_rate = angular_v - target_point.path_point().kappa() * target_point.v() ;
  // debug->set_heading_error_rate(heading_error_rate);//航向误差率  
  // debug->set_ref_heading(target_point.path_point().theta());//参考航向
-  debug->set_curvature(target_point.path_point().kappa()/10);//参考曲率
-
+  debug->set_curvature(target_point.path_point().kappa());//参考曲率
+  ADEBUG << "curvature " << debug->curvature() ;
 // Estimate the heading error with look-ahead/look-back windows as feedback
   // signal for special driving scenarios
   double heading_error_feedback;
