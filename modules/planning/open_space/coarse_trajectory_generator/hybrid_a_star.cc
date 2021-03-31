@@ -328,25 +328,25 @@ bool HybridAStar::GenerateSpeedAcceleration(HybridAStartResult* result) {
     result->a.push_back(discrete_a);
   }
 
-  std::vector<std::pair<double, double>> xy_points;
-  for (size_t i = 0; i < x_size; ++i) {
-    std::pair<double, double> xy(result->x[i], result->y[i]);
-    xy_points.push_back(xy);
-  }
+//  std::vector<std::pair<double, double>> xy_points;
+//  for (size_t i = 0; i < x_size; ++i) {
+//    std::pair<double, double> xy(result->x[i], result->y[i]);
+//    xy_points.push_back(xy);
+//  }
 
   // Compute path profile
-  std::vector<double> headings;
-  std::vector<double> kappas;
-  std::vector<double> dkappas;
-  std::vector<double> accumulated_s;
-  if (DiscretePointsMath::ComputePathProfile(
-          xy_points, &headings, &accumulated_s, &kappas, &dkappas)) {
-    for (size_t i = 0; i < kappas.size(); ++i) {
-      result->steer.push_back(kappas[i]);
-      ADEBUG << "KAPPA: " << kappas[i];
-    }
-    return true;
-  }
+//  std::vector<double> headings;
+//  std::vector<double> kappas;
+//  std::vector<double> dkappas;
+//  std::vector<double> accumulated_s;
+//  if (DiscretePointsMath::ComputePathProfile(
+//          xy_points, &headings, &accumulated_s, &kappas, &dkappas)) {
+//    for (size_t i = 0; i < kappas.size() - 1; ++i) {
+//      result->steer.push_back(kappas[i * 1.4]);
+//      ADEBUG << "KAPPA: " << kappas[i];
+//    }
+//    return true;
+//  }
 
   // load steering from phi
   for (size_t i = 0; i + 1 < x_size; ++i) {

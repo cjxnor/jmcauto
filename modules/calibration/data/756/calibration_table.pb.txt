@@ -27,10 +27,10 @@ lat_controller_conf {
   matrix_q: 1.0
   matrix_q: 100.0
   matrix_q: 65.0
-  reverse_matrix_q: 20
+  reverse_matrix_q: 30
   reverse_matrix_q: 10
-  reverse_matrix_q: 80
-  reverse_matrix_q: 60
+  reverse_matrix_q: 100
+  reverse_matrix_q: 15
   cutoff_freq: 10
   mean_filter_window_size: 1
   max_iteration: 50

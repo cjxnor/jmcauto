@@ -165,16 +165,16 @@ default_task_config: {
       planner_open_space_config {
         warm_start_config {
           xy_grid_resolution: 0.2
-          phi_grid_resolution: 0.1
-          next_node_num: 10
-          step_size: 0.2
+          phi_grid_resolution: 0.05
+          next_node_num: 100
+          step_size: 0.15
           traj_forward_penalty: 1.0
           traj_back_penalty: 1.0
           traj_gear_switch_penalty: 10.0
           traj_steer_penalty: 0.0
-          traj_steer_change_penalty: 0.0
-          grid_a_star_xy_resolution: 0.2
-          node_radius: 0.4
+          traj_steer_change_penalty: 100.0
+          grid_a_star_xy_resolution: 0.15
+          node_radius: 0.9
         }
         dual_variable_warm_start_config {
           weight_d: 1.0
@@ -303,7 +303,7 @@ default_task_config: {
     heading_search_range: 0.79
     heading_track_range: 1.57
     distance_search_range: 1.0
-    heading_offset_to_midpoint: 0.75
+    heading_offset_to_midpoint: 0.5
     lateral_offset_to_midpoint: 0.3
     longitudinal_offset_to_midpoint: 0.3
     vehicle_box_iou_threshold_to_midpoint: 0.75
