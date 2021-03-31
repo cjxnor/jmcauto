@@ -670,6 +670,9 @@ if(VehicleStateProvider::instance()->gear() ==
  // debug->set_heading_error_rate(heading_error_rate);//航向误差率  
  // debug->set_ref_heading(target_point.path_point().theta());//参考航向
   debug->set_curvature(target_point.path_point().kappa());//参考曲率
+  if(VehicleStateProvider::instance()->gear() ==canbus::Chassis::GEAR_REVERSE){
+       debug->set_curvature(target_point.path_point().kappa()/2);
+  }
   ADEBUG << "curvature " << debug->curvature() ;
 // Estimate the heading error with look-ahead/look-back windows as feedback
   // signal for special driving scenarios
@@ -746,7 +749,7 @@ if(VehicleStateProvider::instance()->gear() ==
   previous_heading_acceleration_ = debug->heading_acceleration();
   previous_ref_heading_acceleration_ = debug->ref_heading_acceleration();
 
-  debug->set_curvature(target_point.path_point().kappa());
+ // debug->set_curvature(target_point.path_point().kappa());
 }
 
 //load steer_torque calibration
