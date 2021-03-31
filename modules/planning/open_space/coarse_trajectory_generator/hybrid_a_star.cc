@@ -21,6 +21,7 @@
 #include "modules/planning/open_space/coarse_trajectory_generator/hybrid_a_star.h"
 
 #include "modules/planning/math/piecewise_jerk/piecewise_jerk_speed_problem.h"
+#include "modules/planning/math/discrete_points_math.h"
 
 namespace jmc_auto {
 namespace planning {
@@ -325,6 +326,26 @@ bool HybridAStar::GenerateSpeedAcceleration(HybridAStartResult* result) {
   for (size_t i = 0; i + 1 < x_size; ++i) {
     const double discrete_a = (result->v[i + 1] - result->v[i]) / delta_t_;
     result->a.push_back(discrete_a);
+  }
+
+  std::vector<std::pair<double, double>> xy_points;
+  for (size_t i = 0; i < x_size; ++i) {
+    std::pair<double, double> xy(result->x[i], result->y[i]);
+    xy_points.push_back(xy);
+  }
+
+  // Compute path profile
+  std::vector<double> headings;
+  std::vector<double> kappas;
+  std::vector<double> dkappas;
+  std::vector<double> accumulated_s;
+  if (DiscretePointsMath::ComputePathProfile(
+          xy_points, &headings, &accumulated_s, &kappas, &dkappas)) {
+    for (size_t i = 0; i < kappas.size(); ++i) {
+      result->steer.push_back(kappas[i]);
+      ADEBUG << "KAPPA: " << kappas[i];
+    }
+    return true;
   }
 
   // load steering from phi
