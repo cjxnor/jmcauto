@@ -524,6 +524,12 @@ void LatController::UpdateState(SimpleLateralDebug *debug) {
   }
   matrix_state_(1, 0) = debug->lateral_error_rate();
   matrix_state_(3, 0) = debug->heading_error_rate();
+    ADEBUG << "lateral_error" <<debug->lateral_error();
+        ADEBUG << "lateral_error_rate" <<debug->lateral_error_rate();
+    ADEBUG << "heading_error" <<debug->heading_error();
+
+    ADEBUG << "heading_error_rate" <<debug->heading_error_rate();
+
    //用apollo原始的预瞄方法FLAGS_use_preview_point = false
   // Next elements are depending on preview window size;后四个元素取决于预瞄窗口的大小，设置的preview_window=0 ;
   for (int i = 0; i < preview_window_; ++i) {
@@ -670,9 +676,9 @@ if(VehicleStateProvider::instance()->gear() ==
  // debug->set_heading_error_rate(heading_error_rate);//航向误差率  
  // debug->set_ref_heading(target_point.path_point().theta());//参考航向
   debug->set_curvature(target_point.path_point().kappa());//参考曲率
-  if(VehicleStateProvider::instance()->gear() ==canbus::Chassis::GEAR_REVERSE){
-       debug->set_curvature(target_point.path_point().kappa()/2);
-  }
+//  if(VehicleStateProvider::instance()->gear() ==canbus::Chassis::GEAR_REVERSE  ){
+//       debug->set_curvature(target_point.path_point().kappa()/2);
+//  }
   ADEBUG << "curvature " << debug->curvature() ;
 // Estimate the heading error with look-ahead/look-back windows as feedback
   // signal for special driving scenarios
@@ -709,7 +715,7 @@ if(VehicleStateProvider::instance()->gear() ==
   if (FLAGS_reverse_heading_control) {
     if (VehicleStateProvider::instance()->gear() ==
         canbus::Chassis::GEAR_REVERSE) {
-      lateral_error_dot = lateral_error_dot;
+      lateral_error_dot = -lateral_error_dot;
       lateral_error_dot_dot = lateral_error_dot_dot;
     }
   }
