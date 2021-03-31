@@ -71,6 +71,7 @@ cc_library(
         "//modules/planning/common:planning_gflags",
         "//modules/planning/math/piecewise_jerk:piecewise_jerk_speed_problem",
         "//modules/planning/proto:planner_open_space_config_proto",
+        "//modules/planning/math:discrete_points_math",
     ],
 )
 
