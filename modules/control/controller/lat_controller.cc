@@ -670,12 +670,25 @@ if(VehicleStateProvider::instance()->gear() ==
    debug->set_heading_error(-heading_error);
 
 }
+  debug->set_curvature(target_point.path_point().kappa());//参考曲率
+  
+  if(VehicleStateProvider::instance()->gear() ==canbus::Chassis::GEAR_REVERSE && debug->curvature()<0 ){
+       double kappa_diff = 0.0 ;
+       kappa_diff = debug->curvature() - previous_kappa;
+       ADEBUG << "kappa " << debug->curvature() << "previous_kappa " << previous_kappa << " kappa_diff " << kappa_diff ;
+       kappa_diff = common::math::Clamp(kappa_diff,-0.1,0.1);
+       if (kappa_diff < -0.05) {
+         kappa_diff = 0.0 ;
+       }
+       debug->set_curvature(previous_kappa + kappa_diff);
+  }
+  previous_kappa = debug->curvature() ;
   //lateral_error_rate = linear_v * std::sin(heading_error);
  // debug->set_lateral_error_rate(lateral_error_rate);//横向误差变化率
  // heading_error_rate = angular_v - target_point.path_point().kappa() * target_point.v() ;
  // debug->set_heading_error_rate(heading_error_rate);//航向误差率  
  // debug->set_ref_heading(target_point.path_point().theta());//参考航向
-  debug->set_curvature(target_point.path_point().kappa());//参考曲率
+
 //  if(VehicleStateProvider::instance()->gear() ==canbus::Chassis::GEAR_REVERSE  ){
 //       debug->set_curvature(target_point.path_point().kappa()/2);
 //  }
