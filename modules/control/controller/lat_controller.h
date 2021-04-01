@@ -223,6 +223,7 @@ class LatController : public Controller {
   double steering_torque_ = 0.0 ; 
   PIDController steering_pid_controller_ ; //转向PID定义
   double previous_steering_angle = 0.0 ;
+  double previous_kappa = 0.0 ;
   //double current_trajectory_timestamp_ = -1.0;
 
   //5.5
