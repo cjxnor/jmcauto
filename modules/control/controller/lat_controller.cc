@@ -451,7 +451,9 @@ if(VehicleStateProvider::instance()->gear() == canbus::Chassis::GEAR_DRIVE){
   steering_angle_ = chassis->steering_percentage() + steering_angle_error ;
   steering_angle_ = common::math::Clamp(steering_angle_,-480.0,480.0);
   previous_steering_angle = chassis->steering_percentage() ;
-
+  if(VehicleStateProvider::instance()->gear() == canbus::Chassis::GEAR_REVERSE){
+     steering_angle_ = lateral_error_filter_.Update(steering_angle_);
+}
 
   cmd->set_steering_angle(steering_angle_);
   ADEBUG << "CAR speed" << VehicleStateProvider::instance()->linear_velocity() ;
@@ -519,8 +521,6 @@ void LatController::UpdateState(SimpleLateralDebug *debug) {
   } else {
     matrix_state_(0, 0) = debug->lateral_error();
     matrix_state_(2, 0) = debug->heading_error();
-    ADEBUG << "lateral_error" <<debug->lateral_error();
-    ADEBUG << "heading_error" <<debug->heading_error();
   }
   matrix_state_(1, 0) = debug->lateral_error_rate();
   matrix_state_(3, 0) = debug->heading_error_rate();
@@ -672,13 +672,14 @@ if(VehicleStateProvider::instance()->gear() ==
 }
   debug->set_curvature(target_point.path_point().kappa());//参考曲率
   
-  if(VehicleStateProvider::instance()->gear() ==canbus::Chassis::GEAR_REVERSE && debug->curvature()<0 ){
+  if(VehicleStateProvider::instance()->gear() ==canbus::Chassis::GEAR_REVERSE ){
        double kappa_diff = 0.0 ;
        kappa_diff = debug->curvature() - previous_kappa;
        ADEBUG << "kappa " << debug->curvature() << "previous_kappa " << previous_kappa << " kappa_diff " << kappa_diff ;
-       kappa_diff = common::math::Clamp(kappa_diff,-0.1,0.1);
-       if (kappa_diff < -0.05) {
+       kappa_diff = common::math::Clamp(kappa_diff,-0.05,0.05);
+       if (debug->curvature() > -0.15 && debug->curvature() < 0 && kappa_diff <= 0 ) {
          kappa_diff = 0.0 ;
+         ADEBUG << "Limited finnal point kappa";
        }
        debug->set_curvature(previous_kappa + kappa_diff);
   }
@@ -728,7 +729,7 @@ if(VehicleStateProvider::instance()->gear() ==
   if (FLAGS_reverse_heading_control) {
     if (VehicleStateProvider::instance()->gear() ==
         canbus::Chassis::GEAR_REVERSE) {
-      lateral_error_dot = -lateral_error_dot;
+      lateral_error_dot = lateral_error_dot;
       lateral_error_dot_dot = lateral_error_dot_dot;
     }
   }
@@ -748,6 +749,12 @@ if(VehicleStateProvider::instance()->gear() ==
                               target_point.v());
   debug->set_heading_error_rate(debug->heading_rate() -
                                 debug->ref_heading_rate());
+if (VehicleStateProvider::instance()->gear() ==
+      canbus::Chassis::GEAR_REVERSE) {
+  debug->set_heading_error_rate(-(debug->heading_rate() -
+                                debug->ref_heading_rate()));
+ 
+ } 
 
   debug->set_heading_acceleration(
       (debug->heading_rate() - previous_heading_rate_) / ts_);
