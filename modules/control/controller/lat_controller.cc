@@ -449,11 +449,12 @@ if(VehicleStateProvider::instance()->gear() == canbus::Chassis::GEAR_DRIVE){
   steering_angle_error = steering_angle_ - chassis->steering_percentage();
   steering_angle_error = common::math::Clamp(steering_angle_error,-80.0,80.0);
   steering_angle_ = chassis->steering_percentage() + steering_angle_error ;
+  ADEBUG << "chassis angle + steering_angle_error" << chassis->steering_percentage() << "," << steering_angle_error ;
   steering_angle_ = common::math::Clamp(steering_angle_,-480.0,480.0);
   previous_steering_angle = chassis->steering_percentage() ;
-  if(VehicleStateProvider::instance()->gear() == canbus::Chassis::GEAR_REVERSE){
-     steering_angle_ = lateral_error_filter_.Update(steering_angle_);
-}
+//  if(VehicleStateProvider::instance()->gear() == canbus::Chassis::GEAR_REVERSE){
+//     steering_angle_ = lateral_error_filter_.Update(steering_angle_);
+//}
 
   cmd->set_steering_angle(steering_angle_);
   ADEBUG << "CAR speed" << VehicleStateProvider::instance()->linear_velocity() ;
@@ -605,16 +606,16 @@ double LatController::ComputeFeedForward(double ref_curvature) const {
   if (VehicleStateProvider::instance()->gear() ==
       canbus::Chassis::GEAR_REVERSE) {
    ADEBUG << "kappa " << ref_curvature ;
-    steer_angle_feedforwardterm =
-        (wheelbase_ * ref_curvature  + kv * v * v * ref_curvature  -
-         matrix_k_(0, 2) *
-             (lr_ * ref_curvature  -
-              lf_ * mass_ * v * v * ref_curvature  / 2 / cr_ / wheelbase_)) *
-        180 / M_PI * steer_transmission_ratio_ / steer_single_direction_max_degree_ * 100;
+//    steer_angle_feedforwardterm =
+//        (wheelbase_ * ref_curvature  + kv * v * v * ref_curvature  -
+//         matrix_k_(0, 2) *
+//             (lr_ * ref_curvature  -
+//              lf_ * mass_ * v * v * ref_curvature  / 2 / cr_ / wheelbase_)) *
+//        180 / M_PI * steer_transmission_ratio_ / steer_single_direction_max_degree_ * 100;
 
-//    steer_angle_feedforwardterm = wheelbase_ * ref_curvature * 180 / M_PI *
-//                                  steer_transmission_ratio_ /
-//                                  steer_single_direction_max_degree_ * 100;
+    steer_angle_feedforwardterm = wheelbase_ * ref_curvature * 180 / M_PI *
+                                  steer_transmission_ratio_ /
+                                  steer_single_direction_max_degree_ * 100;
   } else {
     steer_angle_feedforwardterm =
         (wheelbase_ * ref_curvature + kv * v * v * ref_curvature -
