@@ -224,15 +224,15 @@ bool ReedShepp::CSC(const double x, const double y, const double phi,
     return false;
   }
 
-//  RSPParam LSL4_param;
-//  LSL(-x, -y, phi, &LSL4_param);
-//  double LSL4_lengths[3] = {-LSL4_param.t, -LSL4_param.u, -LSL4_param.v};
-//  char LSL4_types[] = "RSR";
-//  if (LSL4_param.flag &&
-//      !SetRSP(3, LSL4_lengths, LSL4_types, all_possible_paths)) {
-//    ADEBUG << "Fail at SetRSP with LSL4_param";
-//    return false;
-//  }
+  RSPParam LSL4_param;
+  LSL(-x, -y, phi, &LSL4_param);
+  double LSL4_lengths[3] = {-LSL4_param.t, -LSL4_param.u, -LSL4_param.v};
+  char LSL4_types[] = "RSR";
+  if (LSL4_param.flag &&
+      !SetRSP(3, LSL4_lengths, LSL4_types, all_possible_paths)) {
+    ADEBUG << "Fail at SetRSP with LSL4_param";
+    return false;
+  }
 
   RSPParam LSR1_param;
   LSR(x, y, phi, &LSR1_param);
