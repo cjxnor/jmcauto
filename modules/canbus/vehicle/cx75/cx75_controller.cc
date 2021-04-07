@@ -937,7 +937,7 @@ namespace jmc_auto
           AINFO << "The current driving mode does not need to set steer.";
           return;
         }
-        // AINFO << "SteerTorque��" << angle;
+         AERROR << "SteerTorque��" << angle;
         // ipm_0x245_245_->set_ipm_laneassit_torquereq(angle);
         // ipm_0x245_245_->set_ipm_laneassit_torquevalidity(Ipm_0x245_245::IPM_LANEASSIT_TORQUEVALIDITY_VALID);
 		// if (chassis_.eps_epspamsts()==1)
@@ -1117,6 +1117,7 @@ namespace jmc_auto
                  {
                    AERROR << "eps erro";
                    pam_0x270_270_->set_pam_cmdepssts(Pam_0x270_270::PAM_CMDEPSSTS_NO_REQUEST);
+				   AERROR <<"chassis_.steering_percentage:"<<chassis_.steering_percentage();
                  }
                }
 

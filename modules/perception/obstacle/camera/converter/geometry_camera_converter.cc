@@ -59,10 +59,12 @@ bool GeometryCameraConverter::Convert(
     Eigen::Vector2f mass_center_pixel = Eigen::Vector2f::Zero();
     if (obj->trunc_height < 0.25f) {
       // No truncation on 2D height
+      ADEBUG << "object_id::" << obj-> id; 
       ConvertSingle(obj->height, obj->width, obj->length, deg_alpha, upper_left,
                     lower_right, false, &distance, &mass_center_pixel);
     } else if (obj->trunc_width < 0.25f && obj->trunc_height > 0.25f) {
       // 2D height truncation and no width truncation
+      ADEBUG << "object_id::" << obj-> id;
       ConvertSingle(obj->height, obj->width, obj->length, deg_alpha, upper_left,
                     lower_right, true, &distance, &mass_center_pixel);
     } else {
@@ -163,7 +165,7 @@ bool GeometryCameraConverter::ConvertSingle(
   //20210401 Find lowest line of object on image and caculate distance in real-world axis
   static const float camera_angle = 0.0;  //need camera extrinsic calibration
   static const float camera_height = 1.4;  //need camera extrinsic calibration
-  float focal_length;  //need camera intrinsic calibration
+  float focal_length = 2.8;  //need camera intrinsic calibration
   float focal_length_x = camera_model_.get_focal_length_x();  //from camera intrinsic calibration
   float focal_length_y = camera_model_.get_focal_length_y();  //from camera intrinsic calibration
 
@@ -202,7 +204,7 @@ bool GeometryCameraConverter::ConvertSingle(
     }
     lowest_point_left = camera_model_.project(corners[low_point_id_1] + middle_v);
     lowest_point_right = camera_model_.project(corners[low_point_id_2] + middle_v);
-    
+
     if(lowest_point_left.x() > lowest_point_right.x()){
     Eigen::Vector2f exchange_point = lowest_point_left;
     lowest_point_left = lowest_point_right;
@@ -225,6 +227,7 @@ bool GeometryCameraConverter::ConvertSingle(
 
   ADEBUG<<"real_distance_x:"<<real_distance_x<<"real_distance_y:"<<real_distance_y;
   //*distance = (real_distance_x^2 + real_distance_y^2)^0.5;
+  //*distance = real_distance_x;
   //20210401
   
   float max_pixel_x = std::numeric_limits<float>::min();

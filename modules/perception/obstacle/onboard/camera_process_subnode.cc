@@ -129,6 +129,13 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
   } else {
     img = cv::imread(FLAGS_image_file_path, CV_LOAD_IMAGE_COLOR);
   }
+  //20210407 flip img because of camera rotation
+  cv::Point center(img.cols/2,img.rows/2);
+	double angle = 180.0;
+	double scale = 1.0;
+	cv::Mat rotMat = getRotationMatrix2D(center,angle,scale);
+	cv::warpAffine(img,img,rotMat,img.size());
+  //20210407
   cv::resize(img, img, cv::Size(1920, 1080), 0, 0);
   result_vis = img.clone();
   std::vector<std::shared_ptr<VisualObject>> objects;
@@ -233,9 +240,7 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
     std::cout<<"object corner1:x:"<<x_min<<"y:"<<y_min<<std::endl;
     std::cout<<"object corner2:x:"<<x_max<<"y:"<<y_max<<std::endl;
     cv::rectangle(result_vis,cvPoint(x_min,y_min),cvPoint(x_max,y_max),cv::Scalar(0,255,255),1,1,0);
-    //CvFont font;
-    //cvInitFont(&font,CV_FONT_HERSHEY_COMPLEX,1.0,1.0,0,2,8);
-    cv::putText(result_vis,std::to_string(objects[i]-> id),cvPoint(x_min,y_min),cv::FONT_HERSHEY_PLAIN,1,cvScalar(0,255,255),1,8,false);
+    cv::putText(result_vis,std::to_string(objects[i]-> id),cvPoint(x_min,y_min),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),1,8,false);
   }
   cv::string out_path;
   out_path = "test_result/result_vis_"+std::to_string(count)+".jpg";
