@@ -206,11 +206,12 @@ bool GeometryCameraConverter::ConvertSingle(
 
   gamma_angle = atan((pixel_distance_y * focal_length_y)/(focal_length * focal_length));
   beta_angle = gamma_angle + camera_angle;
-  
-  real_distance_y = camera_height/tan(beta_angle);
-  real_distance_x = (camera_height*pixel_distance_x*focal_length_x/focal_length)/(sin(beta_angle)*pow((pow(pixel_distance_y*focal_length_y,2)+pow(focal_length,2)),0.5));
+  real_distance_y.push_back(camera_height/tan(beta_angle));
+  real_distance_x.push_back((camera_height*pixel_distance_x*focal_length_x/focal_length)/(sin(beta_angle)*pow((pow(pixel_distance_y*focal_length_y,2)+pow(focal_length,2)),0.5)));
+  //real_distance_y = camera_height/tan(beta_angle);
+  //real_distance_x = (camera_height*pixel_distance_x*focal_length_x)/(sin(beta_angle)*pow((pow(pixel_distance_y*focal_length_y,2)+pow(focal_length,2)),0.5));
 
-  ADEBUG << "real_distance_x:"  << real_distance_x << "real_distance_y:" << real_distance_y;
+  ADEBUG<<"real_distance_x:"<<real_distance_x[0]<<"real_distance_y:"<<real_distance_y[0];
   //*distance = (real_distance_x^2 + real_distance_y^2)^0.5;
   //*distance = real_distance_x;
   //20210401
