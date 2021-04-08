@@ -639,15 +639,17 @@ void LatController::ComputeLateralErrors(
 
   // TrajectoryPoint target_point = trajectory_analyzer.QueryNearestPointByPosition(x, y);
  // ADEBUG << "use apollo methed" ;
-  auto target_point = trajectory_analyzer.QueryMatchedPathPoint(x, y);
-  const double dx = x - target_point.path_point().x();
-  const double dy = y - target_point.path_point().y();
+  auto target_point = trajectory_analyzer.QueryMatchedPathPoint(x, y);//PathPoint
+//  const double dx = x - target_point.path_point.x();
+//  const double dy = y - target_point.path_point().y();
+  const double dx = x - target_point.x();
+  const double dy = y - target_point.y();
 
   AINFO << "x point: " << x << " y point: " << y;
   AINFO << "match point information : " << target_point.ShortDebugString();
 
- const double cos_target_heading = std::cos(target_point.path_point().theta()+M_PI);
-  const double sin_target_heading = std::sin(target_point.path_point().theta()+M_PI);
+ const double cos_target_heading = std::cos(target_point.theta()+M_PI);
+  const double sin_target_heading = std::sin(target_point.theta()+M_PI);
 
   lateral_error =cos_target_heading * dy - sin_target_heading * dx;
   AINFO << "cos_target_heading =" << cos_target_heading << ",sin_target_heading = " << sin_target_heading ;
@@ -658,10 +660,10 @@ if(VehicleStateProvider::instance()->gear() ==
  debug->set_lateral_error(lateral_error);
 }
 
-  debug->set_ref_heading(target_point.path_point().theta());
+  debug->set_ref_heading(target_point.theta());
   if(VehicleStateProvider::instance()->gear() ==
       canbus::Chassis::GEAR_REVERSE){
-   debug->set_ref_heading(common::math::NormalizeAngle(target_point.path_point().theta()+M_PI));
+   debug->set_ref_heading(common::math::NormalizeAngle(target_point.theta()+M_PI));
 }
       ADEBUG << "vehile_theta " << theta ;
 	      ADEBUG << "target_theta " << debug->ref_heading() ;
@@ -672,7 +674,7 @@ if(VehicleStateProvider::instance()->gear() ==
    debug->set_heading_error(-heading_error);
 
 }
-  debug->set_curvature(target_point.path_point().kappa());//参考曲率
+  debug->set_curvature(target_point.kappa());//参考曲率
   
   if(VehicleStateProvider::instance()->gear() ==canbus::Chassis::GEAR_REVERSE ){
        double kappa_diff = 0.0 ;
@@ -708,8 +710,8 @@ if(VehicleStateProvider::instance()->gear() ==
         lookahead_station_ /
             (std::max(std::fabs(linear_v), 0.1) * std::cos(debug->heading_error())));
     heading_error_feedback = common::math::NormalizeAngle(
-        debug->heading_error() + target_point.path_point().theta() -
-        lookahead_point.path_point().theta());
+        debug->heading_error() + target_point.theta() -
+        lookahead_point.theta());
   }
   debug->set_heading_error_feedback(heading_error_feedback);
 
@@ -748,7 +750,7 @@ if(VehicleStateProvider::instance()->gear() ==
   } else {
     debug->set_heading_rate(angular_v);
   }
-  debug->set_ref_heading_rate(target_point.path_point().kappa() *
+  debug->set_ref_heading_rate(target_point.kappa() *
                               target_point.v());
   ADEBUG << "angular_v" << debug->heading_rate() << ",ref_heading_rate " << debug->ref_heading_rate() ;
   debug->set_heading_error_rate(debug->heading_rate() -

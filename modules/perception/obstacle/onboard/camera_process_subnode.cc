@@ -201,7 +201,7 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
   //camera_to_car_adj_ = camera_to_car_adj_ * car2world_trans;
   //camera_to_car_ = camera_to_car_ * car2world_trans;
   //20210310
-
+  /*
   //20210319 transform visual object from car to world
   for (size_t i = 0; i < objects.size(); ++i) {
     std::shared_ptr<VisualObject> vobj = objects[i];
@@ -215,6 +215,7 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
             << vobj->center;
   }
   //20210319
+  */
 
   std::shared_ptr<SensorObjects> out_objs(new SensorObjects);
   out_objs->timestamp = timestamp;
@@ -240,7 +241,7 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
     std::cout<<"object corner1:x:"<<x_min<<"y:"<<y_min<<std::endl;
     std::cout<<"object corner2:x:"<<x_max<<"y:"<<y_max<<std::endl;
     cv::rectangle(result_vis,cvPoint(x_min,y_min),cvPoint(x_max,y_max),cv::Scalar(0,255,255),1,1,0);
-    cv::putText(result_vis,std::to_string(objects[i]-> id),cvPoint(x_min,y_min),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),1,8,false);
+    cv::putText(result_vis,std::to_string(objects[i]-> id),cvPoint(x_min,y_min),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
   }
   cv::string out_path;
   out_path = "test_result/result_vis_"+std::to_string(count)+".jpg";
