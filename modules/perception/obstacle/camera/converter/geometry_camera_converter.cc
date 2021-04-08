@@ -163,30 +163,15 @@ bool GeometryCameraConverter::ConvertSingle(
   Eigen::Matrix<float, 2, 1> center_pixel = camera_model_.project(middle_v);
 
   //20210401 Find lowest line of object on image and caculate distance in real-world axis
-  static const float camera_angle = 0.0;  //need camera extrinsic calibration
-  static const float camera_height = 1.4;  //need camera extrinsic calibration
-  float focal_length = 2.8;  //need camera intrinsic calibration
-  float focal_length_x = camera_model_.get_focal_length_x();  //from camera intrinsic calibration
-  float focal_length_y = camera_model_.get_focal_length_y();  //from camera intrinsic calibration
-
-  ADEBUG<<"focal_length_x:"<<focal_length_x<<"focal_length_y"<<focal_length_y;
-
-  float gamma_angle;
-  float beta_angle;
-  float pixel_distance_x;
-  float pixel_distance_y;
-  float real_distance_x;
-  float real_distance_y;
-  Eigen::Vector2f lowest_point_left;
-  Eigen::Vector2f lowest_point_right;
-  Eigen::Vector2f ground_point;
+  focal_length_x = camera_model_.get_focal_length_x();  //from camera intrinsic calibration
+  focal_length_y = camera_model_.get_focal_length_y();  //from camera intrinsic calibration
+  //ADEBUG<<"focal_length_x:"<<focal_length_x<<"focal_length_y:"<<focal_length_y;
   float low_y_1 = std::numeric_limits<float>::min();
   float low_y_2 = std::numeric_limits<float>::min();
   float exchange_y = 0.0;
   size_t low_point_id_1 = 0;
   size_t low_point_id_2 = 0;
   size_t exchange_id = 0;
-
   for (size_t i = 0; i < corners.size(); ++i) {
     Eigen::Vector2f point_2d = camera_model_.project(corners[i] + middle_v);
     
@@ -219,13 +204,13 @@ bool GeometryCameraConverter::ConvertSingle(
   pixel_distance_x = ground_point.x() - 1920/2;
   pixel_distance_y = ground_point.y() - 1080/2;
 
-  gamma_angle = atan(pixel_distance_y * focal_length_y/focal_length);
+  gamma_angle = atan((pixel_distance_y * focal_length_y)/(focal_length * focal_length));
   beta_angle = gamma_angle + camera_angle;
-
+  
   real_distance_y = camera_height/tan(beta_angle);
-  real_distance_x = (camera_height*pixel_distance_x*focal_length_x)/(sin(beta_angle)*pow((pow(pixel_distance_y*focal_length_y,2)+pow(focal_length,2)),0.5));
+  real_distance_x = (camera_height*pixel_distance_x*focal_length_x/focal_length)/(sin(beta_angle)*pow((pow(pixel_distance_y*focal_length_y,2)+pow(focal_length,2)),0.5));
 
-  ADEBUG<<"real_distance_x:"<<real_distance_x<<"real_distance_y:"<<real_distance_y;
+  ADEBUG << "real_distance_x:"  << real_distance_x << "real_distance_y:" << real_distance_y;
   //*distance = (real_distance_x^2 + real_distance_y^2)^0.5;
   //*distance = real_distance_x;
   //20210401

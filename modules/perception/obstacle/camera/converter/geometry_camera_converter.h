@@ -56,6 +56,7 @@ class GeometryCameraConverter : public BaseCameraConverter {
 
   std::string Name() const override;
 
+
  private:
   bool LoadCameraIntrinsics(const std::string &file_path);
 
@@ -101,6 +102,23 @@ class GeometryCameraConverter : public BaseCameraConverter {
   static const int kMaxDistanceSearchDepth_ = 10;
   static const int kMaxCenterDirectionSearchDepth_ = 5;
 
+  //20210401 Find lowest line of object on image and caculate distance in real-world axis
+  const float camera_angle = 0.0;  //need camera extrinsic calibration
+  const float camera_height = 1.4;  //need camera extrinsic calibration
+  const float focal_length = 2.8;  //need camera intrinsic calibration
+  float focal_length_x;  //from camera intrinsic calibration
+  float focal_length_y;  //from camera intrinsic calibration
+
+  float gamma_angle;
+  float beta_angle;
+  float pixel_distance_x;
+  float pixel_distance_y;
+  float real_distance_x;
+  float real_distance_y;
+  Eigen::Vector2f lowest_point_left;
+  Eigen::Vector2f lowest_point_right;
+  Eigen::Vector2f ground_point;
+  //20210401
   geometry_camera_converter_config::ModelConfigs config_;
 
   DISALLOW_COPY_AND_ASSIGN(GeometryCameraConverter);
