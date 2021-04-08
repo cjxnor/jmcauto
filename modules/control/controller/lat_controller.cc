@@ -636,9 +636,10 @@ void LatController::ComputeLateralErrors(
    double lateral_error = 0.0 ;
    double heading_error_rate = 0.0 ;
    double lateral_error_rate = 0.0 ;
-   TrajectoryPoint target_point = trajectory_analyzer.QueryNearestPointByPosition(x, y);
-  ADEBUG << "use apollo methed" ;
- // target_point = trajectory_analyzer.QueryNearestPointByPosition(x, y);
+
+  // TrajectoryPoint target_point = trajectory_analyzer.QueryNearestPointByPosition(x, y);
+ // ADEBUG << "use apollo methed" ;
+  auto target_point = trajectory_analyzer.QueryMatchedPathPoint(x, y);
   const double dx = x - target_point.path_point().x();
   const double dy = y - target_point.path_point().y();
 
