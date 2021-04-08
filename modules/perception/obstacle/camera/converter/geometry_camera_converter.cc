@@ -172,6 +172,8 @@ bool GeometryCameraConverter::ConvertSingle(
   size_t low_point_id_1 = 0;
   size_t low_point_id_2 = 0;
   size_t exchange_id = 0;
+  real_distance_x.clear();
+  real_distance_y.clear();
   for (size_t i = 0; i < corners.size(); ++i) {
     Eigen::Vector2f point_2d = camera_model_.project(corners[i] + middle_v);
     
@@ -203,10 +205,13 @@ bool GeometryCameraConverter::ConvertSingle(
 
   pixel_distance_x = ground_point.x() - 1920/2;
   pixel_distance_y = ground_point.y() - 1080/2;
-
-  gamma_angle = atan((pixel_distance_y * focal_length_y)/(focal_length * focal_length));
+  ADEBUG<<"ground_point.x:"<<ground_point.x()<<"ground_point.y"<<ground_point.y();
+  gamma_angle = atan(pixel_distance_y /(focal_length_y*focal_length));
+  ADEBUG<<"gamma_angle:"<<gamma_angle<<"tan_gamma:"<<tan(gamma_angle);
   beta_angle = gamma_angle + camera_angle;
-  real_distance_y.push_back(camera_height/tan(beta_angle));
+  ADEBUG<<"tan_beta"<<tan(beta_angle);
+  real_distance_y.push_back(ground_point.y());
+  //real_distance_y.push_back(camera_height/tan(beta_angle));
   real_distance_x.push_back((camera_height*pixel_distance_x*focal_length_x/focal_length)/(sin(beta_angle)*pow((pow(pixel_distance_y*focal_length_y,2)+pow(focal_length,2)),0.5)));
   //real_distance_y = camera_height/tan(beta_angle);
   //real_distance_x = (camera_height*pixel_distance_x*focal_length_x)/(sin(beta_angle)*pow((pow(pixel_distance_y*focal_length_y,2)+pow(focal_length,2)),0.5));
