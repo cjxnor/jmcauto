@@ -55,6 +55,10 @@ class GeometryCameraConverter : public BaseCameraConverter {
   bool Convert(std::vector<std::shared_ptr<VisualObject>> *objects) override;
 
   std::string Name() const override;
+  //20210408 Add return distance function
+  float get_real_distance_x(int i) override {return real_distance_x[i];}
+  float get_real_distance_y(int i) override {return real_distance_y[i];}
+  //20210408
 
 
  private:
@@ -113,8 +117,8 @@ class GeometryCameraConverter : public BaseCameraConverter {
   float beta_angle;
   float pixel_distance_x;
   float pixel_distance_y;
-  float real_distance_x;
-  float real_distance_y;
+  std::vector<float> real_distance_x;
+  std::vector<float> real_distance_y;
   Eigen::Vector2f lowest_point_left;
   Eigen::Vector2f lowest_point_right;
   Eigen::Vector2f ground_point;
