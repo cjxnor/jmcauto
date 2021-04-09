@@ -424,7 +424,7 @@ Status LatController::ComputeControlCommand(
   ADEBUG << "steering_angle_diff " << steering_angle_diff ;
 if(VehicleStateProvider::instance()->gear() == canbus::Chassis::GEAR_DRIVE){
 if(steering_angle_ <= -100 && debug->curvature() < -0.01){
-     steering_angle_diff = common::math::Clamp(steering_angle_diff,-20.0,20.0);
+     steering_angle_diff = common::math::Clamp(steering_angle_diff,-40.0,40.0);
   } else if(steering_angle_ > 100 && debug->curvature() > 0.01){
     steering_angle_diff = common::math::Clamp(steering_angle_diff,-5.0,100.0);
   } else {
@@ -447,7 +447,7 @@ if(VehicleStateProvider::instance()->gear() == canbus::Chassis::GEAR_DRIVE){
 }
 
   steering_angle_error = steering_angle_ - chassis->steering_percentage();
-  steering_angle_error = common::math::Clamp(steering_angle_error,-80.0,80.0);
+  steering_angle_error = common::math::Clamp(steering_angle_error,-40.0,40.0);
   steering_angle_ = chassis->steering_percentage() + steering_angle_error ;
   ADEBUG << "chassis angle + steering_angle_error" << chassis->steering_percentage() << "," << steering_angle_error ;
   steering_angle_ = common::math::Clamp(steering_angle_,-480.0,480.0);
@@ -641,7 +641,7 @@ void LatController::ComputeLateralErrors(
      const auto &preview_xy = VehicleStateProvider::instance()->EstimateFuturePosition(ts_*preview_window_);
       auto d_theta = linear_v * std::tan(debug->steering_position()) / wheelbase_ ;
       auto preview_theta = theta + d_theta * ts_ * preview_window_ ;
-      double dx = x - target_point.path_point.x();
+      double dx = x - target_point.path_point().x();
       double dy = y - target_point.path_point().y();
       double cos_target_heading = std::cos(target_point.path_point().theta());
       double sin_target_heading = std::sin(target_point.path_point().theta());

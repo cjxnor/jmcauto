@@ -24,12 +24,12 @@ lat_controller_conf {
   mass_rr: 520
   eps: 0.1
   matrix_q: 10.0
-  matrix_q: 1.0
+  matrix_q: 10.0
   matrix_q: 100.0
-  matrix_q: 65.0
-  reverse_matrix_q: 20
+  matrix_q: 80.0
   reverse_matrix_q: 10
-  reverse_matrix_q: 50
+  reverse_matrix_q: 10
+  reverse_matrix_q: 5
   reverse_matrix_q: 10
   cutoff_freq: 10
   mean_filter_window_size: 1

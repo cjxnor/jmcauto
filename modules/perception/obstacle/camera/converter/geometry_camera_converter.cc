@@ -217,7 +217,7 @@ bool GeometryCameraConverter::ConvertSingle(
   ADEBUG<<"tan_beta"<<tan(beta_angle);
   //real_distance_y.push_back(ground_point.y());
   real_distance_y.push_back(camera_height/tan(beta_angle));
-  real_distance_x.push_back((camera_height*pixel_distance_x*focal_length_x/focal_length)/(sin(beta_angle)*pow((pow(pixel_distance_y*focal_length_y,2)+pow(focal_length,2)),0.5)));
+  real_distance_x.push_back((camera_height*pixel_distance_x*focal_length/focal_length_x)/(sin(beta_angle)*pow((pow(pixel_distance_y*focal_length/focal_length_y,2)+pow(focal_length,2)),0.5)));
   //real_distance_y = camera_height/tan(beta_angle);
   //real_distance_x = (camera_height*pixel_distance_x*focal_length_x)/(sin(beta_angle)*pow((pow(pixel_distance_y*focal_length_y,2)+pow(focal_length,2)),0.5));
 
