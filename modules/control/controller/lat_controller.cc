@@ -636,55 +636,46 @@ void LatController::ComputeLateralErrors(
    double lateral_error = 0.0 ;
    double heading_error_rate = 0.0 ;
    double lateral_error_rate = 0.0 ;
-   const auto &preview_xy = VehicleStateProvider::instance()->EstimateFuturePosition(ts_*preview_window_);
+    //直行时匹配最近点为参考点
+     TrajectoryPoint target_point = trajectory_analyzer.QueryNearestPointByPosition(x,y);
+     const auto &preview_xy = VehicleStateProvider::instance()->EstimateFuturePosition(ts_*preview_window_);
       auto d_theta = linear_v * std::tan(debug->steering_position()) / wheelbase_ ;
       auto preview_theta = theta + d_theta * ts_ * preview_window_ ;
-      TrajectoryPoint target_point = trajectory_analyzer.QueryNearestPointByPosition(preview_xy.x(), preview_xy.y());
+      double dx = x - target_point.path_point.x();
+      double dy = y - target_point.path_point().y();
+      double cos_target_heading = std::cos(target_point.path_point().theta());
+      double sin_target_heading = std::sin(target_point.path_point().theta());
+      // 倒车时前几个点曲率很小，采用预瞄，预估未来ts_*preview_window_时间后的 车辆位置
+ if(VehicleStateProvider::instance()->gear() ==
+      canbus::Chassis::GEAR_REVERSE){
+      target_point = trajectory_analyzer.QueryNearestPointByPosition(preview_xy.x(), preview_xy.y());
+      dx = preview_xy.x() - target_point.path_point().x();
+      dy = preview_xy.y() - target_point.path_point().y(); 
+      cos_target_heading = std::cos(target_point.path_point().theta()+M_PI);
+      sin_target_heading = std::sin(target_point.path_point().theta()+M_PI);
+    }
 //   TrajectoryPoint target_point = trajectory_analyzer.QueryNearestPointByPosition(x, y);
- // ADEBUG << "use apollo methed" ;
 //  auto target_point_kappa = trajectory_analyzer.QueryMatchedPathPoint(x, y);//PathPoint
-//  const double dx = x - target_point.path_point.x();
-//  const double dy = y - target_point.path_point().y();
-    double dx = preview_xy.x() - target_point.path_point().x();
-    double dy = preview_xy.y() - target_point.path_point().y(); 
-  AINFO << "x point: " << x << " y point: " << y;
-  AINFO << "match point information : " << target_point.ShortDebugString();
+     AINFO << "x point: " << x << " y point: " << y;
+     AINFO << "match point information : " << target_point.ShortDebugString();
+     const double es = dx * cos_target_heading + dy * sin_target_heading ;
+     lateral_error =cos_target_heading * dy - sin_target_heading * dx;
+     AINFO << "cos_target_heading =" << cos_target_heading << ",sin_target_heading = " << sin_target_heading ;
+     AINFO << "dx = " << dx << ",dy = " << dy << ",lateral_error =" << lateral_error ;
+     debug->set_lateral_error(lateral_error);
+     debug->set_ref_heading(target_point.path_point().theta());
+     heading_error = common::math::NormalizeAngle(theta - debug->ref_heading());
+     debug->set_heading_error(heading_error);
+     if(VehicleStateProvider::instance()->gear() ==canbus::Chassis::GEAR_REVERSE){
+         debug->set_lateral_error(lateral_error);
+         debug->set_ref_heading(common::math::NormalizeAngle(target_point.path_point().theta()+M_PI));
 
-  double cos_target_heading = std::cos(target_point.path_point().theta());
-  double sin_target_heading = std::sin(target_point.path_point().theta());
-if(VehicleStateProvider::instance()->gear() ==
-      canbus::Chassis::GEAR_REVERSE){
-    cos_target_heading = std::cos(target_point.path_point().theta()+M_PI);
-    sin_target_heading = std::sin(target_point.path_point().theta()+M_PI);
-}
-
-const double es = dx * cos_target_heading + dy * sin_target_heading ;
-  lateral_error =cos_target_heading * dy - sin_target_heading * dx;
-  AINFO << "cos_target_heading =" << cos_target_heading << ",sin_target_heading = " << sin_target_heading ;
-  AINFO << "dx = " << dx << ",dy = " << dy << ",lateral_error =" << lateral_error ;
-  debug->set_lateral_error(lateral_error);
-if(VehicleStateProvider::instance()->gear() ==
-      canbus::Chassis::GEAR_REVERSE){
- debug->set_lateral_error(lateral_error);
-}
-
-  debug->set_ref_heading(target_point.path_point().theta());
-  if(VehicleStateProvider::instance()->gear() ==
-      canbus::Chassis::GEAR_REVERSE){
-   debug->set_ref_heading(common::math::NormalizeAngle(target_point.path_point().theta()+M_PI));
-}
+         heading_error = common::math::NormalizeAngle(preview_theta - (debug->ref_heading()+target_point.path_point().kappa()*es));
+         debug->set_heading_error(heading_error);
+    }
       ADEBUG << "vehile_theta " << theta ;
-	      ADEBUG << "target_theta " << debug->ref_heading() ;
-//	  heading_error = common::math::NormalizeAngle(theta - debug->ref_heading());
-   heading_error = common::math::NormalizeAngle(preview_theta - (debug->ref_heading()+target_point.path_point().kappa()*es));
-  debug->set_heading_error(heading_error);
-  if(VehicleStateProvider::instance()->gear() ==
-      canbus::Chassis::GEAR_REVERSE){
-   debug->set_heading_error(heading_error);
-
-}
-  debug->set_curvature(target_point.path_point().kappa());//参考曲率
-  
+	    ADEBUG << "target_theta " << debug->ref_heading() ;
+      debug->set_curvature(target_point.path_point().kappa());//参考曲率
   if(VehicleStateProvider::instance()->gear() ==canbus::Chassis::GEAR_REVERSE ){
        double kappa_diff = 0.0 ;
        kappa_diff = debug->curvature() - previous_kappa;
@@ -693,20 +684,10 @@ if(VehicleStateProvider::instance()->gear() ==
       if (debug->curvature() > -0.04 && debug->curvature() < 0 ) {
          kappa_diff = 0.0 ;
          ADEBUG << "Limited finnal point kappa";
-       
 //       debug->set_curvature(0.1*target_point.path_point().kappa());
-  }
+    }
   }
   previous_kappa = debug->curvature() ;
-  //lateral_error_rate = linear_v * std::sin(heading_error);
- // debug->set_lateral_error_rate(lateral_error_rate);//横向误差变化率
- // heading_error_rate = angular_v - target_point.path_point().kappa() * target_point.v() ;
- // debug->set_heading_error_rate(heading_error_rate);//航向误差率  
- // debug->set_ref_heading(target_point.path_point().theta());//参考航向
-
-//  if(VehicleStateProvider::instance()->gear() ==canbus::Chassis::GEAR_REVERSE  ){
-//       debug->set_curvature(target_point.path_point().kappa()/2);
-//  }
   ADEBUG << "curvature " << debug->curvature() ;
 // Estimate the heading error with look-ahead/look-back windows as feedback
   // signal for special driving scenarios
