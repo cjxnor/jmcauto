@@ -248,8 +248,8 @@ void Planning::OnTimer(const ros::TimerEvent&) {
     return;
   }
   
-   count_++;
-   ADEBUG << "COUNT:" << count_;
+  // count_++;
+  // ADEBUG << "COUNT:" << count_;
   if(count_ > 30){
     CheckParkingSpace();
   }

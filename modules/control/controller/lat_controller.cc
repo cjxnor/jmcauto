@@ -422,32 +422,32 @@ Status LatController::ComputeControlCommand(
   double steering_angle_diff = steering_angle_ - previous_steering_angle ;
   ADEBUG << "Last chassis steering angle " << previous_steering_angle ;
   ADEBUG << "steering_angle_diff " << steering_angle_diff ;
-if(VehicleStateProvider::instance()->gear() == canbus::Chassis::GEAR_DRIVE){
-if(steering_angle_ <= -100 && debug->curvature() < -0.01){
-     steering_angle_diff = common::math::Clamp(steering_angle_diff,-40.0,40.0);
-  } else if(steering_angle_ > 100 && debug->curvature() > 0.01){
-    steering_angle_diff = common::math::Clamp(steering_angle_diff,-5.0,100.0);
-  } else {
-    steering_angle_diff = common::math::Clamp(steering_angle_diff,-5.0,5.0);
-  }
-}
+//if(VehicleStateProvider::instance()->gear() == canbus::Chassis::GEAR_DRIVE){
+//if(steering_angle_ <= -100 && debug->curvature() < -0.01){
+//     steering_angle_diff = common::math::Clamp(steering_angle_diff,-80.0,80.0);
+//  } else if(steering_angle_ > 100 && debug->curvature() > 0.01){
+//    steering_angle_diff = common::math::Clamp(steering_angle_diff,-80.0,100.0);
+//  } else {
+//    steering_angle_diff = common::math::Clamp(steering_angle_diff,-5.0,5.0);
+//  }
+//}
   steering_angle_ = previous_steering_angle + steering_angle_diff ;
 //  previous_steering_angle = steering_angle_ ;
      ADEBUG << "After limited steering_angle " << steering_angle_ ;
   double steering_angle_error = 0.0 ;
-if(VehicleStateProvider::instance()->gear() == canbus::Chassis::GEAR_DRIVE){
-     AINFO << "Use steering PID";
-      steering_angle_error = steering_angle_ - chassis->steering_percentage();
+//if(VehicleStateProvider::instance()->gear() == canbus::Chassis::GEAR_DRIVE){
+//     AINFO << "Use steering PID";
+//      steering_angle_error = steering_angle_ - chassis->steering_percentage();
      //steering_angle_error = common::math::Clamp(steering_angle_error,-89.0,89.0);
-     AINFO << "steering_angle_error  = " << steering_angle_error ;
-     auto steering_offset = steering_pid_controller_.Control(steering_angle_error , ts_) ;
+//     AINFO << "steering_angle_error  = " << steering_angle_error ;
+//     auto steering_offset = steering_pid_controller_.Control(steering_angle_error , ts_) ;
   //   steering_offset = common::math::Clamp(steering_offset,-89.0,89.0);
-     AINFO << "steering_offset = " << steering_offset ;
-     steering_angle_ = steering_angle_ + steering_offset ;
-}
+//     AINFO << "steering_offset = " << steering_offset ;
+//     steering_angle_ = steering_angle_ + steering_offset ;
+//}
 
   steering_angle_error = steering_angle_ - chassis->steering_percentage();
-  steering_angle_error = common::math::Clamp(steering_angle_error,-40.0,40.0);
+  steering_angle_error = common::math::Clamp(steering_angle_error,-60.0,60.0);
   steering_angle_ = chassis->steering_percentage() + steering_angle_error ;
   ADEBUG << "chassis angle + steering_angle_error" << chassis->steering_percentage() << "," << steering_angle_error ;
   steering_angle_ = common::math::Clamp(steering_angle_,-480.0,480.0);
@@ -530,10 +530,10 @@ void LatController::UpdateState(SimpleLateralDebug *debug) {
     ADEBUG << "heading_error" <<debug->heading_error();
 
     ADEBUG << "heading_error_rate" <<debug->heading_error_rate();
-
+  int preview_window_d = 10 ;
    //用apollo原始的预瞄方法FLAGS_use_preview_point = false
   // Next elements are depending on preview window size;后四个元素取决于预瞄窗口的大小，设置的preview_window=0 ;
-  for (int i = 0; i < preview_window_; ++i) {
+  for (int i = 0; i < preview_window_d; ++i) {
   //  AINFO << "lat use preview_window, lat preview_window size is :" << preview_window_ ;
     const double preview_time = ts_ * (i + 1);
     const auto preview_point =
