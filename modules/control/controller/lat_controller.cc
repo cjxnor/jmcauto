@@ -531,9 +531,14 @@ void LatController::UpdateState(SimpleLateralDebug *debug) {
 
     ADEBUG << "heading_error_rate" <<debug->heading_error_rate();
   int preview_window_d = 10 ;
+   if(VehicleStateProvider::instance()->gear() ==
+      canbus::Chassis::GEAR_REVERSE){
+    preview_window_d = preview_window_ ;
+}
+   ADEBUG << "preview window " << preview_window_d ;
    //用apollo原始的预瞄方法FLAGS_use_preview_point = false
   // Next elements are depending on preview window size;后四个元素取决于预瞄窗口的大小，设置的preview_window=0 ;
-  for (int i = 0; i < preview_window_d; ++i) {
+  for (int i = 0; i < preview_window_; ++i) {
   //  AINFO << "lat use preview_window, lat preview_window size is :" << preview_window_ ;
     const double preview_time = ts_ * (i + 1);
     const auto preview_point =
@@ -684,7 +689,7 @@ void LatController::ComputeLateralErrors(
       if (debug->curvature() > -0.04 && debug->curvature() < 0 ) {
          kappa_diff = 0.0 ;
          ADEBUG << "Limited finnal point kappa";
-//       debug->set_curvature(0.1*target_point.path_point().kappa());
+       debug->set_curvature(0.1*target_point.path_point().kappa());
     }
   }
   previous_kappa = debug->curvature() ;

@@ -29,8 +29,8 @@ lat_controller_conf {
   matrix_q: 70.0
   reverse_matrix_q: 10
   reverse_matrix_q: 10
-  reverse_matrix_q: 5
   reverse_matrix_q: 10
+  reverse_matrix_q: 5
   cutoff_freq: 10
   mean_filter_window_size: 1
   max_iteration: 50
@@ -225,10 +225,10 @@ lon_controller_conf {
   }
   switch_speed: 20.0
   reverse_station_pid_conf {
-    integrator_enable: true
+    integrator_enable: false
     integrator_saturation_level: 0.5
-    kp: 0.1
-    ki: 0.01
+    kp: 0.08
+    ki: 0.0
     kd: 0.0
   }
   reverse_speed_pid_conf {

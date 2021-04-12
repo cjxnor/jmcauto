@@ -75,13 +75,13 @@ bool Destination::CheckParkingSpotPreStop(
       id.set_id(target_parking_spot_id_);
       target_parking_spot_ptr = hdmap->GetParkingSpaceById(id);
       // 金融厂区地图停车位
-      Vec2d left_bottom_point = target_parking_spot_ptr->polygon().points().at(3);
-      Vec2d right_bottom_point = target_parking_spot_ptr->polygon().points().at(2);
+      //Vec2d left_bottom_point = target_parking_spot_ptr->polygon().points().at(3);
+      //Vec2d right_bottom_point = target_parking_spot_ptr->polygon().points().at(2);
 
 
       // 晶众厂区地图停车位
-      // Vec2d left_bottom_point = target_parking_spot_ptr->polygon().points().at(1);
-      // Vec2d right_bottom_point = target_parking_spot_ptr->polygon().points().at(2);
+       Vec2d left_bottom_point = target_parking_spot_ptr->polygon().points().at(1);
+       Vec2d right_bottom_point = target_parking_spot_ptr->polygon().points().at(2);
 
       // Vec2d left_bottom_point =
       //     target_parking_spot_ptr->polygon().points().at(1);
