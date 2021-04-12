@@ -230,7 +230,7 @@ default_task_config: {
             mumps_mem_percent: 6000
             mumps_pivtol: 1e-06
             ipopt_max_iter: 1000
-            ipopt_tol: 0.0001
+            ipopt_tol: 0.001
             ipopt_acceptable_constr_viol_tol: 0.1
             ipopt_min_hessian_perturbation: 1e-12
             ipopt_jacobian_regularization_value: 1e-07
@@ -295,7 +295,7 @@ default_task_config: {
 default_task_config: {
   task_type: OPEN_SPACE_TRAJECTORY_PARTITION
   open_space_trajectory_partition_config {
-    gear_shift_max_t: 3.0
+    gear_shift_max_t: 2.0
     gear_shift_unit_t: 0.02
     gear_shift_period_duration: 2.0
     interpolated_pieces_num: 10
@@ -307,7 +307,7 @@ default_task_config: {
     lateral_offset_to_midpoint: 0.3
     longitudinal_offset_to_midpoint: 0.3
     vehicle_box_iou_threshold_to_midpoint: 0.75
-    linear_velocity_threshold_on_ego: 0.2
+    linear_velocity_threshold_on_ego: 0.4
   }
 }
 default_task_config: {

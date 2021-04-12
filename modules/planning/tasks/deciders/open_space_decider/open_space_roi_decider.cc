@@ -250,11 +250,13 @@ void OpenSpaceRoiDecider::SetParkingSpotEndPose(
       //                     parking_depth_buffer);
 
     } else {
-     end_y =  vehicle_params_.back_edge_to_center() + parking_depth_buffer + 0.8;
+  //   end_y =  vehicle_params_.back_edge_to_center() + parking_depth_buffer + 0.8;
 //NEW ADD
-  //      end_y = left_down.y() - (std::max(-top_to_down_distance / 4.0,
-  //                                   vehicle_params_.back_edge_to_center()) +
-  //                             parking_depth_buffer + 1.5);
+       ADEBUG << "end_Position 2";
+       end_y = left_down.y() - parking_depth_buffer;
+//(std::max(-top_to_down_distance / 4.0,
+//                                     vehicle_params_.back_edge_to_center()) +
+//                               parking_depth_buffer);
     }
   } else {
     if (parking_inwards) {
@@ -265,8 +267,9 @@ void OpenSpaceRoiDecider::SetParkingSpotEndPose(
    //                                 vehicle_params_.front_edge_to_center()) +
    //                        parking_depth_buffer);
     } else {
+      ADEBUG << "end_position 4";
       end_y = left_down.y() + (vehicle_params_.back_edge_to_center() +
-                           parking_depth_buffer + 1.5);
+                           parking_depth_buffer);
 //NEW ADD
 //left_down.y() + (std::max(top_to_down_distance / 4.0,
   //                                   vehicle_params_.back_edge_to_center()) +
@@ -282,8 +285,7 @@ void OpenSpaceRoiDecider::SetParkingSpotEndPose(
     end_pose->push_back(parking_spot_heading);
   } else {
     end_pose->push_back(
-        common::math::NormalizeAngle(parking_spot_heading));
-  // + 2*M_PI));
+        common::math::NormalizeAngle(parking_spot_heading + M_PI));
   }
   end_pose->push_back(0.0);
 
@@ -1282,16 +1284,16 @@ bool OpenSpaceRoiDecider::GetParkingSpot(Frame *const frame,
   // left or right of the parking lot is decided when viewing the parking spot
   // open upward
   // 金融厂区地图停车位
-  Vec2d left_top = target_parking_spot->polygon().points().at(0);
-  Vec2d left_down = target_parking_spot->polygon().points().at(3);
-  Vec2d right_down = target_parking_spot->polygon().points().at(2);
-  Vec2d right_top = target_parking_spot->polygon().points().at(1);
+  //Vec2d left_top = target_parking_spot->polygon().points().at(0);
+  //Vec2d left_down = target_parking_spot->polygon().points().at(3);
+  //Vec2d right_down = target_parking_spot->polygon().points().at(2);
+  //Vec2d right_top = target_parking_spot->polygon().points().at(1);
 
 // 晶众厂区地图停车位
-  // Vec2d left_top = target_parking_spot->polygon().points().at(0);
-  // Vec2d left_down = target_parking_spot->polygon().points().at(1);
-  // Vec2d right_down = target_parking_spot->polygon().points().at(2);
-  // Vec2d right_top = target_parking_spot->polygon().points().at(3);
+   Vec2d left_top = target_parking_spot->polygon().points().at(0);
+   Vec2d left_down = target_parking_spot->polygon().points().at(1);
+   Vec2d right_down = target_parking_spot->polygon().points().at(2);
+   Vec2d right_top = target_parking_spot->polygon().points().at(3);
 
   std::array<Vec2d, 4> parking_vertices{left_top, left_down, right_down,
                                         right_top};
@@ -1382,13 +1384,13 @@ bool OpenSpaceRoiDecider::CheckDistanceToParkingSpot(
     const hdmap::Path &nearby_path,
     const hdmap::ParkingSpaceInfoConstPtr &target_parking_spot) {
     // 金融厂区地图停车位
-  Vec2d left_bottom_point = target_parking_spot->polygon().points().at(3);
-  Vec2d right_bottom_point = target_parking_spot->polygon().points().at(2);
+  //Vec2d left_bottom_point = target_parking_spot->polygon().points().at(3);
+  //Vec2d right_bottom_point = target_parking_spot->polygon().points().at(2);
 
 
 // 晶众厂区地图停车位
-  // Vec2d left_bottom_point = target_parking_spot->polygon().points().at(1);
-  // Vec2d right_bottom_point = target_parking_spot->polygon().points().at(2);
+   Vec2d left_bottom_point = target_parking_spot->polygon().points().at(1);
+   Vec2d right_bottom_point = target_parking_spot->polygon().points().at(2);
 
 
   // Vec2d left_bottom_point = target_parking_spot->polygon().points().at(0);
@@ -1721,16 +1723,16 @@ void OpenSpaceRoiDecider::GetParkSpotFromMap(
   // left or right of the parking lot is decided when viewing the parking spot
   // open upward
   // 金融厂区地图停车位
-  Vec2d left_top = parking_lot->polygon().points().at(0);
-  Vec2d left_down = parking_lot->polygon().points().at(3);
-  Vec2d right_down = parking_lot->polygon().points().at(2);
-  Vec2d right_top = parking_lot->polygon().points().at(1);
+  //Vec2d left_top = parking_lot->polygon().points().at(0);
+  //Vec2d left_down = parking_lot->polygon().points().at(3);
+  //Vec2d right_down = parking_lot->polygon().points().at(2);
+  //Vec2d right_top = parking_lot->polygon().points().at(1);
 
 // 晶众厂区地图停车位
-  // Vec2d left_top = parking_lot->polygon().points().at(0);
-  // Vec2d left_down = parking_lot->polygon().points().at(1);
-  // Vec2d right_down = parking_lot->polygon().points().at(2);
-  // Vec2d right_top = parking_lot->polygon().points().at(3);
+   Vec2d left_top = parking_lot->polygon().points().at(0);
+   Vec2d left_down = parking_lot->polygon().points().at(1);
+   Vec2d right_down = parking_lot->polygon().points().at(2);
+   Vec2d right_top = parking_lot->polygon().points().at(3);
 
 
   // Vec2d left_top = parking_lot->polygon().points().at(3);
