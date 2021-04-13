@@ -208,8 +208,8 @@ default_task_config: {
           weight_steer_rate: 3.0
           weight_a_rate: 2.5
           weight_x: 2.3
-          weight_y: 0.7
-          weight_phi: 1.5
+          weight_y: 2.7
+          weight_phi: 10.5
           weight_v: 0.0
           weight_steer_stitching: 1.75
           weight_a_stitching: 3.25
@@ -284,7 +284,7 @@ default_task_config: {
           delta_t: 0.2
         }
         delta_t: 0.5
-        is_near_destination_threshold: 0.2
+        is_near_destination_threshold: 0.1
         enable_check_parallel_trajectory: false
         enable_linear_interpolation: false
         is_near_destination_theta_threshold: 0.08
