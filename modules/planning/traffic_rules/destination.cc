@@ -118,7 +118,7 @@ bool Destination::SetParkingSpotStopFence(
   const double adc_front_edge_s = reference_line_info->AdcSlBoundary().end_s();
   const VehicleState& vehicle_state = frame->vehicle_state();
   double stop_line_s = 0.0;
-  double stop_distance_to_target = 9.0;
+  double stop_distance_to_target = 8.0;
   double static_linear_velocity_epsilon = 1.0e-2;
   CHECK_GE(stop_distance_to_target, 1.0e-8);
   double target_vehicle_offset = target_s - adc_front_edge_s;

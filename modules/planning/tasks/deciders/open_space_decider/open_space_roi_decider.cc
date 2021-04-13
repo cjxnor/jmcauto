@@ -1246,6 +1246,36 @@ bool OpenSpaceRoiDecider::GetParkingSpot(Frame *const frame,
       LaneSegment(nearest_lane, nearest_lane->accumulate_s().front(),
                   nearest_lane->accumulate_s().back());
   std::vector<LaneSegment> segments_vector;
+  //NEW ADD 如果车位在前继车道上则需要加上前继车道
+  double distance = vehicle_lane_s;
+  auto pre_nearest_lane = nearest_lane;
+  while(distance < 10){
+    int pre_lanes_num = pre_nearest_lane->lane().predecessor_id_size();
+    if(pre_lanes_num != 0){
+      for(int i = 0; i < pre_lanes_num; ++i){
+        auto pre_lane_id = pre_nearest_lane->lane().predecessor_id(i);
+        auto pre_lane = hdmap_->GetLaneById(pre_lane_id);
+        if(pre_lane->lane().turn() == 0){
+          LaneSegment pre_lanesegment =
+                LaneSegment(pre_lane, pre_lane->accumulate_s().front(),
+                            pre_lane->accumulate_s().back());
+          segments_vector.push_back(pre_lanesegment);
+          pre_nearest_lane = pre_lane;
+          distance +=  pre_lane->accumulate_s().back();
+          break;
+        }else if(i == pre_lanes_num -1){
+          pre_lanes_num = 0;
+        } 
+      }
+    }
+    if(pre_lanes_num == 0){
+      break;
+    }
+  }
+  if(segments_vector.size() > 1){
+    std::reverse(segments_vector.begin(), segments_vector.end());
+  }  
+
   int next_lanes_num = nearest_lane->lane().successor_id_size();
   if (next_lanes_num != 0) {
     for (int i = 0; i < next_lanes_num; ++i) {
