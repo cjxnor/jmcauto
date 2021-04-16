@@ -175,29 +175,30 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
   //20210310 add - Get car to world trans
   const double query_time = message.header.stamp.toSec();
   ros::Time query_stamp(query_time);
+  ADEBUG << "query_time:"<<query_time;
   const auto& tf2_buffer = common::adapter::AdapterManager::Tf2Buffer();
   const double kTf2BuffSize = 20 / 1000.0;
   std::string err_msg;
-  if (!tf2_buffer.canTransform("novatel",
-                               "short_camera", query_stamp,
+  if (!tf2_buffer.canTransform("world",
+                               "novatel", query_stamp,
                                ros::Duration(kTf2BuffSize), &err_msg)) {
-    AERROR << "Cannot transform frame: " << "novatel"
-           << " to frame " << "short_camera"
+    AERROR << "Cannot transform frame: " << "world"
+           << " to frame " << "novatel"
            << " , err: " << err_msg
            << ". Frames: " << tf2_buffer.allFramesAsString();
   }
   geometry_msgs::TransformStamped transform_stamped;
   try {
     transform_stamped = tf2_buffer.lookupTransform(
-        "novatel", "short_camera", query_stamp);
+        "world", "novatel", query_stamp);
   } catch (tf2::TransformException& ex) {
     AERROR << "Exception: " << ex.what();
   }
   Eigen::Affine3d affine_camera_3d;
   tf::transformMsgToEigen(transform_stamped.transform, affine_camera_3d);
-  Eigen::Matrix4d car2world_trans = affine_camera_3d.matrix();
-  ADEBUG << "get " << "novatel" << " to "
-         << "short_camera" << " trans: " << car2world_trans;
+  car2world_trans = affine_camera_3d.matrix();
+  ADEBUG << "get " << "world" << " to "
+         << "novatel" << " trans: " << car2world_trans;
   //camera_to_car_adj_ = camera_to_car_adj_ * car2world_trans;
   //camera_to_car_ = camera_to_car_ * car2world_trans;
   //20210310
@@ -238,11 +239,10 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
     y_min = objects[i]-> upper_left.y();
     x_max = objects[i]-> lower_right.x();
     y_max = objects[i]-> lower_right.y();
-    std::cout<<"object corner1:x:"<<x_min<<"y:"<<y_min<<std::endl;
-    std::cout<<"object corner2:x:"<<x_max<<"y:"<<y_max<<std::endl;
     cv::rectangle(result_vis,cvPoint(x_min,y_min),cvPoint(x_max,y_max),cv::Scalar(0,255,255),1,1,0);
-    cv::putText(result_vis,std::to_string(objects[i]-> id),cvPoint(x_min,y_min),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
-    cv::putText(result_vis,std::to_string(converter_->get_real_distance_x(i)),cvPoint(x_max,y_min),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
+    //cv::circle(result_vis, point, 4, cv::Scalar(0, 0, 255));
+    cv::putText(result_vis,std::to_string(converter_->get_real_distance_y(i)),cvPoint(x_min,y_min),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
+    cv::putText(result_vis,std::to_string(converter_->get_real_distance_x(i)),cvPoint(x_min,y_max),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
   }
   cv::string out_path;
   out_path = "test_result/result_vis_"+std::to_string(count)+".jpg";
@@ -311,8 +311,8 @@ void CameraProcessSubnode::VisualObjToSensorObj(
   (*sensor_objects)->sensor_id = device_id_;
   (*sensor_objects)->seq_num = seq_num_;
 
-  (*sensor_objects)->sensor2world_pose_static = camera_to_car_;
-  (*sensor_objects)->sensor2world_pose = camera_to_car_adj_;
+  (*sensor_objects)->sensor2world_pose_static = camera_to_car_ * car2world_trans;
+  (*sensor_objects)->sensor2world_pose = camera_to_car_adj_ * car2world_trans;
 
   ((*sensor_objects)->camera_frame_supplement).reset(new CameraFrameSupplement);
 

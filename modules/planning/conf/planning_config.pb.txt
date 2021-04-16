@@ -183,10 +183,10 @@ default_task_config: {
             mumps_mem_percent: 6000
             mumps_pivtol: 1e-06
             ipopt_max_iter: 100
-            ipopt_tol: 1e-05
+            ipopt_tol: 1e-03
             ipopt_acceptable_constr_viol_tol: 0.1
-            ipopt_min_hessian_perturbation: 1e-12
-            ipopt_jacobian_regularization_value: 1e-07
+            ipopt_min_hessian_perturbation: 1e-06
+            ipopt_jacobian_regularization_value: 1e-04
             ipopt_print_timing_statistics: "yes"
             ipopt_alpha_for_y: "min"
             ipopt_recalc_y: "yes"
@@ -320,10 +320,10 @@ default_task_config: {
     enable_perception_obstacles: true
     parking_depth_buffer: 0.2
     roi_line_segment_min_angle: 0.15
-    roi_line_segment_length: 1.0
+    roi_line_segment_length: 0.2
     perception_obstacle_filtering_distance: 1000.0
     perception_obstacle_buffer: 0.0
-    curb_heading_tangent_change_upper_limit: 0.4
+    curb_heading_tangent_change_upper_limit: 0.15
   }
 }
 default_task_config: {

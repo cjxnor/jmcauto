@@ -114,6 +114,7 @@ class CameraProcessSubnode : public Subnode {
   // Always available, but retreat to static one if flag is false
   bool adjusted_extrinsics_ = false;
   Eigen::Matrix4d camera_to_car_adj_;
+  Eigen::Matrix4d car2world_trans;
 
   // Publish to Peception Protobuf and ROS topic
   bool pb_obj_ = false;  // Objects

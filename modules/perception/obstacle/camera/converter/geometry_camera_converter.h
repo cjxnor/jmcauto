@@ -59,7 +59,10 @@ class GeometryCameraConverter : public BaseCameraConverter {
   float get_real_distance_x(int i) override {return real_distance_x[i];}
   float get_real_distance_y(int i) override {return real_distance_y[i];}
   //20210408
-
+  
+  //20210414 Add return corners
+  Eigen::Vector3f get_corners(int i) override {return corners_[i];}
+  //20210414
 
  private:
   bool LoadCameraIntrinsics(const std::string &file_path);
