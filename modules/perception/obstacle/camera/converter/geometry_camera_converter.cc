@@ -169,6 +169,7 @@ bool GeometryCameraConverter::ConvertSingle(
   focal_length_x = camera_model_.get_focal_length_x();  //from camera intrinsic calibration
   focal_length_y = camera_model_.get_focal_length_y();  //from camera intrinsic calibration
   //ADEBUG<<"focal_length_x:"<<focal_length_x<<"focal_length_y:"<<focal_length_y;
+  /*
   float low_y_1 = std::numeric_limits<float>::min();
   float low_y_2 = std::numeric_limits<float>::min();
   float exchange_y = 0.0;
@@ -203,7 +204,7 @@ bool GeometryCameraConverter::ConvertSingle(
   }
   
   //ground_point.x() = (lowest_point_left.x()+lowest_point_right.x())/2;
-  //ground_point.y() = (lowest_point_left.y()+lowest_point_right.y())/2;
+  //ground_point.y() = (lowest_point_left.y()+lowest_point_right.y())/2;*/
 
   ground_point.x() = (lower_right.x() + upper_left.x())/2;
   ground_point.y() = lower_right.y();

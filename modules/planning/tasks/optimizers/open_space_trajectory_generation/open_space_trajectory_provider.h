@@ -62,15 +62,21 @@ class OpenSpaceTrajectoryProvider : public TrajectoryOptimizer {
 
   void GenerateTrajectoryThread();
 
+//NEW ADD 该函数新增个参数
   bool IsVehicleNearDestination(const common::VehicleState& vehicle_state,
                                 const std::vector<double>& end_pose,
                                 double rotate_angle,
-                                const common::math::Vec2d& translate_origin);
+                                const common::math::Vec2d& translate_origin,
+                                std::vector<double>* end_pose_to_world);
 
   bool IsVehicleStopDueToFallBack(const bool is_on_fallback,
                                   const common::VehicleState& vehicle_state);
 
   void GenerateStopTrajectory(DiscretizedTrajectory* const trajectory_data);
+
+//NEW ADD
+  void GenerateStraightLineTrajectory(DiscretizedTrajectory* const trajectory_data, 
+                                      const std::vector<double>& end_pose_to_world);
 
   void LoadResult(DiscretizedTrajectory* const trajectory_data);
 
@@ -95,6 +101,8 @@ class OpenSpaceTrajectoryProvider : public TrajectoryOptimizer {
   std::atomic<bool> data_ready_{false};
   std::atomic<bool> trajectory_error_{false};
   std::atomic<bool> trajectory_skipped_{false};
+  //NEW ADD
+  std::atomic<bool> is_straightline_trajectory_{false};
   std::mutex open_space_mutex_;
 };
 

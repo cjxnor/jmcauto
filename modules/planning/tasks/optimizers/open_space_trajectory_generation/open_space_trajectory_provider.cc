@@ -142,6 +142,10 @@ Status OpenSpaceTrajectoryProvider::Process() {
   // Get open_space_info from current frame
   const auto& open_space_info = frame_->open_space_info();
 
+    //NEW ADD
+    std::vector<double> end_pose_to_world;
+
+
   if (FLAGS_enable_open_space_planner_thread) {
     ADEBUG << "Open space plan in multi-threads mode";
 
@@ -168,10 +172,17 @@ Status OpenSpaceTrajectoryProvider::Process() {
     // Check vehicle state
     if (IsVehicleNearDestination(
             vehicle_state, open_space_info.open_space_end_pose(),
-            open_space_info.origin_heading(), open_space_info.origin_point())) {
+            open_space_info.origin_heading(), open_space_info.origin_point(),
+            &end_pose_to_world)) {
       GenerateStopTrajectory(trajectory_data);
       is_generation_thread_stop_.store(true);
       return Status(ErrorCode::OK, "Vehicle is near to destination");
+    }
+
+    //NEW ADD  添加剩余直线轨迹
+    if(is_straightline_trajectory_){
+      GenerateStraightLineTrajectory(trajectory_data, end_pose_to_world);
+      return Status::OK();
     }
 
     // Check if trajectory updated
@@ -233,7 +244,7 @@ Status OpenSpaceTrajectoryProvider::Process() {
 
     // Check vehicle state
     if (IsVehicleNearDestination(vehicle_state, end_pose, rotate_angle,
-                                 translate_origin)) {
+                                 translate_origin, &end_pose_to_world)) {
       GenerateStopTrajectory(trajectory_data);
       return Status(ErrorCode::OK, "Vehicle is near to destination");
     }
@@ -292,7 +303,7 @@ void OpenSpaceTrajectoryProvider::GenerateTrajectoryThread() {
 bool OpenSpaceTrajectoryProvider::IsVehicleNearDestination(
     const common::VehicleState& vehicle_state,
     const std::vector<double>& end_pose, double rotate_angle,
-    const Vec2d& translate_origin) {
+    const Vec2d& translate_origin, std::vector<double>* end_pose_to_world) {
   CHECK_EQ(end_pose.size(), 4);
   Vec2d end_pose_to_world_frame = Vec2d(end_pose[0], end_pose[1]);
 
@@ -338,6 +349,16 @@ ADEBUG << "distance_to_vehicle: " << distance_to_vehicle;
     frame_->mutable_open_space_info()->set_destination_reached(true);
     return true;
   }
+//NEW ADD 
+  else if(theta_to_vehicle < 0.06 &&
+          std::abs(vehicle_state.x() - end_pose_to_world_frame.x()) < 0.3){
+        end_pose_to_world->clear();
+        end_pose_to_world->push_back(end_pose_to_world_frame.x());
+        end_pose_to_world->push_back(end_pose_to_world_frame.y());
+        end_pose_to_world->push_back(end_theta_to_world_frame);
+        is_straightline_trajectory_ = true;
+        ADEBUG << "is_straightline_trajectory:" << is_straightline_trajectory_;
+  }
   return false;
 }
 
@@ -362,7 +383,7 @@ void OpenSpaceTrajectoryProvider::GenerateStopTrajectory(
   // TODO(Jinyun) Move to conf
   static constexpr int stop_trajectory_length = 10;
   static constexpr double relative_stop_time = 0.1;
-  static constexpr double vEpsilon = 0.00001;
+//  static constexpr double vEpsilon = 0.00001;
   double standstill_acceleration =
         frame_->vehicle_state().gear() == canbus::Chassis::GEAR_REVERSE
 //      frame_->vehicle_state().linear_velocity() >= -vEpsilon
@@ -382,6 +403,45 @@ void OpenSpaceTrajectoryProvider::GenerateStopTrajectory(
     trajectory_data->emplace_back(point);
     relative_time += relative_stop_time;
   }
+}
+
+
+//NEW ADD
+void OpenSpaceTrajectoryProvider::GenerateStraightLineTrajectory(
+    DiscretizedTrajectory* const trajectory_data,
+    const std::vector<double>& end_pose_to_world) {
+  double relative_time = 0.0;
+  // TODO(Jinyun) Move to conf
+  double trajectory_length = std::abs(frame_->vehicle_state().y() - end_pose_to_world[1]);
+  relative_time = trajectory_length / std::abs(frame_->vehicle_state().linear_velocity());
+  //static constexpr double vEpsilon = 0.00001;
+  double standstill_acceleration =
+      frame_->vehicle_state().gear() == canbus::Chassis::GEAR_REVERSE
+//      frame_->vehicle_state().linear_velocity() >= -vEpsilon
+          ? -FLAGS_open_space_standstill_acceleration
+          : FLAGS_open_space_standstill_acceleration;
+  trajectory_data->clear();
+  TrajectoryPoint point;
+  point.mutable_path_point()->set_x(frame_->vehicle_state().x());
+  point.mutable_path_point()->set_y(frame_->vehicle_state().y());
+  point.mutable_path_point()->set_theta(frame_->vehicle_state().heading());
+  point.mutable_path_point()->set_s(0.0);
+  point.mutable_path_point()->set_kappa(0.0);
+  point.set_relative_time(0);
+  point.set_v(standstill_acceleration < 0 ? -frame_->vehicle_state().linear_velocity() : frame_->vehicle_state().linear_velocity());
+  point.set_a(standstill_acceleration);
+  trajectory_data->emplace_back(point);
+
+  TrajectoryPoint point_end;
+  point_end.mutable_path_point()->set_x(end_pose_to_world[0]);
+  point_end.mutable_path_point()->set_y(end_pose_to_world[1]);
+  point_end.mutable_path_point()->set_theta(end_pose_to_world[2]);
+  point_end.mutable_path_point()->set_s(trajectory_length);
+  point_end.mutable_path_point()->set_kappa(0.0);
+  point_end.set_relative_time(relative_time);
+  point_end.set_v(0.0);
+  point_end.set_a(0);
+  trajectory_data->emplace_back(point_end);
 }
 
 void OpenSpaceTrajectoryProvider::LoadResult(
