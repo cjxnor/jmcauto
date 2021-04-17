@@ -79,6 +79,7 @@ bool GeometryCameraConverter::Convert(
     }
 
     obj->distance = distance;
+    ADEBUG<<"apollo distance:"<<distance;
     Eigen::Vector3f camera_ray = camera_model_.unproject(mass_center_pixel);
     DecideAngle(camera_ray, obj);
 
@@ -216,15 +217,13 @@ bool GeometryCameraConverter::ConvertSingle(
   ADEBUG<<"gamma_angle:"<<gamma_angle<<"tan_gamma:"<<tan(gamma_angle);
   beta_angle = gamma_angle + camera_angle;
   ADEBUG<<"tan_beta"<<tan(beta_angle);
-  //real_distance_y.push_back(ground_point.y());
-  real_distance_y.push_back(camera_height/tan(beta_angle));
-  real_distance_x.push_back((camera_height*pixel_distance_x*focal_length/focal_length_x)/(sin(beta_angle)*pow((pow(pixel_distance_y*focal_length/focal_length_y,2)+pow(focal_length,2)),0.5)));
-  //real_distance_y = camera_height/tan(beta_angle);
-  //real_distance_x = (camera_height*pixel_distance_x*focal_length_x)/(sin(beta_angle)*pow((pow(pixel_distance_y*focal_length_y,2)+pow(focal_length,2)),0.5));
+  world_distance_y = camera_height/tan(beta_angle);
+  world_distance_x = (camera_height*pixel_distance_x*focal_length/focal_length_x)/(sin(beta_angle)*pow((pow(pixel_distance_y*focal_length/focal_length_y,2)+pow(focal_length,2)),0.5));
+  real_distance_y.push_back(world_distance_y);
+  real_distance_x.push_back(world_distance_x);
 
   ADEBUG<<"real_distance_x:"<<real_distance_x[0]<<"real_distance_y:"<<real_distance_y[0];
-  //*distance = (real_distance_x^2 + real_distance_y^2)^0.5;
-  //*distance = real_distance_x;
+  //*distance = (world_distance_x^2 + world_distance_y^2)^0.5;
   //20210401
   
   float max_pixel_x = std::numeric_limits<float>::min();
@@ -263,7 +262,8 @@ bool GeometryCameraConverter::ConvertSingle(
     *distance = SearchDistance(pixel_length, use_width, mass_center_v,
                                0.9f * (*distance), 1.1f * (*distance));
   }
-
+  
+  //*distance = pow(pow(world_distance_x,2) + pow(world_distance_y,2),0.5);
   return true;
 }
 

@@ -156,23 +156,7 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
   converter_->Convert(&objects);
   PERF_BLOCK_END("CameraProcessSubnode_converter_");
 
-  transformer_->Transform(&objects);
-  adjusted_extrinsics_ =
-  transformer_->GetAdjustedExtrinsics(&camera_to_car_adj_);
-  PERF_BLOCK_END("CameraProcessSubnode_transformer_");
-
-  tracker_->Associate(img, timestamp, &objects);
-  PERF_BLOCK_END("CameraProcessSubnode_tracker_");
-
-  filter_->Filter(timestamp, &objects);
-  PERF_BLOCK_END("CameraProcessSubnode_filter_");
-
-  auto ccm = Singleton<CalibrationConfigManager>::get();
-  auto calibrator = ccm->get_camera_calibration();
-  calibrator->SetCar2CameraExtrinsicsAdj(camera_to_car_adj_,
-                                         adjusted_extrinsics_);
-
-  //20210310 add - Get car to world trans
+  //20210416 add - Get car to world trans
   const double query_time = message.header.stamp.toSec();
   ros::Time query_stamp(query_time);
   ADEBUG << "query_time:"<<query_time;
@@ -196,27 +180,39 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
   }
   Eigen::Affine3d affine_camera_3d;
   tf::transformMsgToEigen(transform_stamped.transform, affine_camera_3d);
-  car2world_trans = affine_camera_3d.matrix();
-  ADEBUG << "get " << "world" << " to "
-         << "novatel" << " trans: " << car2world_trans;
-  //camera_to_car_adj_ = camera_to_car_adj_ * car2world_trans;
-  //camera_to_car_ = camera_to_car_ * car2world_trans;
-  //20210310
-  /*
-  //20210319 transform visual object from car to world
-  for (size_t i = 0; i < objects.size(); ++i) {
-    std::shared_ptr<VisualObject> vobj = objects[i];
-    ADEBUG << "start transform visual object from car to world,before process the center is"
-            << vobj->center;
-    
-    //vobj->direction = vobj->direction.cast<double>() * car2world_trans;
-    //vobj->center = vobj->center.cast<double>() * car2world_trans;
-
-    ADEBUG << "transform visual object from car to world,now the center is" 
-            << vobj->center;
+  car_to_world_ = affine_camera_3d.matrix();
+  ADEBUG << "get " << "novatel" << " to "
+         << "world" << " trans: " << car_to_world_;
+  /*for(int i = 0;i < 3;i++){
+    for(int j = 0;j < 3;j++){
+      camera_to_car_rotation_[i,j] = camera_to_car_[i,j];
+      car_to_world_rotation_[i,j] = car_to_world_[i,j];
+      camera_to_car_translation_[i] = camera_to_car_[i,3];
+      car_to_world_translation_[i] = car_to_world_[i,3];
+    }
   }
-  //20210319
-  */
+  camera_to_world_rotation_ = camera_to_car_rotation_ * car_to_world_rotation_;
+  camera_to_world_translation_ = camera_to_car_translation_ + car_to_world_translation_;*/
+   ADEBUG << "get " << "camera" << " to "
+         << "world" << " trans: " << camera_to_world_;
+  camera_to_world_ = car_to_world_ * camera_to_car_;
+  //20210416
+  transformer_->SetExtrinsics(camera_to_world_);
+  transformer_->Transform(&objects);
+  adjusted_extrinsics_ =
+  transformer_->GetAdjustedExtrinsics(&camera_to_world_adj_);
+  PERF_BLOCK_END("CameraProcessSubnode_transformer_");
+
+  tracker_->Associate(img, timestamp, &objects);
+  PERF_BLOCK_END("CameraProcessSubnode_tracker_");
+
+  filter_->Filter(timestamp, &objects);
+  PERF_BLOCK_END("CameraProcessSubnode_filter_");
+
+  auto ccm = Singleton<CalibrationConfigManager>::get();
+  auto calibrator = ccm->get_camera_calibration();
+  calibrator->SetCar2CameraExtrinsicsAdj(camera_to_car_adj_,
+                                         adjusted_extrinsics_);
 
   std::shared_ptr<SensorObjects> out_objs(new SensorObjects);
   out_objs->timestamp = timestamp;
@@ -311,8 +307,8 @@ void CameraProcessSubnode::VisualObjToSensorObj(
   (*sensor_objects)->sensor_id = device_id_;
   (*sensor_objects)->seq_num = seq_num_;
 
-  (*sensor_objects)->sensor2world_pose_static = camera_to_car_ * car2world_trans;
-  (*sensor_objects)->sensor2world_pose = camera_to_car_adj_ * car2world_trans;
+  (*sensor_objects)->sensor2world_pose_static = camera_to_world_;
+  (*sensor_objects)->sensor2world_pose = camera_to_world_adj_;
 
   ((*sensor_objects)->camera_frame_supplement).reset(new CameraFrameSupplement);
 

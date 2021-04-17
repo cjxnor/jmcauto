@@ -120,6 +120,8 @@ class GeometryCameraConverter : public BaseCameraConverter {
   float beta_angle;
   float pixel_distance_x;
   float pixel_distance_y;
+  float world_distance_x;
+  float world_distance_y;
   std::vector<float> real_distance_x;
   std::vector<float> real_distance_y;
   Eigen::Vector2f lowest_point_left;
