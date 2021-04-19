@@ -263,6 +263,10 @@ void Planning::OnTimer(const ros::TimerEvent&) {
   const double dt = start_time - adc_trajectory_pb.header().timestamp_sec();
   for (auto& p : *adc_trajectory_pb.mutable_trajectory_point()) {
     p.set_relative_time(p.relative_time() + dt);
+    if(p.path_point().kappa() > -0.06 && p.path_point().kappa() < 0){
+      p.mutable_path_point()->set_kappa(p.path_point().kappa()*0.2);
+ //     p.path_point().kappa() *= 0.1;
+    }
   }
   AdapterManager::PublishPlanning(adc_trajectory_pb);
 
