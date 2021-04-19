@@ -755,6 +755,15 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
   ADEBUG << "origin_point: " << origin_point.x() << ", " << origin_point.y();
   const auto &origin_heading = frame->open_space_info().origin_heading();
 
+  //NEW ADD 解决泊车压角问题
+ // if(left_top.x() - right_top.x() <=0){
+//    right_down.set_x(right_down.x() - 0.2);
+//    right_top.set_x(right_down.x() - 0.2);
+//  }else{
+//    right_down.set_x(right_down.x() + 0.2);
+//    right_top.set_x(right_down.x() + 0.2);
+//  }
+
   double left_top_s = 0.0;
   double left_top_l = 0.0;
   double right_top_s = 0.0;

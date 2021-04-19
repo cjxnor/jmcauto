@@ -689,7 +689,7 @@ void LatController::ComputeLateralErrors(
       if (debug->curvature() > -0.04 && debug->curvature() < 0 ) {
          kappa_diff = 0.0 ;
          ADEBUG << "Limited finnal point kappa";
-//       debug->set_curvature(0.01*target_point.path_point().kappa());
+   //   debug->set_curvature(0.01*target_point.path_point().kappa());
     }
   }
   previous_kappa = debug->curvature() ;
