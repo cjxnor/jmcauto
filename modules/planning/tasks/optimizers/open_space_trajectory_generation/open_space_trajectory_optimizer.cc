@@ -254,14 +254,37 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
 
     const double init_v = trajectory_stitching_point.v();
 
-    if (!GenerateDistanceApproachTraj(
-            xWS, uWS, XYbounds, obstacles_edges_num, obstacles_A, obstacles_b,
-            obstacles_vertices_vec, last_time_u, init_v, &state_result_ds,
-            &control_result_ds, &time_result_ds, &l_warm_up, &n_warm_up,
-            &dual_l_result_ds, &dual_n_result_ds)) {
-      return Status(ErrorCode::PLANNING_ERROR,
+//NEW ADD 尝试不分段优化
+    if (FLAGS_use_iterative_anchoring_smoother) {
+        if (!GenerateDecoupledTraj(
+                xWS, last_time_u(1, 0), init_v, obstacles_vertices_vec,
+                &state_result_ds, &control_result_ds,
+                &time_result_ds)) {
+  //        ADEBUG << "Smoother fail at " << i << "th trajectory";
+ //         ADEBUG << i << "th trajectory size is " << xWS_vec[i].cols();
+          return Status(
+              ErrorCode::PLANNING_ERROR,
+              "iterative anchoring smoothing problem failed to solve");
+        }
+      } else {
+          if (!GenerateDistanceApproachTraj(
+                  xWS, uWS, XYbounds, obstacles_edges_num, obstacles_A, obstacles_b,
+                  obstacles_vertices_vec, last_time_u, init_v, &state_result_ds,
+                  &control_result_ds, &time_result_ds, &l_warm_up, &n_warm_up,
+                  &dual_l_result_ds, &dual_n_result_ds)) {
+            return Status(ErrorCode::PLANNING_ERROR,
                     "distance approach smoothing problem failed to solve");
-    }
+          }
+      }
+
+   // if (!GenerateDistanceApproachTraj(
+   //         xWS, uWS, XYbounds, obstacles_edges_num, obstacles_A, obstacles_b,
+   //         obstacles_vertices_vec, last_time_u, init_v, &state_result_ds,
+   //         &control_result_ds, &time_result_ds, &l_warm_up, &n_warm_up,
+   //         &dual_l_result_ds, &dual_n_result_ds)) {
+   //   return Status(ErrorCode::PLANNING_ERROR,
+   //                 "distance approach smoothing problem failed to solve");
+   // }
   }
 
   // record debug info

@@ -288,6 +288,10 @@ void OpenSpaceTrajectoryPartition::InterpolateTrajectory(
         (stitched_trajectory_result.at(i + 1).relative_time() -
          stitched_trajectory_result.at(i).relative_time()) /
         static_cast<double>(interpolated_pieces_num);
+
+//NEW ADD
+    ADEBUG << "POINT: X:" << stitched_trajectory_result.at(i).path_point().x() << " y:" << stitched_trajectory_result.at(i).path_point().y() << " theta:" << stitched_trajectory_result.at(i).path_point().theta() << " kappa:" << stitched_trajectory_result.at(i).path_point().kappa();
+
     interpolated_trajectory->push_back(stitched_trajectory_result.at(i));
     for (size_t j = 0; j < interpolated_points_num; ++j) {
       double relative_time =
