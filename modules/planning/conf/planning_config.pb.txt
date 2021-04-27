@@ -295,7 +295,7 @@ default_task_config: {
 default_task_config: {
   task_type: OPEN_SPACE_TRAJECTORY_PARTITION
   open_space_trajectory_partition_config {
-    gear_shift_max_t: 2.0
+    gear_shift_max_t: 1.0
     gear_shift_unit_t: 0.02
     gear_shift_period_duration: 2.0
     interpolated_pieces_num: 10
@@ -304,8 +304,8 @@ default_task_config: {
     heading_track_range: 1.57
     distance_search_range: 1.0
     heading_offset_to_midpoint: 0.3
-    lateral_offset_to_midpoint: 0.3
-    longitudinal_offset_to_midpoint: 0.3
+    lateral_offset_to_midpoint: 0.2
+    longitudinal_offset_to_midpoint: 0.2
     vehicle_box_iou_threshold_to_midpoint: 0.75
     linear_velocity_threshold_on_ego: 0.4
   }
