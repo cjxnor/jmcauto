@@ -88,13 +88,17 @@ Status OpenSpaceRoiDecider::Process(Frame *frame) {
 
     SetOrigin(frame, spot_vertices);
 
-    SetParkingSpotEndPose(frame, spot_vertices);
+//    SetParkingSpotEndPose(frame, spot_vertices);
 
     if (!GetParkingBoundary(frame, spot_vertices, nearby_path, &roi_boundary)) {
       const std::string msg = "Fail to get parking boundary from map";
       AERROR << msg;
       return Status(ErrorCode::PLANNING_ERROR, msg);
     }
+    
+    //NEW ADD 与上面注释交换位置
+    SetParkingSpotEndPose(frame, spot_vertices);
+
   } else if (roi_type == OpenSpaceRoiDeciderConfig::PULL_OVER) {
     if (!GetPullOverSpot(frame, &spot_vertices, &nearby_path)) {
       const std::string msg = "Fail to get parking boundary from map";
@@ -234,6 +238,32 @@ void OpenSpaceRoiDecider::SetParkingSpotEndPose(
   double parking_spot_heading = (left_down - left_top).Angle();
   double end_x = (left_top.x() + right_top.x()) / 2.0;
   double end_y = 0.0;
+  
+  auto *end_pose =
+    frame->mutable_open_space_info()->mutable_open_space_end_pose();
+
+//NEW ADD 分段泊车第一段终点设置
+  if(frame->second_parking()){
+    end_x = 11;
+    end_y = 4;
+    ADEBUG << "second endpose";
+    auto xy_boundary = frame->open_space_info().ROI_xy_boundary();
+    if (end_x < xy_boundary[0] || end_x > xy_boundary[1] ||
+      end_y < xy_boundary[2] || end_y > xy_boundary[3]) {
+      AERROR << "end_pose of xy boundary of parking ROI, So not use second parking";
+      frame->set_second_parking(false);
+    }else{
+      end_pose->push_back(end_x);
+      end_pose->push_back(end_y);
+      end_pose->push_back(
+        common::math::NormalizeAngle(parking_spot_heading + M_PI_2));
+      end_pose->push_back(0.0);
+      ADEBUG << " First heading:" << end_pose->at(2);
+      ADEBUG << "parking_spot_heading:" << parking_spot_heading;
+      return;
+    }
+  }
+
   const double parking_depth_buffer =
       config_.open_space_roi_decider_config().parking_depth_buffer();
   CHECK_GE(parking_depth_buffer, 0.0);
@@ -277,8 +307,8 @@ end_y = left_down.y() + (std::max(top_to_down_distance / 4.0,
     }
   }
   
-  auto *end_pose =
-      frame->mutable_open_space_info()->mutable_open_space_end_pose();
+ // auto *end_pose =
+ //     frame->mutable_open_space_info()->mutable_open_space_end_pose();
   end_pose->push_back(end_x);
   end_pose->push_back(end_y);
   if (config_.open_space_roi_decider_config().parking_inwards()) {

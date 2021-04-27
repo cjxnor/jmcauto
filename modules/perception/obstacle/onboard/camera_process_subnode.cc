@@ -183,24 +183,16 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
   car_to_world_ = affine_camera_3d.matrix();
   ADEBUG << "get " << "novatel" << " to "
          << "world" << " trans: " << car_to_world_;
-  /*for(int i = 0;i < 3;i++){
-    for(int j = 0;j < 3;j++){
-      camera_to_car_rotation_[i,j] = camera_to_car_[i,j];
-      car_to_world_rotation_[i,j] = car_to_world_[i,j];
-      camera_to_car_translation_[i] = camera_to_car_[i,3];
-      car_to_world_translation_[i] = car_to_world_[i,3];
-    }
-  }
-  camera_to_world_rotation_ = camera_to_car_rotation_ * car_to_world_rotation_;
-  camera_to_world_translation_ = camera_to_car_translation_ + car_to_world_translation_;*/
-   ADEBUG << "get " << "camera" << " to "
-         << "world" << " trans: " << camera_to_world_;
   camera_to_world_ = car_to_world_ * camera_to_car_;
+  camera_to_world_adj_ = car_to_world_;
+  ADEBUG << "get " << "camera" << " to "
+         << "world" << " trans: " << camera_to_world_;
+ 
   //20210416
   transformer_->SetExtrinsics(camera_to_world_);
   transformer_->Transform(&objects);
-  adjusted_extrinsics_ =
-  transformer_->GetAdjustedExtrinsics(&camera_to_world_adj_);
+  //adjusted_extrinsics_ =
+  //transformer_->GetAdjustedExtrinsics(&camera_to_world_adj_);
   PERF_BLOCK_END("CameraProcessSubnode_transformer_");
 
   tracker_->Associate(img, timestamp, &objects);
@@ -209,10 +201,10 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
   filter_->Filter(timestamp, &objects);
   PERF_BLOCK_END("CameraProcessSubnode_filter_");
 
-  auto ccm = Singleton<CalibrationConfigManager>::get();
-  auto calibrator = ccm->get_camera_calibration();
-  calibrator->SetCar2CameraExtrinsicsAdj(camera_to_car_adj_,
-                                         adjusted_extrinsics_);
+  //auto ccm = Singleton<CalibrationConfigManager>::get();
+  //auto calibrator = ccm->get_camera_calibration();
+  //calibrator->SetCar2CameraExtrinsicsAdj(camera_to_car_adj_,
+                                         //adjusted_extrinsics_);
 
   std::shared_ptr<SensorObjects> out_objs(new SensorObjects);
   out_objs->timestamp = timestamp;
@@ -236,6 +228,9 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
     x_max = objects[i]-> lower_right.x();
     y_max = objects[i]-> lower_right.y();
     cv::rectangle(result_vis,cvPoint(x_min,y_min),cvPoint(x_max,y_max),cv::Scalar(0,255,255),1,1,0);
+    /*for(size_t j = 0;j<8;j++){
+      Eigen::Vector3f coner_point = converter_->get_corner(j);
+    }*/
     //cv::circle(result_vis, point, 4, cv::Scalar(0, 0, 255));
     cv::putText(result_vis,std::to_string(converter_->get_real_distance_y(i)),cvPoint(x_min,y_min),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
     cv::putText(result_vis,std::to_string(converter_->get_real_distance_x(i)),cvPoint(x_min,y_max),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);

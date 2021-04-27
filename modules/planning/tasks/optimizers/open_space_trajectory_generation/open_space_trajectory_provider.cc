@@ -112,7 +112,8 @@ Status OpenSpaceTrajectoryProvider::Process() {
   // Use complete raw trajectory from last frame for stitching purpose
   std::vector<TrajectoryPoint> stitching_trajectory;
   if (!IsVehicleStopDueToFallBack(
-          previous_frame->open_space_info().fallback_flag(), vehicle_state)) {
+          previous_frame->open_space_info().fallback_flag(), vehicle_state)){
+// && frame_->second_parking()) {
     const auto& previous_planning =
         previous_frame->open_space_info().stitched_trajectory_result();
     const auto& previous_planning_header =
@@ -126,7 +127,7 @@ Status OpenSpaceTrajectoryProvider::Process() {
     const double start_timestamp = Clock::NowInSeconds();
     stitching_trajectory = TrajectoryStitcher::ComputeStitchingTrajectory(
         vehicle_state, start_timestamp, planning_cycle_time,
-        FLAGS_open_space_trajectory_stitching_preserved_length, false,
+        FLAGS_open_space_trajectory_stitching_preserved_length, true,
         &last_frame_complete_trajectory, &replan_reason);
   } else {
     ADEBUG << "Replan due to fallback stop";
@@ -184,6 +185,12 @@ Status OpenSpaceTrajectoryProvider::Process() {
       GenerateStraightLineTrajectory(trajectory_data, end_pose_to_world);
       return Status::OK();
     }
+
+    if(is_secondend_trajectory_){
+      GenerateStopTrajectory(trajectory_data);
+      return Status(ErrorCode::OK, "Second the First End");
+    }
+
 
     // Check if trajectory updated
     if (trajectory_updated_) {
@@ -337,7 +344,19 @@ ADEBUG << "distance_to_vehicle: " << distance_to_vehicle;
                 .open_space_trajectory_optimizer_config()
                 .planner_open_space_config()
                 .is_near_destination_theta_threshold();
-  if (distance_to_vehicle < config_.open_space_trajectory_provider_config()
+  
+  //NEW ADD 增加下面这个if  第一段泊车时不需要判断终点
+  if(frame_->second_parking()){
+     if(theta_to_vehicle < 0.2 && distance_to_vehicle < 0.5){
+      frame_->set_second_parking(false);
+      //frame_->mutabqse_open_space_info()->set_fallback_flag(true);
+      is_secondend_trajectory_ = true;
+      ADEBUG << "Complete first trajectory";
+     }
+  }
+  else{
+
+   if (distance_to_vehicle < config_.open_space_trajectory_provider_config()
                                 .open_space_trajectory_optimizer_config()
                                 .planner_open_space_config()
                                 .is_near_destination_threshold() &&
@@ -359,6 +378,7 @@ ADEBUG << "distance_to_vehicle: " << distance_to_vehicle;
         is_straightline_trajectory_ = true;
         ADEBUG << "is_straightline_trajectory:" << is_straightline_trajectory_;
   }
+ } 
   return false;
 }
 
@@ -369,8 +389,8 @@ bool OpenSpaceTrajectoryProvider::IsVehicleStopDueToFallBack(
   }
   static constexpr double kEpsilon = 1.0e-1;// new add -1
   const double adc_speed = vehicle_state.linear_velocity();
-  const double adc_acceleration = vehicle_state.linear_acceleration();
-  if (std::abs(adc_speed) < kEpsilon && std::abs(adc_acceleration) < kEpsilon) {
+ // const double adc_acceleration = vehicle_state.linear_acceleration();
+  if (std::abs(adc_speed) < kEpsilon) {
     ADEBUG << "ADC stops due to fallback trajectory";
     return true;
   }

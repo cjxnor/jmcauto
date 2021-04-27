@@ -103,6 +103,7 @@ class OpenSpaceTrajectoryProvider : public TrajectoryOptimizer {
   std::atomic<bool> trajectory_skipped_{false};
   //NEW ADD
   std::atomic<bool> is_straightline_trajectory_{false};
+  std::atomic<bool> is_secondend_trajectory_{false};
   std::mutex open_space_mutex_;
 };
 
