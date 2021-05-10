@@ -127,6 +127,7 @@ common::Status PiecewiseJerkPathOptimizer::Process(
                  path_boundary.start_s();
       double kappa = reference_line.GetNearestReferencePoint(s).kappa();
       ddl_bounds.emplace_back(-lat_acc_bound - kappa, lat_acc_bound - kappa);
+      //ddl_bounds.emplace_back(-0.5, 0.5);
     }
 
     bool res_opt =
@@ -246,7 +247,8 @@ bool PiecewiseJerkPathOptimizer::OptimizePath(
       veh_param.max_steer_angle_rate() / veh_param.steer_ratio() / 2.0;
   const double jerk_bound = EstimateJerkBoundary(std::fmax(init_state[1], 1.0),
                                                  axis_distance, max_yaw_rate);
-  piecewise_jerk_problem.set_dddx_bound(jerk_bound);
+  //NEW ADD
+  piecewise_jerk_problem.set_dddx_bound(8);
 
   bool success = piecewise_jerk_problem.Optimize(max_iter);
 

@@ -21,7 +21,6 @@
 #include <limits>
 #include <memory>
 #include <set>
-//待修改
 #include "absl/strings/str_cat.h"
 #include "modules/common/configs/vehicle_config_helper.h"
 #include "modules/common/util/point_factory.h"
@@ -182,7 +181,7 @@ Status PathBoundsDecider::Process(
 
   // Generate regular path boundaries.
   std::vector<LaneBorrowInfo> lane_borrow_info_list;
-  lane_borrow_info_list.push_back(LaneBorrowInfo::NO_BORROW);
+  lane_borrow_info_list.push_back(LaneBorrowInfo::LEFT_BORROW);
 
   if (reference_line_info->is_path_lane_borrow()) {
     const auto& path_decider_status =

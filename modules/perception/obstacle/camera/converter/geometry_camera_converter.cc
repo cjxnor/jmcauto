@@ -79,7 +79,9 @@ bool GeometryCameraConverter::Convert(
     }
 
     obj->distance = distance;
-    ADEBUG<<"apollo distance:"<<distance;
+    obj->center.x() = world_distance_x;
+    obj->center.y() = world_distance_y+obj->length/2;
+    obj->center.z() = 0;
     Eigen::Vector3f camera_ray = camera_model_.unproject(mass_center_pixel);
     DecideAngle(camera_ray, obj);
 
@@ -87,7 +89,7 @@ bool GeometryCameraConverter::Convert(
     float scale = obj->distance / sqrt(camera_ray.x() * camera_ray.x() +
                                        camera_ray.y() * camera_ray.y() +
                                        camera_ray.z() * camera_ray.z());
-    obj->center = camera_ray * scale;
+    //obj->center = camera_ray * scale;
 
     // Set 8 corner pixels
     SetBoxProjection(obj);
@@ -169,62 +171,26 @@ bool GeometryCameraConverter::ConvertSingle(
   //20210401 Find lowest line of object on image and caculate distance in real-world axis
   focal_length_x = camera_model_.get_focal_length_x();  //from camera intrinsic calibration
   focal_length_y = camera_model_.get_focal_length_y();  //from camera intrinsic calibration
-  //ADEBUG<<"focal_length_x:"<<focal_length_x<<"focal_length_y:"<<focal_length_y;
-  /*
-  float low_y_1 = std::numeric_limits<float>::min();
-  float low_y_2 = std::numeric_limits<float>::min();
-  float exchange_y = 0.0;
-  size_t low_point_id_1 = 0;
-  size_t low_point_id_2 = 0;
-  size_t exchange_id = 0;
- 
-  for (size_t i = 0; i < corners.size(); ++i) {
-    Eigen::Vector2f point_2d = camera_model_.project(corners[i] + middle_v);
-    
-    if(point_2d.y()>low_y_1){
-      low_y_1 = point_2d.y();
-      low_point_id_1 = i;
-      if(low_y_1>low_y_2){
-         exchange_y = low_y_1;
-         low_y_1 = low_y_2;
-         low_y_2 = exchange_y;
-         exchange_id = low_point_id_1;
-         low_point_id_1 = low_point_id_2;
-         low_point_id_2 = exchange_id;
-      }
-    }
-    lowest_point_left = camera_model_.project(corners[low_point_id_1] + middle_v);
-    lowest_point_right = camera_model_.project(corners[low_point_id_2] + middle_v);
-
-    if(lowest_point_left.x() > lowest_point_right.x()){
-    Eigen::Vector2f exchange_point = lowest_point_left;
-    lowest_point_left = lowest_point_right;
-    lowest_point_right = exchange_point;
-  }
-
-  }
-  
-  //ground_point.x() = (lowest_point_left.x()+lowest_point_right.x())/2;
-  //ground_point.y() = (lowest_point_left.y()+lowest_point_right.y())/2;*/
 
   ground_point.x() = (lower_right.x() + upper_left.x())/2;
   ground_point.y() = lower_right.y();
 
   pixel_distance_x = ground_point.x() - 1920/2;
   pixel_distance_y = ground_point.y() - 1080/2;
-  ADEBUG<<"ground_point.x:"<<ground_point.x()<<"ground_point.y"<<ground_point.y();
+  ADEBUG<<"ground_point.x:"<<ground_point.x()<<"ground_point.y:"<<ground_point.y();
   gamma_angle = atan(pixel_distance_y /focal_length_y);
   ADEBUG<<"gamma_angle:"<<gamma_angle<<"tan_gamma:"<<tan(gamma_angle);
   beta_angle = gamma_angle + camera_angle;
-  ADEBUG<<"tan_beta"<<tan(beta_angle);
+  ADEBUG<<"tan_beta:"<<tan(beta_angle);
   world_distance_y = camera_height/tan(beta_angle);
   world_distance_x = (camera_height*pixel_distance_x*focal_length/focal_length_x)/(sin(beta_angle)*pow((pow(pixel_distance_y*focal_length/focal_length_y,2)+pow(focal_length,2)),0.5));
   real_distance_y.push_back(world_distance_y);
   real_distance_x.push_back(world_distance_x);
 
   ADEBUG<<"real_distance_x:"<<real_distance_x[0]<<"real_distance_y:"<<real_distance_y[0];
-  //*distance = (world_distance_x^2 + world_distance_y^2)^0.5;
+  *distance = pow(pow(world_distance_x,2) + pow(world_distance_y,2),0.5);
   //20210401
+  
   
   float max_pixel_x = std::numeric_limits<float>::min();
   float min_pixel_x = std::numeric_limits<float>::max();
@@ -252,18 +218,16 @@ bool GeometryCameraConverter::ConvertSingle(
   mass_center_v = MakeUnit(mass_center_v);
   
   // Distance search
-  *distance =
-      SearchDistance(pixel_length, use_width, mass_center_v, 0.1f, 150.0f);
+  //*distance =
+      //SearchDistance(pixel_length, use_width, mass_center_v, 0.1f, 150.0f);
   for (size_t i = 0; i < 1; ++i) {
     // Mass center search
     SearchCenterDirection(box_center_pixel, *distance, &mass_center_v,
                           mass_center_pixel);
     // Distance search
-    *distance = SearchDistance(pixel_length, use_width, mass_center_v,
-                               0.9f * (*distance), 1.1f * (*distance));
+    //*distance = SearchDistance(pixel_length, use_width, mass_center_v,
+                               //0.9f * (*distance), 1.1f * (*distance));
   }
-  
-  //*distance = pow(pow(world_distance_x,2) + pow(world_distance_y,2),0.5);
   return true;
 }
 

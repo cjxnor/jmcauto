@@ -184,3 +184,25 @@
 --map_dir=/jmcauto/modules/map/data/jinzong_parking_4_9
 
 --map_dir=/jmcauto/modules/map/data/jinzong_parking_4_15
+
+--map_dir=/jmcauto/modules/map/data/jinzong_parking_4_25
+
+--map_dir=/jmcauto/modules/map/data/jinzong_parking_4_15
+
+--map_dir=/jmcauto/modules/map/data/jinzong_parking_4_25
+
+--map_dir=/jmcauto/modules/map/data/jinzong_parking_4_15
+
+--map_dir=/jmcauto/modules/map/data/jinzong_parking_4_25
+
+--map_dir=/jmcauto/modules/map/data/jinzong_parking_4_15
+
+--map_dir=/jmcauto/modules/map/data/jinzong_parking_4_25
+
+--map_dir=/jmcauto/modules/map/data/xiaolanchangqu_test2
+
+--map_dir=/jmcauto/modules/map/data/test
+
+--map_dir=/jmcauto/modules/map/data/jinzong_parking_4_25
+
+--map_dir=/jmcauto/modules/map/data/test
