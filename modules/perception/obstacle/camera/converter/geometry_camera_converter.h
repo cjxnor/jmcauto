@@ -71,7 +71,7 @@ class GeometryCameraConverter : public BaseCameraConverter {
                      const float alpha_deg, const Eigen::Vector2f &upper_left,
                      const Eigen::Vector2f &lower_right, bool use_width,
                      float *distance, Eigen::Vector2f *mass_center_pixel);
-
+  
   void Rotate(const float alpha_deg,
               std::vector<Eigen::Vector3f> *corners) const;
 

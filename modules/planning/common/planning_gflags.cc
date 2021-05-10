@@ -168,7 +168,7 @@ DEFINE_double(change_lane_min_length, 30.0,
 
 DEFINE_double(replan_lateral_distance_threshold, 0.5,
               "The lateral distance threshold of replan");
-DEFINE_double(replan_longitudinal_distance_threshold, 1.0,
+DEFINE_double(replan_longitudinal_distance_threshold, 2.0,
               "The longitudinal distance threshold of replan");
 
 DEFINE_bool(enable_reference_line_provider_thread, true,
@@ -207,17 +207,17 @@ DEFINE_double(longitudinal_acceleration_lower_bound, -4.5,
               "The lowest longitudinal acceleration allowed.");
 DEFINE_double(longitudinal_acceleration_upper_bound, 4.0,
               "The highest longitudinal acceleration allowed.");
-DEFINE_double(lateral_acceleration_bound, 4.0,
+DEFINE_double(lateral_acceleration_bound, 2.0,
               "Bound of lateral acceleration; symmetric for left and right");
 
 DEFINE_double(longitudinal_jerk_lower_bound, -4.0,
               "The lower bound of longitudinal jerk.");
 DEFINE_double(longitudinal_jerk_upper_bound, 2.0,
               "The upper bound of longitudinal jerk.");
-DEFINE_double(lateral_jerk_bound, 4.0,
+DEFINE_double(lateral_jerk_bound, 12.0,
               "Bound of lateral jerk; symmetric for left and right");
 
-DEFINE_double(kappa_bound, 0.1979, "The bound for trajectory curvature");
+DEFINE_double(kappa_bound, 0.3, "The bound for trajectory curvature");
 
 
 // ST Boundary

@@ -229,7 +229,7 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
     y_max = objects[i]-> lower_right.y();
     cv::rectangle(result_vis,cvPoint(x_min,y_min),cvPoint(x_max,y_max),cv::Scalar(0,255,255),1,1,0);
     /*for(size_t j = 0;j<8;j++){
-      Eigen::Vector3f coner_point = converter_->get_corner(j);
+      Eigen::Vector3f coner_point = converter_->get_corners(j);
     }*/
     //cv::circle(result_vis, point, 4, cv::Scalar(0, 0, 255));
     cv::putText(result_vis,std::to_string(converter_->get_real_distance_y(i)),cvPoint(x_min,y_min),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);

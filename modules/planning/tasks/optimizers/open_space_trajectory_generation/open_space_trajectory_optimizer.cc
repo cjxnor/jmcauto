@@ -129,6 +129,15 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
       return Status(ErrorCode::PLANNING_ERROR, "Hybrid Astar partition failed");
     }
     size_t size = partition_trajectories.size();
+
+    //NEW ADD  由于求解太慢,因此每次最多求解两段轨迹
+    if(is_first_){
+       size = 1;
+       is_first_ = false;      
+    }else if(size > 2){
+      size = 2;
+    }
+
     std::vector<Eigen::MatrixXd> xWS_vec;
     std::vector<Eigen::MatrixXd> uWS_vec;
     std::vector<Eigen::MatrixXd> state_result_ds_vec;
