@@ -94,4 +94,5 @@ DEFINE_bool(enable_feedback_augment_on_high_speed, false,
 DEFINE_bool(
     enable_gear_drive_negative_speed_protection, false,
     "Enable estop to prevent following negative speed during gear drive");
+DEFINE_bool(use_dynamic_model , false , "true to use LQR,false to use kinetic model");
 

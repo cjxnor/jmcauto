@@ -268,15 +268,16 @@ Status LatController::ComputeControlCommand(
    trajectory_analyzer_ =
       std::move(TrajectoryAnalyzer(planning_published_trajectory)); 
 
-   SimpleLateralDebug *debug = cmd->mutable_debug()->mutable_simple_lat_debug();
+  SimpleLateralDebug *debug = cmd->mutable_debug()->mutable_simple_lat_debug();
   debug->Clear();
+  if (FLAGS_use_dynamic_model || vehicle_state->gear()==canbus::Chassis::GEAR_DRIVE)
+  {
   //将planning轨迹点由后轴中心转化为车辆质心
   if ((FLAGS_trajectory_transform_to_com_reverse && vehicle_state->gear()==canbus::Chassis::GEAR_REVERSE)||
        FLAGS_trajectory_transform_to_com_drive && vehicle_state->gear()==canbus::Chassis::GEAR_DRIVE){
         ADEBUG << "R,planning trajectory coordinate change to center of mass" ;
         trajectory_analyzer_.TrajectoryTransformToCOM(lr_);
   }
-
   //判断档位,根据档位设置模型参数
    if (vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE) {
     /*
@@ -318,7 +319,6 @@ Status LatController::ComputeControlCommand(
   matrix_b_(1, 0) = cf_ / mass_;
   matrix_b_(3, 0) = lf_ * cf_ / iz_;
   matrix_bd_ = matrix_b_ * ts_;
-
   //更新R档下的航向，航向角在原基础上增加派
   UpdateDrivingOrientation();
   // Update state = [Lateral Error, Lateral Error Rate, Heading Error, Heading
@@ -489,6 +489,24 @@ Status LatController::ComputeControlCommand(
   debug->set_steer_targe_position_error(steer_angle - chassis->steering_percentage()) ;//增加车轮目标位置和实际位置误差输出信息
   ProcessLogs(debug, chassis); 
   return Status::OK();
+  } else if(vehicle_state->gear()==canbus::Chassis::GEAR_REVERSE){
+     ADEBUF << "use kinetic model";
+    //定义参数
+    double kv = 0.1 ; //前视距离系数
+    double Ld0 = 1.0 ; //预瞄距离下限值
+     //step1:寻找预瞄距离范围内最近的路径点
+          //1.先找到离当前位置最近的路径点的下标
+     auto pure_point = trajectory_analyzer_->QueryPurePathPoint(
+      vehicle_state->x(), vehicle_state->y() , vehicle_state->linear_velocity(),kv , Ld0);
+     double aphi = std::atan2(pure_point.y() - vehicle_state->y() , pure_point.x() - vehicle_state->x()) -vehicle_state->heading() ;
+     double Ld = std::sqrt((pure_point.x() - vehicle_state->x())*(pure_point.x() - vehicle_state->x())+(pure_point.y() - vehicle_state->y())*(pure_point.y() - vehicle_state->y())) ;
+     double steer_angle_r = std::atan(2 * wheelbase_ * std::sin(aphi) /Ld );
+     double steering_angle = steer_angle_r*180 / M_PI * steer_transmission_ratio_ ;
+     ADEBUG << "Kinetic steering angle :" << steering_angle ;
+     cmd->set_steering_angle(steering_angle);
+     return Status::OK();
+  }
+  
 }
 
 Status LatController::Reset() {
