@@ -76,6 +76,11 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
                   "trajectory generation");
   }
 
+    //NEW ADD
+  if(!optimized_trajectory_.empty()){
+    return Status::OK();
+  }
+
   const auto start_timestamp = std::chrono::system_clock::now();
 
   // Initiate initial states
@@ -131,12 +136,12 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
     size_t size = partition_trajectories.size();
 
     //NEW ADD  由于求解太慢,因此每次最多求解两段轨迹
-    if(is_first_){
-       size = 1;
-       is_first_ = false;      
-    }else if(size > 2){
-      size = 2;
-    }
+    //if(is_first_){
+    //   size = 1;
+    //   is_first_ = false;      
+    //}else if(size > 2){
+    //  size = 2;
+   // }
 
     std::vector<Eigen::MatrixXd> xWS_vec;
     std::vector<Eigen::MatrixXd> uWS_vec;

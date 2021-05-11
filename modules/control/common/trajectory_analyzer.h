@@ -137,8 +137,7 @@ class TrajectoryAnalyzer {
                                         const double y,
                                         const double v_,
                                         const double kv_,
-                                        const double Ld0_,
-                                        const double L_) const;
+                                        const double Ld0_) const;
 
 /**
    * @brief Compute the position of center of mass(COM) of the vehicle,
