@@ -59,7 +59,10 @@ class GeometryCameraConverter : public BaseCameraConverter {
   float get_real_distance_x(int i) override {return real_distance_x[i];}
   float get_real_distance_y(int i) override {return real_distance_y[i];}
   //20210408
-
+  
+  //20210414 Add return corners
+  Eigen::Vector3f get_corners(int i) override {return corners_[i];}
+  //20210414
 
  private:
   bool LoadCameraIntrinsics(const std::string &file_path);
@@ -68,7 +71,7 @@ class GeometryCameraConverter : public BaseCameraConverter {
                      const float alpha_deg, const Eigen::Vector2f &upper_left,
                      const Eigen::Vector2f &lower_right, bool use_width,
                      float *distance, Eigen::Vector2f *mass_center_pixel);
-
+  
   void Rotate(const float alpha_deg,
               std::vector<Eigen::Vector3f> *corners) const;
 
@@ -117,6 +120,8 @@ class GeometryCameraConverter : public BaseCameraConverter {
   float beta_angle;
   float pixel_distance_x;
   float pixel_distance_y;
+  float world_distance_x;
+  float world_distance_y;
   std::vector<float> real_distance_x;
   std::vector<float> real_distance_y;
   Eigen::Vector2f lowest_point_left;

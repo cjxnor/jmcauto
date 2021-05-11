@@ -384,7 +384,7 @@ Status LatController::ComputeControlCommand(
   steer_angle_feedforward = previous_steer_angle_feedforward + steer_angle_feedforward_diff ;
   previous_steer_angle_feedforward = steer_angle_feedforward ;
 
-  steer_angle_feedforward =common::math::Clamp(steer_angle_feedforward, -150.0, 150.0);
+  steer_angle_feedforward =common::math::Clamp(steer_angle_feedforward, -100.0, 100.0);
   AINFO << "steer_angle_feedforward = " << steer_angle_feedforward ;
   // Clamp the steer angle to -100.0 to 100.0
   double steer_angle = common::math::Clamp(
@@ -668,6 +668,8 @@ void LatController::ComputeLateralErrors(
       double dy = y - target_point.path_point().y();
       double cos_target_heading = std::cos(target_point.path_point().theta());
       double sin_target_heading = std::sin(target_point.path_point().theta());
+          ADEBUG << "no preview kappa " << target_point.path_point().kappa() ;
+
       // 倒车时前几个点曲率很小，采用预瞄，预估未来ts_*preview_window_时间后的 车辆位置
  if(VehicleStateProvider::instance()->gear() ==
       canbus::Chassis::GEAR_REVERSE){
@@ -689,6 +691,7 @@ void LatController::ComputeLateralErrors(
      debug->set_ref_heading(target_point.path_point().theta());
      heading_error = common::math::NormalizeAngle(theta - debug->ref_heading());
      debug->set_heading_error(heading_error);
+     debug->set_curvature(target_point.path_point().kappa());//参考曲率
      if(VehicleStateProvider::instance()->gear() ==canbus::Chassis::GEAR_REVERSE){
          debug->set_lateral_error(lateral_error);
          debug->set_ref_heading(common::math::NormalizeAngle(target_point.path_point().theta()+M_PI));
@@ -698,7 +701,6 @@ void LatController::ComputeLateralErrors(
     }
       ADEBUG << "vehile_theta " << theta ;
 	    ADEBUG << "target_theta " << debug->ref_heading() ;
-      debug->set_curvature(target_point.path_point().kappa());//参考曲率
   if(VehicleStateProvider::instance()->gear() ==canbus::Chassis::GEAR_REVERSE ){
        double kappa_diff = 0.0 ;
        kappa_diff = debug->curvature() - previous_kappa;
@@ -707,7 +709,7 @@ void LatController::ComputeLateralErrors(
       if (debug->curvature() > -0.04 && debug->curvature() < 0 ) {
          kappa_diff = 0.0 ;
          ADEBUG << "Limited finnal point kappa";
-       debug->set_curvature(0.01*target_point.path_point().kappa());
+   //   debug->set_curvature(0.01*target_point.path_point().kappa());
     }
   }
   previous_kappa = debug->curvature() ;

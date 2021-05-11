@@ -72,6 +72,7 @@ bool HybridAStar::AnalyticExpansion(std::shared_ptr<Node3d> current_node) {
   ADEBUG << "Reach the end configuration with Reed Sharp";
   // load the whole RSP as nodes and add to the close set
   final_node_ = LoadRSPinCS(reeds_shepp_to_check, current_node);
+  ADEBUG << "pre_final node x:" << current_node->GetX() << " y:" << current_node->GetY();
   return true;
 }
 
