@@ -270,7 +270,7 @@ Status LatController::ComputeControlCommand(
 
   SimpleLateralDebug *debug = cmd->mutable_debug()->mutable_simple_lat_debug();
   debug->Clear();
-  if (FLAGS_use_dynamic_model || vehicle_state->gear()==canbus::Chassis::GEAR_DRIVE)
+  if (FLAGS_use_dynamic_model)
   {
   //将planning轨迹点由后轴中心转化为车辆质心
   if ((FLAGS_trajectory_transform_to_com_reverse && vehicle_state->gear()==canbus::Chassis::GEAR_REVERSE)||
@@ -489,31 +489,38 @@ Status LatController::ComputeControlCommand(
   debug->set_steer_targe_position_error(steer_angle - chassis->steering_percentage()) ;//增加车轮目标位置和实际位置误差输出信息
   ProcessLogs(debug, chassis); 
   return Status::OK();
-  } else if(vehicle_state->gear()==canbus::Chassis::GEAR_REVERSE){
-     ADEBUF << "use kinetic model";
+  } else {
+  // if(vehicle_state->gear()==canbus::Chassis::GEAR_REVERSE){
+     ADEBUG << "use kinetic model";
     //定义参数
-    double kv = 0.1 ; //前视距离系数
-    double Ld0 = 1.0 ; //预瞄距离下限值
+    double kv = 0.01 ; //前视距离系数
+    double Ld0 = 3.0 ; //预瞄距离下限值
+    if(vehicle_state->gear()==canbus::Chassis::GEAR_REVERSE){
     UpdateDrivingOrientation();
+    }
      //step1:寻找预瞄距离范围内最近的路径点
           //1.先找到离当前位置最近的路径点的下标
-     auto pure_point = trajectory_analyzer_->QueryPurePathPoint(
+     auto pure_point = trajectory_analyzer_.QueryPurePathPoint(
       vehicle_state->x(), vehicle_state->y() , vehicle_state->linear_velocity(),kv , Ld0);
-     double aphi = std::atan2(pure_point.y() - vehicle_state->y() , pure_point.x() - vehicle_state->x()) -vehicle_state->heading() ;
+     double aphi = std::atan2(pure_point.y() - vehicle_state->y() , pure_point.x() - vehicle_state->x()) -driving_orientation_ ;
      double Ld = std::sqrt((pure_point.x() - vehicle_state->x())*(pure_point.x() - vehicle_state->x())+(pure_point.y() - vehicle_state->y())*(pure_point.y() - vehicle_state->y())) ;
+    Ld = std::max(Ld , 0.1);
+     ADEBUG << "Ld = " << Ld ;
      double steer_angle_r = std::atan(2 * wheelbase_ * std::sin(aphi) /Ld );
      double steering_angle = steer_angle_r*180 / M_PI * steer_transmission_ratio_ ;
-     
+    ADEBUG << "kinetic steering angle " << steering_angle ;
      
      double steering_angle_diff = steering_angle - previous_steering_angle ;
      ADEBUG << "Last chassis steering angle " << previous_steering_angle ;
       ADEBUG << "steering_angle_diff " << steering_angle_diff ;
+     if(steering_angle_diff <= 10 && steering_angle_diff >=-10){
+        steering_angle_diff = 0 ;
+	}
      steering_angle = previous_steering_angle + steering_angle_diff ;
-//  previous_steering_angle = steering_angle_ ;
      ADEBUG << "After limited steering_angle " << steering_angle ;
      double steering_angle_error = 0.0 ;
      steering_angle_error = steering_angle - chassis->steering_percentage();
-     steering_angle_error = common::math::Clamp(steering_angle_error,-50.0,50.0);
+     steering_angle_error = common::math::Clamp(steering_angle_error,-70.0,70.0);
      steering_angle = chassis->steering_percentage() + steering_angle_error ;
      ADEBUG << "chassis angle + steering_angle_error" << chassis->steering_percentage() << "," << steering_angle_error ;
      steering_angle = common::math::Clamp(steering_angle,-480.0,480.0);
