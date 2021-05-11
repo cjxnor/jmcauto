@@ -494,6 +494,7 @@ Status LatController::ComputeControlCommand(
     //定义参数
     double kv = 0.1 ; //前视距离系数
     double Ld0 = 1.0 ; //预瞄距离下限值
+    UpdateDrivingOrientation();
      //step1:寻找预瞄距离范围内最近的路径点
           //1.先找到离当前位置最近的路径点的下标
      auto pure_point = trajectory_analyzer_->QueryPurePathPoint(
@@ -502,6 +503,22 @@ Status LatController::ComputeControlCommand(
      double Ld = std::sqrt((pure_point.x() - vehicle_state->x())*(pure_point.x() - vehicle_state->x())+(pure_point.y() - vehicle_state->y())*(pure_point.y() - vehicle_state->y())) ;
      double steer_angle_r = std::atan(2 * wheelbase_ * std::sin(aphi) /Ld );
      double steering_angle = steer_angle_r*180 / M_PI * steer_transmission_ratio_ ;
+     
+     
+     double steering_angle_diff = steering_angle - previous_steering_angle ;
+     ADEBUG << "Last chassis steering angle " << previous_steering_angle ;
+      ADEBUG << "steering_angle_diff " << steering_angle_diff ;
+     steering_angle = previous_steering_angle + steering_angle_diff ;
+//  previous_steering_angle = steering_angle_ ;
+     ADEBUG << "After limited steering_angle " << steering_angle ;
+     double steering_angle_error = 0.0 ;
+     steering_angle_error = steering_angle - chassis->steering_percentage();
+     steering_angle_error = common::math::Clamp(steering_angle_error,-50.0,50.0);
+     steering_angle = chassis->steering_percentage() + steering_angle_error ;
+     ADEBUG << "chassis angle + steering_angle_error" << chassis->steering_percentage() << "," << steering_angle_error ;
+     steering_angle = common::math::Clamp(steering_angle,-480.0,480.0);
+     previous_steering_angle = chassis->steering_percentage() ;
+     steering_angle = digital_filter_.Filter(steering_angle);
      ADEBUG << "Kinetic steering angle :" << steering_angle ;
      cmd->set_steering_angle(steering_angle);
      return Status::OK();
