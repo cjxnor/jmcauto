@@ -150,6 +150,10 @@ class OpenSpaceRoiDecider : public Decider {
       const hdmap::Path &nearby_path,
       const hdmap::ParkingSpaceInfoConstPtr &target_parking_spot);
 
+  //NEW ADD  if not inn junction, return false
+  bool CheckIsinJunctionByS(
+      const hdmap::Path &nearby_path, const double check_point_s);
+
   // @brief Helper function for fuse line segments into convex vertices set
   bool FuseLineSegments(
       std::vector<std::vector<common::math::Vec2d>> *line_segments_vec);
