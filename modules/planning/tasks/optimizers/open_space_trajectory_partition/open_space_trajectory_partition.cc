@@ -193,7 +193,10 @@ Status OpenSpaceTrajectoryPartition::Process() {
         path_point_box.Shift(shift_vec);
         double iou_ratio =
             Polygon2d(ego_box_).ComputeIoU(Polygon2d(path_point_box));
-        closest_point.emplace(j, iou_ratio);
+        //NEW ADD
+        if(iou_ratio > 0.5){  
+          closest_point.emplace(j, iou_ratio);
+        }
       }
     }
 

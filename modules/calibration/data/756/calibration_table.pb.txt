@@ -199,7 +199,7 @@ lon_controller_conf {
   ts: 0.01
   speed_controller_input_limit: 2.0
   station_error_limit: 2.0
-  preview_window: 40
+  preview_window: 5
   standstill_acceleration: -2.0
   mean_filter_window_size : 1
   station_pid_conf {

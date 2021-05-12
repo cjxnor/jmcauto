@@ -205,6 +205,16 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
               "iterative anchoring smoothing problem failed to solve");
         }
       } else {
+        //NEW ADD
+        //if(i != size - 1){
+        //  unsigned int numRows = xWS_vec[i].rows();
+        //  unsigned int numCols = xWS_vec[i].cols() - 1;
+        //  xWS_vec[i].conservativeResize(numRows, numCols);
+        //  unsigned int numRows1 = uWS_vec[i].rows();
+        //  unsigned int numCols1 = uWS_vec[i].cols() - 1;
+        //  uWS_vec[i].conservativeResize(numRows1, numCols1);
+        //}
+
         const double start_system_timestamp =
             std::chrono::duration<double>(
                 std::chrono::system_clock::now().time_since_epoch())
