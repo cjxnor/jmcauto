@@ -493,18 +493,16 @@ Status LatController::ComputeControlCommand(
   // if(vehicle_state->gear()==canbus::Chassis::GEAR_REVERSE){
      ADEBUG << "use kinetic model";
     //定义参数
-    double kv = 0.01 ; //前视距离系数
+    double kv = 0.1 ; //前视距离系数
     double Ld0 = 3.0 ; //预瞄距离下限值
-    if(vehicle_state->gear()==canbus::Chassis::GEAR_REVERSE){
     UpdateDrivingOrientation();
-    }
      //step1:寻找预瞄距离范围内最近的路径点
           //1.先找到离当前位置最近的路径点的下标
      auto pure_point = trajectory_analyzer_.QueryPurePathPoint(
       vehicle_state->x(), vehicle_state->y() , vehicle_state->linear_velocity(),kv , Ld0);
      double aphi = std::atan2(pure_point.y() - vehicle_state->y() , pure_point.x() - vehicle_state->x()) -driving_orientation_ ;
      double Ld = std::sqrt((pure_point.x() - vehicle_state->x())*(pure_point.x() - vehicle_state->x())+(pure_point.y() - vehicle_state->y())*(pure_point.y() - vehicle_state->y())) ;
-    Ld = std::max(Ld , 0.1);
+    Ld = std::max(Ld , Ld0);
      ADEBUG << "Ld = " << Ld ;
      double steer_angle_r = std::atan(2 * wheelbase_ * std::sin(aphi) /Ld );
      double steering_angle = steer_angle_r*180 / M_PI * steer_transmission_ratio_ ;
