@@ -511,7 +511,18 @@ Status LatController::ComputeControlCommand(
     ADEBUG << "Ld = " << Ld ;
      double steer_angle_r = std::atan(2 * wheelbase_ * std::sin(aphi) /Ld );
      ADEBUG << "steer_angle_r " << steer_angle_r << ",aphi " << aphi << ", sin(aphi) " << std::sin(aphi) ;
+
+     if (VehicleStateProvider::instance()->linear_velocity() <
+          FLAGS_lock_steer_speed &&
+      VehicleStateProvider::instance()->gear() == canbus::Chassis::GEAR_DRIVE &&
+      chassis->driving_mode() == canbus::Chassis::COMPLETE_AUTO_DRIVE && VehicleStateProvider::instance()->linear_velocity() > 0.01) {
+       steer_angle_r = pre_steer_angle_;
+        AINFO << "vehicle speed <lock_steer_speed, Use pre_steer_angle!" ;
+     }
+      pre_steer_angle_ = steer_angle_r;
+
      double steering_angle = steer_angle_r*180 / M_PI * steer_transmission_ratio_ ;
+     steering_angle = common::math::Clamp(steering_angle,-480.0,480.0);
     ADEBUG << "kinetic steering angle " << steering_angle ;
      
      double steering_angle_diff = steering_angle - previous_steering_angle ;
