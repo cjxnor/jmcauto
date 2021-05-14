@@ -13,7 +13,7 @@ vehicle_param {
   max_steer_angle: 7.9
   max_steer_angle_rate: 6.5
   min_steer_angle_rate:0
-  steer_ratio: 16
+  steer_ratio: 15.9
   wheel_base: 2.8
   wheel_rolling_radius: 0.352
   max_abs_speed_when_stopped :0.01

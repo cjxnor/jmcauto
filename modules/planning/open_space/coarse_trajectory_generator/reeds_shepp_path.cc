@@ -29,7 +29,7 @@ ReedShepp::ReedShepp(const common::VehicleParam& vehicle_param,
       planner_open_space_config_(open_space_conf) {
   max_kappa_ = std::tan(vehicle_param_.max_steer_angle() /
                         vehicle_param_.steer_ratio()) /
-               vehicle_param_.wheel_base()/2;
+               vehicle_param_.wheel_base();
   AINFO_IF(FLAGS_enable_parallel_hybrid_a) << "parallel REEDShepp";
 }
 
@@ -143,9 +143,9 @@ bool ReedShepp::GenerateRSP(const std::shared_ptr<Node3d> start_node,
   // normalize the initial point to (0,0,0)
   double x = (c * dx + s * dy) * max_kappa_;
   double y = (-s * dx + c * dy) * max_kappa_;
-  if (!SCS(x, y, dphi, all_possible_paths)) {
-    ADEBUG << "Fail at SCS";
-  }
+//  if (!SCS(x, y, dphi, all_possible_paths)) {
+//    ADEBUG << "Fail at SCS";
+//  }
   if (!CSC(x, y, dphi, all_possible_paths)) {
     ADEBUG << "Fail at CSC";
   }

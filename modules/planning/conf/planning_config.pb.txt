@@ -300,12 +300,12 @@ default_task_config: {
     gear_shift_period_duration: 2.0
     interpolated_pieces_num: 10
     initial_gear_check_horizon: 15
-    heading_search_range: 0.39
-    heading_track_range: 0.3
-    distance_search_range: 1.0
+    heading_search_range: 0.59
+    heading_track_range: 1.3
+    distance_search_range: 2.0
     heading_offset_to_midpoint: 0.2
     lateral_offset_to_midpoint: 0.2
-    longitudinal_offset_to_midpoint: 0.2
+    longitudinal_offset_to_midpoint: 0.45
     vehicle_box_iou_threshold_to_midpoint: 0.75
     linear_velocity_threshold_on_ego: 0.4
   }
