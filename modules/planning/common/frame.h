@@ -156,6 +156,10 @@ class Frame {
 
   void set_second_parking(bool type){ second_parking_ = type; }
 
+  const int current_partitioned() const { return current_partitioned_; }
+
+  void set_current_partitioned(int nums){ current_partitioned_ = nums; }
+
   /**
    * @brief Adjust reference line priority according to actual road conditions
    * @id_to_priority lane id and reference line priority mapping relationship
@@ -220,6 +224,7 @@ class Frame {
 
   bool is_parking_destination_ = false;
   bool second_parking_ = false;
+  int current_partitioned_ = 0;
   /**
    * the reference line info that the vehicle finally choose to drive on
    **/
