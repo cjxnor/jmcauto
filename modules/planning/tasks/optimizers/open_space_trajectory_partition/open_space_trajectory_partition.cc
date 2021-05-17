@@ -110,6 +110,7 @@ Status OpenSpaceTrajectoryPartition::Process() {
                                   ->mutable_planning_status()
                                   ->mutable_open_space();
     open_space_status->set_position_init(true);
+    frame_->set_second_parking(false);
     auto* chosen_partitioned_trajectory =
         open_space_info_ptr->mutable_chosen_partitioned_trajectory();
     auto* mutable_trajectory =
@@ -240,6 +241,8 @@ Status OpenSpaceTrajectoryPartition::Process() {
     }
 
     if (use_fail_safe_search) {
+     //NEW ADD
+       // frame_->mutable_open_space_info()->set_fallback_flag(true);
      // if (!UseFailSafeSearch(*partitioned_trajectories, trajectories_encodings,
      //                        &current_trajectory_index,
      //                        &current_trajectory_point_index)) {
@@ -278,6 +281,9 @@ Status OpenSpaceTrajectoryPartition::Process() {
                          chosen_partitioned_trajectory);
  
   frame_->set_current_partitioned(current_trajectory_index);
+  if(frame_->second_parking()){
+    frame_->set_current_partitioned(0);
+  }
   ADEBUG << "current_trajectory_index:" << current_trajectory_index;
   return Status::OK();
 }
@@ -564,7 +570,9 @@ bool OpenSpaceTrajectoryPartition::CheckReachTrajectoryEnd(
       return true;
    // }
   }
-
+  if(ego_v_ < 0.01 && lateral_offset < 0.6 && longitudinal_offset < 0.6){
+    frame_->set_second_parking(true);
+  }
   ADEBUG << "Vehicle did not reach end of a trajectory with conditions for "
             "lateral distance_check: "
          << (lateral_offset < lateral_offset_to_midpoint_)

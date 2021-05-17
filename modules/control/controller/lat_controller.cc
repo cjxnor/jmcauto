@@ -271,7 +271,7 @@ Status LatController::ComputeControlCommand(
 
   SimpleLateralDebug *debug = cmd->mutable_debug()->mutable_simple_lat_debug();
   debug->Clear();
-  if (use_dymethed) {
+  if (FLAGS_use_dynamic_model) {
   //将planning轨迹点由后轴中心转化为车辆质心
   if ((FLAGS_trajectory_transform_to_com_reverse && vehicle_state->gear()==canbus::Chassis::GEAR_REVERSE)||
        FLAGS_trajectory_transform_to_com_drive && vehicle_state->gear()==canbus::Chassis::GEAR_DRIVE){
@@ -388,7 +388,7 @@ Status LatController::ComputeControlCommand(
   AINFO << "steer_angle_feedforward = " << steer_angle_feedforward ;
   // Clamp the steer angle to -100.0 to 100.0
   double steer_angle = common::math::Clamp(
-      steer_angle_feedback + steer_angle_feedforward, -150.0, 150.0);
+      steer_angle_feedback + steer_angle_feedforward, -100.0, 100.0);
    AINFO << "steer_angle = " << steer_angle ;
   if (FLAGS_set_steer_limit) {
     AINFO << "Limited steer angle according to vehicle speed";
@@ -457,6 +457,7 @@ Status LatController::ComputeControlCommand(
 //}
 
   cmd->set_steering_angle(steering_angle_);
+  use_dymethed = false ;
   ADEBUG << "CAR speed" << VehicleStateProvider::instance()->linear_velocity() ;
   ADEBUG << "steering angle command " << steering_angle_ ;
   cmd->set_steering_rate(FLAGS_steer_angle_rate);
@@ -517,6 +518,7 @@ Status LatController::ComputeControlCommand(
  if ( Ld < Ld0) {
      use_dymethed = true ;
     AINFO << "Ld<0.5,aphi=0!" ;
+   return Status::OK();
   }
      double steer_angle_r = std::atan(2 * wheelbase_ * std::sin(aphi) /Ld );
 //  pre_steer_angle_ = steer_angle_r;
@@ -565,12 +567,12 @@ void LatController::UpdateState(SimpleLateralDebug *debug) {
                          vehicle_state->linear_acceleration(),
                          trajectory_analyzer_, debug);
   // Reverse heading error if vehicle is going in reverse
-  //  if (VehicleStateProvider::instance()->gear() ==
-  //      canbus::Chassis::GEAR_REVERSE) {
-  //   debug->set_heading_error(-debug->heading_error());
+    if (VehicleStateProvider::instance()->gear() ==
+        canbus::Chassis::GEAR_REVERSE) {
+     debug->set_heading_error(-debug->heading_error());
   //   debug->set_heading_error_rate(-debug->) ;
-  //    AINFO << "vehicle is going in reverse!" ;
-  //  }
+      AINFO << "vehicle is going in reverse!" ;
+    }
 // State matrix update;
   // First four elements are fixed;
   if (control_conf_->lat_controller_conf().enable_look_ahead_back_control()) {
@@ -732,11 +734,14 @@ void LatController::ComputeLateralErrors(
      debug->set_heading_error(heading_error);
      debug->set_curvature(target_point.path_point().kappa());//参考曲率
      if(VehicleStateProvider::instance()->gear() ==canbus::Chassis::GEAR_REVERSE){
+         
+    //     double curvature = heading_error /std::sqrt((x - target_point.path_point().x())*(x - target_point.path_point().x())+(y - target_point.path_point().y())*(y - target_point.path_point().y()));
          debug->set_lateral_error(lateral_error);
          debug->set_ref_heading(common::math::NormalizeAngle(target_point.path_point().theta()+M_PI));
 
          heading_error = common::math::NormalizeAngle(preview_theta - (debug->ref_heading()+target_point.path_point().kappa()*es));
          debug->set_heading_error(heading_error);
+   //     debug->set_curvature(curvature);
     }
       ADEBUG << "vehile_theta " << theta ;
 	    ADEBUG << "target_theta " << debug->ref_heading() ;
