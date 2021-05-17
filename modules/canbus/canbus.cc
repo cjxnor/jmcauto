@@ -24,6 +24,7 @@
 #include "modules/common/util/util.h"
 #include "modules/drivers/canbus/can_client/can_client_factory.h"
 
+#include <sensor_msgs/Imu.h>
 namespace jmc_auto
 {
   namespace canbus
@@ -171,6 +172,14 @@ namespace jmc_auto
       Chassis chassis = vehicle_controller_->chassis();
       AdapterManager::FillChassisHeader(FLAGS_canbus_node_name, &chassis);
       AdapterManager::PublishChassis(chassis);
+      //发送ros格式的IMU消息
+      sensor_msgs::Imu imu_data;
+      imu_data.header.stamp = ros::Time::now();
+      // imu_data.header.frame_id = "base_link";
+      // imu_data.orientation.x = q3;
+      // imu_data.orientation.y = -q2;
+      // imu_data.orientation.z = -q1;
+      // imu_data.orientation.w = q4;
       // if (chassis.driving_mode()== Chassis::AUTO_SPEED_ONLY)
       // {
       //   IS_STOP_MODE = true;
