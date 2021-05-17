@@ -6,6 +6,7 @@ import "modules/common/proto/header.proto";
 import "modules/common/proto/vehicle_signal.proto";
 import "modules/common/proto/drive_state.proto";
 import "modules/common/proto/geometry.proto";
+import "modules/canbus/proto/cx75.proto";
 
 message Signal {
   enum TurnSignal {
@@ -221,6 +222,17 @@ message Chassis {
   //EPB状态0x243
   optional int32 esp_epbstatus=88;//0已经放下，1已经拉起，2正在放下，3正在拉起，4不知道，5错误
 
+  optional Debug_apafrontdistanceinfo_458 debug_apafrontdistanceinfo_458 = 100; // report message
+  optional Debug_leftusslot_ptab_469 debug_leftusslot_ptab_469 = 101; // report message
+  optional Debug_rightusslot_lengthdepth_468 debug_rightusslot_lengthdepth_468 = 91; // report message
+  optional Debug_leftvplslot_ptab_465 debug_leftvplslot_ptab_465 = 92; // report message
+  optional Debug_rightvplslot_ptcd_464 debug_rightvplslot_ptcd_464 = 93; // report message
+  optional Debug_rightusslot_ptab_467 debug_rightusslot_ptab_467 = 94; // report message
+  optional Debug_leftvplslot_ptcd_466 debug_leftvplslot_ptcd_466 = 95; // report message
+  optional Debug_rightvplslot_ptab_463 debug_rightvplslot_ptab_463 = 96; // report message
+  optional Debug_apareardistanceinfo_457 debug_apareardistanceinfo_457 = 97; // report message
+  optional Debug_leftusslot_lengthdepth_46a debug_leftusslot_lengthdepth_46a = 98; // report message
+  optional Debug_park_assist_parallel_46c debug_park_assist_parallel_46c = 99; // report message
 }
 
 message ChassisGPS {

@@ -63,6 +63,19 @@ limitations under the License.
 #include "modules/canbus/vehicle/cx75/protocol/ins_std_507.h"
 #include "modules/canbus/vehicle/cx75/protocol/ins_acc_500.h"
 
+
+#include "modules/canbus/vehicle/cx756/protocol/debug_apafrontdistanceinfo_458.h"
+#include "modules/canbus/vehicle/cx756/protocol/debug_apareardistanceinfo_457.h"
+#include "modules/canbus/vehicle/cx756/protocol/debug_leftusslot_lengthdepth_46a.h"
+#include "modules/canbus/vehicle/cx756/protocol/debug_leftusslot_ptab_469.h"
+#include "modules/canbus/vehicle/cx756/protocol/debug_leftvplslot_ptab_465.h"
+#include "modules/canbus/vehicle/cx756/protocol/debug_leftvplslot_ptcd_466.h"
+#include "modules/canbus/vehicle/cx756/protocol/debug_park_assist_parallel_46c.h"
+#include "modules/canbus/vehicle/cx756/protocol/debug_rightusslot_lengthdepth_468.h"
+#include "modules/canbus/vehicle/cx756/protocol/debug_rightusslot_ptab_467.h"
+#include "modules/canbus/vehicle/cx756/protocol/debug_rightvplslot_ptab_463.h"
+#include "modules/canbus/vehicle/cx756/protocol/debug_rightvplslot_ptcd_464.h"
+
 namespace jmc_auto {
 namespace canbus {
 namespace cx75 {
@@ -117,6 +130,18 @@ Cx75MessageManager::Cx75MessageManager() {
   AddRecvProtocolData<Inslatitudelongitude504, true>();
   AddRecvProtocolData<Insspeed505, true>();
   AddRecvProtocolData<Insstd507, true>();
+
+  AddRecvProtocolData<Debugapafrontdistanceinfo458, true>();
+  AddRecvProtocolData<Debugapareardistanceinfo457, true>();
+  AddRecvProtocolData<Debugleftusslotlengthdepth46a, true>();
+  AddRecvProtocolData<Debugleftusslotptab469, true>();
+  AddRecvProtocolData<Debugleftvplslotptab465, true>();
+  AddRecvProtocolData<Debugleftvplslotptcd466, true>();
+  AddRecvProtocolData<Debugparkassistparallel46c, true>();
+  AddRecvProtocolData<Debugrightusslotlengthdepth468, true>();
+  AddRecvProtocolData<Debugrightusslotptab467, true>();
+  AddRecvProtocolData<Debugrightvplslotptab463, true>();
+  AddRecvProtocolData<Debugrightvplslotptcd464, true>();
 }
 
 Cx75MessageManager::~Cx75MessageManager() {}

@@ -633,8 +633,311 @@ namespace jmc_auto
         chassis_.set_esp_epbstatus(static_cast<int>(
                 chassis_detail.cx75().esp_status_0x243_243().esp_epbstatus()));
       }
+      if (chassis_detail.cx75().has_debug_apafrontdistanceinfo_458())
+      {
+        chassis_.mutable_debug_apafrontdistanceinfo_458()->set_apafrs_distance(static_cast<double>(
+                chassis_detail.cx75().debug_apafrontdistanceinfo_458().apafrs_distance()));
+      }
       
+
+
+      //增加超声波信息/////////////////////////////////////////////////
+      //Debug_apafrontdistanceinfo_458
+      if (chassis_detail.cx75().has_debug_apafrontdistanceinfo_458())
+      {
+        chassis_.mutable_debug_apafrontdistanceinfo_458()->set_apafrs_distance(static_cast<double>(
+                chassis_detail.cx75().debug_apafrontdistanceinfo_458().apafrs_distance()));
+      }
+
+      if (chassis_detail.cx75().has_debug_apafrontdistanceinfo_458())
+      {
+        chassis_.mutable_debug_apafrontdistanceinfo_458()->set_apafrm_distance(static_cast<double>(
+                chassis_detail.cx75().debug_apafrontdistanceinfo_458().apafrm_distance()));
+      }
+
+      if (chassis_detail.cx75().has_debug_apafrontdistanceinfo_458())
+      {
+        chassis_.mutable_debug_apafrontdistanceinfo_458()->set_apafr_distance(static_cast<double>(
+                chassis_detail.cx75().debug_apafrontdistanceinfo_458().apafr_distance()));
+      }
+
+      if (chassis_detail.cx75().has_debug_apafrontdistanceinfo_458())
+      {
+        chassis_.mutable_debug_apafrontdistanceinfo_458()->set_apafls_distance(static_cast<double>(
+                chassis_detail.cx75().debug_apafrontdistanceinfo_458().apafls_distance()));
+      }
+
+      if (chassis_detail.cx75().has_debug_apafrontdistanceinfo_458())
+      {
+        chassis_.mutable_debug_apafrontdistanceinfo_458()->set_apaflm_distance(static_cast<double>(
+                chassis_detail.cx75().debug_apafrontdistanceinfo_458().apaflm_distance()));
+      }
+
+      if (chassis_detail.cx75().has_debug_apafrontdistanceinfo_458())
+      {
+        chassis_.mutable_debug_apafrontdistanceinfo_458()->set_apafl_distance(static_cast<double>(
+                chassis_detail.cx75().debug_apafrontdistanceinfo_458().apafl_distance()));
+      }
+      //Debug_leftusslot_ptab_469
+      if (chassis_detail.cx75().has_debug_leftusslot_ptab_469())
+      {
+        chassis_.mutable_debug_leftusslot_ptab_469()->set_leftusslot_ptb_y(static_cast<double>(
+                chassis_detail.cx75().debug_leftusslot_ptab_469().leftusslot_ptb_y()));
+      }
+
+      if (chassis_detail.cx75().has_debug_leftusslot_ptab_469())
+      {
+        chassis_.mutable_debug_leftusslot_ptab_469()->set_leftusslot_ptb_x(static_cast<double>(
+                chassis_detail.cx75().debug_leftusslot_ptab_469().leftusslot_ptb_x()));
+      }
+
+      if (chassis_detail.cx75().has_debug_leftusslot_ptab_469())
+      {
+        chassis_.mutable_debug_leftusslot_ptab_469()->set_leftusslot_pta_y(static_cast<double>(
+                chassis_detail.cx75().debug_leftusslot_ptab_469().leftusslot_pta_y()));
+      }
+
+      if (chassis_detail.cx75().has_debug_leftusslot_ptab_469())
+      {
+        chassis_.mutable_debug_leftusslot_ptab_469()->set_leftusslot_pta_x(static_cast<double>(
+                chassis_detail.cx75().debug_leftusslot_ptab_469().leftusslot_pta_x()));
+      }
+
+      //Debug_rightusslot_lengthdepth_468
+      if (chassis_detail.cx75().has_debug_rightusslot_lengthdepth_468())
+      {
+        chassis_.mutable_debug_rightusslot_lengthdepth_468()->set_rightusslot_length(static_cast<double>(
+                chassis_detail.cx75().debug_rightusslot_lengthdepth_468().rightusslot_length()));
+      }
+
+      if (chassis_detail.cx75().has_debug_rightusslot_lengthdepth_468())
+      {
+        chassis_.mutable_debug_rightusslot_lengthdepth_468()->set_rightusslot_depth(static_cast<double>(
+                chassis_detail.cx75().debug_rightusslot_lengthdepth_468().rightusslot_depth()));
+      }
       
+      //Debug_leftvplslot_ptab_465
+      if (chassis_detail.cx75().has_debug_leftvplslot_ptab_465())
+      {
+        chassis_.mutable_debug_leftvplslot_ptab_465()->set_leftvplslot_ptb_y(static_cast<double>(
+                chassis_detail.cx75().debug_leftvplslot_ptab_465().leftvplslot_ptb_y()));
+      }
+
+      if (chassis_detail.cx75().has_debug_leftvplslot_ptab_465())
+      {
+        chassis_.mutable_debug_leftvplslot_ptab_465()->set_leftvplslot_ptb_x(static_cast<double>(
+                chassis_detail.cx75().debug_leftvplslot_ptab_465().leftvplslot_ptb_x()));
+      }
+
+      if (chassis_detail.cx75().has_debug_leftvplslot_ptab_465())
+      {
+        chassis_.mutable_debug_leftvplslot_ptab_465()->set_leftvplslot_pta_y(static_cast<double>(
+                chassis_detail.cx75().debug_leftvplslot_ptab_465().leftvplslot_pta_y()));
+      }
+
+      if (chassis_detail.cx75().has_debug_leftvplslot_ptab_465())
+      {
+        chassis_.mutable_debug_leftvplslot_ptab_465()->set_leftvplslot_pta_x(static_cast<double>(
+                chassis_detail.cx75().debug_leftvplslot_ptab_465().leftvplslot_pta_x()));
+      }
+
+      //Debug_rightvplslot_ptcd_464
+      if (chassis_detail.cx75().has_debug_rightvplslot_ptcd_464())
+      {
+        chassis_.mutable_debug_rightvplslot_ptcd_464()->set_rightvplslot_ptd_y(static_cast<double>(
+                chassis_detail.cx75().debug_rightvplslot_ptcd_464().rightvplslot_ptd_y()));
+      }
+
+      if (chassis_detail.cx75().has_debug_rightvplslot_ptcd_464())
+      {
+        chassis_.mutable_debug_rightvplslot_ptcd_464()->set_rightvplslot_ptd_x(static_cast<double>(
+                chassis_detail.cx75().debug_rightvplslot_ptcd_464().rightvplslot_ptd_x()));
+      }
+
+      if (chassis_detail.cx75().has_debug_rightvplslot_ptcd_464())
+      {
+        chassis_.mutable_debug_rightvplslot_ptcd_464()->set_rightvplslot_ptc_y(static_cast<double>(
+                chassis_detail.cx75().debug_rightvplslot_ptcd_464().rightvplslot_ptc_y()));
+      }
+
+      if (chassis_detail.cx75().has_debug_rightvplslot_ptcd_464())
+      {
+        chassis_.mutable_debug_rightvplslot_ptcd_464()->set_rightvplslot_ptc_x(static_cast<double>(
+                chassis_detail.cx75().debug_rightvplslot_ptcd_464().rightvplslot_ptc_x()));
+      }
+
+       //Debug_rightusslot_ptab_467
+      if (chassis_detail.cx75().has_debug_rightusslot_ptab_467())
+      {
+        chassis_.mutable_debug_rightusslot_ptab_467()->set_rightusslot_ptb_y(static_cast<double>(
+                chassis_detail.cx75().debug_rightusslot_ptab_467().rightusslot_ptb_y()));
+      }
+
+      if (chassis_detail.cx75().has_debug_rightusslot_ptab_467())
+      {
+        chassis_.mutable_debug_rightusslot_ptab_467()->set_rightusslot_ptb_y(static_cast<double>(
+                chassis_detail.cx75().debug_rightusslot_ptab_467().rightusslot_ptb_x()));
+      }
+
+      if (chassis_detail.cx75().has_debug_rightusslot_ptab_467())
+      {
+        chassis_.mutable_debug_rightusslot_ptab_467()->set_rightusslot_pta_y(static_cast<double>(
+                chassis_detail.cx75().debug_rightusslot_ptab_467().rightusslot_pta_y()));
+      }
+
+      if (chassis_detail.cx75().has_debug_rightusslot_ptab_467())
+      {
+        chassis_.mutable_debug_rightusslot_ptab_467()->set_rightusslot_pta_x(static_cast<double>(
+                chassis_detail.cx75().debug_rightusslot_ptab_467().rightusslot_pta_x()));
+      }
+
+      //Debug_leftvplslot_ptcd_466
+      if (chassis_detail.cx75().has_debug_leftvplslot_ptcd_466())
+      {
+        chassis_.mutable_debug_leftvplslot_ptcd_466()->set_leftvplslot_ptd_y(static_cast<double>(
+                chassis_detail.cx75().debug_leftvplslot_ptcd_466().leftvplslot_ptd_y()));
+      }
+
+      if (chassis_detail.cx75().has_debug_leftvplslot_ptcd_466())
+      {
+        chassis_.mutable_debug_leftvplslot_ptcd_466()->set_leftvplslot_ptd_x(static_cast<double>(
+                chassis_detail.cx75().debug_leftvplslot_ptcd_466().leftvplslot_ptd_x()));
+      }
+
+      if (chassis_detail.cx75().has_debug_leftvplslot_ptcd_466())
+      {
+        chassis_.mutable_debug_leftvplslot_ptcd_466()->set_leftvplslot_ptc_y(static_cast<double>(
+                chassis_detail.cx75().debug_leftvplslot_ptcd_466().leftvplslot_ptc_y()));
+      }
+
+      if (chassis_detail.cx75().has_debug_leftvplslot_ptcd_466())
+      {
+        chassis_.mutable_debug_leftvplslot_ptcd_466()->set_leftvplslot_ptc_x(static_cast<double>(
+                chassis_detail.cx75().debug_leftvplslot_ptcd_466().leftvplslot_ptc_x()));
+      }
+      //Debug_rightvplslot_ptab_463
+      if (chassis_detail.cx75().has_debug_rightvplslot_ptab_463())
+      {
+        chassis_.mutable_debug_rightvplslot_ptab_463()->set_rightvplslot_ptb_y(static_cast<double>(
+                chassis_detail.cx75().debug_rightvplslot_ptab_463().rightvplslot_ptb_y()));
+      }
+
+      if (chassis_detail.cx75().has_debug_rightvplslot_ptab_463())
+      {
+        chassis_.mutable_debug_rightvplslot_ptab_463()->set_rightvplslot_ptb_x(static_cast<double>(
+                chassis_detail.cx75().debug_rightvplslot_ptab_463().rightvplslot_ptb_x()));
+      }
+
+      if (chassis_detail.cx75().has_debug_rightvplslot_ptab_463())
+      {
+        chassis_.mutable_debug_rightvplslot_ptab_463()->set_rightvplslot_pta_y(static_cast<double>(
+                chassis_detail.cx75().debug_rightvplslot_ptab_463().rightvplslot_pta_y()));
+      }
+
+      if (chassis_detail.cx75().has_debug_rightvplslot_ptab_463())
+      {
+        chassis_.mutable_debug_rightvplslot_ptab_463()->set_rightvplslot_pta_x(static_cast<double>(
+                chassis_detail.cx75().debug_rightvplslot_ptab_463().rightvplslot_pta_x()));
+      }
+            //Debug_apareardistanceinfo_457
+      if (chassis_detail.cx75().has_debug_apareardistanceinfo_457())
+      {
+        chassis_.mutable_debug_apareardistanceinfo_457()->set_aparrs_distance(static_cast<double>(
+                chassis_detail.cx75().debug_apareardistanceinfo_457().aparrs_distance()));
+      }
+
+      if (chassis_detail.cx75().has_debug_apareardistanceinfo_457())
+      {
+        chassis_.mutable_debug_apareardistanceinfo_457()->set_aparrm_distance(static_cast<double>(
+                chassis_detail.cx75().debug_apareardistanceinfo_457().aparrm_distance()));
+      }
+
+      if (chassis_detail.cx75().has_debug_apareardistanceinfo_457())
+      {
+        chassis_.mutable_debug_apareardistanceinfo_457()->set_aparr_distance(static_cast<double>(
+                chassis_detail.cx75().debug_apareardistanceinfo_457().aparr_distance()));
+      }
+
+      if (chassis_detail.cx75().has_debug_apareardistanceinfo_457())
+      {
+        chassis_.mutable_debug_apareardistanceinfo_457()->set_aparls_distance(static_cast<double>(
+                chassis_detail.cx75().debug_apareardistanceinfo_457().aparls_distance()));
+      }
+
+      if (chassis_detail.cx75().has_debug_apareardistanceinfo_457())
+      {
+        chassis_.mutable_debug_apareardistanceinfo_457()->set_aparl_distance(static_cast<double>(
+                chassis_detail.cx75().debug_apareardistanceinfo_457().aparl_distance()));
+      }
+
+      if (chassis_detail.cx75().has_debug_apareardistanceinfo_457())
+      {
+        chassis_.mutable_debug_apareardistanceinfo_457()->set_aparlm_distance(static_cast<double>(
+                chassis_detail.cx75().debug_apareardistanceinfo_457().aparlm_distance()));
+      }
+        //Debug_leftusslot_lengthdepth_46a
+      if (chassis_detail.cx75().has_debug_leftusslot_lengthdepth_46a())
+      {
+        chassis_.mutable_debug_leftusslot_lengthdepth_46a()->set_leftusslot_length(static_cast<double>(
+                chassis_detail.cx75().debug_leftusslot_lengthdepth_46a().leftusslot_length()));
+      }
+
+      if (chassis_detail.cx75().has_debug_leftusslot_lengthdepth_46a())
+      {
+        chassis_.mutable_debug_leftusslot_lengthdepth_46a()->set_leftusslot_depth(static_cast<double>(
+                chassis_detail.cx75().debug_leftusslot_lengthdepth_46a().leftusslot_depth()));
+      }
+       //Debug_park_assist_parallel_46c
+      if (chassis_detail.cx75().has_debug_park_assist_parallel_46c())
+      {
+        chassis_.mutable_debug_park_assist_parallel_46c()->set_swar_trgtang1(static_cast<double>(
+                chassis_detail.cx75().debug_park_assist_parallel_46c().swar_trgtang1()));
+      }
+
+      if (chassis_detail.cx75().has_debug_park_assist_parallel_46c())
+      {
+        chassis_.mutable_debug_park_assist_parallel_46c()->set_swar_reqactv1(static_cast<double>(
+                chassis_detail.cx75().debug_park_assist_parallel_46c().swar_reqactv1()));
+      }
+
+      if (chassis_detail.cx75().has_debug_park_assist_parallel_46c())
+      {
+        chassis_.mutable_debug_park_assist_parallel_46c()->set_swar_reqact1(static_cast<double>(
+                chassis_detail.cx75().debug_park_assist_parallel_46c().swar_reqact1()));
+      }
+
+      if (chassis_detail.cx75().has_debug_park_assist_parallel_46c())
+      {
+        chassis_.mutable_debug_park_assist_parallel_46c()->set_strwhltctlfdbkreqactrc1(static_cast<double>(
+                chassis_detail.cx75().debug_park_assist_parallel_46c().strwhltctlfdbkreqactrc1()));
+      }
+
+      if (chassis_detail.cx75().has_debug_park_assist_parallel_46c())
+      {
+        chassis_.mutable_debug_park_assist_parallel_46c()->set_strwhltctlfdbkreqactprotval1(static_cast<double>(
+                chassis_detail.cx75().debug_park_assist_parallel_46c().strwhltctlfdbkreqactprotval1()));
+      }
+
+      if (chassis_detail.cx75().has_debug_park_assist_parallel_46c())
+      {
+        chassis_.mutable_debug_park_assist_parallel_46c()->set_strwhltctlfdbkreqact1(static_cast<double>(
+                chassis_detail.cx75().debug_park_assist_parallel_46c().strwhltctlfdbkreqact1()));
+      }
+
+      if (chassis_detail.cx75().has_debug_park_assist_parallel_46c())
+      {
+        chassis_.mutable_debug_park_assist_parallel_46c()->set_strwhlangreqprtval1(static_cast<double>(
+                chassis_detail.cx75().debug_park_assist_parallel_46c().strwhlangreqprtval1()));
+      }
+
+      if (chassis_detail.cx75().has_debug_park_assist_parallel_46c())
+      {
+        chassis_.mutable_debug_park_assist_parallel_46c()->set_strwhlangreqarc1(static_cast<double>(
+                chassis_detail.cx75().debug_park_assist_parallel_46c().strwhlangreqarc1()));
+      }
+
+      //以上超声波信息////////////////////////////////////////////////
+
 
         return chassis_;
       }
