@@ -96,5 +96,5 @@ DEFINE_bool(
     "Enable estop to prevent following negative speed during gear drive");
 DEFINE_bool(use_dynamic_model, true, "true to use LQR,false to use kinetic model");
 DEFINE_double(drive_pure_distance , 3.0 ,"The distance of pure pursuit preview distance in drive");
-DEFINE_double(reverse_pure_distance , 1.5 ,"The distance of pure pursuit preview distance in reverse");
+DEFINE_double(reverse_pure_distance , 1.4 ,"The distance of pure pursuit preview distance in reverse");
 

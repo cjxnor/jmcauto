@@ -88,7 +88,7 @@ Status OpenSpaceRoiDecider::Process(Frame *frame) {
 
     SetOrigin(frame, spot_vertices);
 
-//    SetParkingSpotEndPose(frame, spot_vertices);
+    SetParkingSpotEndPose(frame, spot_vertices);
 
     if (!GetParkingBoundary(frame, spot_vertices, nearby_path, &roi_boundary)) {
       const std::string msg = "Fail to get parking boundary from map";
@@ -97,7 +97,7 @@ Status OpenSpaceRoiDecider::Process(Frame *frame) {
     }
     
     //NEW ADD 与上面注释交换位置
-    SetParkingSpotEndPose(frame, spot_vertices);
+//    SetParkingSpotEndPose(frame, spot_vertices);
 
   } else if (roi_type == OpenSpaceRoiDeciderConfig::PULL_OVER) {
     if (!GetPullOverSpot(frame, &spot_vertices, &nearby_path)) {
@@ -243,26 +243,26 @@ void OpenSpaceRoiDecider::SetParkingSpotEndPose(
     frame->mutable_open_space_info()->mutable_open_space_end_pose();
 
 //NEW ADD 分段泊车第一段终点设置
-  if(frame->second_parking()){
-    end_x = 11;
-    end_y = 4;
-    ADEBUG << "second endpose";
-    auto xy_boundary = frame->open_space_info().ROI_xy_boundary();
-    if (end_x < xy_boundary[0] || end_x > xy_boundary[1] ||
-      end_y < xy_boundary[2] || end_y > xy_boundary[3]) {
-      AERROR << "end_pose of xy boundary of parking ROI, So not use second parking";
-      frame->set_second_parking(false);
-    }else{
-      end_pose->push_back(end_x);
-      end_pose->push_back(end_y);
-      end_pose->push_back(
-        common::math::NormalizeAngle(parking_spot_heading + M_PI_2));
-      end_pose->push_back(0.0);
-      ADEBUG << " First heading:" << end_pose->at(2);
-      ADEBUG << "parking_spot_heading:" << parking_spot_heading;
-      return;
-    }
-  }
+  //if(frame->second_parking()){
+  //  end_x = 11;
+  //  end_y = 4;
+  //  ADEBUG << "second endpose";
+  //  auto xy_boundary = frame->open_space_info().ROI_xy_boundary();
+  //  if (end_x < xy_boundary[0] || end_x > xy_boundary[1] ||
+  //    end_y < xy_boundary[2] || end_y > xy_boundary[3]) {
+  //    AERROR << "end_pose of xy boundary of parking ROI, So not use second parking";
+  //    frame->set_second_parking(false);
+  //  }else{
+  //    end_pose->push_back(end_x);
+  //    end_pose->push_back(end_y);
+  //    end_pose->push_back(
+  //      common::math::NormalizeAngle(parking_spot_heading + M_PI_2));
+  //    end_pose->push_back(0.0);
+  //    ADEBUG << " First heading:" << end_pose->at(2);
+  //    ADEBUG << "parking_spot_heading:" << parking_spot_heading;
+  //    return;
+  //  }
+ // }
 
   const double parking_depth_buffer =
       config_.open_space_roi_decider_config().parking_depth_buffer();
