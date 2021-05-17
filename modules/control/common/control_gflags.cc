@@ -53,7 +53,7 @@ DEFINE_bool(set_steer_limit, false, "Set steer limit");
 
 DEFINE_bool(enable_slope_offset, false, "Enable slope offset compensation");
 
-DEFINE_double(lock_steer_speed, 0.05,
+DEFINE_double(lock_steer_speed, 0.2,
               "Minimum speed to lock the steer, in m/s");
 
 //DEFINE_bool(enable_navigation_mode_handlilng, false,
@@ -65,7 +65,7 @@ DEFINE_bool(enable_persistent_estop, false,
 DEFINE_bool(enable_steering_calibration_compensate,false,"true to compensate steeing calibration") ;
 DEFINE_double(steering_calibration_coeff, 1.0, "the coeff of steering calibration");
 DEFINE_double(max_abs_speed_when_stopped, 0.01, "Stop speed");
-DEFINE_double(stop_path_remain, 0.5, "Stop path remain");
+DEFINE_double(stop_path_remain, 0.2, "Stop path remain");
 
 
 DEFINE_bool(reverse_heading_control,true, "test vehicle reverse control");
@@ -94,4 +94,7 @@ DEFINE_bool(enable_feedback_augment_on_high_speed, false,
 DEFINE_bool(
     enable_gear_drive_negative_speed_protection, false,
     "Enable estop to prevent following negative speed during gear drive");
+DEFINE_bool(use_dynamic_model, true, "true to use LQR,false to use kinetic model");
+DEFINE_double(drive_pure_distance , 3.0 ,"The distance of pure pursuit preview distance in drive");
+DEFINE_double(reverse_pure_distance , 1.5 ,"The distance of pure pursuit preview distance in reverse");
 

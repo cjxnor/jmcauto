@@ -88,13 +88,17 @@ Status OpenSpaceRoiDecider::Process(Frame *frame) {
 
     SetOrigin(frame, spot_vertices);
 
-    SetParkingSpotEndPose(frame, spot_vertices);
+//    SetParkingSpotEndPose(frame, spot_vertices);
 
     if (!GetParkingBoundary(frame, spot_vertices, nearby_path, &roi_boundary)) {
       const std::string msg = "Fail to get parking boundary from map";
       AERROR << msg;
       return Status(ErrorCode::PLANNING_ERROR, msg);
     }
+    
+    //NEW ADD 与上面注释交换位置
+    SetParkingSpotEndPose(frame, spot_vertices);
+
   } else if (roi_type == OpenSpaceRoiDeciderConfig::PULL_OVER) {
     if (!GetPullOverSpot(frame, &spot_vertices, &nearby_path)) {
       const std::string msg = "Fail to get parking boundary from map";
@@ -234,6 +238,32 @@ void OpenSpaceRoiDecider::SetParkingSpotEndPose(
   double parking_spot_heading = (left_down - left_top).Angle();
   double end_x = (left_top.x() + right_top.x()) / 2.0;
   double end_y = 0.0;
+  
+  auto *end_pose =
+    frame->mutable_open_space_info()->mutable_open_space_end_pose();
+
+//NEW ADD 分段泊车第一段终点设置
+  if(frame->second_parking()){
+    end_x = 11;
+    end_y = 4;
+    ADEBUG << "second endpose";
+    auto xy_boundary = frame->open_space_info().ROI_xy_boundary();
+    if (end_x < xy_boundary[0] || end_x > xy_boundary[1] ||
+      end_y < xy_boundary[2] || end_y > xy_boundary[3]) {
+      AERROR << "end_pose of xy boundary of parking ROI, So not use second parking";
+      frame->set_second_parking(false);
+    }else{
+      end_pose->push_back(end_x);
+      end_pose->push_back(end_y);
+      end_pose->push_back(
+        common::math::NormalizeAngle(parking_spot_heading + M_PI_2));
+      end_pose->push_back(0.0);
+      ADEBUG << " First heading:" << end_pose->at(2);
+      ADEBUG << "parking_spot_heading:" << parking_spot_heading;
+      return;
+    }
+  }
+
   const double parking_depth_buffer =
       config_.open_space_roi_decider_config().parking_depth_buffer();
   CHECK_GE(parking_depth_buffer, 0.0);
@@ -250,11 +280,13 @@ void OpenSpaceRoiDecider::SetParkingSpotEndPose(
       //                     parking_depth_buffer);
 
     } else {
-     end_y =  vehicle_params_.back_edge_to_center() + parking_depth_buffer + 0.8;
+  //   end_y =  vehicle_params_.back_edge_to_center() + parking_depth_buffer + 0.8;
 //NEW ADD
-  //      end_y = left_down.y() - (std::max(-top_to_down_distance / 4.0,
-  //                                   vehicle_params_.back_edge_to_center()) +
-  //                             parking_depth_buffer + 1.5);
+       ADEBUG << "end_Position 2";
+       end_y = left_down.y() - vehicle_params_.back_edge_to_center() - parking_depth_buffer;
+//(std::max(-top_to_down_distance / 4.0,
+//                                     vehicle_params_.back_edge_to_center()) +
+//                               parking_depth_buffer);
     }
   } else {
     if (parking_inwards) {
@@ -265,25 +297,25 @@ void OpenSpaceRoiDecider::SetParkingSpotEndPose(
    //                                 vehicle_params_.front_edge_to_center()) +
    //                        parking_depth_buffer);
     } else {
-      end_y = left_down.y() + (vehicle_params_.back_edge_to_center() +
-                           parking_depth_buffer + 1.5);
+      ADEBUG << "end_position 4";
+   //   end_y = 
+//left_down.y() + vehicle_params_.back_edge_to_center() + parking_depth_buffer;
 //NEW ADD
-//left_down.y() + (std::max(top_to_down_distance / 4.0,
-  //                                   vehicle_params_.back_edge_to_center()) +
-  //                             parking_depth_buffer);
+end_y = left_down.y() + (std::max(top_to_down_distance / 4.0,
+                                     vehicle_params_.back_edge_to_center()) +
+                               parking_depth_buffer);
     }
   }
   
-  auto *end_pose =
-      frame->mutable_open_space_info()->mutable_open_space_end_pose();
+ // auto *end_pose =
+ //     frame->mutable_open_space_info()->mutable_open_space_end_pose();
   end_pose->push_back(end_x);
   end_pose->push_back(end_y);
   if (config_.open_space_roi_decider_config().parking_inwards()) {
     end_pose->push_back(parking_spot_heading);
   } else {
     end_pose->push_back(
-        common::math::NormalizeAngle(parking_spot_heading));
-  // + 2*M_PI));
+        common::math::NormalizeAngle(parking_spot_heading + M_PI));
   }
   end_pose->push_back(0.0);
 
@@ -634,9 +666,25 @@ void OpenSpaceRoiDecider::AddBoundaryKeyPoint(
       nearby_path.GetSmoothPoint(check_point_s + next_distance_s);
 
   double current_check_point_heading = current_check_point.heading();
-  double current_road_width =
+
+
+  //NEW ADD
+  double current_road_width;
+  if(CheckIsinJunctionByS(nearby_path, check_point_s)){
+     current_road_width =
+      is_left_curb ? nearby_path.GetRoadLeftWidth(check_point_s) +
+                     nearby_path.GetLaneLeftWidth(check_point_s) + nearby_path.GetLaneLeftWidth(check_point_s)
+                   : nearby_path.GetRoadRightWidth(check_point_s);
+  }else{
+     current_road_width =
       is_left_curb ? nearby_path.GetRoadLeftWidth(check_point_s)
                    : nearby_path.GetRoadRightWidth(check_point_s);
+  }
+
+//  double current_road_width =
+//      is_left_curb ? nearby_path.GetRoadLeftWidth(check_point_s)
+//                   : nearby_path.GetRoadRightWidth(check_point_s);
+
   // If the current center-lane checking point is an anchor point, then add
   // current left/right curb boundary point as a key point
   if (is_anchor_point) {
@@ -655,20 +703,49 @@ void OpenSpaceRoiDecider::AddBoundaryKeyPoint(
     road_width->push_back(current_road_width);
     return;
   }
-  double previous_road_width =
-      is_left_curb
-          ? nearby_path.GetRoadLeftWidth(check_point_s - previous_distance_s)
-          : nearby_path.GetRoadRightWidth(check_point_s - previous_distance_s);
-  double next_road_width =
-      is_left_curb
-          ? nearby_path.GetRoadLeftWidth(check_point_s + next_distance_s)
-          : nearby_path.GetRoadRightWidth(check_point_s + next_distance_s);
+
+//NEW ADD
+  double previous_road_width;
+  double next_road_width;
+  if(CheckIsinJunctionByS(nearby_path, (check_point_s - previous_distance_s))){
+    previous_road_width =
+      is_left_curb ? nearby_path.GetRoadLeftWidth(check_point_s - previous_distance_s) +
+                     nearby_path.GetLaneLeftWidth(check_point_s - previous_distance_s) + 
+                     nearby_path.GetLaneLeftWidth(check_point_s - previous_distance_s)
+                   : nearby_path.GetRoadRightWidth(check_point_s - previous_distance_s);
+  }else{
+    previous_road_width =
+      is_left_curb ? nearby_path.GetRoadLeftWidth(check_point_s - previous_distance_s)
+                   : nearby_path.GetRoadRightWidth(check_point_s - previous_distance_s);
+  }
+
+  if(CheckIsinJunctionByS(nearby_path, (check_point_s + next_distance_s))){
+    next_road_width =
+      is_left_curb ? nearby_path.GetRoadLeftWidth(check_point_s + next_distance_s) +
+                     nearby_path.GetLaneLeftWidth(check_point_s + next_distance_s) + 
+                     nearby_path.GetLaneLeftWidth(check_point_s + next_distance_s)
+                   : nearby_path.GetRoadRightWidth(check_point_s + next_distance_s);
+  }else{
+    next_road_width =
+      is_left_curb ? nearby_path.GetRoadLeftWidth(check_point_s + next_distance_s)
+                   : nearby_path.GetRoadRightWidth(check_point_s + next_distance_s);
+  }
+
+//  double previous_road_width =
+//      is_left_curb
+//          ? nearby_path.GetRoadLeftWidth(check_point_s - previous_distance_s)
+//          : nearby_path.GetRoadRightWidth(check_point_s - previous_distance_s);
+//  double next_road_width =
+//      is_left_curb
+//          ? nearby_path.GetRoadLeftWidth(check_point_s + next_distance_s)
+//          : nearby_path.GetRoadRightWidth(check_point_s + next_distance_s);
   double previous_curb_segment_angle =
       (current_road_width - previous_road_width) / previous_distance_s;
   double next_segment_angle =
       (next_road_width - current_road_width) / next_distance_s;
   double current_curb_point_delta_theta =
       next_segment_angle - previous_curb_segment_angle;
+
   // If the delta angle between the previous curb segment and the next curb
   // segment is large (near a curb corner), then add current curb_lane_point
   // as a key point.
@@ -707,6 +784,15 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
   const auto &origin_point = frame->open_space_info().origin_point();
   ADEBUG << "origin_point: " << origin_point.x() << ", " << origin_point.y();
   const auto &origin_heading = frame->open_space_info().origin_heading();
+
+  //NEW ADD 解决泊车压角问题
+ // if(left_top.x() - right_top.x() <=0){
+//    right_down.set_x(right_down.x() - 0.2);
+//    right_top.set_x(right_down.x() - 0.2);
+//  }else{
+//    right_down.set_x(right_down.x() + 0.2);
+//    right_top.set_x(right_down.x() + 0.2);
+//  }
 
   double left_top_s = 0.0;
   double left_top_l = 0.0;
@@ -1244,6 +1330,36 @@ bool OpenSpaceRoiDecider::GetParkingSpot(Frame *const frame,
       LaneSegment(nearest_lane, nearest_lane->accumulate_s().front(),
                   nearest_lane->accumulate_s().back());
   std::vector<LaneSegment> segments_vector;
+  //NEW ADD 如果车位在前继车道上则需要加上前继车道
+  double distance = vehicle_lane_s;
+  auto pre_nearest_lane = nearest_lane;
+  while(distance < 10){
+    int pre_lanes_num = pre_nearest_lane->lane().predecessor_id_size();
+    if(pre_lanes_num != 0){
+      for(int i = 0; i < pre_lanes_num; ++i){
+        auto pre_lane_id = pre_nearest_lane->lane().predecessor_id(i);
+        auto pre_lane = hdmap_->GetLaneById(pre_lane_id);
+        if(pre_lane->lane().turn() == 0){
+          LaneSegment pre_lanesegment =
+                LaneSegment(pre_lane, pre_lane->accumulate_s().front(),
+                            pre_lane->accumulate_s().back());
+          segments_vector.push_back(pre_lanesegment);
+          pre_nearest_lane = pre_lane;
+          distance +=  pre_lane->accumulate_s().back();
+          break;
+        }else if(i == pre_lanes_num -1){
+          pre_lanes_num = 0;
+        } 
+      }
+    }
+    if(pre_lanes_num == 0){
+      break;
+    }
+  }
+  if(segments_vector.size() > 1){
+    std::reverse(segments_vector.begin(), segments_vector.end());
+  }  
+
   int next_lanes_num = nearest_lane->lane().successor_id_size();
   if (next_lanes_num != 0) {
     for (int i = 0; i < next_lanes_num; ++i) {
@@ -1282,16 +1398,16 @@ bool OpenSpaceRoiDecider::GetParkingSpot(Frame *const frame,
   // left or right of the parking lot is decided when viewing the parking spot
   // open upward
   // 金融厂区地图停车位
-  Vec2d left_top = target_parking_spot->polygon().points().at(0);
-  Vec2d left_down = target_parking_spot->polygon().points().at(3);
-  Vec2d right_down = target_parking_spot->polygon().points().at(2);
-  Vec2d right_top = target_parking_spot->polygon().points().at(1);
+  //Vec2d left_top = target_parking_spot->polygon().points().at(0);
+  //Vec2d left_down = target_parking_spot->polygon().points().at(3);
+  //Vec2d right_down = target_parking_spot->polygon().points().at(2);
+  //Vec2d right_top = target_parking_spot->polygon().points().at(1);
 
 // 晶众厂区地图停车位
-  // Vec2d left_top = target_parking_spot->polygon().points().at(0);
-  // Vec2d left_down = target_parking_spot->polygon().points().at(1);
-  // Vec2d right_down = target_parking_spot->polygon().points().at(2);
-  // Vec2d right_top = target_parking_spot->polygon().points().at(3);
+   Vec2d left_top = target_parking_spot->polygon().points().at(0);
+   Vec2d left_down = target_parking_spot->polygon().points().at(1);
+   Vec2d right_down = target_parking_spot->polygon().points().at(2);
+   Vec2d right_top = target_parking_spot->polygon().points().at(3);
 
   std::array<Vec2d, 4> parking_vertices{left_top, left_down, right_down,
                                         right_top};
@@ -1378,17 +1494,29 @@ void OpenSpaceRoiDecider::SearchTargetParkingSpotOnPath(
   *target_parking_spot = hdmap_->GetParkingSpaceById(id);
 }
 
+//NEW ADD 检测点是否在路口区域
+bool OpenSpaceRoiDecider::CheckIsinJunctionByS(
+  const hdmap::Path &nearby_path, const double check_point_s){
+  for(const auto & junction : nearby_path.junction_overlaps()){
+    if(check_point_s <= junction.end_s && check_point_s >= junction.start_s){
+      return true;
+    }
+  }
+  return false;
+}
+
+
 bool OpenSpaceRoiDecider::CheckDistanceToParkingSpot(
     const hdmap::Path &nearby_path,
     const hdmap::ParkingSpaceInfoConstPtr &target_parking_spot) {
     // 金融厂区地图停车位
-  Vec2d left_bottom_point = target_parking_spot->polygon().points().at(3);
-  Vec2d right_bottom_point = target_parking_spot->polygon().points().at(2);
+  //Vec2d left_bottom_point = target_parking_spot->polygon().points().at(3);
+  //Vec2d right_bottom_point = target_parking_spot->polygon().points().at(2);
 
 
 // 晶众厂区地图停车位
-  // Vec2d left_bottom_point = target_parking_spot->polygon().points().at(1);
-  // Vec2d right_bottom_point = target_parking_spot->polygon().points().at(2);
+   Vec2d left_bottom_point = target_parking_spot->polygon().points().at(1);
+   Vec2d right_bottom_point = target_parking_spot->polygon().points().at(2);
 
 
   // Vec2d left_bottom_point = target_parking_spot->polygon().points().at(0);
@@ -1721,16 +1849,16 @@ void OpenSpaceRoiDecider::GetParkSpotFromMap(
   // left or right of the parking lot is decided when viewing the parking spot
   // open upward
   // 金融厂区地图停车位
-  Vec2d left_top = parking_lot->polygon().points().at(0);
-  Vec2d left_down = parking_lot->polygon().points().at(3);
-  Vec2d right_down = parking_lot->polygon().points().at(2);
-  Vec2d right_top = parking_lot->polygon().points().at(1);
+  //Vec2d left_top = parking_lot->polygon().points().at(0);
+  //Vec2d left_down = parking_lot->polygon().points().at(3);
+  //Vec2d right_down = parking_lot->polygon().points().at(2);
+  //Vec2d right_top = parking_lot->polygon().points().at(1);
 
 // 晶众厂区地图停车位
-  // Vec2d left_top = parking_lot->polygon().points().at(0);
-  // Vec2d left_down = parking_lot->polygon().points().at(1);
-  // Vec2d right_down = parking_lot->polygon().points().at(2);
-  // Vec2d right_top = parking_lot->polygon().points().at(3);
+   Vec2d left_top = parking_lot->polygon().points().at(0);
+   Vec2d left_down = parking_lot->polygon().points().at(1);
+   Vec2d right_down = parking_lot->polygon().points().at(2);
+   Vec2d right_top = parking_lot->polygon().points().at(3);
 
 
   // Vec2d left_top = parking_lot->polygon().points().at(3);

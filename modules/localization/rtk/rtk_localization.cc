@@ -209,7 +209,8 @@ void RTKLocalization::PrepareLocalizationMsg(LocalizationEstimate *localization_
          //localization_dy->mutable_pose()->mutable_uncertainty()->mutable_position_std_dev()->set_x(ins_std_lat);
          AdapterManager::FillLocalizationHeader("localization_dy",
                                             localization_dy);
-         localization_dy->set_measurement_time(common::time::TimeUtil::Gps2unix(chassis_.ins_time()));
+         //localization_dy->set_measurement_time(common::time::TimeUtil::Gps2unix(chassis_.ins_time()));
+		 localization_dy->set_measurement_time(chassis_.header().timestamp_sec());
 }
 
  /*void VINSLocalization::PrepareLocalizationMsg()

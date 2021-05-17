@@ -45,8 +45,15 @@ class BaseCameraConverter {
   virtual bool Convert(std::vector<std::shared_ptr<VisualObject>>* objects) = 0;
 
   virtual std::string Name() const = 0;
-
- private:
+  //20210408 Add return distance function
+  virtual float get_real_distance_x(int i) = 0;
+  virtual float get_real_distance_y(int i) = 0;
+  //20210408
+  
+  //20210414 Add return corners
+  virtual Eigen::Vector3f get_corners(int i) = 0;
+  //20210414
+  private:
   DISALLOW_COPY_AND_ASSIGN(BaseCameraConverter);
 };
 

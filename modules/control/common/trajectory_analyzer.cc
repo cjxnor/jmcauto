@@ -92,6 +92,34 @@ PathPoint TrajectoryAnalyzer::QueryMatchedPathPoint(const double x,
                               trajectory_points_[index_end], x, y);
 }
 
+PathPoint TrajectoryAnalyzer::QueryPurePathPoint(const double x, 
+                                                const double y,
+                                                const double v_ ,
+                                                const double kv_ ,
+                                                const double Ld0_) const {
+  double d_min = PointDistanceSquare(trajectory_points_.front(), x, y);
+  size_t index_min = 0;
+
+  for (size_t i = 1; i < trajectory_points_.size(); ++i) {
+    double d_temp = PointDistanceSquare(trajectory_points_[i], x, y);
+    if (d_temp < d_min) {
+      d_min = d_temp;
+      index_min = i;
+    }
+  }
+   double start_index = index_min ;
+   double Lf = kv_ * v_ + Ld0_ ;//预瞄距离
+   double L = 0.0 ;
+   while ((Lf > L) && (start_index +1) < trajectory_points_.size()){
+     L = std::sqrt(PointDistanceSquare(trajectory_points_[start_index+1],
+                                        trajectory_points_[index_min].path_point().x(),
+                                        trajectory_points_[index_min].path_point().y())) ;
+     ++start_index ;
+   }
+   return TrajectoryPointToPathPoint(trajectory_points_[start_index-1]);
+
+}
+
 // reference: Optimal Trajectory Generation for Dynamic Street Scenarios in a 
 //Frenet Frame
 // Moritz Werling, Julius Ziegler, S$)AC6ren Kammel and Sebastian Thrun, ICRA 2010
