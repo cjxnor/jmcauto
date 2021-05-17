@@ -15,7 +15,7 @@
  *****************************************************************************/
 
 // Convert 2D detections into 3D objects
-
+#include <math.h>
 #include "modules/perception/obstacle/camera/converter/geometry_camera_converter.h"
 
 #include "modules/common/util/file.h"
@@ -45,7 +45,10 @@ bool GeometryCameraConverter::Init() {
 bool GeometryCameraConverter::Convert(
     std::vector<std::shared_ptr<VisualObject>> *objects) {
   if (!objects) return false;
-
+  //20210408
+  real_distance_x.clear();
+  real_distance_y.clear();
+  //20210408
   for (auto &obj : *objects) {
     Eigen::Vector2f trunc_center_pixel = Eigen::Vector2f::Zero();
     CheckTruncation(obj, &trunc_center_pixel);
@@ -59,10 +62,12 @@ bool GeometryCameraConverter::Convert(
     Eigen::Vector2f mass_center_pixel = Eigen::Vector2f::Zero();
     if (obj->trunc_height < 0.25f) {
       // No truncation on 2D height
+      ADEBUG << "object_id::" << obj-> id; 
       ConvertSingle(obj->height, obj->width, obj->length, deg_alpha, upper_left,
                     lower_right, false, &distance, &mass_center_pixel);
     } else if (obj->trunc_width < 0.25f && obj->trunc_height > 0.25f) {
       // 2D height truncation and no width truncation
+      ADEBUG << "object_id::" << obj-> id;
       ConvertSingle(obj->height, obj->width, obj->length, deg_alpha, upper_left,
                     lower_right, true, &distance, &mass_center_pixel);
     } else {
@@ -74,6 +79,9 @@ bool GeometryCameraConverter::Convert(
     }
 
     obj->distance = distance;
+    obj->center.x() = world_distance_x;
+    obj->center.y() = world_distance_y+obj->length/2;
+    obj->center.z() = 0;
     Eigen::Vector3f camera_ray = camera_model_.unproject(mass_center_pixel);
     DecideAngle(camera_ray, obj);
 
@@ -81,7 +89,7 @@ bool GeometryCameraConverter::Convert(
     float scale = obj->distance / sqrt(camera_ray.x() * camera_ray.x() +
                                        camera_ray.y() * camera_ray.y() +
                                        camera_ray.z() * camera_ray.z());
-    obj->center = camera_ray * scale;
+    //obj->center = camera_ray * scale;
 
     // Set 8 corner pixels
     SetBoxProjection(obj);
@@ -160,10 +168,35 @@ bool GeometryCameraConverter::ConvertSingle(
   Eigen::Matrix<float, 3, 1> middle_v(0.0f, 0.0f, 20.0f);
   Eigen::Matrix<float, 2, 1> center_pixel = camera_model_.project(middle_v);
 
+  //20210401 Find lowest line of object on image and caculate distance in real-world axis
+  focal_length_x = camera_model_.get_focal_length_x();  //from camera intrinsic calibration
+  focal_length_y = camera_model_.get_focal_length_y();  //from camera intrinsic calibration
+
+  ground_point.x() = (lower_right.x() + upper_left.x())/2;
+  ground_point.y() = lower_right.y();
+
+  pixel_distance_x = ground_point.x() - 1920/2;
+  pixel_distance_y = ground_point.y() - 1080/2;
+  ADEBUG<<"ground_point.x:"<<ground_point.x()<<"ground_point.y:"<<ground_point.y();
+  gamma_angle = atan(pixel_distance_y /focal_length_y);
+  ADEBUG<<"gamma_angle:"<<gamma_angle<<"tan_gamma:"<<tan(gamma_angle);
+  beta_angle = gamma_angle + camera_angle;
+  ADEBUG<<"tan_beta:"<<tan(beta_angle);
+  world_distance_y = camera_height/tan(beta_angle);
+  world_distance_x = (camera_height*pixel_distance_x*focal_length/focal_length_x)/(sin(beta_angle)*pow((pow(pixel_distance_y*focal_length/focal_length_y,2)+pow(focal_length,2)),0.5));
+  real_distance_y.push_back(world_distance_y);
+  real_distance_x.push_back(world_distance_x);
+
+  ADEBUG<<"real_distance_x:"<<real_distance_x[0]<<"real_distance_y:"<<real_distance_y[0];
+  *distance = pow(pow(world_distance_x,2) + pow(world_distance_y,2),0.5);
+  //20210401
+  
+  
   float max_pixel_x = std::numeric_limits<float>::min();
   float min_pixel_x = std::numeric_limits<float>::max();
   float max_pixel_y = std::numeric_limits<float>::min();
   float min_pixel_y = std::numeric_limits<float>::max();
+
   for (size_t i = 0; i < corners.size(); ++i) {
     Eigen::Vector2f point_2d = camera_model_.project(corners[i] + middle_v);
     min_pixel_x = std::min(min_pixel_x, point_2d.x());
@@ -183,19 +216,18 @@ bool GeometryCameraConverter::ConvertSingle(
   Eigen::Matrix<float, 3, 1> mass_center_v =
       camera_model_.unproject(*mass_center_pixel);
   mass_center_v = MakeUnit(mass_center_v);
-
+  
   // Distance search
-  *distance =
-      SearchDistance(pixel_length, use_width, mass_center_v, 0.1f, 150.0f);
+  //*distance =
+      //SearchDistance(pixel_length, use_width, mass_center_v, 0.1f, 150.0f);
   for (size_t i = 0; i < 1; ++i) {
     // Mass center search
     SearchCenterDirection(box_center_pixel, *distance, &mass_center_v,
                           mass_center_pixel);
     // Distance search
-    *distance = SearchDistance(pixel_length, use_width, mass_center_v,
-                               0.9f * (*distance), 1.1f * (*distance));
+    //*distance = SearchDistance(pixel_length, use_width, mass_center_v,
+                               //0.9f * (*distance), 1.1f * (*distance));
   }
-
   return true;
 }
 

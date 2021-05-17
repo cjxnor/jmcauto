@@ -125,6 +125,20 @@ class TrajectoryAnalyzer {
                          
   /*将规划轨迹点由后轴中心转化到质心*/
   void TrajectoryTransformToCOM(const double rear_to_com_distance);
+
+  /**
+   * @brief find pure pursuit point
+   * @param x value of x-coordination in the given position
+   * @param y value of y-coordination in the given position
+   * @return a point on trajectory, the point may be a point of trajectory
+   * or interpolated by two adjacent points of trajectory
+   */
+  common::PathPoint QueryPurePathPoint(const double x, 
+                                        const double y,
+                                        const double v_,
+                                        const double kv_,
+                                        const double Ld0_) const;
+
 /**
    * @brief Compute the position of center of mass(COM) of the vehicle,
    *        given the distance from rear wheels to the center of mass.

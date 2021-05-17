@@ -248,7 +248,7 @@ void Planning::OnTimer(const ros::TimerEvent&) {
     return;
   }
   
-   count_++;
+  count_++;
    ADEBUG << "COUNT:" << count_;
   if(count_ > 30){
     CheckParkingSpace();
@@ -263,6 +263,10 @@ void Planning::OnTimer(const ros::TimerEvent&) {
   const double dt = start_time - adc_trajectory_pb.header().timestamp_sec();
   for (auto& p : *adc_trajectory_pb.mutable_trajectory_point()) {
     p.set_relative_time(p.relative_time() + dt);
+    if(p.path_point().kappa() > -0.03 && p.path_point().kappa() < 0){
+      p.mutable_path_point()->set_kappa(p.path_point().kappa()*0.1);
+//      p.path_point().kappa() *= 0.1;
+    }
   }
   AdapterManager::PublishPlanning(adc_trajectory_pb);
 
@@ -283,9 +287,9 @@ void Planning::CheckParkingSpace(){
       //std::string park_id = "1262";
       id.set_id(park_id);
       //金融厂区地图
-      Vec2d right_top_point = (hdmap->GetParkingSpaceById(id))->polygon().points().at(1);
+      //Vec2d right_top_point = (hdmap->GetParkingSpaceById(id))->polygon().points().at(1);
       //晶众厂区地图
-      //Vec2d right_top_point = (hdmap->GetParkingSpaceById(id))->polygon().points().at(3);
+      Vec2d right_top_point = (hdmap->GetParkingSpaceById(id))->polygon().points().at(3);
       AERROR << "Find ParkingSpace";
       // Vec2d left_bottom_point =
       //     target_parking_spot_ptr->polygon().points().at(0);

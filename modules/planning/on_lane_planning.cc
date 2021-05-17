@@ -258,7 +258,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
   failed_to_update_reference_line =
       (!reference_line_provider_->UpdatedReferenceLine());
   // early return when reference line fails to update after rerouting
-  if (failed_to_update_reference_line && need_referenceline) {
+  if (failed_to_update_reference_line && !need_referenceline) {
     //NEW ADD
     //ADEBUG << "frame.is_parking_destination:" << frame_.get()->is_parking_destination();
     //if(!frame_.get()->is_parking_destination()){
@@ -347,7 +347,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
   }
 //NEW ADD
   need_referenceline = frame_->is_parking_destination();
-
+  
   status = Plan(start_timestamp, stitching_trajectory, ptr_trajectory_pb);
 
   for (const auto& p : ptr_trajectory_pb->trajectory_point()) {

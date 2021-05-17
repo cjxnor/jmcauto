@@ -231,6 +231,7 @@ namespace jmc_auto
 		AINFO<<"EPS_LKAControlStatus:"<<chassis_detail.cx75().eps_advanced_0x176_176().eps_lkacontrolstatus();
 		AINFO<<"ESP_VLC_Active:"<<chassis_detail.cx75().esp_vlc_0x223_223().esp_vlc_active();
 		AINFO<<"ESP_VLC_Available:"<<chassis_detail.cx75().esp_vlc_0x223_223().esp_vlc_available();
+		AINFO<<"Eps_epspamstsType:"<<chassis_detail.cx75().eps_advanced_0x176_176().eps_epspamsts();
         //ABS_SPEED
         if (chassis_detail.cx75().has_abs_sts_0x221_221() && chassis_detail.cx75().abs_sts_0x221_221().has_abs_vehspdlgt() &&
             chassis_detail.cx75().abs_sts_0x221_221().abs_vehspdlgtstatus() == Abs_sts_0x221_221::ABS_VEHSPDLGTSTATUS_VALID)
@@ -1163,7 +1164,7 @@ namespace jmc_auto
           AINFO << "this drive mode no need to set gear.";
           return;
         }
-
+	    AERROR<<"gear_position"<<gear_position;
         switch (gear_position)
         {
         case Chassis::GEAR_NEUTRAL:
@@ -1240,7 +1241,7 @@ namespace jmc_auto
           AINFO << "The current driving mode does not need to set steer.";
           return;
         }
-        // AINFO << "SteerTorque��" << angle;
+         AERROR << "Steerangle" << angle;
         // ipm_0x245_245_->set_ipm_laneassit_torquereq(angle);
         // ipm_0x245_245_->set_ipm_laneassit_torquevalidity(Ipm_0x245_245::IPM_LANEASSIT_TORQUEVALIDITY_VALID);
 		// if (chassis_.eps_epspamsts()==1)
@@ -1270,6 +1271,7 @@ namespace jmc_auto
           return;
         }
         pam_0x270_270_->set_pam_esp_stop_distance(distance);
+		AERROR<<"distance "<<distance;
       }
 
       void Cx75Controller::SpeedTarget(float speed)
@@ -1280,6 +1282,7 @@ namespace jmc_auto
           AINFO << "this drive mode no need to set SpeedTarget.";
           return;
         }
+		AERROR<<"speed "<<speed;
         pam_0x270_270_->set_pam_esp_speed_target(speed);
       }
       // steering with new angle speed
@@ -1420,6 +1423,7 @@ namespace jmc_auto
                  {
                    AERROR << "eps erro";
                    pam_0x270_270_->set_pam_cmdepssts(Pam_0x270_270::PAM_CMDEPSSTS_NO_REQUEST);
+				   AERROR <<"chassis_.steering_percentage:"<<chassis_.steering_percentage();
                  }
                }
 

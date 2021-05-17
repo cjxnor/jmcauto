@@ -165,6 +165,7 @@ class OpenSpaceTrajectoryOptimizer {
   std::vector<common::TrajectoryPoint> stitching_trajectory_;
   DiscretizedTrajectory optimized_trajectory_;
 
+  bool is_first_ = true;
   jmc_auto::planning_internal::OpenSpaceDebug open_space_debug_;
 };
 }  // namespace planning

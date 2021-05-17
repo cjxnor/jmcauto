@@ -55,6 +55,14 @@ class GeometryCameraConverter : public BaseCameraConverter {
   bool Convert(std::vector<std::shared_ptr<VisualObject>> *objects) override;
 
   std::string Name() const override;
+  //20210408 Add return distance function
+  float get_real_distance_x(int i) override {return real_distance_x[i];}
+  float get_real_distance_y(int i) override {return real_distance_y[i];}
+  //20210408
+  
+  //20210414 Add return corners
+  Eigen::Vector3f get_corners(int i) override {return corners_[i];}
+  //20210414
 
  private:
   bool LoadCameraIntrinsics(const std::string &file_path);
@@ -63,7 +71,7 @@ class GeometryCameraConverter : public BaseCameraConverter {
                      const float alpha_deg, const Eigen::Vector2f &upper_left,
                      const Eigen::Vector2f &lower_right, bool use_width,
                      float *distance, Eigen::Vector2f *mass_center_pixel);
-
+  
   void Rotate(const float alpha_deg,
               std::vector<Eigen::Vector3f> *corners) const;
 
@@ -101,6 +109,25 @@ class GeometryCameraConverter : public BaseCameraConverter {
   static const int kMaxDistanceSearchDepth_ = 10;
   static const int kMaxCenterDirectionSearchDepth_ = 5;
 
+  //20210401 Find lowest line of object on image and caculate distance in real-world axis
+  const float camera_angle = 0.0;  //need camera extrinsic calibration
+  const float camera_height = 1.4;  //need camera extrinsic calibration
+  const float focal_length = 2.8;  //need camera intrinsic calibration
+  float focal_length_x;  //from camera intrinsic calibration
+  float focal_length_y;  //from camera intrinsic calibration
+
+  float gamma_angle;
+  float beta_angle;
+  float pixel_distance_x;
+  float pixel_distance_y;
+  float world_distance_x;
+  float world_distance_y;
+  std::vector<float> real_distance_x;
+  std::vector<float> real_distance_y;
+  Eigen::Vector2f lowest_point_left;
+  Eigen::Vector2f lowest_point_right;
+  Eigen::Vector2f ground_point;
+  //20210401
   geometry_camera_converter_config::ModelConfigs config_;
 
   DISALLOW_COPY_AND_ASSIGN(GeometryCameraConverter);

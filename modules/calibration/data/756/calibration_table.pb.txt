@@ -15,7 +15,7 @@ query_relative_time: 0.8
 minimum_speed_protection: 0.1
 lat_controller_conf {
   ts: 0.01
-  preview_window: 20
+  preview_window: 150
   cf: 155493.663
   cr: 155493.663
   mass_fl: 520
@@ -24,15 +24,15 @@ lat_controller_conf {
   mass_rr: 520
   eps: 0.1
   matrix_q: 10.0
-  matrix_q: 1.0
-  matrix_q: 100.0
-  matrix_q: 65.0
-  reverse_matrix_q: 50
-  reverse_matrix_q: 9
-  reverse_matrix_q: 100
+  matrix_q: 10.0
+  matrix_q: 90.0
+  matrix_q: 60.0
+  reverse_matrix_q: 5
+  reverse_matrix_q: 15
+  reverse_matrix_q: 15
   reverse_matrix_q: 5
   cutoff_freq: 10
-  mean_filter_window_size: 5
+  mean_filter_window_size: 1
   max_iteration: 50
   max_lateral_acceleration: 2.5
   enable_reverse_leadlag_compensation: false
@@ -199,7 +199,7 @@ lon_controller_conf {
   ts: 0.01
   speed_controller_input_limit: 2.0
   station_error_limit: 2.0
-  preview_window: 10
+  preview_window: 8
   standstill_acceleration: -2.0
   mean_filter_window_size : 1
   station_pid_conf {
@@ -225,10 +225,10 @@ lon_controller_conf {
   }
   switch_speed: 20.0
   reverse_station_pid_conf {
-    integrator_enable: true
+    integrator_enable: false
     integrator_saturation_level: 0.5
-    kp: 0.1
-    ki: 0.01
+    kp: 0.08
+    ki: 0.0
     kd: 0.0
   }
   reverse_speed_pid_conf {

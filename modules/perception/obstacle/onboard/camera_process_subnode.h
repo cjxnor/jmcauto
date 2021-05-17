@@ -108,12 +108,26 @@ class CameraProcessSubnode : public Subnode {
   int32_t image_height_ = 1080;
   int32_t image_width_ = 1920;
   Eigen::Matrix4d camera_to_car_;
+
   Eigen::Matrix<double, 3, 4> intrinsics_;
 
   // Dynamic calibration based on objects
   // Always available, but retreat to static one if flag is false
   bool adjusted_extrinsics_ = false;
   Eigen::Matrix4d camera_to_car_adj_;
+  //20210416 Add car to world matrix
+  Eigen::Matrix3d camera_to_car_rotation_;
+  Eigen::Vector3d camera_to_car_translation_;
+  
+  Eigen::Matrix4d car_to_world_;
+  Eigen::Matrix3d car_to_world_rotation_;
+  Eigen::Vector3d car_to_world_translation_;
+
+  Eigen::Matrix4d camera_to_world_;
+  Eigen::Matrix4d camera_to_world_adj_;
+  Eigen::Matrix3d camera_to_world_rotation_;
+  Eigen::Vector3d camera_to_world_translation_;
+  //20210416
 
   // Publish to Peception Protobuf and ROS topic
   bool pb_obj_ = false;  // Objects
