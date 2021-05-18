@@ -219,6 +219,7 @@ Status LatController::Init(const ControlConf *control_conf) {
   AINFO << "LAT PID coeff " << lat_controller_conf.steering_pid_conf().kp() ;
   LogInitParameters();
   AINFO << "Lat init succeed!";
+  use_dymethed = false ;
   return Status::OK();
 }
 
@@ -270,8 +271,7 @@ Status LatController::ComputeControlCommand(
 
   SimpleLateralDebug *debug = cmd->mutable_debug()->mutable_simple_lat_debug();
   debug->Clear();
-  if (FLAGS_use_dynamic_model)
-  {
+  if (FLAGS_use_dynamic_model) {
   //将planning轨迹点由后轴中心转化为车辆质心
   if ((FLAGS_trajectory_transform_to_com_reverse && vehicle_state->gear()==canbus::Chassis::GEAR_REVERSE)||
        FLAGS_trajectory_transform_to_com_drive && vehicle_state->gear()==canbus::Chassis::GEAR_DRIVE){
@@ -388,7 +388,7 @@ Status LatController::ComputeControlCommand(
   AINFO << "steer_angle_feedforward = " << steer_angle_feedforward ;
   // Clamp the steer angle to -100.0 to 100.0
   double steer_angle = common::math::Clamp(
-      steer_angle_feedback + steer_angle_feedforward, -150.0, 150.0);
+      steer_angle_feedback + steer_angle_feedforward, -100.0, 100.0);
    AINFO << "steer_angle = " << steer_angle ;
   if (FLAGS_set_steer_limit) {
     AINFO << "Limited steer angle according to vehicle speed";
@@ -457,6 +457,7 @@ Status LatController::ComputeControlCommand(
 //}
 
   cmd->set_steering_angle(steering_angle_);
+  use_dymethed = false ;
   ADEBUG << "CAR speed" << VehicleStateProvider::instance()->linear_velocity() ;
   ADEBUG << "steering angle command " << steering_angle_ ;
   cmd->set_steering_rate(FLAGS_steer_angle_rate);
@@ -494,7 +495,11 @@ Status LatController::ComputeControlCommand(
      ADEBUG << "use kinetic model";
     //定义参数
     double kv = 0.1 ; //前视距离系数
-    double Ld0 = 1.5 ; //预瞄距离下限值
+    double Ld0 = FLAGS_drive_pure_distance ; //预瞄距离下限值
+   if(vehicle_state->gear()==canbus::Chassis::GEAR_REVERSE){
+         Ld0 = FLAGS_reverse_pure_distance ;
+     }
+
     UpdateDrivingOrientation();
      //step1:寻找预瞄距离范围内最近的路径点
           //1.先找到离当前位置最近的路径点的下标
@@ -505,11 +510,19 @@ Status LatController::ComputeControlCommand(
          aphi = -aphi ;
      }  
   double Ld = std::sqrt((pure_point.x() - vehicle_state->x())*(pure_point.x() - vehicle_state->x())+(pure_point.y() - vehicle_state->y())*(pure_point.y() - vehicle_state->y())) ;
-    Ld = std::max(Ld , Ld0);
+   ADEBUG << "Ld origin " << Ld ;
+ //   Ld = std::max(Ld , Ld0);
  //   double aphi =std::asin(std::fabs(-(pure_point.x()-vehicle_state->x())*std::sin(driving_orientation_)
   //                             +(pure_point.y()-vehicle_state->y()*std::cos(driving_orientation_)))/Ld); 
     ADEBUG << "Ld = " << Ld ;
+ if ( Ld < Ld0) {
+     use_dymethed = true ;
+    AINFO << "Ld<0.5,aphi=0!" ;
+   return Status::OK();
+  }
      double steer_angle_r = std::atan(2 * wheelbase_ * std::sin(aphi) /Ld );
+//  pre_steer_angle_ = steer_angle_r;
+
      ADEBUG << "steer_angle_r " << steer_angle_r << ",aphi " << aphi << ", sin(aphi) " << std::sin(aphi) ;
 
      if (VehicleStateProvider::instance()->linear_velocity() <
@@ -524,7 +537,7 @@ Status LatController::ComputeControlCommand(
      double steering_angle = steer_angle_r*180 / M_PI * steer_transmission_ratio_ ;
      steering_angle = common::math::Clamp(steering_angle,-480.0,480.0);
     ADEBUG << "kinetic steering angle " << steering_angle ;
-     
+     steering_angle = common::math::Clamp(steering_angle,-480.0,480.0);
      double steering_angle_diff = steering_angle - previous_steering_angle ;
      ADEBUG << "Last chassis steering angle " << previous_steering_angle ;
       ADEBUG << "steering_angle_diff " << steering_angle_diff ;
@@ -539,7 +552,7 @@ Status LatController::ComputeControlCommand(
      steering_angle = chassis->steering_percentage() + steering_angle_error ;
      ADEBUG << "chassis angle + steering_angle_error" << chassis->steering_percentage() << "," << steering_angle_error ;
      steering_angle = common::math::Clamp(steering_angle,-480.0,480.0);
-     previous_steering_angle = chassis->steering_percentage() ;
+  //   previous_steering_angle = chassis->steering_percentage() ;
      steering_angle = digital_filter_.Filter(steering_angle);
      ADEBUG << "Kinetic steering angle :" << steering_angle ;
      cmd->set_steering_angle(steering_angle);
@@ -565,12 +578,12 @@ void LatController::UpdateState(SimpleLateralDebug *debug) {
                          vehicle_state->linear_acceleration(),
                          trajectory_analyzer_, debug);
   // Reverse heading error if vehicle is going in reverse
-  //  if (VehicleStateProvider::instance()->gear() ==
-  //      canbus::Chassis::GEAR_REVERSE) {
-  //   debug->set_heading_error(-debug->heading_error());
+    if (VehicleStateProvider::instance()->gear() ==
+        canbus::Chassis::GEAR_REVERSE) {
+     debug->set_heading_error(-debug->heading_error());
   //   debug->set_heading_error_rate(-debug->) ;
-  //    AINFO << "vehicle is going in reverse!" ;
-  //  }
+      AINFO << "vehicle is going in reverse!" ;
+    }
 // State matrix update;
   // First four elements are fixed;
   if (control_conf_->lat_controller_conf().enable_look_ahead_back_control()) {
@@ -732,11 +745,14 @@ void LatController::ComputeLateralErrors(
      debug->set_heading_error(heading_error);
      debug->set_curvature(target_point.path_point().kappa());//参考曲率
      if(VehicleStateProvider::instance()->gear() ==canbus::Chassis::GEAR_REVERSE){
+         
+    //     double curvature = heading_error /std::sqrt((x - target_point.path_point().x())*(x - target_point.path_point().x())+(y - target_point.path_point().y())*(y - target_point.path_point().y()));
          debug->set_lateral_error(lateral_error);
          debug->set_ref_heading(common::math::NormalizeAngle(target_point.path_point().theta()+M_PI));
 
          heading_error = common::math::NormalizeAngle(preview_theta - (debug->ref_heading()+target_point.path_point().kappa()*es));
          debug->set_heading_error(heading_error);
+   //     debug->set_curvature(curvature);
     }
       ADEBUG << "vehile_theta " << theta ;
 	    ADEBUG << "target_theta " << debug->ref_heading() ;

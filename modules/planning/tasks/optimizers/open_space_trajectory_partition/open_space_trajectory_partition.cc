@@ -110,6 +110,7 @@ Status OpenSpaceTrajectoryPartition::Process() {
                                   ->mutable_planning_status()
                                   ->mutable_open_space();
     open_space_status->set_position_init(true);
+    frame_->set_second_parking(false);
     auto* chosen_partitioned_trajectory =
         open_space_info_ptr->mutable_chosen_partitioned_trajectory();
     auto* mutable_trajectory =
@@ -145,20 +146,26 @@ Status OpenSpaceTrajectoryPartition::Process() {
     trajectories_encodings.emplace_back(std::move(trajectory_encoding));
   }
 
-  for (size_t i = 0; i < trajectories_size; ++i) {
-    const auto& gear = partitioned_trajectories->at(i).second;
-    const auto& trajectory = partitioned_trajectories->at(i).first;
+  auto* previous_frame = FrameHistory::Instance()->Latest();
+  current_partitioned_ =  previous_frame->current_partitioned();
+ // for (size_t i = 0; i < trajectories_size; ++i) {
+{
+    const auto& gear = partitioned_trajectories->at(current_partitioned_).second;
+    const auto& trajectory = partitioned_trajectories->at(current_partitioned_).first;
     size_t trajectory_size = trajectory.size();
     CHECK_GT(trajectory_size, 0);
 
     flag_change_to_next = CheckReachTrajectoryEnd(
-        trajectory, gear, trajectories_size, i, &current_trajectory_index,
+        trajectory, gear, trajectories_size, current_partitioned_, &current_trajectory_index,
         &current_trajectory_point_index);
     if (flag_change_to_next &&
         !CheckTrajTraversed(trajectories_encodings[current_trajectory_index])) {
       UpdateTrajHistory(trajectories_encodings[current_trajectory_index]);
-      break;
+      //break;
     }
+
+    ADEBUG << "current_partitioned_:" << current_partitioned_;
+  if (!flag_change_to_next){
 
     // Choose the closest point to track
     std::priority_queue<std::pair<size_t, double>,
@@ -167,6 +174,7 @@ Status OpenSpaceTrajectoryPartition::Process() {
     for (size_t j = 0; j < trajectory_size; ++j) {
       const TrajectoryPoint& trajectory_point = trajectory.at(j);
       const PathPoint& path_point = trajectory_point.path_point();
+      ADEBUG << "kappa:" << path_point.kappa();
       const double path_point_x = path_point.x();
       const double path_point_y = path_point.y();
       const double path_point_theta = path_point.theta();
@@ -194,20 +202,20 @@ Status OpenSpaceTrajectoryPartition::Process() {
         double iou_ratio =
             Polygon2d(ego_box_).ComputeIoU(Polygon2d(path_point_box));
         //NEW ADD
-        if(iou_ratio > 0.5){  
+//        if(iou_ratio > 0.5){  
           closest_point.emplace(j, iou_ratio);
-        }
+//        }
       }
     }
 
     if (!closest_point.empty()) {
       size_t closest_point_index = closest_point.top().first;
       double max_iou_ratio = closest_point.top().second;
-      closest_point_on_trajs.emplace(std::make_pair(i, closest_point_index),
+      closest_point_on_trajs.emplace(std::make_pair(current_partitioned_, closest_point_index),
                                      max_iou_ratio);
     }
   }
-
+  }
   if (!flag_change_to_next) {
     bool use_fail_safe_search = false;
     if (closest_point_on_trajs.empty()) {
@@ -233,13 +241,16 @@ Status OpenSpaceTrajectoryPartition::Process() {
     }
 
     if (use_fail_safe_search) {
-      if (!UseFailSafeSearch(*partitioned_trajectories, trajectories_encodings,
-                             &current_trajectory_index,
-                             &current_trajectory_point_index)) {
-        std::string msg("Fail to find nearest trajectory point to follow");
-        AERROR << msg;
-        return Status(ErrorCode::PLANNING_ERROR, msg);
-      }
+     //NEW ADD
+       // frame_->mutable_open_space_info()->set_fallback_flag(true);
+     // if (!UseFailSafeSearch(*partitioned_trajectories, trajectories_encodings,
+     //                        &current_trajectory_index,
+     //                        &current_trajectory_point_index)) {
+     //   std::string msg("Fail to find nearest trajectory point to follow");
+     //   AERROR << msg;
+     //   return Status(ErrorCode::PLANNING_ERROR, msg);
+       current_trajectory_index = current_partitioned_;
+     //}
     }
   }
 
@@ -268,6 +279,12 @@ Status OpenSpaceTrajectoryPartition::Process() {
                          current_trajectory_index,
                          current_trajectory_point_index, mutable_trajectory,
                          chosen_partitioned_trajectory);
+ 
+  frame_->set_current_partitioned(current_trajectory_index);
+  if(frame_->second_parking()){
+    frame_->set_current_partitioned(0);
+  }
+  ADEBUG << "current_trajectory_index:" << current_trajectory_index;
   return Status::OK();
 }
 
@@ -293,7 +310,7 @@ void OpenSpaceTrajectoryPartition::InterpolateTrajectory(
         static_cast<double>(interpolated_pieces_num);
 
 //NEW ADD
-    ADEBUG << "POINT: X:" << stitched_trajectory_result.at(i).path_point().x() << " y:" << stitched_trajectory_result.at(i).path_point().y() << " theta:" << stitched_trajectory_result.at(i).path_point().theta() << " kappa:" << stitched_trajectory_result.at(i).path_point().kappa();
+//    ADEBUG << "POINT: X:" << stitched_trajectory_result.at(i).path_point().x() << " y:" << stitched_trajectory_result.at(i).path_point().y() << " theta:" << stitched_trajectory_result.at(i).path_point().theta() << " kappa:" << stitched_trajectory_result.at(i).path_point().kappa();
 
     interpolated_trajectory->push_back(stitched_trajectory_result.at(i));
     for (size_t j = 0; j < interpolated_points_num; ++j) {
@@ -491,6 +508,7 @@ void OpenSpaceTrajectoryPartition::LoadTrajectoryPoint(
   *last_pos_vec = cur_pos_vec;
   point->mutable_path_point()->set_kappa(std::tan(trajectory_point.steer()) /
                                          wheel_base_);
+  //ADEBUG << "kappa:" << point->path_point().kappa();
   point->set_a(trajectory_point.a());
 }
 
@@ -532,15 +550,15 @@ bool OpenSpaceTrajectoryPartition::CheckReachTrajectoryEnd(
       heading_search_to_trajs_end < heading_offset_to_midpoint_ &&
       std::abs(ego_v_) < linear_velocity_threshold_on_ego_) {
     // get vehicle box and path point box, compare with a threadhold in IOU
-    Box2d path_end_point_box({path_end_point_x, path_end_point_y},
-                             path_end_point_theta, ego_length_, ego_width_);
-    Vec2d shift_vec{shift_distance_ * std::cos(path_end_point_theta),
-                    shift_distance_ * std::sin(path_end_point_theta)};
-    path_end_point_box.Shift(shift_vec);
-    end_point_iou_ratio =
-        Polygon2d(ego_box_).ComputeIoU(Polygon2d(path_end_point_box));
+    //Box2d path_end_point_box({path_end_point_x, path_end_point_y},
+   //                          path_end_point_theta, ego_length_, ego_width_);
+   // Vec2d shift_vec{shift_distance_ * std::cos(path_end_point_theta),
+   //                 shift_distance_ * std::sin(path_end_point_theta)};
+   // path_end_point_box.Shift(shift_vec);
+   // end_point_iou_ratio =
+   //    Polygon2d(ego_box_).ComputeIoU(Polygon2d(path_end_point_box));
 
-    if (end_point_iou_ratio > vehicle_box_iou_threshold_to_midpoint_) {
+    //if (end_point_iou_ratio > vehicle_box_iou_threshold_to_midpoint_) {
       if (trajectories_index + 1 >= trajectories_size) {
         *current_trajectory_index = trajectories_size - 1;
         *current_trajectory_point_index = trajectory_size - 1;
@@ -550,16 +568,18 @@ bool OpenSpaceTrajectoryPartition::CheckReachTrajectoryEnd(
       }
       ADEBUG << "Reach the end of a trajectory, switching to next one";
       return true;
-    }
+   // }
   }
-
+  if(ego_v_ < 0.01 && lateral_offset < 0.6 && longitudinal_offset < 0.6){
+    frame_->set_second_parking(true);
+  }
   ADEBUG << "Vehicle did not reach end of a trajectory with conditions for "
             "lateral distance_check: "
          << (lateral_offset < lateral_offset_to_midpoint_)
          << " and actual lateral distance: " << lateral_offset
          << "; longitudinal distance_check: "
          << (longitudinal_offset < longitudinal_offset_to_midpoint_)
-         << " and actual longitudinal distance: " << longitudinal_offset
+         << " and actual longitudinal distance: " << longitudinal_offset << longitudinal_offset_to_midpoint_
          << "; heading_check: "
          << (heading_search_to_trajs_end < heading_offset_to_midpoint_)
          << " with actual heading: " << heading_search_to_trajs_end
