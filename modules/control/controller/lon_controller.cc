@@ -239,10 +239,17 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
   if (std::fabs(debug->preview_speed_reference()) <=
            FLAGS_max_abs_speed_when_stopped ||
       debug->path_remain() < FLAGS_stop_path_remain) {
-    speed_cmd = 0.0 ;
-    debug->set_path_remain(0);
-    AINFO << "Stop location reached";
-    debug->set_is_full_stop(true);
+//    if(std::fabs(debug->preview_speed_reference()) <=
+//           FLAGS_max_abs_speed_when_stopped && debug->path_remain() > FLAGS_stop_path_remain){
+//      speed_cmd = 0.2 ;
+//       debug->set_path_remain(100);
+//      ADEBUG << "parking not reached stop location";
+//}else{
+       speed_cmd = 0.0 ;
+       debug->set_path_remain(0);
+       AINFO << "Stop location reached";
+       debug->set_is_full_stop(true);
+//      }
   } else {
     AINFO << "NOT reached Stop location" ;
     debug->set_path_remain(1000);

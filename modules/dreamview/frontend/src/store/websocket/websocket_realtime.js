@@ -38,19 +38,27 @@ export default class RosWebSocketEndpoint {
             const message = event.data;
             switch (message.type) {
                 case "HMIConfig":
+                    console.log("your hmiconfig is: ");
+                    console.log(message);
                     STORE.hmi.initialize(message.data);
                     break;
                 case "HMIStatus":
+                    console.log("your hmistatus is: ");
+                    console.log(message);
                     STORE.hmi.updateStatus(message.data);
                     RENDERER.updateGroundImage(STORE.hmi.currentMap);
                     break;
                 case "VehicleParam":
+                    console.log("your Vehicleparam is: ");
+                    console.log(message);
                     STORE.hmi.updateVehicleParam(message.data);
                     break;
                 case "SimControlStatus":
                     STORE.setOptionStatus('simControlEnabled', message.enabled);
                     break;
                 case "SimWorldUpdate":
+                    console.log("your simworldupdate is: ");
+                    console.log(message);
                     this.checkMessage(message);
 
                     const updateCoordination = (this.currentMode !== STORE.hmi.currentMode);
@@ -94,6 +102,8 @@ export default class RosWebSocketEndpoint {
                         this.requestRoutePath();
                         this.routingTime = message.routingTime;
                     }
+                    console.log("your message is: ");
+                    console.log(message);
                     break;
                 case "MapElementIds":
                     RENDERER.updateMapIndex(message.mapHash,
@@ -104,6 +114,8 @@ export default class RosWebSocketEndpoint {
                     break;
                 case "RoutePath":
                     RENDERER.updateRouting(message.routingTime, message.routePath);
+                    console.log("your routePath data is: ");
+                    console.log(message.routePath);
                     break;
             }
         };

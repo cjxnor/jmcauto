@@ -105,6 +105,7 @@ class OpenSpaceTrajectoryPartition : public TrajectoryOptimizer {
   double longitudinal_offset_to_midpoint_ = 0.0;
   double vehicle_box_iou_threshold_to_midpoint_ = 0.0;
   double linear_velocity_threshold_on_ego_ = 0.0;
+  int current_partitioned_ = 0;
 
   common::VehicleParam vehicle_param_;
   double ego_length_ = 0.0;
