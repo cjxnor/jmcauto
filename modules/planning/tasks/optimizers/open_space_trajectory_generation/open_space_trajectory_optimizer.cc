@@ -77,7 +77,8 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
   }
 
     //NEW ADD
-  if(!optimized_trajectory_.empty()){
+  auto* previous_frame = FrameHistory::Instance()->Latest();
+  if(!optimized_trajectory_.empty() && !previous_frame->open_space_info().fallback_flag()){
     return Status::OK();
   }
 
@@ -134,7 +135,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
       return Status(ErrorCode::PLANNING_ERROR, "Hybrid Astar partition failed");
     }
     size_t size = partition_trajectories.size();
-
+    size = 1;
     //NEW ADD  由于求解太慢,因此每次最多求解两段轨迹
     //if(is_first_){
     //   size = 1;

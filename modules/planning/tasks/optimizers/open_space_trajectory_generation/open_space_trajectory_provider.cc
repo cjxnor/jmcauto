@@ -186,10 +186,10 @@ Status OpenSpaceTrajectoryProvider::Process() {
     //  return Status::OK();
     //}
 
-    if(is_secondend_trajectory_){
-      GenerateStopTrajectory(trajectory_data);
-      return Status(ErrorCode::OK, "Second the First End");
-    }
+   // if(is_secondend_trajectory_){
+   //   GenerateStopTrajectory(trajectory_data);
+   //   return Status(ErrorCode::OK, "Second the First End");
+   // }
 
 
     // Check if trajectory updated
@@ -346,15 +346,15 @@ ADEBUG << "distance_to_vehicle: " << distance_to_vehicle;
                 .is_near_destination_theta_threshold();
   
   //NEW ADD 增加下面这个if  第一段泊车时不需要判断终点
-  if(frame_->second_parking()){
-     if(theta_to_vehicle < 0.2 && distance_to_vehicle < 0.5){
-      frame_->set_second_parking(false);
-      //frame_->mutabqse_open_space_info()->set_fallback_flag(true);
-      is_secondend_trajectory_ = true;
-      ADEBUG << "Complete first trajectory";
-     }
-  }
-  else{
+  //if(frame_->second_parking()){
+  //   if(theta_to_vehicle < 0.2 && distance_to_vehicle < 0.5){
+  //    frame_->set_second_parking(false);
+  //    //frame_->mutabqse_open_space_info()->set_fallback_flag(true);
+  //    is_secondend_trajectory_ = true;
+  //    ADEBUG << "Complete first trajectory";
+  //   }
+  //}
+  //else{
 
    if (distance_to_vehicle < config_.open_space_trajectory_provider_config()
                                 .open_space_trajectory_optimizer_config()
@@ -378,7 +378,7 @@ ADEBUG << "distance_to_vehicle: " << distance_to_vehicle;
   //      is_straightline_trajectory_ = true;
   //      ADEBUG << "is_straightline_trajectory:" << is_straightline_trajectory_;
   //}
- } 
+ //} 
   return false;
 }
 
