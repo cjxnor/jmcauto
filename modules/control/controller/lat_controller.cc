@@ -515,9 +515,7 @@ Status LatController::ComputeControlCommand(
      ADEBUG << "steer_angle_r " << steer_angle_r << ",aphi " << aphi << ", sin(aphi) " << std::sin(aphi) ;
 
      if (VehicleStateProvider::instance()->linear_velocity() <
-          FLAGS_lock_steer_speed &&
-      VehicleStateProvider::instance()->gear() == canbus::Chassis::GEAR_DRIVE &&
-      chassis->driving_mode() == canbus::Chassis::COMPLETE_AUTO_DRIVE && VehicleStateProvider::instance()->linear_velocity() > 0.01) {
+          FLAGS_lock_steer_speed && VehicleStateProvider::instance()->linear_velocity() > 0.01) {
        steer_angle_r = pre_steer_angle_;
         AINFO << "vehicle speed <lock_steer_speed, Use pre_steer_angle!" ;
      }
