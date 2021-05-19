@@ -84,12 +84,12 @@ namespace jmc_auto
           return ErrorCode::CANBUS_ERROR;
         }
 
-        pam_0x271_271_ = dynamic_cast<Pam0x271271 *>(message_manager_->GetMutableProtocolDataById(Pam0x271271::ID));
-        if (pam_0x271_271_ == nullptr)
-        {
-          AERROR << "Pam0x271271 does not exist in the Cx75MessageManager!";
-          return ErrorCode::CANBUS_ERROR;
-        }
+        //pam_0x271_271_ = dynamic_cast<Pam0x271271 *>(message_manager_->GetMutableProtocolDataById(Pam0x271271::ID));
+        //if (pam_0x271_271_ == nullptr)
+        //{
+        //  AERROR << "Pam0x271271 does not exist in the Cx75MessageManager!";
+        //  return ErrorCode::CANBUS_ERROR;
+        //}
 
         pam_0x272_272_ = dynamic_cast<Pam0x272272 *>(message_manager_->GetMutableProtocolDataById(Pam0x272272::ID));
         if (pam_0x272_272_ == nullptr)
@@ -1634,7 +1634,7 @@ namespace jmc_auto
 
 
                 //验证TTE的泊车状态
-                if (chassis_.debug_parkingdetection_271().parkingdetection271()!=26)
+                if (chassis_.has_debug_parkingdetection_271()&&chassis_.debug_parkingdetection_271().parkingdetection271()!=26)
                 {   
                   AERROR << "TTE未选择车位类型";
                   if (chassis_.debug_ttemodeinfo73e_73e().ttemodeinfo73e_copy_4()!=1)

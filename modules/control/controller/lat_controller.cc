@@ -380,7 +380,7 @@ Status LatController::ComputeControlCommand(
   //计算前馈，行车用前馈
   if(VehicleStateProvider::instance()->gear() ==
       canbus::Chassis::GEAR_DRIVE){
-      double steer_angle_feedforward = ComputeFeedForward(debug->curvature());
+      steer_angle_feedforward = ComputeFeedForward(debug->curvature());
       double steer_angle_feedforward_diff = steer_angle_feedforward - previous_steer_angle_feedforward ;
   // steer_angle_feedforward_diff = common::math::Clamp(steer_angle_feedforward_diff,-10.0,10.0);
       steer_angle_feedforward = previous_steer_angle_feedforward + steer_angle_feedforward_diff ;
@@ -394,8 +394,8 @@ Status LatController::ComputeControlCommand(
       } else if (VehicleStateProvider::instance()->gear() ==
       canbus::Chassis::GEAR_REVERSE) {
         //泊车采用反馈PID思想
-        double heading_error_angle = heading_pid_controller_.Control(matrix_state_(0,0));   
-        double lateral_error_angle = lateral_pid_controller_.Control(matrix_state_(2,0)); 
+        double heading_error_angle = heading_pid_controller_.Control(matrix_state_(0,0),ts_);   
+        double lateral_error_angle = lateral_pid_controller_.Control(matrix_state_(2,0),ts_); 
         ADEBUG << "heading pid offset" << heading_error_angle ;
         ADEBUG << "lateral pid offset" << lateral_error_angle ;
          steer_angle = common::math::Clamp(
@@ -426,7 +426,7 @@ Status LatController::ComputeControlCommand(
     AINFO << "vehicle speed <lock_steer_speed, Use pre_steer_angle!" ;
   }
   pre_steer_angle_ = steer_angle;
-  steering_angle_ = steer_angle * steer_single_direction_max_degree_ / 100 ;
+  double  steering_angle_ = steer_angle * steer_single_direction_max_degree_ / 100 ;
   //xian zhi liangcijisuande zhuanjiao chazhi
   ADEBUG << "LQR+FeedForward steering_angle " << steering_angle_ ;
   double steering_angle_diff = steering_angle_ - previous_steering_angle ;
@@ -673,7 +673,7 @@ double LatController::ComputeFeedForward(double ref_curvature) const {
          matrix_k_(0, 2) *
              (lr_ * ref_curvature  -
               lf_ * mass_ * v * v * ref_curvature  / 2 / cr_ / wheelbase_)) *
-
+        180/M_PI * steer_transmission_ratio_/steer_single_direction_max_degree_*100 ;
 
 //    steer_angle_feedforwardterm = wheelbase_ * ref_curvature * 180 / M_PI *
 //                                  steer_transmission_ratio_ /
