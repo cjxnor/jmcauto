@@ -155,6 +155,8 @@ namespace jmc_auto
         }
 
         can_sender_->AddMessage(Pam0x270270::ID, pam_0x270_270_, false,6);
+        can_sender_->AddMessage(Debugextendedmode736::ID, debug_extended_mode_736_, false);
+        can_sender_->AddMessage(Debugparkingtype533::ID, debug_parkingtype_533_, false);
         //can_sender_->AddMessage(Pam0x271271::ID, pam_0x271_271_, false);
         //can_sender_->AddMessage(Pam0x272272::ID, pam_0x272_272_, false);
         // can_sender_->AddMessage(Mrr0x238238::ID, mrr_0x238_238_, false,6);
@@ -816,6 +818,28 @@ namespace jmc_auto
         chassis_.mutable_debug_leftvplslot_ptcd_466()->set_leftvplslot_ptc_x(static_cast<double>(
                 chassis_detail.cx75().debug_leftvplslot_ptcd_466().leftvplslot_ptc_x()));
       }
+
+      //Debug_oddataoutputcd_461
+      if (chassis_detail.cx75().has_debug_oddataoutputcd_461())
+      {
+        chassis_.mutable_debug_oddataoutputcd_461()->set_od_datacoutput_confidencelvl(static_cast<Debug_oddataoutputcd_461::Od_datacoutput_confidencelvlType>(
+                chassis_detail.cx75().debug_oddataoutputcd_461().od_datacoutput_confidencelvl()));
+        chassis_.mutable_debug_oddataoutputcd_461()->set_od_datacoutput_type(static_cast<Debug_oddataoutputcd_461::Od_datacoutput_typeType>(
+                chassis_detail.cx75().debug_oddataoutputcd_461().od_datacoutput_type()));
+        chassis_.mutable_debug_oddataoutputcd_461()->set_od_datacoutput_x(static_cast<int>(
+                chassis_detail.cx75().debug_oddataoutputcd_461().od_datacoutput_x()));
+        chassis_.mutable_debug_oddataoutputcd_461()->set_od_datacoutput_y(static_cast<int>(
+                chassis_detail.cx75().debug_oddataoutputcd_461().od_datacoutput_y()));
+        chassis_.mutable_debug_oddataoutputcd_461()->set_od_datadoutput_confidencelvl(static_cast<Debug_oddataoutputcd_461::Od_datadoutput_confidencelvlType>(
+                chassis_detail.cx75().debug_oddataoutputcd_461().od_datadoutput_confidencelvl()));
+        chassis_.mutable_debug_oddataoutputcd_461()->set_od_datadoutput_type(static_cast<Debug_oddataoutputcd_461::Od_datadoutput_typeType>(
+                chassis_detail.cx75().debug_oddataoutputcd_461().od_datadoutput_type()));
+        chassis_.mutable_debug_oddataoutputcd_461()->set_od_datadoutput_x(static_cast<int>(
+                chassis_detail.cx75().debug_oddataoutputcd_461().od_datadoutput_x()));
+        chassis_.mutable_debug_oddataoutputcd_461()->set_od_datadoutput_y(static_cast<int>(
+                chassis_detail.cx75().debug_oddataoutputcd_461().od_datadoutput_y()));
+      }
+        
       //Debug_rightvplslot_ptab_463
       if (chassis_detail.cx75().has_debug_rightvplslot_ptab_463())
       {
@@ -840,7 +864,149 @@ namespace jmc_auto
         chassis_.mutable_debug_rightvplslot_ptab_463()->set_rightvplslot_pta_x(static_cast<double>(
                 chassis_detail.cx75().debug_rightvplslot_ptab_463().rightvplslot_pta_x()));
       }
-            //Debug_apareardistanceinfo_457
+
+      //Debug_oddataoutputef_462
+      if (chassis_detail.cx75().has_debug_oddataoutputef_462())
+      {
+        chassis_.mutable_debug_oddataoutputef_462()->set_od_dataeoutput_confidencelvl(static_cast<Debug_oddataoutputef_462::Od_dataeoutput_confidencelvlType>(
+                chassis_detail.cx75().debug_oddataoutputef_462().od_dataeoutput_confidencelvl()));
+        chassis_.mutable_debug_oddataoutputef_462()->set_od_dataeoutput_type(static_cast<Debug_oddataoutputef_462::Od_dataeoutput_typeType>(
+                chassis_detail.cx75().debug_oddataoutputef_462().od_dataeoutput_type()));
+        chassis_.mutable_debug_oddataoutputef_462()->set_od_dataeoutput_x(static_cast<int>(
+                chassis_detail.cx75().debug_oddataoutputef_462().od_dataeoutput_x()));
+        chassis_.mutable_debug_oddataoutputef_462()->set_od_dataeoutput_y(static_cast<int>(
+                chassis_detail.cx75().debug_oddataoutputef_462().od_dataeoutput_y()));
+        chassis_.mutable_debug_oddataoutputef_462()->set_od_datafoutput_confidencelvl(static_cast<Debug_oddataoutputef_462::Od_datafoutput_confidencelvlType>(
+                chassis_detail.cx75().debug_oddataoutputef_462().od_datafoutput_confidencelvl()));
+        chassis_.mutable_debug_oddataoutputef_462()->set_od_datafoutput_type(static_cast<Debug_oddataoutputef_462::Od_datafoutput_typeType>(
+                chassis_detail.cx75().debug_oddataoutputef_462().od_datafoutput_type()));
+        chassis_.mutable_debug_oddataoutputef_462()->set_od_datafoutput_x(static_cast<int>(
+                chassis_detail.cx75().debug_oddataoutputef_462().od_datafoutput_x()));
+        chassis_.mutable_debug_oddataoutputef_462()->set_od_datafoutput_y(static_cast<int>(
+                chassis_detail.cx75().debug_oddataoutputef_462().od_datafoutput_y()));
+      }
+
+      //Debug_parkingdetection_271
+      if (chassis_detail.cx75().has_debug_parkingdetection_271())
+      {
+         chassis_.mutable_debug_parkingdetection_271()->set_parkingdetection271(static_cast<int>(
+                chassis_detail.cx75().debug_parkingdetection_271().parkingdetection271()));
+      }
+      //Debug_oddataoutput67_46e
+      if (chassis_detail.cx75().has_debug_oddataoutput67_46e())
+      {
+        chassis_.mutable_debug_oddataoutput67_46e()->set_od_data7output_confidencelvl(static_cast<Debug_oddataoutput67_46e::Od_data7output_confidencelvlType>(
+                chassis_detail.cx75().debug_oddataoutput67_46e().od_data7output_confidencelvl()));
+        chassis_.mutable_debug_oddataoutput67_46e()->set_od_data7output_type(static_cast<Debug_oddataoutput67_46e::Od_data7output_typeType>(
+                chassis_detail.cx75().debug_oddataoutput67_46e().od_data7output_type()));
+        chassis_.mutable_debug_oddataoutput67_46e()->set_od_data7output_x(static_cast<int>(
+                chassis_detail.cx75().debug_oddataoutput67_46e().od_data7output_x()));
+        chassis_.mutable_debug_oddataoutput67_46e()->set_od_data7output_y(static_cast<int>(
+                chassis_detail.cx75().debug_oddataoutput67_46e().od_data7output_y()));
+        chassis_.mutable_debug_oddataoutput67_46e()->set_od_data6output_confidencelvl(static_cast<Debug_oddataoutput67_46e::Od_data6output_confidencelvlType>(
+                chassis_detail.cx75().debug_oddataoutput67_46e().od_data6output_confidencelvl()));
+        chassis_.mutable_debug_oddataoutput67_46e()->set_od_data6output_type(static_cast<Debug_oddataoutput67_46e::Od_data6output_typeType>(
+                chassis_detail.cx75().debug_oddataoutput67_46e().od_data6output_type()));
+        chassis_.mutable_debug_oddataoutput67_46e()->set_od_data6output_x(static_cast<int>(
+                chassis_detail.cx75().debug_oddataoutput67_46e().od_data6output_x()));
+        chassis_.mutable_debug_oddataoutput67_46e()->set_od_data6output_y(static_cast<int>(
+                chassis_detail.cx75().debug_oddataoutput67_46e().od_data6output_y()));
+      }
+       
+      //Debug_oddataoutput45_46d
+      if (chassis_detail.cx75().has_debug_oddataoutput45_46d())
+      {
+        chassis_.mutable_debug_oddataoutput45_46d()->set_od_data4output_confidencelvl(static_cast<Debug_oddataoutput45_46d::Od_data4output_confidencelvlType>(
+                chassis_detail.cx75().debug_oddataoutput45_46d().od_data4output_confidencelvl()));
+        chassis_.mutable_debug_oddataoutput45_46d()->set_od_data4output_type(static_cast<Debug_oddataoutput45_46d::Od_data4output_typeType>(
+                chassis_detail.cx75().debug_oddataoutput45_46d().od_data4output_type()));
+        chassis_.mutable_debug_oddataoutput45_46d()->set_od_data4output_x(static_cast<int>(
+                chassis_detail.cx75().debug_oddataoutput45_46d().od_data4output_x()));
+        chassis_.mutable_debug_oddataoutput45_46d()->set_od_data4output_y(static_cast<int>(
+                chassis_detail.cx75().debug_oddataoutput45_46d().od_data4output_y()));
+        chassis_.mutable_debug_oddataoutput45_46d()->set_od_data5output_confidencelvl(static_cast<Debug_oddataoutput45_46d::Od_data5output_confidencelvlType>(
+                chassis_detail.cx75().debug_oddataoutput45_46d().od_data5output_confidencelvl()));
+        chassis_.mutable_debug_oddataoutput45_46d()->set_od_data5output_type(static_cast<Debug_oddataoutput45_46d::Od_data5output_typeType>(
+                chassis_detail.cx75().debug_oddataoutput45_46d().od_data5output_type()));
+        chassis_.mutable_debug_oddataoutput45_46d()->set_od_data5output_x(static_cast<int>(
+                chassis_detail.cx75().debug_oddataoutput45_46d().od_data5output_x()));
+        chassis_.mutable_debug_oddataoutput45_46d()->set_od_data5output_y(static_cast<int>(
+                chassis_detail.cx75().debug_oddataoutput45_46d().od_data5output_y()));
+      }
+
+      //Debug_oddataoutput89_46f
+      if (chassis_detail.cx75().has_debug_oddataoutput89_46f())
+      {
+        chassis_.mutable_debug_oddataoutput89_46f()->set_od_data8output_confidencelvl(static_cast<Debug_oddataoutput89_46f::Od_data8output_confidencelvlType>(
+                chassis_detail.cx75().debug_oddataoutput89_46f().od_data8output_confidencelvl()));
+        chassis_.mutable_debug_oddataoutput89_46f()->set_od_data8output_type(static_cast<Debug_oddataoutput89_46f::Od_data8output_typeType>(
+                chassis_detail.cx75().debug_oddataoutput89_46f().od_data8output_type()));
+        chassis_.mutable_debug_oddataoutput89_46f()->set_od_data8output_x(static_cast<int>(
+                chassis_detail.cx75().debug_oddataoutput89_46f().od_data8output_x()));
+        chassis_.mutable_debug_oddataoutput89_46f()->set_od_data8output_y(static_cast<int>(
+                chassis_detail.cx75().debug_oddataoutput89_46f().od_data8output_y()));
+        chassis_.mutable_debug_oddataoutput89_46f()->set_od_data9output_confidencelvl(static_cast<Debug_oddataoutput89_46f::Od_data9output_confidencelvlType>(
+                chassis_detail.cx75().debug_oddataoutput89_46f().od_data9output_confidencelvl()));
+        chassis_.mutable_debug_oddataoutput89_46f()->set_od_data9output_type(static_cast<Debug_oddataoutput89_46f::Od_data9output_typeType>(
+                chassis_detail.cx75().debug_oddataoutput89_46f().od_data9output_type()));
+        chassis_.mutable_debug_oddataoutput89_46f()->set_od_data9output_x(static_cast<int>(
+                chassis_detail.cx75().debug_oddataoutput89_46f().od_data9output_x()));
+        chassis_.mutable_debug_oddataoutput89_46f()->set_od_data9output_y(static_cast<int>(
+                chassis_detail.cx75().debug_oddataoutput89_46f().od_data9output_y()));
+      }
+      //Debug_leftusslot_lengthdepth_46a
+      if (chassis_detail.cx75().has_debug_leftusslot_lengthdepth_46a())
+      {
+        chassis_.mutable_debug_leftusslot_lengthdepth_46a()->set_leftusslot_length(static_cast<double>(
+                chassis_detail.cx75().debug_leftusslot_lengthdepth_46a().leftusslot_length()));
+        chassis_.mutable_debug_leftusslot_lengthdepth_46a()->set_leftusslot_depth(static_cast<double>(
+                chassis_detail.cx75().debug_leftusslot_lengthdepth_46a().leftusslot_depth()));
+      }
+
+
+      //Debug_oddataoutput23_46c
+      if (chassis_detail.cx75().has_debug_oddataoutput23_46c())
+      {
+        chassis_.mutable_debug_oddataoutput23_46c()->set_od_data3output_confidencelvl(static_cast<Debug_oddataoutput23_46c::Od_data3output_confidencelvlType>(
+                chassis_detail.cx75().debug_oddataoutput23_46c().od_data3output_confidencelvl()));
+        chassis_.mutable_debug_oddataoutput23_46c()->set_od_data3output_type(static_cast<Debug_oddataoutput23_46c::Od_data3output_typeType>(
+                chassis_detail.cx75().debug_oddataoutput23_46c().od_data3output_type()));
+        chassis_.mutable_debug_oddataoutput23_46c()->set_od_data3output_x(static_cast<int>(
+                chassis_detail.cx75().debug_oddataoutput23_46c().od_data3output_x()));
+        chassis_.mutable_debug_oddataoutput23_46c()->set_od_data3output_y(static_cast<int>(
+                chassis_detail.cx75().debug_oddataoutput23_46c().od_data3output_y()));
+        chassis_.mutable_debug_oddataoutput23_46c()->set_od_data2output_confidencelvl(static_cast<Debug_oddataoutput23_46c::Od_data2output_confidencelvlType>(
+                chassis_detail.cx75().debug_oddataoutput23_46c().od_data2output_confidencelvl()));
+        chassis_.mutable_debug_oddataoutput23_46c()->set_od_data2output_type(static_cast<Debug_oddataoutput23_46c::Od_data2output_typeType>(
+                chassis_detail.cx75().debug_oddataoutput23_46c().od_data2output_type()));
+        chassis_.mutable_debug_oddataoutput23_46c()->set_od_data2output_x(static_cast<int>(
+                chassis_detail.cx75().debug_oddataoutput23_46c().od_data2output_x()));
+        chassis_.mutable_debug_oddataoutput23_46c()->set_od_data2output_y(static_cast<int>(
+                chassis_detail.cx75().debug_oddataoutput23_46c().od_data2output_y()));
+      }
+
+      //Debug_oddataoutput01_46b
+      if (chassis_detail.cx75().has_debug_oddataoutput01_46b())
+      {
+        chassis_.mutable_debug_oddataoutput01_46b()->set_od_data1output_confidencelvl(static_cast<Debug_oddataoutput01_46b::Od_data1output_confidencelvlType>(
+                chassis_detail.cx75().debug_oddataoutput01_46b().od_data1output_confidencelvl()));
+        chassis_.mutable_debug_oddataoutput01_46b()->set_od_data1output_type(static_cast<Debug_oddataoutput01_46b::Od_data1output_typeType>(
+                chassis_detail.cx75().debug_oddataoutput01_46b().od_data1output_type()));
+        chassis_.mutable_debug_oddataoutput01_46b()->set_od_data1output_x(static_cast<int>(
+                chassis_detail.cx75().debug_oddataoutput01_46b().od_data1output_x()));
+        chassis_.mutable_debug_oddataoutput01_46b()->set_od_data1output_y(static_cast<int>(
+                chassis_detail.cx75().debug_oddataoutput01_46b().od_data1output_y()));
+        chassis_.mutable_debug_oddataoutput01_46b()->set_od_data0output_confidencelvl(static_cast<Debug_oddataoutput01_46b::Od_data0output_confidencelvlType>(
+                chassis_detail.cx75().debug_oddataoutput01_46b().od_data0output_confidencelvl()));
+        chassis_.mutable_debug_oddataoutput01_46b()->set_od_data0output_type(static_cast<Debug_oddataoutput01_46b::Od_data0output_typeType>(
+                chassis_detail.cx75().debug_oddataoutput01_46b().od_data0output_type()));
+        chassis_.mutable_debug_oddataoutput01_46b()->set_od_data0output_x(static_cast<int>(
+                chassis_detail.cx75().debug_oddataoutput01_46b().od_data0output_x()));
+        chassis_.mutable_debug_oddataoutput01_46b()->set_od_data0output_y(static_cast<int>(
+                chassis_detail.cx75().debug_oddataoutput01_46b().od_data0output_y()));
+      }
+
+      //Debug_apareardistanceinfo_457
       if (chassis_detail.cx75().has_debug_apareardistanceinfo_457())
       {
         chassis_.mutable_debug_apareardistanceinfo_457()->set_aparrs_distance(static_cast<double>(
@@ -888,57 +1054,89 @@ namespace jmc_auto
         chassis_.mutable_debug_leftusslot_lengthdepth_46a()->set_leftusslot_depth(static_cast<double>(
                 chassis_detail.cx75().debug_leftusslot_lengthdepth_46a().leftusslot_depth()));
       }
-       //Debug_park_assist_parallel_46c
-      if (chassis_detail.cx75().has_debug_park_assist_parallel_46c())
-      {
-        chassis_.mutable_debug_park_assist_parallel_46c()->set_swar_trgtang1(static_cast<double>(
-                chassis_detail.cx75().debug_park_assist_parallel_46c().swar_trgtang1()));
-      }
 
-      if (chassis_detail.cx75().has_debug_park_assist_parallel_46c())
+      //Debug_parkingtype_533
+      // if (chassis_detail.cx75().has_debug_parkingtype_533())
+      // {
+      //   chassis_.mutable_debug_parkingtype_533()->set_parkingtype533_copy_7(static_cast<int>(
+      //           chassis_detail.cx75().debug_parkingtype_533().parkingtype533_copy_7()));
+      //   chassis_.mutable_debug_parkingtype_533()->set_parkingtype533_copy_6(static_cast<int>(
+      //           chassis_detail.cx75().debug_parkingtype_533().parkingtype533_copy_6()));
+      //   chassis_.mutable_debug_parkingtype_533()->set_parkingtype533_copy_5(static_cast<int>(
+      //           chassis_detail.cx75().debug_parkingtype_533().parkingtype533_copy_5()));
+      //   chassis_.mutable_debug_parkingtype_533()->set_parkingtype533_copy_4(static_cast<int>(
+      //           chassis_detail.cx75().debug_parkingtype_533().parkingtype533_copy_4()));
+      //   chassis_.mutable_debug_parkingtype_533()->set_parkingtype533_copy_3(static_cast<int>(
+      //           chassis_detail.cx75().debug_parkingtype_533().parkingtype533_copy_3()));
+      //   chassis_.mutable_debug_parkingtype_533()->set_parkingtype533_copy_2(static_cast<int>(
+      //           chassis_detail.cx75().debug_parkingtype_533().parkingtype533_copy_2()));
+      //   chassis_.mutable_debug_parkingtype_533()->set_parkingtype533_copy_1(static_cast<int>(
+      //           chassis_detail.cx75().debug_parkingtype_533().parkingtype533_copy_1()));
+      //   chassis_.mutable_debug_parkingtype_533()->set_parkingtype533(static_cast<int>(
+      //           chassis_detail.cx75().debug_parkingtype_533().parkingtype533()));
+      // }
+      //Debug_oddataoutputab_45f
+      if (chassis_detail.cx75().has_debug_oddataoutputab_45f())
       {
-        chassis_.mutable_debug_park_assist_parallel_46c()->set_swar_reqactv1(static_cast<double>(
-                chassis_detail.cx75().debug_park_assist_parallel_46c().swar_reqactv1()));
+        chassis_.mutable_debug_oddataoutputab_45f()->set_od_dataaoutput_confidencelvl(static_cast<Debug_oddataoutputab_45f::Od_dataaoutput_confidencelvlType>(
+                chassis_detail.cx75().debug_oddataoutputab_45f().od_dataaoutput_confidencelvl()));
+        chassis_.mutable_debug_oddataoutputab_45f()->set_od_dataaoutput_type(static_cast<Debug_oddataoutputab_45f::Od_dataaoutput_typeType>(
+                chassis_detail.cx75().debug_oddataoutputab_45f().od_dataaoutput_type()));
+        chassis_.mutable_debug_oddataoutputab_45f()->set_od_dataaoutput_x(static_cast<int>(
+                chassis_detail.cx75().debug_oddataoutputab_45f().od_dataaoutput_x()));
+        chassis_.mutable_debug_oddataoutputab_45f()->set_od_dataaoutput_y(static_cast<int>(
+                chassis_detail.cx75().debug_oddataoutputab_45f().od_dataaoutput_y()));
+        chassis_.mutable_debug_oddataoutputab_45f()->set_od_databoutput_confidencelvl(static_cast<Debug_oddataoutputab_45f::Od_databoutput_confidencelvlType>(
+                chassis_detail.cx75().debug_oddataoutputab_45f().od_databoutput_confidencelvl()));
+        chassis_.mutable_debug_oddataoutputab_45f()->set_od_databoutput_type(static_cast<Debug_oddataoutputab_45f::Od_databoutput_typeType>(
+                chassis_detail.cx75().debug_oddataoutputab_45f().od_databoutput_type()));
+        chassis_.mutable_debug_oddataoutputab_45f()->set_od_databoutput_x(static_cast<int>(
+                chassis_detail.cx75().debug_oddataoutputab_45f().od_databoutput_x()));
+        chassis_.mutable_debug_oddataoutputab_45f()->set_od_databoutput_y(static_cast<int>(
+                chassis_detail.cx75().debug_oddataoutputab_45f().od_databoutput_y()));
       }
-
-      if (chassis_detail.cx75().has_debug_park_assist_parallel_46c())
-      {
-        chassis_.mutable_debug_park_assist_parallel_46c()->set_swar_reqact1(static_cast<double>(
-                chassis_detail.cx75().debug_park_assist_parallel_46c().swar_reqact1()));
-      }
-
-      if (chassis_detail.cx75().has_debug_park_assist_parallel_46c())
-      {
-        chassis_.mutable_debug_park_assist_parallel_46c()->set_strwhltctlfdbkreqactrc1(static_cast<double>(
-                chassis_detail.cx75().debug_park_assist_parallel_46c().strwhltctlfdbkreqactrc1()));
-      }
-
-      if (chassis_detail.cx75().has_debug_park_assist_parallel_46c())
-      {
-        chassis_.mutable_debug_park_assist_parallel_46c()->set_strwhltctlfdbkreqactprotval1(static_cast<double>(
-                chassis_detail.cx75().debug_park_assist_parallel_46c().strwhltctlfdbkreqactprotval1()));
-      }
-
-      if (chassis_detail.cx75().has_debug_park_assist_parallel_46c())
-      {
-        chassis_.mutable_debug_park_assist_parallel_46c()->set_strwhltctlfdbkreqact1(static_cast<double>(
-                chassis_detail.cx75().debug_park_assist_parallel_46c().strwhltctlfdbkreqact1()));
-      }
-
-      if (chassis_detail.cx75().has_debug_park_assist_parallel_46c())
-      {
-        chassis_.mutable_debug_park_assist_parallel_46c()->set_strwhlangreqprtval1(static_cast<double>(
-                chassis_detail.cx75().debug_park_assist_parallel_46c().strwhlangreqprtval1()));
-      }
-
-      if (chassis_detail.cx75().has_debug_park_assist_parallel_46c())
-      {
-        chassis_.mutable_debug_park_assist_parallel_46c()->set_strwhlangreqarc1(static_cast<double>(
-                chassis_detail.cx75().debug_park_assist_parallel_46c().strwhlangreqarc1()));
-      }
+      //Debug_extended_mode_736
+      // if (chassis_detail.cx75().has_debug_extended_mode_736())
+      // {
+      //   chassis_.mutable_debug_extended_mode_736()->set_extendedmode736_copy_7(static_cast<int>(
+      //           chassis_detail.cx75().debug_extended_mode_736().extendedmode736_copy_7()));
+      //   chassis_.mutable_debug_extended_mode_736()->set_extendedmode736_copy_6(static_cast<int>(
+      //           chassis_detail.cx75().debug_extended_mode_736().extendedmode736_copy_6()));
+      //   chassis_.mutable_debug_extended_mode_736()->set_extendedmode736_copy_5(static_cast<int>(
+      //           chassis_detail.cx75().debug_extended_mode_736().extendedmode736_copy_5()));
+      //   chassis_.mutable_debug_extended_mode_736()->set_extendedmode736_copy_4(static_cast<int>(
+      //           chassis_detail.cx75().debug_extended_mode_736().extendedmode736_copy_4()));
+      //   chassis_.mutable_debug_extended_mode_736()->set_extendedmode736_copy_3(static_cast<int>(
+      //           chassis_detail.cx75().debug_extended_mode_736().extendedmode736_copy_3()));
+      //   chassis_.mutable_debug_extended_mode_736()->set_extendedmode736_copy_2(static_cast<int>(
+      //           chassis_detail.cx75().debug_extended_mode_736().extendedmode736_copy_2()));
+      //   chassis_.mutable_debug_extended_mode_736()->set_extendedmode736_copy_1(static_cast<int>(
+      //           chassis_detail.cx75().debug_extended_mode_736().extendedmode736_copy_1()));
+      //   chassis_.mutable_debug_extended_mode_736()->set_extendedmode736(static_cast<int>(
+      //           chassis_detail.cx75().debug_extended_mode_736().extendedmode736()));
+      // }
+      //Debug_ttemodeinfo73e_73e
 
       //以上超声波信息////////////////////////////////////////////////
-
+      if (chassis_detail.cx75().has_debug_ttemodeinfo73e_73e())
+      {
+        chassis_.mutable_debug_ttemodeinfo73e_73e()->set_ttemodeinfo73e_copy_7(static_cast<int>(
+                chassis_detail.cx75().debug_ttemodeinfo73e_73e().ttemodeinfo73e_copy_7()));
+        chassis_.mutable_debug_ttemodeinfo73e_73e()->set_ttemodeinfo73e_copy_6(static_cast<int>(
+                chassis_detail.cx75().debug_ttemodeinfo73e_73e().ttemodeinfo73e_copy_6()));
+        chassis_.mutable_debug_ttemodeinfo73e_73e()->set_ttemodeinfo73e_copy_5(static_cast<int>(
+                chassis_detail.cx75().debug_ttemodeinfo73e_73e().ttemodeinfo73e_copy_5()));
+        chassis_.mutable_debug_ttemodeinfo73e_73e()->set_ttemodeinfo73e_copy_4(static_cast<int>(
+                chassis_detail.cx75().debug_ttemodeinfo73e_73e().ttemodeinfo73e_copy_4()));
+        chassis_.mutable_debug_ttemodeinfo73e_73e()->set_ttemodeinfo73e_copy_3(static_cast<int>(
+                chassis_detail.cx75().debug_ttemodeinfo73e_73e().ttemodeinfo73e_copy_3()));
+        chassis_.mutable_debug_ttemodeinfo73e_73e()->set_ttemodeinfo73e_copy_2(static_cast<int>(
+                chassis_detail.cx75().debug_ttemodeinfo73e_73e().ttemodeinfo73e_copy_2()));
+        chassis_.mutable_debug_ttemodeinfo73e_73e()->set_ttemodeinfo73e_copy_1(static_cast<int>(
+                chassis_detail.cx75().debug_ttemodeinfo73e_73e().ttemodeinfo73e_copy_1()));
+        chassis_.mutable_debug_ttemodeinfo73e_73e()->set_ttemodeinfo73e(static_cast<int>(
+                chassis_detail.cx75().debug_ttemodeinfo73e_73e().ttemodeinfo73e()));
+      }
 
         return chassis_;
       }
@@ -987,6 +1185,13 @@ namespace jmc_auto
 		    pam_0x270_270_->set_pam_cmdepssts(Pam_0x270_270::PAM_CMDEPSSTS_CONTROL_EPS_REQUEST);
         pam_0x270_270_->set_stopstartinhibit_apa(Pam_0x270_270::STOPSTARTINHIBIT_APA_TRUE);
 
+        //激活TTE进入到扩展模式
+        debug_extended_mode_736_->set_extendedmode736(2);
+        debug_extended_mode_736_->set_extendedmode736_copy_1(16);
+        debug_extended_mode_736_->set_extendedmode736_copy_2(3);
+        debug_extended_mode_736_->set_extendedmode736_copy_6(48);
+
+  
 
         // mrr_0x239_239_->set_acc_driveoff(Mrr_0x239_239::ACC_DRIVEOFF_DEMAND);
         can_sender_->Update();
@@ -1425,6 +1630,43 @@ namespace jmc_auto
                    pam_0x270_270_->set_pam_cmdepssts(Pam_0x270_270::PAM_CMDEPSSTS_NO_REQUEST);
 				   AERROR <<"chassis_.steering_percentage:"<<chassis_.steering_percentage();
                  }
+
+
+
+                //验证TTE的泊车状态
+                if (chassis_.debug_parkingdetection_271().parkingdetection271()!=26)
+                {   
+                  AERROR << "TTE未选择车位类型";
+                  if (chassis_.debug_ttemodeinfo73e_73e().ttemodeinfo73e_copy_4()!=1)
+                  {
+                    if (chassis_.debug_ttemodeinfo73e_73e().ttemodeinfo73e_copy_4()!=50&&
+                    chassis_.debug_ttemodeinfo73e_73e().ttemodeinfo73e_copy_5()!=1&&
+                    chassis_.debug_ttemodeinfo73e_73e().ttemodeinfo73e_copy_6()!=244)
+                    {
+                      AERROR << "TTE未进入扩展模式";
+                      debug_extended_mode_736_->set_extendedmode736(2);
+                      debug_extended_mode_736_->set_extendedmode736_copy_1(16);
+                      debug_extended_mode_736_->set_extendedmode736_copy_2(3);
+                      debug_extended_mode_736_->set_extendedmode736_copy_6(48);
+                    }
+                    else
+                    {
+                      AERROR << "未开启车位检测功能";
+                      debug_extended_mode_736_->set_extendedmode736(4);
+                      debug_extended_mode_736_->set_extendedmode736_copy_1(47);
+                      debug_extended_mode_736_->set_extendedmode736_copy_2(1);
+                      debug_extended_mode_736_->set_extendedmode736_copy_3(61);
+                      debug_extended_mode_736_->set_extendedmode736_copy_4(1);
+                      debug_extended_mode_736_->set_extendedmode736_copy_6(65);
+                    }
+                    
+                  }
+                  
+
+
+                }
+                
+
                }
 
 

@@ -64,17 +64,29 @@ limitations under the License.
 #include "modules/canbus/vehicle/cx75/protocol/ins_acc_500.h"
 
 
-#include "modules/canbus/vehicle/cx756/protocol/debug_apafrontdistanceinfo_458.h"
-#include "modules/canbus/vehicle/cx756/protocol/debug_apareardistanceinfo_457.h"
-#include "modules/canbus/vehicle/cx756/protocol/debug_leftusslot_lengthdepth_46a.h"
-#include "modules/canbus/vehicle/cx756/protocol/debug_leftusslot_ptab_469.h"
-#include "modules/canbus/vehicle/cx756/protocol/debug_leftvplslot_ptab_465.h"
-#include "modules/canbus/vehicle/cx756/protocol/debug_leftvplslot_ptcd_466.h"
-#include "modules/canbus/vehicle/cx756/protocol/debug_park_assist_parallel_46c.h"
-#include "modules/canbus/vehicle/cx756/protocol/debug_rightusslot_lengthdepth_468.h"
-#include "modules/canbus/vehicle/cx756/protocol/debug_rightusslot_ptab_467.h"
-#include "modules/canbus/vehicle/cx756/protocol/debug_rightvplslot_ptab_463.h"
-#include "modules/canbus/vehicle/cx756/protocol/debug_rightvplslot_ptcd_464.h"
+#include "modules/canbus/vehicle/cx75/protocol/debug_extended_mode_736.h"
+#include "modules/canbus/vehicle/cx75/protocol/debug_parkingtype_533.h"
+
+#include "modules/canbus/vehicle/cx75/protocol/debug_apafrontdistanceinfo_458.h"
+#include "modules/canbus/vehicle/cx75/protocol/debug_apareardistanceinfo_457.h"
+#include "modules/canbus/vehicle/cx75/protocol/debug_leftusslot_lengthdepth_46a.h"
+#include "modules/canbus/vehicle/cx75/protocol/debug_leftusslot_ptab_469.h"
+#include "modules/canbus/vehicle/cx75/protocol/debug_leftvplslot_ptab_465.h"
+#include "modules/canbus/vehicle/cx75/protocol/debug_leftvplslot_ptcd_466.h"
+#include "modules/canbus/vehicle/cx75/protocol/debug_oddataoutput01_46b.h"
+#include "modules/canbus/vehicle/cx75/protocol/debug_oddataoutput23_46c.h"
+#include "modules/canbus/vehicle/cx75/protocol/debug_oddataoutput45_46d.h"
+#include "modules/canbus/vehicle/cx75/protocol/debug_oddataoutput67_46e.h"
+#include "modules/canbus/vehicle/cx75/protocol/debug_oddataoutput89_46f.h"
+#include "modules/canbus/vehicle/cx75/protocol/debug_oddataoutputab_45f.h"
+#include "modules/canbus/vehicle/cx75/protocol/debug_oddataoutputcd_461.h"
+#include "modules/canbus/vehicle/cx75/protocol/debug_oddataoutputef_462.h"
+#include "modules/canbus/vehicle/cx75/protocol/debug_parkingdetection_271.h"
+#include "modules/canbus/vehicle/cx75/protocol/debug_rightusslot_lengthdepth_468.h"
+#include "modules/canbus/vehicle/cx75/protocol/debug_rightusslot_ptab_467.h"
+#include "modules/canbus/vehicle/cx75/protocol/debug_rightvplslot_ptab_463.h"
+#include "modules/canbus/vehicle/cx75/protocol/debug_rightvplslot_ptcd_464.h"
+#include "modules/canbus/vehicle/cx75/protocol/debug_ttemodeinfo73e_73e.h"
 
 namespace jmc_auto {
 namespace canbus {
@@ -131,20 +143,35 @@ Cx75MessageManager::Cx75MessageManager() {
   AddRecvProtocolData<Insspeed505, true>();
   AddRecvProtocolData<Insstd507, true>();
 
+  // Control Messages
+  AddSendProtocolData<Debugextendedmode736, true>();//event
+  AddSendProtocolData<Debugparkingtype533, true>();
+
+  // Report Messages
   AddRecvProtocolData<Debugapafrontdistanceinfo458, true>();
   AddRecvProtocolData<Debugapareardistanceinfo457, true>();
   AddRecvProtocolData<Debugleftusslotlengthdepth46a, true>();
   AddRecvProtocolData<Debugleftusslotptab469, true>();
   AddRecvProtocolData<Debugleftvplslotptab465, true>();
   AddRecvProtocolData<Debugleftvplslotptcd466, true>();
-  AddRecvProtocolData<Debugparkassistparallel46c, true>();
+  AddRecvProtocolData<Debugoddataoutput0146b, true>();
+  AddRecvProtocolData<Debugoddataoutput2346c, true>();
+  AddRecvProtocolData<Debugoddataoutput4546d, true>();
+  AddRecvProtocolData<Debugoddataoutput6746e, true>();
+  AddRecvProtocolData<Debugoddataoutput8946f, true>();
+  AddRecvProtocolData<Debugoddataoutputab45f, true>();
+  AddRecvProtocolData<Debugoddataoutputcd461, true>();
+  AddRecvProtocolData<Debugoddataoutputef462, true>();
+  AddRecvProtocolData<Debugparkingdetection271, true>();
   AddRecvProtocolData<Debugrightusslotlengthdepth468, true>();
   AddRecvProtocolData<Debugrightusslotptab467, true>();
   AddRecvProtocolData<Debugrightvplslotptab463, true>();
   AddRecvProtocolData<Debugrightvplslotptcd464, true>();
+  AddRecvProtocolData<Debugttemodeinfo73e73e, true>();
 }
+  Cx75MessageManager::~Cx75MessageManager() {}
 
-Cx75MessageManager::~Cx75MessageManager() {}
+
 
 }  // namespace cx75
 }  // namespace canbus

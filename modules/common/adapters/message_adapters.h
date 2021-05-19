@@ -60,6 +60,8 @@
 #include "modules/localization_dy/proto/localization.pb.h"
 #include "modules/common/adapters/adapter.h"
 
+#include <sensor_msgs/Imu.h>
+
 /**
  * @file message_adapters.h
  * @namespace jmc_auto::common::adapter
@@ -145,6 +147,7 @@ using PointCloudFusionAdapter = Adapter<::sensor_msgs::PointCloud2>;
 using RemoteControlAdapter = Adapter<::jmc_auto::remote::RemoteControl>;   
 
 using LocalizationdyAdapter = Adapter<jmc_auto::localization_dy::LocalizationEstimate>;
+// using RosImuAdapter = Adapter<sensor_msgs::Imu>;
 }  // namespace adapter
 }  // namespace common
 }  // namespace jmc_auto
