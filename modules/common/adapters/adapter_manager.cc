@@ -260,6 +260,9 @@ void AdapterManager::Init(const AdapterManagerConfig &configs) {
       case AdapterConfig::LOCALIZATION_DY:
         EnableLocalizationdy(FLAGS_localization_dy_topic, config);
         break;
+      // case AdapterConfig::ROS_IMU:
+      //   EnableImu(FLAGS_ros_imu_topic, config);
+      //   break;
       default:
         AERROR << "Unknown adapter config type!";
         break;

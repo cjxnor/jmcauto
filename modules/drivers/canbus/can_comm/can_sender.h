@@ -131,6 +131,8 @@ namespace jmc_auto
         int32_t curr_period() const;
         int16_t rolling_count_ = 0;
         int16_t count_byte_ = -1;
+        //事件型报文是否发送的标志，设定更新一次数据发送一次
+        bool IsSend=false;
       private:
         uint32_t message_id_ = 0;
         ProtocolData<SensorType> *protocol_data_ = nullptr;
@@ -199,7 +201,7 @@ namespace jmc_auto
    */
         jmc_auto::common::ErrorCode Start();
         /**
-   * @brief 计数器的计算和赋值，校验和的计算，默认count�?~3位，crc是第8字节0~7�?   * @return 
+   * @brief 计数器的计算和赋值，校验和的计算，默认count�?~3位，crc是第8字节0~7�?   * @return 
    */
         void rolling_counter(uint8_t *data, const SenderMessage<SensorType> &msg);
         /*
@@ -358,7 +360,10 @@ namespace jmc_auto
       {
         CHECK_NOTNULL(can_client_);
         sched_param sch;
-        sch.sched_priority = 99;
+        sch.sched_priority = 99;//优先级
+        //pthread_self()获取当前线程标识符
+        //https://blog.csdn.net/hello_wyq/article/details/1557707 SCHED_FIFO实时的先进先出调用策略
+        //sch线程参数
         pthread_setschedparam(pthread_self(), SCHED_FIFO, &sch);
 
         const int32_t INIT_PERIOD = 5000; // 5ms
@@ -387,10 +392,14 @@ namespace jmc_auto
             {
               continue;
             }
-
+            if (message.curr_period()==0&&!message.IsSend)
+            {
+              continue;
+            }
             std::vector<CanFrame> can_frames;
             CanFrame can_frame = message.CanFrame();
-            //进行计数和校�?            if (message.count_byte_ > 0)
+            //进行计数和校�?            
+            if (message.count_byte_ > 0)
             {
               message.rolling_count_++;
               if (message.rolling_count_ > 15)
@@ -399,6 +408,7 @@ namespace jmc_auto
               }
               rolling_counter(can_frame.data, message);
             }
+
 
             can_frames.push_back(can_frame);
             if (can_client_->SendSingleFrame(can_frames) != common::ErrorCode::OK)

@@ -6,6 +6,7 @@ import "modules/common/proto/header.proto";
 import "modules/common/proto/vehicle_signal.proto";
 import "modules/common/proto/drive_state.proto";
 import "modules/common/proto/geometry.proto";
+import "modules/canbus/proto/cx75.proto";
 
 message Signal {
   enum TurnSignal {
@@ -220,6 +221,31 @@ message Chassis {
 	optional int32 eps_epspaminh=90;//eps错误状态
   //EPB状态0x243
   optional int32 esp_epbstatus=88;//0已经放下，1已经拉起，2正在放下，3正在拉起，4不知道，5错误
+
+
+//TTE超声波信号
+  optional Debug_apafrontdistanceinfo_458 debug_apafrontdistanceinfo_458 = 91; // report message
+  optional Debug_leftusslot_ptab_469 debug_leftusslot_ptab_469 = 92; // report message
+  optional Debug_rightusslot_lengthdepth_468 debug_rightusslot_lengthdepth_468 = 93; // report message
+  optional Debug_leftvplslot_ptab_465 debug_leftvplslot_ptab_465 = 94; // report message
+  optional Debug_rightvplslot_ptcd_464 debug_rightvplslot_ptcd_464 = 95; // report message
+  optional Debug_rightusslot_ptab_467 debug_rightusslot_ptab_467 = 96; // report message
+  optional Debug_leftvplslot_ptcd_466 debug_leftvplslot_ptcd_466 = 97; // report message
+  optional Debug_oddataoutputcd_461 debug_oddataoutputcd_461 = 98; // report message
+  optional Debug_rightvplslot_ptab_463 debug_rightvplslot_ptab_463 = 99; // report message
+  optional Debug_oddataoutputef_462 debug_oddataoutputef_462 = 100; // report message
+  optional Debug_parkingdetection_271 debug_parkingdetection_271 = 101; // report message
+  optional Debug_oddataoutput67_46e debug_oddataoutput67_46e = 102; // report message
+  optional Debug_oddataoutput45_46d debug_oddataoutput45_46d = 103; // report message
+  optional Debug_oddataoutput89_46f debug_oddataoutput89_46f = 104; // report message
+  optional Debug_leftusslot_lengthdepth_46a debug_leftusslot_lengthdepth_46a = 105; // report message
+  optional Debug_oddataoutput23_46c debug_oddataoutput23_46c = 106; // report message
+  optional Debug_oddataoutput01_46b debug_oddataoutput01_46b = 107; // report message
+  optional Debug_apareardistanceinfo_457 debug_apareardistanceinfo_457 = 108; // report message
+  optional Debug_parkingtype_533 debug_parkingtype_533 = 109; // control message
+  optional Debug_oddataoutputab_45f debug_oddataoutputab_45f = 110; // report message
+  optional Debug_extended_mode_736 debug_extended_mode_736 = 111; // control message
+  optional Debug_ttemodeinfo73e_73e debug_ttemodeinfo73e_73e = 112; // report message
 
 }
 

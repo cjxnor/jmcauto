@@ -376,6 +376,7 @@ class Teleop {
     control_command_.set_brake(0.0);
     control_command_.set_steering_rate(0.0);
     control_command_.set_steering_target(0.0);
+    control_command_.set_steering_angle(0.0);
     control_command_.set_parking_brake(false);
     control_command_.set_speed(0.0);
     control_command_.set_acceleration(0.0);
