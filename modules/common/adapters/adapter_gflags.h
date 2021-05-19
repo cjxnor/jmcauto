@@ -92,4 +92,6 @@ DECLARE_string(guardian_topic);
 DECLARE_string(remote_control_topic);
 
 DECLARE_string(localization_dy_topic);
+
+// DECLARE_string(ros_imu_topic);
 #endif  // MODULES_COMMON_ADAPTERS_ADAPTER_GFLAGS_H_
