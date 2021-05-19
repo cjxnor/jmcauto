@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2019 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,17 +14,18 @@
  * limitations under the License.
  *****************************************************************************/
 
-#pragma once
+#ifndef MODULES_CANBUS_VEHICLE_CX75_PROTOCOL_DEBUG_LEFTUSSLOT_LENGTHDEPTH_46A_H_
+#define MODULES_CANBUS_VEHICLE_CX75_PROTOCOL_DEBUG_LEFTUSSLOT_LENGTHDEPTH_46A_H_
 
 #include "modules/drivers/canbus/can_comm/protocol_data.h"
 #include "modules/canbus/proto/chassis_detail.pb.h"
 
-namespace apollo {
+namespace jmc_auto {
 namespace canbus {
 namespace cx75 {
 
-class Debugleftusslotlengthdepth46a : public ::apollo::drivers::canbus::ProtocolData<
-                    ::apollo::canbus::ChassisDetail> {
+class Debugleftusslotlengthdepth46a : public ::jmc_auto::drivers::canbus::ProtocolData<
+                    ::jmc_auto::canbus::ChassisDetail> {
  public:
   static const int32_t ID;
   Debugleftusslotlengthdepth46a();
@@ -42,6 +43,6 @@ class Debugleftusslotlengthdepth46a : public ::apollo::drivers::canbus::Protocol
 
 }  // namespace cx75
 }  // namespace canbus
-}  // namespace apollo
+}  // namespace jmc_auto
 
-
+#endif  // MODULES_CANBUS_VEHICL_CX75_PROTOCOL_DEBUG_LEFTUSSLOT_LENGTHDEPTH_46A_H_

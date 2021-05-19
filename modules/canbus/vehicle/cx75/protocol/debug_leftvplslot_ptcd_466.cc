@@ -1,5 +1,5 @@
 /******************************************************************************
- * Copyright 2019 The Apollo Authors. All Rights Reserved.
+ * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -21,14 +21,14 @@
 #include "modules/drivers/canbus/common/byte.h"
 #include "modules/drivers/canbus/common/canbus_consts.h"
 
-namespace apollo {
+namespace jmc_auto {
 namespace canbus {
 namespace cx75 {
 
-using ::apollo::drivers::canbus::Byte;
+using ::jmc_auto::drivers::canbus::Byte;
 
 Debugleftvplslotptcd466::Debugleftvplslotptcd466() {}
-const int32_t Debugleftvplslotptcd466::ID = 0x20000466;
+const int32_t Debugleftvplslotptcd466::ID = 0x466;
 
 void Debugleftvplslotptcd466::Parse(const std::uint8_t* bytes, int32_t length,
                          ChassisDetail* chassis) const {
@@ -107,4 +107,4 @@ double Debugleftvplslotptcd466::leftvplslot_ptc_x(const std::uint8_t* bytes, int
 }
 }  // namespace cx75
 }  // namespace canbus
-}  // namespace apollo
+}  // namespace jmc_auto
