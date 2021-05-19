@@ -270,7 +270,11 @@ Status OpenSpaceFallbackDecider::Process(Frame* frame) {
     *(frame_->mutable_open_space_info()->mutable_fallback_trajectory()) =
         fallback_trajectory_pair_candidate;
   } else {
-    frame_->mutable_open_space_info()->set_fallback_flag(false);
+    if(frame_->second_parking()){
+      frame_->mutable_open_space_info()->set_fallback_flag(true); 
+    }else{
+      frame_->mutable_open_space_info()->set_fallback_flag(false);
+    }
   }
 
   return Status::OK();
