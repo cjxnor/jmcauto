@@ -99,6 +99,8 @@ class ProtocolData {
   template <typename T>
   static T BoundedValue(T lower, T upper, T val);
 
+  //事件帧报文中使用是否发送的标志位，仅在事件帧中使用
+  bool IsSend=false;
  private:
   const int32_t data_length_ = CANBUS_MESSAGE_LENGTH;
 };
