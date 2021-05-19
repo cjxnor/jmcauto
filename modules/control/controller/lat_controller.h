@@ -239,7 +239,7 @@ class LatController : public Controller {
 
   double previous_heading_acceleration_ = 0.0;
   double previous_ref_heading_acceleration_ = 0.0;
-  bool use_dymethed = false ;
+  bool use_dymethed = false;
   double steer_angle =0.0;
   double steering_angle = 0.0 ;
   //double init_vehicle_y_ = 0.0;
