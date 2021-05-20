@@ -110,6 +110,8 @@ namespace jmc_auto
    *        the real type of protocol data which inherites ProtocolData.
    */
         void Update();
+        
+        
 
         /**
    * @brief Get the CAN frame to send.
@@ -131,8 +133,9 @@ namespace jmc_auto
         int32_t curr_period() const;
         int16_t rolling_count_ = 0;
         int16_t count_byte_ = -1;
-        //事件型报文是否发送的标志，设定更新一次数据发送一次
-        bool IsSend=false;
+        
+        bool IsSend_=false;
+        //事件型报文是否发送的标志，设定更新一次数据发送一�?        bool IsSend=false;
       private:
         uint32_t message_id_ = 0;
         ProtocolData<SensorType> *protocol_data_ = nullptr;
@@ -201,7 +204,7 @@ namespace jmc_auto
    */
         jmc_auto::common::ErrorCode Start();
         /**
-   * @brief 计数器的计算和赋值，校验和的计算，默认count�?~3位，crc是第8字节0~7�?   * @return 
+   * @brief 计数器的计算和赋值，校验和的计算，默认count�?~3位，crc是第8字节0~7�?   * @return 
    */
         void rolling_counter(uint8_t *data, const SenderMessage<SensorType> &msg);
         /*
@@ -295,6 +298,8 @@ namespace jmc_auto
 
         period_ = protocol_data_->GetPeriod();
         curr_period_ = period_;
+        
+        
 
         Update();
       }
@@ -318,6 +323,10 @@ namespace jmc_auto
           return;
         }
         protocol_data_->UpdateData(can_frame_to_update_.data);
+        
+        IsSend_= protocol_data_->IsSend;
+        AERROR<<"IsSend_ "<<protocol_data_->IsSend;
+        protocol_data_->IsSend=false;
 
         std::lock_guard<std::mutex> lock(mutex_);
         can_frame_to_send_ = can_frame_to_update_;
@@ -360,10 +369,7 @@ namespace jmc_auto
       {
         CHECK_NOTNULL(can_client_);
         sched_param sch;
-        sch.sched_priority = 99;//优先级
-        //pthread_self()获取当前线程标识符
-        //https://blog.csdn.net/hello_wyq/article/details/1557707 SCHED_FIFO实时的先进先出调用策略
-        //sch线程参数
+        sch.sched_priority = 99;//优先�?        //pthread_self()获取当前线程标识�?        //https://blog.csdn.net/hello_wyq/article/details/1557707 SCHED_FIFO实时的先进先出调用策�?        //sch线程参数
         pthread_setschedparam(pthread_self(), SCHED_FIFO, &sch);
 
         const int32_t INIT_PERIOD = 5000; // 5ms
@@ -392,13 +398,13 @@ namespace jmc_auto
             {
               continue;
             }
-            if (message.curr_period()==0&&!message.IsSend)
+            if (message.curr_period()==0&&!message.IsSend_)
             {
               continue;
             }
             std::vector<CanFrame> can_frames;
             CanFrame can_frame = message.CanFrame();
-            //进行计数和校�?            
+            //进行计数和校�?            
             if (message.count_byte_ > 0)
             {
               message.rolling_count_++;
@@ -432,8 +438,8 @@ namespace jmc_auto
           else
           {
             // do not sleep
-            AWARN << "Too much time for calculation: " << tm_end - tm_start
-                  << "us is more than minimum period: " << delta_period << "us";
+            //AWARN << "Too much time for calculation: " << tm_end - tm_start
+            //     << "us is more than minimum period: " << delta_period << "us";
           }
         }
         AINFO << "Can client sender thread stopped!";
