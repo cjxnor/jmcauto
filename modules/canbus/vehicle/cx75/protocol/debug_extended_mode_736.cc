@@ -62,8 +62,6 @@ void Debugextendedmode736::Reset() {
 Debugextendedmode736* Debugextendedmode736::set_extendedmode736(
     int extendedmode736) {
   extendedmode736_ = extendedmode736;
-  //更新数据发送一次
-  IsSend=true;
   return this;
  }
 
