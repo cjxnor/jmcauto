@@ -51,7 +51,7 @@ void Debugparkingtype533::Reset() {
   parkingtype533_copy_7_ = 4;
   parkingtype533_copy_6_ = 0;
   parkingtype533_copy_5_ = 0;
-  parkingtype533_copy_4_ = 0;
+  parkingtype533_copy_4_ = 128;
   parkingtype533_copy_3_ = 0;
   parkingtype533_copy_2_ = 0;
   parkingtype533_copy_1_ = 0;
