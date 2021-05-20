@@ -143,9 +143,9 @@ bool ReedShepp::GenerateRSP(const std::shared_ptr<Node3d> start_node,
   // normalize the initial point to (0,0,0)
   double x = (c * dx + s * dy) * max_kappa_;
   double y = (-s * dx + c * dy) * max_kappa_;
-//  if (!SCS(x, y, dphi, all_possible_paths)) {
-//    ADEBUG << "Fail at SCS";
-//  }
+  if (!SCS(x, y, dphi, all_possible_paths)) {
+    ADEBUG << "Fail at SCS";
+  }
   if (!CSC(x, y, dphi, all_possible_paths)) {
     ADEBUG << "Fail at CSC";
   }

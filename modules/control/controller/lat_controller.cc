@@ -394,8 +394,8 @@ Status LatController::ComputeControlCommand(
       } else if (VehicleStateProvider::instance()->gear() ==
       canbus::Chassis::GEAR_REVERSE) {
         //泊车采用反馈PID思想
-        double heading_error_angle = heading_pid_controller_.Control(matrix_state_(0,0),ts_);   
-        double lateral_error_angle = lateral_pid_controller_.Control(matrix_state_(2,0),ts_); 
+        double lateral_error_angle = lateral_pid_controller_.Control(matrix_state_(0,0),ts_) /steer_single_direction_max_degree_ * 100;   
+        double heading_error_angle = heading_pid_controller_.Control(-matrix_state_(2,0),ts_)/steer_single_direction_max_degree_ * 100; 
         ADEBUG << "heading pid offset" << heading_error_angle ;
         ADEBUG << "lateral pid offset" << lateral_error_angle ;
          steer_angle = common::math::Clamp(
@@ -428,7 +428,7 @@ Status LatController::ComputeControlCommand(
   pre_steer_angle_ = steer_angle;
   double  steering_angle_ = steer_angle * steer_single_direction_max_degree_ / 100 ;
   //xian zhi liangcijisuande zhuanjiao chazhi
-  ADEBUG << "LQR+FeedForward steering_angle " << steering_angle_ ;
+ // ADEBUG << "LQR+FeedForward steering_angle " << steering_angle_ ;
   double steering_angle_diff = steering_angle_ - previous_steering_angle ;
   ADEBUG << "Last chassis steering angle " << previous_steering_angle ;
   ADEBUG << "steering_angle_diff " << steering_angle_diff ;
@@ -575,12 +575,11 @@ void LatController::UpdateState(SimpleLateralDebug *debug) {
                          vehicle_state->linear_acceleration(),
                          trajectory_analyzer_, debug);
   // Reverse heading error if vehicle is going in reverse
-  //  if (VehicleStateProvider::instance()->gear() ==
-  //      canbus::Chassis::GEAR_REVERSE) {
-  //   debug->set_heading_error(-debug->heading_error());
-  //   debug->set_heading_error_rate(-debug->) ;
-  //    AINFO << "vehicle is going in reverse!" ;
-  //  }
+    if (VehicleStateProvider::instance()->gear() ==
+        canbus::Chassis::GEAR_REVERSE) {
+     debug->set_heading_error(-debug->heading_error());
+     AINFO << "vehicle is going in reverse!" ;
+    }
 // State matrix update;
   // First four elements are fixed;
   if (control_conf_->lat_controller_conf().enable_look_ahead_back_control()) {

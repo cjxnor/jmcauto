@@ -47,18 +47,18 @@ lat_controller_conf {
     kd: 0.0
   }
   heading_pid_conf{
-    integrator_enable: false
+    integrator_enable: true
     integrator_saturation_level: 0.3
-    kp: 0.2
-    ki: 0.001
-    kd: 0.0
+    kp: 2000
+    ki: 1000
+    kd: 300
   }
   lateral_pid_conf{
-    integrator_enable: false
+    integrator_enable: true
     integrator_saturation_level: 0.3
-    kp: 0.2
-    ki: 0.001
-    kd: 0.0
+    kp: 2500
+    ki: 500
+    kd: 100
   }
   lat_err_gain_scheduler {
     scheduler {
@@ -213,7 +213,7 @@ lon_controller_conf {
   ts: 0.01
   speed_controller_input_limit: 2.0
   station_error_limit: 2.0
-  preview_window: 8
+  preview_window: 50
   standstill_acceleration: -2.0
   mean_filter_window_size : 1
   station_pid_conf {
