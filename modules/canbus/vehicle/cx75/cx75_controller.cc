@@ -84,12 +84,12 @@ namespace jmc_auto
           return ErrorCode::CANBUS_ERROR;
         }
 
-        pam_0x271_271_ = dynamic_cast<Pam0x271271 *>(message_manager_->GetMutableProtocolDataById(Pam0x271271::ID));
-        if (pam_0x271_271_ == nullptr)
-        {
-          AERROR << "Pam0x271271 does not exist in the Cx75MessageManager!";
-          return ErrorCode::CANBUS_ERROR;
-        }
+        //pam_0x271_271_ = dynamic_cast<Pam0x271271 *>(message_manager_->GetMutableProtocolDataById(Pam0x271271::ID));
+        //if (pam_0x271_271_ == nullptr)
+        //{
+        //  AERROR << "Pam0x271271 does not exist in the Cx75MessageManager!";
+        //  return ErrorCode::CANBUS_ERROR;
+        //}
 
         pam_0x272_272_ = dynamic_cast<Pam0x272272 *>(message_manager_->GetMutableProtocolDataById(Pam0x272272::ID));
         if (pam_0x272_272_ == nullptr)
@@ -151,6 +151,18 @@ namespace jmc_auto
         if (ipm_rightline_0x490_490_ == nullptr)
         {
           AERROR << "Ipmrightline0x490490 does not exist in the Cx75MessageManager!";
+          return ErrorCode::CANBUS_ERROR;
+        }
+		debug_extended_mode_736_ = dynamic_cast<Debugextendedmode736 *>(message_manager_->GetMutableProtocolDataById(Debugextendedmode736::ID));
+        if (debug_extended_mode_736_ == nullptr)
+        {
+          AERROR << "Debugextendedmode736 does not exist in the Cx75MessageManager!";
+          return ErrorCode::CANBUS_ERROR;
+        }
+		debug_parkingtype_533_ = dynamic_cast<Debugparkingtype533 *>(message_manager_->GetMutableProtocolDataById(Debugparkingtype533::ID));
+        if (debug_parkingtype_533_ == nullptr)
+        {
+          AERROR << "Debugparkingtype533 does not exist in the Cx75MessageManager!";
           return ErrorCode::CANBUS_ERROR;
         }
 

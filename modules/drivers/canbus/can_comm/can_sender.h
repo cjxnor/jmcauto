@@ -110,6 +110,8 @@ namespace jmc_auto
    *        the real type of protocol data which inherites ProtocolData.
    */
         void Update();
+        
+        
 
         /**
    * @brief Get the CAN frame to send.
@@ -304,6 +306,8 @@ namespace jmc_auto
 
         period_ = protocol_data_->GetPeriod();
         curr_period_ = period_;
+        
+        
 
         Update();
       }
@@ -327,6 +331,10 @@ namespace jmc_auto
           return;
         }
         protocol_data_->UpdateData(can_frame_to_update_.data);
+        
+        IsSend_= protocol_data_->IsSend;
+        AERROR<<"IsSend_ "<<protocol_data_->IsSend;
+        protocol_data_->IsSend=false;
 
         std::lock_guard<std::mutex> lock(mutex_);
         can_frame_to_send_ = can_frame_to_update_;
@@ -396,10 +404,7 @@ namespace jmc_auto
       {
         CHECK_NOTNULL(can_client_);
         sched_param sch;
-        sch.sched_priority = 99;//优先级
-        //pthread_self()获取当前线程标识符
-        //https://blog.csdn.net/hello_wyq/article/details/1557707 SCHED_FIFO实时的先进先出调用策略
-        //sch线程参数
+        sch.sched_priority = 99;//优先�?        //pthread_self()获取当前线程标识�?        //https://blog.csdn.net/hello_wyq/article/details/1557707 SCHED_FIFO实时的先进先出调用策�?        //sch线程参数
         pthread_setschedparam(pthread_self(), SCHED_FIFO, &sch);
 
         const int32_t INIT_PERIOD = 5000; // 5ms
@@ -464,8 +469,8 @@ namespace jmc_auto
           else
           {
             // do not sleep
-            AWARN << "Too much time for calculation: " << tm_end - tm_start
-                  << "us is more than minimum period: " << delta_period << "us";
+            //AWARN << "Too much time for calculation: " << tm_end - tm_start
+            //     << "us is more than minimum period: " << delta_period << "us";
           }
         }
         AINFO << "Can client sender thread stopped!";

@@ -126,7 +126,7 @@ Cx75MessageManager::Cx75MessageManager() {
   AddRecvProtocolData<Gwemswhltq0x107107, true>();
   AddRecvProtocolData<Gwic0x510510, true>();
   AddRecvProtocolData<Gwmp50x530530, true>();
-  AddRecvProtocolData<Gwmp5nav0x533533, true>();
+  //AddRecvProtocolData<Gwmp5nav0x533533, true>();
   AddRecvProtocolData<Gwswmbody0x31a31a, true>();
   AddRecvProtocolData<Gwswmmrr0x31b31b, true>();
   AddRecvProtocolData<Gwtboxlocation0x580580, true>();
