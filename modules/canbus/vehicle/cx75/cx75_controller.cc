@@ -154,8 +154,21 @@ namespace jmc_auto
           return ErrorCode::CANBUS_ERROR;
         }
 
+        debug_extended_mode_736_ = dynamic_cast<Debugextendedmode736 *>(message_manager_->GetMutableProtocolDataById(Debugextendedmode736::ID));
+        if (debug_extended_mode_736_ == nullptr)
+        {
+          AERROR << "Debugextendedmode736 does not exist in the Cx75MessageManager!";
+          return ErrorCode::CANBUS_ERROR;
+        }
+
+        debug_parkingtype_533_ = dynamic_cast<Debugparkingtype533 *>(message_manager_->GetMutableProtocolDataById(Debugparkingtype533::ID));
+        if (debug_parkingtype_533_ == nullptr)
+        {
+          AERROR << "Debugparkingtype533 does not exist in the Cx75MessageManager!";
+          return ErrorCode::CANBUS_ERROR;
+        }
         can_sender_->AddMessage(Pam0x270270::ID, pam_0x270_270_, false,6);
-        can_sender_->AddMessage(Debugextendedmode736::ID, debug_extended_mode_736_, false);
+        can_sender_->AddMessage(true,Debugextendedmode736::ID, debug_extended_mode_736_, false);
         can_sender_->AddMessage(Debugparkingtype533::ID, debug_parkingtype_533_, false);
         //can_sender_->AddMessage(Pam0x271271::ID, pam_0x271_271_, false);
         //can_sender_->AddMessage(Pam0x272272::ID, pam_0x272_272_, false);
@@ -1191,7 +1204,7 @@ namespace jmc_auto
         debug_extended_mode_736_->set_extendedmode736_copy_2(3);
         debug_extended_mode_736_->set_extendedmode736_copy_6(48);
 
-  
+        can_sender_->send_EventMessage(debug_extended_mode_736_->ID);
 
         // mrr_0x239_239_->set_acc_driveoff(Mrr_0x239_239::ACC_DRIVEOFF_DEMAND);
         can_sender_->Update();
@@ -1634,10 +1647,10 @@ namespace jmc_auto
 
 
                 //验证TTE的泊车状态
-                if (chassis_.debug_parkingdetection_271().parkingdetection271()!=26)
+                if (chassis_.has_debug_parkingdetection_271()&&chassis_.debug_parkingdetection_271().parkingdetection271()!=26)
                 {   
                   AERROR << "TTE未选择车位类型";
-                  if (chassis_.debug_ttemodeinfo73e_73e().ttemodeinfo73e_copy_4()!=1)
+                  if (chassis_.has_debug_ttemodeinfo73e_73e()&&chassis_.debug_ttemodeinfo73e_73e().ttemodeinfo73e_copy_4()!=1)
                   {
                     if (chassis_.debug_ttemodeinfo73e_73e().ttemodeinfo73e_copy_4()!=50&&
                     chassis_.debug_ttemodeinfo73e_73e().ttemodeinfo73e_copy_5()!=1&&
@@ -1648,6 +1661,7 @@ namespace jmc_auto
                       debug_extended_mode_736_->set_extendedmode736_copy_1(16);
                       debug_extended_mode_736_->set_extendedmode736_copy_2(3);
                       debug_extended_mode_736_->set_extendedmode736_copy_6(48);
+                      can_sender_->send_EventMessage(debug_extended_mode_736_->ID);
                     }
                     else
                     {
@@ -1658,6 +1672,7 @@ namespace jmc_auto
                       debug_extended_mode_736_->set_extendedmode736_copy_3(61);
                       debug_extended_mode_736_->set_extendedmode736_copy_4(1);
                       debug_extended_mode_736_->set_extendedmode736_copy_6(65);
+                      can_sender_->send_EventMessage(debug_extended_mode_736_->ID);
                     }
                     
                   }

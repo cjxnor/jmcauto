@@ -131,8 +131,6 @@ namespace jmc_auto
         int32_t curr_period() const;
         int16_t rolling_count_ = 0;
         int16_t count_byte_ = -1;
-        //事件型报文是否发送的标志，设定更新一次数据发送一次
-        bool IsSend=false;
       private:
         uint32_t message_id_ = 0;
         ProtocolData<SensorType> *protocol_data_ = nullptr;
@@ -195,6 +193,11 @@ namespace jmc_auto
    */
         void AddMessage(uint32_t message_id, ProtocolData<SensorType> *protocol_data,
                         bool init_one, int16_t count_byte);
+
+        // void AddMessage(uint32_t message_id, ProtocolData<SensorType> *protocol_data,
+        //                 bool init_one, bool Is_Event);
+        void AddMessage(bool Is_Event,uint32_t message_id, ProtocolData<SensorType> *protocol_data,
+                        bool init_one );
         /**
    * @brief Start the CAN sender.
    * @return The error code indicating the status of this action.
@@ -213,6 +216,9 @@ namespace jmc_auto
    * @brief Stop the CAN sender.
    */
         void Stop();
+
+      //发送事件型报文
+      bool send_EventMessage(uint32_t message_id);
 
         /**
    * @brief Get the working status of this CAN sender.
@@ -233,7 +239,10 @@ namespace jmc_auto
         bool is_running_ = false;
 
         CanClient *can_client_ = nullptr; // Owned by global canbus.cc
+        //存入周期性报文
         std::vector<SenderMessage<SensorType>> send_messages_;
+        //存入事件型报文
+        std::unordered_map<uint32_t, SenderMessage<SensorType>> Event_message_;
         std::unique_ptr<std::thread> thread_;
         bool enable_log_ = false;
 
@@ -356,6 +365,33 @@ namespace jmc_auto
       }
 
       template <typename SensorType>
+      bool CanSender<SensorType>::send_EventMessage(uint32_t message_id)
+      {
+        std::vector<CanFrame> can_frames;
+        auto message=Event_message_.find(message_id);
+
+        if (message==Event_message_.end())
+        {
+          AERROR<<"not found event message"<< std::hex << message_id;
+        }
+        else
+        {
+          //更新数据
+          message->second.Update();
+          CanFrame can_frame = message->second.CanFrame();
+          can_frames.push_back(can_frame);
+
+          if (can_client_->SendSingleFrame(can_frames) != common::ErrorCode::OK)
+            {
+              AERROR << "Send msg failed:" << can_frame.CanFrameString();
+              return false;
+            }
+        }
+        return true;
+        
+      }
+
+      template <typename SensorType>
       void CanSender<SensorType>::PowerSendThreadFunc()
       {
         CHECK_NOTNULL(can_client_);
@@ -389,10 +425,6 @@ namespace jmc_auto
             new_delta_period = std::min(new_delta_period, message.curr_period());
 
             if (!need_send)
-            {
-              continue;
-            }
-            if (message.curr_period()==0&&!message.IsSend)
             {
               continue;
             }
@@ -487,6 +519,20 @@ namespace jmc_auto
         send_messages_.emplace_back(
             SenderMessage<SensorType>(message_id, protocol_data, init_with_one, count_byte));
         AINFO << "Add send message:" << std::hex << message_id;
+      }
+
+      template <typename SensorType>
+      void CanSender<SensorType>::AddMessage(bool Is_Event,uint32_t message_id, 
+                      ProtocolData<SensorType> *protocol_data,
+                      bool init_one)
+      {
+        if (protocol_data == nullptr)
+        {
+          AERROR << "invalid protocol data.";
+          return;
+        }
+        Event_message_.insert(std::pair<uint32_t, SenderMessage<SensorType>>(message_id, SenderMessage<SensorType>(message_id, protocol_data, init_one)));
+        AINFO << "Add Event message:" << std::hex << message_id;
       }
 
       template <typename SensorType>
