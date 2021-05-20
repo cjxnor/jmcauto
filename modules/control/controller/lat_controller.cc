@@ -399,7 +399,7 @@ Status LatController::ComputeControlCommand(
         ADEBUG << "heading pid offset" << heading_error_angle ;
         ADEBUG << "lateral pid offset" << lateral_error_angle ;
          steer_angle = common::math::Clamp(
-         steer_angle_feedback + steer_angle_feedforward, -150.0, 150.0);
+         steer_angle_feedback + heading_error_angle + lateral_error_angle, -150.0, 150.0);
       }
       AINFO << "steer_angle = " << steer_angle ;
   if (FLAGS_set_steer_limit) {

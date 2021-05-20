@@ -276,9 +276,9 @@ default_task_config: {
             ref_v_weight: 0.0
           }
           collision_decrease_ratio: 0.0
-          max_forward_v: 0.5
-          max_reverse_v: 0.5
-          max_forward_acc: 0.5
+          max_forward_v: 1
+          max_reverse_v: 1
+          max_forward_acc: 1
           max_reverse_acc: 1.0
           max_acc_jerk: 0.5
           delta_t: 0.2
@@ -314,7 +314,7 @@ default_task_config: {
   task_type: OPEN_SPACE_ROI_DECIDER
   open_space_roi_decider_config {
     roi_longitudinal_range_start: 10
-    roi_longitudinal_range_end: 10
+    roi_longitudinal_range_end: 8.2
     parking_start_range: 20.0
     parking_inwards: false
     enable_perception_obstacles: true
