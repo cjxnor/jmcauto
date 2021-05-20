@@ -459,9 +459,11 @@ Status LatController::ComputeControlCommand(
 //}
 
   cmd->set_steering_angle(steering_angle_);
+  previous_steering_angle_cmd = steering_angle_;
   ADEBUG << "CAR speed" << VehicleStateProvider::instance()->linear_velocity() ;
   ADEBUG << "steering angle command " << steering_angle_ ;
   cmd->set_steering_rate(FLAGS_steer_angle_rate);
+  use_dymethed = false ;
   const double steer_angle_lateral_contribution =
       -matrix_k_(0, 0) * matrix_state_(0, 0) * 180 / M_PI * steer_transmission_ratio_ /
       steer_single_direction_max_degree_ * 100;
@@ -492,11 +494,13 @@ Status LatController::ComputeControlCommand(
   ProcessLogs(debug, chassis); 
   return Status::OK();
   } else {
-  // if(vehicle_state->gear()==canbus::Chassis::GEAR_REVERSE){
+    double Ld0 = FLAGS_drive_pure_distance ;
      ADEBUG << "use kinetic model";
     //定义参数
     double kv = 0.1 ; //前视距离系数
-    double Ld0 = 1.5 ; //预瞄距离下限值
+      if(vehicle_state->gear()==canbus::Chassis::GEAR_REVERSE){
+        Ld0 = FLAGS_reverse_pure_distance ; //预瞄距离下限值
+      }
     UpdateDrivingOrientation();
      //step1:寻找预瞄距离范围内最近的路径点
           //1.先找到离当前位置最近的路径点的下标
@@ -511,6 +515,12 @@ Status LatController::ComputeControlCommand(
  //   double aphi =std::asin(std::fabs(-(pure_point.x()-vehicle_state->x())*std::sin(driving_orientation_)
   //                             +(pure_point.y()-vehicle_state->y()*std::cos(driving_orientation_)))/Ld); 
     ADEBUG << "Ld = " << Ld ;
+     if ( Ld < Ld0) {
+     use_dymethed = true ;
+     cmd->set_steering_angle(previous_steering_angle_cmd);
+    AINFO << "Ld<Ld0,aphi=0!" ;
+   return Status::OK();
+  }
      double steer_angle_r = std::atan(2 * wheelbase_ * std::sin(aphi) /Ld );
      ADEBUG << "steer_angle_r " << steer_angle_r << ",aphi " << aphi << ", sin(aphi) " << std::sin(aphi) ;
 

@@ -225,6 +225,7 @@ class LatController : public Controller {
   PIDController heading_pid_controller_;
   PIDController lateral_pid_controller_; 
   double previous_steering_angle = 0.0 ;
+  double previous_steering_angle_cmd = 0.0
   double previous_kappa = 0.0 ;
   //double current_trajectory_timestamp_ = -1.0;
 
