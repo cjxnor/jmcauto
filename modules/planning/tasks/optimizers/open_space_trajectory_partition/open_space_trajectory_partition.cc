@@ -570,8 +570,28 @@ bool OpenSpaceTrajectoryPartition::CheckReachTrajectoryEnd(
       return true;
    // }
   }
-  if(ego_v_ < 0.01 && lateral_offset < 0.6 && longitudinal_offset < 0.6){
-    frame_->set_second_parking(true);
+  if(ego_v_ < 0.01){
+    bool is_short_path = false;
+    if(trajectory_size < 80){
+      is_short_path = true;
+    }
+    if(!is_short_path){
+      if(distance_to_trajs_end < 0.8){
+        frame_->set_second_parking(true);
+      }
+    }else{
+      const TrajectoryPoint& trajectory_start_point = trajectory.front();
+      const PathPoint& path_start_point = trajectory_start_point.path_point();
+      const double path_start_point_x = path_start_point.x();
+      const double path_start_point_y = path_start_point.y();
+      const double distance_to_trajs_start_end =
+      std::sqrt((path_end_point_x - path_start_point_x) * (path_end_point_x - path_start_point_x) +
+                (path_end_point_y - path_start_point_y) * (path_end_point_y - path_start_point_y));
+      if(distance_to_trajs_end < distance_to_trajs_start_end / 3){
+        frame_->set_second_parking(true);
+      }
+    }
+   // frame_->set_second_parking(true);
   }
   ADEBUG << "Vehicle did not reach end of a trajectory with conditions for "
             "lateral distance_check: "
