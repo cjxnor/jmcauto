@@ -206,7 +206,7 @@ namespace jmc_auto
    */
         jmc_auto::common::ErrorCode Start();
         /**
-   * @brief 计数器的计算和赋值，校验和的计算，默认count�?~3位，crc是第8字节0~7�?   * @return 
+   * @brief 计数器的计算和赋值，校验和的计算，默认count�?~3位，crc是第8字节0~7�?   * @return 
    */
         void rolling_counter(uint8_t *data, const SenderMessage<SensorType> &msg);
         /*
@@ -241,9 +241,9 @@ namespace jmc_auto
         bool is_running_ = false;
 
         CanClient *can_client_ = nullptr; // Owned by global canbus.cc
-        //存入周期性报文
+        //存入周期性报�?        
         std::vector<SenderMessage<SensorType>> send_messages_;
-        //存入事件型报文
+        //存入事件型报�?        
         std::unordered_map<uint32_t, SenderMessage<SensorType>> Event_message_;
         std::unique_ptr<std::thread> thread_;
         bool enable_log_ = false;
@@ -331,10 +331,6 @@ namespace jmc_auto
           return;
         }
         protocol_data_->UpdateData(can_frame_to_update_.data);
-        
-        IsSend_= protocol_data_->IsSend;
-        AERROR<<"IsSend_ "<<protocol_data_->IsSend;
-        protocol_data_->IsSend=false;
 
         std::lock_guard<std::mutex> lock(mutex_);
         can_frame_to_send_ = can_frame_to_update_;
@@ -404,7 +400,7 @@ namespace jmc_auto
       {
         CHECK_NOTNULL(can_client_);
         sched_param sch;
-        sch.sched_priority = 99;//优先�?        //pthread_self()获取当前线程标识�?        //https://blog.csdn.net/hello_wyq/article/details/1557707 SCHED_FIFO实时的先进先出调用策�?        //sch线程参数
+        sch.sched_priority = 99;//优先�?        //pthread_self()获取当前线程标识�?        //https://blog.csdn.net/hello_wyq/article/details/1557707 SCHED_FIFO实时的先进先出调用策�?        //sch线程参数
         pthread_setschedparam(pthread_self(), SCHED_FIFO, &sch);
 
         const int32_t INIT_PERIOD = 5000; // 5ms
@@ -435,7 +431,7 @@ namespace jmc_auto
             }
             std::vector<CanFrame> can_frames;
             CanFrame can_frame = message.CanFrame();
-            //进行计数和校�?            
+            //进行计数和校�?            
             if (message.count_byte_ > 0)
             {
               message.rolling_count_++;
