@@ -56,11 +56,11 @@ HybridAStar::HybridAStar(const PlannerOpenSpaceConfig& open_space_conf) {
                                    .traj_steer_change_penalty();
 }
 
-bool HybridAStar::AnalyticExpansion(std::shared_ptr<Node3d> current_node) {
+bool HybridAStar::AnalyticExpansion(std::shared_ptr<Node3d> current_node, const bool gear) {
   std::shared_ptr<ReedSheppPath> reeds_shepp_to_check =
       std::make_shared<ReedSheppPath>();
   if (!reed_shepp_generator_->ShortestRSP(current_node, end_node_,
-                                          reeds_shepp_to_check)) {
+                                          reeds_shepp_to_check, gear)) {
     ADEBUG << "ShortestRSP failed";
     return false;
   }
@@ -141,16 +141,22 @@ std::shared_ptr<Node3d> HybridAStar::LoadRSPinCS(
 }
 
 std::shared_ptr<Node3d> HybridAStar::Next_node_generator(
-    std::shared_ptr<Node3d> current_node, size_t next_node_index) {
+    std::shared_ptr<Node3d> current_node, size_t next_node_index, const bool gear) {
   double steering = 0.0;
   double traveled_distance = 0.0;
   if (next_node_index < static_cast<double>(next_node_num_) / 2) {
+//    if(gear){
+//      return nullptr;
+//    }
     steering =
         -max_steer_angle_ +
         (2 * max_steer_angle_ / (static_cast<double>(next_node_num_) / 2 - 1)) *
             static_cast<double>(next_node_index);
     traveled_distance = step_size_;
   } else {
+//    if(!gear){
+//      return nullptr;
+//    }
     size_t index = next_node_index - next_node_num_ / 2;
     steering =
         -max_steer_angle_ +
@@ -661,7 +667,7 @@ bool HybridAStar::GetTemporalProfile(HybridAStartResult* result) {
 bool HybridAStar::Plan(
     double sx, double sy, double sphi, double ex, double ey, double ephi,
     const std::vector<double>& XYbounds,
-    const std::vector<std::vector<common::math::Vec2d>>& obstacles_vertices_vec,
+    const std::vector<std::vector<common::math::Vec2d>>& obstacles_vertices_vec, const bool gear,
     HybridAStartResult* result) {
   // clear containers
   open_set_.clear();
@@ -720,14 +726,14 @@ bool HybridAStar::Plan(
     // configuration to the end configuration without collision. if so, search
     // ends.
     const double rs_start_time = Clock::NowInSeconds();
-    if (AnalyticExpansion(current_node)) {
+    if (AnalyticExpansion(current_node, gear)) {
       break;
     }
     const double rs_end_time = Clock::NowInSeconds();
     rs_time += rs_end_time - rs_start_time;
     close_set_.emplace(current_node->GetIndex(), current_node);
     for (size_t i = 0; i < next_node_num_; ++i) {
-      std::shared_ptr<Node3d> next_node = Next_node_generator(current_node, i);
+      std::shared_ptr<Node3d> next_node = Next_node_generator(current_node, i, gear);
       // boundary check failure handle
       if (next_node == nullptr) {
         continue;

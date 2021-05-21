@@ -236,7 +236,7 @@ void OpenSpaceRoiDecider::SetParkingSpotEndPose(
   ADEBUG << "left_down.x():" << left_down.x() << " left_down.y():" << left_down.y();
   // TODO(Jinyun): adjust end pose setting for more parking spot configurations
   double parking_spot_heading = (left_down - left_top).Angle();
-  double end_x = (left_top.x() + right_top.x()) / 2.0;
+  double end_x = (left_top.x() + right_top.x()) / 2.0 + 0.05;
   double end_y = 0.0;
   
   auto *end_pose =
