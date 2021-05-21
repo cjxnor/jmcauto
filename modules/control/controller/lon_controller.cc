@@ -236,8 +236,8 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
   ADEBUG << "path remain " << debug->path_remain() ;
 //??
   ADEBUG << "preview speed "<< debug->preview_speed_reference();
-  if ((std::fabs(debug->speed_reference()<FLAGS_max_abs_speed_when_stopped)&&
-      std::fabs(debug->preview_speed_reference()) <=FLAGS_max_abs_speed_when_stopped) ||
+  if (std::fabs(debug->preview_speed_reference()) <=
+           FLAGS_max_abs_speed_when_stopped ||
       debug->path_remain() < FLAGS_stop_path_remain) {
 //    if(std::fabs(debug->preview_speed_reference()) <=
 //           FLAGS_max_abs_speed_when_stopped && debug->path_remain() > FLAGS_stop_path_remain){
@@ -262,7 +262,7 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
   }
   if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
     speed_cmd = std::fabs(speed_cmd);
-    speed_cmd = common::math::Clamp(speed_cmd,0.0,0.30);
+    speed_cmd = common::math::Clamp(speed_cmd,0.0,0.35);
  } else {
    speed_cmd = common::math::Clamp(speed_cmd,0.0,2.0);
  }
@@ -346,7 +346,7 @@ void LonController::ComputeLongitudinalErrors(
 
   double current_control_time = Clock::NowInSeconds();
   double preview_control_time = current_control_time + preview_time;
-  
+
   TrajectoryPoint reference_point =
       trajectory_analyzer->QueryNearestPointByAbsoluteTime(
           current_control_time);
