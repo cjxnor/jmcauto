@@ -384,16 +384,11 @@ Status LatController::ComputeControlCommand(
   steer_angle_feedforward = previous_steer_angle_feedforward + steer_angle_feedforward_diff ;
   previous_steer_angle_feedforward = steer_angle_feedforward ;
 
- // steer_angle_feedforward =common::math::Clamp(steer_angle_feedforward, -100.0, 100.0);
+  steer_angle_feedforward =common::math::Clamp(steer_angle_feedforward, -100.0, 100.0);
   AINFO << "steer_angle_feedforward = " << steer_angle_feedforward ;
   // Clamp the steer angle to -100.0 to 100.0
   double steer_angle = common::math::Clamp(
-      steer_angle_feedback + steer_angle_feedforward, -108.0, 108.0);
-//if(VehicleStateProvider::instance()->gear() == canbus::Chassis::GEAR_REVERSE){ 
-//  steer_angle = common::math::Clamp(
-//      steer_angle_feedback , -100.0, 100.0);
-//}
-
+      steer_angle_feedback + steer_angle_feedforward, -100.0, 100.0);
    AINFO << "steer_angle = " << steer_angle ;
   if (FLAGS_set_steer_limit) {
     AINFO << "Limited steer angle according to vehicle speed";
@@ -414,7 +409,9 @@ Status LatController::ComputeControlCommand(
   }
 //车速<锁轮速度且D档且完全自动驾驶
   if (VehicleStateProvider::instance()->linear_velocity() <
-          FLAGS_lock_steer_speed && VehicleStateProvider::instance()->linear_velocity() > 0.01) {
+          FLAGS_lock_steer_speed &&
+      VehicleStateProvider::instance()->gear() == canbus::Chassis::GEAR_DRIVE &&
+      chassis->driving_mode() == canbus::Chassis::COMPLETE_AUTO_DRIVE && VehicleStateProvider::instance()->linear_velocity() > 0.01) {
     steer_angle = pre_steer_angle_;
     AINFO << "vehicle speed <lock_steer_speed, Use pre_steer_angle!" ;
   }
@@ -450,7 +447,7 @@ Status LatController::ComputeControlCommand(
 //}
 
   steering_angle_error = steering_angle_ - chassis->steering_percentage();
-  steering_angle_error = common::math::Clamp(steering_angle_error,-50.0,50.0);
+  steering_angle_error = common::math::Clamp(steering_angle_error,-70.0,70.0);
   steering_angle_ = chassis->steering_percentage() + steering_angle_error ;
   ADEBUG << "chassis angle + steering_angle_error" << chassis->steering_percentage() << "," << steering_angle_error ;
   steering_angle_ = common::math::Clamp(steering_angle_,-480.0,480.0);
@@ -540,7 +537,7 @@ Status LatController::ComputeControlCommand(
      ADEBUG << "After limited steering_angle " << steering_angle ;
      double steering_angle_error = 0.0 ;
      steering_angle_error = steering_angle - chassis->steering_percentage();
-     steering_angle_error = common::math::Clamp(steering_angle_error,-70.0,70.0);
+     steering_angle_error = common::math::Clamp(steering_angle_error,-50.0,50.0);
      steering_angle = chassis->steering_percentage() + steering_angle_error ;
      ADEBUG << "chassis angle + steering_angle_error" << chassis->steering_percentage() << "," << steering_angle_error ;
      steering_angle = common::math::Clamp(steering_angle,-480.0,480.0);
