@@ -64,13 +64,13 @@ class HybridAStar {
   bool Plan(double sx, double sy, double sphi, double ex, double ey,
             double ephi, const std::vector<double>& XYbounds,
             const std::vector<std::vector<common::math::Vec2d>>&
-                obstacles_vertices_vec,
+                obstacles_vertices_vec, const bool gear,
             HybridAStartResult* result);
   bool TrajectoryPartition(const HybridAStartResult& result,
                            std::vector<HybridAStartResult>* partitioned_result);
 
  private:
-  bool AnalyticExpansion(std::shared_ptr<Node3d> current_node);
+  bool AnalyticExpansion(std::shared_ptr<Node3d> current_node, const bool gear);
   // check collision and validity
   bool ValidityCheck(std::shared_ptr<Node3d> node);
   // check Reeds Shepp path collision and validity
@@ -80,7 +80,7 @@ class HybridAStar {
       const std::shared_ptr<ReedSheppPath> reeds_shepp_to_end,
       std::shared_ptr<Node3d> current_node);
   std::shared_ptr<Node3d> Next_node_generator(
-      std::shared_ptr<Node3d> current_node, size_t next_node_index);
+      std::shared_ptr<Node3d> current_node, size_t next_node_index, const bool gear);
   void CalculateNodeCost(std::shared_ptr<Node3d> current_node,
                          std::shared_ptr<Node3d> next_node);
   double TrajCost(std::shared_ptr<Node3d> current_node,

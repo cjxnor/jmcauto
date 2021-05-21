@@ -109,6 +109,11 @@ Status OpenSpaceTrajectoryProvider::Process() {
   // Get stitching trajectory from last frame
   const common::VehicleState vehicle_state = frame_->vehicle_state();
   auto* previous_frame = FrameHistory::Instance()->Latest();
+  //NEW add
+  bool current_gear = true;
+  if(vehicle_state.gear() == 2){
+    current_gear = false;
+  }
   // Use complete raw trajectory from last frame for stitching purpose
   std::vector<TrajectoryPoint> stitching_trajectory;
   if (!IsVehicleStopDueToFallBack(
@@ -167,6 +172,7 @@ Status OpenSpaceTrajectoryProvider::Process() {
       thread_data_.obstacles_vertices_vec =
           open_space_info.obstacles_vertices_vec();
       thread_data_.XYbounds = open_space_info.ROI_xy_boundary();
+      thread_data_.gear = current_gear;
       data_ready_.store(true);
     }
 
@@ -181,10 +187,10 @@ Status OpenSpaceTrajectoryProvider::Process() {
     }
 
     //NEW ADD  添加剩余直线轨迹
-    //if(is_straightline_trajectory_){
-    //  GenerateStraightLineTrajectory(trajectory_data, end_pose_to_world);
-    //  return Status::OK();
-    //}
+    if(is_straightline_trajectory_){
+      GenerateStraightLineTrajectory(trajectory_data, end_pose_to_world);
+      return Status::OK();
+    }
 
    // if(is_secondend_trajectory_){
    //   GenerateStopTrajectory(trajectory_data);
@@ -261,7 +267,7 @@ Status OpenSpaceTrajectoryProvider::Process() {
     Status status = open_space_trajectory_optimizer_->Plan(
         stitching_trajectory, end_pose, XYbounds, rotate_angle,
         translate_origin, obstacles_edges_num, obstacles_A, obstacles_b,
-        obstacles_vertices_vec, &time_latency);
+        obstacles_vertices_vec, current_gear,  &time_latency);
     frame_->mutable_open_space_info()->set_time_latency(time_latency);
 
     // If status is OK, update vehicle trajectory;
@@ -289,7 +295,7 @@ void OpenSpaceTrajectoryProvider::GenerateTrajectoryThread() {
           thread_data.XYbounds, thread_data.rotate_angle,
           thread_data.translate_origin, thread_data.obstacles_edges_num,
           thread_data.obstacles_A, thread_data.obstacles_b,
-          thread_data.obstacles_vertices_vec, &time_latency);
+          thread_data.obstacles_vertices_vec, thread_data.gear,  &time_latency);
       frame_->mutable_open_space_info()->set_time_latency(time_latency);
       if (status == Status::OK()) {
         std::lock_guard<std::mutex> lock(open_space_mutex_);
@@ -369,15 +375,15 @@ ADEBUG << "distance_to_vehicle: " << distance_to_vehicle;
     return true;
   }
 //NEW ADD 
-  //else if(theta_to_vehicle < 0.04 &&
-  //        std::abs(vehicle_state.x() - end_pose_to_world_frame.x()) < 0.25){
-  //      end_pose_to_world->clear();
-  //      end_pose_to_world->push_back(end_pose_to_world_frame.x());
-  //      end_pose_to_world->push_back(end_pose_to_world_frame.y());
-  //      end_pose_to_world->push_back(end_theta_to_world_frame);
-  //      is_straightline_trajectory_ = true;
-  //      ADEBUG << "is_straightline_trajectory:" << is_straightline_trajectory_;
-  //}
+  else if(theta_to_vehicle < 0.06 &&
+          std::abs(vehicle_state.x() - end_pose_to_world_frame.x()) < 0.25){
+        end_pose_to_world->clear();
+        end_pose_to_world->push_back(end_pose_to_world_frame.x());
+        end_pose_to_world->push_back(end_pose_to_world_frame.y());
+        end_pose_to_world->push_back(end_theta_to_world_frame);
+        is_straightline_trajectory_ = true;
+        ADEBUG << "is_straightline_trajectory:" << is_straightline_trajectory_;
+  }
  //} 
   return false;
 }
@@ -500,6 +506,7 @@ void OpenSpaceTrajectoryProvider::LoadResult(
   trajectory_data->PrependTrajectoryPoints(
       frame_->open_space_info().stitching_trajectory_data());
   frame_->mutable_open_space_info()->set_open_space_provider_success(true);
+  frame_->set_is_last(open_space_trajectory_optimizer_->is_last());
 }
 
 void OpenSpaceTrajectoryProvider::ReuseLastFrameResult(

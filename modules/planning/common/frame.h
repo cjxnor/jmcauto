@@ -156,6 +156,10 @@ class Frame {
 
   void set_second_parking(bool type){ second_parking_ = type; }
 
+  const bool is_last() const { return is_last_; }
+
+  void set_is_last(bool type){ is_last_ = type; }
+
   const int current_partitioned() const { return current_partitioned_; }
 
   void set_current_partitioned(int nums){ current_partitioned_ = nums; }
@@ -223,7 +227,8 @@ class Frame {
   bool is_near_destination_ = false;
 
   bool is_parking_destination_ = false;
-  bool second_parking_ = false;
+  bool second_parking_ = false;i
+  bool is_last_ = false;
   int current_partitioned_ = 0;
   /**
    * the reference line info that the vehicle finally choose to drive on

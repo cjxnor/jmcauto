@@ -57,7 +57,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
     double rotate_angle, const Vec2d& translate_origin,
     const Eigen::MatrixXi& obstacles_edges_num,
     const Eigen::MatrixXd& obstacles_A, const Eigen::MatrixXd& obstacles_b,
-    const std::vector<std::vector<Vec2d>>& obstacles_vertices_vec,
+    const std::vector<std::vector<Vec2d>>& obstacles_vertices_vec, const bool gear,
     double* time_latency) {
   if (XYbounds.empty() || end_pose.empty() || obstacles_edges_num.cols() == 0 ||
       obstacles_A.cols() == 0 || obstacles_b.cols() == 0) {
@@ -79,6 +79,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
     //NEW ADD
   auto* previous_frame = FrameHistory::Instance()->Latest();
   if(!optimized_trajectory_.empty() && !previous_frame->open_space_info().fallback_flag()){
+    is_first_ = true;
     return Status::OK();
   }
 
@@ -109,7 +110,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
   HybridAStartResult result;
 
   if (warm_start_->Plan(init_x, init_y, init_phi, end_pose[0], end_pose[1],
-                        end_pose[2], XYbounds, obstacles_vertices_vec,
+                        end_pose[2], XYbounds, obstacles_vertices_vec, gear,
                         &result)) {
     ADEBUG << "State warm start problem solved successfully!";
   } else {
@@ -135,14 +136,17 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
       return Status(ErrorCode::PLANNING_ERROR, "Hybrid Astar partition failed");
     }
     size_t size = partition_trajectories.size();
+    if(size = 1){
+      is_last_ = true;
+    }
     size = 1;
     //NEW ADD  由于求解太慢,因此每次最多求解两段轨迹
-    //if(is_first_){
-    //   size = 1;
-    //   is_first_ = false;      
-    //}else if(size > 2){
-    //  size = 2;
-   // }
+//    if(is_first_){
+//       size = 1;
+//       is_first_ = false;      
+//    }else if(size > 2){
+//      size = 2;
+//    }
 
     std::vector<Eigen::MatrixXd> xWS_vec;
     std::vector<Eigen::MatrixXd> uWS_vec;

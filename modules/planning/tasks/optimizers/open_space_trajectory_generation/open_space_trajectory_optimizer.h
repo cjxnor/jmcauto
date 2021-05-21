@@ -50,7 +50,7 @@ class OpenSpaceTrajectoryOptimizer {
       const Eigen::MatrixXi& obstacles_edges_num,
       const Eigen::MatrixXd& obstacles_A, const Eigen::MatrixXd& obstacles_b,
       const std::vector<std::vector<common::math::Vec2d>>&
-          obstacles_vertices_vec,
+          obstacles_vertices_vec, const bool gear,
       double* time_latency);
 
   void GetStitchingTrajectory(
@@ -63,6 +63,8 @@ class OpenSpaceTrajectoryOptimizer {
     optimized_trajectory->clear();
     *optimized_trajectory = optimized_trajectory_;
   }
+  
+  bool is_last(){return is_last_;}
 
   void RecordDebugInfo(
       const common::TrajectoryPoint& trajectory_stitching_point,
@@ -166,6 +168,7 @@ class OpenSpaceTrajectoryOptimizer {
   DiscretizedTrajectory optimized_trajectory_;
 
   bool is_first_ = true;
+  bool is_last_ = false;
   jmc_auto::planning_internal::OpenSpaceDebug open_space_debug_;
 };
 }  // namespace planning

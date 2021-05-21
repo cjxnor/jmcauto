@@ -45,6 +45,7 @@ struct OpenSpaceTrajectoryThreadData {
   Eigen::MatrixXd obstacles_A;
   Eigen::MatrixXd obstacles_b;
   std::vector<std::vector<common::math::Vec2d>> obstacles_vertices_vec;
+  bool gear;
 };
 
 class OpenSpaceTrajectoryProvider : public TrajectoryOptimizer {
