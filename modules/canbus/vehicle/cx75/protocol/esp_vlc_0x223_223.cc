@@ -48,7 +48,7 @@ void Espvlc0x223223::Parse(const std::uint8_t* bytes, int32_t length,
   chassis->mutable_check_response()->set_is_esp_online(
       esp_vlc_active(bytes, length) == 1);
     chassis->mutable_check_response()->set_is_apa_online(
-      esp_vlc_apactive(bytes, length) == 1);
+      esp_vlc_apactive(bytes, length) == 1&&esp_pam_lc_failurests(bytes, length)==0);
 }
 
 // config detail: {'name': 'esp_vlc_internaltargetacce', 'offset': -7.0, 'precision': 0.05, 'len': 8, 'is_signed_var': False, 'physical_range': '[-7|5.75]', 'bit': 23, 'type': 'double', 'order': 'motorola', 'physical_unit': ''}
