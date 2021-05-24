@@ -511,7 +511,7 @@ void OpenSpaceTrajectoryPartition::LoadTrajectoryPoint(
                                          wheel_base_);
   }else{
     point->mutable_path_point()->set_kappa(std::tan(trajectory_point.steer()) /
-                                         wheel_base_ * 0.7);
+                                         wheel_base_ * 1.2);
   }
   //ADEBUG << "kappa:" << point->path_point().kappa();
   point->set_a(trajectory_point.a());

@@ -677,7 +677,7 @@ void OpenSpaceRoiDecider::AddBoundaryKeyPoint(
                    : nearby_path.GetRoadRightWidth(check_point_s);
   }else{
      current_road_width =
-      is_left_curb ? nearby_path.GetRoadLeftWidth(check_point_s)
+      is_left_curb ? nearby_path.GetRoadLeftWidth(check_point_s) + 3
                    : nearby_path.GetRoadRightWidth(check_point_s);
   }
 
@@ -715,7 +715,7 @@ void OpenSpaceRoiDecider::AddBoundaryKeyPoint(
                    : nearby_path.GetRoadRightWidth(check_point_s - previous_distance_s);
   }else{
     previous_road_width =
-      is_left_curb ? nearby_path.GetRoadLeftWidth(check_point_s - previous_distance_s)
+      is_left_curb ? nearby_path.GetRoadLeftWidth(check_point_s - previous_distance_s) + 3
                    : nearby_path.GetRoadRightWidth(check_point_s - previous_distance_s);
   }
 
@@ -727,7 +727,7 @@ void OpenSpaceRoiDecider::AddBoundaryKeyPoint(
                    : nearby_path.GetRoadRightWidth(check_point_s + next_distance_s);
   }else{
     next_road_width =
-      is_left_curb ? nearby_path.GetRoadLeftWidth(check_point_s + next_distance_s)
+      is_left_curb ? nearby_path.GetRoadLeftWidth(check_point_s + next_distance_s) + 3
                    : nearby_path.GetRoadRightWidth(check_point_s + next_distance_s);
   }
 

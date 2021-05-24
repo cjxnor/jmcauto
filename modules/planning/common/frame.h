@@ -227,7 +227,7 @@ class Frame {
   bool is_near_destination_ = false;
 
   bool is_parking_destination_ = false;
-  bool second_parking_ = false;i
+  bool second_parking_ = false;
   bool is_last_ = false;
   int current_partitioned_ = 0;
   /**

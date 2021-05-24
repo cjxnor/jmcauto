@@ -97,7 +97,7 @@ DistanceApproachIPOPTRelaxEndSlackInterface::
 
   min_safety_distance_ = distance_approach_config_.min_safety_distance();
   max_steer_angle_ =
-      vehicle_param_.max_steer_angle() / vehicle_param_.steer_ratio() * 0.94;
+      vehicle_param_.max_steer_angle() / vehicle_param_.steer_ratio();
   max_speed_forward_ = distance_approach_config_.max_speed_forward();
   max_speed_reverse_ = distance_approach_config_.max_speed_reverse();
   max_acceleration_forward_ =
