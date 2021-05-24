@@ -193,12 +193,14 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
   double speed_offset =
       station_pid_controller_.Control(station_error_limited, ts);
   ADEBUG << "Station PID speed_offset = " << speed_offset ;
-
    double speed_controller_input = 0.0;
    double speed_controller_input_limit =
        lon_controller_conf.speed_controller_input_limit();
    double speed_controller_input_limited = 0.0;
-   if (FLAGS_enable_speed_station_preview) {
+   if(trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE){
+     speed_offset = 0.0 ;
+}
+   if (FLAGS_enable_speed_station_preview && trajectory_message_->gear() == canbus::Chassis::GEAR_DRIVE) {
      speed_controller_input = speed_offset + debug->preview_speed_error();
    } else {
      speed_controller_input = speed_offset + debug->speed_error();
@@ -236,8 +238,8 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
   ADEBUG << "path remain " << debug->path_remain() ;
 //??
   ADEBUG << "preview speed "<< debug->preview_speed_reference();
-  if (std::fabs(debug->preview_speed_reference()) <=
-           FLAGS_max_abs_speed_when_stopped ||
+  if ((std::fabs(debug->speed_reference()<FLAGS_max_abs_speed_when_stopped)&&
+      std::fabs(debug->preview_speed_reference()) <=FLAGS_max_abs_speed_when_stopped) ||
       debug->path_remain() < FLAGS_stop_path_remain) {
 //    if(std::fabs(debug->preview_speed_reference()) <=
 //           FLAGS_max_abs_speed_when_stopped && debug->path_remain() > FLAGS_stop_path_remain){
@@ -255,14 +257,14 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
     debug->set_path_remain(1000);
     speed_cmd =speed_controller_offset + debug->preview_speed_reference();
        //TODO
-    if (speed_cmd < 3 && (debug->preview_kappa() > 0.03 || debug->preview_kappa() < -0.02) ){
+//    if (speed_cmd < 3 && (debug->preview_kappa() > 0.03 || debug->preview_kappa() < -0.02) ){
     //acceleration_cmd = 0.25 * acceleration_cmd ;
-    AINFO << "Turnning ,speed_cmd = " << speed_cmd ;
-   }
+//    AINFO << "Turnning ,speed_cmd = " << speed_cmd ;
+//   }
   }
   if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
     speed_cmd = std::fabs(speed_cmd);
-    speed_cmd = common::math::Clamp(speed_cmd,0.0,0.35);
+    speed_cmd = common::math::Clamp(speed_cmd,0.0,0.25);
  } else {
    speed_cmd = common::math::Clamp(speed_cmd,0.0,2.0);
  }
@@ -346,7 +348,7 @@ void LonController::ComputeLongitudinalErrors(
 
   double current_control_time = Clock::NowInSeconds();
   double preview_control_time = current_control_time + preview_time;
-
+  
   TrajectoryPoint reference_point =
       trajectory_analyzer->QueryNearestPointByAbsoluteTime(
           current_control_time);

@@ -146,8 +146,9 @@ Status OpenSpaceTrajectoryPartition::Process() {
     trajectories_encodings.emplace_back(std::move(trajectory_encoding));
   }
 
-  auto* previous_frame = FrameHistory::Instance()->Latest();
-  current_partitioned_ =  previous_frame->current_partitioned();
+//  auto* previous_frame = FrameHistory::Instance()->Latest();
+//  current_partitioned_ = previous_frame->current_partitioned();
+  current_partitioned_ = 0;
  // for (size_t i = 0; i < trajectories_size; ++i) {
 {
     const auto& gear = partitioned_trajectories->at(current_partitioned_).second;
@@ -164,7 +165,7 @@ Status OpenSpaceTrajectoryPartition::Process() {
       //break;
     }
 
-    ADEBUG << "current_partitioned_:" << current_partitioned_;
+//    ADEBUG << "current_partitioned_:" << current_partitioned_;
   if (!flag_change_to_next){
 
     // Choose the closest point to track
@@ -280,7 +281,7 @@ Status OpenSpaceTrajectoryPartition::Process() {
                          current_trajectory_point_index, mutable_trajectory,
                          chosen_partitioned_trajectory);
  
-  frame_->set_current_partitioned(current_trajectory_index);
+ // frame_->set_current_partitioned(current_trajectory_index);
   if(frame_->second_parking()){
     frame_->set_current_partitioned(0);
   }
@@ -511,7 +512,7 @@ void OpenSpaceTrajectoryPartition::LoadTrajectoryPoint(
                                          wheel_base_);
   }else{
     point->mutable_path_point()->set_kappa(std::tan(trajectory_point.steer()) /
-                                         wheel_base_ * 1.2);
+                                         wheel_base_);
   }
   //ADEBUG << "kappa:" << point->path_point().kappa();
   point->set_a(trajectory_point.a());
@@ -572,9 +573,12 @@ bool OpenSpaceTrajectoryPartition::CheckReachTrajectoryEnd(
         *current_trajectory_point_index = 0;
       }
       ADEBUG << "Reach the end of a trajectory, switching to next one";
+      frame_->set_check_end(true);
+      frame_->set_current_partitioned(1);
       return true;
    // }
   }
+  frame_->set_check_end(false);
   if(ego_v_ < 0.01){
     bool is_short_path = false;
     if(trajectory_size < 80){

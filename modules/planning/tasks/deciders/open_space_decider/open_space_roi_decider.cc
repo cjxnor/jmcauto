@@ -298,12 +298,11 @@ void OpenSpaceRoiDecider::SetParkingSpotEndPose(
    //                        parking_depth_buffer);
     } else {
       ADEBUG << "end_position 4";
-   //   end_y = 
-//left_down.y() + vehicle_params_.back_edge_to_center() + parking_depth_buffer;
+      end_y = left_down.y() + vehicle_params_.back_edge_to_center() + parking_depth_buffer;
 //NEW ADD
-end_y = left_down.y() + (std::max(top_to_down_distance / 4.0,
-                                     vehicle_params_.back_edge_to_center()) +
-                               parking_depth_buffer);
+//end_y = left_down.y() + (std::max(top_to_down_distance / 4.0,
+//                                     vehicle_params_.back_edge_to_center()) +
+//                               parking_depth_buffer);
     }
   }
   
@@ -677,7 +676,7 @@ void OpenSpaceRoiDecider::AddBoundaryKeyPoint(
                    : nearby_path.GetRoadRightWidth(check_point_s);
   }else{
      current_road_width =
-      is_left_curb ? nearby_path.GetRoadLeftWidth(check_point_s) + 3
+      is_left_curb ? nearby_path.GetRoadLeftWidth(check_point_s)
                    : nearby_path.GetRoadRightWidth(check_point_s);
   }
 
@@ -715,7 +714,7 @@ void OpenSpaceRoiDecider::AddBoundaryKeyPoint(
                    : nearby_path.GetRoadRightWidth(check_point_s - previous_distance_s);
   }else{
     previous_road_width =
-      is_left_curb ? nearby_path.GetRoadLeftWidth(check_point_s - previous_distance_s) + 3
+      is_left_curb ? nearby_path.GetRoadLeftWidth(check_point_s - previous_distance_s)
                    : nearby_path.GetRoadRightWidth(check_point_s - previous_distance_s);
   }
 
@@ -727,7 +726,7 @@ void OpenSpaceRoiDecider::AddBoundaryKeyPoint(
                    : nearby_path.GetRoadRightWidth(check_point_s + next_distance_s);
   }else{
     next_road_width =
-      is_left_curb ? nearby_path.GetRoadLeftWidth(check_point_s + next_distance_s) + 3
+      is_left_curb ? nearby_path.GetRoadLeftWidth(check_point_s + next_distance_s)
                    : nearby_path.GetRoadRightWidth(check_point_s + next_distance_s);
   }
 
