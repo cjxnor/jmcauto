@@ -222,7 +222,10 @@ class LatController : public Controller {
   double minimum_speed_protection_ = 0.1;
   double steering_torque_ = 0.0 ; 
   PIDController steering_pid_controller_ ; //转向PID定义
+  PIDController heading_pid_controller_;
+  PIDController lateral_pid_controller_; 
   double previous_steering_angle = 0.0 ;
+  double previous_steering_angle_cmd = 0.0;
   double previous_kappa = 0.0 ;
   //double current_trajectory_timestamp_ = -1.0;
 
@@ -237,7 +240,10 @@ class LatController : public Controller {
 
   double previous_heading_acceleration_ = 0.0;
   double previous_ref_heading_acceleration_ = 0.0;
-  bool use_dymethed = false ;
+  bool use_dymethed = false;
+  double steer_angle =0.0;
+  double steering_angle = 0.0 ;
+  double steer_angle_feedforward = 0.0 ;
   //double init_vehicle_y_ = 0.0;
 
   //double init_vehicle_heading_ = 0.0;
