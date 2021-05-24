@@ -256,17 +256,18 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
     AINFO << "NOT reached Stop location" ;
     debug->set_path_remain(1000);
     speed_cmd =speed_controller_offset + debug->preview_speed_reference();
+    debug->set_is_full_stop(false) ;
        //TODO
 //    if (speed_cmd < 3 && (debug->preview_kappa() > 0.03 || debug->preview_kappa() < -0.02) ){
     //acceleration_cmd = 0.25 * acceleration_cmd ;
 //    AINFO << "Turnning ,speed_cmd = " << speed_cmd ;
 //   }
   }
-  if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
+  if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE && (!debug->is_full_stop())) {
     speed_cmd = std::fabs(speed_cmd);
-    speed_cmd = common::math::Clamp(speed_cmd,0.0,0.25);
- } else {
-   speed_cmd = common::math::Clamp(speed_cmd,0.0,2.0);
+    speed_cmd = common::math::Clamp(speed_cmd,0.1,0.25);
+ } else if(trajectory_message_->gear() == canbus::Chassis::GEAR_DRIVE &&(!debug->is_full_stop())){
+   speed_cmd = common::math::Clamp(speed_cmd,0.1,2.0);
  }
 //  if(FLAGS_enable_csv_debug && speed_log_file_ != nullptr) {
 //    fprintf(speed_log_file_,

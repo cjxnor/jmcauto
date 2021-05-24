@@ -78,8 +78,8 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
 
     //NEW ADD
   auto* previous_frame = FrameHistory::Instance()->Latest();
-  if(!optimized_trajectory_.empty() && !previous_frame->open_space_info().fallback_flag()){
-    is_first_ = true;
+  if(!optimized_trajectory_.empty() && !previous_frame->open_space_info().fallback_flag() && !previous_frame->check_end()){
+    //is_first_ = true;
     return Status::OK();
   }
 
@@ -139,6 +139,14 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
     if(size == 1){
       is_last_ = true;
     }
+    //NEW ADD
+    size_t current_indix = 0;
+    if(previous_frame->check_end()){
+       current_indix = previous_frame->current_partitioned();
+       if(current_indix > size - 1){
+         current_indix = size - 1;
+       }
+    }
     size = 1;
     //NEW ADD  由于求解太慢,因此每次最多求解两段轨迹
 //    if(is_first_){
@@ -165,7 +173,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
     l_warm_up_vec.resize(size);
     n_warm_up_vec.resize(size);
     dual_l_result_ds_vec.resize(size);
-    dual_n_result_ds_vec.resize(size);
+    dual_n_result_ds_vec.resize(size); 
 
     // In for loop
     ADEBUG << "Trajectories size in smoother is " << size;

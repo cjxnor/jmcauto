@@ -453,7 +453,7 @@ Status LatController::ComputeControlCommand(
   steering_angle_error = common::math::Clamp(steering_angle_error,-50.0,50.0);
   steering_angle_ = chassis->steering_percentage() + steering_angle_error ;
   ADEBUG << "chassis angle + steering_angle_error" << chassis->steering_percentage() << "," << steering_angle_error ;
-  steering_angle_ = common::math::Clamp(steering_angle_,-480.0,480.0);
+  steering_angle_ = common::math::Clamp(steering_angle_,-482.0,482.0);
   previous_steering_angle = chassis->steering_percentage() ;
 //  if(VehicleStateProvider::instance()->gear() == canbus::Chassis::GEAR_REVERSE){
 //     steering_angle_ = lateral_error_filter_.Update(steering_angle_);

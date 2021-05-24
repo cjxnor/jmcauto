@@ -164,6 +164,9 @@ class Frame {
 
   void set_current_partitioned(int nums){ current_partitioned_ = nums; }
 
+  const bool check_end() const { return is_last_; }
+
+  void set_check_end(bool type){ is_last_ = type; }
   /**
    * @brief Adjust reference line priority according to actual road conditions
    * @id_to_priority lane id and reference line priority mapping relationship
@@ -229,7 +232,9 @@ class Frame {
   bool is_parking_destination_ = false;
   bool second_parking_ = false;
   bool is_last_ = false;
+  bool check_end_ = false;
   int current_partitioned_ = 0;
+  
   /**
    * the reference line info that the vehicle finally choose to drive on
    **/

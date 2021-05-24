@@ -247,7 +247,7 @@ void Planning::OnTimer(const ros::TimerEvent&) {
     AERROR << "Input check failed";
     return;
   }
-  
+ 
   count_++;
   ADEBUG << "COUNT:" << count_;
   if(count_ > 30){
