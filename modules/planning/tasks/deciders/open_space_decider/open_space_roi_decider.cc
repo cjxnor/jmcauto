@@ -931,6 +931,11 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
     }
 
     size_t left_lane_boundary_last_index = left_lane_boundary.size() - 1;
+    //NEW ADD 
+    std::vector<Vec2d> boundart_segment{right_lane_boundary[right_lane_boundary_last_index],
+                                 left_lane_boundary[left_lane_boundary_last_index]};
+    roi_parking_boundary->push_back(boundart_segment);
+
     for (size_t i = left_lane_boundary_last_index; i > 0; i--) {
       std::vector<Vec2d> segment{left_lane_boundary[i],
                                  left_lane_boundary[i - 1]};
