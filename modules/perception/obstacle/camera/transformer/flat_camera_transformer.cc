@@ -61,7 +61,7 @@ bool FlatCameraTransformer::Transform(
 
     // Ego car space
     dir = camera2car_ * dir;
-    //obj_ptr->direction = dir.head(3);
+    obj_ptr->direction = dir.head(3);
     obj_ptr->theta = atan2(dir[1], dir[0]);
 
     if (HaveHighConfidence(obj_ptr)) {
