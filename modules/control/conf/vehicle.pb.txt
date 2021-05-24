@@ -33,7 +33,7 @@ lat_controller_conf {
   reverse_matrix_q: 20
   cutoff_freq: 10
   mean_filter_window_size: 1
-  max_iteration: 100
+  max_iteration: 400
   max_lateral_acceleration: 2.5
   enable_reverse_leadlag_compensation: false
   enable_look_ahead_back_control:false
@@ -248,7 +248,7 @@ lon_controller_conf {
   reverse_speed_pid_conf {
     integrator_enable: true
     integrator_saturation_level: 0.5
-    kp: 0.2
+    kp: 0.3
     ki: 0.01
     kd: 0.0
   }

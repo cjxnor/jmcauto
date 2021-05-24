@@ -187,10 +187,10 @@ Status OpenSpaceTrajectoryProvider::Process() {
     }
 
     //NEW ADD  添加剩余直线轨迹
-    if(is_straightline_trajectory_){
-      GenerateStraightLineTrajectory(trajectory_data, end_pose_to_world);
-      return Status::OK();
-    }
+    //if(is_straightline_trajectory_){
+    //  GenerateStraightLineTrajectory(trajectory_data, end_pose_to_world);
+    //  return Status::OK();
+   // }
 
    // if(is_secondend_trajectory_){
    //   GenerateStopTrajectory(trajectory_data);
@@ -375,15 +375,15 @@ ADEBUG << "distance_to_vehicle: " << distance_to_vehicle;
     return true;
   }
 //NEW ADD 
-  else if(theta_to_vehicle < 0.06 &&
-          std::abs(vehicle_state.x() - end_pose_to_world_frame.x()) < 0.25){
-        end_pose_to_world->clear();
-        end_pose_to_world->push_back(end_pose_to_world_frame.x());
-        end_pose_to_world->push_back(end_pose_to_world_frame.y());
-        end_pose_to_world->push_back(end_theta_to_world_frame);
-        is_straightline_trajectory_ = true;
-        ADEBUG << "is_straightline_trajectory:" << is_straightline_trajectory_;
-  }
+ // else if(theta_to_vehicle < 0.06 &&
+ //         std::abs(vehicle_state.x() - end_pose_to_world_frame.x()) < 0.25){
+ //       end_pose_to_world->clear();
+ //       end_pose_to_world->push_back(end_pose_to_world_frame.x());
+ //       end_pose_to_world->push_back(end_pose_to_world_frame.y());
+ //       end_pose_to_world->push_back(end_theta_to_world_frame);
+ //       is_straightline_trajectory_ = true;
+ //       ADEBUG << "is_straightline_trajectory:" << is_straightline_trajectory_;
+ // }
  //} 
   return false;
 }

@@ -146,7 +146,7 @@ Status OpenSpaceTrajectoryPartition::Process() {
     trajectories_encodings.emplace_back(std::move(trajectory_encoding));
   }
 
-//  auto* previous_frame = FrameHistory::Instance()->Latest();
+  auto* previous_frame = FrameHistory::Instance()->Latest();
 //  current_partitioned_ = previous_frame->current_partitioned();
   current_partitioned_ = 0;
  // for (size_t i = 0; i < trajectories_size; ++i) {
@@ -280,7 +280,10 @@ Status OpenSpaceTrajectoryPartition::Process() {
                          current_trajectory_index,
                          current_trajectory_point_index, mutable_trajectory,
                          chosen_partitioned_trajectory);
- 
+//NEW
+ if(frame_->check_end() && frame_->open_space_info().open_space_provider_success()){
+    frame_->set_current_partitioned(previous_frame->current_partitioned() + 1);
+ }
  // frame_->set_current_partitioned(current_trajectory_index);
   if(frame_->second_parking()){
     frame_->set_current_partitioned(0);
@@ -573,8 +576,8 @@ bool OpenSpaceTrajectoryPartition::CheckReachTrajectoryEnd(
         *current_trajectory_point_index = 0;
       }
       ADEBUG << "Reach the end of a trajectory, switching to next one";
-      frame_->set_check_end(true);
-      frame_->set_current_partitioned(1);
+     // frame_->set_check_end(true);
+      //frame_->set_current_partitioned(1);
       return true;
    // }
   }
