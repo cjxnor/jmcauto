@@ -15,7 +15,7 @@ query_relative_time: 0.8
 minimum_speed_protection: 0.1
 lat_controller_conf {
   ts: 0.01
-  preview_window: 5
+  preview_window: 2
   cf: 155493.663
   cr: 155493.663
   mass_fl: 520
@@ -27,13 +27,13 @@ lat_controller_conf {
   matrix_q: 10.0
   matrix_q: 90.0
   matrix_q: 60.0
-  reverse_matrix_q: 15
+  reverse_matrix_q: 12
   reverse_matrix_q: 0
   reverse_matrix_q: 75
   reverse_matrix_q: 20
   cutoff_freq: 10
   mean_filter_window_size: 1
-  max_iteration: 500
+  max_iteration: 900
   max_lateral_acceleration: 2.5
   enable_reverse_leadlag_compensation: false
   enable_look_ahead_back_control:false
