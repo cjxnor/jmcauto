@@ -160,9 +160,9 @@ class Frame {
 
   void set_is_last(bool type){ is_last_ = type; }
 
-  const int current_partitioned() const { return current_partitioned_; }
+  std::pair<int, bool> current_partitioned ()const;
 
-  void set_current_partitioned(int nums){ current_partitioned_ = nums; }
+  void set_current_partitioned(int nums, bool type);
 
   const bool check_end() const { return is_last_; }
 
@@ -233,7 +233,7 @@ class Frame {
   bool second_parking_ = false;
   bool is_last_ = false;
   bool check_end_ = false;
-  int current_partitioned_ = 0;
+  std::pair<int, bool> current_partitioned_;
   
   /**
    * the reference line info that the vehicle finally choose to drive on

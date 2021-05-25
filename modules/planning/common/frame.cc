@@ -82,6 +82,15 @@ const common::VehicleState &Frame::vehicle_state() const {
   return vehicle_state_;
 }
 
+//NEW ADD
+std::pair<int, bool> Frame::current_partitioned() const { 
+      return current_partitioned_;
+}
+
+void Frame::set_current_partitioned(int nums, bool type){ 
+     current_partitioned_ = std::make_pair(nums, type);
+}
+
 bool Frame::Rerouting() {
   if (FLAGS_use_navigation_mode) {
     AERROR << "Rerouting not supported in navigation mode";

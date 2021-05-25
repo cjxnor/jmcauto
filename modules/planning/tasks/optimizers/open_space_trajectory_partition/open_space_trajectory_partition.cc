@@ -280,13 +280,13 @@ Status OpenSpaceTrajectoryPartition::Process() {
                          current_trajectory_index,
                          current_trajectory_point_index, mutable_trajectory,
                          chosen_partitioned_trajectory);
-//NEW
- if(frame_->check_end() && frame_->open_space_info().open_space_provider_success()){
-    frame_->set_current_partitioned(previous_frame->current_partitioned() + 1);
+//NEW ADD
+ if(frame_->check_end() && previous_frame->current_partitioned().second){
+    frame_->set_current_partitioned(previous_frame->current_partitioned().first + 1, false);
  }
  // frame_->set_current_partitioned(current_trajectory_index);
   if(frame_->second_parking()){
-    frame_->set_current_partitioned(0);
+    frame_->set_current_partitioned(0, false);
   }
   ADEBUG << "current_trajectory_index:" << current_trajectory_index;
   return Status::OK();
@@ -576,7 +576,7 @@ bool OpenSpaceTrajectoryPartition::CheckReachTrajectoryEnd(
         *current_trajectory_point_index = 0;
       }
       ADEBUG << "Reach the end of a trajectory, switching to next one";
-     // frame_->set_check_end(true);
+      frame_->set_check_end(true);
       //frame_->set_current_partitioned(1);
       return true;
    // }
@@ -590,6 +590,7 @@ bool OpenSpaceTrajectoryPartition::CheckReachTrajectoryEnd(
     if(!is_short_path){
       if(distance_to_trajs_end < 0.8){
         frame_->set_second_parking(true);
+        ADEBUG << "replanning_parking";
       }
     }else{
       const TrajectoryPoint& trajectory_start_point = trajectory.front();
@@ -601,6 +602,7 @@ bool OpenSpaceTrajectoryPartition::CheckReachTrajectoryEnd(
                 (path_end_point_y - path_start_point_y) * (path_end_point_y - path_start_point_y));
       if(distance_to_trajs_end < distance_to_trajs_start_end / 3){
         frame_->set_second_parking(true);
+        ADEBUG << "replanning_parking";
       }
     }
    // frame_->set_second_parking(true);
