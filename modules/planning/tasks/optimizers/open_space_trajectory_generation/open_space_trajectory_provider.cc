@@ -507,6 +507,7 @@ void OpenSpaceTrajectoryProvider::LoadResult(
       frame_->open_space_info().stitching_trajectory_data());
   frame_->mutable_open_space_info()->set_open_space_provider_success(true);
   frame_->set_is_last(open_space_trajectory_optimizer_->is_last());
+  frame_->set_current_partitioned(open_space_trajectory_optimizer_->current_partition().first, open_space_trajectory_optimizer_->current_partition().second);
 }
 
 void OpenSpaceTrajectoryProvider::ReuseLastFrameResult(

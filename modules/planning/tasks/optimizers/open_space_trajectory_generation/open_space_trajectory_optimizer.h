@@ -63,8 +63,9 @@ class OpenSpaceTrajectoryOptimizer {
     optimized_trajectory->clear();
     *optimized_trajectory = optimized_trajectory_;
   }
-  
+ //NEW ADD 
   bool is_last(){return is_last_;}
+  const std::pair<int, bool> current_partition();
 
   void RecordDebugInfo(
       const common::TrajectoryPoint& trajectory_stitching_point,
@@ -169,7 +170,9 @@ class OpenSpaceTrajectoryOptimizer {
 
   bool is_first_ = true;
   bool is_last_ = false;
+  std::pair<int, bool> current_partition_;
   jmc_auto::planning_internal::OpenSpaceDebug open_space_debug_;
+  std::vector<HybridAStartResult> partition_trajectories_;
 };
 }  // namespace planning
 }  // namespace jmc_auto

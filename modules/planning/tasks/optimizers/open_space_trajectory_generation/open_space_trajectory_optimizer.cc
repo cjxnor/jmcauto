@@ -51,6 +51,8 @@ OpenSpaceTrajectoryOptimizer::OpenSpaceTrajectoryOptimizer(
       new IterativeAnchoringSmoother(config.planner_open_space_config()));
 }
 
+const std::pair<int, bool> OpenSpaceTrajectoryOptimizer::current_partition(){return current_partition_;}
+
 Status OpenSpaceTrajectoryOptimizer::Plan(
     const std::vector<common::TrajectoryPoint>& stitching_trajectory,
     const std::vector<double>& end_pose, const std::vector<double>& XYbounds,
@@ -92,6 +94,73 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
   const common::TrajectoryPoint trajectory_stitching_point =
       stitching_trajectory.back();
 
+  if(previous_frame->open_space_info().fallback_flag()){
+    is_first_ = true;
+  }
+
+  if(previous_frame->check_end() && !is_first_){
+     int current_indix;
+     current_indix = previous_frame->current_partitioned().first;
+     current_partition_.second = false;
+     if(current_indix > partition_trajectories_.size() - 1){
+       current_indix = partition_trajectories_.size() - 1;
+     }
+     ADEBUG << "current_indix:" << current_indix;
+     Eigen::MatrixXd xW;
+     Eigen::MatrixXd uW;
+     Eigen::MatrixXd state_result_d;
+     Eigen::MatrixXd control_result_d;
+     Eigen::MatrixXd time_result_d;
+     Eigen::MatrixXd l_warm_u;
+     Eigen::MatrixXd n_warm_u;
+     Eigen::MatrixXd dual_l_result_d;
+     Eigen::MatrixXd dual_n_result_d;
+     LoadHybridAstarResultInEigen(&partition_trajectories_[current_indix], &xW, &uW);
+
+     const double init_steer = trajectory_stitching_point.steer();
+     const double init_a = trajectory_stitching_point.a();
+     Eigen::MatrixXd last_time_u(2, 1);
+     last_time_u << init_steer, init_a;
+
+     const double init_v = trajectory_stitching_point.v();
+     if (!GenerateDistanceApproachTraj(
+                  xW, uW, XYbounds, obstacles_edges_num, obstacles_A, obstacles_b,
+                  obstacles_vertices_vec, last_time_u, init_v, &state_result_d,
+                  &control_result_d, &time_result_d, &l_warm_u, &n_warm_u,
+                  &dual_l_result_d, &dual_n_result_d)) {
+        return Status(ErrorCode::PLANNING_ERROR,
+                    "distance approach smoothing problem failed to solve");
+     }
+     
+     // record debug info
+     if (FLAGS_enable_record_debug) {
+        open_space_debug_.Clear();
+        RecordDebugInfo(trajectory_stitching_point, translate_origin, rotate_angle,
+                    end_pose, xW, uW, l_warm_u, n_warm_u, dual_l_result_d,
+                    dual_n_result_d, state_result_d, control_result_d,
+                    time_result_d, XYbounds, obstacles_vertices_vec);
+     }
+
+     // rescale the states to the world frame
+     size_t state_size = state_result_d.cols();
+     for (size_t i = 0; i < state_size; ++i) {
+         PathPointDeNormalizing(rotate_angle, translate_origin,
+                           &(state_result_d(0, i)), &(state_result_d(1, i)),
+                           &(state_result_d(2, i)));
+     }
+
+     LoadTrajectory(state_result_d, control_result_d, time_result_d);
+
+     const auto end_timestamp = std::chrono::system_clock::now();
+     std::chrono::duration<double> diff = end_timestamp - start_timestamp;
+     ADEBUG << "open space trajectory smoother total time: "
+            << diff.count() * 1000.0 << " ms.";
+     *time_latency = diff.count() * 1000.0;
+     current_partition_ = std::make_pair(current_indix, true);
+     return Status::OK();
+ 
+  }
+
   // init x, y, z would be rotated.
   double init_x = trajectory_stitching_point.path_point().x();
   double init_y = trajectory_stitching_point.path_point().y();
@@ -129,30 +198,35 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
   Eigen::MatrixXd n_warm_up;
   Eigen::MatrixXd dual_l_result_ds;
   Eigen::MatrixXd dual_n_result_ds;
+  
+  //int current_indix = 0;
 
   if (FLAGS_enable_parallel_trajectory_smoothing) {
-    std::vector<HybridAStartResult> partition_trajectories;
-    if (!warm_start_->TrajectoryPartition(result, &partition_trajectories)) {
+    partition_trajectories_.clear();
+    if (!warm_start_->TrajectoryPartition(result, &partition_trajectories_)) {
       return Status(ErrorCode::PLANNING_ERROR, "Hybrid Astar partition failed");
     }
-    size_t size = partition_trajectories.size();
-    if(size == 1){
-      is_last_ = true;
-    }
+    size_t size = partition_trajectories_.size();
+    //if(size == 1){
+    //  is_last_ = true;
+    //}
     //NEW ADD
-    size_t current_indix = 0;
-    if(previous_frame->check_end()){
-       current_indix = previous_frame->current_partitioned();
-       if(current_indix > size - 1){
-         current_indix = size - 1;
-       }
-    }
+//    int current_indix = 0;
+   // if(previous_frame->check_end()){
+   //    current_indix = previous_frame->current_partitioned().first;
+   //    current_partition_.second = false;
+   //    if(current_indix > size - 1){
+   //      current_indix = size - 1;
+   //    }
+   // }
+   // ADEBUG << "current_indix:" << current_indix;
     size = 1;
     //NEW ADD  由于求解太慢,因此每次最多求解两段轨迹
-//    if(is_first_){
+    if(is_first_){
 //       size = 1;
-//       is_first_ = false;      
-//    }else if(size > 2){
+       is_first_ = false;      
+    }
+//else if(size > 2){
 //      size = 2;
 //    }
 
@@ -178,7 +252,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
     // In for loop
     ADEBUG << "Trajectories size in smoother is " << size;
     for (size_t i = 0; i < size; ++i) {
-      LoadHybridAstarResultInEigen(&partition_trajectories[i], &xWS_vec[i],
+      LoadHybridAstarResultInEigen(&partition_trajectories_[i], &xWS_vec[i],
                                    &uWS_vec[i]);
       // checking initial and ending points
       if (config_.planner_open_space_config()
@@ -218,7 +292,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
               "iterative anchoring smoothing problem failed to solve");
         }
       } else {
-        //NEW ADD
+        //NEW ADD  删除每段最后一个重复点
         //if(i != size - 1){
         //  unsigned int numRows = xWS_vec[i].rows();
         //  unsigned int numCols = xWS_vec[i].cols() - 1;
@@ -348,7 +422,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
   ADEBUG << "open space trajectory smoother total time: "
          << diff.count() * 1000.0 << " ms.";
   *time_latency = diff.count() * 1000.0;
-
+  current_partition_ = std::make_pair(0, true);
   return Status::OK();
 }
 
