@@ -27,13 +27,13 @@ lat_controller_conf {
   matrix_q: 10.0
   matrix_q: 90.0
   matrix_q: 60.0
-  reverse_matrix_q: 12
+  reverse_matrix_q: 13
   reverse_matrix_q: 0
-  reverse_matrix_q: 75
+  reverse_matrix_q: 73
   reverse_matrix_q: 20
   cutoff_freq: 10
   mean_filter_window_size: 1
-  max_iteration: 1000
+  max_iteration: 2500
   max_lateral_acceleration: 2.5
   enable_reverse_leadlag_compensation: false
   enable_look_ahead_back_control:false

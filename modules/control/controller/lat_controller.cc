@@ -739,6 +739,10 @@ void LatController::ComputeLateralErrors(
      if(VehicleStateProvider::instance()->gear() ==canbus::Chassis::GEAR_REVERSE){
          
     //     double curvature = heading_error /std::sqrt((x - target_point.path_point().x())*(x - target_point.path_point().x())+(y - target_point.path_point().y())*(y - target_point.path_point().y()));
+         if(std::fabs(lateral_error < 0.18)){
+                lateral_error = 0.0 ;
+                ADEBUG <<"Limited lateral error" ;
+          }
          debug->set_lateral_error(lateral_error);
          debug->set_ref_heading(common::math::NormalizeAngle(target_point.path_point().theta()+M_PI));
 
