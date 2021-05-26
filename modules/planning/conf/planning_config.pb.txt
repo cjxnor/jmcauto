@@ -295,7 +295,7 @@ default_task_config: {
 default_task_config: {
   task_type: OPEN_SPACE_TRAJECTORY_PARTITION
   open_space_trajectory_partition_config {
-    gear_shift_max_t: 1.0
+    gear_shift_max_t: 3.0
     gear_shift_unit_t: 0.02
     gear_shift_period_duration: 2.0
     interpolated_pieces_num: 10

@@ -262,6 +262,12 @@ Status OpenSpaceTrajectoryPartition::Process() {
 
   ADEBUG << "chosen_partitioned_trajectory [" << trajectory->size() << "]";
 
+//NEW ADD
+ if(frame_->check_end() && previous_frame->current_partitioned().second){
+    frame_->set_current_partitioned(previous_frame->current_partitioned().first + 1, false);
+ }
+
+
   if (FLAGS_use_gear_shift_trajectory) {
     if (InsertGearShiftTrajectory(flag_change_to_next, current_trajectory_index,
                                   open_space_info.partitioned_trajectories(),
@@ -281,9 +287,6 @@ Status OpenSpaceTrajectoryPartition::Process() {
                          current_trajectory_point_index, mutable_trajectory,
                          chosen_partitioned_trajectory);
 //NEW ADD
- if(frame_->check_end() && previous_frame->current_partitioned().second){
-    frame_->set_current_partitioned(previous_frame->current_partitioned().first + 1, false);
- }
  // frame_->set_current_partitioned(current_trajectory_index);
   if(frame_->second_parking()){
     frame_->set_current_partitioned(0, false);
