@@ -948,6 +948,12 @@ bool ReedShepp::GenerateLocalConfigurations(
   double step_scaled =
       planner_open_space_config_.warm_start_config().step_size() * max_kappa_;
 
+//NEW ADD
+  ADEBUG << "RS CHOICE IS:";
+  for(auto& segs_type:shortest_path->segs_types){
+     ADEBUG << segs_type;
+  }
+
   size_t point_num = static_cast<size_t>(
       std::floor(shortest_path->total_length / step_scaled +
                  static_cast<double>(shortest_path->segs_lengths.size()) + 4));

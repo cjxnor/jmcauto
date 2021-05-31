@@ -39,6 +39,7 @@ class Rerouting : public TrafficRule {
 
  private:
   bool ChangeLaneFailRerouting();
+  bool CallbackRerouting();
 
   ReferenceLineInfo* reference_line_info_ = nullptr;
   Frame* frame_ = nullptr;

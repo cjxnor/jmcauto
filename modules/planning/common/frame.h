@@ -120,6 +120,8 @@ class Frame {
       const double obstacle_end_s);
 
   bool Rerouting();
+  
+  bool CallbackRerouting();
 
   const common::VehicleState &vehicle_state() const;
 
@@ -167,6 +169,14 @@ class Frame {
   const bool check_end() const { return is_last_; }
 
   void set_check_end(bool type){ is_last_ = type; }
+
+  const bool parking_callback() const { return parking_callback_; }
+
+  void set_parking_callback(bool type){ parking_callback_ = type; }
+
+  const bool callback_rerouting() const { return callback_rerouting_; }
+
+  void set_callback_rerouting(bool type){ callback_rerouting_ = type; }
   /**
    * @brief Adjust reference line priority according to actual road conditions
    * @id_to_priority lane id and reference line priority mapping relationship
@@ -233,6 +243,8 @@ class Frame {
   bool second_parking_ = false;
   bool is_last_ = false;
   bool check_end_ = false;
+  bool callback_rerouting_ = false;
+  bool parking_callback_ = false;
   std::pair<int, bool> current_partitioned_;
   
   /**

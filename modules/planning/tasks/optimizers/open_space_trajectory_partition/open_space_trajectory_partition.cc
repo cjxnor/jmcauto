@@ -122,7 +122,6 @@ Status OpenSpaceTrajectoryPartition::Process() {
 
   // Choose the one to follow based on the closest partitioned trajectory
   size_t trajectories_size = partitioned_trajectories->size();
-
   size_t current_trajectory_index = 0;
   size_t current_trajectory_point_index = 0;
   bool flag_change_to_next = false;
@@ -148,7 +147,13 @@ Status OpenSpaceTrajectoryPartition::Process() {
 
   auto* previous_frame = FrameHistory::Instance()->Latest();
 //  current_partitioned_ = previous_frame->current_partitioned();
-  current_partitioned_ = 0;
+//  if(frame_->current_partitioned().second){
+//    current_partitioned_ = frame_->current_partitioned().first;
+//  }else if(frame_->current_partitioned().first > 0){
+//    current_partitioned_ = frame_->current_partitioned().first - 1;
+//  }else{
+    current_partitioned_ = partitioned_trajectories->size() - 1;
+//  }
  // for (size_t i = 0; i < trajectories_size; ++i) {
 {
     const auto& gear = partitioned_trajectories->at(current_partitioned_).second;
@@ -584,14 +589,14 @@ bool OpenSpaceTrajectoryPartition::CheckReachTrajectoryEnd(
       return true;
    // }
   }
-  frame_->set_check_end(false);
-  if(ego_v_ < 0.01){
+  //frame_->set_check_end(false);
+  if(ego_v_ < 0.01 && frame_->current_partitioned().second){
     bool is_short_path = false;
     if(trajectory_size < 80){
       is_short_path = true;
     }
     if(!is_short_path){
-      if(distance_to_trajs_end < 0.8){
+      if(distance_to_trajs_end < 1.0){
         frame_->set_second_parking(true);
         ADEBUG << "replanning_parking";
       }

@@ -44,7 +44,7 @@ Status Destination::ApplyRule(Frame* frame,
                               ReferenceLineInfo* const reference_line_info) {
   CHECK_NOTNULL(frame);
   CHECK_NOTNULL(reference_line_info);
-  if(!frame->local_view().parkingspace_id.empty()){
+  if(!frame->local_view().parkingspace_id.empty() && !frame->callback_rerouting()){
     MakeParkingDecisions(frame, reference_line_info);
   }else{
     MakeDecisions(frame, reference_line_info);

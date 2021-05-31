@@ -236,33 +236,33 @@ void OpenSpaceRoiDecider::SetParkingSpotEndPose(
   ADEBUG << "left_down.x():" << left_down.x() << " left_down.y():" << left_down.y();
   // TODO(Jinyun): adjust end pose setting for more parking spot configurations
   double parking_spot_heading = (left_down - left_top).Angle();
-  double end_x = (left_top.x() + right_top.x()) / 2.0 + 0.05;
+  double end_x = (left_top.x() + right_top.x()) / 2.0;
   double end_y = 0.0;
   
   auto *end_pose =
     frame->mutable_open_space_info()->mutable_open_space_end_pose();
 
-//NEW ADD 分段泊车第一段终点设置
-  //if(frame->second_parking()){
-  //  end_x = 11;
-  //  end_y = 4;
-  //  ADEBUG << "second endpose";
+//NEW ADD callback
+  if(frame->parking_callback()){
+    end_x = -8;
+    end_y = 4;
+    ADEBUG << "callback endpose";
   //  auto xy_boundary = frame->open_space_info().ROI_xy_boundary();
   //  if (end_x < xy_boundary[0] || end_x > xy_boundary[1] ||
   //    end_y < xy_boundary[2] || end_y > xy_boundary[3]) {
   //    AERROR << "end_pose of xy boundary of parking ROI, So not use second parking";
   //    frame->set_second_parking(false);
   //  }else{
-  //    end_pose->push_back(end_x);
-  //    end_pose->push_back(end_y);
-  //    end_pose->push_back(
-  //      common::math::NormalizeAngle(parking_spot_heading + M_PI_2));
-  //    end_pose->push_back(0.0);
+      end_pose->push_back(end_x);
+      end_pose->push_back(end_y);
+      end_pose->push_back(
+      common::math::NormalizeAngle(parking_spot_heading - M_PI_2));
+      end_pose->push_back(0.0);
   //    ADEBUG << " First heading:" << end_pose->at(2);
   //    ADEBUG << "parking_spot_heading:" << parking_spot_heading;
-  //    return;
+      return;
   //  }
- // }
+  }
 
   const double parking_depth_buffer =
       config_.open_space_roi_decider_config().parking_depth_buffer();
@@ -273,7 +273,7 @@ void OpenSpaceRoiDecider::SetParkingSpotEndPose(
   if (parking_spot_heading > common::math::kMathEpsilon) {
     if (parking_inwards) {
       end_y = left_down.y() - (vehicle_params_.front_edge_to_center() +
-                           parking_depth_buffer + 1.5);
+                           parking_depth_buffer);
 //NEW ADD   
       // left_down.y() - (std::max(3.0 * -top_to_down_distance / 4.0,
       //                              vehicle_params_.front_edge_to_center()) +
@@ -291,7 +291,7 @@ void OpenSpaceRoiDecider::SetParkingSpotEndPose(
   } else {
     if (parking_inwards) {
       end_y = left_down.y() + (vehicle_params_.front_edge_to_center() +
-                           parking_depth_buffer + 1.5);
+                           parking_depth_buffer);
 //NEW ADD
    //       left_down.y() + (std::max(3.0 * top_to_down_distance / 4.0,
    //                                 vehicle_params_.front_edge_to_center()) +

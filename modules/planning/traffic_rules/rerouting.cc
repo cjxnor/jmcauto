@@ -112,10 +112,44 @@ bool Rerouting::ChangeLaneFailRerouting() {
   return true;
 }
 
+bool Rerouting::CallbackRerouting(){
+  auto* rerouting = PlanningContext::Instance()
+                        ->mutable_planning_status()
+                        ->mutable_rerouting();
+  if (rerouting == nullptr) {
+    AERROR << "rerouting is nullptr.";
+    return false;
+  }
+  double current_time = Clock::NowInSeconds();
+  if (rerouting->has_last_rerouting_time() &&
+      (current_time - rerouting->last_rerouting_time() <
+       config_.rerouting().cooldown_time())) {
+    ADEBUG << "Skip rerouting and wait for previous rerouting result";
+    return true;
+  }
+  if (!frame_->CallbackRerouting()) {
+    AERROR << "Failed to send rerouting request";
+    return false;
+  }
+
+  // store last rerouting time.
+  rerouting->set_last_rerouting_time(current_time);
+  return true;
+}
+
 Status Rerouting::ApplyRule(Frame* const frame,
                             ReferenceLineInfo* const reference_line_info) {
   frame_ = frame;
   reference_line_info_ = reference_line_info;
+//callback
+  if(frame_->parking_callback()){
+    if(CallbackRerouting()){
+      ADEBUG << "callback_rerouting success";
+    }else{
+      ADEBUG << "callback_rerouting fail ";
+    }
+  }
+
   if (!ChangeLaneFailRerouting()) {
     return Status(common::PLANNING_ERROR,
                   "In un-successful lane change case, rerouting failed");

@@ -425,15 +425,6 @@ Status LatController::ComputeControlCommand(
   double steering_angle_diff = steering_angle_ - previous_steering_angle ;
   ADEBUG << "Last chassis steering angle " << previous_steering_angle ;
   ADEBUG << "steering_angle_diff " << steering_angle_diff ;
-//if(VehicleStateProvider::instance()->gear() == canbus::Chassis::GEAR_DRIVE){
-//if(steering_angle_ <= -100 && debug->curvature() < -0.01){
-//     steering_angle_diff = common::math::Clamp(steering_angle_diff,-80.0,80.0);
-//  } else if(steering_angle_ > 100 && debug->curvature() > 0.01){
-//    steering_angle_diff = common::math::Clamp(steering_angle_diff,-80.0,100.0);
-//  } else {
-//    steering_angle_diff = common::math::Clamp(steering_angle_diff,-5.0,5.0);
-//  }
-//}
   steering_angle_ = previous_steering_angle + steering_angle_diff ;
 //  previous_steering_angle = steering_angle_ ;
      ADEBUG << "After limited steering_angle " << steering_angle_ ;
@@ -456,8 +447,7 @@ Status LatController::ComputeControlCommand(
   steering_angle_ = common::math::Clamp(steering_angle_,-482.0,482.0);
   previous_steering_angle = chassis->steering_percentage() ;
 //  if(VehicleStateProvider::instance()->gear() == canbus::Chassis::GEAR_REVERSE){
-//     steering_angle_ = lateral_error_filter_.Update(steering_angle_);
-//}
+ // steering_angle_ = lateral_error_filter_.Update(steering_angle_);
 
   cmd->set_steering_angle(steering_angle_);
   use_dymethed = false ;
