@@ -335,6 +335,14 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
     return;
   }
 
+//callback change current status
+  if(frame_->parking_callback() && !failed_to_update_reference_line){
+    frame_->set_callback_rerouting(true);
+    frame_->set_parking_callback(false);
+    frame_->set_parking_destination(false);
+    ADEBUG << "Callback_rerouting update complete";
+  }
+
   for (auto& ref_line_info : *frame_->mutable_reference_line_info()) {
     TrafficDecider traffic_decider;
     traffic_decider.Init(traffic_rule_configs_);

@@ -91,6 +91,73 @@ void Frame::set_current_partitioned(int nums, bool type){
      current_partitioned_ = std::make_pair(nums, type);
 }
 
+//callback rerouting
+bool Frame::CallbackRerouting() {
+  // if (FLAGS_use_navigation_mode) {
+  //   AERROR << "Rerouting not supported in navigation mode";
+  //   return false;
+  // }
+  if (local_view_.routing == nullptr) {
+    AERROR << "No previous routing available";
+    return false;
+  }
+  if (!hdmap_) {
+    AERROR << "Invalid HD Map.";
+    return false;
+  }
+  auto request = local_view_.routing->routing_request();
+  request.clear_header();
+
+  auto point = common::util::PointFactory::ToPointENU(vehicle_state_);
+  double s = 0.0;
+  double l = 0.0;
+  hdmap::LaneInfoConstPtr lane;
+  if (hdmap_->GetNearestLaneWithHeading(point, 3.0, vehicle_state_.heading(),
+                                        M_PI / 4.0, &lane, &s, &l) != 0) {
+    AERROR << "Failed to find nearest lane from map at position: "
+           << point.DebugString() << ", heading:" << vehicle_state_.heading();
+    return false;
+  }
+  request.clear_waypoint();
+  auto *start_point = request.add_waypoint();
+  start_point->set_id(lane->id().id());
+  start_point->set_s(s);
+  start_point->mutable_pose()->CopyFrom(point);
+
+  common::PointENU callback_point;
+  callback_point.set_x(389026.37);
+  callback_point.set_y(3155588.09);
+  double callback_s = 0.0;
+  double callback_l = 0.0;
+  hdmap::LaneInfoConstPtr callback_lane;
+  if (hdmap_->GetNearestLane(point, &callback_lane, &callback_s, &callback_l) != 0) {
+    AERROR << "Failed to find nearest lane from map at position: "
+           << point.DebugString() << ", heading:" << vehicle_state_.heading();
+    return false;
+  }
+  auto *end_point = request.add_waypoint();
+  end_point->set_id(callback_lane->id().id());
+  end_point->set_s(callback_s);
+  end_point->mutable_pose()->CopyFrom(callback_point);
+  // for (const auto &waypoint : future_route_waypoints_) {
+  //   // reference_line_provider_->FutureRouteWaypoints()) {
+  //   request.add_waypoint()->CopyFrom(waypoint);
+  // }
+  if (request.waypoint_size() <= 1) {
+    AERROR << "Failed to find future waypoints";
+    return false;
+  }
+
+  auto *rerouting = PlanningContext::Instance()
+                        ->mutable_planning_status()
+                        ->mutable_rerouting();
+  rerouting->set_need_rerouting(true);
+  *rerouting->mutable_routing_request() = request;
+
+  //monitor_logger_buffer_.INFO("Planning send Rerouting request");
+  return true;
+}
+
 bool Frame::Rerouting() {
   if (FLAGS_use_navigation_mode) {
     AERROR << "Rerouting not supported in navigation mode";

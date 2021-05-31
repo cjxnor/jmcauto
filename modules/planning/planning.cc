@@ -185,7 +185,7 @@ void Planning::OnTimer(const ros::TimerEvent&) {
   //ACHECK(prediction_obstacles != nullptr);
 
   // check and process possible rerouting request
-  //CheckRerouting();
+  CheckRerouting();
 
   //流动车位模式获取空闲车位信息
   // if(mode_config_.parking().flowparking().enabled()){
@@ -248,7 +248,7 @@ void Planning::OnTimer(const ros::TimerEvent&) {
     return;
   }
  
-  count_++;
+  //count_++;
   ADEBUG << "COUNT:" << count_;
   if(count_ > 30){
     CheckParkingSpace();
@@ -314,15 +314,16 @@ void Planning::CheckRerouting() {
   //   }
   // }
 
-  // auto* rerouting = PlanningContext::Instance()
-  //                       ->mutable_planning_status()
-  //                       ->mutable_rerouting();
-  // if (!routing->need_rerouting()) {
-  //   return;
-  // }
-  //common::util::FillHeader(Name(), routing->mutable_routing_request());
-  // rerouting->set_need_rerouting(false);
-  // rerouting_writer_->Write(rerouting->routing_request());
+   auto* rerouting = PlanningContext::Instance()
+                         ->mutable_planning_status()
+                         ->mutable_rerouting();
+   if (!rerouting->need_rerouting()) {
+     return;
+   }
+   AdapterManager::FillRoutingRequestHeader(Name(), rerouting->mutable_routing_request());
+   rerouting->set_need_rerouting(false);
+   AdapterManager::PublishRoutingRequest(rerouting->routing_request());
+// rerouting_writer_->Write(rerouting->routing_request());
 }
 
 bool Planning::CheckInput() {

@@ -132,7 +132,7 @@ Status OpenSpaceTrajectoryProvider::Process() {
     const double start_timestamp = Clock::NowInSeconds();
     stitching_trajectory = TrajectoryStitcher::ComputeStitchingTrajectory(
         vehicle_state, start_timestamp, planning_cycle_time,
-        FLAGS_open_space_trajectory_stitching_preserved_length, true,
+        FLAGS_open_space_trajectory_stitching_preserved_length, false,
         &last_frame_complete_trajectory, &replan_reason);
   } else {
     ADEBUG << "Replan due to fallback stop";
@@ -372,6 +372,8 @@ ADEBUG << "distance_to_vehicle: " << distance_to_vehicle;
                              .is_near_destination_theta_threshold()) {
     ADEBUG << "vehicle reach end_pose";
     frame_->mutable_open_space_info()->set_destination_reached(true);
+    frame_->set_parking_callback(true);
+    frame_->set_second_parking(true);
     return true;
   }
 //NEW ADD 
@@ -508,6 +510,7 @@ void OpenSpaceTrajectoryProvider::LoadResult(
   frame_->mutable_open_space_info()->set_open_space_provider_success(true);
   frame_->set_is_last(open_space_trajectory_optimizer_->is_last());
   frame_->set_current_partitioned(open_space_trajectory_optimizer_->current_partition().first, open_space_trajectory_optimizer_->current_partition().second);
+  frame_->set_check_end(false);
 }
 
 void OpenSpaceTrajectoryProvider::ReuseLastFrameResult(
