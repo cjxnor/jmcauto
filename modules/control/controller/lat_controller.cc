@@ -388,7 +388,7 @@ Status LatController::ComputeControlCommand(
   AINFO << "steer_angle_feedforward = " << steer_angle_feedforward ;
   // Clamp the steer angle to -100.0 to 100.0
   double steer_angle = common::math::Clamp(
-      steer_angle_feedback + steer_angle_feedforward, -108.0, 108.0);
+      steer_angle_feedback + steer_angle_feedforward, -120.0, 120.0);
 //if(VehicleStateProvider::instance()->gear() == canbus::Chassis::GEAR_REVERSE){ 
 //  steer_angle = common::math::Clamp(
 //      steer_angle_feedback , -100.0, 100.0);
@@ -721,18 +721,17 @@ void LatController::ComputeLateralErrors(
      lateral_error =cos_target_heading * dy - sin_target_heading * dx;
      AINFO << "cos_target_heading =" << cos_target_heading << ",sin_target_heading = " << sin_target_heading ;
      AINFO << "dx = " << dx << ",dy = " << dy << ",lateral_error =" << lateral_error ;
+     if(std::fabs(lateral_error < 0.18)){
+          lateral_error = 0.0 ;
+           ADEBUG <<"Limited lateral error" ;
+          }
+
      debug->set_lateral_error(lateral_error);
      debug->set_ref_heading(target_point.path_point().theta());
      heading_error = common::math::NormalizeAngle(theta - debug->ref_heading());
      debug->set_heading_error(heading_error);
      debug->set_curvature(target_point.path_point().kappa());//参考曲率
      if(VehicleStateProvider::instance()->gear() ==canbus::Chassis::GEAR_REVERSE){
-         
-    //     double curvature = heading_error /std::sqrt((x - target_point.path_point().x())*(x - target_point.path_point().x())+(y - target_point.path_point().y())*(y - target_point.path_point().y()));
-         if(std::fabs(lateral_error < 0.18)){
-                lateral_error = 0.0 ;
-                ADEBUG <<"Limited lateral error" ;
-          }
          debug->set_lateral_error(lateral_error);
          debug->set_ref_heading(common::math::NormalizeAngle(target_point.path_point().theta()+M_PI));
 
@@ -742,17 +741,17 @@ void LatController::ComputeLateralErrors(
     }
       ADEBUG << "vehile_theta " << theta ;
 	    ADEBUG << "target_theta " << debug->ref_heading() ;
-  if(VehicleStateProvider::instance()->gear() ==canbus::Chassis::GEAR_REVERSE ){
-       double kappa_diff = 0.0 ;
-       kappa_diff = debug->curvature() - previous_kappa;
-       ADEBUG << "kappa " << debug->curvature() << "previous_kappa " << previous_kappa << " kappa_diff " << kappa_diff ;
+//  if(VehicleStateProvider::instance()->gear() ==canbus::Chassis::GEAR_REVERSE ){
+//       double kappa_diff = 0.0 ;
+//       kappa_diff = debug->curvature() - previous_kappa;
+//       ADEBUG << "kappa " << debug->curvature() << "previous_kappa " << previous_kappa << " kappa_diff " << kappa_diff ;
 //       kappa_diff = common::math::Clamp(kappa_diff,-0.05,0.05);
-      if (debug->curvature() > -0.04 && debug->curvature() < 0 ) {
-         kappa_diff = 0.0 ;
-         ADEBUG << "Limited finnal point kappa";
+//      if (debug->curvature() > -0.04 && debug->curvature() < 0 ) {
+//         kappa_diff = 0.0 ;
+//         ADEBUG << "Limited finnal point kappa";
    //   debug->set_curvature(0.01*target_point.path_point().kappa());
-    }
-  }
+//    }
+//  }
   previous_kappa = debug->curvature() ;
   ADEBUG << "curvature " << debug->curvature() ;
 // Estimate the heading error with look-ahead/look-back windows as feedback

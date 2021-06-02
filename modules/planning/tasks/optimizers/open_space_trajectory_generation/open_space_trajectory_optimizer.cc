@@ -80,6 +80,9 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
 
     //NEW ADD
   auto* previous_frame = FrameHistory::Instance()->Latest();
+  if(previous_frame == nullptr){
+    return Status(ErrorCode::OK, "previous frame is nullptr");
+  }
   if(!optimized_trajectory_.empty() && !previous_frame->open_space_info().fallback_flag() && !previous_frame->check_end()){
     //is_first_ = true;
     return Status::OK();
@@ -99,10 +102,10 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
   }
 
   if(previous_frame->check_end() && !is_first_){
-     int current_indix;
-     current_indix = previous_frame->current_partitioned().first;
+     int current_indix = 0;
+     //current_indix = previous_frame->current_partitioned().first;
      current_partition_.second = false;
-     if(current_indix > partition_trajectories_.size() - 1){
+     if(previous_frame->current_partitioned().first >= partition_trajectories_.size() - 1){
        current_indix = partition_trajectories_.size() - 1;
      }
      ADEBUG << "current_indix:" << current_indix;

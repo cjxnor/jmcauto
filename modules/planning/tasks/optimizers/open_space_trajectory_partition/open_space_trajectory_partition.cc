@@ -518,13 +518,13 @@ void OpenSpaceTrajectoryPartition::LoadTrajectoryPoint(
   *distance_s += (gear == canbus::Chassis::GEAR_REVERSE ? -1.0 : 1.0) *
                  (cur_pos_vec.DistanceTo(*last_pos_vec));
   *last_pos_vec = cur_pos_vec;
-  if(!frame_->is_last()){
+//  if(!frame_->is_last()){
     point->mutable_path_point()->set_kappa(std::tan(trajectory_point.steer()) /
                                          wheel_base_);
-  }else{
-    point->mutable_path_point()->set_kappa(std::tan(trajectory_point.steer()) /
-                                         wheel_base_);
-  }
+//  }else{
+//    point->mutable_path_point()->set_kappa(std::tan(trajectory_point.steer()) /
+//                                         wheel_base_)
+//  }
   //ADEBUG << "kappa:" << point->path_point().kappa();
   point->set_a(trajectory_point.a());
 }

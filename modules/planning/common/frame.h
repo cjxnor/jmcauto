@@ -158,9 +158,9 @@ class Frame {
 
   void set_second_parking(bool type){ second_parking_ = type; }
 
-  const bool is_last() const { return is_last_; }
+  //const bool is_last() const { return is_last_; }
 
-  void set_is_last(bool type){ is_last_ = type; }
+  //void set_is_last(bool type){ is_last_ = type; }
 
   std::pair<int, bool> current_partitioned ()const;
 
