@@ -200,7 +200,7 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
    if(trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE){
      speed_offset = 0.0 ;
 }
-   if (FLAGS_enable_speed_station_preview && trajectory_message_->gear() == canbus::Chassis::GEAR_DRIVE) {
+   if (FLAGS_enable_speed_station_preview ) {
      speed_controller_input = speed_offset + debug->preview_speed_error();
    } else {
      speed_controller_input = speed_offset + debug->speed_error();
@@ -250,11 +250,6 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
     debug->set_path_remain(1000);
     speed_cmd =speed_controller_offset + debug->preview_speed_reference();
     debug->set_is_full_stop(false) ;
-       //TODO
-//    if (speed_cmd < 3 && (debug->preview_kappa() > 0.03 || debug->preview_kappa() < -0.02) ){
-    //acceleration_cmd = 0.25 * acceleration_cmd ;
-//    AINFO << "Turnning ,speed_cmd = " << speed_cmd ;
-//   }
   }
   if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE && (!debug->is_full_stop())) {
     speed_cmd = std::fabs(speed_cmd);

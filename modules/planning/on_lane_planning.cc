@@ -142,7 +142,12 @@ Status OnLanePlanning::InitFrame(const uint32_t sequence_num,
     return Status(ErrorCode::PLANNING_ERROR, msg);
   }
   DCHECK_EQ(reference_lines.size(), segments.size());
-
+  //NEW 
+//  auto ref = reference_lines.begin();
+//  ADEBUG << "reference_lines.length:" << ref->Length();
+//  if(reference_lines.get(0).empty()){
+//    ADEBUG << "ref is empty";
+//  }
   auto forward_limit =
       hdmap::PncMap::LookForwardDistance(vehicle_state.linear_velocity());
 
@@ -245,7 +250,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
   }
   //ADEBUG << "last_routing_:" << last_routing_.ShortDebugString();
   //ADEBUG << "local_routing_:" << local_view_.routing->DebugString();
-
+  bool newrouting = false;
   if (util::IsDifferentRouting(last_routing_, *local_view_.routing)) {
     last_routing_ = *local_view_.routing;
     ADEBUG << "last_routing_:" << last_routing_.ShortDebugString();
@@ -253,6 +258,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
     PlanningContext::Instance()->mutable_planning_status()->Clear();
     reference_line_provider_->UpdateRoutingResponse(*local_view_.routing);
     planner_->Init(config_);
+    newrouting = true;
   }
 
   failed_to_update_reference_line =
@@ -336,7 +342,12 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
   }
 
 //callback change current status
-  if(frame_->parking_callback() && !failed_to_update_reference_line){
+  auto* previous_frame = FrameHistory::Instance()->Latest();
+  if(previous_frame != nullptr){
+    frame_->set_parking_callback(previous_frame->parking_callback());
+    frame_->set_callback_rerouting(previous_frame->callback_rerouting());
+  }
+  if(frame_->parking_callback() && newrouting && !failed_to_update_reference_line){
     frame_->set_callback_rerouting(true);
     frame_->set_parking_callback(false);
     frame_->set_parking_destination(false);

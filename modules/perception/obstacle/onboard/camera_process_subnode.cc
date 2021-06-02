@@ -264,6 +264,7 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
 
 void CameraProcessSubnode::ChassisCallback(
     const jmc_auto::canbus::Chassis &message) {
+  double timestamp = message.header().timestamp_sec();
   chassis_.CopyFrom(message);
   std::vector<std::shared_ptr<VisualObject>> objects;
   
@@ -321,14 +322,52 @@ void CameraProcessSubnode::ChassisCallback(
 
   for(size_t i= 0;i<obj_type.size();i++){
     std::shared_ptr<VisualObject> obj(new VisualObject);
-    //obj->type = obj_type[i];
-    obj->center.x() = obj_x[i];
-    obj->center.y() = obj_y[i];
-    obj->center.z() = 0;
+
+    if (obj_type[i] == 0){
+      obj->type = ObjectType::UNKNOWN;}
+      else if (obj_type[i] == 1){
+        obj->type = ObjectType::PEDESTRIAN;
+        obj->length = 0.5;
+        obj->width = 0.5;
+        obj->height = 1.7;}
+        else if (obj_type[i] == 2){
+          obj->type = ObjectType::VEHICLE;
+          obj->length = 4.6;
+          obj->width = 2.5;
+          obj->height = 1.5;}
+          else if (obj_type[i] == 3 || obj_type[i] == 4){
+            obj->type = ObjectType::BICYCLE;
+            obj->length = 1.5;
+            obj->width = 0.5;
+            obj->height = 1.7;}
+            else if (obj_type[i] == 5 || obj_type[i] == 6 || obj_type[i] == 7 || obj_type[i] == 8){
+              obj->type = ObjectType::UNKNOWN_UNMOVABLE;
+              obj->length = 0.3;
+              obj->width = 0.3;
+              obj->height = 0.5;}
+
+    if(obj->center.x()>2 || obj->center.x()<-2){
+      obj->direction = Eigen::Vector3d(1,0,0);
+      obj->theta = 0.0;
+      obj->center.x() = obj_x[i];
+      obj->center.y() = obj_y[i];
+      obj->center.z() = obj->height/2;
+    }
+    if(obj->center.x() >= -2 && obj->center.x() <= 2){
+      obj->direction = Eigen::Vector3d(1,0,0);
+      obj->theta = 0.0;
+      obj->center.x() = obj_x[i];
+      obj->center.y() = obj_y[i];
+      obj->center.z() = obj->height/2;
+    }
     ADEBUG << "tda2obj-x:" << obj_x[i] << "tda2obj-y:" << obj_y[i] << "type:" <<obj_type[i];
 
-    objects->push_back(obj);
+    objects.push_back(obj);
   }
+
+  std::shared_ptr<SensorObjects> out_objs(new SensorObjects);
+  out_objs->timestamp = timestamp;
+  VisualObjToSensorObj(objects, &out_objs);
   
 }
 

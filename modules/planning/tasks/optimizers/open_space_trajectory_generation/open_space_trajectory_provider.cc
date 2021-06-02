@@ -155,9 +155,11 @@ Status OpenSpaceTrajectoryProvider::Process() {
   if (FLAGS_enable_open_space_planner_thread) {
     ADEBUG << "Open space plan in multi-threads mode";
 
-    if (is_generation_thread_stop_) {
+    if (is_generation_thread_stop_ && !frame_->parking_callback()) {
       GenerateStopTrajectory(trajectory_data);
       return Status(ErrorCode::OK, "Parking finished");
+    }else{
+      is_generation_thread_stop_.store(false);
     }
 
     {
@@ -176,13 +178,22 @@ Status OpenSpaceTrajectoryProvider::Process() {
       data_ready_.store(true);
     }
 
+//    if(is_generation_thread_stop_ && IsDestination(vehicle_state, open_space_info.open_space_end_pose(),
+//            open_space_info.origin_heading())) {
+//      GenerateStopTrajectory(trajectory_data);
+//      return Status(ErrorCode::OK, "Parking finished");
+//    }else{
+//      is_generation_thread_stop_.store(false);
+//    }
+
     // Check vehicle state
     if (IsVehicleNearDestination(
             vehicle_state, open_space_info.open_space_end_pose(),
             open_space_info.origin_heading(), open_space_info.origin_point(),
             &end_pose_to_world)) {
       GenerateStopTrajectory(trajectory_data);
-      is_generation_thread_stop_.store(true);
+      //is_generation_thread_stop_.store(true);
+      frame_->mutable_open_space_info()->set_open_space_provider_success(false);
       return Status(ErrorCode::OK, "Vehicle is near to destination");
     }
 
@@ -312,6 +323,28 @@ void OpenSpaceTrajectoryProvider::GenerateTrajectoryThread() {
     }
   }
 }
+
+
+//bool OpenSpaceTrajectoryProvider::IsDestination(
+//    const common::VehicleState& vehicle_state,
+//    const std::vector<double>& end_pose, double rotate_angle) {
+//  CHECK_EQ(end_pose.size(), 4);
+//  Vec2d end_pose_to_world_frame = Vec2d(end_pose[0], end_pose[1]);
+//
+//  end_pose_to_world_frame.SelfRotate(rotate_angle);
+//  end_pose_to_world_frame += translate_origin;
+
+//  double end_theta_to_world_frame = end_pose[2];
+//  end_theta_to_world_frame += rotate_angle;
+
+//  double distance_to_vehicle =
+//      std::sqrt((vehicle_state.x() - end_pose_to_world_frame.x()) *
+//                    (vehicle_state.x() - end_pose_to_world_frame.x()) +
+//                (vehicle_state.y() - end_pose_to_world_frame.y()) *
+//                    (vehicle_state.y() - end_pose_to_world_frame.y()));
+//  return distance_to_vehicle < 1 ? true : false; 
+//
+//}
 
 bool OpenSpaceTrajectoryProvider::IsVehicleNearDestination(
     const common::VehicleState& vehicle_state,
@@ -508,7 +541,7 @@ void OpenSpaceTrajectoryProvider::LoadResult(
   trajectory_data->PrependTrajectoryPoints(
       frame_->open_space_info().stitching_trajectory_data());
   frame_->mutable_open_space_info()->set_open_space_provider_success(true);
-  frame_->set_is_last(open_space_trajectory_optimizer_->is_last());
+  //frame_->set_is_last(open_space_trajectory_optimizer_->is_last());
   frame_->set_current_partitioned(open_space_trajectory_optimizer_->current_partition().first, open_space_trajectory_optimizer_->current_partition().second);
   frame_->set_check_end(false);
 }
