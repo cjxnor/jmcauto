@@ -1,4 +1,4 @@
-control_period: 0.01
+control_period: 0.02
 trajectory_period: 0.1
 chassis_period: 0.01
 localization_period: 0.01
@@ -23,9 +23,9 @@ lat_controller_conf {
   mass_rl: 520
   mass_rr: 520
   eps: 0.1
-  matrix_q: 1.0
+  matrix_q: 0.1
   matrix_q: 0.0
-  matrix_q: 0.01
+  matrix_q: 1.0
   matrix_q: 0.1
   reverse_matrix_q: 13
   reverse_matrix_q: 0

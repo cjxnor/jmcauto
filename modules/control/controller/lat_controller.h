@@ -244,6 +244,7 @@ class LatController : public Controller {
   double steer_angle =0.0;
   double steering_angle = 0.0 ;
   double steer_angle_feedforward = 0.0 ;
+  double last_heading_error = 0.0 ;
   //double init_vehicle_y_ = 0.0;
 
   //double init_vehicle_heading_ = 0.0;

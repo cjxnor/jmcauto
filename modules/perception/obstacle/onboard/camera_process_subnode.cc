@@ -266,6 +266,7 @@ void CameraProcessSubnode::ChassisCallback(
     const jmc_auto::canbus::Chassis &message) {
   double timestamp = message.header().timestamp_sec();
   chassis_.CopyFrom(message);
+  ADEBUG << "chassis callback init";
   std::vector<std::shared_ptr<VisualObject>> objects;
   
   std::vector<size_t> obj_type;
@@ -347,14 +348,14 @@ void CameraProcessSubnode::ChassisCallback(
               obj->height = 0.5;}
 
     if(obj->center.x()>2 || obj->center.x()<-2){
-      obj->direction = Eigen::Vector3d(1,0,0);
+      obj->direction = Eigen::Vector3f(1.0f, 0.0f, 0.0f);
       obj->theta = 0.0;
       obj->center.x() = obj_x[i];
       obj->center.y() = obj_y[i];
       obj->center.z() = obj->height/2;
     }
     if(obj->center.x() >= -2 && obj->center.x() <= 2){
-      obj->direction = Eigen::Vector3d(1,0,0);
+      obj->direction = Eigen::Vector3f(1.0f, 0.0f, 0.0f);
       obj->theta = 0.0;
       obj->center.x() = obj_x[i];
       obj->center.y() = obj_y[i];
