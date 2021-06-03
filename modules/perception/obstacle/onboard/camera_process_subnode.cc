@@ -264,111 +264,111 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
 
 void CameraProcessSubnode::ChassisCallback(
     const jmc_auto::canbus::Chassis &message) {
-  double timestamp = message.header().timestamp_sec();
-  chassis_.CopyFrom(message);
-  ADEBUG << "chassis callback init";
-  std::vector<std::shared_ptr<VisualObject>> objects;
+  // double timestamp = message.header().timestamp_sec();
+  // chassis_.CopyFrom(message);
+  // ADEBUG << "chassis callback init";
+  // std::vector<std::shared_ptr<VisualObject>> objects;
   
-  std::vector<size_t> obj_type;
-  std::vector<size_t> obj_x;
-  std::vector<size_t> obj_y;
-  obj_type.push_back(chassis_.debug_oddataoutput01_46b().od_data0output_type());
-  obj_x.push_back(chassis_.debug_oddataoutput01_46b().od_data0output_x());
-  obj_y.push_back(chassis_.debug_oddataoutput01_46b().od_data0output_y());
-  obj_type.push_back(chassis_.debug_oddataoutput01_46b().od_data1output_type());
-  obj_x.push_back(chassis_.debug_oddataoutput01_46b().od_data1output_x());
-  obj_y.push_back(chassis_.debug_oddataoutput01_46b().od_data1output_y());
-  obj_type.push_back(chassis_.debug_oddataoutput23_46c().od_data2output_type());
-  obj_x.push_back(chassis_.debug_oddataoutput23_46c().od_data2output_x());
-  obj_y.push_back(chassis_.debug_oddataoutput23_46c().od_data2output_y());
-  obj_type.push_back(chassis_.debug_oddataoutput23_46c().od_data3output_type());
-  obj_x.push_back(chassis_.debug_oddataoutput23_46c().od_data3output_x());
-  obj_y.push_back(chassis_.debug_oddataoutput23_46c().od_data3output_y());
-  obj_type.push_back(chassis_.debug_oddataoutput45_46d().od_data4output_type());
-  obj_x.push_back(chassis_.debug_oddataoutput45_46d().od_data4output_x());
-  obj_y.push_back(chassis_.debug_oddataoutput45_46d().od_data4output_y());
-  obj_type.push_back(chassis_.debug_oddataoutput45_46d().od_data5output_type());
-  obj_x.push_back(chassis_.debug_oddataoutput45_46d().od_data5output_x());
-  obj_y.push_back(chassis_.debug_oddataoutput45_46d().od_data5output_y());
-  obj_type.push_back(chassis_.debug_oddataoutput67_46e().od_data6output_type());
-  obj_x.push_back(chassis_.debug_oddataoutput67_46e().od_data6output_x());
-  obj_y.push_back(chassis_.debug_oddataoutput67_46e().od_data6output_y());
-  obj_type.push_back(chassis_.debug_oddataoutput67_46e().od_data7output_type());
-  obj_x.push_back(chassis_.debug_oddataoutput67_46e().od_data7output_x());
-  obj_y.push_back(chassis_.debug_oddataoutput67_46e().od_data7output_y());
-  obj_type.push_back(chassis_.debug_oddataoutput89_46f().od_data8output_type());
-  obj_x.push_back(chassis_.debug_oddataoutput89_46f().od_data8output_x());
-  obj_y.push_back(chassis_.debug_oddataoutput89_46f().od_data8output_y());
-  obj_type.push_back(chassis_.debug_oddataoutput89_46f().od_data9output_type());
-  obj_x.push_back(chassis_.debug_oddataoutput89_46f().od_data9output_x());
-  obj_y.push_back(chassis_.debug_oddataoutput89_46f().od_data9output_y());
-  obj_type.push_back(chassis_.debug_oddataoutputab_45f().od_dataaoutput_type());
-  obj_x.push_back(chassis_.debug_oddataoutputab_45f().od_dataaoutput_x());
-  obj_y.push_back(chassis_.debug_oddataoutputab_45f().od_dataaoutput_y());
-  obj_type.push_back(chassis_.debug_oddataoutputab_45f().od_databoutput_type());
-  obj_x.push_back(chassis_.debug_oddataoutputab_45f().od_databoutput_x());
-  obj_y.push_back(chassis_.debug_oddataoutputab_45f().od_databoutput_y());
-  obj_type.push_back(chassis_.debug_oddataoutputcd_461().od_datacoutput_type());
-  obj_x.push_back(chassis_.debug_oddataoutputcd_461().od_datacoutput_x());
-  obj_y.push_back(chassis_.debug_oddataoutputcd_461().od_datacoutput_y());
-  obj_type.push_back(chassis_.debug_oddataoutputcd_461().od_datadoutput_type());
-  obj_x.push_back(chassis_.debug_oddataoutputcd_461().od_datadoutput_x());
-  obj_y.push_back(chassis_.debug_oddataoutputcd_461().od_datadoutput_y());
-  obj_type.push_back(chassis_.debug_oddataoutputef_462().od_dataeoutput_type());
-  obj_x.push_back(chassis_.debug_oddataoutputef_462().od_dataeoutput_x());
-  obj_y.push_back(chassis_.debug_oddataoutputef_462().od_dataeoutput_y());
-  obj_type.push_back(chassis_.debug_oddataoutputef_462().od_datafoutput_type());
-  obj_x.push_back(chassis_.debug_oddataoutputef_462().od_datafoutput_x());
-  obj_y.push_back(chassis_.debug_oddataoutputef_462().od_datafoutput_y());
+  // std::vector<size_t> obj_type;
+  // std::vector<size_t> obj_x;
+  // std::vector<size_t> obj_y;
+  // obj_type.push_back(chassis_.debug_oddataoutput01_46b().od_data0output_type());
+  // obj_x.push_back(chassis_.debug_oddataoutput01_46b().od_data0output_x());
+  // obj_y.push_back(chassis_.debug_oddataoutput01_46b().od_data0output_y());
+  // obj_type.push_back(chassis_.debug_oddataoutput01_46b().od_data1output_type());
+  // obj_x.push_back(chassis_.debug_oddataoutput01_46b().od_data1output_x());
+  // obj_y.push_back(chassis_.debug_oddataoutput01_46b().od_data1output_y());
+  // obj_type.push_back(chassis_.debug_oddataoutput23_46c().od_data2output_type());
+  // obj_x.push_back(chassis_.debug_oddataoutput23_46c().od_data2output_x());
+  // obj_y.push_back(chassis_.debug_oddataoutput23_46c().od_data2output_y());
+  // obj_type.push_back(chassis_.debug_oddataoutput23_46c().od_data3output_type());
+  // obj_x.push_back(chassis_.debug_oddataoutput23_46c().od_data3output_x());
+  // obj_y.push_back(chassis_.debug_oddataoutput23_46c().od_data3output_y());
+  // obj_type.push_back(chassis_.debug_oddataoutput45_46d().od_data4output_type());
+  // obj_x.push_back(chassis_.debug_oddataoutput45_46d().od_data4output_x());
+  // obj_y.push_back(chassis_.debug_oddataoutput45_46d().od_data4output_y());
+  // obj_type.push_back(chassis_.debug_oddataoutput45_46d().od_data5output_type());
+  // obj_x.push_back(chassis_.debug_oddataoutput45_46d().od_data5output_x());
+  // obj_y.push_back(chassis_.debug_oddataoutput45_46d().od_data5output_y());
+  // obj_type.push_back(chassis_.debug_oddataoutput67_46e().od_data6output_type());
+  // obj_x.push_back(chassis_.debug_oddataoutput67_46e().od_data6output_x());
+  // obj_y.push_back(chassis_.debug_oddataoutput67_46e().od_data6output_y());
+  // obj_type.push_back(chassis_.debug_oddataoutput67_46e().od_data7output_type());
+  // obj_x.push_back(chassis_.debug_oddataoutput67_46e().od_data7output_x());
+  // obj_y.push_back(chassis_.debug_oddataoutput67_46e().od_data7output_y());
+  // obj_type.push_back(chassis_.debug_oddataoutput89_46f().od_data8output_type());
+  // obj_x.push_back(chassis_.debug_oddataoutput89_46f().od_data8output_x());
+  // obj_y.push_back(chassis_.debug_oddataoutput89_46f().od_data8output_y());
+  // obj_type.push_back(chassis_.debug_oddataoutput89_46f().od_data9output_type());
+  // obj_x.push_back(chassis_.debug_oddataoutput89_46f().od_data9output_x());
+  // obj_y.push_back(chassis_.debug_oddataoutput89_46f().od_data9output_y());
+  // obj_type.push_back(chassis_.debug_oddataoutputab_45f().od_dataaoutput_type());
+  // obj_x.push_back(chassis_.debug_oddataoutputab_45f().od_dataaoutput_x());
+  // obj_y.push_back(chassis_.debug_oddataoutputab_45f().od_dataaoutput_y());
+  // obj_type.push_back(chassis_.debug_oddataoutputab_45f().od_databoutput_type());
+  // obj_x.push_back(chassis_.debug_oddataoutputab_45f().od_databoutput_x());
+  // obj_y.push_back(chassis_.debug_oddataoutputab_45f().od_databoutput_y());
+  // obj_type.push_back(chassis_.debug_oddataoutputcd_461().od_datacoutput_type());
+  // obj_x.push_back(chassis_.debug_oddataoutputcd_461().od_datacoutput_x());
+  // obj_y.push_back(chassis_.debug_oddataoutputcd_461().od_datacoutput_y());
+  // obj_type.push_back(chassis_.debug_oddataoutputcd_461().od_datadoutput_type());
+  // obj_x.push_back(chassis_.debug_oddataoutputcd_461().od_datadoutput_x());
+  // obj_y.push_back(chassis_.debug_oddataoutputcd_461().od_datadoutput_y());
+  // obj_type.push_back(chassis_.debug_oddataoutputef_462().od_dataeoutput_type());
+  // obj_x.push_back(chassis_.debug_oddataoutputef_462().od_dataeoutput_x());
+  // obj_y.push_back(chassis_.debug_oddataoutputef_462().od_dataeoutput_y());
+  // obj_type.push_back(chassis_.debug_oddataoutputef_462().od_datafoutput_type());
+  // obj_x.push_back(chassis_.debug_oddataoutputef_462().od_datafoutput_x());
+  // obj_y.push_back(chassis_.debug_oddataoutputef_462().od_datafoutput_y());
 
-  for(size_t i= 0;i<obj_type.size();i++){
-    std::shared_ptr<VisualObject> obj(new VisualObject);
+  // for(size_t i= 0;i<obj_type.size();i++){
+  //   std::shared_ptr<VisualObject> obj(new VisualObject);
 
-    if (obj_type[i] == 0){
-      obj->type = ObjectType::UNKNOWN;}
-      else if (obj_type[i] == 1){
-        obj->type = ObjectType::PEDESTRIAN;
-        obj->length = 0.5;
-        obj->width = 0.5;
-        obj->height = 1.7;}
-        else if (obj_type[i] == 2){
-          obj->type = ObjectType::VEHICLE;
-          obj->length = 4.6;
-          obj->width = 2.5;
-          obj->height = 1.5;}
-          else if (obj_type[i] == 3 || obj_type[i] == 4){
-            obj->type = ObjectType::BICYCLE;
-            obj->length = 1.5;
-            obj->width = 0.5;
-            obj->height = 1.7;}
-            else if (obj_type[i] == 5 || obj_type[i] == 6 || obj_type[i] == 7 || obj_type[i] == 8){
-              obj->type = ObjectType::UNKNOWN_UNMOVABLE;
-              obj->length = 0.3;
-              obj->width = 0.3;
-              obj->height = 0.5;}
+  //   if (obj_type[i] == 0){
+  //     obj->type = ObjectType::UNKNOWN;}
+  //     else if (obj_type[i] == 1){
+  //       obj->type = ObjectType::PEDESTRIAN;
+  //       obj->length = 0.5;
+  //       obj->width = 0.5;
+  //       obj->height = 1.7;}
+  //       else if (obj_type[i] == 2){
+  //         obj->type = ObjectType::VEHICLE;
+  //         obj->length = 4.6;
+  //         obj->width = 2.5;
+  //         obj->height = 1.5;}
+  //         else if (obj_type[i] == 3 || obj_type[i] == 4){
+  //           obj->type = ObjectType::BICYCLE;
+  //           obj->length = 1.5;
+  //           obj->width = 0.5;
+  //           obj->height = 1.7;}
+  //           else if (obj_type[i] == 5 || obj_type[i] == 6 || obj_type[i] == 7 || obj_type[i] == 8){
+  //             obj->type = ObjectType::UNKNOWN_UNMOVABLE;
+  //             obj->length = 0.3;
+  //             obj->width = 0.3;
+  //             obj->height = 0.5;}
 
-    if(obj->center.x()>2 || obj->center.x()<-2){
-      obj->direction = Eigen::Vector3f(1.0f, 0.0f, 0.0f);
-      obj->theta = 0.0;
-      obj->center.x() = obj_x[i];
-      obj->center.y() = obj_y[i];
-      obj->center.z() = obj->height/2;
-    }
-    if(obj->center.x() >= -2 && obj->center.x() <= 2){
-      obj->direction = Eigen::Vector3f(1.0f, 0.0f, 0.0f);
-      obj->theta = 0.0;
-      obj->center.x() = obj_x[i];
-      obj->center.y() = obj_y[i];
-      obj->center.z() = obj->height/2;
-    }
-    ADEBUG << "tda2obj-x:" << obj_x[i] << "tda2obj-y:" << obj_y[i] << "type:" <<obj_type[i];
+  //   if(obj->center.x()>2 || obj->center.x()<-2){
+  //     obj->direction = Eigen::Vector3f(1.0f, 0.0f, 0.0f);
+  //     obj->theta = 0.0;
+  //     obj->center.x() = obj_x[i];
+  //     obj->center.y() = obj_y[i];
+  //     obj->center.z() = obj->height/2;
+  //   }
+  //   if(obj->center.x() >= -2 && obj->center.x() <= 2){
+  //     obj->direction = Eigen::Vector3f(1.0f, 0.0f, 0.0f);
+  //     obj->theta = 0.0;
+  //     obj->center.x() = obj_x[i];
+  //     obj->center.y() = obj_y[i];
+  //     obj->center.z() = obj->height/2;
+  //   }
+  //   ADEBUG << "tda2obj-x:" << obj_x[i] << "tda2obj-y:" << obj_y[i] << "type:" <<obj_type[i];
 
-    objects.push_back(obj);
-  }
+  //   objects.push_back(obj);
+  // }
 
-  std::shared_ptr<SensorObjects> out_objs(new SensorObjects);
-  out_objs->timestamp = timestamp;
-  VisualObjToSensorObj(objects, &out_objs);
+  // std::shared_ptr<SensorObjects> out_objs(new SensorObjects);
+  // out_objs->timestamp = timestamp;
+  // VisualObjToSensorObj(objects, &out_objs);
   
 }
 
