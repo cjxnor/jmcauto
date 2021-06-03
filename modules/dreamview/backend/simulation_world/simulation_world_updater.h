@@ -33,6 +33,7 @@
 #include "modules/dreamview/backend/sim_control/sim_control.h"
 #include "modules/dreamview/backend/simulation_world/simulation_world_service.h"
 #include "modules/routing/proto/poi.pb.h"
+#include "modules/common/proto/geometry.pb.h"
 
 /**
  * @namespace jmc_auto::dreamview

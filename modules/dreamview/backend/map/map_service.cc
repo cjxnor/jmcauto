@@ -237,6 +237,7 @@ void MapService::CollectMapElementIds(const PointENU &point, double radius,
     AERROR << "Failed to get parking spaces from sim_map.";
   }
   ExtractIds(parking_spaces, ids->mutable_parking_space());
+  //AWARN << "The parking_spaces is: " << parking_spaces;
 }
 
 Map MapService::RetrieveMapElements(const MapElementIds &ids) const {
@@ -407,6 +408,7 @@ bool MapService::CreatePathsFromRouting(const RoutingResponse &routing,
   for (const auto &road : routing.road()) {
     for (const auto &passage_region : road.passage()) {
       // Each passage region in a road forms a path
+      // 每一个在路上的过道区域组成路线
       if (!AddPathFromPassageRegion(passage_region, paths)) {
         return false;
       }

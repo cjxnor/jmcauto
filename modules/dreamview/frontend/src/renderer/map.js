@@ -80,6 +80,8 @@ export default class Map {
     }
 
     addLaneMesh(laneType, points) {
+        //console.log("your addlaneMesh points is: ");
+        //console.log(points);
         switch (laneType) {
             case "DOTTED_YELLOW":
                 return drawDashedLineFromPoints(
@@ -113,7 +115,8 @@ export default class Map {
 
     addLane(lane, coordinates, scene) {
         const drewObjects = [];
-
+        //console.log("your addlane coordinates is: ");
+        //console.log(coordinates);
         const centralLine = lane.centralCurve.segment;
         centralLine.forEach(segment => {
             const points = coordinates.applyOffsetToArray(segment.lineSegment.point);
@@ -121,13 +124,23 @@ export default class Map {
                 drawSegmentsFromPoints(points, colorMapping.GREEN, 1, 1, false);
             scene.add(centerLine);
             drewObjects.push(centerLine);
+            //console.log("your addlane points is: ");
+            //console.log(points);
         });
 
         const rightLaneType = lane.rightBoundary.boundaryType[0].types[0];
         if (!lane.rightBoundary.virtual || rightLaneType !== "DOTTED_WHITE") {
             // TODO: this is a temp. fix for repeated boundary types.
             lane.rightBoundary.curve.segment.forEach((segment, index) => {
+//point为地图lane的数据点
+//将所有的点都转换到由车辆为起点，元素点为终点的向量
                 const points = coordinates.applyOffsetToArray(segment.lineSegment.point);
+                //console.log("your segment.lineSegment.point is: ");
+                //console.log(segment.lineSegment.point);
+                //console.log("your rightlanetype is: ");
+                //console.log(points);
+                //console.log("lane.rightBoundary.curve.segment is: ");
+                //console.log(lane.rightBoundary.curve.segment);
                 const boundary = this.addLaneMesh(rightLaneType, points);
                 scene.add(boundary);
                 drewObjects.push(boundary);
@@ -143,6 +156,8 @@ export default class Map {
                 drewObjects.push(boundary);
             });
         }
+        //console.log("your drewObjects is: ");
+        //console.log(drewObjects);
 
         return drewObjects;
     }
@@ -411,10 +426,10 @@ export default class Map {
         this.data = newData;
     }
 
-    // I do not want to do premature optimization either. Should the
-    // performance become an issue, all the diff should be done at the server
+    // I do not want to do premature(预先) optimization either. Should the
+    // performance become an issue, all the diff（差分、差异） should be done at the server
     // side. This also means that the server should maintain a state of
-    // (possibly) visible elements, presummably in the global store.
+    // (possibly) visible elements, presummably（大概、推测） in the global store.
     appendMapData(newData, coordinates, scene) {
         // Note: drawing order matter since "stopSign" and "signal" are dependent on "overlap"
         const kinds = ["overlap", "lane", "junction", "road",
@@ -432,6 +447,7 @@ export default class Map {
                 switch (kind) {
                     case "lane":
                         const lane = newData[kind][i];
+                        //assign(target, source),将源对象的属性和值赋给目标对象，合并对象，返回新的对象
                         this.data[kind].push(Object.assign(newData[kind][i], {
                             drewObjects: this.addLane(lane, coordinates, scene)
                         }));

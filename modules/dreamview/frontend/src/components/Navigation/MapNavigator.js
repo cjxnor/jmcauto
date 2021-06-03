@@ -273,6 +273,10 @@ class MapNavigator {
                     ? this.routingRequestPoints[0]
                     : this.mapAdapter.getMarkerPosition(this.vehicleMarker);
             const end = this.routingRequestPoints[this.routingRequestPoints.length - 1];
+            console.log("Your data is: ");
+            console.log(this.routingRequestPoints);
+            console.log(start);
+            console.log(end);
             this.routingRequestPoints = [];
 
             this.requestRoute(start.lat, start.lng, end.lat, end.lng);

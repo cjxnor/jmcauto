@@ -26,9 +26,10 @@ export default class HMI {
     @observable moduleStatus = observable.map();
     @observable hardwareStatus = observable.map();
     @observable enableStartAuto = false;
+    @observable enablePause = false;
 
     displayName = {};
-    utmZoneId = 10;
+    utmZoneId = 50;
     // utterance = window.speechSynthesis ? new SpeechSynthesisUtterance() : null;
     @observable dockerImage = 'unknown';
 
@@ -108,6 +109,7 @@ export default class HMI {
 
     @action update(world) {
         this.enableStartAuto = world.engageAdvice === "READY_TO_ENGAGE";
+        this.enablePause = world.autoDrivingCar.disengageType === "DISENGAGE_NONE";
     }
 
     updateVehicleParam(vehicleParam) {

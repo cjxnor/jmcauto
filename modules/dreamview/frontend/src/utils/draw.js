@@ -33,6 +33,10 @@ export function drawDashedLineFromPoints(
 
     const path = new THREE.Path();
     const geometry = path.createGeometry(points);
+    console.log("your points is: ");
+    console.log(points);
+    console.log("your geometry is: ");
+    console.log(geometry);
     geometry.computeLineDistances();
     const material = new THREE.LineDashedMaterial({
         color: color,

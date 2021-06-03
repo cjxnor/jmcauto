@@ -56,12 +56,14 @@ void HMI::RegisterMessageHandlers() {
   websocket_->RegisterConnectionReadyHandler(
       [this](WebSocketHandler::Connection *conn) {
         const auto &config = HMIWorker::instance()->GetConfig();
+        //发送当前HMIConfig数据给前端，以json格式
         websocket_->SendData(
             conn, JsonUtil::ProtoToTypedJson("HMIConfig", config).dump());
 
         {
           RLock rlock(HMIWorker::instance()->GetStatusMutex());
           const auto &status = HMIWorker::instance()->GetStatus();
+          //发送HMIStatus数据给前端，以Json格式
           websocket_->SendData(
               conn, JsonUtil::ProtoToTypedJson("HMIStatus", status).dump());
         }
@@ -136,6 +138,8 @@ void HMI::RegisterMessageHandlers() {
         // json should contain {new_mode: "DrivingModeName"}.
         // DrivingModeName should be one of canbus::Chassis::DrivingMode.
         // For now it is either COMPLETE_MANUAL or COMPLETE_AUTO_DRIVE.
+        AERROR << "Your Json is: " << json;
+        AERROR << "Your conn is" << conn;
         std::string new_mode;
         if (JsonUtil::GetStringFromJson(json, "new_mode", &new_mode)) {
           Chassis::DrivingMode mode;
@@ -148,6 +152,29 @@ void HMI::RegisterMessageHandlers() {
           AERROR << "Truncated ChangeDrivingMode request.";
         }
       });
+
+  //将暂停/继续功能推送给后端，将消息通过pad发送出去
+/*  websocket_->RegisterMessageHandler(
+      "ChangeDrivingAction",
+      [this](const Json &json, WebSocketHandler::Connection *conn) {
+        // json should contain {new_mode: "DrivingModeName"}.
+        // DrivingModeName should be one of canbus::Chassis::DrivingMode.
+        // For now it is either COMPLETE_MANUAL or COMPLETE_AUTO_DRIVE.
+        AERROR << "Your Json is: " << json;
+        AERROR << "Your conn is" << conn;
+        std::string new_mode;
+        if (JsonUtil::GetStringFromJson(json, "new_mode", new_mode)) {
+          std::string mode;
+          mode = new_mode;
+          if(mode == "Pause" || "Keepon"){
+            HMIWorker::ChangeToDrivingAction(mode);
+          } else {
+            AERROR << "Unknown driving action " << new_mode;
+          }
+        } else {
+          AERROR << "Truncated ChangeDrivingAction request.";
+        }
+      });*/
 
   // HMI client asks for changing map.
   HMIWorker::instance()->RegisterChangeMapHandler(
@@ -163,6 +190,8 @@ void HMI::RegisterMessageHandlers() {
       [this](const Json &json, WebSocketHandler::Connection *conn) {
         // json should contain {new_map: "MapName"}.
         // MapName should be a key of config_.available_maps.
+        AWARN << "Your changemap Json is " << json;
+        AWARN << "Your changemap conn is" << conn;
         std::string new_map;
         if (JsonUtil::GetStringFromJson(json, "new_map", &new_map)) {
           HMIWorker::instance()->ChangeToMap(new_map);
@@ -183,6 +212,8 @@ void HMI::RegisterMessageHandlers() {
       [this](const Json &json, WebSocketHandler::Connection *conn) {
         // json should contain {new_vehicle: "VehicleName"}.
         // VehicleName should be a key of config_.available_vehicles.
+        AWARN << "Your changemap Json is " << json;
+        AWARN << "Your changemap conn is" << conn;
         std::string new_vehicle;
         if (JsonUtil::GetStringFromJson(json, "new_vehicle", &new_vehicle)) {
           HMIWorker::instance()->ChangeToVehicle(new_vehicle);

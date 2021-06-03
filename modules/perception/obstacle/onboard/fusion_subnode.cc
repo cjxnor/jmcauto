@@ -29,6 +29,7 @@
 #include "modules/perception/onboard/event_manager.h"
 #include "modules/perception/onboard/shared_data_manager.h"
 #include "modules/perception/onboard/subnode_helper.h"
+#include "modules/perception/obstacle/camera/common/visual_object.h"
 
 namespace jmc_auto {
 namespace perception {
@@ -473,7 +474,7 @@ void FusionSubnode::OnChassis(const Chassis &chassis) {
   double timestamp = chassis.header().timestamp_sec();
   chassis_.CopyFrom(chassis);
   ADEBUG << "chassis callback init";
-  //std::vector<std::shared_ptr<VisualObject>> objects;
+  std::vector<std::shared_ptr<VisualObject>> objects;
   
   std::vector<size_t> obj_type;
   std::vector<size_t> obj_x;
@@ -528,7 +529,7 @@ void FusionSubnode::OnChassis(const Chassis &chassis) {
   obj_y.push_back(chassis_.debug_oddataoutputef_462().od_datafoutput_y());
 
   for(size_t i= 0;i<obj_type.size();i++){
-    /*std::shared_ptr<VisualObject> obj(new VisualObject);
+    std::shared_ptr<VisualObject> obj(new VisualObject);
 
     if (obj_type[i] == 0){
       obj->type = ObjectType::UNKNOWN;}
@@ -566,10 +567,10 @@ void FusionSubnode::OnChassis(const Chassis &chassis) {
       obj->center.x() = obj_x[i];
       obj->center.y() = obj_y[i];
       obj->center.z() = obj->height/2;
-    }*/
+    }
     ADEBUG << "tda2obj-x:" << obj_x[i] << "tda2obj-y:" << obj_y[i] << "type:" <<obj_type[i];
 
-    //objects.push_back(obj);
+    objects.push_back(obj);
   }
 
   /*std::shared_ptr<SensorObjects> out_objs(new SensorObjects);

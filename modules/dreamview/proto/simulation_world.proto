@@ -217,7 +217,7 @@ message SimulationWorld {
   // 红绿灯状态。Traffic light status
   optional Object traffic_signal = 5;
 
-  // 路由路径。Routing paths
+  // routing坐标点。Routing paths
   repeated RoutePath route_path = 6;
   // 最新路由时间戳。Timestamp of latest routing
   optional double routing_time = 7;

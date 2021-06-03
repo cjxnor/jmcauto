@@ -51,7 +51,7 @@ namespace dreamview {
  * @brief This is a major component of the Simulation backend, which
  * maintains a SimulationWorld object and keeps updating it. The SimulationWorld
  * represents the most up-to-date information about all the objects
- * in the emulated world, including the car, the planning trajectory, etc.
+ * in the emulated world(仿真世界), including the car, the planning trajectory, etc.更新仿真世界中用到的数据
  * NOTE: This class is not thread-safe.
  */
 class SimulationWorldService {
@@ -63,23 +63,24 @@ class SimulationWorldService {
   /**
    * @brief Constructor of SimulationWorldService.
    * @param map_service the pointer of MapService.
-   * @param routing_from_file whether to read initial routing from file.
+   * @param routing_from_file whether to read initial routing from file. 从routing.proto中读取初始的routing数据
    */
   SimulationWorldService(const MapService *map_service,
                          bool routing_from_file = false);
   ~SimulationWorldService();
 
   /**
-   * @brief Get a read-only view of the SimulationWorld.
+   * @brief Get a read-only view of the SimulationWorld. world_是simulationWorld
+   * 的常量引用
    * @return Constant reference to the SimulationWorld object.
    */
   inline const SimulationWorld &world() const { return world_; }
 
-  /**
+  /** 离线DV使用
    * @brief Returns the json representation of the SimulationWorld object.
    *        This is a public API used by offline dreamview.
    * @param radius the search distance from the current car location
-   * @return Json object equivalence of the SimulationWorld object.
+   * @return Json object equivalence（对等的、等价的） of the SimulationWorld object.
    */
   nlohmann::json GetUpdateAsJson(double radius) const;
 
@@ -89,6 +90,7 @@ class SimulationWorldService {
    * @param sim_world output of binary format sim_world string.
    * @param sim_world_with_planning_data output of binary format sim_world
    * string with planning_data.
+   将simword数据序列化成字符串格式
    */
   void GetWireFormatString(double radius, std::string *sim_world,
                            std::string *sim_world_with_planning_data);
@@ -98,6 +100,7 @@ class SimulationWorldService {
    * within the given radius from the car.
    * @param radius the search distance from the current car location
    * @return Json object that contains mapElementIds and mapHash.
+   * 获取地图周边的地图元素
    */
   nlohmann::json GetMapElements(double radius) const;
 
@@ -242,9 +245,11 @@ class SimulationWorldService {
 
   // The underlying SimulationWorld object, owned by the
   // SimulationWorldService instance.
+  // 在实现中有simulationworld类的封装
   SimulationWorld world_;
 
   // Downsampled route paths to be rendered in frontend.
+  // 前端要画的routePath
   std::vector<RoutePath> route_paths_;
 
   // The handle of MapService, not owned by SimulationWorldService.

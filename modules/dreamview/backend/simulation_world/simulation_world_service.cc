@@ -117,6 +117,7 @@ double CalculateAcceleration(const Point3D &acceleration,
   return std::signbit(projection) ? -magnitude : magnitude;
 }
 
+//驾驶模式判断
 Object::DisengageType DeduceDisengageType(const Chassis &chassis) {
   if (chassis.error_code() != Chassis::NO_ERROR) {
     return Object::DISENGAGE_CHASSIS_ERROR;
@@ -137,7 +138,7 @@ Object::DisengageType DeduceDisengageType(const Chassis &chassis) {
       return Object::DISENGAGE_UNKNOWN;
   }
 }
-
+//挡位判断
 Object::DisengageTypegear DeduceDisengageTypegear(const Chassis &chassis) {
   if (chassis.error_code() != Chassis::NO_ERROR) {
     return Object::GEAR_CHASSIS_ERROR;

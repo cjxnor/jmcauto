@@ -13,14 +13,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  *****************************************************************************/
-
+#include <typeinfo>
 #include "modules/dreamview/backend/simulation_world/simulation_world_updater.h"
-
 #include "google/protobuf/util/json_util.h"
 #include "modules/common/util/json_util.h"
 #include "modules/common/util/map_util.h"
 #include "modules/dreamview/backend/common/dreamview_gflags.h"
 #include "modules/map/hdmap/hdmap_util.h"
+#include "modules/common/proto/geometry.pb.h"
 
 namespace jmc_auto {
 namespace dreamview {
@@ -35,6 +35,8 @@ using jmc_auto::routing::RoutingRequest;
 using Json = nlohmann::json;
 using google::protobuf::util::JsonStringToMessage;
 using google::protobuf::util::MessageToJsonString;
+using jmc_auto::common::PointENU;
+using jmc_auto::control::DrivingAction;
 
 SimulationWorldUpdater::SimulationWorldUpdater(WebSocketHandler *websocket,
                                                WebSocketHandler *map_ws,
@@ -154,6 +156,26 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
         }
       });
 
+//对召唤指令通过topic发送出去
+  websocket_->RegisterMessageHandler(
+      "SendSummonRequest",
+      [this](const Json &json, WebSocketHandler::Connection *conn) {
+        auto start = json["start"];
+        auto end = json["end"];
+        
+        control::PadMessage pad;
+        pad.set_action(DrivingAction::SUMMON);
+        pad.mutable_point() -> mutable_start() -> set_x(start["x"]);
+        pad.mutable_point() -> mutable_start() -> set_y(start["y"]);
+        pad.mutable_point() -> mutable_end() -> set_x(end["x"]);
+        pad.mutable_point() -> mutable_end() -> set_y(start["y"]);
+        AWARN << "your star[x] is: " << start["x"];
+        AdapterManager::FillPadHeader("HMI", &pad);
+        AdapterManager::PublishPad(pad);
+        AINFO << "send Pad Msg:" << pad.DebugString();
+        return;
+      });
+
   websocket_->RegisterMessageHandler(
       "RequestSimulationWorld",
       [this](const Json &json, WebSocketHandler::Connection *conn) {
@@ -181,6 +203,9 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
           AWARN << "update size is too big:" << to_send.size();
           return;
         }
+        AWARN_EVERY(100) << "The to_send data is" << to_send;
+        AWARN_EVERY(100) << "The simulation_world_ is" << simulation_world_;
+        //simulationWorld是以二进制数据发送给前端
         websocket_->SendBinaryData(conn, to_send, true);
       });
 
@@ -189,6 +214,7 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
       [this](const Json &json, WebSocketHandler::Connection *conn) {
         Json response = sim_world_service_.GetRoutePathAsJson();
         response["type"] = "RoutePath";
+        //RoutePath是以Json格式发送给前端
         websocket_->SendData(conn, response.dump());
       });
 

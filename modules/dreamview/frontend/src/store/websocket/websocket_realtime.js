@@ -2,6 +2,9 @@ import STORE from "store";
 import RENDERER from "renderer";
 import MAP_NAVIGATOR from "components/Navigation/MapNavigator";
 import Worker from 'utils/webworker.js';
+import { UTMToWGS84 } from "utils/coordinate_converter";
+import { WGS84ToUTM } from "utils/coordinate_converter";
+
 
 export default class RosWebSocketEndpoint {
     constructor(serverAddr) {
@@ -15,50 +18,76 @@ export default class RosWebSocketEndpoint {
         this.routingTime = undefined;
         this.currentMode = null;
         this.worker = new Worker();
+        //开子线程
     }
 
     initialize() {
         try {
             this.websocket = new WebSocket(this.serverAddr);
+//console.log(this.serverAddr);
             this.websocket.binaryType = "arraybuffer";
+            //定义收到的数据类型为二进制数据，建立连接之后修改传输类型，以字符数组形式进行数据传输。前端和后端双向(看代码应该是客户端收到了二进制数据数组)
         } catch (error) {
-            console.error("Failed to establish a connection: " + error);
+            //console.error("Failed to establish a connection: " + error);
             setTimeout(() => {
                 this.initialize();
             }, 1000);
             return;
         }
         this.websocket.onmessage = event => {
+            //event里包含后端推送的数据
+            //console.log("your eventdata is: ");
+            //console.log(typeof(eventdata));
+            //console.log(event.data);
             this.worker.postMessage({
+                //主线程给子线程发送信息，data在event事件中
                 source: 'realtime',
                 data: event.data,
             });
         };
+//主线程接收来自子线程的消息
         this.worker.onmessage = event => {
             const message = event.data;
             switch (message.type) {
+                //HMI在连接建立的时候就会主动推送消息给前端
                 case "HMIConfig":
-                    console.log("your hmiconfig is: ");
-                    console.log(message);
                     STORE.hmi.initialize(message.data);
+                    const utmCoordinates1 = WGS84ToUTM(115.86572968778337, 28.523151264797558);
+                    console.log("your utmCoordinates 1 is: ");
+                    console.log(utmCoordinates1);
+                    const utmCoordinates2 = WGS84ToUTM(115.86572968778337, 28.521828548974938);
+                    console.log("your utmCoordinates 2 is: ");
+                    console.log(utmCoordinates2);
+                    const utmCoordinates3 = WGS84ToUTM(115.8687955366087, 28.523151264797558);
+                    console.log("your utmCoordinates 3 is: ");
+                    console.log(utmCoordinates3);
+                    const utmCoordinates4 = WGS84ToUTM(115.8687955366087, 28.521828548974938);
+                    console.log("your utmCoordinates 4 is: ");
+                    console.log(utmCoordinates4);
+                    /*const gpsCoordinates = UTMToWGS84(389097.97326212015, 3155574.32627556);
+                    console.log("your gpsCoordinates is: ");
+                    console.log(gpsCoordinates);*/
+                    //console.log("your hmiconfig is: ");
+                    //console.log(typeof(message));
+                    //console.log(message);
                     break;
                 case "HMIStatus":
-                    console.log("your hmistatus is: ");
-                    console.log(message);
                     STORE.hmi.updateStatus(message.data);
                     RENDERER.updateGroundImage(STORE.hmi.currentMap);
+                    //console.log("your hmistatus is: ");
+                    //console.log(message);
                     break;
                 case "VehicleParam":
-                    console.log("your Vehicleparam is: ");
-                    console.log(message);
                     STORE.hmi.updateVehicleParam(message.data);
+                    //console.log("your vehicleparam is: ");
+                    //console.log(message);
                     break;
                 case "SimControlStatus":
                     STORE.setOptionStatus('simControlEnabled', message.enabled);
                     break;
                 case "SimWorldUpdate":
-                    console.log("your simworldupdate is: ");
-                    console.log(message);
+                    //console.log("your simworldupdate is: ");
+                    //console.log(message);
                     this.checkMessage(message);
 
                     const updateCoordination = (this.currentMode !== STORE.hmi.currentMode);
@@ -102,19 +131,20 @@ export default class RosWebSocketEndpoint {
                         this.requestRoutePath();
                         this.routingTime = message.routingTime;
                     }
-                    console.log("your message is: ");
-                    console.log(message);
                     break;
                 case "MapElementIds":
                     RENDERER.updateMapIndex(message.mapHash,
                             message.mapElementIds, message.mapRadius);
+                    console.log("your MapElementIds is : ");
+                    console.log(message.mapElementIds);
                     break;
                 case "DefaultEndPoint":
                     STORE.routeEditingManager.updateDefaultRoutingEndPoint(message);
                     break;
                 case "RoutePath":
                     RENDERER.updateRouting(message.routingTime, message.routePath);
-                    console.log("your routePath data is: ");
+                    console.log("your routePath is: ");
+                    console.log(message);
                     console.log(message.routePath);
                     break;
             }
@@ -124,7 +154,7 @@ export default class RosWebSocketEndpoint {
             this.initialize();
         };
 
-        // Request simulation world every 100ms.
+        // Request simulation world every 100ms.每100ms向后端请求RequestSimulationWorld类型数据
         clearInterval(this.timer);
         this.timer = setInterval(() => {
             if (this.websocket.readyState === this.websocket.OPEN) {
@@ -136,6 +166,8 @@ export default class RosWebSocketEndpoint {
 
                 const requestPlanningData = STORE.options.showPNCMonitor;
                 this.websocket.send(JSON.stringify({
+                    //有请求，就会有响应，后端根据请求类型，调取相应的注册函数，发送相应的
+                    //数据, planning的值为查看PNC面板
                     type : "RequestSimulationWorld",
                     planning : requestPlanningData,
                 }));
@@ -166,6 +198,8 @@ export default class RosWebSocketEndpoint {
         this.secondLastSeqNum = this.lastSeqNum;
         this.lastSeqNum = world.sequenceNum;
         this.simWorldLastUpdateTimestamp = now;
+        //console.log("your world is: ");
+        //console.log(world);
     }
 
     requestMapElementIdsByRadius(radius) {
@@ -173,6 +207,9 @@ export default class RosWebSocketEndpoint {
             type: "RetrieveMapElementIdsByRadius",
             radius: radius,
         }));
+        console.log("your radius is: ");
+        //radius为1500
+        console.log(radius);
     }
 
     requestRoute(start, waypoint, end) {
@@ -182,6 +219,18 @@ export default class RosWebSocketEndpoint {
             end: end,
             waypoint: waypoint,
         }));
+        //console.log("your waypoint is: ");
+        //console.log(waypoint);
+    }
+
+    requestSummon(start, end) {
+        this.websocket.send(JSON.stringify({
+            type: "SendSummonRequest",
+            start: start,
+            end: end,
+        }));
+        //console.log("your waypoint is: ");
+        //console.log(waypoint);
     }
 
     requestDefaultRoutingEndPoint() {
@@ -252,6 +301,17 @@ export default class RosWebSocketEndpoint {
             type: "ChangeDrivingMode",
             new_mode: mode,
         }));
+        console.log("the mode is: ");
+        console.log(mode);
+    }
+
+    changeDrivingAction(mode) {
+        this.websocket.send(JSON.stringify({
+            type: "ChangeDrivingAction",
+            new_mode: mode,
+        }));
+        console.log("the mode is: ");
+        console.log(mode);
     }
 
     submitDriveEvent(eventTimeMs, eventMessage) {

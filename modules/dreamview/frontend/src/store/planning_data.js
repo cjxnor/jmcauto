@@ -245,8 +245,6 @@ export default class PlanningData {
 
   update(world) {
     const planningData = world.planningData;
-    console.log("your planningData is： ");
-    console.log(planningData);
     if (planningData) {
       if (this.planningTime === world.planningTime) {
         return;
