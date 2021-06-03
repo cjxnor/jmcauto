@@ -721,22 +721,25 @@ void LatController::ComputeLateralErrors(
      lateral_error =cos_target_heading * dy - sin_target_heading * dx;
      AINFO << "cos_target_heading =" << cos_target_heading << ",sin_target_heading = " << sin_target_heading ;
      AINFO << "dx = " << dx << ",dy = " << dy << ",lateral_error =" << lateral_error ;
-     if(std::fabs(lateral_error < 0.18)){
-          lateral_error = 0.0 ;
-           ADEBUG <<"Limited lateral error" ;
-          }
-
      debug->set_lateral_error(lateral_error);
      debug->set_ref_heading(target_point.path_point().theta());
      heading_error = common::math::NormalizeAngle(theta - debug->ref_heading());
+     heading_error = heading_error_filter_.Update(heading_error);
+//  heading_error = last_heading_error + heading_error_diff ;
      debug->set_heading_error(heading_error);
+   //  last_heading_error = heading_error ;
      debug->set_curvature(target_point.path_point().kappa());//参考曲率
+     double heading_error_reverse = 0.0 ;
      if(VehicleStateProvider::instance()->gear() ==canbus::Chassis::GEAR_REVERSE){
+     if(std::fabs(lateral_error < 0.10)){
+          lateral_error = 0.0 ;
+           ADEBUG <<"Limited lateral error" ;
+          }
          debug->set_lateral_error(lateral_error);
          debug->set_ref_heading(common::math::NormalizeAngle(target_point.path_point().theta()+M_PI));
 
-         heading_error = common::math::NormalizeAngle(preview_theta - (debug->ref_heading()+target_point.path_point().kappa()*es));
-         debug->set_heading_error(heading_error);
+         heading_error_reverse = common::math::NormalizeAngle(preview_theta - (debug->ref_heading()+target_point.path_point().kappa()*es));
+         debug->set_heading_error(heading_error_reverse);
    //     debug->set_curvature(curvature);
     }
       ADEBUG << "vehile_theta " << theta ;
