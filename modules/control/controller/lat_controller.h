@@ -245,6 +245,7 @@ class LatController : public Controller {
   double steering_angle = 0.0 ;
   double steer_angle_feedforward = 0.0 ;
   double last_heading_error = 0.0 ;
+  const planning::ADCTrajectory *trajectory_message_ = nullptr;
   //double init_vehicle_y_ = 0.0;
 
   //double init_vehicle_heading_ = 0.0;
