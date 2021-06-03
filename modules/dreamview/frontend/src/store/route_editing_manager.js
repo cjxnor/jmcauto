@@ -69,4 +69,16 @@ export default class RouteEditingManager {
             return MAP_NAVIGATOR.sendRoutingRequest();
         }
     }
+
+    sendSummonRequest(inNavigationMode) {
+        if (!inNavigationMode) {
+            const success = RENDERER.sendSummonRequest();
+            if (success) {
+                this.disableRouteEditing();
+            }
+            return success;
+        } else {
+            return MAP_NAVIGATOR.sendRoutingRequest();
+        }
+    }
 }

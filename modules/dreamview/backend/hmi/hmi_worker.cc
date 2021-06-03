@@ -250,6 +250,26 @@ bool HMIWorker::ChangeToDrivingMode(const Chassis::DrivingMode mode) {
   return false;
 }
 
+// 新增继续和暂停功能
+/*bool HMIWorker::ChangeToDrivingAction(const std::string mode) {
+
+  control::PadMessage pad;
+  switch (mode) {
+    case "Pause":
+      pad.set_action(DrivingAction::STOP);
+      break;
+    case "Keepon":
+      pad.set_action(DrivingAction::START);
+      break;
+    default:
+      AFATAL << "Unknown action to change driving Action to "
+             << mode;
+  }
+  AdapterManager::FillPadHeader("HMI", &pad);
+  AdapterManager::PublishPad(pad);
+  return true;
+}*/
+
 void HMIWorker::RunModeCommand(const std::string &command_name) {
   std::string current_mode;
   {

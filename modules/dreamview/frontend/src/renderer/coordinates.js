@@ -23,6 +23,9 @@ export default class Coordinates {
     }
 
     applyOffset(point, reverse = false) {
+        //console.log("");
+        //console.log();
+        //offset为车辆定位
         if (this.offset === null) {
             console.error("Offset is not set.");
             return null;

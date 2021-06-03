@@ -268,7 +268,7 @@ Status LatController::ComputeControlCommand(
 //planning发布的轨迹
    trajectory_analyzer_ =
       std::move(TrajectoryAnalyzer(planning_published_trajectory)); 
-  trajectory_message_ = planning_published_trajectory;
+
   SimpleLateralDebug *debug = cmd->mutable_debug()->mutable_simple_lat_debug();
   debug->Clear();
   if (FLAGS_use_dynamic_model) {
@@ -693,12 +693,11 @@ void LatController::ComputeLateralErrors(
    double lateral_error = 0.0 ;
    double heading_error_rate = 0.0 ;
    double lateral_error_rate = 0.0 ;
-   double last_point_num = trajectory_message_->trajectory_point_size() ;
     //直行时匹配最近点为参考点
      TrajectoryPoint target_point = trajectory_analyzer.QueryNearestPointByPosition(x,y);
-   //  const auto &preview_xy = VehicleStateProvider::instance()->EstimateFuturePosition(ts_*preview_window_);
-   //   auto d_theta = linear_v * std::tan(debug->steering_position()) / wheelbase_ ;
-   //   auto preview_theta = theta + d_theta * ts_ * preview_window_ ;
+     const auto &preview_xy = VehicleStateProvider::instance()->EstimateFuturePosition(ts_*preview_window_);
+      auto d_theta = linear_v * std::tan(debug->steering_position()) / wheelbase_ ;
+      auto preview_theta = theta + d_theta * ts_ * preview_window_ ;
       double dx = x - target_point.path_point().x();
       double dy = y - target_point.path_point().y();
       double cos_target_heading = std::cos(target_point.path_point().theta());
@@ -708,18 +707,15 @@ void LatController::ComputeLateralErrors(
       // 倒车时前几个点曲率很小，采用预瞄，预估未来ts_*preview_window_时间后的 车辆位置
  if(VehicleStateProvider::instance()->gear() ==
       canbus::Chassis::GEAR_REVERSE){
-    //  target_point = trajectory_analyzer.QueryNearestPointByPosition(preview_xy.x(), preview_xy.y());
-      target_point = trajectory_message_->trajectory_point(last_point_num-1);//add
-    //  dx = preview_xy.x() - target_point.path_point().x();
-    //  dy = preview_xy.y() - target_point.path_point().y(); 
-       dx = x - target_point.path_point().x();
-       dy = y - target_point.path_point().y();
-       cos_target_heading = std::cos(target_point.path_point().theta()+M_PI);
-       sin_target_heading = std::sin(target_point.path_point().theta()+M_PI);
+      target_point = trajectory_analyzer.QueryNearestPointByPosition(preview_xy.x(), preview_xy.y());
+      dx = x - target_point.path_point().x();
+      dy = y - target_point.path_point().y(); 
+      cos_target_heading = std::cos(target_point.path_point().theta()+M_PI);
+      sin_target_heading = std::sin(target_point.path_point().theta()+M_PI);
     }
 //   TrajectoryPoint target_point = trajectory_analyzer.QueryNearestPointByPosition(x, y);
 //  auto target_point_kappa = trajectory_analyzer.QueryMatchedPathPoint(x, y);//PathPoint
-     //AINFO << "x point: " << x << " y point: " << y;
+     AINFO << "x point: " << x << " y point: " << y;
      AINFO << "match point information : " << target_point.ShortDebugString();
      const double es = dx * cos_target_heading + dy * sin_target_heading ;
      lateral_error =cos_target_heading * dy - sin_target_heading * dx;
@@ -735,20 +731,26 @@ void LatController::ComputeLateralErrors(
      debug->set_curvature(target_point.path_point().kappa());//参考曲率
      double heading_error_reverse = 0.0 ;
      if(VehicleStateProvider::instance()->gear() ==canbus::Chassis::GEAR_REVERSE){
- //    if(std::fabs(lateral_error < 0.10)){
- //         lateral_error = 0.0 ;
- //          ADEBUG <<"Limited lateral error" ;
- //         }
          debug->set_lateral_error(lateral_error);
          debug->set_ref_heading(common::math::NormalizeAngle(target_point.path_point().theta()+M_PI));
 
-         heading_error_reverse = common::math::NormalizeAngle(theta - debug->ref_heading());
+         heading_error_reverse = common::math::NormalizeAngle(theta - (debug->ref_heading()+target_point.path_point().kappa()*es));
          debug->set_heading_error(heading_error_reverse);
    //     debug->set_curvature(curvature);
     }
       ADEBUG << "vehile_theta " << theta ;
 	    ADEBUG << "target_theta " << debug->ref_heading() ;
-
+//  if(VehicleStateProvider::instance()->gear() ==canbus::Chassis::GEAR_REVERSE ){
+//       double kappa_diff = 0.0 ;
+//       kappa_diff = debug->curvature() - previous_kappa;
+//       ADEBUG << "kappa " << debug->curvature() << "previous_kappa " << previous_kappa << " kappa_diff " << kappa_diff ;
+//       kappa_diff = common::math::Clamp(kappa_diff,-0.05,0.05);
+//      if (debug->curvature() > -0.04 && debug->curvature() < 0 ) {
+//         kappa_diff = 0.0 ;
+//         ADEBUG << "Limited finnal point kappa";
+   //   debug->set_curvature(0.01*target_point.path_point().kappa());
+//    }
+//  }
   previous_kappa = debug->curvature() ;
   ADEBUG << "curvature " << debug->curvature() ;
 // Estimate the heading error with look-ahead/look-back windows as feedback

@@ -3,12 +3,26 @@ package jmc_auto.control;
 
 import "modules/common/proto/header.proto";
 import "modules/canbus/proto/chassis.proto";
+import "modules/common/proto/geometry.proto";
 
 enum DrivingAction {
   STOP = 0;
   START = 1;
   RESET = 2;
+  SUMMON = 3;
 };
+
+message PointENU {
+  optional double x = 1 [default = nan];  // East from the origin, in meters.
+  optional double y = 2 [default = nan];  // North from the origin, in meters.
+  optional double z = 3 [default = 0.0];  // Up from the WGS-84 ellipsoid, in
+                                          // meters.
+}
+
+message SummonPoint {
+  optional PointENU start = 1;
+  optional PointENU end = 2;
+}
 
 message PadMessage {
   // control mode, set mode according to low level defination
@@ -19,4 +33,7 @@ message PadMessage {
 
   // action in the driving_mode
   optional DrivingAction action = 3;
+
+  // SUMMON position
+  optional SummonPoint point = 4;
 }

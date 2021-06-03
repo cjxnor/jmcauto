@@ -7,7 +7,7 @@ import removeAllIcon from "assets/images/routing/remove_all.png";
 import removeLastIcon from "assets/images/routing/remove_last.png";
 import sendRouteIcon from "assets/images/routing/send_request.png";
 import addPoiIcon from "assets/images/routing/add_poi.png";
-
+import summonIcon from "assets/images/routing/summon.png";
 
 class RouteEditingButton extends React.Component {
     render() {
@@ -52,6 +52,16 @@ export default class RouteEditingMenu extends React.Component {
                                               options.showRouteEditingBar = false;
                                           }
                                         }}/>
+                    <RouteEditingButton label="Summon"
+                                      icon={sendRouteIcon}
+                                      onClick={() => {
+                                        routeEditingManager.sendSummonRequest();
+                                    }}/>
+                    <RouteEditingButton label="Parking"
+                                        icon={sendRouteIcon}
+                                        onClick={() => {
+                                        routeEditingManager.sendParkingRequest();
+                    }}/>
                     <EditingTip />
                 </div>
             </div>

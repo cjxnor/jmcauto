@@ -33,7 +33,7 @@ export default class Routing {
         routePath.forEach(path => {
             const points = coordinates.applyOffsetToArray(path.point);
             const pathMesh = drawThickBandFromPoints(points, 0.3 /* width */,
-                0xFF0000 /* red */, 0.6, 5 /* z offset */);
+                0xFF0000 /*0xFF0000*/  /* red */, 0.6, 5 /* z offset */);
             pathMesh.visible = STORE.options.showRouting;
             scene.add(pathMesh);
             this.routePaths.push(pathMesh);
