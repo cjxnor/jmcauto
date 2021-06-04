@@ -74,6 +74,7 @@ OnLanePlanning::~OnLanePlanning() {
   History::Instance()->Clear();
   PlanningContext::Instance()->mutable_planning_status()->Clear();
   last_routing_.Clear();
+  last_padmsg_.Clear();
   EgoInfo::Instance()->Clear();
 }
 
@@ -346,6 +347,10 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
   if(previous_frame != nullptr){
     frame_->set_parking_callback(previous_frame->parking_callback());
     frame_->set_callback_rerouting(previous_frame->callback_rerouting());
+  }
+  if(std::abs(local_view_.pad_msg->point().end().x() - last_padmsg_.point().end().x()) > 0.1 || std::abs(local_view_.pad_msg->point().end().y() - last_padmsg_.point().end().y()) > 0.1){
+    last_padmsg_ = *local_view_.pad_msg;
+    frame_->set_parking_callback(true);
   }
   if(frame_->parking_callback() && newrouting && !failed_to_update_reference_line){
     frame_->set_callback_rerouting(true);

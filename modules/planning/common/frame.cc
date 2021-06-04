@@ -124,21 +124,23 @@ bool Frame::CallbackRerouting() {
   start_point->set_s(s);
   start_point->mutable_pose()->CopyFrom(point);
 
-  common::PointENU callback_point;
-  callback_point.set_x(389026.37);
-  callback_point.set_y(3155588.09);
-  double callback_s = 0.0;
-  double callback_l = 0.0;
-  hdmap::LaneInfoConstPtr callback_lane;
-  if (hdmap_->GetNearestLane(point, &callback_lane, &callback_s, &callback_l) != 0) {
+  common::PointENU summon_point;
+  summon_point.set_x(local_view_.pad_msg->point().end().x());
+  summon_point.set_y(local_view_.pad_msg->point().end().y());
+//  callback_point.set_x(389026.37);
+//  callback_point.set_y(3155588.09);
+  double summon_s = 0.0;
+  double summon_l = 0.0;
+  hdmap::LaneInfoConstPtr summon_lane;
+  if (hdmap_->GetNearestLane(summon_point, &summon_lane, &summon_s, &summon_l) != 0) {
     AERROR << "Failed to find nearest lane from map at position: "
            << point.DebugString() << ", heading:" << vehicle_state_.heading();
     return false;
   }
   auto *end_point = request.add_waypoint();
-  end_point->set_id(callback_lane->id().id());
-  end_point->set_s(callback_s);
-  end_point->mutable_pose()->CopyFrom(callback_point);
+  end_point->set_id(summon_lane->id().id());
+  end_point->set_s(summon_s);
+  end_point->mutable_pose()->CopyFrom(summon_point);
   // for (const auto &waypoint : future_route_waypoints_) {
   //   // reference_line_provider_->FutureRouteWaypoints()) {
   //   request.add_waypoint()->CopyFrom(waypoint);

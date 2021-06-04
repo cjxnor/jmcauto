@@ -29,7 +29,7 @@
 //#include "modules/perception/proto/traffic_light_detection.pb.h"
 #include "modules/planning/common/planning_gflags.h"
 #include "modules/planning/planning_base.h"
-//#include "modules/planning/proto/pad_msg.pb.h"
+#include "modules/control/proto/pad_msg.pb.h"
 #include "modules/planning/proto/planning.pb.h"
 #include "modules/planning/proto/planning_config.pb.h"
 #include "modules/planning/proto/planning_mode_config.pb.h"
@@ -57,7 +57,9 @@ class Planning : public jmc_auto::common::JmcAutoApp {
   bool IsNewParkingSpace();
 
   void RoutingCallback(const routing::RoutingResponse &routing);
-
+  
+  void PadCallback(const control::PadMessage &pad_msg);
+  
   void Stop() override;
 //   bool Proc(const std::shared_ptr<prediction::PredictionObstacles>&
 //                 prediction_obstacles,
@@ -85,6 +87,7 @@ class Planning : public jmc_auto::common::JmcAutoApp {
   ros::Timer timer_;
 //  perception::TrafficLightDetection traffic_light_;
   routing::RoutingResponse routing_;
+  control::PadMessage pad_msg_;
   routing::RoutingRequest  routing_request_;
   canbus::Chassis          chassis_;
   localization::LocalizationEstimate localization_;

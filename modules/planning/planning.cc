@@ -42,6 +42,7 @@ using jmc_auto::common::math::Vec2d;
 //using jmc_auto::relative_map::MapMsg;
 using jmc_auto::routing::RoutingRequest;
 using jmc_auto::routing::RoutingResponse;
+using jmc_auto::control::PadMessage;
 
 using jmc_auto::common::adapter::AdapterManager;
 using jmc_auto::common::Status;
@@ -136,9 +137,11 @@ Status Planning::Init() {
   CHECK_ADAPTER(RoutingResponse);
   CHECK_ADAPTER(RoutingRequest);
   CHECK_ADAPTER(Prediction);
+  CHECK_ADAPTER(Pad);
   //CHECK_ADAPTER(ParkingSpaceDetection);
 
   AdapterManager::AddRoutingResponseCallback(&Planning::RoutingCallback, this);
+  AdapterManager::AddPadCallback(&Planning::PadCallback, this);
 
   // if (FLAGS_use_navigation_mode) {
   //   relative_map_reader_ = node_->CreateReader<MapMsg>(
@@ -160,6 +163,12 @@ Status Planning::Init() {
 
 void Planning::RoutingCallback(const routing::RoutingResponse &routing){
   routing_.CopyFrom(routing);
+ // local_view_.routing = std::make_shared<routing::RoutingResponse>(routing);
+}
+
+void Planning::PadCallback(const control::PadMessage &pad_msg){
+  pad_msg_.CopyFrom(pad_msg);
+ // local_view_.pad_msg_ = std::make_shared<control::PadMessage>(pad_msg);
 }
 
 Status Planning::Start() {
@@ -226,10 +235,10 @@ void Planning::OnTimer(const ros::TimerEvent&) {
   //       std::make_shared<TrafficLightDetection>(traffic_light_);
   //   local_view_.relative_map = std::make_shared<MapMsg>(relative_map_);
   // }
-  // {
-  //   std::lock_guard<std::mutex> lock(mutex_);
-  //   local_view_.pad_msg = std::make_shared<PadMessage>(pad_msg_);
-  // }
+   {
+     std::lock_guard<std::mutex> lock(mutex_);
+     local_view_.pad_msg = std::make_shared<control::PadMessage>(pad_msg_);
+   }
 
 
   // if(local_view_.routing->waypoint().pose() == local_view_.localization_estimate->position() && 
