@@ -103,6 +103,7 @@ class OnLanePlanning : public PlanningBase {
 
  private:
   routing::RoutingResponse last_routing_;
+  control::PadMessage last_padmsg_;
   std::unique_ptr<ReferenceLineProvider> reference_line_provider_;
   Smoother planning_smoother_;
   bool need_referenceline = false;

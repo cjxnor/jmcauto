@@ -166,6 +166,7 @@ cc_library(
         "//modules/map/relative_map/proto:navigation_proto",
         "//modules/perception/proto:perception_proto",
         "//modules/planning/proto:planning_proto",
+        "//modules/control/proto:control_proto",
         "//modules/prediction/proto:prediction_proto",
     ],
 )
