@@ -353,18 +353,18 @@ Status LatController::ComputeControlCommand(
         matrix_q_(2, 2) *
         heading_err_interpolation_->Interpolate(
             VehicleStateProvider::instance()->linear_velocity());
-    AINFO << "Q(0) = " << matrix_q_updated_(0, 0) ;
-    AINFO << "Q(2) = " << matrix_q_updated_(2, 2) ;
     common::math::SolveLQRProblem(matrix_adc_, matrix_bdc_, matrix_q_updated_,
                                   matrix_r_, lqr_eps_, lqr_max_iteration_,
                                   &matrix_k_);
-  } else {
-    AINFO << "Q(0) = " << matrix_q_(0, 0) ;
-    AINFO << "Q(2) = " << matrix_q_(2, 2) ;
+  } else { 
+//    if(vehicle_state->gear() ==canbus::Chassis::GEAR_REVERSE && std::fabs(matrix_state_(0, 0))<0.1){
+//         matrix_q_(0,0) = 0.1 ;
+//     }
     common::math::SolveLQRProblem(matrix_adc_, matrix_bdc_, matrix_q_,
                                   matrix_r_, lqr_eps_, lqr_max_iteration_,
                                   &matrix_k_);
   }
+  ADEBUG << "Q(0-3) " << matrix_q_(0,0) << matrix_q_(1,1) << matrix_q_(2,2) << matrix_q_(3,3) ;
   AINFO << "Solve LQR succeed!" ;
   // feedback = - K * state
   // Convert vehicle steer angle from rad to degree and then to steering degree
@@ -735,7 +735,9 @@ void LatController::ComputeLateralErrors(
 
          heading_error_reverse = common::math::NormalizeAngle(theta - debug->ref_heading());
          debug->set_heading_error(heading_error_reverse);
-   //     debug->set_curvature(curvature);
+         if(debug->curvature() < 0 && debug->curvature()> -0.03){
+           debug->set_curvature(0.0);
+        }
     }
       ADEBUG << "vehile_theta " << theta ;
 	    ADEBUG << "target_theta " << debug->ref_heading() ;

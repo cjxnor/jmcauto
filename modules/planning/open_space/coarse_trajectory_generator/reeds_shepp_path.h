@@ -71,6 +71,8 @@ class ReedShepp {
                    const std::shared_ptr<Node3d> end_node,
                    std::shared_ptr<ReedSheppPath> optimal_path, const bool gear);
 
+// void set_First(bool type){First_ = type;}
+
  protected:
   // Generate all possible combination of movement primitives by Reed Shepp and
   // interpolate them
@@ -133,6 +135,7 @@ class ReedShepp {
   common::VehicleParam vehicle_param_;
   PlannerOpenSpaceConfig planner_open_space_config_;
   double max_kappa_;
+//  bool First_ = true;
 };
 }  // namespace planning
 }  // namespace jmc_auto

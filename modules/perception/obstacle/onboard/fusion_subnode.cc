@@ -30,6 +30,7 @@
 #include "modules/perception/onboard/shared_data_manager.h"
 #include "modules/perception/onboard/subnode_helper.h"
 #include "modules/perception/obstacle/camera/common/visual_object.h"
+#include "modules/perception/onboard/transform_input.h"
 
 namespace jmc_auto {
 namespace perception {
@@ -425,7 +426,7 @@ bool FusionSubnode::GeneratePbMsg(PerceptionObstacles *obstacles) {
 
   obstacles->set_error_code(error_code_);
 
-  for (const auto &obj : objects_) {
+  for (const auto &obj : tte_objects_) {
     PerceptionObstacle *obstacle = obstacles->add_perception_obstacle();
     // add CIPV
     if (obj->b_cipv == true) {
@@ -470,15 +471,13 @@ void FusionSubnode::OnChassis(const Chassis &chassis) {
   chassis_.CopyFrom(chassis);
   ADEBUG << "Received chassis information " << chassis_.ShortDebugString();
   chassis_speed_mps_ = chassis_.speed_mps();*/
-
-  double timestamp = chassis.header().timestamp_sec();
+  tte_objects_.clear();
+  obj_type.clear();
+  obj_x.clear();
+  obj_y.clear();
   chassis_.CopyFrom(chassis);
   ADEBUG << "chassis callback init";
-  std::vector<std::shared_ptr<VisualObject>> objects;
-  
-  std::vector<size_t> obj_type;
-  std::vector<size_t> obj_x;
-  std::vector<size_t> obj_y;
+
   obj_type.push_back(chassis_.debug_oddataoutput01_46b().od_data0output_type());
   obj_x.push_back(chassis_.debug_oddataoutput01_46b().od_data0output_x());
   obj_y.push_back(chassis_.debug_oddataoutput01_46b().od_data0output_y());
@@ -528,8 +527,36 @@ void FusionSubnode::OnChassis(const Chassis &chassis) {
   obj_x.push_back(chassis_.debug_oddataoutputef_462().od_datafoutput_x());
   obj_y.push_back(chassis_.debug_oddataoutputef_462().od_datafoutput_y());
 
+  //Get car to world trans
+  timestamp_ = chassis.header().timestamp_sec();
+  /*ros::Time query_stamp(timestamp_);
+  ADEBUG << "query_time:"<<timestamp_;
+  const auto& tf2_buffer = common::adapter::AdapterManager::Tf2Buffer();
+  const double kTf2BuffSize = 20 / 1000.0;
+  std::string err_msg;
+  if (!tf2_buffer.canTransform("world",
+                               "novatel", query_stamp,
+                               ros::Duration(kTf2BuffSize), &err_msg)) {
+    AERROR << "Cannot transform frame: " << "world"
+           << " to frame " << "novatel"
+           << " , err: " << err_msg
+           << ". Frames: " << tf2_buffer.allFramesAsString();
+  }
+  geometry_msgs::TransformStamped transform_stamped;
+  try {
+    transform_stamped = tf2_buffer.lookupTransform(
+        "world", "novatel", query_stamp);
+  } catch (tf2::TransformException& ex) {
+    AERROR << "Exception: " << ex.what();
+  }
+  Eigen::Affine3d affine_camera_3d;
+  tf::transformMsgToEigen(transform_stamped.transform, affine_camera_3d);
+  car_to_world_ = affine_camera_3d.matrix();
+  ADEBUG << "get " << "novatel" << " to "
+         << "world" << " trans: " << car_to_world_;*/
+  //Build object
   for(size_t i= 0;i<obj_type.size();i++){
-    std::shared_ptr<VisualObject> obj(new VisualObject);
+    std::shared_ptr<Object> obj(new Object);
 
     if (obj_type[i] == 0){
       obj->type = ObjectType::UNKNOWN;}
@@ -553,29 +580,66 @@ void FusionSubnode::OnChassis(const Chassis &chassis) {
               obj->length = 0.3;
               obj->width = 0.3;
               obj->height = 0.5;}
-
-    if(obj->center.x()>2 || obj->center.x()<-2){
-      obj->direction = Eigen::Vector3f(1.0f, 0.0f, 0.0f);
-      obj->theta = 0.0;
-      obj->center.x() = obj_x[i];
-      obj->center.y() = obj_y[i];
+    //obj on the right,heading left
+    if(obj->center.x()>2){
+      obj->direction = Eigen::Vector3d(-1, 0, 0);
+      obj->theta = 3.1416;
+      obj->center.x() = obj_x[i]+(obj->length/2)*sin(obj->theta);
+      obj->center.y() = obj_y[i]+(obj->length/2)*cos(obj->theta);
       obj->center.z() = obj->height/2;
     }
+    //obj on the left,heading right
+    if(obj->center.x()<-2){
+      obj->direction = Eigen::Vector3d(1, 0, 0);
+      obj->theta = 0;
+      obj->center.x() = obj_x[i]+(obj->length/2)*sin(obj->theta);
+      obj->center.y() = obj_y[i]+(obj->length/2)*cos(obj->theta);
+      obj->center.z() = obj->height/2;
+    }
+    //obj on the road,heading front
     if(obj->center.x() >= -2 && obj->center.x() <= 2){
-      obj->direction = Eigen::Vector3f(1.0f, 0.0f, 0.0f);
-      obj->theta = 0.0;
-      obj->center.x() = obj_x[i];
-      obj->center.y() = obj_y[i];
+      obj->direction = Eigen::Vector3d(0, 1, 0);
+      obj->theta = 1.5708;
+      obj->center.x() = obj_x[i]+(obj->length/2)*sin(obj->theta);
+      obj->center.y() = obj_y[i]+(obj->length/2)*cos(obj->theta);
       obj->center.z() = obj->height/2;
     }
     ADEBUG << "tda2obj-x:" << obj_x[i] << "tda2obj-y:" << obj_y[i] << "type:" <<obj_type[i];
+    /*
+    Eigen::Vector3d center = obj->center;  // Center in Camera Space
+    Eigen::Vector3d direction = obj->direction;
+    Eigen::Vector4d center_v(center.x(), center.y(), center.z(), 0.0f);
+    Eigen::Vector4d direction_v(direction.x(), direction.y(), direction.z(), 0.0f);
+    center_v = car_to_world_ * center_v;
+    direction_v = car_to_world_ * direction_v;
+    obj->center.x() = center_v.x() + car_to_world_(0,3);
+    obj->center.y() = center_v.y() + car_to_world_(1,3);
+    obj->center.z() = center_v.z() + car_to_world_(2,3);
+    obj->direction.x() = direction_v.x();
+    obj->direction.y() = direction_v.y();
+    obj->direction.z() = direction_v.z();
 
-    objects.push_back(obj);
+    float theta = obj->theta;
+    Eigen::Vector4d dir(cos(theta), 0, -sin(theta), 0);
+
+    // Ego car space
+    dir = car_to_world_ * dir;
+    obj->direction = dir.head(3);
+    obj->theta = atan2(dir[1], dir[0]);*/
+
+    tte_objects_.push_back(obj);
   }
-
-  /*std::shared_ptr<SensorObjects> out_objs(new SensorObjects);
-  out_objs->timestamp = timestamp;
-  VisualObjToSensorObj(objects, &out_objs);*/
+  
+  
+  PerceptionObstacles obstacles;
+  
+  common::Header *header = obstacles.mutable_header();
+  header->set_camera_timestamp(timestamp_ * 1e9);
+    if (GeneratePbMsg(&obstacles)) {
+      common::adapter::AdapterManager::PublishPerceptionObstacles(obstacles);
+    }
+    AINFO << "Publish 3d perception fused msg. timestamp:"
+          << GLOG_TIMESTAMP(timestamp_) << " obj_cnt:" << objects_.size();
 }
 
 }  // namespace perception
