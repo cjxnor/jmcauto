@@ -271,6 +271,7 @@ Status OpenSpaceTrajectoryPartition::Process() {
  if(frame_->check_end() && previous_frame->current_partitioned().second){
     frame_->set_current_partitioned(previous_frame->current_partitioned().first + 1, false);
  }
+ ADEBUG << "current_part_num: " << frame_->current_partitioned().first << " traj bool: " << frame_->current_partitioned().second;
 
 
   if (FLAGS_use_gear_shift_trajectory) {

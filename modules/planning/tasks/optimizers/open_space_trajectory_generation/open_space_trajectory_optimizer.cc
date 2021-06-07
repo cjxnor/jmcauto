@@ -103,12 +103,12 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
 
   if(previous_frame->check_end() && !is_first_){
      int current_indix = 0;
-     //current_indix = previous_frame->current_partitioned().first;
+     current_indix = previous_frame->current_partitioned().first;
      current_partition_.second = false;
-     if(previous_frame->current_partitioned().first >= partition_trajectories_.size() - 1){
+     if(current_indix  > partition_trajectories_.size() - 1){
        current_indix = partition_trajectories_.size() - 1;
      }
-     ADEBUG << "current_indix:" << current_indix;
+     ADEBUG << "current_indix:" << current_indix << " sum size:" << partition_trajectories_.size();
      Eigen::MatrixXd xW;
      Eigen::MatrixXd uW;
      Eigen::MatrixXd state_result_d;

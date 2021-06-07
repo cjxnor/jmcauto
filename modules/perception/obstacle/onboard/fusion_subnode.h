@@ -106,6 +106,12 @@ class FusionSubnode : public Subnode {
   uint64_t tot_processing_time_ = 0;
   uint64_t seq_num_ = 0;
 
+  //TTE object data
+  std::vector<std::shared_ptr<Object>> tte_objects_;
+  std::vector<size_t> obj_type;
+  std::vector<size_t> obj_x;
+  std::vector<size_t> obj_y;
+
   DISALLOW_COPY_AND_ASSIGN(FusionSubnode);
 };
 

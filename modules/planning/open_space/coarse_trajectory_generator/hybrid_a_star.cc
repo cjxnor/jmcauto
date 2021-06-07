@@ -72,7 +72,7 @@ bool HybridAStar::AnalyticExpansion(std::shared_ptr<Node3d> current_node, const 
   ADEBUG << "Reach the end configuration with Reed Sharp";
   // load the whole RSP as nodes and add to the close set
   final_node_ = LoadRSPinCS(reeds_shepp_to_check, current_node);
-  ADEBUG << "pre_final node x:" << current_node->GetX() << " y:" << current_node->GetY();
+  ADEBUG << "pre_final node x:" << current_node->GetX() << " y:" << current_node->GetY() << " phi:" << current_node->GetPhi();
   return true;
 }
 
@@ -732,6 +732,21 @@ bool HybridAStar::Plan(
     const double rs_end_time = Clock::NowInSeconds();
     rs_time += rs_end_time - rs_start_time;
     close_set_.emplace(current_node->GetIndex(), current_node);
+
+   //NEW ADD
+   // if(the_first_){
+   //   std::shared_ptr<Node3d> next_node = std::shared_ptr<Node3d>(
+   //   new Node3d(2.279063, 1.01140, 1.1, XYbounds_,
+  //               planner_open_space_config_));
+  //    next_node->SetPre(current_node);
+  //    next_node->SetDirec(false);
+      //next_node->SetSteer(-300);
+  //    open_set_.emplace(next_node->GetIndex(), next_node);
+  //    open_pq_.emplace(next_node->GetIndex(), next_node->GetCost());
+  //   the_first_ = false;
+ //     continue;
+  //  }
+
     for (size_t i = 0; i < next_node_num_; ++i) {
       std::shared_ptr<Node3d> next_node = Next_node_generator(current_node, i, gear);
       // boundary check failure handle

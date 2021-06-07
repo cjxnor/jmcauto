@@ -15,7 +15,7 @@ query_relative_time: 0.8
 minimum_speed_protection: 0.1
 lat_controller_conf {
   ts: 0.01
-  preview_window: 5
+  preview_window: 1
   cf: 155493.663
   cr: 155493.663
   mass_fl: 520
@@ -27,10 +27,10 @@ lat_controller_conf {
   matrix_q: 0.0
   matrix_q: 1.0
   matrix_q: 0.1
+  reverse_matrix_q: 0.2
+  reverse_matrix_q: 0.0
   reverse_matrix_q: 0.8
-  reverse_matrix_q: 0
-  reverse_matrix_q: 4.21
-  reverse_matrix_q: 1.0
+  reverse_matrix_q: 0.0
   cutoff_freq: 10
   mean_filter_window_size: 5
   max_iteration: 2000
