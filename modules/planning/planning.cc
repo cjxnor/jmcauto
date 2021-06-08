@@ -168,6 +168,7 @@ void Planning::RoutingCallback(const routing::RoutingResponse &routing){
 
 void Planning::PadCallback(const control::PadMessage &pad_msg){
   pad_msg_.CopyFrom(pad_msg);
+  ADEBUG << "receive summon";
  // local_view_.pad_msg_ = std::make_shared<control::PadMessage>(pad_msg);
 }
 

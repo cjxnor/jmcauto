@@ -111,6 +111,7 @@ class FusionSubnode : public Subnode {
   std::vector<size_t> obj_type;
   std::vector<size_t> obj_x;
   std::vector<size_t> obj_y;
+  Eigen::Matrix4d car_to_world_;
 
   DISALLOW_COPY_AND_ASSIGN(FusionSubnode);
 };

@@ -112,8 +112,8 @@ bool Frame::CallbackRerouting() {
   double s = 0.0;
   double l = 0.0;
   hdmap::LaneInfoConstPtr lane;
-  if (hdmap_->GetNearestLaneWithHeading(point, 3.0, vehicle_state_.heading(),
-                                        M_PI / 4.0, &lane, &s, &l) != 0) {
+  if (hdmap_->GetNearestLaneWithHeading(point, 6.0, vehicle_state_.heading(),
+                                        M_PI / 3.0, &lane, &s, &l) != 0) {
     AERROR << "Failed to find nearest lane from map at position: "
            << point.DebugString() << ", heading:" << vehicle_state_.heading();
     return false;

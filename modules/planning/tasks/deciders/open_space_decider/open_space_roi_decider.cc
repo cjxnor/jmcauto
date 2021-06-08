@@ -1343,7 +1343,7 @@ bool OpenSpaceRoiDecider::GetParkingSpot(Frame *const frame,
       for(int i = 0; i < pre_lanes_num; ++i){
         auto pre_lane_id = pre_nearest_lane->lane().predecessor_id(i);
         auto pre_lane = hdmap_->GetLaneById(pre_lane_id);
-        if(pre_lane->lane().turn() == 0){
+        if(pre_lane->lane().turn() != 0){
           LaneSegment pre_lanesegment =
                 LaneSegment(pre_lane, pre_lane->accumulate_s().front(),
                             pre_lane->accumulate_s().back());

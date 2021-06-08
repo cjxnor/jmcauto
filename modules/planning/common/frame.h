@@ -177,6 +177,10 @@ class Frame {
   const bool callback_rerouting() const { return callback_rerouting_; }
 
   void set_callback_rerouting(bool type){ callback_rerouting_ = type; }
+
+  const bool summon_reroutingsend() const { return summon_reroutingsend_; }
+
+  void set_summon_reroutingsend(bool type){ summon_reroutingsend_ = type; }
   /**
    * @brief Adjust reference line priority according to actual road conditions
    * @id_to_priority lane id and reference line priority mapping relationship
@@ -244,6 +248,7 @@ class Frame {
   bool is_last_ = false;
   bool check_end_ = false;
   bool callback_rerouting_ = false;
+  bool summon_reroutingsend_ = false;
   bool parking_callback_ = false;
   std::pair<int, bool> current_partitioned_;
   

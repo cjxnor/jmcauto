@@ -120,6 +120,8 @@ Status OnLanePlanning::Init(const PlanningConfig& config) {
         ErrorCode::PLANNING_ERROR,
         "planning is not initialized with config : " + config_.DebugString());
   }
+  
+  last_padmsg_.mutable_point()->mutable_end()->set_x(0);
 
   start_time_ = Clock::NowInSeconds();
   return planner_->Init(config_);
@@ -259,7 +261,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
     PlanningContext::Instance()->mutable_planning_status()->Clear();
     reference_line_provider_->UpdateRoutingResponse(*local_view_.routing);
     planner_->Init(config_);
-    newrouting = true;
+//    newrouting = true;
   }
 
   failed_to_update_reference_line =
@@ -347,10 +349,13 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
   if(previous_frame != nullptr){
     frame_->set_parking_callback(previous_frame->parking_callback());
     frame_->set_callback_rerouting(previous_frame->callback_rerouting());
+    newrouting = previous_frame->summon_reroutingsend();
   }
+ // ADEBUG << "local_view_.pad_msg->point().end().x():" << local_view_.pad_msg->point().end().x() << " "<< last_padmsg_.point().end().x();
   if(std::abs(local_view_.pad_msg->point().end().x() - last_padmsg_.point().end().x()) > 0.1 || std::abs(local_view_.pad_msg->point().end().y() - last_padmsg_.point().end().y()) > 0.1){
     last_padmsg_ = *local_view_.pad_msg;
     frame_->set_parking_callback(true);
+    ADEBUG << "start summon";
   }
   if(frame_->parking_callback() && newrouting && !failed_to_update_reference_line){
     frame_->set_callback_rerouting(true);

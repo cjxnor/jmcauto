@@ -211,7 +211,10 @@ int Destination::MakeParkingDecisions(Frame* frame,
   auto* previous_frame = FrameHistory::Instance()->Latest();
   target_parking_spot_id_ = frame->local_view().parkingspace_id;
   *(frame->mutable_open_space_info()->mutable_target_parking_spot_id()) = target_parking_spot_id_;
-  if(target_parking_spot_id_ != previous_frame->open_space_info().target_parking_spot_id()){
+  if(previous_frame == nullptr){
+    is_new_target_parking_spot_id = true;
+  }
+  else if(target_parking_spot_id_ != previous_frame->open_space_info().target_parking_spot_id()){
     //target_parking_spot_id_ = target_parking_spot_id;
     is_new_target_parking_spot_id = true;
     //previous_frame->set_parking_destination(false);
