@@ -30,7 +30,10 @@
 #include "modules/perception/onboard/shared_data_manager.h"
 #include "modules/perception/onboard/subnode_helper.h"
 #include "modules/perception/obstacle/camera/common/visual_object.h"
+
 #include "modules/perception/onboard/transform_input.h"
+#include "eigen_conversions/eigen_msg.h"
+#include "ros/include/ros/ros.h"
 
 namespace jmc_auto {
 namespace perception {
@@ -529,7 +532,7 @@ void FusionSubnode::OnChassis(const Chassis &chassis) {
 
   //Get car to world trans
   timestamp_ = chassis.header().timestamp_sec();
-  /*ros::Time query_stamp(timestamp_);
+  ros::Time query_stamp(timestamp_);
   ADEBUG << "query_time:"<<timestamp_;
   const auto& tf2_buffer = common::adapter::AdapterManager::Tf2Buffer();
   const double kTf2BuffSize = 20 / 1000.0;
@@ -553,13 +556,14 @@ void FusionSubnode::OnChassis(const Chassis &chassis) {
   tf::transformMsgToEigen(transform_stamped.transform, affine_camera_3d);
   car_to_world_ = affine_camera_3d.matrix();
   ADEBUG << "get " << "novatel" << " to "
-         << "world" << " trans: " << car_to_world_;*/
+         << "world" << " trans: " << car_to_world_;
   //Build object
   for(size_t i= 0;i<obj_type.size();i++){
     std::shared_ptr<Object> obj(new Object);
-
+    obj->id = i;
+    obj->track_id = i;
     if (obj_type[i] == 0){
-      obj->type = ObjectType::UNKNOWN;}
+      continue;}
       else if (obj_type[i] == 1){
         obj->type = ObjectType::PEDESTRIAN;
         obj->length = 0.5;
@@ -581,31 +585,31 @@ void FusionSubnode::OnChassis(const Chassis &chassis) {
               obj->width = 0.3;
               obj->height = 0.5;}
     //obj on the right,heading left
-    if(obj->center.x()>2){
-      obj->direction = Eigen::Vector3d(-1, 0, 0);
-      obj->theta = 3.1416;
-      obj->center.x() = obj_x[i]+(obj->length/2)*sin(obj->theta);
-      obj->center.y() = obj_y[i]+(obj->length/2)*cos(obj->theta);
+    if(obj->center.x()>200){
+      obj->direction = Eigen::Vector3d(1, 0, 0);
+      obj->theta = 0;
+      obj->center.x() = obj_x[i]/100+(obj->length/200)*sin(obj->theta);
+      obj->center.y() = obj_y[i]/100+(obj->length/200)*cos(obj->theta);
       obj->center.z() = obj->height/2;
     }
     //obj on the left,heading right
-    if(obj->center.x()<-2){
+    if(obj->center.x()<-200){
       obj->direction = Eigen::Vector3d(1, 0, 0);
       obj->theta = 0;
-      obj->center.x() = obj_x[i]+(obj->length/2)*sin(obj->theta);
-      obj->center.y() = obj_y[i]+(obj->length/2)*cos(obj->theta);
+      obj->center.x() = obj_x[i]/100+(obj->length/200)*sin(obj->theta);
+      obj->center.y() = obj_y[i]/100+(obj->length/200)*cos(obj->theta);
       obj->center.z() = obj->height/2;
     }
     //obj on the road,heading front
-    if(obj->center.x() >= -2 && obj->center.x() <= 2){
-      obj->direction = Eigen::Vector3d(0, 1, 0);
-      obj->theta = 1.5708;
-      obj->center.x() = obj_x[i]+(obj->length/2)*sin(obj->theta);
-      obj->center.y() = obj_y[i]+(obj->length/2)*cos(obj->theta);
+    if(obj->center.x() >= -200 && obj->center.x() <= 200){
+      obj->direction = Eigen::Vector3d(1, 0, 0);
+      obj->theta = 0;
+      obj->center.x() = obj_x[i]/100+(obj->length/200)*sin(obj->theta);
+      obj->center.y() = obj_y[i]/100+(obj->length/200)*cos(obj->theta);
       obj->center.z() = obj->height/2;
     }
-    ADEBUG << "tda2obj-x:" << obj_x[i] << "tda2obj-y:" << obj_y[i] << "type:" <<obj_type[i];
-    /*
+    ADEBUG <<"tda2id:"<< i << "tda2obj-x:" << obj_x[i] << "tda2obj-y:" << obj_y[i] << "type:" <<obj_type[i];
+    
     Eigen::Vector3d center = obj->center;  // Center in Camera Space
     Eigen::Vector3d direction = obj->direction;
     Eigen::Vector4d center_v(center.x(), center.y(), center.z(), 0.0f);
@@ -625,9 +629,10 @@ void FusionSubnode::OnChassis(const Chassis &chassis) {
     // Ego car space
     dir = car_to_world_ * dir;
     obj->direction = dir.head(3);
-    obj->theta = atan2(dir[1], dir[0]);*/
-
+    obj->theta = atan2(dir[1], dir[0]);
+    //ADEBUG << "objid:" << obj->id;
     tte_objects_.push_back(obj);
+    //ADEBUG << "objsize:" << tte_objects_.size();
   }
   
   

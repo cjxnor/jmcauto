@@ -141,7 +141,7 @@ export default class RoutingEditor {
         console.log("your end is: ");
         console.log(end);*/
         console.log("success!!!");
-        WS.requestRoute(start, waypoint, end);
+        //WS.requestRoute(start, waypoint, end);
         WS.requestSummon(start, end);
         return true;
     }

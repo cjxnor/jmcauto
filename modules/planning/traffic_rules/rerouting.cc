@@ -145,6 +145,7 @@ Status Rerouting::ApplyRule(Frame* const frame,
   if(frame_->parking_callback()){
     if(CallbackRerouting()){
       ADEBUG << "callback_rerouting success";
+      frame->set_summon_reroutingsend(true);
     }else{
       ADEBUG << "callback_rerouting fail ";
     }
