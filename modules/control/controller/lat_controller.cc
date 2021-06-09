@@ -488,9 +488,11 @@ Status LatController::ComputeControlCommand(
  // debug->set_steer_angle(steering_angle_);
   debug->set_steer_angle_feedforward(steer_angle_feedforward);
   debug->set_steer_angle_feedback(steer_angle_feedback);
-  debug->set_steering_position(chassis->steering_percentage());
+  debug->set_steering_position(chassis->steering_percentage()/steer_transmission_ratio_/180*M_PI);
   debug->set_ref_speed(VehicleStateProvider::instance()->linear_velocity());
-  debug->set_steer_targe_position_error(steer_angle - chassis->steering_percentage()) ;//增加车轮目标位置和实际位置误差输出信息
+  debug->set_steer_targe_position_error(steering_angle_ - chassis->steering_percentage()) ;//增加车轮目标位置和实际位置误差输出信息
+  ADEBUG << "steering_position:" << debug->steering_position();
+  ADEBUG << "steering_angle :" << steering_angle_ ;
   ProcessLogs(debug, chassis); 
   return Status::OK();
   } else {
