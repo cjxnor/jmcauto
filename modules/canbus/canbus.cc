@@ -15,7 +15,7 @@
  *****************************************************************************/
 
 #include "modules/canbus/canbus.h"
-
+#define _GNU_SOURCE
 #include "modules/canbus/common/canbus_gflags.h"
 #include "modules/canbus/vehicle/vehicle_factory.h"
 #include "modules/common/adapters/adapter_manager.h"
@@ -42,6 +42,10 @@ namespace jmc_auto
 
     Status Canbus::Init()
     {
+      cpu_set_t mask;
+      CPU_ZERO(&mask);
+      CPU_SET(7, &mask);
+      sched_setaffinity(0, sizeof(cpu_set_t), &mask);
       AdapterManager::Init(FLAGS_canbus_adapter_config_filename);
       AINFO << "The adapter manager is successfully initialized.";
 

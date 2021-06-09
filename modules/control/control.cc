@@ -2,6 +2,7 @@
  * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *****************************************************************************/
 #include "modules/control/control.h"
+#define _GNU_SOURCE
 #include <iomanip>
 #include <string>
 #include "ros/include/std_msgs/String.h"
@@ -29,6 +30,10 @@ using jmc_auto::planning::ADCTrajectory;
 std::string Control::Name() const { return FLAGS_control_node_name; }
 
 Status Control::Init() {
+  cpu_set_t mask;
+  CPU_ZERO(&mask);
+  CPU_SET(6, &mask);
+  sched_setaffinity(0, sizeof(cpu_set_t), &mask);
   AINFO << "Control init, starting ...";
   init_time_ = Clock::NowInSeconds();//当前时间，单位秒
   CHECK(common::util::GetProtoFromFile(FLAGS_control_conf_file, &control_conf_))

@@ -14,7 +14,7 @@
  * limitations under the License.
  *****************************************************************************/
 #include "modules/planning/planning.h"
-
+#define _GNU_SOURCE
 //#include "cyber/common/file.h"
 #include "modules/common/util/file.h"
 #include "modules/common/adapters/adapter_gflags.h"
@@ -60,6 +60,10 @@ std::string Planning::Name() const { return "planning"; }
 
 
 Status Planning::Init() {
+  cpu_set_t mask;
+  CPU_ZERO(&mask);
+  CPU_SET(0, &mask);
+  sched_setaffinity(0, sizeof(cpu_set_t), &mask);
   if (FLAGS_use_navigation_mode) {
     //planning_base_ = std::make_unique<NaviPlanning>();
   } else {
