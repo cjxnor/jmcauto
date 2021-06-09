@@ -63,6 +63,12 @@ Status Planning::Init() {
   cpu_set_t mask;
   CPU_ZERO(&mask);
   CPU_SET(0, &mask);
+  CPU_SET(1, &mask);
+  CPU_SET(2, &mask);
+  CPU_SET(3, &mask);
+  CPU_SET(4, &mask);
+  CPU_SET(5, &mask);
+
   sched_setaffinity(0, sizeof(cpu_set_t), &mask);
   if (FLAGS_use_navigation_mode) {
     //planning_base_ = std::make_unique<NaviPlanning>();
@@ -171,9 +177,11 @@ void Planning::RoutingCallback(const routing::RoutingResponse &routing){
 }
 
 void Planning::PadCallback(const control::PadMessage &pad_msg){
-  pad_msg_.CopyFrom(pad_msg);
-  ADEBUG << "receive summon";
- // local_view_.pad_msg_ = std::make_shared<control::PadMessage>(pad_msg);
+  if(pad_msg.has_point()){
+   pad_msg_.CopyFrom(pad_msg);
+   ADEBUG << "receive summon";
+  }
+// local_view_.pad_msg_ = std::make_shared<control::PadMessage>(pad_msg);
 }
 
 Status Planning::Start() {
@@ -240,6 +248,8 @@ void Planning::OnTimer(const ros::TimerEvent&) {
   //       std::make_shared<TrafficLightDetection>(traffic_light_);
   //   local_view_.relative_map = std::make_shared<MapMsg>(relative_map_);
   // }
+   
+   ADEBUG << "pad_msg source x:" << pad_msg_.point().end().x();
    {
      std::lock_guard<std::mutex> lock(mutex_);
      local_view_.pad_msg = std::make_shared<control::PadMessage>(pad_msg_);
@@ -277,10 +287,10 @@ void Planning::OnTimer(const ros::TimerEvent&) {
   const double dt = start_time - adc_trajectory_pb.header().timestamp_sec();
   for (auto& p : *adc_trajectory_pb.mutable_trajectory_point()) {
     p.set_relative_time(p.relative_time() + dt);
-    if(p.path_point().kappa() > -0.03 && p.path_point().kappa() < 0){
-      p.mutable_path_point()->set_kappa(p.path_point().kappa()*0.1);
+   // if(p.path_point().kappa() > -0.03 && p.path_point().kappa() < 0){
+   //   p.mutable_path_point()->set_kappa(p.path_point().kappa()*0.1);
 //      p.path_point().kappa() *= 0.1;
-    }
+   // }
   }
   AdapterManager::PublishPlanning(adc_trajectory_pb);
 

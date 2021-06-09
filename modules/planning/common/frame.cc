@@ -112,8 +112,8 @@ bool Frame::CallbackRerouting() {
   double s = 0.0;
   double l = 0.0;
   hdmap::LaneInfoConstPtr lane;
-  if (hdmap_->GetNearestLaneWithHeading(point, 6.0, vehicle_state_.heading(),
-                                        M_PI / 3.0, &lane, &s, &l) != 0) {
+  if (hdmap_->GetNearestLaneWithHeading(point, 2.0, vehicle_state_.heading(),
+                                        M_PI / 6.0, &lane, &s, &l) != 0) {
     AERROR << "Failed to find nearest lane from map at position: "
            << point.DebugString() << ", heading:" << vehicle_state_.heading();
     return false;
@@ -127,6 +127,7 @@ bool Frame::CallbackRerouting() {
   common::PointENU summon_point;
   summon_point.set_x(local_view_.pad_msg->point().end().x());
   summon_point.set_y(local_view_.pad_msg->point().end().y());
+//  ADEBUG << "VIEW X:" << local_view_.pad_msg->point().end().x() << " Y:" << local_view_.pad_msg->point().end().y();
 //  callback_point.set_x(389026.37);
 //  callback_point.set_y(3155588.09);
   double summon_s = 0.0;
@@ -134,7 +135,7 @@ bool Frame::CallbackRerouting() {
   hdmap::LaneInfoConstPtr summon_lane;
   if (hdmap_->GetNearestLane(summon_point, &summon_lane, &summon_s, &summon_l) != 0) {
     AERROR << "Failed to find nearest lane from map at position: "
-           << point.DebugString() << ", heading:" << vehicle_state_.heading();
+           << summon_point.DebugString();
     return false;
   }
   auto *end_point = request.add_waypoint();
@@ -434,10 +435,10 @@ Status Frame::InitFrameData() {
     local_view_.prediction_obstacles->CopyFrom(prediction);
   }
   //预测注释
-   //for (auto &ptr :
-   //     Obstacle::CreateObstacles(*local_view_.prediction_obstacles)) {
-   //  AddObstacle(*ptr);
-   //}
+  //for (auto &ptr :
+  //      Obstacle::CreateObstacles(*local_view_.prediction_obstacles)) {
+  //   AddObstacle(*ptr);
+  //}
   if (planning_start_point_.v() < 1e-3) {
     //NEW ADD
     //const auto *collision_obstacle = FindCollisionObstacle();

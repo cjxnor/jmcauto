@@ -351,7 +351,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
     frame_->set_callback_rerouting(previous_frame->callback_rerouting());
     newrouting = previous_frame->summon_reroutingsend();
   }
- // ADEBUG << "local_view_.pad_msg->point().end().x():" << local_view_.pad_msg->point().end().x() << " "<< last_padmsg_.point().end().x();
+  ADEBUG << "local_view_.pad_msg->point().end().x():" << local_view_.pad_msg->point().end().x() << " "<< local_view_.pad_msg->point().end().y();
   if(std::abs(local_view_.pad_msg->point().end().x() - last_padmsg_.point().end().x()) > 0.1 || std::abs(local_view_.pad_msg->point().end().y() - last_padmsg_.point().end().y()) > 0.1){
     last_padmsg_ = *local_view_.pad_msg;
     frame_->set_parking_callback(true);
