@@ -330,7 +330,7 @@ Status LatController::ComputeControlCommand(
   //R档下更新q
   int q_param_size = control_conf_->lat_controller_conf().matrix_q_size();
   int reverse_q_param_size = control_conf_->lat_controller_conf().reverse_matrix_q_size();
-  if (VehicleStateProvider::instance()->gear() ==
+  if (vehicle_state->gear() ==
       canbus::Chassis::GEAR_REVERSE) {
     for (int i = 0; i < reverse_q_param_size; ++i) {
       matrix_q_(i, i) =
@@ -348,11 +348,11 @@ Status LatController::ComputeControlCommand(
     matrix_q_updated_(0, 0) =
         matrix_q_(0, 0) *
         lat_err_interpolation_->Interpolate(
-            VehicleStateProvider::instance()->linear_velocity());//车速越高ratio越小，q(0,0)越小
+            vehicle_state->linear_velocity());//车速越高ratio越小，q(0,0)越小
     matrix_q_updated_(2, 2) =
         matrix_q_(2, 2) *
         heading_err_interpolation_->Interpolate(
-            VehicleStateProvider::instance()->linear_velocity());
+            vehicle_state->linear_velocity());
     AINFO << "Q(0) = " << matrix_q_updated_(0, 0) ;
     AINFO << "Q(2) = " << matrix_q_updated_(2, 2) ;
     common::math::SolveLQRProblem(matrix_adc_, matrix_bdc_, matrix_q_updated_,
@@ -372,17 +372,17 @@ Status LatController::ComputeControlCommand(
   double steer_angle_feedback = -(matrix_k_ * matrix_state_)(0, 0) * 180 /
                                       M_PI * steer_transmission_ratio_ /
                                       steer_single_direction_max_degree_ * 100 ;
-  double steer_angle_feedback_diff = steer_angle_feedback - previous_steer_angle_feedback ;
+//  double steer_angle_feedback_diff = steer_angle_feedback - previous_steer_angle_feedback ;
 //  steer_angle_feedback_diff = common::math::Clamp(steer_angle_feedback_diff,-4.0,4.0);
-  steer_angle_feedback = previous_steer_angle_feedback + steer_angle_feedback_diff ;
-  previous_steer_angle_feedback = steer_angle_feedback ;
+ // steer_angle_feedback = previous_steer_angle_feedback + steer_angle_feedback_diff ;
+ // previous_steer_angle_feedback = steer_angle_feedback ;
   AINFO << "steer_angle_feedback = " << steer_angle_feedback ;
   //计算前馈
    double steer_angle_feedforward = ComputeFeedForward(debug->curvature());
- double steer_angle_feedforward_diff = steer_angle_feedforward - previous_steer_angle_feedforward ;
+ //double steer_angle_feedforward_diff = steer_angle_feedforward - previous_steer_angle_feedforward ;
  // steer_angle_feedforward_diff = common::math::Clamp(steer_angle_feedforward_diff,-10.0,10.0);
-  steer_angle_feedforward = previous_steer_angle_feedforward + steer_angle_feedforward_diff ;
-  previous_steer_angle_feedforward = steer_angle_feedforward ;
+ // steer_angle_feedforward = previous_steer_angle_feedforward + steer_angle_feedforward_diff ;
+ // previous_steer_angle_feedforward = steer_angle_feedforward ;
 
  // steer_angle_feedforward =common::math::Clamp(steer_angle_feedforward, -100.0, 100.0);
   AINFO << "steer_angle_feedforward = " << steer_angle_feedforward ;
@@ -399,8 +399,8 @@ Status LatController::ComputeControlCommand(
     AINFO << "Limited steer angle according to vehicle speed";
     const double steer_limit =
         std::atan(max_lat_acc_ * wheelbase_ /
-                  (VehicleStateProvider::instance()->linear_velocity() *
-                   VehicleStateProvider::instance()->linear_velocity())) *
+                  (vehicle_state->linear_velocity() *
+                   vehicle_state->linear_velocity())) *
         steer_transmission_ratio_ * 180 / M_PI /
         steer_single_direction_max_degree_ * 100;//根据车速限制车轮最大转向角
     // Clamp the steer angle
@@ -413,18 +413,18 @@ Status LatController::ComputeControlCommand(
     steer_angle = digital_filter_.Filter(steer_angle);
   }
 //车速<锁轮速度且D档且完全自动驾驶
-  if (VehicleStateProvider::instance()->linear_velocity() <
-          FLAGS_lock_steer_speed && VehicleStateProvider::instance()->linear_velocity() > 0.01) {
+  if (vehicle_state->linear_velocity() <
+          FLAGS_lock_steer_speed && vehicle_state->linear_velocity() > 0.01) {
     steer_angle = pre_steer_angle_;
     AINFO << "vehicle speed <lock_steer_speed, Use pre_steer_angle!" ;
   }
   pre_steer_angle_ = steer_angle;
- double steering_angle_ = steer_angle * steer_single_direction_max_degree_ / 100 ;
+  double steering_angle_ = steer_angle * steer_single_direction_max_degree_ / 100 ;
   //xian zhi liangcijisuande zhuanjiao chazhi
   ADEBUG << "LQR+FeedForward steering_angle " << steering_angle_ ;
-  double steering_angle_diff = steering_angle_ - previous_steering_angle ;
-  ADEBUG << "Last chassis steering angle " << previous_steering_angle ;
-  ADEBUG << "steering_angle_diff " << steering_angle_diff ;
+ // double steering_angle_diff = steering_angle_ - previous_steering_angle ;
+ // ADEBUG << "Last chassis steering angle " << previous_steering_angle ;
+ // ADEBUG << "steering_angle_diff " << steering_angle_diff ;
 //if(VehicleStateProvider::instance()->gear() == canbus::Chassis::GEAR_DRIVE){
 //if(steering_angle_ <= -100 && debug->curvature() < -0.01){
 //     steering_angle_diff = common::math::Clamp(steering_angle_diff,-80.0,80.0);
@@ -434,9 +434,9 @@ Status LatController::ComputeControlCommand(
 //    steering_angle_diff = common::math::Clamp(steering_angle_diff,-5.0,5.0);
 //  }
 //}
-  steering_angle_ = previous_steering_angle + steering_angle_diff ;
+ // steering_angle_ = previous_steering_angle + steering_angle_diff ;
 //  previous_steering_angle = steering_angle_ ;
-     ADEBUG << "After limited steering_angle " << steering_angle_ ;
+   //  ADEBUG << "After limited steering_angle " << steering_angle_ ;
   double steering_angle_error = 0.0 ;
 //if(VehicleStateProvider::instance()->gear() == canbus::Chassis::GEAR_DRIVE){
 //     AINFO << "Use steering PID";
@@ -461,7 +461,7 @@ Status LatController::ComputeControlCommand(
 
   cmd->set_steering_angle(steering_angle_);
   use_dymethed = false ;
-  ADEBUG << "CAR speed" << VehicleStateProvider::instance()->linear_velocity() ;
+  ADEBUG << "CAR speed" <<vehicle_state->linear_velocity() ;
   ADEBUG << "steering angle command " << steering_angle_ ;
   cmd->set_steering_rate(FLAGS_steer_angle_rate);
   const double steer_angle_lateral_contribution =
@@ -484,12 +484,12 @@ Status LatController::ComputeControlCommand(
             << steer_angle_heading_contribution << ","
             << steer_angle_heading_rate_contribution ;
 
-  debug->set_heading(VehicleStateProvider::instance()->heading());
+  debug->set_heading(vehicle_state->heading());
  // debug->set_steer_angle(steering_angle_);
   debug->set_steer_angle_feedforward(steer_angle_feedforward);
   debug->set_steer_angle_feedback(steer_angle_feedback);
   debug->set_steering_position(chassis->steering_percentage()/steer_transmission_ratio_/180*M_PI);
-  debug->set_ref_speed(VehicleStateProvider::instance()->linear_velocity());
+  debug->set_ref_speed(vehicle_state->linear_velocity());
   debug->set_steer_targe_position_error(steering_angle_ - chassis->steering_percentage()) ;//增加车轮目标位置和实际位置误差输出信息
   ADEBUG << "steering_position:" << debug->steering_position();
   ADEBUG << "steering_angle :" << steering_angle_ ;
@@ -572,7 +572,7 @@ void LatController::UpdateState(SimpleLateralDebug *debug) {
                          vehicle_state->linear_acceleration(),
                          trajectory_analyzer_, debug);
   // Reverse heading error if vehicle is going in reverse
-    if (VehicleStateProvider::instance()->gear() ==
+    if (vehicle_state->gear() ==
         canbus::Chassis::GEAR_REVERSE) {
      debug->set_heading_error(-debug->heading_error());
   //   debug->set_heading_error_rate(-debug->) ;
@@ -592,10 +592,9 @@ void LatController::UpdateState(SimpleLateralDebug *debug) {
     ADEBUG << "lateral_error" <<debug->lateral_error();
         ADEBUG << "lateral_error_rate" <<debug->lateral_error_rate();
     ADEBUG << "heading_error" <<debug->heading_error();
-
     ADEBUG << "heading_error_rate" <<debug->heading_error_rate();
   int preview_window_d = 10 ;
-   if(VehicleStateProvider::instance()->gear() ==
+   if(vehicle_state->gear() ==
       canbus::Chassis::GEAR_REVERSE){
     preview_window_d = preview_window_ ;
 }
@@ -740,7 +739,6 @@ void LatController::ComputeLateralErrors(
      debug->set_curvature(target_point.path_point().kappa());//参考曲率
      if(VehicleStateProvider::instance()->gear() ==canbus::Chassis::GEAR_REVERSE){
          
-    //     double curvature = heading_error /std::sqrt((x - target_point.path_point().x())*(x - target_point.path_point().x())+(y - target_point.path_point().y())*(y - target_point.path_point().y()));
          debug->set_lateral_error(lateral_error);
          debug->set_ref_heading(common::math::NormalizeAngle(target_point.path_point().theta()+M_PI));
 
@@ -751,17 +749,17 @@ void LatController::ComputeLateralErrors(
       ADEBUG << "vehile_theta " << theta ;
 	    ADEBUG << "target_theta " << debug->ref_heading() ;
   if(VehicleStateProvider::instance()->gear() ==canbus::Chassis::GEAR_REVERSE ){
-       double kappa_diff = 0.0 ;
-       kappa_diff = debug->curvature() - previous_kappa;
-       ADEBUG << "kappa " << debug->curvature() << "previous_kappa " << previous_kappa << " kappa_diff " << kappa_diff ;
+   //    double kappa_diff = 0.0 ;
+  //     kappa_diff = debug->curvature() - previous_kappa;
+ //      ADEBUG << "kappa " << debug->curvature() << "previous_kappa " << previous_kappa << " kappa_diff " << kappa_diff ;
 //       kappa_diff = common::math::Clamp(kappa_diff,-0.05,0.05);
       if (debug->curvature() > -0.04 && debug->curvature() < 0 ) {
-         kappa_diff = 0.0 ;
+         
          ADEBUG << "Limited finnal point kappa";
-   //   debug->set_curvature(0.01*target_point.path_point().kappa());
+         debug->set_curvature(0);
     }
   }
-  previous_kappa = debug->curvature() ;
+ // previous_kappa = debug->curvature() ;
   ADEBUG << "curvature " << debug->curvature() ;
 // Estimate the heading error with look-ahead/look-back windows as feedback
   // signal for special driving scenarios
