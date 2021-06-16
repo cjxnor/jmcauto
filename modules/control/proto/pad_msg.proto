@@ -9,7 +9,14 @@ enum DrivingAction {
   STOP = 0;
   START = 1;
   RESET = 2;
+};
+
+enum AppMode {
+  NORMAL = 0;
+  PARKING = 1;
+  PARKING_NOID = 2;
   SUMMON = 3;
+  SUMMON_INPARKING = 4;
 };
 
 message PointENU {
@@ -19,9 +26,17 @@ message PointENU {
                                           // meters.
 }
 
-message SummonPoint {
+message SEPoint {
   optional PointENU start = 1;
   optional PointENU end = 2;
+}
+
+message ParkingSpace_info {
+  optional string id = 1;
+  optional PointENU point_left_up = 2;
+  optional PointENU point_left_down = 3;
+  optional PointENU point_right_down = 4;
+  optional PointENU point_right_up = 5;
 }
 
 message PadMessage {
@@ -34,6 +49,13 @@ message PadMessage {
   // action in the driving_mode
   optional DrivingAction action = 3;
 
-  // SUMMON position
-  optional SummonPoint point = 4;
+  // start and end points
+  optional SEPoint point = 4;
+
+  //输出车位信息parkingspace
+  optional ParkingSpace_info parkingspace_info = 5;
+
+  //定义手机app泊车/召唤模式
+  optional AppMode appmode = 6;
 }
+

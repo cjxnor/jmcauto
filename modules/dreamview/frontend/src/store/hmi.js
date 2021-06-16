@@ -20,6 +20,7 @@ export default class HMI {
         steerRatio: 16,
     };
 
+
     maps = [];
     @observable currentMap = 'none';
 
@@ -115,6 +116,11 @@ export default class HMI {
     updateVehicleParam(vehicleParam) {
         this.vehicleParam = vehicleParam;
     }
+
+    updateParkingPointStatus(ParkingPointCheck_status) {
+        this.ParkingPointCheck_status = ParkingPointCheck_status;
+    }
+
 
     @action toggleModule(id) {
         this.moduleStatus.set(id, !this.moduleStatus.get(id));
