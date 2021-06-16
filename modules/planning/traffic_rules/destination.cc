@@ -44,7 +44,7 @@ Status Destination::ApplyRule(Frame* frame,
                               ReferenceLineInfo* const reference_line_info) {
   CHECK_NOTNULL(frame);
   CHECK_NOTNULL(reference_line_info);
-  if(!frame->local_view().parkingspace_id.empty() && !frame->callback_rerouting()){
+  if(!frame->local_view().parkingspace_id.empty() && !frame->parking_out()){
     MakeParkingDecisions(frame, reference_line_info);
   }else{
     MakeDecisions(frame, reference_line_info);
@@ -63,26 +63,29 @@ bool Destination::CheckParkingSpotPreStop(
   double target_area_center_s = 0.0;
   bool target_area_found = false;
   //const auto& parking_space_overlaps = nearby_path.parking_space_overlaps();
-  ParkingSpaceInfoConstPtr target_parking_spot_ptr;
-  const hdmap::HDMap* hdmap = hdmap::HDMapUtil::BaseMapPtr();
+//  ParkingSpaceInfoConstPtr target_parking_spot_ptr;
+//  const hdmap::HDMap* hdmap = hdmap::HDMapUtil::BaseMapPtr();
   // for (const auto& parking_overlap : parking_space_overlaps) {
   //  if (parking_overlap.object_id == target_parking_spot_id_) {
   //     //TODO(Jinyun) parking overlap s are wrong on map, not usable
   //     target_area_center_s =
   //         (parking_overlap.start_s + parking_overlap.end_s) / 2.0;
-      hdmap::Id id;
+//      hdmap::Id id;
       //id.set_id(parking_overlap.object_id);
-      id.set_id(target_parking_spot_id_);
-      target_parking_spot_ptr = hdmap->GetParkingSpaceById(id);
+//      id.set_id(target_parking_spot_id_);
+//      target_parking_spot_ptr = hdmap->GetParkingSpaceById(id);
       // 金融厂区地图停车位
       //Vec2d left_bottom_point = target_parking_spot_ptr->polygon().points().at(3);
       //Vec2d right_bottom_point = target_parking_spot_ptr->polygon().points().at(2);
 
 
       // 晶众厂区地图停车位
-       Vec2d left_bottom_point = target_parking_spot_ptr->polygon().points().at(1);
-       Vec2d right_bottom_point = target_parking_spot_ptr->polygon().points().at(2);
-
+  //     Vec2d left_bottom_point = target_parking_spot_ptr->polygon().points().at(1);
+  //     Vec2d right_bottom_point = target_parking_spot_ptr->polygon().points().at(2);
+      Vec2d left_bottom_point(frame->local_view().pad_msg->parkingspace_info().point_left_down().x(),
+                 frame->local_view().pad_msg->parkingspace_info().point_left_down().y());
+      Vec2d right_bottom_point(frame->local_view().pad_msg->parkingspace_info().point_right_down().x(),
+                 frame->local_view().pad_msg->parkingspace_info().point_right_down().y());
       // Vec2d left_bottom_point =
       //     target_parking_spot_ptr->polygon().points().at(1);
       // Vec2d right_bottom_point =

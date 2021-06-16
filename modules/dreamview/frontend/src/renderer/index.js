@@ -280,8 +280,12 @@ class Renderer {
     }
 
     sendSummonRequest() {
-        console.log("i'm on my way");
         return this.routingEditor.sendSummonRequest(this.adc.mesh.position,
+            this.coordinates);
+    }
+
+    sendParkingRequest() {
+        return this.routingEditor.sendParkingRequest(this.adc.mesh.position,
             this.coordinates);
     }
 

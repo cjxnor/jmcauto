@@ -121,7 +121,7 @@ class Frame {
 
   bool Rerouting();
   
-  bool CallbackRerouting();
+  bool PadRerouting();
 
   const common::VehicleState &vehicle_state() const;
 
@@ -170,17 +170,17 @@ class Frame {
 
   void set_check_end(bool type){ is_last_ = type; }
 
-  const bool parking_callback() const { return parking_callback_; }
+  const bool pad_rerouting() const { return pad_rerouting_; }
 
-  void set_parking_callback(bool type){ parking_callback_ = type; }
+  void set_pad_rerouting(bool type){ pad_rerouting_ = type; }
 
-  const bool callback_rerouting() const { return callback_rerouting_; }
+  const bool parking_out() const { return parking_out_; }
 
-  void set_callback_rerouting(bool type){ callback_rerouting_ = type; }
+  void set_parking_out(bool type){ parking_out_ = type; }
 
-  const bool summon_reroutingsend() const { return summon_reroutingsend_; }
+  const bool rerouting_status() const { return rerouting_status_; }
 
-  void set_summon_reroutingsend(bool type){ summon_reroutingsend_ = type; }
+  void set_rerouting_status(bool type){ rerouting_status_ = type; }
   /**
    * @brief Adjust reference line priority according to actual road conditions
    * @id_to_priority lane id and reference line priority mapping relationship
@@ -247,9 +247,9 @@ class Frame {
   bool second_parking_ = false;
   bool is_last_ = false;
   bool check_end_ = false;
-  bool callback_rerouting_ = false;
-  bool summon_reroutingsend_ = false;
-  bool parking_callback_ = false;
+  bool parking_out_ = false;
+  bool rerouting_status_ = false;
+  bool pad_rerouting_ = false;
   std::pair<int, bool> current_partitioned_;
   
   /**

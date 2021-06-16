@@ -163,9 +163,7 @@ void HMI::RegisterMessageHandlers() {
         AERROR << "Your Json is: " << json;
         AERROR << "Your conn is" << conn;
         std::string new_mode;
-        if (JsonUtil::GetStringFromJson(json, "new_mode", new_mode)) {
-          std::string mode;
-          mode = new_mode;
+        if (JsonUtil::GetStringFromJson(json, "new_mode", &new_mode)) {
           if(mode == "Pause" || "Keepon"){
             HMIWorker::ChangeToDrivingAction(mode);
           } else {
