@@ -593,12 +593,12 @@ void LatController::UpdateState(SimpleLateralDebug *debug) {
         ADEBUG << "lateral_error_rate" <<debug->lateral_error_rate();
     ADEBUG << "heading_error" <<debug->heading_error();
     ADEBUG << "heading_error_rate" <<debug->heading_error_rate();
-  int preview_window_d = 10 ;
-   if(vehicle_state->gear() ==
-      canbus::Chassis::GEAR_REVERSE){
-    preview_window_d = preview_window_ ;
-}
-   ADEBUG << "preview window " << preview_window_d ;
+//  int preview_window_d = 10 ;
+//   if(vehicle_state->gear() ==
+//      canbus::Chassis::GEAR_REVERSE){
+//    preview_window_d = preview_window_ ;
+//   }
+ //  ADEBUG << "preview window " << preview_window_d ;
    //用apollo原始的预瞄方法FLAGS_use_preview_point = false
   // Next elements are depending on preview window size;后四个元素取决于预瞄窗口的大小，设置的preview_window=0 ;
   for (int i = 0; i < preview_window_; ++i) {
