@@ -164,11 +164,11 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
         auto end = json["end"];
         
         control::PadMessage pad;
-        pad.set_action(DrivingAction::SUMMON);
+        //pad.set_action(DrivingAction::SUMMON);
         pad.mutable_point() -> mutable_start() -> set_x(start["x"]);
         pad.mutable_point() -> mutable_start() -> set_y(start["y"]);
         pad.mutable_point() -> mutable_end() -> set_x(end["x"]);
-        pad.mutable_point() -> mutable_end() -> set_y(start["y"]);
+        pad.mutable_point() -> mutable_end() -> set_y(end["y"]);
         AWARN << "your star[x] is: " << start["x"];
         AdapterManager::FillPadHeader("HMI", &pad);
         AdapterManager::PublishPad(pad);

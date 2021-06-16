@@ -546,11 +546,11 @@ int HDMapImpl::GetNearestLaneWithHeading(
   for (const auto& lane : lanes) {
     double s_offset = 0.0;
     int s_offset_index = 0;
-    double distance =
+    double distances =
         lane->DistanceTo(point, &map_point, &s_offset, &s_offset_index);
-    ADEBUG < "LANETOTANCE:" << distance;
-    if (distance < min_distance) {
-      min_distance = distance;
+   // ADEBUG << "LANETOTANCE: " << distances << " min_dis: " << min_distance;
+    if (distances < min_distance) {
+      min_distance = distances;
       *nearest_lane = lane;
       s = s_offset;
       s_index = s_offset_index;
@@ -558,6 +558,7 @@ int HDMapImpl::GetNearestLaneWithHeading(
   }
 
   if (*nearest_lane == nullptr) {
+  //  ADEBUG << "nearest lane is null";
     return -1;
   }
 
@@ -566,7 +567,7 @@ int HDMapImpl::GetNearestLaneWithHeading(
   const auto& segment_2d = (*nearest_lane)->segments()[segment_index];
   *nearest_l =
       segment_2d.unit_direction().CrossProd(point - segment_2d.start());
-
+ // ADEBUG <<"return 0";
   return 0;
 }
 
@@ -586,7 +587,7 @@ int HDMapImpl::GetLanesWithHeading(const Vec2d& point, const double distance,
   std::vector<LaneInfoConstPtr> all_lanes;
   const int status = GetLanes(point, distance, &all_lanes);
   if (status < 0 || all_lanes.size() <= 0) {
-    ADEBUG << "distance range not lanes";
+    //ADEBUG << "distance range not lanes";
     return -1;
   }
 

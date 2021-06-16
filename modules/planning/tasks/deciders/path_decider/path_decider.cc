@@ -116,7 +116,7 @@ bool PathDecider::MakeStaticObstacleDecision(
         object_stop.set_distance_s(-dis);
 
         const double stop_ref_s =
-        obstacle->PerceptionSLBoundary().start_s() - dis + 0.5;
+        obstacle->PerceptionSLBoundary().start_s() - dis + 0.1;
         const auto stop_ref_point =
         reference_line_info_->reference_line().GetReferencePoint(stop_ref_s);
         object_stop.mutable_stop_point()->set_x(stop_ref_point.x());
@@ -243,7 +243,7 @@ bool PathDecider::MakeStaticObstacleDecision(
         object_stop.set_distance_s(-dis);
 
         const double stop_ref_s =
-        obstacle->PerceptionSLBoundary().start_s() - dis + 0.5;
+        obstacle->PerceptionSLBoundary().start_s() - dis + 0.1;
         const auto stop_ref_point =
         reference_line_info_->reference_line().GetReferencePoint(stop_ref_s);
         object_stop.mutable_stop_point()->set_x(stop_ref_point.x());
