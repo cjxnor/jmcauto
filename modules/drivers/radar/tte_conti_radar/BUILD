@@ -16,12 +16,13 @@ cc_library(
         "//modules/drivers/canbus/can_client:can_client_factory",
         "//modules/drivers/canbus/can_comm:can_sender",
         "//modules/drivers/canbus/can_comm:message_manager_base",
-        "//modules/drivers/radar/conti_radar/protocol:drivers_conti_radar_protocol",
+        "//modules/drivers/radar/tte_conti_radar/protocol:drivers_conti_radar_protocol",
+        "//modules/drivers/radar/tte_conti_radar/proto:conti_radar_proto",
     ],
 )
 
 cc_library(
-    name = "conti_radar_canbus_lib",
+    name = "tte_conti_radar_canbus_lib",
     srcs = [
         "conti_radar_canbus.cc",
     ],
@@ -38,15 +39,17 @@ cc_library(
         "//modules/drivers/canbus/can_client:can_client_factory",
         "//modules/drivers/canbus/can_comm:can_receiver",
         "//modules/drivers/canbus/can_comm:message_manager_base",
-        "//modules/drivers/radar/conti_radar/protocol:drivers_conti_radar_protocol",
+        "//modules/drivers/radar/tte_conti_radar/protocol:drivers_conti_radar_protocol",
+        "//modules/drivers/radar/tte_conti_radar/proto:conti_radar_proto",
+        
     ],
 )
 
 cc_binary(
-    name = "conti_radar",
+    name = "tte_conti_radar",
     srcs = ["main.cc"],
     deps = [
-        ":conti_radar_canbus_lib",
+        ":tte_conti_radar_canbus_lib",
         "//external:gflags",
         "//modules/common:log",
         "//modules/common/monitor_log",

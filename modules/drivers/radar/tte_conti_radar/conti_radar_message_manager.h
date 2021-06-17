@@ -18,8 +18,8 @@
  * @file conti_radar_message_manager.h
  * @brief The class of ContiRadarMessageManager
  */
-#ifndef MODULES_DRIVERS_RADAR_CONTI_RADAR_CONTI_RADAR_MESSAGE_MANAGER_H_
-#define MODULES_DRIVERS_RADAR_CONTI_RADAR_CONTI_RADAR_MESSAGE_MANAGER_H_
+#ifndef MODULES_DRIVERS_RADAR_TTE_CONTI_RADAR_CONTI_RADAR_MESSAGE_MANAGER_H_
+#define MODULES_DRIVERS_RADAR_TTE_CONTI_RADAR_CONTI_RADAR_MESSAGE_MANAGER_H_
 
 #include <memory>
 #include "modules/drivers/canbus/can_client/can_client_factory.h"
@@ -49,19 +49,13 @@ class ContiRadarMessageManager : public MessageManager< ::jmc_auto::drivers::Tte
  public:
   ContiRadarMessageManager();
   virtual ~ContiRadarMessageManager() {}
-  void set_radar_conf(RadarConf radar_conf);
-  ProtocolData<ContiRadar> *GetMutableProtocolDataById(
-      const uint32_t message_id);
-  void set_can_client(std::shared_ptr<CanClient> can_client);
 
  private:
   bool is_configured_ = false;
-
-  std::shared_ptr<CanClient> can_client_;
 };
 
 }  // namespace conti_radar
 }  // namespace drivers
 }  // namespace jmc_auto
 
-#endif  // MODULES_DRIVERS_RADAR_CONTI_RADAR_CONTI_RADAR_MESSAGE_MANAGER_H_
+#endif  // MODULES_DRIVERS_RADAR_TTE_CONTI_RADAR__CONTI_RADAR_MESSAGE_MANAGER_H_

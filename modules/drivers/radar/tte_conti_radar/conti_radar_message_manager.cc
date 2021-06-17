@@ -79,27 +79,6 @@ ContiRadarMessageManager::ContiRadarMessageManager() {
   AddRecvProtocolData<Debugttemodeinfo73e73e, true>();
 }
 
-void ContiRadarMessageManager::set_radar_conf(RadarConf radar_conf) {
-  radar_config_.set_radar_conf(radar_conf);
-}
-
-void ContiRadarMessageManager::set_can_client(
-    std::shared_ptr<CanClient> can_client) {
-  can_client_ = can_client;
-}
-
-ProtocolData<ContiRadar> *ContiRadarMessageManager::GetMutableProtocolDataById(
-    const uint32_t message_id) {
-  uint32_t converted_message_id = message_id;
-  if (protocol_data_map_.find(converted_message_id) ==
-      protocol_data_map_.end()) {
-    ADEBUG << "Unable to get protocol data because of invalid message_id:"
-           << message_id;
-    return nullptr;
-  }
-  return protocol_data_map_[converted_message_id];
-}
-
 }  // namespace conti_radar
 }  // namespace drivers
 }  // namespace jmc_auto

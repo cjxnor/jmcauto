@@ -1,7 +1,7 @@
 syntax = "proto2";
 
 package jmc_auto.drivers;
-
+import "modules/common/proto/header.proto";
 
 message Debug_apafrontdistanceinfo_458 {
   // Report Message
@@ -654,6 +654,7 @@ message Debug_apafrontdistanceinfo_458 {
     }
 
 message TteContiRadar {
+  optional jmc_auto.common.Header header = 1;
   optional Debug_apafrontdistanceinfo_458 debug_apafrontdistanceinfo_458 = 56; // report message
   optional Debug_leftusslot_ptab_469 debug_leftusslot_ptab_469 = 57; // report message
   optional Debug_rightusslot_lengthdepth_468 debug_rightusslot_lengthdepth_468 = 58; // report message

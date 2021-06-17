@@ -15,7 +15,6 @@
  *****************************************************************************/
 
 #include "modules/common/jmc_auto_app.h"
-#include "modules/drivers/radar/conti_radar/conti_radar_canbus.h"
+#include "modules/drivers/radar/tte_conti_radar/conti_radar_canbus.h"
 
-using ::jmc_auto::drivers::tte_conti_radar::ContiRadarCanbus;
-JMC_AUTO_MAIN(TteContiRadarCanbus);
+JMC_AUTO_MAIN(jmc_auto::drivers::tte_conti_radar::TteContiRadarCanbus);
