@@ -125,7 +125,7 @@ bool Rerouting::PadRerouting(){
       (current_time - rerouting->last_rerouting_time() <
        config_.rerouting().cooldown_time())) {
     ADEBUG << "Skip rerouting and wait for previous rerouting result";
-    return true;
+    return false;
   }
   if (!frame_->PadRerouting()) {
     AERROR << "Failed to send rerouting request";

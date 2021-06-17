@@ -143,6 +143,7 @@ class SimulationWorldUpdater {
   // Mutex to protect concurrent access to simulation_world_json_.
   // NOTE: Use boost until we have std version of rwlock support.
   boost::shared_mutex mutex_;
+  int flag_parkingMode = 0;
 };
 
 }  // namespace dreamview

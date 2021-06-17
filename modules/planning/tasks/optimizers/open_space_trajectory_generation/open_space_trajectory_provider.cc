@@ -155,12 +155,13 @@ Status OpenSpaceTrajectoryProvider::Process() {
   if (FLAGS_enable_open_space_planner_thread) {
     ADEBUG << "Open space plan in multi-threads mode";
 
-    if (is_generation_thread_stop_ && !frame_->parking_callback()) {
+    if (is_generation_thread_stop_) {
       GenerateStopTrajectory(trajectory_data);
       return Status(ErrorCode::OK, "Parking finished");
-    }else{
-      is_generation_thread_stop_.store(false);
     }
+   //else{
+   //   is_generation_thread_stop_.store(false);
+   // }
 
     {
       std::lock_guard<std::mutex> lock(open_space_mutex_);
