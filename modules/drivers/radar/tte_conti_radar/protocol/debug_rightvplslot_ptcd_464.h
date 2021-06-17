@@ -14,11 +14,11 @@
  * limitations under the License.
  *****************************************************************************/
 
-#ifndef MODULES_CANBUS_VEHICLE_CX75_PROTOCOL_DEBUG_RIGHTVPLSLOT_PTCD_464_H_
-#define MODULES_CANBUS_VEHICLE_CX75_PROTOCOL_DEBUG_RIGHTVPLSLOT_PTCD_464_H_
+#ifndef MODULES_DRIVERS_RADAR_TTE_CONTI_RADAR_PROTOCOL_DEBUG_RIGHTVPLSLOT_PTCD_464_H_
+#define MODULES_DRIVERS_RADAR_TTE_CONTI_RADAR_PROTOCOL_DEBUG_RIGHTVPLSLOT_PTCD_464_H_
 
 #include "modules/drivers/canbus/can_comm/protocol_data.h"
-#include "modules/drives/proto/tte_conti_radar.pb.h"
+#include "modules/drivers/proto/tte_conti_radar.pb.h"
 
 namespace jmc_auto {
 namespace drivers {

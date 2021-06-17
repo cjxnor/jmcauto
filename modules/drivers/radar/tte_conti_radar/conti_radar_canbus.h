@@ -18,8 +18,8 @@
  * @file
  */
 
-#ifndef MODULES_DRIVERS_RADAR_CONTI_RADAR_CONTI_RADAR_CANBUS_H_
-#define MODULES_DRIVERS_RADAR_CONTI_RADAR_CONTI_RADAR_CANBUS_H_
+#ifndef MODULES_DRIVERS_RADAR_TTE_CONTI_RADAR_CONTI_RADAR_CANBUS_H_
+#define MODULES_DRIVERS_RADAR_TTE_CONTI_RADAR_CONTI_RADAR_CANBUS_H_
 
 #include <memory>
 #include <string>
@@ -43,9 +43,10 @@
 #include "modules/drivers/canbus/proto/can_card_parameter.pb.h"
 #include "modules/drivers/canbus/proto/sensor_canbus_conf.pb.h"
 #include "modules/drivers/canbus/sensor_gflags.h"
-#include "modules/drivers/radar/conti_radar/conti_radar_message_manager.h"
-#include "modules/drivers/proto/conti_radar.pb.h"
+#include "modules/drivers/radar/tte_conti_radar/conti_radar_message_manager.h"
+#include "modules/drivers/proto/tte_conti_radar.pb.h"
 
+#include "modules/drivers/radar/tte_conti_radar/proto/conti_radar_conf.pb.h"
 /**
  * @namespace jmc_auto::drivers
  * @brief jmc_auto::drivers
@@ -55,7 +56,7 @@ namespace drivers {
 namespace tte_conti_radar {
 
 /**
-* @class ContiRadarCanbus
+* @class TteContiRadarCanbus
 *
 * @brief template of canbus-based sensor module main class (e.g., conti_radar).
 */
@@ -72,11 +73,11 @@ using jmc_auto::drivers::canbus::CanReceiver;
 using jmc_auto::drivers::canbus::SenderMessage;
 using jmc_auto::drivers::canbus::SensorCanbusConf;
 
-class ContiRadarCanbus : public jmc_auto::common::JmcAutoApp {
+class TteContiRadarCanbus : public jmc_auto::common::JmcAutoApp {
  public:
   // TODO(lizh): check whether we need a new msg item, say
   // MonitorMessageItem::SENSORCANBUS
-  ContiRadarCanbus()
+  TteContiRadarCanbus()
       : monitor_logger_(jmc_auto::common::monitor::MonitorMessageItem::CANBUS) {}
 
   /**
@@ -110,7 +111,7 @@ class ContiRadarCanbus : public jmc_auto::common::JmcAutoApp {
 
   CanConf conti_radar_conf_;
   std::shared_ptr<CanClient> can_client_;
-  CanReceiver<ContiRadar> can_receiver_;
+  CanReceiver<TteContiRadar> can_receiver_;
   std::unique_ptr<ContiRadarMessageManager> sensor_message_manager_;
   ros::Timer timer_;
 
@@ -122,4 +123,4 @@ class ContiRadarCanbus : public jmc_auto::common::JmcAutoApp {
 }  // namespace drivers
 }  // namespace jmc_auto
 
-#endif  // MODULES_DRIVERS_RADAR_CONTI_RADAR_CONTI_RADAR_CANBUS_H_
+#endif  // MODULES_DRIVERS_RADAR_TTE_CONTI_RADAR__CONTI_RADAR_CANBUS_H_

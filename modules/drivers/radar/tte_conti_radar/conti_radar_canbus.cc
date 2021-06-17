@@ -30,11 +30,11 @@ namespace jmc_auto {
 namespace drivers {
 namespace tte_conti_radar {
 
-std::string ContiRadarCanbus::Name() const {
+std::string TteContiRadarCanbus::Name() const {
   return FLAGS_canbus_driver_name;
 }
 
-jmc_auto::common::Status ContiRadarCanbus::Init() {
+jmc_auto::common::Status TteContiRadarCanbus::Init() {
   AdapterManager::Init(FLAGS_adapter_config_filename);
   AINFO << "The adapter manager is successfully initialized.";
   if (!::jmc_auto::common::util::GetProtoFromFile(FLAGS_sensor_conf_file,
@@ -50,7 +50,7 @@ jmc_auto::common::Status ContiRadarCanbus::Init() {
   auto *can_factory = CanClientFactory::instance();
   can_factory->RegisterCanClients();
   can_client_ = can_factory->CreateCANClient(
-      conti_radar_conf_.can_conf().can_card_parameter());
+      conti_radar_conf_.can_card_parameter());
   if (!can_client_) {
     return OnError("Failed to create can client.");
   }
@@ -61,12 +61,10 @@ jmc_auto::common::Status ContiRadarCanbus::Init() {
   if (sensor_message_manager_ == nullptr) {
     return OnError("Failed to create message manager.");
   }
-  sensor_message_manager_->set_radar_conf(conti_radar_conf_.radar_conf());
-  sensor_message_manager_->set_can_client(can_client_);
   AINFO << "Sensor message manager is successfully created.";
 
   if (can_receiver_.Init(can_client_.get(), sensor_message_manager_.get(),
-                         conti_radar_conf_.can_conf().enable_receiver_log()) !=
+                         conti_radar_conf_.enable_receiver_log()) !=
       ErrorCode::OK) {
     return OnError("Failed to init can receiver.");
   }
@@ -76,16 +74,12 @@ jmc_auto::common::Status ContiRadarCanbus::Init() {
 }
 
 
-jmc_auto::common::Status ContiRadarCanbus::Start() {
+jmc_auto::common::Status TteContiRadarCanbus::Start() {
   // 1. init and start the can card hardware
   if (can_client_->Start() != ErrorCode::OK) {
     return OnError("Failed to start can client");
   }
   AINFO << "Can client is started.";
-  if (ConfigureRadar() != ErrorCode::OK) {
-    return OnError("Failed to configure radar.");
-  }
-  AINFO << "The radar is successfully configured.";
   // 2. start receive first then send
   if (can_receiver_.Start() != ErrorCode::OK) {
     return OnError("Failed to start can receiver.");
@@ -93,7 +87,7 @@ jmc_auto::common::Status ContiRadarCanbus::Start() {
   AINFO << "Can receiver is started.";
   const double duration = 1.0 / FLAGS_sensor_freq;
   timer_ = AdapterManager::CreateTimer(
-        ros::Duration(duration), &SensorCanbus<SensorType>::OnTimer, this);
+        ros::Duration(duration), &TteContiRadarCanbus::OnTimer, this);
   // last step: publish monitor messages
   jmc_auto::common::monitor::MonitorLogBuffer buffer(&monitor_logger_);
   buffer.INFO("Canbus is started.");
@@ -101,28 +95,28 @@ jmc_auto::common::Status ContiRadarCanbus::Start() {
   return Status::OK();
 }
 
-void ContiRadarCanbus::Stop() {
+void TteContiRadarCanbus::Stop() {
   timer_.stop();
 
   can_receiver_.Stop();
   can_client_->Stop();
 }
 
-void ContiRadarCanbus::OnTimer(const ros::TimerEvent &event){
-  PublishSensorData()
+void TteContiRadarCanbus::OnTimer(const ros::TimerEvent &event){
+  PublishSensorData();
 }
 
-void ContiRadarCanbus::PublishSensorData() {
+void TteContiRadarCanbus::PublishSensorData() {
   TteContiRadar conti_radar;
   sensor_message_manager_->GetSensorData(&conti_radar);
   ADEBUG << conti_radar.ShortDebugString();
 
-  AdapterManager::FillContiRadarHeader(FLAGS_sensor_node_name, &conti_radar);
-  AdapterManager::PublishContiRadar(conti_radar);
+  AdapterManager::FillTteContiRadarHeader(FLAGS_sensor_node_name, &conti_radar);
+  AdapterManager::PublishTteContiRadar(conti_radar);
 }
 
 // Send the error to monitor and return it
-Status ContiRadarCanbus::OnError(const std::string &error_msg) {
+Status TteContiRadarCanbus::OnError(const std::string &error_msg) {
   jmc_auto::common::monitor::MonitorLogBuffer buffer(&monitor_logger_);
   buffer.ERROR(error_msg);
   return Status(ErrorCode::CANBUS_ERROR, error_msg);
