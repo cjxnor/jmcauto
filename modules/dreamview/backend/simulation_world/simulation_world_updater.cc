@@ -165,10 +165,10 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
         auto start = json["start"];
         auto end = json["end"];        
         control::PadMessage pad;
+        pad.set_appmode(AppMode::SUMMON);
         jmc_auto::common::PointENU point;
         std::string id = "";
         std::vector<jmc_auto::common::PointENU> points;
-        pad.set_appmode(AppMode::SUMMON);
         pad.mutable_point() -> mutable_start() -> set_x(start["x"]);
         pad.mutable_point() -> mutable_start() -> set_y(start["y"]);
         pad.mutable_point() -> mutable_end() -> set_x(end["x"]);
@@ -179,6 +179,7 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
         //AWARN << "your ids is: " << ids.DebugString();
         //如果点在车位内，将ID和坐标位置传给pad消息；点不在车位内，不作处理。
         if(map_service_ -> CheckPointInParkingSpace(point, id, points)){
+            pad.set_appmode(AppMode::SUMMON_INPARKING);
             pad.mutable_parkingspace_info() -> set_id(id);
             pad.mutable_parkingspace_info() -> mutable_point_left_up() -> set_x(points[0].x());
             pad.mutable_parkingspace_info() -> mutable_point_left_up() -> set_y(points[0].y());

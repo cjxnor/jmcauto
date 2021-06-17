@@ -209,6 +209,12 @@ int Destination::MakeParkingDecisions(Frame* frame,
                                ReferenceLineInfo* const reference_line_info) {
   CHECK_NOTNULL(frame);
   CHECK_NOTNULL(reference_line_info);
+  
+  if(frame->local_view().pad_msg->appmode() == control::SUMMON_INPARKING){
+    frame->set_parking_destination(true);
+    return 0;
+  }  
+
   //std::string target_parking_spot_id;
   bool is_new_target_parking_spot_id = false;
   auto* previous_frame = FrameHistory::Instance()->Latest();

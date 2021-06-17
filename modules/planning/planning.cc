@@ -303,6 +303,7 @@ void Planning::OnTimer(const ros::TimerEvent&) {
 void Planning::CheckParkingSpace(){
   if(pad_msg_.appmode() == control::PARKING || pad_msg_.appmode() == control::SUMMON_INPARKING){
     local_view_.parkingspace_id = pad_msg_.parkingspace_info().id();
+    ADEBUG << "APPMODE: " << pad_msg_.appmode() << " parking_ID: " << pad_msg_.parkingspace_info().id();
   }
 //  ParkingSpaceInfoConstPtr target_parking_spot_ptr;
 //  const hdmap::HDMap* hdmap = hdmap::HDMapUtil::BaseMapPtr();
@@ -350,6 +351,7 @@ void Planning::CheckRerouting() {
    AdapterManager::FillRoutingRequestHeader(Name(), rerouting->mutable_routing_request());
    rerouting->set_need_rerouting(false);
    AdapterManager::PublishRoutingRequest(rerouting->routing_request());
+   ADEBUG << "rerouting publish";
 // rerouting_writer_->Write(rerouting->routing_request());
 }
 

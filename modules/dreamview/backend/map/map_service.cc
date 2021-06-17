@@ -506,10 +506,10 @@ bool MapService::CheckPointInParkingSpace(jmc_auto::common::PointENU &point, std
     point_left_up.set_x(parking_space -> polygon().points()[0].x());
     point_left_up.set_y(parking_space -> polygon().points()[0].y());
     if(isPointInRect(point, point_left_down, point_right_down, point_right_up, point_left_up)){
+      points.emplace_back(point_left_up);
       points.emplace_back(point_left_down);
       points.emplace_back(point_right_down);
       points.emplace_back(point_right_up);
-      points.emplace_back(point_left_up);
       id = parking_space -> id().id();
       AINFO << "point is in check" << id;
       return true;
