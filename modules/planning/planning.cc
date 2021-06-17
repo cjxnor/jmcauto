@@ -249,7 +249,7 @@ void Planning::OnTimer(const ros::TimerEvent&) {
   //   local_view_.relative_map = std::make_shared<MapMsg>(relative_map_);
   // }
    
-   ADEBUG << "pad_msg source x:" << pad_msg_.point().end().x();
+  // ADEBUG << "pad_msg source x:" << pad_msg_.point().end().x();
    {
      std::lock_guard<std::mutex> lock(mutex_);
      local_view_.pad_msg = std::make_shared<control::PadMessage>(pad_msg_);
@@ -272,11 +272,11 @@ void Planning::OnTimer(const ros::TimerEvent&) {
     return;
   }
  
-  count_++;
-  ADEBUG << "COUNT:" << count_;
-  if(count_ > 30){
+ // count_++;
+//  ADEBUG << "COUNT:" << count_;
+//  if(count_ > 30){
     CheckParkingSpace();
-  }
+//  }
 
   ADCTrajectory adc_trajectory_pb;
   planning_base_->RunOnce(local_view_, &adc_trajectory_pb);
@@ -301,29 +301,32 @@ void Planning::OnTimer(const ros::TimerEvent&) {
 }
 
 void Planning::CheckParkingSpace(){
+  if(pad_msg_.appmode() == control::PARKING || pad_msg_.appmode() == control::SUMMON_INPARKING){
+    local_view_.parkingspace_id = pad_msg_.parkingspace_info().id();
+  }
 //  ParkingSpaceInfoConstPtr target_parking_spot_ptr;
-  const hdmap::HDMap* hdmap = hdmap::HDMapUtil::BaseMapPtr();
+//  const hdmap::HDMap* hdmap = hdmap::HDMapUtil::BaseMapPtr();
       // TODO(Jinyun) parking overlap s are wrong on map, not usable
       // target_area_center_s =
       //     (parking_overlap.start_s + parking_overlap.end_s) / 2.0;
-      hdmap::Id id;
-      std::string park_id = FLAGS_test_parkingspace_id;
+//      hdmap::Id id;
+//      std::string park_id = FLAGS_test_parkingspace_id;
       //std::string park_id = "1262";
-      id.set_id(park_id);
+//      id.set_id(park_id);
       //金融厂区地图
       //Vec2d right_top_point = (hdmap->GetParkingSpaceById(id))->polygon().points().at(1);
       //晶众厂区地图
-      Vec2d right_top_point = (hdmap->GetParkingSpaceById(id))->polygon().points().at(3);
-      AERROR << "Find ParkingSpace";
+//      Vec2d right_top_point = (hdmap->GetParkingSpaceById(id))->polygon().points().at(3);
+//      AERROR << "Find ParkingSpace";
       // Vec2d left_bottom_point =
       //     target_parking_spot_ptr->polygon().points().at(0);
-      double distance = ((right_top_point.x() - localization_.pose().position().x())*(right_top_point.x() - localization_.pose().position().x()))
-                       + ((right_top_point.y() - localization_.pose().position().y())*(right_top_point.y() - localization_.pose().position().y()));
-      if(distance < 1000){
-        local_view_.parkingspace_id = park_id;
-      }else{
-        AERROR << "ParkingSpace too far";
-      }
+//      double distance = ((right_top_point.x() - localization_.pose().position().x())*(right_top_point.x() - localization_.pose().position().x()))
+//                       + ((right_top_point.y() - localization_.pose().position().y())*(right_top_point.y() - localization_.pose().position().y()));
+//      if(distance < 1000){
+//        local_view_.parkingspace_id = park_id;
+//      }else{
+//        AERROR << "ParkingSpace too far";
+//      }
 }
 
 

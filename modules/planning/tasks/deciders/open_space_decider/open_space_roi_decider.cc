@@ -73,7 +73,7 @@ Status OpenSpaceRoiDecider::Process(Frame *frame) {
     //     routing_request.parking_info().has_parking_space_id()) {
     //   target_parking_spot_id_ =
     //       routing_request.parking_info().parking_space_id();
-    target_parking_spot_id_ = frame->local_view().parkingspace_id;
+//    target_parking_spot_id_ = frame->local_view().parkingspace_id;
     // } else {
     //   const std::string msg = "Failed to get parking space id from routing";
     //   AERROR << msg;
@@ -236,17 +236,17 @@ void OpenSpaceRoiDecider::SetParkingSpotEndPose(
   ADEBUG << "left_down.x():" << left_down.x() << " left_down.y():" << left_down.y();
   // TODO(Jinyun): adjust end pose setting for more parking spot configurations
   double parking_spot_heading = (left_down - left_top).Angle();
-  double end_x = (left_top.x() + right_top.x()) / 2.0 + 0.05;
+  double end_x = (left_top.x() + right_top.x()) / 2.0;
   double end_y = 0.0;
   
   auto *end_pose =
     frame->mutable_open_space_info()->mutable_open_space_end_pose();
 
 //NEW ADD callback
-  if(frame->parking_callback()){
+  if(frame->local_view().pad_msg->appmode() == 4){
     end_x = -8;
     end_y = 4;
-    ADEBUG << "callback endpose";
+    ADEBUG << "summon endpose";
   //  auto xy_boundary = frame->open_space_info().ROI_xy_boundary();
   //  if (end_x < xy_boundary[0] || end_x > xy_boundary[1] ||
   //    end_y < xy_boundary[2] || end_y > xy_boundary[3]) {
@@ -1375,22 +1375,22 @@ bool OpenSpaceRoiDecider::GetParkingSpot(Frame *const frame,
                       next_lane->accumulate_s().back());
       segments_vector.push_back(next_lanesegment);
       *nearby_path = Path(segments_vector);
-      SearchTargetParkingSpotOnPath(*nearby_path, &target_parking_spot);
-      if (target_parking_spot != nullptr) {
+//      SearchTargetParkingSpotOnPath(*nearby_path, &target_parking_spot);
+//      if (target_parking_spot != nullptr) {
         break;
-      }
+//      }
     }
   } else {
     segments_vector.push_back(nearest_lanesegment);
     *nearby_path = Path(segments_vector);
-    SearchTargetParkingSpotOnPath(*nearby_path, &target_parking_spot);
+//    SearchTargetParkingSpotOnPath(*nearby_path, &target_parking_spot);
   }
 
-  if (target_parking_spot == nullptr) {
-    AERROR << "No such parking spot found after searching all path forward "
-              "possible";
-    return false;
-  }
+//  if (target_parking_spot == nullptr) {
+//    AERROR << "No such parking spot found after searching all path forward "
+//              "possible";
+//    return false;
+//  }
 
 //NEW ADD 暂时注释
   // if (!CheckDistanceToParkingSpot(*nearby_path, target_parking_spot)) {
@@ -1408,10 +1408,19 @@ bool OpenSpaceRoiDecider::GetParkingSpot(Frame *const frame,
   //Vec2d right_top = target_parking_spot->polygon().points().at(1);
 
 // 晶众厂区地图停车位
-   Vec2d left_top = target_parking_spot->polygon().points().at(0);
-   Vec2d left_down = target_parking_spot->polygon().points().at(1);
-   Vec2d right_down = target_parking_spot->polygon().points().at(2);
-   Vec2d right_top = target_parking_spot->polygon().points().at(3);
+  // Vec2d left_top = target_parking_spot->polygon().points().at(0);
+  // Vec2d left_down = target_parking_spot->polygon().points().at(1);
+  // Vec2d right_down = target_parking_spot->polygon().points().at(2);
+  // Vec2d right_top = target_parking_spot->polygon().points().at(3);
+  Vec2d left_top(frame->local_view().pad_msg->parkingspace_info().point_left_up().x(),
+                 frame->local_view().pad_msg->parkingspace_info().point_left_up().y());
+  Vec2d left_down(frame->local_view().pad_msg->parkingspace_info().point_left_down().x(),
+                 frame->local_view().pad_msg->parkingspace_info().point_left_down().y());
+  Vec2d right_down(frame->local_view().pad_msg->parkingspace_info().point_right_down().x(),
+                 frame->local_view().pad_msg->parkingspace_info().point_right_down().y());
+  Vec2d right_top(frame->local_view().pad_msg->parkingspace_info().point_right_up().x(),
+                 frame->local_view().pad_msg->parkingspace_info().point_right_up().y());
+
 
   std::array<Vec2d, 4> parking_vertices{left_top, left_down, right_down,
                                         right_top};

@@ -92,7 +92,7 @@ void Frame::set_current_partitioned(int nums, bool type){
 }
 
 //callback rerouting
-bool Frame::CallbackRerouting() {
+bool Frame::PadRerouting() {
   // if (FLAGS_use_navigation_mode) {
   //   AERROR << "Rerouting not supported in navigation mode";
   //   return false;
@@ -137,6 +137,10 @@ bool Frame::CallbackRerouting() {
     AERROR << "Failed to find nearest lane from map at position: "
            << summon_point.DebugString();
     return false;
+  }
+  if(local_view_.pad_msg->appmode() != control::PARKING){
+    summon_s = summon_s + 10 >= summon_lane->total_length() ? summon_lane->total_length():summon_s + 10;
+    summon_point = summon_lane->GetSmoothPoint(summon_s);
   }
   auto *end_point = request.add_waypoint();
   end_point->set_id(summon_lane->id().id());
