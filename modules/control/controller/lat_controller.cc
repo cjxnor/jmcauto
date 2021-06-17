@@ -593,12 +593,12 @@ void LatController::UpdateState(SimpleLateralDebug *debug) {
         ADEBUG << "lateral_error_rate" <<debug->lateral_error_rate();
     ADEBUG << "heading_error" <<debug->heading_error();
     ADEBUG << "heading_error_rate" <<debug->heading_error_rate();
-  int preview_window_d = 10 ;
-   if(vehicle_state->gear() ==
-      canbus::Chassis::GEAR_REVERSE){
-    preview_window_d = preview_window_ ;
-}
-   ADEBUG << "preview window " << preview_window_d ;
+//  int preview_window_d = 10 ;
+//   if(vehicle_state->gear() ==
+//      canbus::Chassis::GEAR_REVERSE){
+//    preview_window_d = preview_window_ ;
+//   }
+ //  ADEBUG << "preview window " << preview_window_d ;
    //用apollo原始的预瞄方法FLAGS_use_preview_point = false
   // Next elements are depending on preview window size;后四个元素取决于预瞄窗口的大小，设置的preview_window=0 ;
   for (int i = 0; i < preview_window_; ++i) {
@@ -702,15 +702,18 @@ void LatController::ComputeLateralErrors(
     SimpleLateralDebug *debug) {
    double heading_error = 0.0 ;
    double lateral_error = 0.0 ;
-   double heading_error_rate = 0.0 ;
-   double lateral_error_rate = 0.0 ;
+   // double heading_error_rate = 0.0 ;
+  // double lateral_error_rate = 0.0 ;
     //直行时匹配最近点为参考点
-     TrajectoryPoint target_point = trajectory_analyzer.QueryNearestPointByPosition(x,y);
+     //TrajectoryPoint target_point = trajectory_analyzer.QueryNearestPointByPosition(x,y);
      const auto &preview_xy = VehicleStateProvider::instance()->EstimateFuturePosition(ts_*preview_window_);
+      TrajectoryPoint target_point = trajectory_analyzer.QueryNearestPointByPosition(preview_xy.x(), preview_xy.y());
       auto d_theta = linear_v * std::tan(debug->steering_position()) / wheelbase_ ;
       auto preview_theta = theta + d_theta * ts_ * preview_window_ ;
-      double dx = x - target_point.path_point().x();
-      double dy = y - target_point.path_point().y();
+      //double dx = x - target_point.path_point().x();
+     // double dy = y - target_point.path_point().y();
+      double dx = preview_xy.x() - target_point.path_point().x();
+      double dy = preview_xy.y() - target_point.path_point().y(); 
       double cos_target_heading = std::cos(target_point.path_point().theta());
       double sin_target_heading = std::sin(target_point.path_point().theta());
           ADEBUG << "no preview kappa " << target_point.path_point().kappa() ;
@@ -718,9 +721,9 @@ void LatController::ComputeLateralErrors(
       // 倒车时前几个点曲率很小，采用预瞄，预估未来ts_*preview_window_时间后的 车辆位置
  if(VehicleStateProvider::instance()->gear() ==
       canbus::Chassis::GEAR_REVERSE){
-      target_point = trajectory_analyzer.QueryNearestPointByPosition(preview_xy.x(), preview_xy.y());
-      dx = preview_xy.x() - target_point.path_point().x();
-      dy = preview_xy.y() - target_point.path_point().y(); 
+      //target_point = trajectory_analyzer.QueryNearestPointByPosition(preview_xy.x(), preview_xy.y());
+     // dx = preview_xy.x() - target_point.path_point().x();
+     // dy = preview_xy.y() - target_point.path_point().y(); 
       cos_target_heading = std::cos(target_point.path_point().theta()+M_PI);
       sin_target_heading = std::sin(target_point.path_point().theta()+M_PI);
     }

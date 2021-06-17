@@ -81,6 +81,11 @@ export default class QuickStarter extends React.Component {
                 WS.changeDrivingAction("Pause");
             },
         };
+        this.keepOn = {
+            "keepOn": () => {
+                WS.changeDrivingAction("keepOn");
+            },
+        };
     }
 
     componentWillUpdate() {

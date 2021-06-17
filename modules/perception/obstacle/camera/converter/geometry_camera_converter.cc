@@ -79,8 +79,8 @@ bool GeometryCameraConverter::Convert(
     }
 
     obj->distance = distance;
-    obj->center.x() = world_distance_x;
-    obj->center.y() = world_distance_y + obj->length/2 + 4;
+    obj->center.x() = world_distance_x + (obj->length/2)*sin(obj->theta);
+    obj->center.y() = world_distance_y + (obj->length/2)*cos(obj->theta) + 4;
     obj->center.z() = 0;
     Eigen::Vector3f camera_ray = camera_model_.unproject(mass_center_pixel);
     DecideAngle(camera_ray, obj);
@@ -188,7 +188,7 @@ bool GeometryCameraConverter::ConvertSingle(
   real_distance_x.push_back(world_distance_x);
 
   ADEBUG<< "real_distance_x:" << world_distance_x<< "real_distance_y:" << world_distance_y;
-  *distance = pow(pow(world_distance_x,2) + pow(world_distance_y,2),0.5);
+  //*distance = pow(pow(world_distance_x,2) + pow(world_distance_y,2),0.5);
   //20210401
   
   
@@ -218,15 +218,15 @@ bool GeometryCameraConverter::ConvertSingle(
   mass_center_v = MakeUnit(mass_center_v);
   
   // Distance search
-  //*distance =
-      //SearchDistance(pixel_length, use_width, mass_center_v, 0.1f, 150.0f);
+  *distance =
+      SearchDistance(pixel_length, use_width, mass_center_v, 0.1f, 150.0f);
   for (size_t i = 0; i < 1; ++i) {
     // Mass center search
     SearchCenterDirection(box_center_pixel, *distance, &mass_center_v,
                           mass_center_pixel);
     // Distance search
-    //*distance = SearchDistance(pixel_length, use_width, mass_center_v,
-                               //0.9f * (*distance), 1.1f * (*distance));
+    *distance = SearchDistance(pixel_length, use_width, mass_center_v,
+                               0.9f * (*distance), 1.1f * (*distance));
   }
   return true;
 }

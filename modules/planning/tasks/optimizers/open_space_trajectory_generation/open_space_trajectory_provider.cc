@@ -405,7 +405,7 @@ ADEBUG << "distance_to_vehicle: " << distance_to_vehicle;
                              .is_near_destination_theta_threshold()) {
     ADEBUG << "vehicle reach end_pose";
     frame_->mutable_open_space_info()->set_destination_reached(true);
-    frame_->set_parking_callback(false);
+ //   frame_->set_parking_callback(false);
     frame_->set_second_parking(true);
     return true;
   }

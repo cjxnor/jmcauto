@@ -52,42 +52,26 @@ export default class RosWebSocketEndpoint {
                 //HMI在连接建立的时候就会主动推送消息给前端
                 case "HMIConfig":
                     STORE.hmi.initialize(message.data);
-                    const utmCoordinates1 = WGS84ToUTM(115.86572968778337, 28.523151264797558);
-                    console.log("your utmCoordinates 1 is: ");
-                    console.log(utmCoordinates1);
-                    const utmCoordinates2 = WGS84ToUTM(115.86572968778337, 28.521828548974938);
-                    console.log("your utmCoordinates 2 is: ");
-                    console.log(utmCoordinates2);
-                    const utmCoordinates3 = WGS84ToUTM(115.8687955366087, 28.523151264797558);
-                    console.log("your utmCoordinates 3 is: ");
-                    console.log(utmCoordinates3);
-                    const utmCoordinates4 = WGS84ToUTM(115.8687955366087, 28.521828548974938);
-                    console.log("your utmCoordinates 4 is: ");
-                    console.log(utmCoordinates4);
-                    /*const gpsCoordinates = UTMToWGS84(389097.97326212015, 3155574.32627556);
-                    console.log("your gpsCoordinates is: ");
-                    console.log(gpsCoordinates);*/
-                    //console.log("your hmiconfig is: ");
-                    //console.log(typeof(message));
-                    //console.log(message);
                     break;
                 case "HMIStatus":
                     STORE.hmi.updateStatus(message.data);
                     RENDERER.updateGroundImage(STORE.hmi.currentMap);
-                    //console.log("your hmistatus is: ");
-                    //console.log(message);
+                    break;
+                case "ParkingPointCheck":
+                    if (message.status === 1){
+                        this.requestRoute(message.start, [], message.end);
+                    }
+                    else{
+                        alert("please choose a ParkingSpace");
+                    }
                     break;
                 case "VehicleParam":
                     STORE.hmi.updateVehicleParam(message.data);
-                    //console.log("your vehicleparam is: ");
-                    //console.log(message);
                     break;
                 case "SimControlStatus":
                     STORE.setOptionStatus('simControlEnabled', message.enabled);
                     break;
                 case "SimWorldUpdate":
-                    //console.log("your simworldupdate is: ");
-                    //console.log(message);
                     this.checkMessage(message);
 
                     const updateCoordination = (this.currentMode !== STORE.hmi.currentMode);
@@ -132,20 +116,21 @@ export default class RosWebSocketEndpoint {
                         this.routingTime = message.routingTime;
                     }
                     break;
+                    //所有元素的Id
                 case "MapElementIds":
                     RENDERER.updateMapIndex(message.mapHash,
                             message.mapElementIds, message.mapRadius);
-                    console.log("your MapElementIds is : ");
-                    console.log(message.mapElementIds);
+//                    console.log("your MapElementIds is : ");
+//                    console.log(message.mapElementIds);
                     break;
                 case "DefaultEndPoint":
                     STORE.routeEditingManager.updateDefaultRoutingEndPoint(message);
                     break;
                 case "RoutePath":
                     RENDERER.updateRouting(message.routingTime, message.routePath);
-                    console.log("your routePath is: ");
-                    console.log(message);
-                    console.log(message.routePath);
+//                    console.log("your routePath is: ");
+//                    console.log(message);
+//                    console.log(message.routePath);
                     break;
             }
         };
@@ -207,9 +192,6 @@ export default class RosWebSocketEndpoint {
             type: "RetrieveMapElementIdsByRadius",
             radius: radius,
         }));
-        console.log("your radius is: ");
-        //radius为1500
-        console.log(radius);
     }
 
     requestRoute(start, waypoint, end) {
@@ -231,6 +213,23 @@ export default class RosWebSocketEndpoint {
         }));
         //console.log("your waypoint is: ");
         //console.log(waypoint);
+    }
+
+    requestParking(start, end) {
+        this.websocket.send(JSON.stringify({
+            type: "SendParkingRequest",
+            start: start,
+            end: end,
+        }));
+        //console.log("your waypoint is: ");
+        //console.log(waypoint);
+    }
+
+    requestParking_NOID(start) {
+        this.websocket.send(JSON.stringify({
+            type: "SendParking_NOIDRequest",
+            start: start,
+        }));
     }
 
     requestDefaultRoutingEndPoint() {
@@ -310,8 +309,6 @@ export default class RosWebSocketEndpoint {
             type: "ChangeDrivingAction",
             new_mode: mode,
         }));
-        console.log("the mode is: ");
-        console.log(mode);
     }
 
     submitDriveEvent(eventTimeMs, eventMessage) {

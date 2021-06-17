@@ -52,12 +52,12 @@ export default class RouteEditingMenu extends React.Component {
                                               options.showRouteEditingBar = false;
                                           }
                                         }}/>
-                    <RouteEditingButton label="Summon"
+                    <RouteEditingButton label="Send Summon Request"
                                       icon={sendRouteIcon}
                                       onClick={() => {
                                         routeEditingManager.sendSummonRequest();
                                     }}/>
-                    <RouteEditingButton label="Parking"
+                    <RouteEditingButton label="Send Parking Request"
                                         icon={sendRouteIcon}
                                         onClick={() => {
                                         routeEditingManager.sendParkingRequest();

@@ -112,7 +112,7 @@ bool Rerouting::ChangeLaneFailRerouting() {
   return true;
 }
 
-bool Rerouting::CallbackRerouting(){
+bool Rerouting::PadRerouting(){
   auto* rerouting = PlanningContext::Instance()
                         ->mutable_planning_status()
                         ->mutable_rerouting();
@@ -127,7 +127,7 @@ bool Rerouting::CallbackRerouting(){
     ADEBUG << "Skip rerouting and wait for previous rerouting result";
     return true;
   }
-  if (!frame_->CallbackRerouting()) {
+  if (!frame_->PadRerouting()) {
     AERROR << "Failed to send rerouting request";
     return false;
   }
@@ -142,10 +142,10 @@ Status Rerouting::ApplyRule(Frame* const frame,
   frame_ = frame;
   reference_line_info_ = reference_line_info;
 //callback
-  if(frame_->parking_callback()){
-    if(CallbackRerouting()){
+  if(frame_->pad_rerouting()){
+    if(PadRerouting()){
       ADEBUG << "callback_rerouting success";
-      frame->set_summon_reroutingsend(true);
+      frame->set_rerouting_status(true);
     }else{
       ADEBUG << "callback_rerouting fail ";
     }
