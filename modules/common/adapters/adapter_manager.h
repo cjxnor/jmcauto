@@ -312,6 +312,8 @@ class AdapterManager {
 
   REGISTER_ADAPTER(Localizationdy); 
 
+  REGISTER_ADAPTER(TteContiRadar); 
+
   // REGISTER_ADAPTER(RosImu); 
 
   DECLARE_SINGLETON(AdapterManager);

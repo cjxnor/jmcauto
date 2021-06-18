@@ -60,6 +60,8 @@
 #include "modules/localization_dy/proto/localization.pb.h"
 #include "modules/common/adapters/adapter.h"
 
+#include "modules/drivers/proto/tte_conti_radar.pb.h"
+
 #include <sensor_msgs/Imu.h>
 
 /**
@@ -147,6 +149,8 @@ using PointCloudFusionAdapter = Adapter<::sensor_msgs::PointCloud2>;
 using RemoteControlAdapter = Adapter<::jmc_auto::remote::RemoteControl>;   
 
 using LocalizationdyAdapter = Adapter<jmc_auto::localization_dy::LocalizationEstimate>;
+
+using TteContiRadarAdapter = Adapter<drivers::TteContiRadar>;
 // using RosImuAdapter = Adapter<sensor_msgs::Imu>;
 }  // namespace adapter
 }  // namespace common

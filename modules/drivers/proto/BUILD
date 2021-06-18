@@ -16,6 +16,7 @@ proto_library(
         "delphi_esr.proto",
         "mobileye.proto",
         "radar.proto",
+        "tte_conti_radar.proto",
     ],
     deps = [
         "//modules/common/proto:common_proto_lib",
