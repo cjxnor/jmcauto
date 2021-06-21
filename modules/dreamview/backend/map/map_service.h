@@ -82,10 +82,12 @@ class MapService {
    * @param x position
    * @param y position
    * @param laneWayPoint RoutingRequest's lane waypoint
+   * @param flag_appmode when parking set to 1
    * @return True if the lane waypoint is filled successfully.
    */
   bool ConstructLaneWayPoint(const double x, const double y,
-                             routing::LaneWaypoint *laneWayPoint) const;
+                             routing::LaneWaypoint *laneWayPoint, const short int flag_appmode) const;
+
 
   // Reload map from current FLAGS_map_dir.
   bool ReloadMap(bool force_reload);

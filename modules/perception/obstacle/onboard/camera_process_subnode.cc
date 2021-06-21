@@ -242,18 +242,16 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
   int y_min = 0;
   int x_max = 0;
   int y_max = 0;
-  for(size_t i = 0;i < objects.size();++i){
+  /*for(size_t i = 0;i < objects.size();++i){
     x_min = objects[i]-> upper_left.x();
     y_min = objects[i]-> upper_left.y();
     x_max = objects[i]-> lower_right.x();
     y_max = objects[i]-> lower_right.y();
     cv::rectangle(result_vis,cvPoint(x_min,y_min),cvPoint(x_max,y_max),cv::Scalar(0,255,255),1,1,0);
-    /*for(size_t j = 0;j<8;j++){
-     cv::circle(result_vis, cvPoint(objects.pts8[i*2],objects.pts8[i*2+1]), 3, cv::Scalar(0, 0, 255));
-    }*/
+    
     cv::putText(result_vis,std::to_string(converter_->get_real_distance_y(i)),cvPoint(x_min,y_min),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
     cv::putText(result_vis,std::to_string(converter_->get_real_distance_x(i)),cvPoint(x_min,y_max),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
-  }
+  }*/
   cv::string out_path;
   out_path = "test_result/result_vis_"+std::to_string(count)+".jpg";
   cv::imwrite(out_path,result_vis);

@@ -360,11 +360,13 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
   //ADEBUG << "local_view_.pad_msg->point().end().x():" << local_view_.pad_msg->point().end().x() << " "<< local_view_.pad_msg->point().end().y();
   if(!common::util::IsProtoEqual(*local_view_.pad_msg, last_padmsg_)){
     last_padmsg_ = *local_view_.pad_msg;
-    frame_->set_pad_rerouting(true);
-    if((local_view_.pad_msg->appmode() == control::PARKING || local_view_.pad_msg->appmode() == control::PARKING_NOID)
-        && frame_->parking_out()){
-        frame_->set_parking_out(false);
+    if(local_view_.pad_msg->appmode() != control::PARKING){
+      frame_->set_pad_rerouting(true);
     }
+//    if((local_view_.pad_msg->appmode() == control::PARKING || local_view_.pad_msg->appmode() == control::PARKING_NOID)
+//        && frame_->parking_out()){
+//        frame_->set_parking_out(false);
+//    }
     ADEBUG << "new pad_msg";
   }
   if(frame_->pad_rerouting() && newrouting && !failed_to_update_reference_line){
@@ -373,6 +375,9 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
       frame_->set_parking_out(true);
       frame_->set_parking_destination(false);
       ADEBUG << "SUMMON_INPARKING update complete";
+    }else if(frame_->parking_out() &&
+            (local_view_.pad_msg->appmode() == control::PARKING || local_view_.pad_msg->appmode() == control::PARKING_NOID)){
+      frame_->set_parking_out(false);
     }
     ADEBUG << "rerouting update complete";
   }

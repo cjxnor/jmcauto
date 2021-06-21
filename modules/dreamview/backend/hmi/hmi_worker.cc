@@ -45,6 +45,7 @@ using jmc_auto::common::util::ContainsKey;
 using jmc_auto::common::util::FindOrNull;
 using jmc_auto::common::util::StringTokenizer;
 using jmc_auto::control::DrivingAction;
+using jmc_auto::control::DrivingMotion;
 using google::protobuf::Map;
 using RLock = boost::shared_lock<boost::shared_mutex>;
 using WLock = boost::unique_lock<boost::shared_mutex>;
@@ -251,24 +252,23 @@ bool HMIWorker::ChangeToDrivingMode(const Chassis::DrivingMode mode) {
 }
 
 // 新增继续和暂停功能
-/*bool HMIWorker::ChangeToDrivingAction(const std::string mode) {
+void HMIWorker::ChangeToDrivingAction(const std::string& mode) {
 
   control::PadMessage pad;
-  switch (mode) {
-    case "Pause":
-      pad.set_action(DrivingAction::STOP);
-      break;
-    case "Keepon":
-      pad.set_action(DrivingAction::START);
-      break;
-    default:
-      AFATAL << "Unknown action to change driving Action to "
-             << mode;
+  if (mode == "Pause"){
+    pad.set_motion(DrivingMotion::PAUSE);
   }
+  else if(mode == "keepOn"){
+    pad.set_motion(DrivingMotion::CONTINUE);
+  }
+  else {
+    AFATAL << "Unknown action to change driving Action to " << mode;
+  }
+  AINFO << "the pause/keepon pad is: " <<pad.DebugString();
   AdapterManager::FillPadHeader("HMI", &pad);
   AdapterManager::PublishPad(pad);
-  return true;
-}*/
+  return;
+}
 
 void HMIWorker::RunModeCommand(const std::string &command_name) {
   std::string current_mode;
