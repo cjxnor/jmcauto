@@ -70,6 +70,7 @@ export default class RoutingEditor {
     }
 
     sendRoutingRequest(carOffsetPosition, coordinates) {
+        const parking_status = 0;
         if (this.routePoints.length === 0) {
             alert("Please provide at least an end point.");
             return false;
@@ -84,11 +85,12 @@ export default class RoutingEditor {
                          : coordinates.applyOffset(carOffsetPosition, true);
         const end      = points[points.length-1];
         const waypoint = (points.length > 1) ? points.slice(1,-1) : [];
-        WS.requestRoute(start, waypoint, end);
+        WS.requestRoute(start, waypoint, end, parking_status);
         return true;
     }
 
     sendSummonRequest(carOffsetPosition, coordinates) {
+        const parking_status = 0;
         if (this.routePoints.length === 0) {
             alert("Please provide an end point.");
             return false;
@@ -101,7 +103,7 @@ export default class RoutingEditor {
         const start    = coordinates.applyOffset(carOffsetPosition, true);
         const waypoint = [];
         const end      = points[points.length-1];
-        WS.requestRoute(start, waypoint, end);
+        WS.requestRoute(start, waypoint, end, parking_status);
         WS.requestSummon(start, end);
         return true;
     }

@@ -59,7 +59,7 @@ export default class RosWebSocketEndpoint {
                     break;
                 case "ParkingPointCheck":
                     if (message.status === 1){
-                        this.requestRoute(message.start, [], message.end);
+                        this.requestRoute(message.start, [], message.end, message.status);
                     }
                     else{
                         alert("please choose a ParkingSpace");
@@ -194,15 +194,16 @@ export default class RosWebSocketEndpoint {
         }));
     }
 
-    requestRoute(start, waypoint, end) {
+    requestRoute(start, waypoint, end, parking_status) {
         this.websocket.send(JSON.stringify({
             type: "SendRoutingRequest",
             start: start,
             end: end,
             waypoint: waypoint,
+            parking_status: parking_status,
         }));
-        //console.log("your waypoint is: ");
-        //console.log(waypoint);
+        console.log("your end is: ");
+        console.log(end);
     }
 
     requestSummon(start, end) {
@@ -300,8 +301,8 @@ export default class RosWebSocketEndpoint {
             type: "ChangeDrivingMode",
             new_mode: mode,
         }));
-        console.log("the mode is: ");
-        console.log(mode);
+//        console.log("the mode is: ");
+//        console.log(mode);
     }
 
     changeDrivingAction(mode) {

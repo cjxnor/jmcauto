@@ -382,7 +382,7 @@ Status LatController::ComputeControlCommand(
   AINFO << "steer_angle_feedforward = " << steer_angle_feedforward ;
   // Clamp the steer angle to -100.0 to 100.0
   double steer_angle = common::math::Clamp(
-      steer_angle_feedback + 0 * steer_angle_feedforward, -108.0, 108.0);
+      steer_angle_feedback + 0*steer_angle_feedforward, -108.0, 108.0);
 //if(VehicleStateProvider::instance()->gear() == canbus::Chassis::GEAR_REVERSE){ 
 //  steer_angle = common::math::Clamp(
 //      steer_angle_feedback , -100.0, 100.0);
@@ -450,7 +450,7 @@ Status LatController::ComputeControlCommand(
   steering_angle_ = common::math::Clamp(steering_angle_,-482.0,482.0);
   previous_steering_angle = chassis->steering_percentage() ;
 //  if(VehicleStateProvider::instance()->gear() == canbus::Chassis::GEAR_REVERSE){
-//     steering_angle_ = lateral_error_filter_.Update(steering_angle_);
+  steering_angle_ = lateral_error_filter_.Update(steering_angle_);
 //}
 
   cmd->set_steering_angle(steering_angle_);
@@ -731,6 +731,7 @@ void LatController::ComputeLateralErrors(
      debug->set_lateral_error(lateral_error);
      debug->set_ref_heading(target_point.theta());
      heading_error = common::math::NormalizeAngle(theta - debug->ref_heading());
+     heading_error = heading_error_filter_.Update(heading_error);
      debug->set_heading_error(heading_error);
      debug->set_curvature(target_point.kappa());//参考曲率
      if(VehicleStateProvider::instance()->gear() ==canbus::Chassis::GEAR_REVERSE){
