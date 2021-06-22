@@ -262,6 +262,11 @@ void AdapterManager::Init(const AdapterManagerConfig &configs) {
         break;
       // case AdapterConfig::ROS_IMU:
       //   EnableImu(FLAGS_ros_imu_topic, config);
+
+      // for valid slot
+      case AdapterConfig::VALID_SLOT:
+        EnableValidSlot(FLAGS_valid_slot_topic, config);
+        break;
       //   break;
       default:
         AERROR << "Unknown adapter config type!";

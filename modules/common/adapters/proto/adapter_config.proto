@@ -74,6 +74,7 @@ message AdapterConfig {
 
     LOCALIZATION_DY = 67;
     // ROS_IMU = 68;
+    VALID_SLOT = 68;
   }
   enum Mode {
     RECEIVE_ONLY = 0;
