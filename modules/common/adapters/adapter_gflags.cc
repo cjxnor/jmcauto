@@ -153,3 +153,6 @@ DEFINE_string(remote_control_topic, "/jmc_auto/remote/remote_control", "REMOTE C
 
 DEFINE_string(localization_dy_topic, "/jmc_auto/localization_dy/pose", "localization_dy topic name");
 // DEFINE_string(ros_imu_topic, "/jmc_auto/imu", "imu topic name");
+
+//for valid slot
+DEFINE_string(validslot_topic, "/jmc_auto/slotcheck", "valid slot topic name");

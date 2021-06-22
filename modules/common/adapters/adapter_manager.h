@@ -313,6 +313,9 @@ class AdapterManager {
   REGISTER_ADAPTER(Localizationdy); 
 
   // REGISTER_ADAPTER(RosImu); 
+  
+  //for valid slot
+  REGISTER_ADAPTER(ValidSlot); 
 
   DECLARE_SINGLETON(AdapterManager);
 };
