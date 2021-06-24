@@ -732,7 +732,7 @@ void LatController::ComputeLateralErrors(
      double target_theta = target_point.theta();
      double target_theta_diff = target_theta - last_target_theta ;
      if (std::fabs(target_theta_diff) > 0.008 && std::fabs(target_theta_diff) <0.08 ){
-        target_theta_diff = 0.001 ;
+        target_theta_diff = common::math::Clamp(target_theta_diff,-0.001,0.001) ;
      }
      target_theta = last_target_theta +target_theta_diff ;
      debug->set_ref_heading(target_theta);
