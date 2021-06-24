@@ -44,6 +44,7 @@ Status ReferenceLineEnd::ApplyRule(
   // check
   double remain_s =
       reference_line.Length() - reference_line_info->AdcSlBoundary().end_s();
+//ADEBUG << "REMAIN_S:" << remain_s;
   if (remain_s >
       config_.reference_line_end().min_reference_line_remain_length()) {
     return Status::OK();
@@ -84,6 +85,16 @@ Status ReferenceLineEnd::ApplyRule(
   auto* path_decision = reference_line_info->path_decision();
   path_decision->AddLongitudinalDecision(
       TrafficRuleConfig::RuleId_Name(config_.rule_id()), stop_wall->Id(), stop);
+
+  if(frame->local_view().pad_msg->appmode() == control::SUMMON_INPARKING || 
+     frame->local_view().pad_msg->appmode() == control::SUMMON){
+      const double adc_speed = frame->local_view().chassis->speed_mps();
+      if(adc_speed < 0.01 && remain_s < 2){
+          ADEBUG << "SUMMON SUCCEED";
+          frame->set_parking_status(planning::SUCCEED);
+      }
+    }
+
 
   return Status::OK();
 }

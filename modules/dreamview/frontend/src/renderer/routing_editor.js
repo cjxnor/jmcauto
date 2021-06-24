@@ -111,16 +111,14 @@ export default class RoutingEditor {
     sendParkingRequest(carOffsetPosition, coordinates) {
         const start    = coordinates.applyOffset(carOffsetPosition, true);
         if (this.routePoints.length === 0) {
-            const confirm_ = confirm("Find parking space automatically!");
-            if (confirm_ === true) {
-                WS.requestParking_NOID(start);
-                return true;
-            }
-            else {
-                return false;
-            }
+            alert("Please provide an end point or a parking space");
+            return false;
         }
-
+//        const confirm_ = confirm("Find parking space automatically!");
+//        if (confirm_ === true) {
+//            WS.requestParking_NOID(start);
+//            return true;
+//        }
         const points = this.routePoints.map((object) => {
             object.position.z = 0;
             return coordinates.applyOffset(object.position, true);

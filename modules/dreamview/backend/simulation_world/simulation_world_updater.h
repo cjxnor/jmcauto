@@ -145,6 +145,9 @@ class SimulationWorldUpdater {
   // Mutex to protect concurrent access to simulation_world_json_.
   // NOTE: Use boost until we have std version of rwlock support.
   boost::shared_mutex mutex_;
+  const hdmap::HDMap *HDMap() const;
+  // A downsampled map for dreamview frontend display.
+  const hdmap::HDMap *SimMap() const;
 }; 
 
 
