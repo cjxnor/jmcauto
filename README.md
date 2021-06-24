@@ -12,7 +12,7 @@ git config --global push.default simple
 2. 克隆git仓库，并创建自己的分支
 ```shell
 #clone需输入caros账号的密码
-git clone ssh://caros@10.89.114.243//mnt/jmcauto.git
+git clone https://github.com/JmcAuto/JMC_Auto.git
 cd jmcauto #一定要进入该git文件夹
 git checkout <模块名> #带-b参数时为新建分支
 ```
