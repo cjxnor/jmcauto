@@ -41,8 +41,7 @@
 #include "modules/drivers/canbus/can_comm/can_sender.h"
 #include "modules/drivers/canbus/can_comm/message_manager.h"
 #include "modules/drivers/canbus/proto/can_card_parameter.pb.h"
-#include "modules/drivers/canbus/proto/sensor_canbus_conf.pb.h"
-#include "modules/drivers/canbus/sensor_gflags.h"
+#include "modules/drivers/radar/tte_conti_radar/common/tte_gflags.h"
 #include "modules/drivers/radar/tte_conti_radar/conti_radar_message_manager.h"
 #include "modules/drivers/proto/tte_conti_radar.pb.h"
 
@@ -72,7 +71,42 @@ using jmc_auto::drivers::canbus::CanClient;
 using jmc_auto::drivers::canbus::CanReceiver;
 using jmc_auto::drivers::canbus::SenderMessage;
 using jmc_auto::drivers::canbus::SensorCanbusConf;
+class fliterTte{
+  public:
+  fliterTte(int a,double b){
+    times=a;
+    outliner=b;
+    predata=b;
+  }
+ inline void startFliter(double &data){
+    if (data!=outliner)
+    {
+     predata= data;
+    //  return data;
+    }
+    else
+    {
+      currentTimes++;
+        if (currentTimes<limitTimes)
+        {
+          data=predata;
+          // return predata;
+        }
+        else
+        {
+          data=outliner;
+          // return outliner;
+        }
+    }
+    
+  }
 
+  private:
+  int limitTimes=0;
+  int currentTimes=0;
+  double outliner=0;
+  double predata=0;
+}
 class TteContiRadarCanbus : public jmc_auto::common::JmcAutoApp {
  public:
   // TODO(lizh): check whether we need a new msg item, say
@@ -117,6 +151,15 @@ class TteContiRadarCanbus : public jmc_auto::common::JmcAutoApp {
 
   int64_t last_timestamp_ = 0;
   jmc_auto::common::monitor::MonitorLogger monitor_logger_;
+
+  //滤波
+  fliterTte apafrm_distance(FLAGS_apafrm_distance_outliner,FLAGS_apafrm_distance_limittimes);
+  fliterTte apafrs_distance(FLAGS_apafrs_distance_outliner,FLAGS_apafrs_distance_limittimes);
+  fliterTte apafrs_distance(FLAGS_apafr_distance_outliner,FLAGS_apafr_distance_limittimes);
+  fliterTte apafrs_distance(FLAGS_apafls_distance_outliner,FLAGS_apafls_distance_limittimes);
+  fliterTte apafrs_distance(FLAGS_apaflm_distance_outliner,FLAGS_apaflm_distance_limittimes);
+  fliterTte apafrs_distance(FLAGS_apafl_distance_outliner,FLAGS_apafl_distance_limittimes);
+
 };
 
 }  // namespace conti_radar

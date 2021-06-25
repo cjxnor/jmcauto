@@ -1,19 +1,8 @@
 can_card_parameter {
-<<<<<<< HEAD
-    brand:ESD_CAN
-    type: PCI_CARD
-    channel_id: CHANNEL_ID_ONE
-  }
-
-  enable_debug_mode: false
-  enable_receiver_log: false
-
-=======
     brand: ESD_CAN
     type: PCI_CARD
     channel_id: CHANNEL_ID_ONE
 }
->>>>>>> 8cf1e715107af7a8ff3104db2f6ea7c443201a31
 
 enable_debug_mode: false
 enable_receiver_log: false
