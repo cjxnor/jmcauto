@@ -600,7 +600,7 @@ int HDMapImpl::GetLanesWithHeading(const Vec2d& point, const double distance,
     if (dis <= distance) {
       double heading_diff =
           fabs(lane->headings()[s_offset_index] - central_heading);
-      ADEBUG << "head_diff:" << heading_diff;
+     // ADEBUG << "head_diff:" << heading_diff;
       if (fabs(jmc_auto::common::math::NormalizeAngle(heading_diff)) <=
           max_heading_difference) {
         lanes->push_back(lane);
