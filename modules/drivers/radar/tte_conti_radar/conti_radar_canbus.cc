@@ -103,6 +103,7 @@ void TteContiRadarCanbus::Stop() {
 }
 
 void TteContiRadarCanbus::OnTimer(const ros::TimerEvent &event){
+  AINFO << "Can receiver is started.";
   PublishSensorData();
 }
 
