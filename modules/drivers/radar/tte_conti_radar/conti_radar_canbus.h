@@ -152,6 +152,7 @@ class TteContiRadarCanbus : public jmc_auto::common::JmcAutoApp {
   jmc_auto::common::monitor::MonitorLogger monitor_logger_;
 
   //滤波
+<<<<<<< HEAD
   fliterTte apafrm_distance=fliterTte(FLAGS_apafrm_distance_outliner,FLAGS_apafrm_distance_limittimes);
   fliterTte apafrs_distance=fliterTte(FLAGS_apafrs_distance_outliner,FLAGS_apafrs_distance_limittimes);
   fliterTte apafr_distance=fliterTte(FLAGS_apafr_distance_outliner,FLAGS_apafr_distance_limittimes);
@@ -179,6 +180,20 @@ class TteContiRadarCanbus : public jmc_auto::common::JmcAutoApp {
   // fliterTte apafrs_distance(apaflm_distance_outliner,apaflm_distance_limittimes);
   // fliterTte apafrs_distance(apafl_distance_outliner,apafrs_distance_limittimes);
 
+=======
+  //fliterTte apafrm_distance(FLAGS_apafrm_distance_outliner,FLAGS_apafrm_distance_limittimes);
+  //fliterTte apafrs_distance(FLAGS_apafrs_distance_outliner,FLAGS_apafrs_distance_limittimes);
+  //fliterTte apafrs_distance(FLAGS_apafr_distance_outliner,FLAGS_apafr_distance_limittimes);
+  //fliterTte apafrs_distance(FLAGS_apafls_distance_outliner,FLAGS_apafls_distance_limittimes);
+  //fliterTte apafrs_distance(FLAGS_apaflm_distance_outliner,FLAGS_apaflm_distance_limittimes);
+  //fliterTte apafrs_distance(FLAGS_apafl_distance_outliner,FLAGS_apafl_distance_limittimes);
+  fliterTte apafrm_distance_;
+  fliterTte apafrs_distance_;
+  fliterTte apafrs_distance_;
+  fliterTte apafrs_distance_;
+  fliterTte apafrs_distance_;
+  fliterTte apafrs_distance_;
+>>>>>>> 609e3323d54b517e18bbe56ff4dc91dccbc29955
 };
 
 }  // namespace conti_radar
