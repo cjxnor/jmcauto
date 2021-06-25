@@ -22,6 +22,8 @@
 #include "modules/drivers/radar/tte_conti_radar/conti_radar_message_manager.h"
 #include "modules/drivers/proto/tte_conti_radar.pb.h"
 
+
+
 /**
  * @namespace jmc_auto::drivers::conti_radar
  * @brief jmc_auto::drivers
@@ -31,19 +33,19 @@ namespace drivers {
 namespace tte_conti_radar {
 
 std::string TteContiRadarCanbus::Name() const {
-  return FLAGS_canbus_driver_name;
+  return FLAGS_tte_driver_name;
 }
 
 jmc_auto::common::Status TteContiRadarCanbus::Init() {
-  AdapterManager::Init(FLAGS_adapter_config_filename);
+  AdapterManager::Init(FLAGS_tte_adapter_config_filename);
   AINFO << "The adapter manager is successfully initialized.";
-  if (!::jmc_auto::common::util::GetProtoFromFile(FLAGS_sensor_conf_file,
+  if (!::jmc_auto::common::util::GetProtoFromFile(FLAGS_tte_sensor_conf_file,
                                                 &conti_radar_conf_)) {
     return OnError("Unable to load canbus conf file: " +
-                   FLAGS_sensor_conf_file);
+                   FLAGS_tte_sensor_conf_file);
   }
 
-  AINFO << "The canbus conf file is loaded: " << FLAGS_sensor_conf_file;
+  AINFO << "The canbus conf file is loaded: " << FLAGS_tte_sensor_conf_file;
   ADEBUG << "Canbus_conf:" << conti_radar_conf_.ShortDebugString();
 
   // Init can client
@@ -85,7 +87,7 @@ jmc_auto::common::Status TteContiRadarCanbus::Start() {
     return OnError("Failed to start can receiver.");
   }
   AINFO << "Can receiver is started.";
-  const double duration = 1.0 / FLAGS_sensor_freq;
+  const double duration = 1.0 / FLAGS_tte_sensor_freq;
   timer_ = AdapterManager::CreateTimer(
         ros::Duration(duration), &TteContiRadarCanbus::OnTimer, this);
   // last step: publish monitor messages
@@ -111,14 +113,15 @@ void TteContiRadarCanbus::PublishSensorData() {
   TteContiRadar conti_radar;
   sensor_message_manager_->GetSensorData(&conti_radar);
   ADEBUG << conti_radar.ShortDebugString();
+  AERROR << FLAGS_apafrm_distance_outliner;
   if (conti_radar.has_debug_apafrontdistanceinfo_458())
   {
-    apafrm_distance.startFliter(conti_radar.debug_apafrontdistanceinfo_458().apafrm_distance());
-    apafrs_distance.startFliter(conti_radar.debug_apafrontdistanceinfo_458().apafrs_distance());
-    apafrm_distance.startFliter(conti_radar.debug_apafrontdistanceinfo_458().apafr_distance());
-    apafrm_distance.startFliter(conti_radar.debug_apafrontdistanceinfo_458().apafls_distance());
-    apafrm_distance.startFliter(conti_radar.debug_apafrontdistanceinfo_458().apaflm_distance());
-    apafrm_distance.startFliter(conti_radar.debug_apafrontdistanceinfo_458().apafl_distance());
+    // apafrm_distance.startFliter(conti_radar.debug_apafrontdistanceinfo_458().apafrm_distance());
+    // apafrs_distance.startFliter(conti_radar.debug_apafrontdistanceinfo_458().apafrs_distance());
+    // apafrm_distance.startFliter(conti_radar.debug_apafrontdistanceinfo_458().apafr_distance());
+    // apafrm_distance.startFliter(conti_radar.debug_apafrontdistanceinfo_458().apafls_distance());
+    // apafrm_distance.startFliter(conti_radar.debug_apafrontdistanceinfo_458().apaflm_distance());
+    // apafrm_distance.startFliter(conti_radar.debug_apafrontdistanceinfo_458().apafl_distance());
 
 
   }
