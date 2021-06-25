@@ -103,6 +103,7 @@ void TteContiRadarCanbus::Stop() {
 }
 
 void TteContiRadarCanbus::OnTimer(const ros::TimerEvent &event){
+  AINFO << "Can receiver is started.";
   PublishSensorData();
 }
 
@@ -110,6 +111,20 @@ void TteContiRadarCanbus::PublishSensorData() {
   TteContiRadar conti_radar;
   sensor_message_manager_->GetSensorData(&conti_radar);
   ADEBUG << conti_radar.ShortDebugString();
+  if (conti_radar.has_debug_apafrontdistanceinfo_458())
+  {
+    apafrm_distance.startFliter(conti_radar.debug_apafrontdistanceinfo_458().apafrm_distance());
+    apafrs_distance.startFliter(conti_radar.debug_apafrontdistanceinfo_458().apafrs_distance());
+    apafrm_distance.startFliter(conti_radar.debug_apafrontdistanceinfo_458().apafr_distance());
+    apafrm_distance.startFliter(conti_radar.debug_apafrontdistanceinfo_458().apafls_distance());
+    apafrm_distance.startFliter(conti_radar.debug_apafrontdistanceinfo_458().apaflm_distance());
+    apafrm_distance.startFliter(conti_radar.debug_apafrontdistanceinfo_458().apafl_distance());
+
+
+  }
+  
+  
+
 
   AdapterManager::FillTteContiRadarHeader(FLAGS_sensor_node_name, &conti_radar);
   AdapterManager::PublishTteContiRadar(conti_radar);
