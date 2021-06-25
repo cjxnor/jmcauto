@@ -582,10 +582,10 @@ void LatController::UpdateState(SimpleLateralDebug *debug) {
   }
   matrix_state_(1, 0) = debug->lateral_error_rate();
   matrix_state_(3, 0) = debug->heading_error_rate();
-    ADEBUG << "lateral_error" <<debug->lateral_error();
-        ADEBUG << "lateral_error_rate" <<debug->lateral_error_rate();
-    ADEBUG << "heading_error" <<debug->heading_error();
-    ADEBUG << "heading_error_rate" <<debug->heading_error_rate();
+    ADEBUG << "lateral_error " <<debug->lateral_error();
+        ADEBUG << "lateral_error_rate " <<debug->lateral_error_rate();
+    ADEBUG << "heading_error " <<debug->heading_error();
+    ADEBUG << "heading_error_rate " <<debug->heading_error_rate();
 //  int preview_window_d = 10 ;
 //   if(vehicle_state->gear() ==
 //      canbus::Chassis::GEAR_REVERSE){
@@ -731,7 +731,7 @@ void LatController::ComputeLateralErrors(
      debug->set_lateral_error(lateral_error);
      double target_theta = target_point.theta();
      double target_theta_diff = target_theta - last_target_theta ;
-     if (std::fabs(target_theta_diff) > 0.008 && std::fabs(target_theta_diff) <0.03){
+     if (std::fabs(target_theta_diff) > 0.008 && std::fabs(target_theta_diff) <0.06){
         target_theta_diff = 0 ;
      }
      target_theta = last_target_theta +target_theta_diff ;

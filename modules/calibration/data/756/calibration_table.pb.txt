@@ -1,4 +1,4 @@
-control_period: 0.01
+control_period: 0.02
 trajectory_period: 0.1
 chassis_period: 0.01
 localization_period: 0.01
@@ -23,16 +23,16 @@ lat_controller_conf {
   mass_rl: 520
   mass_rr: 520
   eps: 0.1
-  matrix_q: 1.0
+  matrix_q: 2.0
   matrix_q: 0.0
-  matrix_q: 5.0
+  matrix_q: 3.5
   matrix_q: 0.0
-  reverse_matrix_q: 12
+  reverse_matrix_q: 30
   reverse_matrix_q: 0
   reverse_matrix_q: 84
   reverse_matrix_q: 20
   cutoff_freq: 10
-  mean_filter_window_size: 4
+  mean_filter_window_size: 19
   max_iteration:1600
   max_lateral_acceleration: 2.5
   enable_reverse_leadlag_compensation: false

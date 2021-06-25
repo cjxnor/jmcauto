@@ -245,7 +245,11 @@ void OpenSpaceRoiDecider::SetParkingSpotEndPose(
 //NEW ADD callback
   if(frame->local_view().pad_msg->appmode() == 4){
     end_x = -8;
-    end_y = 4;
+    end_y = 3.5;
+    if(right_summon_){
+      end_x = 12;
+      end_y = 2;
+    }
     ADEBUG << "summon endpose";
   //  auto xy_boundary = frame->open_space_info().ROI_xy_boundary();
   //  if (end_x < xy_boundary[0] || end_x > xy_boundary[1] ||
@@ -255,8 +259,8 @@ void OpenSpaceRoiDecider::SetParkingSpotEndPose(
   //  }else{
       end_pose->push_back(end_x);
       end_pose->push_back(end_y);
-      end_pose->push_back(
-      common::math::NormalizeAngle(parking_spot_heading - M_PI_2));
+      end_pose->push_back(right_summon_ ? common::math::NormalizeAngle(parking_spot_heading + M_PI_2)
+                                         : common::math::NormalizeAngle(parking_spot_heading - M_PI_2));
       end_pose->push_back(0.0);
   //    ADEBUG << " First heading:" << end_pose->at(2);
   //    ADEBUG << "parking_spot_heading:" << parking_spot_heading;
@@ -439,6 +443,11 @@ void OpenSpaceRoiDecider::GetRoadBoundary(
   double end_s =
       center_line_s +
       config_.open_space_roi_decider_config().roi_longitudinal_range_end();
+
+  if(right_summon_){
+    start_s = center_line_s - 5;
+    end_s = center_line_s + 15;
+  }
 
   hdmap::MapPathPoint start_point = nearby_path.GetSmoothPoint(start_s);
   double last_check_point_heading = start_point.heading();
@@ -1427,6 +1436,26 @@ bool OpenSpaceRoiDecider::GetParkingSpot(Frame *const frame,
                                         right_top};
 
   *vertices = std::move(parking_vertices);
+
+  //判断是否需要右泊出
+  if(frame->local_view().pad_msg->appmode() == 4){
+    common::PointENU summon_point;
+    summon_point.set_x(left_top.x());
+    summon_point.set_y(left_top.y());
+
+    double summon_s = 0.0;
+    double summon_l = 0.0;
+    hdmap::LaneInfoConstPtr summon_lane;
+    if (hdmap_->GetNearestLane(summon_point, &summon_lane, &summon_s, &summon_l) == 0) {
+      if(summon_s < 10){
+        right_summon_ = true;
+      }
+    }else{
+      ADEBUG << "summon get nearestlane failed";
+    }
+  }else{
+    right_summon_ = false;
+  }
 
   return true;
 }
