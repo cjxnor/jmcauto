@@ -70,13 +70,12 @@ using jmc_auto::drivers::canbus::CanClientFactory;
 using jmc_auto::drivers::canbus::CanClient;
 using jmc_auto::drivers::canbus::CanReceiver;
 using jmc_auto::drivers::canbus::SenderMessage;
-using jmc_auto::drivers::canbus::SensorCanbusConf;
 class fliterTte{
   public:
-  fliterTte(int a,double b){
-    times=a;
-    outliner=b;
-    predata=b;
+  fliterTte(double a,int b){
+    limitTimes=b;
+    outliner=a;
+    predata=a;
   }
  inline void startFliter(double &data){
     if (data!=outliner)
@@ -106,7 +105,7 @@ class fliterTte{
   int currentTimes=0;
   double outliner=0;
   double predata=0;
-}
+};
 class TteContiRadarCanbus : public jmc_auto::common::JmcAutoApp {
  public:
   // TODO(lizh): check whether we need a new msg item, say
@@ -153,12 +152,32 @@ class TteContiRadarCanbus : public jmc_auto::common::JmcAutoApp {
   jmc_auto::common::monitor::MonitorLogger monitor_logger_;
 
   //滤波
-  fliterTte apafrm_distance(FLAGS_apafrm_distance_outliner,FLAGS_apafrm_distance_limittimes);
-  fliterTte apafrs_distance(FLAGS_apafrs_distance_outliner,FLAGS_apafrs_distance_limittimes);
-  fliterTte apafrs_distance(FLAGS_apafr_distance_outliner,FLAGS_apafr_distance_limittimes);
-  fliterTte apafrs_distance(FLAGS_apafls_distance_outliner,FLAGS_apafls_distance_limittimes);
-  fliterTte apafrs_distance(FLAGS_apaflm_distance_outliner,FLAGS_apaflm_distance_limittimes);
-  fliterTte apafrs_distance(FLAGS_apafl_distance_outliner,FLAGS_apafl_distance_limittimes);
+  fliterTte apafrm_distance=fliterTte(FLAGS_apafrm_distance_outliner,FLAGS_apafrm_distance_limittimes);
+  fliterTte apafrs_distance=fliterTte(FLAGS_apafrs_distance_outliner,FLAGS_apafrs_distance_limittimes);
+  fliterTte apafr_distance=fliterTte(FLAGS_apafr_distance_outliner,FLAGS_apafr_distance_limittimes);
+  fliterTte apafls_distance=fliterTte(FLAGS_apafls_distance_outliner,FLAGS_apafls_distance_limittimes);
+  fliterTte apaflm_distance=fliterTte(FLAGS_apaflm_distance_outliner,FLAGS_apaflm_distance_limittimes);
+  fliterTte apafl_distance=fliterTte(FLAGS_apafl_distance_outliner,FLAGS_apafrs_distance_limittimes);
+  // double apafrm_distance_outliner=FLAGS_apafrm_distance_outliner;
+  // int apafrm_distance_limittimes=FLAGS_apafrm_distance_limittimes;
+  // double apafrs_distance_outliner=FLAGS_apafrs_distance_outliner;
+  // int apafrs_distance_limittimes=FLAGS_apafrs_distance_limittimes;
+  // double apafr_distance_outliner=FLAGS_apafr_distance_outliner;
+  // int apafr_distance_limittimes=FLAGS_apafr_distance_limittimes;
+  // double apafls_distance_outliner=FLAGS_apafls_distance_outliner;
+  // int apafls_distance_limittimes=FLAGS_apafls_distance_limittimes;
+  // double apaflm_distance_outliner=FLAGS_apaflm_distance_outliner;
+  // int apaflm_distance_limittimes=FLAGS_apaflm_distance_limittimes;
+  // double apafl_distance_outliner=FLAGS_apafl_distance_outliner;
+  // int apafrs_distance_limittimes=FLAGS_apafrs_distance_limittimes;
+
+  // fliterTte apafrm_distance(apafrm_distance_outliner,apafrm_distance_limittimes);
+
+  // fliterTte apafrs_distance(apafrs_distance_outliner,apafrs_distance_limittimes);
+  // fliterTte apafrs_distance(apafr_distance_outliner,apafr_distance_limittimes);
+  // fliterTte apafrs_distance(apafls_distance_outliner,apafls_distance_limittimes);
+  // fliterTte apafrs_distance(apaflm_distance_outliner,apaflm_distance_limittimes);
+  // fliterTte apafrs_distance(apafl_distance_outliner,apafrs_distance_limittimes);
 
 };
 

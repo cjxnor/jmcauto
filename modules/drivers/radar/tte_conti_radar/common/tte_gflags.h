@@ -20,19 +20,19 @@
 #include "gflags/gflags.h"
 
 // System gflags
-DECLARE_string(node_name);
-DECLARE_string(canbus_driver_name);
+DECLARE_string(tte_node_name);
+DECLARE_string(tte_driver_name);
 
-DECLARE_string(adapter_config_filename);
+DECLARE_string(tte_adapter_config_filename);
 
 // data file
-DECLARE_string(sensor_conf_file);
+DECLARE_string(tte_sensor_conf_file);
 
 // Sensor gflags
-DECLARE_double(sensor_freq);
+DECLARE_double(tte_sensor_freq);
 
 // System gflags
-DECLARE_string(sensor_node_name);
+DECLARE_string(tte_sensor_node_name);
 //flitter paramer
 DECLARE_double(apafrm_distance_outliner);
 DECLARE_int32(apafrm_distance_limittimes);
