@@ -35,7 +35,7 @@ cc_library(
         "//modules/common:jmc_auto_app",
         "//modules/common/adapters:adapter_manager",
         "//modules/common/monitor_log",
-        "//modules/drivers/canbus:sensor_gflags",
+        "//modules/drivers/radar/tte_conti_radar/common:tte_conti_common",
         "//modules/drivers/canbus/can_client:can_client_factory",
         "//modules/drivers/canbus/can_comm:can_receiver",
         "//modules/drivers/canbus/can_comm:message_manager_base",
