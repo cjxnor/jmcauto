@@ -245,7 +245,7 @@ void OpenSpaceRoiDecider::SetParkingSpotEndPose(
 //NEW ADD callback
   if(frame->local_view().pad_msg->appmode() == 4){
     end_x = -8;
-    end_y = 4;
+    end_y = 3.5;
     if(right_summon_){
       end_x = 12;
       end_y = 2;
