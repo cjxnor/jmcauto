@@ -1054,6 +1054,7 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
   Vec2d vehicle_xy = Vec2d(vehicle_state_.x(), vehicle_state_.y());
   vehicle_xy -= origin_point;
   vehicle_xy.SelfRotate(-origin_heading);
+  ADEBUG << "ROI: " << ROI_xy_boundary[0] << " " << ROI_xy_boundary[1] << " " << ROI_xy_boundary[2] << " " << ROI_xy_boundary[3];
   if (vehicle_xy.x() < ROI_xy_boundary[0] ||
       vehicle_xy.x() > ROI_xy_boundary[1] ||
       vehicle_xy.y() < ROI_xy_boundary[2] ||
@@ -1318,7 +1319,7 @@ bool OpenSpaceRoiDecider::GetParkingSpot(Frame *const frame,
     nearest_lane = previous_open_space_info.target_parking_lane();
   } else {
     int status = HDMapUtil::BaseMap().GetNearestLaneWithHeading(
-        point, 10.0, vehicle_state_.heading(), M_PI / 2.0, &nearest_lane,
+        point, 10.0, vehicle_state_.heading(), M_PI / 1.5, &nearest_lane,
         &vehicle_lane_s, &vehicle_lane_l);
     if (status != 0) {
       AERROR

@@ -196,7 +196,7 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
     estop_reason_ = "estop from planning";
     AINFO << estop_reason_ ;
     }
-    AWARN_EVERY(100) << "Estop triggered! No control core method executed!";
+//    AWARN_EVERY(100) << "Estop triggered! No control core method executed!";
     // set Estop command
   //  control_command->set_steering_torque(0);
   //  control_command->set_acceleration(control_conf_.soft_estop_brake_acceleration());
@@ -206,7 +206,9 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
 //    if(chassis_.speed_mps() < 0.001){
 //     control_command->set_steering_angle(chassis_.steering_percentage());
 //}
-  //  control_command->set_gear_location(Chassis::GEAR_NEUTRAL);
+    control_command->set_gear_location(Chassis::GEAR_NEUTRAL);
+   ADEBUG << "ESTOP FROM PLANNING!" ;
+   status.ok();
    // AINFO << control_command->ShortDebugString() ;
   }
   // check signal

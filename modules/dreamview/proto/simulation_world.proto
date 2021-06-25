@@ -264,4 +264,7 @@ message SimulationWorld {
 
   // 相对地图 Relative Map
   repeated jmc_auto.common.Path navigation_path = 23;
+
+  // 泊车和召车状态
+  optional string parking_status = 26;
 }

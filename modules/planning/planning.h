@@ -37,6 +37,7 @@
 #include "modules/routing/proto/routing.pb.h"
 //#include "modules/planning/common/planning_util.h"
 #include "modules/common/adapters/adapter_manager.h"
+#include "modules/drivers/proto/tte_conti_radar.pb.h"
 
 namespace jmc_auto {
 namespace planning {
@@ -92,6 +93,7 @@ class Planning : public jmc_auto::common::JmcAutoApp {
   canbus::Chassis          chassis_;
   localization::LocalizationEstimate localization_;
   prediction::PredictionObstacles prediction_obstacles_;
+  drivers::TteContiRadar tte_radar_;
 
 //  perception::ParkingSpaceDetection parkingspace_;
 //  planning::PadMessage pad_msg_;

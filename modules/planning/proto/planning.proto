@@ -34,6 +34,13 @@ message TaskStats {
   optional double time_ms = 2;
 }
 
+ enum ParkingStatus {
+    IS_ON = 0;
+    SUCCEED = 1;
+    FAILED = 2;
+    NO_ACTIVATION = 3;
+}
+
 message LatencyStats {
   optional double total_time_ms = 1;
   repeated TaskStats task_stats = 2;
@@ -115,6 +122,8 @@ message ADCTrajectory {
 
   // lane id along target reference line
   repeated jmc_auto.hdmap.Id target_lane_id = 23;
+
+  optional ParkingStatus parking_status = 24;
 
   // output related to RSS
   optional RSSInfo rss_info = 100;

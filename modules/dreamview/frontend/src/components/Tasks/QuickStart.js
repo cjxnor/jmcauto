@@ -76,13 +76,15 @@ export default class QuickStarter extends React.Component {
                 this.speechSynthesis('Start Auto');
             },
         };
+
         this.pause = {
             "Pause": () => {
                 WS.changeDrivingAction("Pause");
             },
         };
-        this.keepOn = {
-            "keepOn": () => {
+
+        this.continue_ = {
+            "Continue": () => {
                 WS.changeDrivingAction("keepOn");
             },
         };
@@ -117,6 +119,8 @@ export default class QuickStarter extends React.Component {
                                   extraCommandClass="start-auto-command" />
                     <CommandGroup disabled={!hmi.enablePause || tasksPanelLocked}
                     commands={this.pause} />
+                    <CommandGroup disabled={!hmi.enablePause || tasksPanelLocked}
+                    commands={this.continue_} />
                     {hmi.showRTKCommands &&
                         <CommandGroup name="Record"
                                       disabled={tasksPanelLocked}

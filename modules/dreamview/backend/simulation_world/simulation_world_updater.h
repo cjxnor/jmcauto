@@ -71,6 +71,8 @@ class SimulationWorldUpdater {
   // Time interval, in milliseconds, between pushing SimulationWorld to
   // frontend.
   static constexpr double kSimWorldTimeIntervalMs = 100;
+  //appmode = parking时，flag_appmode置为1
+  int flag_appmode = 0;
 
  private:
   /**
@@ -143,7 +145,11 @@ class SimulationWorldUpdater {
   // Mutex to protect concurrent access to simulation_world_json_.
   // NOTE: Use boost until we have std version of rwlock support.
   boost::shared_mutex mutex_;
-};
+  const hdmap::HDMap *HDMap() const;
+  // A downsampled map for dreamview frontend display.
+  const hdmap::HDMap *SimMap() const;
+}; 
+
 
 }  // namespace dreamview
 }  // namespace jmc_auto

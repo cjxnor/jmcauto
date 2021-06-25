@@ -23,19 +23,19 @@ cc_library(
     ],
 )
 
-cc_test(
-    name = "map_service_test",
-    size = "small",
-    srcs = [
-        "map_service_test.cc",
-    ],
-    data = [
-        "//modules/dreamview/backend/testdata",
-    ],
-    deps = [
-        ":map_service",
-        "@gtest//:main",
-    ],
-)
+#cc_test(
+#    name = "map_service_test",
+#    size = "small",
+#    srcs = [
+#        "map_service_test.cc",
+#    ],
+#    data = [
+#        "//modules/dreamview/backend/testdata",
+#    ],
+#    deps = [
+#        ":map_service",
+#        "@gtest//:main",
+#    ],
+#)
 
 cpplint()
