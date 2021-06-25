@@ -155,12 +155,13 @@ Status OpenSpaceTrajectoryProvider::Process() {
   if (FLAGS_enable_open_space_planner_thread) {
     ADEBUG << "Open space plan in multi-threads mode";
 
-    if (is_generation_thread_stop_ && !frame_->parking_callback()) {
+    if (is_generation_thread_stop_) {
       GenerateStopTrajectory(trajectory_data);
       return Status(ErrorCode::OK, "Parking finished");
-    }else{
-      is_generation_thread_stop_.store(false);
     }
+   //else{
+   //   is_generation_thread_stop_.store(false);
+   // }
 
     {
       std::lock_guard<std::mutex> lock(open_space_mutex_);
@@ -192,6 +193,9 @@ Status OpenSpaceTrajectoryProvider::Process() {
             open_space_info.origin_heading(), open_space_info.origin_point(),
             &end_pose_to_world)) {
       GenerateStopTrajectory(trajectory_data);
+      if(frame_->local_view().pad_msg->appmode() != control::SUMMON_INPARKING){
+        frame_->set_parking_status(planning::SUCCEED);
+      }
       //is_generation_thread_stop_.store(true);
       frame_->mutable_open_space_info()->set_open_space_provider_success(false);
       return Status(ErrorCode::OK, "Vehicle is near to destination");
@@ -236,6 +240,7 @@ Status OpenSpaceTrajectoryProvider::Process() {
       // iteration hybrid astar algorithm which requires start position to be
       // strictly in bound
       if (optimizer_thread_counter > 1000) {
+        frame_->set_parking_status(planning::FAILED);
         return Status(ErrorCode::PLANNING_ERROR,
                       "open_space_optimizer failed too many times");
       }
@@ -270,6 +275,9 @@ Status OpenSpaceTrajectoryProvider::Process() {
     if (IsVehicleNearDestination(vehicle_state, end_pose, rotate_angle,
                                  translate_origin, &end_pose_to_world)) {
       GenerateStopTrajectory(trajectory_data);
+      if(frame_->local_view().pad_msg->appmode() != control::SUMMON_INPARKING){
+        frame_->set_parking_status(planning::SUCCEED);
+      }
       return Status(ErrorCode::OK, "Vehicle is near to destination");
     }
 

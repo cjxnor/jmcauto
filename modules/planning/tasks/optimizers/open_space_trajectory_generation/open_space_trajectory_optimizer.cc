@@ -78,6 +78,9 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
                   "trajectory generation");
   }
 
+  // Initiate initial states
+  stitching_trajectory_ = stitching_trajectory;
+
     //NEW ADD
   auto* previous_frame = FrameHistory::Instance()->Latest();
   if(previous_frame == nullptr){
@@ -91,7 +94,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
   const auto start_timestamp = std::chrono::system_clock::now();
 
   // Initiate initial states
-  stitching_trajectory_ = stitching_trajectory;
+//  stitching_trajectory_ = stitching_trajectory;
 
   // Init trajectory point is the stitching point from last trajectory
   const common::TrajectoryPoint trajectory_stitching_point =

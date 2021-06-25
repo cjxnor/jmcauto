@@ -22,22 +22,22 @@ export default class MapDataWebSocketEndpoint {
             return;
         }
         this.websocket.onmessage = event => {
-            console.log("your map arraybuffer eventdata is: ");
-            console.log(event.data);
+//            console.log("your map arraybuffer eventdata is: ");
+//            console.log(event.data);
             this.worker.postMessage({
                 source: 'map',
                 data: event.data,
             });
         };
         this.worker.onmessage = event => {
-            console.log("your first true map1 eventdata is: ");
-            console.log(event.data);
+//            console.log("your first true map1 eventdata is: ");
+//            console.log(event.data);
             const removeOldMap =
                 STORE.hmi.inNavigationMode || this.currentMode !== STORE.hmi.currentMode;
             this.currentMode = STORE.hmi.currentMode;
             RENDERER.updateMap(event.data, removeOldMap);
-            console.log("your true map1 eventdata is: ");
-            console.log(event.data);
+//            console.log("your true map1 eventdata is: ");
+//            console.log(event.data);
             /*const storage = window.localStorage;
             const trueMap1Data = JSON.stringify(event.data);
             storage.setItem("mapData", trueMap1Data);*/

@@ -57,6 +57,8 @@ class MapService {
 //  std::vector<ParkingSpaceInfoConstPtr> CheckPointInParkingSpace(jmc_auto::common::PointENU &point) const;
   bool CheckPointInParkingSpace(jmc_auto::common::PointENU &point, std::string &id, std::vector<jmc_auto::common::PointENU> &points) const;
 
+  bool getParkingspaceBy_id(const std::string &id, std::vector<jmc_auto::common::PointENU> &points) const;
+
 
 
   void CollectMapElementIds(const jmc_auto::common::PointENU &point,
@@ -82,10 +84,12 @@ class MapService {
    * @param x position
    * @param y position
    * @param laneWayPoint RoutingRequest's lane waypoint
+   * @param flag_appmode when parking set to 1
    * @return True if the lane waypoint is filled successfully.
    */
   bool ConstructLaneWayPoint(const double x, const double y,
-                             routing::LaneWaypoint *laneWayPoint) const;
+                             routing::LaneWaypoint *laneWayPoint, const short int flag_appmode) const;
+
 
   // Reload map from current FLAGS_map_dir.
   bool ReloadMap(bool force_reload);

@@ -138,10 +138,10 @@ bool Frame::PadRerouting() {
            << summon_point.DebugString();
     return false;
   }
-  if(local_view_.pad_msg->appmode() != control::PARKING){
-    summon_s = summon_s + 10 >= summon_lane->total_length() ? summon_lane->total_length():summon_s + 10;
-    summon_point = summon_lane->GetSmoothPoint(summon_s);
-  }
+//  if(local_view_.pad_msg->appmode() == control::PARKING){
+//    summon_s = summon_s + 10 >= summon_lane->total_length() ? summon_lane->total_length():summon_s + 10;
+//    summon_point = summon_lane->GetSmoothPoint(summon_s);
+//  }
   auto *end_point = request.add_waypoint();
   end_point->set_id(summon_lane->id().id());
   end_point->set_s(summon_s);

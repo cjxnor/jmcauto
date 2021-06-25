@@ -379,19 +379,27 @@ bool MapService::GetPoseWithRegardToLane(const double x, const double y,
 }
 
 bool MapService::ConstructLaneWayPoint(
-    const double x, const double y, routing::LaneWaypoint *laneWayPoint) const {
+    const double x, const double y, routing::LaneWaypoint *laneWayPoint, const short int flag_appmode) const {
   double s, l;
   LaneInfoConstPtr lane;
+  PointENU summon_point;
   if (!GetNearestLane(x, y, &lane, &s, &l)) {
     return false;
   }
-
   laneWayPoint->set_id(lane->id().id());
-  laneWayPoint->set_s(s);
   auto *pose = laneWayPoint->mutable_pose();
-  pose->set_x(x);
-  pose->set_y(y);
-
+  if (flag_appmode == 1){
+      s = s + 10 >= lane -> total_length() ? lane -> total_length():s + 10;
+      summon_point = lane -> GetSmoothPoint(s);
+      laneWayPoint->set_s(s);
+      pose -> CopyFrom(summon_point);
+  }
+  else {
+    laneWayPoint->set_s(s);
+    pose->set_x(x);
+    pose->set_y(y);
+  }
+  AINFO << "the flag_appmode is: " << flag_appmode;
   return true;
 }
 
@@ -451,18 +459,6 @@ size_t MapService::CalculateMapHash(const MapElementIds &ids) const {
   return hash_function(ids.DebugString());
 }
 
-//校验坐标点是否在车位内
-//是，返回true；否，返回false。
-//std::vector<ParkingSpaceInfoConstPtr> MapService::CheckPointInParkingSpace(jmc_auto::common::PointENU &point) const{
-//  std::vector<ParkingSpaceInfoConstPtr> parking_spaces;
-//  SimMap()->GetParkingSpaces(point, 1.0, &parking_spaces);
-//  for (auto parking_space : parking_spaces){
-//    AINFO << "point is in" << parking_space -> parking_space().DebugString();
-//  }
-//    //AINFO << "point is not in" << parking_spaces[0] -> parking_space().DebugString();
-//  return parking_spaces;
-//}
-
 //判断点是否在凸四边形内部
 //采用向量叉积法，同向为正
 bool isPointInRect(jmc_auto::common::PointENU &point0, jmc_auto::common::PointENU &point1, jmc_auto::common::PointENU &point2, jmc_auto::common::PointENU &point3, jmc_auto::common::PointENU &point4){
@@ -477,22 +473,45 @@ bool isPointInRect(jmc_auto::common::PointENU &point0, jmc_auto::common::PointEN
   return false;
 }
 
-//可用
+bool MapService::getParkingspaceBy_id(const std::string &id, std::vector<jmc_auto::common::PointENU> &points) const{
+  Id map_id;
+  map_id.set_id(id);
+  auto element = SimMap()->GetParkingSpaceById(map_id);
+  jmc_auto::common::PointENU point_left_down;
+  jmc_auto::common::PointENU point_right_down;
+  jmc_auto::common::PointENU point_right_up;
+  jmc_auto::common::PointENU point_left_up;
+  if (element) {
+    point_left_down.set_x(element -> polygon().points()[1].x());
+    point_left_down.set_y(element -> polygon().points()[1].y());
+    point_right_down.set_x(element -> polygon().points()[2].x());
+    point_right_down.set_y(element -> polygon().points()[2].y());
+    point_right_up.set_x(element -> polygon().points()[3].x());
+    point_right_up.set_y(element -> polygon().points()[3].y());
+    point_left_up.set_x(element -> polygon().points()[0].x());
+    point_left_up.set_y(element -> polygon().points()[0].y());
+    points.emplace_back(point_left_up);
+    points.emplace_back(point_left_down);
+    points.emplace_back(point_right_down);
+    points.emplace_back(point_right_up);
+    return true;
+  }
+  return false;
+}
+
+//点在车位内，将车位信息输出
 bool MapService::CheckPointInParkingSpace(jmc_auto::common::PointENU &point, std::string &id, std::vector<jmc_auto::common::PointENU> &points) const{
 
   boost::shared_lock<boost::shared_mutex> reader_lock(mutex_);
 
   std::vector<ParkingSpaceInfoConstPtr> parking_spaces;
   SimMap()->GetParkingSpaces(point, 1, &parking_spaces);
-  AINFO << "I'M IN";
-  //AINFO << "point is not in" << parking_spaces[0] -> parking_space().///DebugString();
   if (parking_spaces.empty()){
     AINFO << "point is not in!";
     return false;
   }
   for (auto parking_space : parking_spaces){
     AINFO << "point is in" << parking_space -> parking_space().DebugString();
-//    AINFO << "point is in" << parking_space -> parking_space().DebugString();
     jmc_auto::common::PointENU point_left_down;
     jmc_auto::common::PointENU point_right_down;
     jmc_auto::common::PointENU point_right_up;
@@ -506,12 +525,11 @@ bool MapService::CheckPointInParkingSpace(jmc_auto::common::PointENU &point, std
     point_left_up.set_x(parking_space -> polygon().points()[0].x());
     point_left_up.set_y(parking_space -> polygon().points()[0].y());
     if(isPointInRect(point, point_left_down, point_right_down, point_right_up, point_left_up)){
+      points.emplace_back(point_left_up);
       points.emplace_back(point_left_down);
       points.emplace_back(point_right_down);
       points.emplace_back(point_right_up);
-      points.emplace_back(point_left_up);
       id = parking_space -> id().id();
-      AINFO << "point is in check" << id;
       return true;
     }
   }

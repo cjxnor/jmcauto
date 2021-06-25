@@ -71,7 +71,7 @@ PathPoint TrajectoryAnalyzer::QueryMatchedPathPoint(const double x,
 
   for (size_t i = 1; i < trajectory_points_.size(); ++i) {
     double d_temp = PointDistanceSquare(trajectory_points_[i], x, y);
-    if (d_temp < d_min) {
+    if (d_temp <= d_min) {
       d_min = d_temp;
       index_min = i;
     }
@@ -102,7 +102,7 @@ PathPoint TrajectoryAnalyzer::QueryPurePathPoint(const double x,
 
   for (size_t i = 1; i < trajectory_points_.size(); ++i) {
     double d_temp = PointDistanceSquare(trajectory_points_[i], x, y);
-    if (d_temp < d_min) {
+    if (d_temp <= d_min) {
       d_min = d_temp;
       index_min = i;
     }

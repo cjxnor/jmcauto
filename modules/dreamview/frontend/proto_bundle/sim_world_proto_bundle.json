@@ -568,6 +568,14 @@
                   "rule": "repeated",
                   "type": "jmc_auto.common.Path",
                   "id": 23
+                },
+                "parkingStatus": {
+                  "type": "string",
+                  "id": 26
+                },
+                "test": {
+                  "type": "double",
+                  "id": 27
                 }
               }
             },
@@ -3713,7 +3721,7 @@
                   "type": "double",
                   "id": 3,
                   "options": {
-                    "default": 0.5
+                    "default": 0.25
                   }
                 },
                 "sparseUnitS": {
@@ -3818,7 +3826,7 @@
                   "type": "double",
                   "id": 40,
                   "options": {
-                    "default": 2
+                    "default": 3
                   }
                 },
                 "decelPenalty": {
@@ -5615,45 +5623,7 @@
                 "CHANGE_RIGHT": 2,
                 "PULL_OVER": 3,
                 "STOP": 4,
-                "RESUME_CRUISE": 5,
-                "SUMMON": 6
-              }
-            },
-            "PointENU": {
-              "fields": {
-                "x": {
-                  "type": "double",
-                  "id": 1,
-                  "options": {
-                    "default": null
-                  }
-                },
-                "y": {
-                  "type": "double",
-                  "id": 2,
-                  "options": {
-                    "default": null
-                  }
-                },
-                "z": {
-                  "type": "double",
-                  "id": 3,
-                  "options": {
-                    "default": 0
-                  }
-                }
-              }
-            },
-            "SummonPoint": {
-              "fields": {
-                "start": {
-                  "type": "PointENU",
-                  "id": 1
-                },
-                "end": {
-                  "type": "PointENU",
-                  "id": 2
-                }
+                "RESUME_CRUISE": 5
               }
             },
             "PadMessage": {
@@ -5665,10 +5635,6 @@
                 "action": {
                   "type": "DrivingAction",
                   "id": 2
-                },
-                "point": {
-                  "type": "SummonPoint",
-                  "id": 3
                 }
               }
             },
@@ -6762,6 +6728,13 @@
                   "type": "jmc_auto.hdmap.Id",
                   "id": 23
                 },
+                "parkingStatus": {
+                  "type": "ParkingStatus",
+                  "id": 24,
+                  "options": {
+                    "default": "SUCCEED"
+                  }
+                },
                 "rssInfo": {
                   "type": "RSSInfo",
                   "id": 100
@@ -6790,6 +6763,14 @@
                     "PATH_FALLBACK": 2,
                     "SPEED_FALLBACK": 3,
                     "PATH_REUSED": 4
+                  }
+                },
+                "ParkingStatus": {
+                  "values": {
+                    "IS_ON": 0,
+                    "SUCCEED": 1,
+                    "FAILED": 2,
+                    "NO_ACTIVATION": 3
                   }
                 }
               }
@@ -8619,7 +8600,7 @@
                   "type": "double",
                   "id": 6,
                   "options": {
-                    "default": 2.5
+                    "default": 2.2
                   }
                 },
                 "collisionSafetyRange": {
@@ -10227,6 +10208,18 @@
                 }
               }
             },
+            "ParkingInfo": {
+              "fields": {
+                "parkingSpaceId": {
+                  "type": "string",
+                  "id": 1
+                },
+                "parkingPoint": {
+                  "type": "jmc_auto.common.PointENU",
+                  "id": 2
+                }
+              }
+            },
             "RoutingRequest": {
               "fields": {
                 "header": {
@@ -10254,6 +10247,17 @@
                   "options": {
                     "default": true
                   }
+                },
+                "parkingSpace": {
+                  "type": "jmc_auto.hdmap.ParkingSpace",
+                  "id": 6,
+                  "options": {
+                    "deprecated": true
+                  }
+                },
+                "parkingInfo": {
+                  "type": "ParkingInfo",
+                  "id": 7
                 }
               }
             },

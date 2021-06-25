@@ -588,7 +588,7 @@ bool ReferenceLineProvider::CreateReferenceLine(
         return false;
       }
       //NEW ADD
-      is_reference_line_updated_ = true;
+     //is_reference_line_updated_ = true;
       //vehicle_state = common::VehicleStateProvider::instance()->vehicle_state();
     }
   }
@@ -615,6 +615,7 @@ bool ReferenceLineProvider::CreateReferenceLine(
         ++iter;
       }
     }
+    is_reference_line_updated_ = true;
     return true;
   } else {  // stitching reference line
     for (auto iter = segments->begin(); iter != segments->end();) {

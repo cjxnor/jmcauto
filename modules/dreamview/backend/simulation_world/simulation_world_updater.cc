@@ -139,6 +139,7 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
   websocket_->RegisterMessageHandler(
       "SendRoutingRequest",
       [this](const Json &json, WebSocketHandler::Connection *conn) {
+        flag_appmode = json["parking_status"];
         RoutingRequest routing_request;
 
         bool succeed = ConstructRoutingRequest(json, &routing_request);
@@ -175,10 +176,10 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
         pad.mutable_point() -> mutable_end() -> set_y(end["y"]);
         point.set_x(start["x"]);
         point.set_y(start["y"]);
-        AERROR << "your pad Summonpoint is: " << point.DebugString();
         //AWARN << "your ids is: " << ids.DebugString();
         //如果点在车位内，将ID和坐标位置传给pad消息；点不在车位内，不作处理。
         if(map_service_ -> CheckPointInParkingSpace(point, id, points)){
+            pad.set_appmode(AppMode::SUMMON_INPARKING);
             pad.mutable_parkingspace_info() -> set_id(id);
             pad.mutable_parkingspace_info() -> mutable_point_left_up() -> set_x(points[0].x());
             pad.mutable_parkingspace_info() -> mutable_point_left_up() -> set_y(points[0].y());
@@ -199,7 +200,6 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
   websocket_->RegisterMessageHandler(
       "SendParkingRequest",
       [this](const Json &json, WebSocketHandler::Connection *conn) {
-        AINFO << "i am in parking";
         auto start = json["start"];
         auto end = json["end"];        
         control::PadMessage pad;
@@ -215,6 +215,11 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
         response["end"] = end;
         response["status"] = 0;
         if(map_service_ -> CheckPointInParkingSpace(point, id, points)){
+          //将状态发送给前端，绘制routing线
+            response["status"] = 1;
+ //           response["parking_id"] = id;
+            websocket_->SendData(conn, response.dump());
+            pad.set_appmode(AppMode::PARKING);
             pad.mutable_parkingspace_info() -> set_id(id);
             pad.mutable_parkingspace_info() -> mutable_point_left_up() -> set_x(points[0].x());
             pad.mutable_parkingspace_info() -> mutable_point_left_up() -> set_y(points[0].y());
@@ -224,32 +229,74 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
             pad.mutable_parkingspace_info() -> mutable_point_right_down() -> set_y(points[2].y());
             pad.mutable_parkingspace_info() -> mutable_point_right_up() -> set_x(points[3].x());
             pad.mutable_parkingspace_info() -> mutable_point_right_up() -> set_y(points[3].y());
-            pad.set_appmode(AppMode::PARKING);
+
+        }
+        else{
+          websocket_->SendData(conn, response.dump());
+          pad.set_appmode(AppMode::PARKING_NOID);
+        }
             pad.mutable_point() -> mutable_start() -> set_x(start["x"]);
             pad.mutable_point() -> mutable_start() -> set_y(start["y"]);
             pad.mutable_point() -> mutable_end() -> set_x(end["x"]);
             pad.mutable_point() -> mutable_end() -> set_y(end["y"]);
-            AERROR << "your pad parking point is: " << point.DebugString();
             //AWARN << "your ids is: " << ids.DebugString();
             //如果点在车位内，将ID和坐标位置传给pad消息；点不在车位内，不作处理。
-            AdapterManager::FillPadHeader("HMI", &pad);
-            AdapterManager::PublishPad(pad);
             AINFO << "send parking Pad Msg:" << pad.DebugString();
-            response["status"] = 1;
-        }
-        websocket_->SendData(conn, response.dump());
+            AdapterManager::FillPadHeader("HMI", &pad);
+            AdapterManager::PublishPad(pad);        
         return;
       });
+
+
+  websocket_->RegisterMessageHandler(
+      "app_SendParkingRequest",
+      [this](const Json &json, WebSocketHandler::Connection *conn) {
+        AINFO << "i am in app_parking";
+        auto start = json["start"];
+        auto end = json["end"]; 
+        auto parking_id = json["parking_id"];
+        std::vector<jmc_auto::common::PointENU> points;      
+        control::PadMessage pad;
+        AINFO << "the parking_id is: " << parking_id;
+        if(map_service_ -> getParkingspaceBy_id(parking_id, points)){
+          pad.set_appmode(AppMode::PARKING);
+          pad.mutable_parkingspace_info() -> set_id(parking_id);
+          pad.mutable_parkingspace_info() -> mutable_point_left_up() -> set_x(points[0].x());
+          pad.mutable_parkingspace_info() -> mutable_point_left_up() -> set_y(points[0].y());
+          pad.mutable_parkingspace_info() -> mutable_point_left_down() -> set_x(points[1].x());
+          pad.mutable_parkingspace_info() -> mutable_point_left_down() -> set_y(points[1].y());
+          pad.mutable_parkingspace_info() -> mutable_point_right_down() -> set_x(points[2].x());
+          pad.mutable_parkingspace_info() -> mutable_point_right_down() -> set_y(points[2].y());
+          pad.mutable_parkingspace_info() -> mutable_point_right_up() -> set_x(points[3].x());
+          pad.mutable_parkingspace_info() -> mutable_point_right_up() -> set_y(points[3].y());
+          pad.mutable_point() -> mutable_start() -> set_x(start["x"]);
+          pad.mutable_point() -> mutable_start() -> set_y(start["y"]);
+          pad.mutable_point() -> mutable_end() -> set_x(end["x"]);
+          pad.mutable_point() -> mutable_end() -> set_y(end["y"]);
+          //AWARN << "your ids is: " << ids.DebugString();
+          //如果点在车位内，将ID和坐标位置传给pad消息；点不在车位内，不作处理。
+          AINFO << "send app_parking Pad Msg:" << pad.DebugString();
+          AdapterManager::FillPadHeader("HMI", &pad);
+          AdapterManager::PublishPad(pad);
+        }
+        else{
+          AWARN << "the parking_id dose not exist!" << parking_id;
+        }
+        return;
+  });
 
         //对召唤指令通过topic发送出去
   websocket_->RegisterMessageHandler(
       "SendParking_NOIDRequest",
       [this](const Json &json, WebSocketHandler::Connection *conn) {
-        auto start = json["start"];        
+        auto start = json["start"];
+        auto end = json["end"];         
         control::PadMessage pad;
         pad.set_appmode(AppMode::PARKING_NOID);
         pad.mutable_point() -> mutable_start() -> set_x(start["x"]);
         pad.mutable_point() -> mutable_start() -> set_y(start["y"]);
+        pad.mutable_point() -> mutable_end() -> set_x(end["x"]);
+        pad.mutable_point() -> mutable_end() -> set_y(end["y"]);
         //AWARN << "your ids is: " << ids.DebugString();
         //如果点在车位内，将ID和坐标位置传给pad消息；点不在车位内，不作处理。
         AdapterManager::FillPadHeader("HMI", &pad);
@@ -285,8 +332,6 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
           AWARN << "update size is too big:" << to_send.size();
           return;
         }
-        AWARN_EVERY(100) << "The to_send data is" << to_send;
-        AWARN_EVERY(100) << "The simulation_world_ is" << simulation_world_;
         //simulationWorld是以二进制数据发送给前端
         websocket_->SendBinaryData(conn, to_send, true);
       });
@@ -384,7 +429,7 @@ bool SimulationWorldUpdater::ConstructRoutingRequest(
     return false;
   }
   if (!map_service_->ConstructLaneWayPoint(start["x"], start["y"],
-                                           routing_request->add_waypoint())) {
+                                           routing_request->add_waypoint(), 0)) {
     AERROR << "Failed to prepare a routing request:"
            << " cannot locate start point on map.";
     return false;
@@ -402,7 +447,7 @@ bool SimulationWorldUpdater::ConstructRoutingRequest(
       }
 
       if (!map_service_->ConstructLaneWayPoint(point["x"], point["y"],
-                                               waypoint->Add())) {
+                                               waypoint->Add(), 0)) {
         waypoint->RemoveLast();
       }
     }
@@ -419,10 +464,11 @@ bool SimulationWorldUpdater::ConstructRoutingRequest(
     AERROR << "Failed to prepare a routing request: invalid end point.";
     return false;
   }
+
   if (!map_service_->ConstructLaneWayPoint(end["x"], end["y"],
-                                           routing_request->add_waypoint())) {
+                                          routing_request->add_waypoint(), flag_appmode)) {
     AERROR << "Failed to prepare a routing request:"
-           << " cannot locate end point on map.";
+          << " cannot locate end point on map.";
     return false;
   }
 
