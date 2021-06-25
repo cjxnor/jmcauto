@@ -340,6 +340,17 @@ int Destination::MakeDecisions(Frame* frame,
                           TrafficRuleConfig::RuleId_Name(config_.rule_id()),
                           frame, reference_line_info);
 
+  if(frame->local_view().pad_msg->appmode() == control::SUMMON_INPARKING || 
+     frame->local_view().pad_msg->appmode() == control::SUMMON){
+      const double adc_speed = common::VehicleStateProvider::instance()->linear_velocity();
+      double distance = dest_sl.s() - adc_sl.start_s();
+//      ADEBUG << "remain:" << distance << " " << adc_speed;
+      if(adc_speed < 0.01 && distance < 6){
+          ADEBUG << "SUMMON SUCCEED";
+          frame->set_parking_status(planning::SUCCEED);
+      }
+    }
+
   return 0;
 }
 

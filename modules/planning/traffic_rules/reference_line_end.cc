@@ -86,16 +86,6 @@ Status ReferenceLineEnd::ApplyRule(
   path_decision->AddLongitudinalDecision(
       TrafficRuleConfig::RuleId_Name(config_.rule_id()), stop_wall->Id(), stop);
 
-  if(frame->local_view().pad_msg->appmode() == control::SUMMON_INPARKING || 
-     frame->local_view().pad_msg->appmode() == control::SUMMON){
-      const double adc_speed = frame->local_view().chassis->speed_mps();
-      if(adc_speed < 0.01 && remain_s < 2){
-          ADEBUG << "SUMMON SUCCEED";
-          frame->set_parking_status(planning::SUCCEED);
-      }
-    }
-
-
   return Status::OK();
 }
 
