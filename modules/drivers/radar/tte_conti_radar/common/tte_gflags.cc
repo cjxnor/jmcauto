@@ -27,7 +27,7 @@ DEFINE_string(tte_adapter_config_filename, "modules/canbus/conf/adapter.conf",
 DEFINE_string(tte_sensor_conf_file, "", "Sensor conf file");
 
 // Canbus gflags
-DEFINE_double(tte_sensor_freq, 100,
+DEFINE_double(tte_sensor_freq, 20,
               "Sensor feedback timer frequency -- 0 means event trigger.");
 
 // System gflags
@@ -51,4 +51,21 @@ DEFINE_int32(apaflm_distance_limittimes,5, "apafrm_distance_limittimes");
 
 DEFINE_double(apafl_distance_outliner, 510.0, "apafrm_distance_outliner");
 DEFINE_int32(apafl_distance_limittimes,5, "apafrm_distance_limittimes");
+//flitter paramer
+DEFINE_double(aparrs_distance_outliner, 32.7670, "apafrm_distance_outliner");
+DEFINE_int32(aparrs_distance_limittimes,5, "apafrm_distance_limittimes");
 
+DEFINE_double(aparrm_distance_outliner, 510.0, "apafrm_distance_outliner");
+DEFINE_int32(aparrm_distance_limittimes,5, "apafrm_distance_limittimes");
+
+DEFINE_double(aparr_distance_outliner, 510.0, "apafrm_distance_outliner");
+DEFINE_int32(aparr_distance_limittimes,5, "apafrm_distance_limittimes");
+
+DEFINE_double(aparls_distance_outliner, 32.7670, "apafrm_distance_outliner");
+DEFINE_int32(aparls_distance_limittimes,5, "apafrm_distance_limittimes");
+
+DEFINE_double(aparl_distance_outliner, 510.0, "apafrm_distance_outliner");
+DEFINE_int32(aparl_distance_limittimes,5, "apafrm_distance_limittimes");
+
+DEFINE_double(aparlm_distance_outliner, 510.0, "apafrm_distance_outliner");
+DEFINE_int32(aparlm_distance_limittimes,5, "apafrm_distance_limittimes");

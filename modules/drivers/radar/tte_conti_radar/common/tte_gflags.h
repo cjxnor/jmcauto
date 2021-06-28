@@ -52,4 +52,23 @@ DECLARE_int32(apaflm_distance_limittimes);
 DECLARE_double(apafl_distance_outliner);
 DECLARE_int32(apafl_distance_limittimes);
 
+//
+DECLARE_double(aparrs_distance_outliner);
+DECLARE_int32(aparrs_distance_limittimes);
+
+DECLARE_double(aparrm_distance_outliner);
+DECLARE_int32(aparrm_distance_limittimes);
+
+DECLARE_double(aparr_distance_outliner);
+DECLARE_int32(aparr_distance_limittimes);
+
+DECLARE_double(aparls_distance_outliner);
+DECLARE_int32(aparls_distance_limittimes);
+
+DECLARE_double(aparl_distance_outliner);
+DECLARE_int32(aparl_distance_limittimes);
+
+DECLARE_double(aparlm_distance_outliner);
+DECLARE_int32(aparlm_distance_limittimes);
+
 #endif

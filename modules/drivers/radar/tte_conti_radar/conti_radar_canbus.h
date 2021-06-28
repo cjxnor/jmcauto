@@ -179,6 +179,13 @@ class TteContiRadarCanbus : public jmc_auto::common::JmcAutoApp {
   // fliterTte apafrs_distance(apaflm_distance_outliner,apaflm_distance_limittimes);
   // fliterTte apafrs_distance(apafl_distance_outliner,apafrs_distance_limittimes);
 
+
+  fliterTte aparrs_distance=fliterTte(FLAGS_aparrs_distance_outliner,FLAGS_aparrs_distance_limittimes);
+  fliterTte aparrm_distance=fliterTte(FLAGS_aparrm_distance_outliner,FLAGS_aparrm_distance_limittimes);
+  fliterTte aparr_distance=fliterTte(FLAGS_aparr_distance_outliner,FLAGS_aparr_distance_limittimes);
+  fliterTte aparls_distance=fliterTte(FLAGS_aparls_distance_outliner,FLAGS_aparls_distance_limittimes);
+  fliterTte aparl_distance=fliterTte(FLAGS_aparl_distance_outliner,FLAGS_aparl_distance_limittimes);
+  fliterTte aparlm_distance=fliterTte(FLAGS_aparlm_distance_outliner,FLAGS_aparlm_distance_limittimes);
 };
 
 }  // namespace conti_radar
