@@ -152,48 +152,19 @@ class TteContiRadarCanbus : public jmc_auto::common::JmcAutoApp {
   jmc_auto::common::monitor::MonitorLogger monitor_logger_;
 
   //滤波
-<<<<<<< HEAD
   fliterTte apafrm_distance=fliterTte(FLAGS_apafrm_distance_outliner,FLAGS_apafrm_distance_limittimes);
   fliterTte apafrs_distance=fliterTte(FLAGS_apafrs_distance_outliner,FLAGS_apafrs_distance_limittimes);
   fliterTte apafr_distance=fliterTte(FLAGS_apafr_distance_outliner,FLAGS_apafr_distance_limittimes);
   fliterTte apafls_distance=fliterTte(FLAGS_apafls_distance_outliner,FLAGS_apafls_distance_limittimes);
   fliterTte apaflm_distance=fliterTte(FLAGS_apaflm_distance_outliner,FLAGS_apaflm_distance_limittimes);
   fliterTte apafl_distance=fliterTte(FLAGS_apafl_distance_outliner,FLAGS_apafrs_distance_limittimes);
-  // double apafrm_distance_outliner=FLAGS_apafrm_distance_outliner;
-  // int apafrm_distance_limittimes=FLAGS_apafrm_distance_limittimes;
-  // double apafrs_distance_outliner=FLAGS_apafrs_distance_outliner;
-  // int apafrs_distance_limittimes=FLAGS_apafrs_distance_limittimes;
-  // double apafr_distance_outliner=FLAGS_apafr_distance_outliner;
-  // int apafr_distance_limittimes=FLAGS_apafr_distance_limittimes;
-  // double apafls_distance_outliner=FLAGS_apafls_distance_outliner;
-  // int apafls_distance_limittimes=FLAGS_apafls_distance_limittimes;
-  // double apaflm_distance_outliner=FLAGS_apaflm_distance_outliner;
-  // int apaflm_distance_limittimes=FLAGS_apaflm_distance_limittimes;
-  // double apafl_distance_outliner=FLAGS_apafl_distance_outliner;
-  // int apafrs_distance_limittimes=FLAGS_apafrs_distance_limittimes;
 
-  // fliterTte apafrm_distance(apafrm_distance_outliner,apafrm_distance_limittimes);
-
-  // fliterTte apafrs_distance(apafrs_distance_outliner,apafrs_distance_limittimes);
-  // fliterTte apafrs_distance(apafr_distance_outliner,apafr_distance_limittimes);
-  // fliterTte apafrs_distance(apafls_distance_outliner,apafls_distance_limittimes);
-  // fliterTte apafrs_distance(apaflm_distance_outliner,apaflm_distance_limittimes);
-  // fliterTte apafrs_distance(apafl_distance_outliner,apafrs_distance_limittimes);
-
-=======
-  //fliterTte apafrm_distance(FLAGS_apafrm_distance_outliner,FLAGS_apafrm_distance_limittimes);
-  //fliterTte apafrs_distance(FLAGS_apafrs_distance_outliner,FLAGS_apafrs_distance_limittimes);
-  //fliterTte apafrs_distance(FLAGS_apafr_distance_outliner,FLAGS_apafr_distance_limittimes);
-  //fliterTte apafrs_distance(FLAGS_apafls_distance_outliner,FLAGS_apafls_distance_limittimes);
-  //fliterTte apafrs_distance(FLAGS_apaflm_distance_outliner,FLAGS_apaflm_distance_limittimes);
-  //fliterTte apafrs_distance(FLAGS_apafl_distance_outliner,FLAGS_apafl_distance_limittimes);
-  fliterTte apafrm_distance_;
-  fliterTte apafrs_distance_;
-  fliterTte apafrs_distance_;
-  fliterTte apafrs_distance_;
-  fliterTte apafrs_distance_;
-  fliterTte apafrs_distance_;
->>>>>>> 609e3323d54b517e18bbe56ff4dc91dccbc29955
+  fliterTte aparrs_distance=fliterTte(FLAGS_aparrs_distance_outliner,FLAGS_aparrs_distance_limittimes);
+  fliterTte aparrm_distance=fliterTte(FLAGS_aparrm_distance_outliner,FLAGS_aparrm_distance_limittimes);
+  fliterTte aparr_distance=fliterTte(FLAGS_aparr_distance_outliner,FLAGS_aparr_distance_limittimes);
+  fliterTte aparls_distance=fliterTte(FLAGS_aparls_distance_outliner,FLAGS_aparls_distance_limittimes);
+  fliterTte aparl_distance=fliterTte(FLAGS_aparl_distance_outliner,FLAGS_aparl_distance_limittimes);
+  fliterTte aparlm_distance=fliterTte(FLAGS_aparlm_distance_outliner,FLAGS_aparlm_distance_limittimes);
 };
 
 }  // namespace conti_radar
