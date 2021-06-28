@@ -165,6 +165,8 @@ namespace perception {
 		return ret;
 	}
 
+  string JmcCaffeDetector::Name() const { return "JmcCaffeDetector"; }
+
 	bool JmcCaffeDetector::Multitask(const cv::Mat &frame, const CameraDetectorOptions &options,
 			 std::vector<std::shared_ptr<VisualObject>> *objects,
 			 cv::Mat *mask)

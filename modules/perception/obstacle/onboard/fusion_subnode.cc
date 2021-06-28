@@ -39,7 +39,6 @@ namespace jmc_auto {
 namespace perception {
 
 using jmc_auto::canbus::Chassis;
-using jmc_auto::drivers::TteContiRadar;
 using jmc_auto::common::ErrorCode;
 using jmc_auto::common::Status;
 using jmc_auto::common::adapter::AdapterManager;
@@ -51,7 +50,6 @@ bool FusionSubnode::InitInternal() {
 
   CHECK(AdapterManager::GetChassis()) << "Chassis is not initialized.";
   AdapterManager::AddChassisCallback(&FusionSubnode::OnChassis, this);
-  AdapterManager::AddTteContiRadarCallback(&FusionSubnode::OnTteContiRadar, this);
 
   CHECK(shared_data_manager_ != nullptr);
   fusion_.reset(BaseFusionRegisterer::GetInstanceByName(FLAGS_onboard_fusion));
@@ -206,12 +204,12 @@ Status FusionSubnode::ProcEvents() {
     }
 
     // public obstacle message
-    /*PerceptionObstacles obstacles;
+    PerceptionObstacles obstacles;
     if (GeneratePbMsg(&obstacles)) {
       common::adapter::AdapterManager::PublishPerceptionObstacles(obstacles);
     }
     AINFO << "Publish 3d perception fused msg. timestamp:"
-          << GLOG_TIMESTAMP(timestamp_) << " obj_cnt:" << objects_.size();*/
+          << GLOG_TIMESTAMP(timestamp_) << " obj_cnt:" << objects_.size();
   }
   return Status::OK();
 }
@@ -301,7 +299,7 @@ Status FusionSubnode::Process(const EventMeta &event_meta,
     fusion_item_ptr->fused_sensor_ts = latest_fused_ts;
     const std::string &device_id = events[0].reserve;
     fusion_item_ptr->fused_sensor_device_id = device_id;
-    for (auto obj : tte_objects_) {
+    for (auto obj : objects_) {
       std::shared_ptr<Object> objclone(new Object());
       if (obj->b_cipv == true) {
         AINFO << "CIPV ID: " << obj->track_id;
@@ -431,7 +429,7 @@ bool FusionSubnode::GeneratePbMsg(PerceptionObstacles *obstacles) {
 
   obstacles->set_error_code(error_code_);
 
-  for (const auto &obj : tte_objects_) {
+  for (const auto &obj : objects_) {
     PerceptionObstacle *obstacle = obstacles->add_perception_obstacle();
     // add CIPV
     if (obj->b_cipv == true) {
@@ -471,70 +469,69 @@ void FusionSubnode::RegistAllAlgorithm() {
   RegisterFactoryAsyncFusion();
 }
 
-void FusionSubnode::OnChassis(const Chassis &chassis){}
-
-void FusionSubnode::OnTteContiRadar(const TteContiRadar &ttecontiradar) {
-  //ADEBUG << "Received tte_chassis data: run tte_chassis callback.";
-  tte_chassis_.CopyFrom(ttecontiradar);
-  //ADEBUG << "Received chassis information " << chassis_.ShortDebugString();
+void FusionSubnode::OnChassis(const Chassis &chassis) {
+  /*ADEBUG << "Received chassis data: run chassis callback.";
+  chassis_.CopyFrom(chassis);
+  ADEBUG << "Received chassis information " << chassis_.ShortDebugString();
   chassis_speed_mps_ = chassis_.speed_mps();
   tte_objects_.clear();
   obj_type.clear();
   obj_x.clear();
   obj_y.clear();
+  chassis_.CopyFrom(chassis);
   ADEBUG << "chassis callback init";
 
-  obj_type.push_back(tte_chassis_.debug_oddataoutput01_46b().od_data0output_type());
-  obj_x.push_back(tte_chassis_.debug_oddataoutput01_46b().od_data0output_x());
-  obj_y.push_back(tte_chassis_.debug_oddataoutput01_46b().od_data0output_y());
-  obj_type.push_back(tte_chassis_.debug_oddataoutput01_46b().od_data1output_type());
-  obj_x.push_back(tte_chassis_.debug_oddataoutput01_46b().od_data1output_x());
-  obj_y.push_back(tte_chassis_.debug_oddataoutput01_46b().od_data1output_y());
-  obj_type.push_back(tte_chassis_.debug_oddataoutput23_46c().od_data2output_type());
-  obj_x.push_back(tte_chassis_.debug_oddataoutput23_46c().od_data2output_x());
-  obj_y.push_back(tte_chassis_.debug_oddataoutput23_46c().od_data2output_y());
-  obj_type.push_back(tte_chassis_.debug_oddataoutput23_46c().od_data3output_type());
-  obj_x.push_back(tte_chassis_.debug_oddataoutput23_46c().od_data3output_x());
-  obj_y.push_back(tte_chassis_.debug_oddataoutput23_46c().od_data3output_y());
-  obj_type.push_back(tte_chassis_.debug_oddataoutput45_46d().od_data4output_type());
-  obj_x.push_back(tte_chassis_.debug_oddataoutput45_46d().od_data4output_x());
-  obj_y.push_back(tte_chassis_.debug_oddataoutput45_46d().od_data4output_y());
-  obj_type.push_back(tte_chassis_.debug_oddataoutput45_46d().od_data5output_type());
-  obj_x.push_back(tte_chassis_.debug_oddataoutput45_46d().od_data5output_x());
-  obj_y.push_back(tte_chassis_.debug_oddataoutput45_46d().od_data5output_y());
-  obj_type.push_back(tte_chassis_.debug_oddataoutput67_46e().od_data6output_type());
-  obj_x.push_back(tte_chassis_.debug_oddataoutput67_46e().od_data6output_x());
-  obj_y.push_back(tte_chassis_.debug_oddataoutput67_46e().od_data6output_y());
-  obj_type.push_back(tte_chassis_.debug_oddataoutput67_46e().od_data7output_type());
-  obj_x.push_back(tte_chassis_.debug_oddataoutput67_46e().od_data7output_x());
-  obj_y.push_back(tte_chassis_.debug_oddataoutput67_46e().od_data7output_y());
-  obj_type.push_back(tte_chassis_.debug_oddataoutput89_46f().od_data8output_type());
-  obj_x.push_back(tte_chassis_.debug_oddataoutput89_46f().od_data8output_x());
-  obj_y.push_back(tte_chassis_.debug_oddataoutput89_46f().od_data8output_y());
-  obj_type.push_back(tte_chassis_.debug_oddataoutput89_46f().od_data9output_type());
-  obj_x.push_back(tte_chassis_.debug_oddataoutput89_46f().od_data9output_x());
-  obj_y.push_back(tte_chassis_.debug_oddataoutput89_46f().od_data9output_y());
-  obj_type.push_back(tte_chassis_.debug_oddataoutputab_45f().od_dataaoutput_type());
-  obj_x.push_back(tte_chassis_.debug_oddataoutputab_45f().od_dataaoutput_x());
-  obj_y.push_back(tte_chassis_.debug_oddataoutputab_45f().od_dataaoutput_y());
-  obj_type.push_back(tte_chassis_.debug_oddataoutputab_45f().od_databoutput_type());
-  obj_x.push_back(tte_chassis_.debug_oddataoutputab_45f().od_databoutput_x());
-  obj_y.push_back(tte_chassis_.debug_oddataoutputab_45f().od_databoutput_y());
-  obj_type.push_back(tte_chassis_.debug_oddataoutputcd_461().od_datacoutput_type());
-  obj_x.push_back(tte_chassis_.debug_oddataoutputcd_461().od_datacoutput_x());
-  obj_y.push_back(tte_chassis_.debug_oddataoutputcd_461().od_datacoutput_y());
-  obj_type.push_back(tte_chassis_.debug_oddataoutputcd_461().od_datadoutput_type());
-  obj_x.push_back(tte_chassis_.debug_oddataoutputcd_461().od_datadoutput_x());
-  obj_y.push_back(tte_chassis_.debug_oddataoutputcd_461().od_datadoutput_y());
-  obj_type.push_back(tte_chassis_.debug_oddataoutputef_462().od_dataeoutput_type());
-  obj_x.push_back(tte_chassis_.debug_oddataoutputef_462().od_dataeoutput_x());
-  obj_y.push_back(tte_chassis_.debug_oddataoutputef_462().od_dataeoutput_y());
-  obj_type.push_back(tte_chassis_.debug_oddataoutputef_462().od_datafoutput_type());
-  obj_x.push_back(tte_chassis_.debug_oddataoutputef_462().od_datafoutput_x());
-  obj_y.push_back(tte_chassis_.debug_oddataoutputef_462().od_datafoutput_y());
+  obj_type.push_back(chassis_.debug_oddataoutput01_46b().od_data0output_type());
+  obj_x.push_back(chassis_.debug_oddataoutput01_46b().od_data0output_x());
+  obj_y.push_back(chassis_.debug_oddataoutput01_46b().od_data0output_y());
+  obj_type.push_back(chassis_.debug_oddataoutput01_46b().od_data1output_type());
+  obj_x.push_back(chassis_.debug_oddataoutput01_46b().od_data1output_x());
+  obj_y.push_back(chassis_.debug_oddataoutput01_46b().od_data1output_y());
+  obj_type.push_back(chassis_.debug_oddataoutput23_46c().od_data2output_type());
+  obj_x.push_back(chassis_.debug_oddataoutput23_46c().od_data2output_x());
+  obj_y.push_back(chassis_.debug_oddataoutput23_46c().od_data2output_y());
+  obj_type.push_back(chassis_.debug_oddataoutput23_46c().od_data3output_type());
+  obj_x.push_back(chassis_.debug_oddataoutput23_46c().od_data3output_x());
+  obj_y.push_back(chassis_.debug_oddataoutput23_46c().od_data3output_y());
+  obj_type.push_back(chassis_.debug_oddataoutput45_46d().od_data4output_type());
+  obj_x.push_back(chassis_.debug_oddataoutput45_46d().od_data4output_x());
+  obj_y.push_back(chassis_.debug_oddataoutput45_46d().od_data4output_y());
+  obj_type.push_back(chassis_.debug_oddataoutput45_46d().od_data5output_type());
+  obj_x.push_back(chassis_.debug_oddataoutput45_46d().od_data5output_x());
+  obj_y.push_back(chassis_.debug_oddataoutput45_46d().od_data5output_y());
+  obj_type.push_back(chassis_.debug_oddataoutput67_46e().od_data6output_type());
+  obj_x.push_back(chassis_.debug_oddataoutput67_46e().od_data6output_x());
+  obj_y.push_back(chassis_.debug_oddataoutput67_46e().od_data6output_y());
+  obj_type.push_back(chassis_.debug_oddataoutput67_46e().od_data7output_type());
+  obj_x.push_back(chassis_.debug_oddataoutput67_46e().od_data7output_x());
+  obj_y.push_back(chassis_.debug_oddataoutput67_46e().od_data7output_y());
+  obj_type.push_back(chassis_.debug_oddataoutput89_46f().od_data8output_type());
+  obj_x.push_back(chassis_.debug_oddataoutput89_46f().od_data8output_x());
+  obj_y.push_back(chassis_.debug_oddataoutput89_46f().od_data8output_y());
+  obj_type.push_back(chassis_.debug_oddataoutput89_46f().od_data9output_type());
+  obj_x.push_back(chassis_.debug_oddataoutput89_46f().od_data9output_x());
+  obj_y.push_back(chassis_.debug_oddataoutput89_46f().od_data9output_y());
+  obj_type.push_back(chassis_.debug_oddataoutputab_45f().od_dataaoutput_type());
+  obj_x.push_back(chassis_.debug_oddataoutputab_45f().od_dataaoutput_x());
+  obj_y.push_back(chassis_.debug_oddataoutputab_45f().od_dataaoutput_y());
+  obj_type.push_back(chassis_.debug_oddataoutputab_45f().od_databoutput_type());
+  obj_x.push_back(chassis_.debug_oddataoutputab_45f().od_databoutput_x());
+  obj_y.push_back(chassis_.debug_oddataoutputab_45f().od_databoutput_y());
+  obj_type.push_back(chassis_.debug_oddataoutputcd_461().od_datacoutput_type());
+  obj_x.push_back(chassis_.debug_oddataoutputcd_461().od_datacoutput_x());
+  obj_y.push_back(chassis_.debug_oddataoutputcd_461().od_datacoutput_y());
+  obj_type.push_back(chassis_.debug_oddataoutputcd_461().od_datadoutput_type());
+  obj_x.push_back(chassis_.debug_oddataoutputcd_461().od_datadoutput_x());
+  obj_y.push_back(chassis_.debug_oddataoutputcd_461().od_datadoutput_y());
+  obj_type.push_back(chassis_.debug_oddataoutputef_462().od_dataeoutput_type());
+  obj_x.push_back(chassis_.debug_oddataoutputef_462().od_dataeoutput_x());
+  obj_y.push_back(chassis_.debug_oddataoutputef_462().od_dataeoutput_y());
+  obj_type.push_back(chassis_.debug_oddataoutputef_462().od_datafoutput_type());
+  obj_x.push_back(chassis_.debug_oddataoutputef_462().od_datafoutput_x());
+  obj_y.push_back(chassis_.debug_oddataoutputef_462().od_datafoutput_y());
 
   //Get car to world trans
-  timestamp_ = ttecontiradar.header().timestamp_sec();
+  timestamp_ = chassis.header().timestamp_sec();
   ros::Time query_stamp(timestamp_);
   ADEBUG << "query_time:"<<timestamp_;
   const auto& tf2_buffer = common::adapter::AdapterManager::Tf2Buffer();
@@ -561,7 +558,7 @@ void FusionSubnode::OnTteContiRadar(const TteContiRadar &ttecontiradar) {
   ADEBUG << "get " << "novatel" << " to "
          << "world" << " trans: " << car_to_world_;
   //Build object
-  for(size_t i = 0;i<obj_type.size();i++){
+  for(size_t i= 0;i<obj_type.size();i++){
     std::shared_ptr<Object> obj(new Object);
     obj->id = i;
     obj->track_id = i;
@@ -588,23 +585,23 @@ void FusionSubnode::OnTteContiRadar(const TteContiRadar &ttecontiradar) {
               obj->width = 0.3;
               obj->height = 0.5;}
     //obj on the right,heading left
-    if(obj->center.x()>200){
-      obj->direction = Eigen::Vector3d(1, 0, 0);
-      obj->theta = 0;
+    if(obj->center.x()>100){
+      obj->direction = Eigen::Vector3d(0, -1, 0);
+      obj->theta = 4.7124;
       obj->center.x() = obj_x[i]/100+(obj->length/200)*sin(obj->theta);
       obj->center.y() = obj_y[i]/100+(obj->length/200)*cos(obj->theta);
       obj->center.z() = obj->height/2;
     }
     //obj on the left,heading right
-    if(obj->center.x()<-200){
-      obj->direction = Eigen::Vector3d(1, 0, 0);
-      obj->theta = 0;
+    if(obj->center.x()<-300){
+      obj->direction = Eigen::Vector3d(0, 1, 0);
+      obj->theta = 1.5708;
       obj->center.x() = obj_x[i]/100+(obj->length/200)*sin(obj->theta);
       obj->center.y() = obj_y[i]/100+(obj->length/200)*cos(obj->theta);
       obj->center.z() = obj->height/2;
     }
     //obj on the road,heading front
-    if(obj->center.x() >= -200 && obj->center.x() <= 200){
+    if(obj->center.x() >= -300 && obj->center.x() <= 100){
       obj->direction = Eigen::Vector3d(1, 0, 0);
       obj->theta = 0;
       obj->center.x() = obj_x[i]/100+(obj->length/200)*sin(obj->theta);
@@ -633,7 +630,7 @@ void FusionSubnode::OnTteContiRadar(const TteContiRadar &ttecontiradar) {
     dir = car_to_world_ * dir;
     obj->direction = dir.head(3);
     obj->theta = atan2(dir[1], dir[0]);
-    ADEBUG << "tte_obj_center:" << obj->center << "obj_size:"<< obj->length << obj->width << obj->height;
+    //ADEBUG << "objid:" << obj->id;
     tte_objects_.push_back(obj);
     //ADEBUG << "objsize:" << tte_objects_.size();
   }
@@ -647,7 +644,7 @@ void FusionSubnode::OnTteContiRadar(const TteContiRadar &ttecontiradar) {
       common::adapter::AdapterManager::PublishPerceptionObstacles(obstacles);
     }
     AINFO << "Publish 3d perception fused msg. timestamp:"
-          << GLOG_TIMESTAMP(timestamp_) << " obj_cnt:" << objects_.size();
+          << GLOG_TIMESTAMP(timestamp_) << " obj_cnt:" << objects_.size();*/
 }
 
 }  // namespace perception

@@ -60,29 +60,4 @@ cc_test(
     ],
 )
 
-cc_test(
-    name = "sequence_type_fuser_test",
-    size = "small",
-    srcs = [
-        "sequence_type_fuser_test.cc",
-    ],
-    data = [
-        "//modules/perception:perception_data",
-        "//modules/perception:perception_model",
-        "//modules/perception/conf:perception_config",
-    ],
-    linkopts = [
-        "-lqhull",
-    ],
-    deps = [
-        ":sequence_type_fuser",
-        "//modules/common:log",
-        "//modules/perception/lib/config_manager",
-        "//modules/perception/obstacle/lidar/object_builder/min_box",
-        "//modules/perception/obstacle/lidar/tracker/hm_tracker",
-        "@gtest//:main",
-        "@pcl",
-    ],
-)
-
 cpplint()
