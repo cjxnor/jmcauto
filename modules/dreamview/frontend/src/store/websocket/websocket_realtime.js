@@ -77,8 +77,8 @@ export default class RosWebSocketEndpoint {
                     break;
                 case "SimWorldUpdate":
                     this.checkMessage(message);
-//                    console.log("your simWorldUpdate is: ");
-//                    console.log(message);
+                    console.log("your simWorldUpdate is: ");
+                    console.log(message);
                     if (message.ParkingStatus === "SUCCEED"){
                         alert("MISSION SUCCEED!");
                     }

@@ -87,15 +87,17 @@ bool CameraProcessSubnode::InitCalibration() {
 }
 
 bool CameraProcessSubnode::InitModules() {
-  RegisterFactoryYoloCameraDetector();
+  //RegisterFactoryYoloCameraDetector();
+  RegisterFactoryJmcCaffeDetector();
   RegisterFactoryGeometryCameraConverter();
   RegisterFactoryCascadedCameraTracker();
   RegisterFactoryFlatCameraTransformer();
   RegisterFactoryObjectCameraFilter();
 
   detector_.reset(
-      BaseCameraDetectorRegisterer::GetInstanceByName("YoloCameraDetector"));
+      BaseCameraDetectorRegisterer::GetInstanceByName("JmcCaffeDetector"));
   detector_->Init();
+  use_yolo_v5 = true;
 
   converter_.reset(BaseCameraConverterRegisterer::GetInstanceByName(
       "GeometryCameraConverter"));
@@ -159,6 +161,7 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
   cv::Mat mask;
 
   PERF_BLOCK_END("CameraProcessSubnode_Image_Preprocess");
+  std::shared_ptr<SensorObjects> out_objs(new SensorObjects);
   detector_->Multitask(img, CameraDetectorOptions(), &objects, &mask);
   mask = mask*2;
   // if (FLAGS_use_whole_lane_line) {
@@ -166,15 +169,7 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
   //   detector_->Lanetask(img, &mask1);
   //   mask += mask1;
   // }
-
   PERF_BLOCK_END("CameraProcessSubnode_detector_");
-
-  converter_->Convert(&objects);
-  PERF_BLOCK_END("CameraProcessSubnode_converter_");
-
-  for(size_t i = 0;i < objects.size();++i){
-      ADEBUG << "original_theta:" << objects[i]->theta << "original_direction:" << objects[i]->direction;
-  }
 
   //20210416 add - Get car to world trans
   const double query_time = message.header.stamp.toSec();
@@ -207,8 +202,13 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
   camera_to_world_adj_ = car_to_world_;
   ADEBUG << "get " << "camera" << " to "
          << "world" << " trans: " << camera_to_world_;
- 
   //20210416
+
+  converter_->Convert(&objects);
+  PERF_BLOCK_END("CameraProcessSubnode_converter_");
+
+  //if use yolo v2
+  if(use_yolo_v5 == false){
   transformer_->SetExtrinsics(camera_to_world_);
   transformer_->Transform(&objects);
   //adjusted_extrinsics_ =
@@ -220,16 +220,61 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
 
   filter_->Filter(timestamp, &objects);
   PERF_BLOCK_END("CameraProcessSubnode_filter_");
-
+  
   //auto ccm = Singleton<CalibrationConfigManager>::get();
   //auto calibrator = ccm->get_camera_calibration();
   //calibrator->SetCar2CameraExtrinsicsAdj(camera_to_car_adj_,
                                          //adjusted_extrinsics_);
 
-  std::shared_ptr<SensorObjects> out_objs(new SensorObjects);
   out_objs->timestamp = timestamp;
   VisualObjToSensorObj(objects, &out_objs);
+  }
 
+  //if use yolo v5
+  if(use_yolo_v5 == true){
+    
+    for (const auto &obj : objects){
+    //obj on the right,heading left
+    if(obj->center.x()>1){
+      obj->direction = Eigen::Vector3f(0.0, -1.0, 0.0);
+      obj->theta = 4.7124;
+      obj->center.x() = obj->center.x()+(obj->length/2)*sin(obj->theta);
+      obj->center.y() = obj->center.y()+(obj->length/2)*cos(obj->theta);
+      obj->center.z() = obj->height/2;
+    }
+    //obj on the left,heading right
+    if(obj->center.x()<-3){
+      obj->direction = Eigen::Vector3f(0.0, 1.0, 0.0);
+      obj->theta = 1.5708;
+      obj->center.x() = obj->center.x()+(obj->length/2)*sin(obj->theta);
+      obj->center.y() = obj->center.y()+(obj->length/2)*cos(obj->theta);
+      obj->center.z() = obj->height/2;
+    }
+    //obj on the road,heading front
+    if(obj->center.x() >= -3 && obj->center.x() <= 1){
+      obj->direction = Eigen::Vector3f(1.0, 0.0, 0.0);
+      obj->theta = 0;
+      obj->center.x() = obj->center.x()+(obj->length/2)*sin(obj->theta);
+      obj->center.y() =obj->center.y()+(obj->length/2)*cos(obj->theta);
+      obj->center.z() = obj->height/2;
+    }
+    //ADEBUG <<"tda2id:"<< i << "tda2obj-x:" << obj_x[i] << "tda2obj-y:" << obj_y[i] << "type:" <<obj_type[i];
+    
+    }
+
+    transformer_->SetExtrinsics(camera_to_world_);
+    transformer_->Transform(&objects);
+    PERF_BLOCK_END("CameraProcessSubnode_transformer_");
+
+    tracker_->Associate(img, timestamp, &objects);
+    PERF_BLOCK_END("CameraProcessSubnode_tracker_");
+
+    filter_->Filter(timestamp, &objects);
+    PERF_BLOCK_END("CameraProcessSubnode_filter_");
+
+    out_objs->timestamp = timestamp;
+    VisualObjToSensorObj(objects, &out_objs);
+  }
   SharedDataPtr<CameraItem> camera_item_ptr(new CameraItem);
   //camera_item_ptr->image_src_mat = img.clone();
   //mask.copyTo(out_objs->camera_frame_supplement->lane_map);
@@ -238,11 +283,11 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
   ADEBUG << "camera process succ, there are " << (out_objs->objects).size()
          << " objects.";
   //20210201 - Add Image Visualization
-  int x_min = 0;
+  /*int x_min = 0;
   int y_min = 0;
   int x_max = 0;
   int y_max = 0;
-  /*for(size_t i = 0;i < objects.size();++i){
+  for(size_t i = 0;i < objects.size();++i){
     x_min = objects[i]-> upper_left.x();
     y_min = objects[i]-> upper_left.y();
     x_max = objects[i]-> lower_right.x();

@@ -236,7 +236,7 @@ void OpenSpaceRoiDecider::SetParkingSpotEndPose(
   ADEBUG << "left_down.x():" << left_down.x() << " left_down.y():" << left_down.y();
   // TODO(Jinyun): adjust end pose setting for more parking spot configurations
   double parking_spot_heading = (left_down - left_top).Angle();
-  double end_x = (left_top.x() + right_top.x()) / 2.0;
+  double end_x = (left_top.x() + right_top.x()) / 2.0 + 0.05;
   double end_y = 0.0;
   
   auto *end_pose =
@@ -244,7 +244,7 @@ void OpenSpaceRoiDecider::SetParkingSpotEndPose(
 
 //NEW ADD callback
   if(frame->local_view().pad_msg->appmode() == 4){
-    end_x = -8;
+    end_x = -10;
     end_y = 3.5;
     if(right_summon_){
       end_x = 12;
@@ -1031,9 +1031,10 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
     roi_parking_boundary->push_back(down_parking_spot_segment);
     roi_parking_boundary->push_back(right_parking_spot_segment);
 
-    std::vector<Vec2d> right_stitching_segment{
-        right_top, left_lane_boundary[point_right_to_right_top_connor_index]};
-    roi_parking_boundary->push_back(right_stitching_segment);
+   //NEW ADD
+   // std::vector<Vec2d> right_stitching_segment{
+   //     right_top, left_lane_boundary[point_right_to_right_top_connor_index]};
+   // roi_parking_boundary->push_back(right_stitching_segment);
 
     for (size_t i = point_right_to_right_top_connor_index; i > 0; --i) {
       std::vector<Vec2d> segment{left_lane_boundary[i],

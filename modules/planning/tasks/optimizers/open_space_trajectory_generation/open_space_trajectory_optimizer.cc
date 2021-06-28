@@ -213,6 +213,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
       return Status(ErrorCode::PLANNING_ERROR, "Hybrid Astar partition failed");
     }
     size_t size = partition_trajectories_.size();
+    ADEBUG << "SUM_TRA_SIZE: " << size;
     //if(size == 1){
     //  is_last_ = true;
     //}
