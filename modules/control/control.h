@@ -89,6 +89,8 @@ class Control : public jmc_auto::common::JmcAutoApp {
   bool estop_ = false;
   std::string estop_reason_;
   bool pad_received_ = false;
+  bool pause_status =false ;
+  int pause_num = 0 ;
   ros::Timer timer_;
 };
 
