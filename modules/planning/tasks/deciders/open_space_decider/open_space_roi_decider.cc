@@ -248,7 +248,7 @@ void OpenSpaceRoiDecider::SetParkingSpotEndPose(
     end_y = 3.5;
     if(right_summon_){
       end_x = 12;
-      end_y = 2;
+      end_y = 3;
     }
     ADEBUG << "summon endpose";
   //  auto xy_boundary = frame->open_space_info().ROI_xy_boundary();
@@ -498,10 +498,12 @@ void OpenSpaceRoiDecider::GetRoadBoundary(
   size_t left_point_size = left_lane_boundary->size();
   size_t right_point_size = right_lane_boundary->size();
   for (size_t i = 0; i < left_point_size; i++) {
+    ADEBUG << "LEFT_WIDTH:" << left_lane_road_width->at(i);
     left_lane_boundary->at(i) -= origin_point;
     left_lane_boundary->at(i).SelfRotate(-origin_heading);
   }
   for (size_t i = 0; i < right_point_size; i++) {
+    ADEBUG << "RIGHT_WIDTH:" << right_lane_road_width->at(i);
     right_lane_boundary->at(i) -= origin_point;
     right_lane_boundary->at(i).SelfRotate(-origin_heading);
   }

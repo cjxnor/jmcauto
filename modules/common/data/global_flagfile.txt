@@ -262,3 +262,19 @@
 --map_dir=/jmcauto/modules/map/data/jinzong_parking_6_7
 
 --map_dir=/jmcauto/modules/map/data/jinzong_parking_6_24
+
+--map_dir=/jmcauto/modules/map/data/jinzong_parking_6_7
+
+--map_dir=/jmcauto/modules/map/data/jinzong_parking_6_24
+
+--map_dir=/jmcauto/modules/map/data/jinzong_parking_6_7
+
+--map_dir=/jmcauto/modules/map/data/jinzong_parking_6_24
+
+--map_dir=/jmcauto/modules/map/data/jinzong_parking_6_7
+
+--map_dir=/jmcauto/modules/map/data/jinzong_parking_6_24
+
+--map_dir=/jmcauto/modules/map/data/jinzong_parking_6_7
+
+--map_dir=/jmcauto/modules/map/data/jinzong_parking_6_24
