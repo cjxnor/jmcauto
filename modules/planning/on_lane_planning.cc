@@ -259,62 +259,62 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
 //  ADEBUG << local_view_.tte_radar->debug_apafrontdistanceinfo_458().apaflm_distance();
 //  ADEBUG << local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafl_distance();
   //超声波安全距离
-//  if(local_view_.tte_radar != nullptr){
-//    if(!need_referenceline){
-//      if(local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafrs_distance() * 100 < FLAGS_safedistance_normal ||
-//        local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafrm_distance() < FLAGS_safedistance_normal ||
-//        local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafr_distance() < FLAGS_safedistance_normal ||
-//        local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafls_distance() * 100 < FLAGS_safedistance_normal ||
-//        local_view_.tte_radar->debug_apafrontdistanceinfo_458().apaflm_distance() < FLAGS_safedistance_normal ||
-//        local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafl_distance() < FLAGS_safedistance_normal){
-//          ADCTrajectory estop_trajectory;
-//          EStop* estop = estop_trajectory.mutable_estop();
-//          estop->set_is_estop(true);
-//          estop->set_reason("the obstacle is within the safe distance");
-//          ADEBUG << "the obstacle is within the safe distance";
-//          ptr_trajectory_pb->CopyFrom(estop_trajectory);
-//          ptr_trajectory_pb->set_gear(canbus::Chassis::GEAR_DRIVE);
-//          FillPlanningPb(start_timestamp, ptr_trajectory_pb);
-//          return;
-//        }
-//    }else{
-//      if(local_view_.chassis->gear_location() == canbus::Chassis::GEAR_DRIVE){
-//        if(local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafrs_distance() < FLAGS_safedistance_parking ||
-//          local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafrm_distance() < FLAGS_safedistance_parking ||
-//          local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafr_distance() < FLAGS_safedistance_parking ||
-//          local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafls_distance() < FLAGS_safedistance_parking ||
-//          local_view_.tte_radar->debug_apafrontdistanceinfo_458().apaflm_distance() < FLAGS_safedistance_parking ||
-//          local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafl_distance() < FLAGS_safedistance_parking){
-//            ADCTrajectory estop_trajectory;
-//            EStop* estop = estop_trajectory.mutable_estop();
-//            estop->set_is_estop(true);
-//            ADEBUG << "the obstacle is within the safe distance";
-//            estop->set_reason("the obstacle is within the safe distance");
-//            ptr_trajectory_pb->CopyFrom(estop_trajectory);
-//            ptr_trajectory_pb->set_gear(canbus::Chassis::GEAR_DRIVE);
-//            FillPlanningPb(start_timestamp, ptr_trajectory_pb);
-//            return;
-//        }
-//      }else if(local_view_.chassis->gear_location() == canbus::Chassis::GEAR_REVERSE){
-//        if(local_view_.tte_radar->debug_apareardistanceinfo_457().aparrs_distance() < FLAGS_safedistance_parking ||
-//          local_view_.tte_radar->debug_apareardistanceinfo_457().aparrm_distance() < FLAGS_safedistance_parking ||
-//          local_view_.tte_radar->debug_apareardistanceinfo_457().aparr_distance() < FLAGS_safedistance_parking ||
-//          local_view_.tte_radar->debug_apareardistanceinfo_457().aparls_distance() < FLAGS_safedistance_parking ||
-//          local_view_.tte_radar->debug_apareardistanceinfo_457().aparlm_distance() < FLAGS_safedistance_parking ||
-//          local_view_.tte_radar->debug_apareardistanceinfo_457().aparl_distance() < FLAGS_safedistance_parking){
-//            ADCTrajectory estop_trajectory;
-//            EStop* estop = estop_trajectory.mutable_estop();
-//            estop->set_is_estop(true);
-//            ADEBUG << "the obstacle is within the safe distance";
-//            estop->set_reason("the obstacle is within the safe distance");
-//            ptr_trajectory_pb->CopyFrom(estop_trajectory);
-//            ptr_trajectory_pb->set_gear(canbus::Chassis::GEAR_REVERSE);
-//            FillPlanningPb(start_timestamp, ptr_trajectory_pb);
-//            return;
-//        }
-//      }
-//    }
-//  }
+  if(local_view_.tte_radar != nullptr){
+    if(!need_referenceline){
+      if(local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafrs_distance() * 100 < FLAGS_safedistance_normal ||
+        local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafrm_distance() < FLAGS_safedistance_normal ||
+        local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafr_distance() < FLAGS_safedistance_normal ||
+        local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafls_distance() * 100 < FLAGS_safedistance_normal ||
+        local_view_.tte_radar->debug_apafrontdistanceinfo_458().apaflm_distance() < FLAGS_safedistance_normal ||
+        local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafl_distance() < FLAGS_safedistance_normal){
+          ADCTrajectory estop_trajectory;
+          EStop* estop = estop_trajectory.mutable_estop();
+          estop->set_is_estop(true);
+          estop->set_reason("the obstacle is within the safe distance");
+          ADEBUG << "the obstacle is within the safe distance";
+          ptr_trajectory_pb->CopyFrom(estop_trajectory);
+          ptr_trajectory_pb->set_gear(canbus::Chassis::GEAR_DRIVE);
+          FillPlanningPb(start_timestamp, ptr_trajectory_pb);
+          return;
+        }
+    }else{
+      if(local_view_.chassis->gear_location() == canbus::Chassis::GEAR_DRIVE){
+        if(local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafrs_distance() < FLAGS_safedistance_parking ||
+          local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafrm_distance() < FLAGS_safedistance_parking ||
+          local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafr_distance() < FLAGS_safedistance_parking ||
+          local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafls_distance() < FLAGS_safedistance_parking ||
+          local_view_.tte_radar->debug_apafrontdistanceinfo_458().apaflm_distance() < FLAGS_safedistance_parking ||
+          local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafl_distance() < FLAGS_safedistance_parking){
+            ADCTrajectory estop_trajectory;
+            EStop* estop = estop_trajectory.mutable_estop();
+            estop->set_is_estop(true);
+            ADEBUG << "the obstacle is within the safe distance";
+            estop->set_reason("the obstacle is within the safe distance");
+            ptr_trajectory_pb->CopyFrom(estop_trajectory);
+            ptr_trajectory_pb->set_gear(canbus::Chassis::GEAR_DRIVE);
+            FillPlanningPb(start_timestamp, ptr_trajectory_pb);
+            return;
+        }
+      }else if(local_view_.chassis->gear_location() == canbus::Chassis::GEAR_REVERSE){
+        if(local_view_.tte_radar->debug_apareardistanceinfo_457().aparrs_distance() < FLAGS_safedistance_parking ||
+          local_view_.tte_radar->debug_apareardistanceinfo_457().aparrm_distance() < FLAGS_safedistance_parking ||
+          local_view_.tte_radar->debug_apareardistanceinfo_457().aparr_distance() < FLAGS_safedistance_parking ||
+          local_view_.tte_radar->debug_apareardistanceinfo_457().aparls_distance() < FLAGS_safedistance_parking ||
+          local_view_.tte_radar->debug_apareardistanceinfo_457().aparlm_distance() < FLAGS_safedistance_parking ||
+          local_view_.tte_radar->debug_apareardistanceinfo_457().aparl_distance() < FLAGS_safedistance_parking){
+            ADCTrajectory estop_trajectory;
+            EStop* estop = estop_trajectory.mutable_estop();
+            estop->set_is_estop(true);
+            ADEBUG << "the obstacle is within the safe distance";
+            estop->set_reason("the obstacle is within the safe distance");
+            ptr_trajectory_pb->CopyFrom(estop_trajectory);
+            ptr_trajectory_pb->set_gear(canbus::Chassis::GEAR_REVERSE);
+            FillPlanningPb(start_timestamp, ptr_trajectory_pb);
+            return;
+        }
+      }
+    }
+  }
 
 
   //ADEBUG << "last_routing_:" << last_routing_.ShortDebugString();

@@ -167,7 +167,7 @@ default_task_config: {
           xy_grid_resolution: 0.3
           phi_grid_resolution: 0.1
           next_node_num: 20
-          step_size: 0.25
+          step_size: 0.3
           traj_forward_penalty: 1.0
           traj_back_penalty: 1.0
           traj_gear_switch_penalty: 10.0
@@ -314,7 +314,7 @@ default_task_config: {
   task_type: OPEN_SPACE_ROI_DECIDER
   open_space_roi_decider_config {
     roi_longitudinal_range_start: 12
-    roi_longitudinal_range_end: 7.5
+    roi_longitudinal_range_end: 8
     parking_start_range: 20.0
     parking_inwards: false
     enable_perception_obstacles: true
