@@ -197,12 +197,12 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
       }
   }
    if(tte_radar_ != nullptr){
-      if(tte_radar_.debug_apafrontdistanceinfo_458().apafrs_distance() * 100 < 200||
-        tte_radar_.debug_apafrontdistanceinfo_458().apafrm_distance() < 200 ||
-        tte_radar_.debug_apafrontdistanceinfo_458().apafr_distance() < 200 ||
-        tte_radar_.debug_apafrontdistanceinfo_458().apafls_distance() * 100 < 200 ||
-        tte_radar_.debug_apafrontdistanceinfo_458().apaflm_distance() < 200 ||
-        tte_radar_.debug_apafrontdistanceinfo_458().apafl_distance() < 200){
+      if(tte_radar_.debug_apafrontdistanceinfo_458().apafrs_distance() * 100 <= 200||
+        tte_radar_.debug_apafrontdistanceinfo_458().apafrm_distance() <= 200 ||
+        tte_radar_.debug_apafrontdistanceinfo_458().apafr_distance() <= 200 ||
+        tte_radar_.debug_apafrontdistanceinfo_458().apafls_distance() * 100 <= 200 ||
+        tte_radar_.debug_apafrontdistanceinfo_458().apaflm_distance() <= 200 ||
+        tte_radar_.debug_apafrontdistanceinfo_458().apafl_distance() <= 200){
           estop_ = true ;    
           ADEBUG << "Estop from tte radar." ;   
         }
