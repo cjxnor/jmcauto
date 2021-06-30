@@ -55,6 +55,7 @@ Status Control::Init() {
   CHECK(AdapterManager::GetPad()) << "Pad is not initialized.";
   CHECK(AdapterManager::GetMonitor()) << "Monitor is not initialized.";
   CHECK(AdapterManager::GetControlCommand())<< "ControlCommand publisher is not initialized.";
+  CHECK(AdapterManager::GetTteContiRadar()) << "TteContiRadar is not initialozed." ;
   AdapterManager::AddPadCallback(&Control::OnPad, this);
   AdapterManager::AddMonitorCallback(&Control::OnMonitor, this);
   return Status::OK();
@@ -195,6 +196,17 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
             jmc_auto::common::EngageAdvice::READY_TO_ENGAGE);
       }
   }
+   if(tte_radar_ != nullptr){
+      if(tte_radar_.debug_apafrontdistanceinfo_458().apafrs_distance() * 100 < 200||
+        tte_radar_.debug_apafrontdistanceinfo_458().apafrm_distance() < 200 ||
+        tte_radar_.debug_apafrontdistanceinfo_458().apafr_distance() < 200 ||
+        tte_radar_.debug_apafrontdistanceinfo_458().apafls_distance() * 100 < 200 ||
+        tte_radar_.debug_apafrontdistanceinfo_458().apaflm_distance() < 200 ||
+        tte_radar_.debug_apafrontdistanceinfo_458().apafl_distance() < 200){
+          estop_ = true ;    
+          ADEBUG << "Estop from tte radar." ;   
+        }
+        }
   // check estop,if planning set estop, then no control process triggered
   estop_ = FLAGS_enable_persistent_estop ?
     estop_ || trajectory_.estop().is_estop() : trajectory_.estop().is_estop();
@@ -300,6 +312,15 @@ Status Control::CheckInput() {
     }
     
   VehicleStateProvider::instance()->Update(localization_, chassis_);
+
+  auto tte_conti_radar_adapter = AdapterManager::GetTteContiRadar();
+  if (!tte_conti_radar_adapter->Empty())
+  {
+    tte_radar_ = tte_conti_radar_adapter->GetLatestObserved();
+    ADEBUG << "Received Radar message." ;
+  }
+  
+
   AINFO << "Input no problem!" ;
   return Status::OK();
   }

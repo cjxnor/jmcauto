@@ -16,6 +16,7 @@
 #include "modules/common/jmc_auto_app.h"
 #include "modules/common/util/util.h"
 #include "modules/control/controller/controller_agent.h"
+#include "modules/drivers/proto/tte_conti_radar.pb.h"
 
 /**
  * @namespace jmc_auto::control
@@ -82,6 +83,7 @@ class Control : public jmc_auto::common::JmcAutoApp {
   localization::LocalizationEstimate localization_;
   canbus::Chassis chassis_;
   planning::ADCTrajectory trajectory_;
+  drivers::TteContiRadar tte_radar_;
   PadMessage pad_msg_;
   ControllerAgent controller_agent_;
   ControlConf control_conf_;
