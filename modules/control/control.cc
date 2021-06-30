@@ -91,10 +91,12 @@ void Control::OnPad(const PadMessage &pad) {
   if (pad_msg_.has_motion() && pad_msg_.motion()==DrivingMotion::PAUSE){
       ADEBUG << "PAUSE FROM DREAMVIEW" ;
       pause_status = true ;
+      pause_num =0;
     }else if (pad_msg_.has_motion() && pad_msg_.motion()==DrivingMotion::CONTINUE)
     {
       ADEBUG << "CONTINUE FROM DREAMVIEW" ;
       pause_status = false ;
+      pause_num = 0 ;
     }
     
   pad_received_ = true;
@@ -115,19 +117,28 @@ void Control::OnTimer(const ros::TimerEvent &) {
   ControlCommand control_command;
   double end_timestamp =0.0 ;
   double time_diff_ms = 0.0 ;
+  Status status ;
   if(!pause_status){
-    Status status = ProduceControlCommand(&control_command);
+    status = ProduceControlCommand(&control_command);
   }else{
      ADEBUG << "To Pause" ;
-     Status status = CheckInput();
+      status = CheckInput();
+     
      control_command.set_speed(chassis_.speed_mps()-0.2);
+     if(pause_num == 0){
      control_command.set_steering_angle(chassis_.steering_percentage());
+     }else{
+     control_command.set_steering_angle(last_chassis_steering_angle);  
+     }
      control_command.set_pam_esp_stop_distance(100);
      control_command.set_gear_location(chassis_.gear_location());
      if (control_command.speed() < 0){
        control_command.set_speed(0) ;
        control_command.set_pam_esp_stop_distance(0) ;
      }
+     last_chassis_steering_angle = control_command.steering_angle();
+     ++pause_num ;
+     ADEBUG << "pause_num " << pause_num ;
   }
     AERROR_IF(!status.ok()) << "Failed to produce control command:"
                           << status.error_message();
@@ -190,6 +201,7 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
 
   if (!estop_) {
     //estop_ = false
+     pause_num = 0 ;
     if (chassis_.driving_mode() == Chassis::COMPLETE_MANUAL) {
       controller_agent_.Reset();//
       AINFO_EVERY(10) << "Reset Controllers in Manual Mode";//手动模式下重置控制器
@@ -211,7 +223,7 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
       estop_reason_ = status_compute.error_message();
       status = status_compute;
     }
-  }else{
+  }else if(estop_ ||(control_command->speed()==0 && control_command->pam_esp_stop_distance()==0)){
      //急停模式
     if (trajectory_.estop().is_estop()) {
     estop_reason_ = "estop from planning";
@@ -219,9 +231,15 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
     }
     control_command->set_speed(0);
     control_command->set_pam_esp_stop_distance(0);
+   if(pause_num == 0){
     control_command->set_steering_angle(chassis_.steering_percentage());
+    }else{
+      control_command->set_steering_angle(last_chassis_steering_angle);
+    }
+    last_chassis_steering_angle = control_command->steering_angle() ;
+    ++pause_num ;
     control_command->set_gear_location(chassis_.gear_location());
-  }
+    }
   // check signal
     if (trajectory_.decision().has_vehicle_signal()){
        control_command->mutable_signal()->CopyFrom(
@@ -260,15 +278,16 @@ Status Control::CheckInput() {
   }
   trajectory_ = trajectory_adapter->GetLatestObserved();//planning轨迹点
   AINFO << "Received trajectory" ;
-  
-  if (!trajectory_.estop().is_estop() &&
-      trajectory_.trajectory_point_size() == 0) {
+  if (trajectory_.estop().is_estop()||trajectory_.trajectory_point_size() == 0) {
     AERROR_EVERY(100) << "planning has no trajectory point. ";
     AERROR << "trajectory_: " << trajectory_.ShortDebugString();
+    if(trajectory_.estop().is_estop()){
+    ADEBUG << "Planing estop!" ;
+   }
     return Status(ErrorCode::CONTROL_COMPUTE_ERROR,
                   "planning has no trajectory point.");
-  }
-  else{
+
+  } else{
   for (auto &trajectory_point : *trajectory_.mutable_trajectory_point())
   {
     if (trajectory_point.v() < control_conf_.minimum_speed_resolution())

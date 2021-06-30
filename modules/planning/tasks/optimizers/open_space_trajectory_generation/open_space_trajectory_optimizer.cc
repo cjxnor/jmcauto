@@ -59,7 +59,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
     double rotate_angle, const Vec2d& translate_origin,
     const Eigen::MatrixXi& obstacles_edges_num,
     const Eigen::MatrixXd& obstacles_A, const Eigen::MatrixXd& obstacles_b,
-    const std::vector<std::vector<Vec2d>>& obstacles_vertices_vec, const bool gear,
+    const std::vector<std::vector<Vec2d>>& obstacles_vertices_vec, const bool mode,
     double* time_latency) {
   if (XYbounds.empty() || end_pose.empty() || obstacles_edges_num.cols() == 0 ||
       obstacles_A.cols() == 0 || obstacles_b.cols() == 0) {
@@ -185,7 +185,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
   HybridAStartResult result;
 
   if (warm_start_->Plan(init_x, init_y, init_phi, end_pose[0], end_pose[1],
-                        end_pose[2], XYbounds, obstacles_vertices_vec, gear,
+                        end_pose[2], XYbounds, obstacles_vertices_vec, mode,
                         &result)) {
     ADEBUG << "State warm start problem solved successfully!";
   } else {
@@ -287,7 +287,8 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
       }
       // TODO(Jinyun): Further testing
       const auto smoother_start_timestamp = std::chrono::system_clock::now();
-      if (FLAGS_use_iterative_anchoring_smoother) {
+//      if (FLAGS_use_iterative_anchoring_smoother) {
+      if(mode){
         if (!GenerateDecoupledTraj(
                 xWS_vec[i], last_time_u(1, 0), init_v, obstacles_vertices_vec,
                 &state_result_ds_vec[i], &control_result_ds_vec[i],
@@ -373,7 +374,8 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
     const double init_v = trajectory_stitching_point.v();
 
 //NEW ADD 尝试不分段优化
-    if (FLAGS_use_iterative_anchoring_smoother) {
+   // if (FLAGS_use_iterative_anchoring_smoother) {
+      if(mode){
         if (!GenerateDecoupledTraj(
                 xWS, last_time_u(1, 0), init_v, obstacles_vertices_vec,
                 &state_result_ds, &control_result_ds,

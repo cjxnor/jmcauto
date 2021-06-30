@@ -21,6 +21,86 @@ cc_library(
 )
 
 cc_library(
+    name = "lidar_process",
+    srcs = ["lidar_process.cc"],
+    hdrs = ["lidar_process.h"],
+    deps = [
+        ":hdmapinput",
+        "//modules/common/adapters:adapter_manager",
+        "//modules/perception/common/sequence_type_fuser",
+        "//modules/perception/lib/config_manager",
+        "//modules/perception/obstacle/lidar/dummy",
+        "//modules/perception/obstacle/lidar/interface",
+        "//modules/perception/obstacle/lidar/object_builder/min_box",
+        "//modules/perception/obstacle/lidar/object_filter/low_object_filter",
+        "//modules/perception/obstacle/lidar/roi_filter/hdmap_roi_filter",
+        "//modules/perception/obstacle/lidar/segmentation/cnnseg",
+        "//modules/perception/obstacle/lidar/tracker/hm_tracker",
+        "//modules/perception/obstacle/lidar/visualizer/opengl_visualizer",
+        "//modules/perception/obstacle/radar/dummy",
+        "@ros//:ros_common",
+    ],
+)
+
+cc_library(
+    name = "lidar_subnode",
+    srcs = [
+        "lidar_process_subnode.cc",
+    ],
+    hdrs = [
+        "lidar_process_subnode.h",
+        "object_shared_data.h",
+    ],
+    deps = [
+        ":hdmapinput",
+        "//modules/common/adapters:adapter_manager",
+        "//modules/perception/common/sequence_type_fuser",
+        "//modules/perception/lib/config_manager",
+        "//modules/perception/obstacle/lidar/dummy",
+        "//modules/perception/obstacle/lidar/interface",
+        "//modules/perception/obstacle/lidar/object_builder/min_box",
+        "//modules/perception/obstacle/lidar/object_filter/low_object_filter",
+        "//modules/perception/obstacle/lidar/roi_filter/hdmap_roi_filter",
+        "//modules/perception/obstacle/lidar/segmentation/cnnseg",
+        "//modules/perception/obstacle/lidar/tracker/hm_tracker",
+        "//modules/perception/obstacle/lidar/visualizer/opengl_visualizer",
+        "//modules/perception/onboard",
+        "@ros//:ros_common",
+    ],
+)
+
+cc_library(
+    name = "radar_subnode",
+    srcs = [
+        "radar_process_subnode.cc",
+    ],
+    hdrs = [
+        "object_shared_data.h",
+        "radar_process_subnode.h",
+    ],
+    deps = [
+        ":hdmapinput",
+        "//modules/common",
+        "//modules/common:log",
+        "//modules/common/adapters:adapter_manager",
+        "//modules/common/configs:config_gflags",
+        "//modules/common/time",
+        "//modules/perception/common",
+        "//modules/perception/common:pcl_util",
+        "//modules/perception/lib/base",
+        "//modules/perception/lib/config_manager",
+        "//modules/perception/obstacle/base",
+        "//modules/perception/obstacle/lidar/roi_filter/hdmap_roi_filter",
+        "//modules/perception/obstacle/lidar/visualizer/opengl_visualizer",
+        "//modules/perception/obstacle/radar/dummy",
+        "//modules/perception/obstacle/radar/modest:modest_detector",
+        "//modules/perception/onboard",
+        "@eigen",
+        "@ros//:ros_common",
+    ],
+)
+
+cc_library(
     name = "camera_subnode",
     srcs = [
         "camera_process_subnode.cc",
@@ -74,6 +154,8 @@ cc_library(
         "//modules/perception/obstacle/camera/cipv:camera_cipv",
         "//modules/perception/obstacle/fusion/async_fusion",
         "//modules/perception/obstacle/fusion/probabilistic_fusion",
+        "//modules/perception/obstacle/lidar/roi_filter/hdmap_roi_filter",
+        "//modules/perception/obstacle/lidar/visualizer/opengl_visualizer",
         "//modules/perception/obstacle/onboard:motion_subnode",
         "//modules/perception/onboard",
         "@ros//:ros_common",
@@ -99,6 +181,30 @@ cc_library(
 )
 
 cc_library(
+    name = "obstacle_perception",
+    srcs = [
+        "obstacle_perception.cc",
+    ],
+    hdrs = [
+        "obstacle_perception.h",
+        "sensor_raw_frame.h",
+    ],
+    deps = [
+        ":hdmapinput",
+        "//modules/common/adapters:adapter_manager",
+        "//modules/perception/lib/config_manager",
+        "//modules/perception/obstacle/fusion/async_fusion",
+        "//modules/perception/obstacle/fusion/probabilistic_fusion",
+        "//modules/perception/obstacle/lidar/roi_filter/hdmap_roi_filter",
+        "//modules/perception/obstacle/lidar/visualizer/opengl_visualizer",
+        "//modules/perception/obstacle/onboard:lidar_process",
+        "//modules/perception/obstacle/radar/modest:modest_detector",
+        "//modules/perception/onboard",
+        "@ros//:ros_common",
+    ],
+)
+
+cc_library(
     name = "perception_obstacle_shared_data",
     srcs = [
         "camera_shared_data.cc",
@@ -107,9 +213,11 @@ cc_library(
     hdrs = [
         "camera_shared_data.h",
         "fusion_shared_data.h",
+        "lane_shared_data.h",
     ],
     deps = [
         "//modules/perception/obstacle/base",
+        "//modules/perception/obstacle/camera/lane_post_process/common:type",
         "//modules/perception/onboard",
     ],
 )
@@ -141,6 +249,28 @@ cc_library(
 )
 
 cc_library(
+    name = "visualization_subnode",
+    srcs = [
+        "visualization_subnode.cc",
+    ],
+    hdrs = [
+        "object_shared_data.h",
+        "visualization_subnode.h",
+    ],
+    deps = [
+        ":perception_obstacle_shared_data",
+        "//modules/common:log",
+        "//modules/perception/lib/config_manager",
+        "//modules/perception/obstacle/base",
+        "//modules/perception/obstacle/camera/common:util",
+        "//modules/perception/obstacle/camera/motion",
+        "//modules/perception/obstacle/camera/visualizer",
+        "//modules/perception/obstacle/onboard:motion_subnode",
+        "//modules/perception/onboard",
+    ],
+)
+
+cc_library(
     name = "cipv_subnode",
     srcs = [
         "cipv_subnode.cc",
@@ -155,6 +285,7 @@ cc_library(
         "//modules/perception/obstacle/camera/cipv:camera_cipv",
         "//modules/perception/obstacle/camera/common:util",
         "//modules/perception/obstacle/camera/motion",
+        "//modules/perception/obstacle/camera/visualizer",
         "//modules/perception/obstacle/onboard:lane_post_processing_subnode",
         "//modules/perception/obstacle/onboard:motion_subnode",
         "//modules/perception/onboard",
@@ -181,6 +312,7 @@ cc_library(
         "//modules/common/vehicle_state:vehicle_state_provider",
         "//modules/perception/lib/base",
         "//modules/perception/lib/config_manager",
+        "//modules/perception/obstacle/lidar/roi_filter/hdmap_roi_filter",
         "//modules/perception/onboard:onboard",
         "@eigen//:eigen",
         "@gtest//:gtest",

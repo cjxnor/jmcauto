@@ -213,51 +213,6 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
           std::chrono::system_clock::now().time_since_epoch())
           .count();
 
-  // localization
-  ADEBUG << "Get localization:"
-         << local_view_.localization_estimate->DebugString();
-
-  // chassis
-  ADEBUG << "Get chassis:" << local_view_.chassis->DebugString();
-
-  Status status = VehicleStateProvider::instance()->Update(
-      *local_view_.localization_estimate, *local_view_.chassis);
-
-  VehicleState vehicle_state =
-      VehicleStateProvider::instance()->vehicle_state();
-  const double vehicle_state_timestamp = vehicle_state.timestamp();
-  DCHECK_GE(start_timestamp, vehicle_state_timestamp)
-      << "start_timestamp is behind vehicle_state_timestamp by "
-      << start_timestamp - vehicle_state_timestamp << " secs";
-
-  if (!status.ok() || !util::IsVehicleStateValid(vehicle_state)) {
-    std::string msg(
-        "Update VehicleStateProvider failed "
-        "or the vehicle state is out dated.");
-    AERROR << msg;
-    ptr_trajectory_pb->mutable_decision()
-        ->mutable_main_decision()
-        ->mutable_not_ready()
-        ->set_reason(msg);
-    status.Save(ptr_trajectory_pb->mutable_header()->mutable_status());
-    // TODO(all): integrate reverse gear
-    ptr_trajectory_pb->set_gear(canbus::Chassis::GEAR_DRIVE);
-    FillPlanningPb(start_timestamp, ptr_trajectory_pb);
-    GenerateStopTrajectory(ptr_trajectory_pb);
-    return;
-  }
-
-  if (start_timestamp - vehicle_state_timestamp <
-      FLAGS_message_latency_threshold) {
-    vehicle_state = AlignTimeStamp(vehicle_state, start_timestamp);
-  }
-
-//  ADEBUG << "apa:" << local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafrs_distance() * 100;
-//  ADEBUG << local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafrm_distance();
-//  ADEBUG << local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafr_distance();
-//  ADEBUG << local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafls_distance() * 100;
-//  ADEBUG << local_view_.tte_radar->debug_apafrontdistanceinfo_458().apaflm_distance();
-//  ADEBUG << local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafl_distance();
   //超声波安全距离
   if(local_view_.tte_radar != nullptr){
     if(!need_referenceline){
@@ -317,8 +272,47 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
   }
 
 
-  //ADEBUG << "last_routing_:" << last_routing_.ShortDebugString();
-  //ADEBUG << "local_routing_:" << local_view_.routing->DebugString();
+
+  // localization
+  ADEBUG << "Get localization:"
+         << local_view_.localization_estimate->DebugString();
+
+  // chassis
+  ADEBUG << "Get chassis:" << local_view_.chassis->DebugString();
+
+  Status status = VehicleStateProvider::instance()->Update(
+      *local_view_.localization_estimate, *local_view_.chassis);
+
+  VehicleState vehicle_state =
+      VehicleStateProvider::instance()->vehicle_state();
+  const double vehicle_state_timestamp = vehicle_state.timestamp();
+  DCHECK_GE(start_timestamp, vehicle_state_timestamp)
+      << "start_timestamp is behind vehicle_state_timestamp by "
+      << start_timestamp - vehicle_state_timestamp << " secs";
+
+  if (!status.ok() || !util::IsVehicleStateValid(vehicle_state)) {
+    std::string msg(
+        "Update VehicleStateProvider failed "
+        "or the vehicle state is out dated.");
+    AERROR << msg;
+    ptr_trajectory_pb->mutable_decision()
+        ->mutable_main_decision()
+        ->mutable_not_ready()
+        ->set_reason(msg);
+    status.Save(ptr_trajectory_pb->mutable_header()->mutable_status());
+    // TODO(all): integrate reverse gear
+    ptr_trajectory_pb->set_gear(canbus::Chassis::GEAR_DRIVE);
+    FillPlanningPb(start_timestamp, ptr_trajectory_pb);
+    GenerateStopTrajectory(ptr_trajectory_pb);
+    return;
+  }
+
+  if (start_timestamp - vehicle_state_timestamp <
+      FLAGS_message_latency_threshold) {
+    vehicle_state = AlignTimeStamp(vehicle_state, start_timestamp);
+  }
+
+//  ADEBUG << "apa:" << local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafrs_distance() * 100;
   bool newrouting = false;
   if (util::IsDifferentRouting(last_routing_, *local_view_.routing)) {
     last_routing_ = *local_view_.routing;

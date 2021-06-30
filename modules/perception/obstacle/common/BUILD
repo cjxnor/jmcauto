@@ -24,4 +24,21 @@ cc_library(
     ],
 )
 
+cc_test(
+    name = "common_test",
+    size = "small",
+    srcs = [
+        "hungarian_bigraph_matcher_test.cc",
+        "pose_util_test.cc",
+    ],
+    data = [
+        "//modules/perception:perception_data",
+    ],
+    deps = [
+        ":common",
+        "//modules/perception/obstacle/lidar/object_builder/min_box",
+        "@gtest//:main",
+    ],
+)
+
 cpplint()

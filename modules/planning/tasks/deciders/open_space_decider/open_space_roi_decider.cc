@@ -1034,9 +1034,9 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
     roi_parking_boundary->push_back(right_parking_spot_segment);
 
    //NEW ADD
-   // std::vector<Vec2d> right_stitching_segment{
-   //     right_top, left_lane_boundary[point_right_to_right_top_connor_index]};
-   // roi_parking_boundary->push_back(right_stitching_segment);
+    std::vector<Vec2d> right_stitching_segment{
+        right_top, left_lane_boundary[point_right_to_right_top_connor_index]};
+    roi_parking_boundary->push_back(right_stitching_segment);
 
     for (size_t i = point_right_to_right_top_connor_index; i > 0; --i) {
       std::vector<Vec2d> segment{left_lane_boundary[i],
