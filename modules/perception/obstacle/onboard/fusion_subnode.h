@@ -22,6 +22,7 @@
 #include <vector>
 
 #include "modules/canbus/proto/chassis.pb.h"
+#include "modules/drivers/proto/tte_conti_radar.pb.h"
 #include "modules/common/adapters/adapter_manager.h"
 #include "modules/common/log.h"
 #include "modules/common/time/time_util.h"
@@ -71,6 +72,8 @@ class FusionSubnode : public Subnode {
 
   void OnChassis(const jmc_auto::canbus::Chassis &message);
 
+  void OnTteContiRadar(const jmc_auto::drivers::TteContiRadar &ttecontiradar);
+
   void PublishDataAndEvent(const double timestamp,
                            const std::string &device_id,
                            const SharedDataPtr<FusionItem> &data);
@@ -99,6 +102,7 @@ class FusionSubnode : public Subnode {
   EventID motion_event_id_;
   std::mutex fusion_subnode_mutex_;
   jmc_auto::canbus::Chassis chassis_;
+  jmc_auto::drivers::TteContiRadar tte_chassis_;
   volatile float chassis_speed_mps_;
 
   uint64_t min_processing_time_ = UINT64_MAX;

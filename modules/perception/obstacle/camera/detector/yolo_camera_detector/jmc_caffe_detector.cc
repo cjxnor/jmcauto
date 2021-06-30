@@ -59,7 +59,7 @@ namespace perception {
 		bool ret = true;
     ::google::InitGoogleLogging("caffe"); //初始化日志文件,不调用会给出警告,但不会报错
     Caffe::set_mode(Caffe::GPU);
-    Caffe::set_solver_rank(1); //不进行日志输出
+    //Caffe::set_solver_rank(1); //不进行日志输出
     // init Net
     net_.reset(new caffe::Net<float>(prototxt_path, caffe::TEST));
     CHECK((net_ != nullptr));
@@ -74,7 +74,7 @@ namespace perception {
 		      std::vector<std::shared_ptr<VisualObject>> *objects) 
 	{
 		bool ret = true;
-    caffe::Caffe::SetDevice(FLAGS_obs_camera_detector_gpu);
+    //caffe::Caffe::SetDevice(FLAGS_obs_camera_detector_gpu);
     caffe::Timer pre_time;
     pre_time.Start();
     if(net_)
@@ -164,7 +164,7 @@ namespace perception {
     }
 		return ret;
 	}
-
+  
   string JmcCaffeDetector::Name() const { return "JmcCaffeDetector"; }
 
 	bool JmcCaffeDetector::Multitask(const cv::Mat &frame, const CameraDetectorOptions &options,

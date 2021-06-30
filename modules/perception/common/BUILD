@@ -62,4 +62,22 @@ cc_test(
     ],
 )
 
+cc_test(
+    name = "common_test",
+    size = "small",
+    srcs = [
+        "geometry_util_test.cc",
+        "graph_util_test.cc",
+    ],
+    data = [
+        "//modules/perception:perception_data",
+    ],
+    deps = [
+        ":common",
+        "//modules/perception/obstacle/lidar/object_builder/min_box",
+        "@eigen",
+        "@gtest//:main",
+    ],
+)
+
 cpplint()

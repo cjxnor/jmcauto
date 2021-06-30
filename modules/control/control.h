@@ -90,7 +90,8 @@ class Control : public jmc_auto::common::JmcAutoApp {
   std::string estop_reason_;
   bool pad_received_ = false;
   bool pause_status =false ;
-  int pause_num = 0 ;
+  double last_chassis_steering_angle = 0;
+  int pause_num ;
   ros::Timer timer_;
 };
 
