@@ -55,6 +55,7 @@ Status Control::Init() {
   CHECK(AdapterManager::GetPad()) << "Pad is not initialized.";
   CHECK(AdapterManager::GetMonitor()) << "Monitor is not initialized.";
   CHECK(AdapterManager::GetControlCommand())<< "ControlCommand publisher is not initialized.";
+  CHECK(AdapterManager::GetTteContiRadar()) << "TteContiRadar is not initialozed." ;
   AdapterManager::AddPadCallback(&Control::OnPad, this);
   AdapterManager::AddMonitorCallback(&Control::OnMonitor, this);
   return Status::OK();
@@ -81,13 +82,24 @@ Status Control::Start() {
 void Control::OnPad(const PadMessage &pad) {
   pad_msg_ = pad;
   AINFO << "Received Pad Msg:" << pad.DebugString();
-  AERROR_IF(!pad_msg_.has_action()) << "pad message check failed!";
+  // AERROR_IF(!pad_msg_.has_action()) << "pad message check failed!";
   // do something according to pad message
   if (pad_msg_.action() == DrivingAction::RESET) {
     AINFO << "Control received RESET action!";
-    estop_ = false;
+    estop_ = true;
     estop_reason_.clear();
   }
+  if (pad_msg_.has_motion() && pad_msg_.motion()==DrivingMotion::PAUSE){
+      ADEBUG << "PAUSE FROM DREAMVIEW" ;
+      pause_status = true ;
+      pause_num =0;
+    }else if (pad_msg_.has_motion() && pad_msg_.motion()==DrivingMotion::CONTINUE)
+    {
+      ADEBUG << "CONTINUE FROM DREAMVIEW" ;
+      pause_status = false ;
+      pause_num = 0 ;
+    }
+    
   pad_received_ = true;
 }
 void Control::OnMonitor(
@@ -101,36 +113,57 @@ void Control::OnMonitor(
 }
 
 void Control::OnTimer(const ros::TimerEvent &) {
+  
   double start_timestamp = Clock::NowInSeconds();
-  if (FLAGS_is_control_test_mode && FLAGS_control_test_duration > 0 &&
-      (start_timestamp - init_time_) > FLAGS_control_test_duration) {
-    AERROR << "Control finished testing. exit";
-    ros::shutdown();
-  }
   ControlCommand control_command;
-  Status status = ProduceControlCommand(&control_command);
-  AERROR_IF(!status.ok()) << "Failed to produce control command:"
+  double end_timestamp =0.0 ;
+  double time_diff_ms = 0.0 ;
+  Status status ;
+  if(!pause_status){
+    status = ProduceControlCommand(&control_command);
+  }else{
+     ADEBUG << "To Pause" ;
+      status = CheckInput();
+     
+     control_command.set_speed(chassis_.speed_mps()-0.2);
+     if(pause_num == 0){
+     control_command.set_steering_angle(chassis_.steering_percentage());
+     }else{
+     control_command.set_steering_angle(last_chassis_steering_angle);  
+     }
+     control_command.set_pam_esp_stop_distance(100);
+     control_command.set_gear_location(chassis_.gear_location());
+     if (control_command.speed() < 0){
+       control_command.set_speed(0) ;
+       control_command.set_pam_esp_stop_distance(0) ;
+     }
+     last_chassis_steering_angle = control_command.steering_angle();
+     ++pause_num ;
+     ADEBUG << "pause_num " << pause_num ;
+  }
+    AERROR_IF(!status.ok()) << "Failed to produce control command:"
                           << status.error_message();
 
-  double end_timestamp = Clock::NowInSeconds();
+    end_timestamp = Clock::NowInSeconds();
    //received Pad Message
-  if (pad_received_) {
-    control_command.mutable_pad_msg()->CopyFrom(pad_msg_);
-    control_command.set_steering_angle(chassis_.steering_percentage());
-    pad_received_ = false;
-  }//pad
-  const double time_diff_ms = (end_timestamp - start_timestamp) * 1000;
-  control_command.mutable_latency_stats()->set_total_time_ms(time_diff_ms);
-  control_command.mutable_latency_stats()->set_total_time_exceeded(
-      time_diff_ms < control_conf_.control_period());
-  AINFO << "control cycle time is: " << time_diff_ms << " ms.";
-  status.Save(control_command.mutable_header()->mutable_status());
-  if (estop_){
+    if (pad_received_) {
+      control_command.mutable_pad_msg()->CopyFrom(pad_msg_);
+     // control_command.set_steering_angle(chassis_.steering_percentage());
+      pad_received_ = false;
+    }//pad
+    time_diff_ms = (end_timestamp - start_timestamp) * 1000;
+    control_command.mutable_latency_stats()->set_total_time_ms(time_diff_ms);
+    control_command.mutable_latency_stats()->set_total_time_exceeded(
+    time_diff_ms < control_conf_.control_period());
+    AINFO << "control cycle time is: " << time_diff_ms << " ms.";
+    status.Save(control_command.mutable_header()->mutable_status());
+    if (estop_){
       control_command.mutable_header()->mutable_status()->set_msg(estop_reason_);
       estop_ = false ;
       AINFO << "Reset estop to false" ;
     }
-    SendCmd(&control_command);
+    //SendCmd(&control_command);
+  SendCmd(&control_command);
 }
 
 Status Control::ProduceControlCommand(ControlCommand *control_command) {
@@ -141,34 +174,44 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
     control_command->mutable_engage_advice()->set_advice(
         jmc_auto::common::EngageAdvice::DISALLOW_ENGAGE);
     control_command->mutable_engage_advice()->set_reason(
-        status.error_message());   //???
+        status.error_message()); 
     estop_ = true;
     estop_reason_ = status.error_message();
   }else{
-    Status status_ts = CheckTimestamp();
-    if (!status_ts.ok()){
-      AERROR << "Input messages timeout";
-      estop_ = true;
-      status = status_ts;
-      if (chassis_.driving_mode() !=
-          jmc_auto::canbus::Chassis::COMPLETE_AUTO_DRIVE){
-        control_command->mutable_engage_advice()->set_advice(
-            jmc_auto::common::EngageAdvice::DISALLOW_ENGAGE);
-        control_command->mutable_engage_advice()->set_reason(
-            status.error_message());
+     status = CheckTimestamp();
+     if (!status.ok()){
+        AERROR << "Input messages timeout";
+        estop_ = true;
+        if (chassis_.driving_mode() !=
+            jmc_auto::canbus::Chassis::COMPLETE_AUTO_DRIVE){
+               control_command->mutable_engage_advice()->set_advice(
+               jmc_auto::common::EngageAdvice::DISALLOW_ENGAGE);
+            control_command->mutable_engage_advice()->set_reason(
+               status.error_message());
             AINFO << "chassis_.driving_mode() != jmc_auto::canbus::Chassis::COMPLETE_AUTO_DRIVE";
+        }
+      }else{
+         estop_ = false ;
+         control_command->mutable_engage_advice()->set_advice(
+            jmc_auto::common::EngageAdvice::READY_TO_ENGAGE);
       }
-    }else{
-      control_command->mutable_engage_advice()->set_advice(
-          jmc_auto::common::EngageAdvice::READY_TO_ENGAGE);
-    }
   }
+      if(tte_radar_.debug_apafrontdistanceinfo_458().apafrs_distance() * 100 <= 200||
+        tte_radar_.debug_apafrontdistanceinfo_458().apafrm_distance() <= 200 ||
+        tte_radar_.debug_apafrontdistanceinfo_458().apafr_distance() <= 200 ||
+        tte_radar_.debug_apafrontdistanceinfo_458().apafls_distance() * 100 <= 200 ||
+        tte_radar_.debug_apafrontdistanceinfo_458().apaflm_distance() <= 200 ||
+        tte_radar_.debug_apafrontdistanceinfo_458().apafl_distance() <= 200){
+          estop_ = true ;    
+          ADEBUG << "Estop from tte radar." ;   
+        }
   // check estop,if planning set estop, then no control process triggered
   estop_ = FLAGS_enable_persistent_estop ?
     estop_ || trajectory_.estop().is_estop() : trajectory_.estop().is_estop();
 
   if (!estop_) {
     //estop_ = false
+     pause_num = 0 ;
     if (chassis_.driving_mode() == Chassis::COMPLETE_MANUAL) {
       controller_agent_.Reset();//
       AINFO_EVERY(10) << "Reset Controllers in Manual Mode";//手动模式下重置控制器
@@ -186,34 +229,31 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
              << " with trajectory: " << trajectory_.ShortDebugString()
              << " with cmd: " << control_command->ShortDebugString()
              << " status:" << status_compute.error_message();
-      estop_ = true;
+     // estop_ = true;
       estop_reason_ = status_compute.error_message();
       status = status_compute;
     }
-  }else{
+  }else if(estop_ ||(control_command->speed()==0 && control_command->pam_esp_stop_distance()==0)){
      //急停模式
     if (trajectory_.estop().is_estop()) {
     estop_reason_ = "estop from planning";
     AINFO << estop_reason_ ;
     }
-    AWARN_EVERY(100) << "Estop triggered! No control core method executed!";
-    // set Estop command
-  //  control_command->set_steering_torque(0);
-  //  control_command->set_acceleration(control_conf_.soft_estop_brake_acceleration());
     control_command->set_speed(0);
     control_command->set_pam_esp_stop_distance(0);
+   if(pause_num == 0){
     control_command->set_steering_angle(chassis_.steering_percentage());
-//    if(chassis_.speed_mps() < 0.001){
-//     control_command->set_steering_angle(chassis_.steering_percentage());
-//}
-  //  control_command->set_gear_location(Chassis::GEAR_NEUTRAL);
-   // AINFO << control_command->ShortDebugString() ;
-  }
+    }else{
+      control_command->set_steering_angle(last_chassis_steering_angle);
+    }
+    last_chassis_steering_angle = control_command->steering_angle() ;
+    ++pause_num ;
+    control_command->set_gear_location(chassis_.gear_location());
+    }
   // check signal
-  if (trajectory_.decision().has_vehicle_signal())
-  {
-    control_command->mutable_signal()->CopyFrom(
-        trajectory_.decision().vehicle_signal());
+    if (trajectory_.decision().has_vehicle_signal()){
+       control_command->mutable_signal()->CopyFrom(
+         trajectory_.decision().vehicle_signal());
   }
   return status;
 }
@@ -248,15 +288,16 @@ Status Control::CheckInput() {
   }
   trajectory_ = trajectory_adapter->GetLatestObserved();//planning轨迹点
   AINFO << "Received trajectory" ;
-  
-  if (!trajectory_.estop().is_estop() &&
-      trajectory_.trajectory_point_size() == 0) {
+  if (trajectory_.estop().is_estop()||trajectory_.trajectory_point_size() == 0) {
     AERROR_EVERY(100) << "planning has no trajectory point. ";
     AERROR << "trajectory_: " << trajectory_.ShortDebugString();
+    if(trajectory_.estop().is_estop()){
+    ADEBUG << "Planing estop!" ;
+   }
     return Status(ErrorCode::CONTROL_COMPUTE_ERROR,
                   "planning has no trajectory point.");
-  }
-  else{
+
+  } else{
   for (auto &trajectory_point : *trajectory_.mutable_trajectory_point())
   {
     if (trajectory_point.v() < control_conf_.minimum_speed_resolution())
@@ -269,6 +310,15 @@ Status Control::CheckInput() {
     }
     
   VehicleStateProvider::instance()->Update(localization_, chassis_);
+
+  auto tte_conti_radar_adapter = AdapterManager::GetTteContiRadar();
+  if (!tte_conti_radar_adapter->Empty())
+  {
+    tte_radar_ = tte_conti_radar_adapter->GetLatestObserved();
+    ADEBUG << "Received Radar message." ;
+  }
+  
+
   AINFO << "Input no problem!" ;
   return Status::OK();
   }

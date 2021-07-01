@@ -22,32 +22,41 @@ cd "${DIR}/.."
 
 source "${DIR}/jmc_auto_base.sh"
 
-function start() {
-    NUM_PROCESSES="$(pgrep -c -f "modules/drivers/radar/tte_conti_radar/tte_conti_radar")"
-    if [ "${NUM_PROCESSES}" -eq 0 ]; then
-      eval "nohup ${JMC_AUTO_BIN_PREFIX}/modules/drivers/radar/tte_conti_radar/tte_conti_radar \
-          --flagfile=modules/drivers/radar/tte_conti_radar/conf/tte_conti_radar.conf \
-          --log_dir=${JMC_AUTO_ROOT_DIR}/data/log $@ </dev/null >${JMC_AUTO_ROOT_DIR}/data/log/tte_conti_radar.out 2>&1 &"
-    fi
-}
+#function start() {
+#    NUM_PROCESSES="$(pgrep -c -f "modules/drivers/radar/tte_conti_radar/tte_conti_radar")"
+#    if [ "${NUM_PROCESSES}" -eq 0 ]; then
+#      eval "nohup ${JMC_AUTO_BIN_PREFIX}/modules/drivers/radar/tte_conti_radar/tte_conti_radar \
+#          --flagfile=modules/drivers/radar/tte_conti_radar/conf/tte_conti_radar.conf \
+#          --log_dir=${JMC_AUTO_ROOT_DIR}/data/log $@ </dev/null >${JMC_AUTO_ROOT_DIR}/data/log/tte_conti_radar.out 2>&1 &"
+#    fi
+#}
 
-function stop() {
-    pkill -SIGKILL -f "modules/drivers/radar/tte_conti_radar/tte_conti_radar"
-}
+#function stop() {
+#    pkill -SIGKILL -f "modules/drivers/radar/tte_conti_radar/tte_conti_radar"
+#}
 
 # run command_name module_name
-function run() {
-    case $1 in
-        start)
-            start
-            ;;
-        stop)
-            stop
-            ;;
-        *)
-            start
-            ;;
-    esac
-}
+#function run() {
+#    case $1 in
+#        start)
+#            start
+#            ;;
+#        stop)
+#            stop
+#            ;;
+#        *)
+#            start
+#            ;;
+#    esac
+#}
 
-run "$1"
+#run "$1"
+
+DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
+
+cd "${DIR}/.."
+
+source "${DIR}/jmc_auto_base.sh"
+
+
+run_customized_path drivers/radar/tte_conti_radar tte_conti_radar "$@"

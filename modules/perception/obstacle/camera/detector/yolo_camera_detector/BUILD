@@ -17,9 +17,9 @@ cc_library(
 )
 
 cc_library(
-    name = "yolo_camera_detector",
-    srcs = ["yolo_camera_detector.cc"],
-    hdrs = ["yolo_camera_detector.h"],
+    name = "jmc_caffe_detector",
+    srcs = ["jmc_caffe_detector.cc"],
+    hdrs = ["jmc_caffe_detector.h"],
     deps = [
         ":util",
         "//modules/common:log",
@@ -37,25 +37,6 @@ cc_library(
         "//modules/perception/proto:yolo_camera_detector_config_lib_proto",
         "@caffe//:lib",
         "@eigen",
-    ],
-)
-
-cc_test(
-    name = "yolo_camera_detector_test",
-    size = "small",
-    srcs = [
-        "yolo_camera_detector_test.cc",
-    ],
-    data = [
-        "//modules/perception:perception_data",
-        "//modules/perception:perception_model",
-        "//modules/perception/conf:perception_config",
-    ],
-    deps = [
-        ":yolo_camera_detector",
-        "//modules/common/util",
-        "//modules/perception/cuda_util",
-        "@gtest//:main",
     ],
 )
 

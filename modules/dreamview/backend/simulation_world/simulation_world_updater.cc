@@ -176,7 +176,6 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
         pad.mutable_point() -> mutable_end() -> set_y(end["y"]);
         point.set_x(start["x"]);
         point.set_y(start["y"]);
-        AERROR << "your pad Summonpoint is: " << point.DebugString();
         //AWARN << "your ids is: " << ids.DebugString();
         //如果点在车位内，将ID和坐标位置传给pad消息；点不在车位内，不作处理。
         if(map_service_ -> CheckPointInParkingSpace(point, id, points)){
@@ -218,8 +217,9 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
         if(map_service_ -> CheckPointInParkingSpace(point, id, points)){
           //将状态发送给前端，绘制routing线
             response["status"] = 1;
+ //           response["parking_id"] = id;
             websocket_->SendData(conn, response.dump());
-
+            pad.set_appmode(AppMode::PARKING);
             pad.mutable_parkingspace_info() -> set_id(id);
             pad.mutable_parkingspace_info() -> mutable_point_left_up() -> set_x(points[0].x());
             pad.mutable_parkingspace_info() -> mutable_point_left_up() -> set_y(points[0].y());
@@ -229,68 +229,74 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
             pad.mutable_parkingspace_info() -> mutable_point_right_down() -> set_y(points[2].y());
             pad.mutable_parkingspace_info() -> mutable_point_right_up() -> set_x(points[3].x());
             pad.mutable_parkingspace_info() -> mutable_point_right_up() -> set_y(points[3].y());
+
+        }
+        else{
+          websocket_->SendData(conn, response.dump());
+          pad.set_appmode(AppMode::PARKING_NOID);
+        }
             pad.mutable_point() -> mutable_start() -> set_x(start["x"]);
             pad.mutable_point() -> mutable_start() -> set_y(start["y"]);
             pad.mutable_point() -> mutable_end() -> set_x(end["x"]);
             pad.mutable_point() -> mutable_end() -> set_y(end["y"]);
-            AERROR << "your pad parking point is: " << point.DebugString();
             //AWARN << "your ids is: " << ids.DebugString();
             //如果点在车位内，将ID和坐标位置传给pad消息；点不在车位内，不作处理。
             AINFO << "send parking Pad Msg:" << pad.DebugString();
-            pad.set_appmode(AppMode::PARKING);
             AdapterManager::FillPadHeader("HMI", &pad);
-            AdapterManager::PublishPad(pad);
-        }
-        websocket_->SendData(conn, response.dump());
+            AdapterManager::PublishPad(pad);        
         return;
       });
 
 
-/*  websocket_->RegisterMessageHandler(
+  websocket_->RegisterMessageHandler(
       "app_SendParkingRequest",
       [this](const Json &json, WebSocketHandler::Connection *conn) {
         AINFO << "i am in app_parking";
         auto start = json["start"];
-        auto parking_id = json["parking_id"];      
+        auto end = json["end"]; 
+        auto parking_id = json["parking_id"];
+        std::vector<jmc_auto::common::PointENU> points;      
         control::PadMessage pad;
-        jmc_auto::common::PointENU point;
-        std::vector<jmc_auto::common::PointENU> points;
-        AINFO << "the parking end point is: " << point.DebugString();
-            pad.mutable_parkingspace_info() -> set_id(id);
-            pad.mutable_parkingspace_info() -> mutable_point_left_up() -> set_x(points[0].x());
-            pad.mutable_parkingspace_info() -> mutable_point_left_up() -> set_y(points[0].y());
-            pad.mutable_parkingspace_info() -> mutable_point_left_down() -> set_x(points[1].x());
-            pad.mutable_parkingspace_info() -> mutable_point_left_down() -> set_y(points[1].y());
-            pad.mutable_parkingspace_info() -> mutable_point_right_down() -> set_x(points[2].x());
-            pad.mutable_parkingspace_info() -> mutable_point_right_down() -> set_y(points[2].y());
-            pad.mutable_parkingspace_info() -> mutable_point_right_up() -> set_x(points[3].x());
-            pad.mutable_parkingspace_info() -> mutable_point_right_up() -> set_y(points[3].y());
-            pad.mutable_point() -> mutable_start() -> set_x(start["x"]);
-            pad.mutable_point() -> mutable_start() -> set_y(start["y"]);
-            pad.mutable_point() -> mutable_end() -> set_x(end["x"]);
-            pad.mutable_point() -> mutable_end() -> set_y(end["y"]);
-            AERROR << "your pad parking point is: " << point.DebugString();
-            //AWARN << "your ids is: " << ids.DebugString();
-            //如果点在车位内，将ID和坐标位置传给pad消息；点不在车位内，不作处理。
-            AdapterManager::FillPadHeader("HMI", &pad);
-            AdapterManager::PublishPad(pad);
-            AINFO << "send parking Pad Msg:" << pad.DebugString();
-            response["status"] = 1;
-            pad.set_appmode(AppMode::PARKING);
+        AINFO << "the parking_id is: " << parking_id;
+        if(map_service_ -> getParkingspaceBy_id(parking_id, points)){
+          pad.set_appmode(AppMode::PARKING);
+          pad.mutable_parkingspace_info() -> set_id(parking_id);
+          pad.mutable_parkingspace_info() -> mutable_point_left_up() -> set_x(points[0].x());
+          pad.mutable_parkingspace_info() -> mutable_point_left_up() -> set_y(points[0].y());
+          pad.mutable_parkingspace_info() -> mutable_point_left_down() -> set_x(points[1].x());
+          pad.mutable_parkingspace_info() -> mutable_point_left_down() -> set_y(points[1].y());
+          pad.mutable_parkingspace_info() -> mutable_point_right_down() -> set_x(points[2].x());
+          pad.mutable_parkingspace_info() -> mutable_point_right_down() -> set_y(points[2].y());
+          pad.mutable_parkingspace_info() -> mutable_point_right_up() -> set_x(points[3].x());
+          pad.mutable_parkingspace_info() -> mutable_point_right_up() -> set_y(points[3].y());
+          pad.mutable_point() -> mutable_start() -> set_x(start["x"]);
+          pad.mutable_point() -> mutable_start() -> set_y(start["y"]);
+          pad.mutable_point() -> mutable_end() -> set_x(end["x"]);
+          pad.mutable_point() -> mutable_end() -> set_y(end["y"]);
+          //AWARN << "your ids is: " << ids.DebugString();
+          //如果点在车位内，将ID和坐标位置传给pad消息；点不在车位内，不作处理。
+          AINFO << "send app_parking Pad Msg:" << pad.DebugString();
+          AdapterManager::FillPadHeader("HMI", &pad);
+          AdapterManager::PublishPad(pad);
         }
-        websocket_->SendData(conn, response.dump());
+        else{
+          AWARN << "the parking_id dose not exist!" << parking_id;
+        }
         return;
-  });*/
+  });
 
         //对召唤指令通过topic发送出去
   websocket_->RegisterMessageHandler(
       "SendParking_NOIDRequest",
       [this](const Json &json, WebSocketHandler::Connection *conn) {
-        auto start = json["start"];        
+        auto start = json["start"];
+        auto end = json["end"];         
         control::PadMessage pad;
         pad.set_appmode(AppMode::PARKING_NOID);
         pad.mutable_point() -> mutable_start() -> set_x(start["x"]);
         pad.mutable_point() -> mutable_start() -> set_y(start["y"]);
+        pad.mutable_point() -> mutable_end() -> set_x(end["x"]);
+        pad.mutable_point() -> mutable_end() -> set_y(end["y"]);
         //AWARN << "your ids is: " << ids.DebugString();
         //如果点在车位内，将ID和坐标位置传给pad消息；点不在车位内，不作处理。
         AdapterManager::FillPadHeader("HMI", &pad);

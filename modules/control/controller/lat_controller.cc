@@ -444,7 +444,7 @@ Status LatController::ComputeControlCommand(
 //}
 
   steering_angle_error = steering_angle_ - chassis->steering_percentage();
-  steering_angle_error = common::math::Clamp(steering_angle_error,-50.0,50.0);
+  steering_angle_error = common::math::Clamp(steering_angle_error,-30.0,30.0);
   steering_angle_ = chassis->steering_percentage() + steering_angle_error ;
   ADEBUG << "chassis angle + steering_angle_error" << chassis->steering_percentage() << "," << steering_angle_error ;
   steering_angle_ = common::math::Clamp(steering_angle_,-482.0,482.0);
@@ -582,10 +582,10 @@ void LatController::UpdateState(SimpleLateralDebug *debug) {
   }
   matrix_state_(1, 0) = debug->lateral_error_rate();
   matrix_state_(3, 0) = debug->heading_error_rate();
-    ADEBUG << "lateral_error" <<debug->lateral_error();
-        ADEBUG << "lateral_error_rate" <<debug->lateral_error_rate();
-    ADEBUG << "heading_error" <<debug->heading_error();
-    ADEBUG << "heading_error_rate" <<debug->heading_error_rate();
+    ADEBUG << "lateral_error " <<debug->lateral_error();
+        ADEBUG << "lateral_error_rate " <<debug->lateral_error_rate();
+    ADEBUG << "heading_error " <<debug->heading_error();
+    ADEBUG << "heading_error_rate " <<debug->heading_error_rate();
 //  int preview_window_d = 10 ;
 //   if(vehicle_state->gear() ==
 //      canbus::Chassis::GEAR_REVERSE){
@@ -729,9 +729,16 @@ void LatController::ComputeLateralErrors(
      AINFO << "cos_target_heading =" << cos_target_heading << ",sin_target_heading = " << sin_target_heading ;
      AINFO << "dx = " << dx << ",dy = " << dy << ",lateral_error =" << lateral_error ;
      debug->set_lateral_error(lateral_error);
-     debug->set_ref_heading(target_point.theta());
+     double target_theta = target_point.theta();
+//     double target_theta_diff = target_theta - last_target_theta ;
+//     if (std::fabs(target_theta_diff) > 0.008 && std::fabs(target_theta_diff) <0.06){
+//        target_theta_diff = 0 ;
+//     }
+//     target_theta = last_target_theta +target_theta_diff ;
+     debug->set_ref_heading(target_theta);
+//     last_target_theta = target_theta ;
      heading_error = common::math::NormalizeAngle(theta - debug->ref_heading());
-     heading_error = heading_error_filter_.Update(heading_error);
+//     heading_error = heading_error_filter_.Update(heading_error);
      debug->set_heading_error(heading_error);
      debug->set_curvature(target_point.kappa());//参考曲率
      if(VehicleStateProvider::instance()->gear() ==canbus::Chassis::GEAR_REVERSE){

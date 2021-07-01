@@ -148,7 +148,7 @@ Status Planning::Init() {
   CHECK_ADAPTER(RoutingRequest);
   CHECK_ADAPTER(Prediction);
   CHECK_ADAPTER(Pad);
-  //CHECK_ADAPTER(ParkingSpaceDetection);
+  CHECK_ADAPTER(TteContiRadar);
 
   AdapterManager::AddRoutingResponseCallback(&Planning::RoutingCallback, this);
   AdapterManager::AddPadCallback(&Planning::PadCallback, this);
@@ -231,6 +231,12 @@ void Planning::OnTimer(const ros::TimerEvent&) {
     prediction_obstacles_ = prediction_adapter->GetLatestObserved();
     local_view_.prediction_obstacles = std::make_shared<prediction::PredictionObstacles>(prediction_obstacles_);
 //    ADEBUG << "Prediction obstacles nums: " << local_view_.prediction_obstacles->prediction_obstacle().size();
+  }
+
+  auto tte_radar_adapter = AdapterManager::GetTteContiRadar();
+  if (!tte_radar_adapter->Empty()){
+    tte_radar_ = tte_radar_adapter->GetLatestObserved();
+    local_view_.tte_radar = std::make_shared<drivers::TteContiRadar>(tte_radar_);
   }
 
   

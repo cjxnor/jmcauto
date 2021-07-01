@@ -107,11 +107,11 @@ bool ReedShepp::ShortestRSP(const std::shared_ptr<Node3d> start_node,
   }
 
   if (std::abs(all_possible_paths[optimal_path_index].x.back() -
-               end_node->GetX()) > 1e-3 ||
+               end_node->GetX()) > 1e-2 ||
       std::abs(all_possible_paths[optimal_path_index].y.back() -
-               end_node->GetY()) > 1e-3 ||
+               end_node->GetY()) > 1e-2 ||
       std::abs(all_possible_paths[optimal_path_index].phi.back() -
-               end_node->GetPhi()) > 1e-3) {
+               end_node->GetPhi()) > 1e-2) {
     ADEBUG << "RSP end position not right";
     for (size_t i = 0;
          i < all_possible_paths[optimal_path_index].segs_types.size(); ++i) {

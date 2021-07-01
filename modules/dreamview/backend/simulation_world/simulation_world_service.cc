@@ -625,7 +625,13 @@ void SimulationWorldService::UpdatePlanningTrajectory(
     world_.set_engage_advice(
         EngageAdvice_Advice_Name(trajectory.engage_advice().advice()));
   }
+
+  if (trajectory.has_parking_status()) {
+    world_.set_parking_status(ParkingStatus_Name(trajectory.parking_status()));
+    AINFO << "the ParkingStatus is: " << world_.parking_status();
+  }
 }
+
 
 void SimulationWorldService::UpdateMainStopDecision(
     const jmc_auto::planning::MainDecision &main_decision,
@@ -894,8 +900,11 @@ void SimulationWorldService::UpdateSimulationWorld(
 
   UpdatePlanningData(trajectory.debug().planning_data());
 
+//  UpdateParkingStatus(trajectory);
+
   world_.mutable_latency()->set_planning(
       trajectory.latency_stats().total_time_ms());
+  //AINFO << "the world_ is: " << world_.DebugString();
 }
 
 void SimulationWorldService::CreatePredictionTrajectory(

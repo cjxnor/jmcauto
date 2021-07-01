@@ -42,7 +42,8 @@
 #include "modules/perception/obstacle/base/object.h"
 #include "modules/perception/obstacle/base/types.h"
 #include "modules/perception/obstacle/camera/converter/geometry_camera_converter.h"
-#include "modules/perception/obstacle/camera/detector/yolo_camera_detector/yolo_camera_detector.h"
+//#include "modules/perception/obstacle/camera/detector/yolo_camera_detector/yolo_camera_detector.h"
+#include "modules/perception/obstacle/camera/detector/yolo_camera_detector/jmc_caffe_detector.h"
 #include "modules/perception/obstacle/camera/dummy/dummy_algorithms.h"
 #include "modules/perception/obstacle/camera/filter/object_camera_filter.h"
 #include "modules/perception/obstacle/camera/interface/base_camera_converter.h"
@@ -116,17 +117,9 @@ class CameraProcessSubnode : public Subnode {
   bool adjusted_extrinsics_ = false;
   Eigen::Matrix4d camera_to_car_adj_;
   //20210416 Add car to world matrix
-  Eigen::Matrix3d camera_to_car_rotation_;
-  Eigen::Vector3d camera_to_car_translation_;
-  
   Eigen::Matrix4d car_to_world_;
-  Eigen::Matrix3d car_to_world_rotation_;
-  Eigen::Vector3d car_to_world_translation_;
-
   Eigen::Matrix4d camera_to_world_;
   Eigen::Matrix4d camera_to_world_adj_;
-  Eigen::Matrix3d camera_to_world_rotation_;
-  Eigen::Vector3d camera_to_world_translation_;
   //20210416
 
   // Publish to Peception Protobuf and ROS topic
@@ -135,6 +128,7 @@ class CameraProcessSubnode : public Subnode {
   bool pb_ln_msk_ = false;  // Lane marking mask
   const float ln_msk_threshold_ = 0.95f;
   int count = 0;//add count number
+  bool use_yolo_v5 = false;
 
   // Modules
   std::unique_ptr<BaseCameraDetector> detector_;

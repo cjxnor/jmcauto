@@ -83,9 +83,9 @@ bool Destination::CheckParkingSpotPreStop(
   //     Vec2d left_bottom_point = target_parking_spot_ptr->polygon().points().at(1);
   //     Vec2d right_bottom_point = target_parking_spot_ptr->polygon().points().at(2);
       Vec2d left_bottom_point(frame->local_view().pad_msg->parkingspace_info().point_left_down().x(),
-                 frame->local_view().pad_msg->parkingspace_info().point_left_down().y());
+                 frame->local_view().pad_msg->parkingspace_info().point_left_up().y());
       Vec2d right_bottom_point(frame->local_view().pad_msg->parkingspace_info().point_right_down().x(),
-                 frame->local_view().pad_msg->parkingspace_info().point_right_down().y());
+                 frame->local_view().pad_msg->parkingspace_info().point_right_up().y());
       // Vec2d left_bottom_point =
       //     target_parking_spot_ptr->polygon().points().at(1);
       // Vec2d right_bottom_point =
@@ -339,6 +339,17 @@ int Destination::MakeDecisions(Frame* frame,
                           wait_for_obstacle_ids,
                           TrafficRuleConfig::RuleId_Name(config_.rule_id()),
                           frame, reference_line_info);
+
+  if(frame->local_view().pad_msg->appmode() == control::SUMMON_INPARKING || 
+     frame->local_view().pad_msg->appmode() == control::SUMMON){
+      const double adc_speed = common::VehicleStateProvider::instance()->linear_velocity();
+      double distance = dest_sl.s() - adc_sl.start_s();
+//      ADEBUG << "remain:" << distance << " " << adc_speed;
+      if(adc_speed < 0.01 && distance < 6){
+          ADEBUG << "SUMMON SUCCEED";
+          frame->set_parking_status(planning::SUCCEED);
+      }
+    }
 
   return 0;
 }

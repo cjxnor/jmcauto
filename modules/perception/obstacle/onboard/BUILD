@@ -117,7 +117,7 @@ cc_library(
         "//modules/perception/common",
         "//modules/perception/lib/config_manager",
         "//modules/perception/obstacle/camera/converter",
-        "//modules/perception/obstacle/camera/detector/yolo_camera_detector",
+        "//modules/perception/obstacle/camera/detector/yolo_camera_detector:jmc_caffe_detector",
         "//modules/perception/obstacle/camera/dummy",
         "//modules/perception/obstacle/camera/filter",
         "//modules/perception/obstacle/camera/tracker",
