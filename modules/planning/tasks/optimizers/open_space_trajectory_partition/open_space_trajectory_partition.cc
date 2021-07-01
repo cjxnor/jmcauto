@@ -221,7 +221,7 @@ Status OpenSpaceTrajectoryPartition::Process() {
                                      max_iou_ratio);
     }
   }
-  }
+}
   if (!flag_change_to_next) {
     bool use_fail_safe_search = false;
     if (closest_point_on_trajs.empty()) {
@@ -256,6 +256,8 @@ Status OpenSpaceTrajectoryPartition::Process() {
      //   AERROR << msg;
      //   return Status(ErrorCode::PLANNING_ERROR, msg);
        current_trajectory_index = current_partitioned_;
+       const auto& trajectory = partitioned_trajectories->at(current_partitioned_).first;
+       current_trajectory_point_index = trajectory.size() - 1;
      //}
     }
   }

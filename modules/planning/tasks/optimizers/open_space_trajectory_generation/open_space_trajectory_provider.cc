@@ -155,12 +155,13 @@ Status OpenSpaceTrajectoryProvider::Process() {
   if (FLAGS_enable_open_space_planner_thread) {
     ADEBUG << "Open space plan in multi-threads mode";
 
-    if (is_generation_thread_stop_ && !frame_->parking_callback()) {
+    if (is_generation_thread_stop_) {
       GenerateStopTrajectory(trajectory_data);
       return Status(ErrorCode::OK, "Parking finished");
-    }else{
-      is_generation_thread_stop_.store(false);
     }
+   //else{
+   //   is_generation_thread_stop_.store(false);
+   // }
 
     {
       std::lock_guard<std::mutex> lock(open_space_mutex_);
@@ -405,7 +406,7 @@ ADEBUG << "distance_to_vehicle: " << distance_to_vehicle;
                              .is_near_destination_theta_threshold()) {
     ADEBUG << "vehicle reach end_pose";
     frame_->mutable_open_space_info()->set_destination_reached(true);
-    frame_->set_parking_callback(false);
+ //   frame_->set_parking_callback(false);
     frame_->set_second_parking(true);
     return true;
   }

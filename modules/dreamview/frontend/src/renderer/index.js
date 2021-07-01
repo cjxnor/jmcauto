@@ -280,8 +280,12 @@ class Renderer {
     }
 
     sendSummonRequest() {
-        console.log("i'm on my way");
         return this.routingEditor.sendSummonRequest(this.adc.mesh.position,
+            this.coordinates);
+    }
+
+    sendParkingRequest() {
+        return this.routingEditor.sendParkingRequest(this.adc.mesh.position,
             this.coordinates);
     }
 
@@ -375,10 +379,6 @@ class Renderer {
         }
         //coordinates为车辆定位数据
         this.map.appendMapData(newData, this.coordinates, this.scene);
-        console.log("your newData is: ");
-        console.log(newData);
-        console.log("your this.coordinates is: ");
-        console.log(this.coordinates);
     }
 
     updatePointCloud(pointCloud) {

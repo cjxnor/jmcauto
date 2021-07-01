@@ -20,6 +20,7 @@ export default class HMI {
         steerRatio: 16,
     };
 
+
     maps = [];
     @observable currentMap = 'none';
 
@@ -109,12 +110,18 @@ export default class HMI {
 
     @action update(world) {
         this.enableStartAuto = world.engageAdvice === "READY_TO_ENGAGE";
-        this.enablePause = world.autoDrivingCar.disengageType === "DISENGAGE_NONE";
+        this.enablePause = true;
+        //world.autoDrivingCar.disengageType === "DISENGAGE_NONE";
     }
 
     updateVehicleParam(vehicleParam) {
         this.vehicleParam = vehicleParam;
     }
+
+    updateParkingPointStatus(ParkingPointCheck_status) {
+        this.ParkingPointCheck_status = ParkingPointCheck_status;
+    }
+
 
     @action toggleModule(id) {
         this.moduleStatus.set(id, !this.moduleStatus.get(id));

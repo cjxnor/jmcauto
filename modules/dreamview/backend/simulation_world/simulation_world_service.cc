@@ -520,7 +520,7 @@ Object &SimulationWorldService::CreateWorldObjectIfAbsent(
 }
 
 void SimulationWorldService::SetObstacleInfo(const PerceptionObstacle &obstacle,
-                                             Object *world_object) {
+Object *world_object) {
   if (world_object == nullptr) {
     return;
   }

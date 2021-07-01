@@ -76,7 +76,7 @@ class HMIWorker {
   void ChangeToVehicle(const std::string& vehicle_name);
   static bool ChangeToDrivingMode(
       const jmc_auto::canbus::Chassis::DrivingMode mode);
-//  static bool ChangeToDrivingAction(const std::string& mode);
+  void ChangeToDrivingAction(const std::string& mode);
   // Submit a DriveEvent.
   static void SubmitDriveEvent(const uint64_t event_time_ms,
                                const std::string& event_msg);

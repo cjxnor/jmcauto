@@ -92,7 +92,7 @@ DECLARE_string(guardian_topic);
 DECLARE_string(remote_control_topic);
 
 DECLARE_string(localization_dy_topic);
-
+DECLARE_string(tte_conti_radar_topic);
 // DECLARE_string(ros_imu_topic);
 
 //for valid slot topic

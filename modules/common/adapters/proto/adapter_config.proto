@@ -73,8 +73,9 @@ message AdapterConfig {
     CONTI_RADAR_RIGHT = 66;
 
     LOCALIZATION_DY = 67;
-    // ROS_IMU = 68;
-    VALID_SLOT = 68;
+    TTE_CONTI_RADAR = 68;
+    //ROS_IMU = 68;
+    VALID_SLOT = 69;
   }
   enum Mode {
     RECEIVE_ONLY = 0;

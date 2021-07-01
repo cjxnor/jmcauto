@@ -121,7 +121,7 @@ Status OnLanePlanning::Init(const PlanningConfig& config) {
         "planning is not initialized with config : " + config_.DebugString());
   }
   
-  last_padmsg_.mutable_point()->mutable_end()->set_x(0);
+//  last_padmsg_.mutable_point()->mutable_end()->set_x(0);
 
   start_time_ = Clock::NowInSeconds();
   return planner_->Init(config_);
@@ -346,23 +346,59 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
 
 //callback change current status
   auto* previous_frame = FrameHistory::Instance()->Latest();
-  if(previous_frame != nullptr){
-    frame_->set_parking_callback(previous_frame->parking_callback());
-    frame_->set_callback_rerouting(previous_frame->callback_rerouting());
-    newrouting = previous_frame->summon_reroutingsend();
+  if(local_view_.pad_msg->appmode() != control::NORMAL && previous_frame != nullptr){
+    if(previous_frame->pad_rerouting()){
+      frame_->set_pad_rerouting(true);
+    }
+    if(previous_frame->parking_out()){
+      frame_->set_parking_out(true);
+    }
+    //frame_->set_parking_callback(previous_frame->parking_callback());
+    //frame_->set_callback_rerouting(previous_frame->callback_rerouting());
+    newrouting = previous_frame->rerouting_status();
   }
-  ADEBUG << "local_view_.pad_msg->point().end().x():" << local_view_.pad_msg->point().end().x() << " "<< local_view_.pad_msg->point().end().y();
-  if(std::abs(local_view_.pad_msg->point().end().x() - last_padmsg_.point().end().x()) > 0.1 || std::abs(local_view_.pad_msg->point().end().y() - last_padmsg_.point().end().y()) > 0.1){
+  //ADEBUG << "local_view_.pad_msg->point().end().x():" << local_view_.pad_msg->point().end().x() << " "<< local_view_.pad_msg->point().end().y();
+  if(!common::util::IsProtoEqual(*local_view_.pad_msg, last_padmsg_)){
     last_padmsg_ = *local_view_.pad_msg;
-    frame_->set_parking_callback(true);
-    ADEBUG << "start summon";
+    if(local_view_.pad_msg->appmode() != control::PARKING){
+      frame_->set_pad_rerouting(true);
+    }
+//    if((local_view_.pad_msg->appmode() == control::PARKING || local_view_.pad_msg->appmode() == control::PARKING_NOID)
+//        && frame_->parking_out()){
+//        frame_->set_parking_out(false);
+//    }
+    ADEBUG << "new pad_msg";
   }
-  if(frame_->parking_callback() && newrouting && !failed_to_update_reference_line){
-    frame_->set_callback_rerouting(true);
-    frame_->set_parking_callback(false);
-    frame_->set_parking_destination(false);
-    ADEBUG << "Callback_rerouting update complete";
+  if(frame_->pad_rerouting() && newrouting && !failed_to_update_reference_line){
+    frame_->set_pad_rerouting(false);
+    if(local_view_.pad_msg->appmode() == control::SUMMON_INPARKING){
+      frame_->set_parking_out(true);
+      frame_->set_parking_destination(false);
+      ADEBUG << "SUMMON_INPARKING update complete";
+    }else if(frame_->parking_out() &&
+            (local_view_.pad_msg->appmode() == control::PARKING || local_view_.pad_msg->appmode() == control::PARKING_NOID)){
+      frame_->set_parking_out(false);
+    }
+    ADEBUG << "rerouting update complete";
   }
+
+//  if(previous_frame != nullptr){
+//    frame_->set_parking_callback(previous_frame->parking_callback());
+//    frame_->set_callback_rerouting(previous_frame->callback_rerouting());
+//    newrouting = previous_frame->summon_reroutingsend();
+//  }
+//  ADEBUG << "local_view_.pad_msg->point().end().x():" << local_view_.pad_msg->point().end().x() << " "<< local_view_.pad_msg->point().end().y();
+//  if(std::abs(local_view_.pad_msg->point().end().x() - last_padmsg_.point().end().x()) > 0.1 || std::abs(local_view_.pad_msg->point().end().y() - last_padmsg_.point().end().y()) > 0.1){
+//    last_padmsg_ = *local_view_.pad_msg;
+//    frame_->set_parking_callback(true);
+//    ADEBUG << "start summon";
+//  }
+//  if(frame_->parking_callback() && newrouting && !failed_to_update_reference_line){
+//    frame_->set_callback_rerouting(true);
+//    frame_->set_parking_callback(false);
+//    frame_->set_parking_destination(false);
+//    ADEBUG << "Callback_rerouting update complete";
+//  }
 
   for (auto& ref_line_info : *frame_->mutable_reference_line_info()) {
     TrafficDecider traffic_decider;
