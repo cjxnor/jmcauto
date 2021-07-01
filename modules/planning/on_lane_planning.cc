@@ -422,6 +422,9 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
     last_padmsg_ = *local_view_.pad_msg;
     if(local_view_.pad_msg->appmode() != control::PARKING){
       frame_->set_pad_rerouting(true);
+    }else if(frame_->parking_out() &&
+            (local_view_.pad_msg->appmode() == control::PARKING || local_view_.pad_msg->appmode() == control::PARKING_NOID)){
+      frame_->set_parking_out(false);
     }
 //    if((local_view_.pad_msg->appmode() == control::PARKING || local_view_.pad_msg->appmode() == control::PARKING_NOID)
 //        && frame_->parking_out()){
@@ -435,9 +438,6 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
       frame_->set_parking_out(true);
       frame_->set_parking_destination(false);
       ADEBUG << "SUMMON_INPARKING update complete";
-    }else if(frame_->parking_out() &&
-            (local_view_.pad_msg->appmode() == control::PARKING || local_view_.pad_msg->appmode() == control::PARKING_NOID)){
-      frame_->set_parking_out(false);
     }
     ADEBUG << "rerouting update complete";
   }

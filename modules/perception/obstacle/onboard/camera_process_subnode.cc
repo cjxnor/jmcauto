@@ -232,33 +232,32 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
 
   //if use yolo v5
   if(use_yolo_v5 == true){
-    
+    ADEBUG << "USE_YOLO_V5" ;
     for (const auto &obj : objects){
     //obj on the right,heading left
     if(obj->center.x()>1){
-      obj->direction = Eigen::Vector3f(0.0, -1.0, 0.0);
-      obj->theta = 4.7124;
+      obj->direction = Eigen::Vector3f(1.0, 0.0, 0.0);
+      obj->theta = 0;
       obj->center.x() = obj->center.x()+(obj->length/2)*sin(obj->theta);
       obj->center.y() = obj->center.y()+(obj->length/2)*cos(obj->theta);
       obj->center.z() = obj->height/2;
     }
     //obj on the left,heading right
     if(obj->center.x()<-3){
-      obj->direction = Eigen::Vector3f(0.0, 1.0, 0.0);
-      obj->theta = 1.5708;
+      obj->direction = Eigen::Vector3f(-1.0, 0.0, 0.0);
+      obj->theta = 3.1416;
       obj->center.x() = obj->center.x()+(obj->length/2)*sin(obj->theta);
       obj->center.y() = obj->center.y()+(obj->length/2)*cos(obj->theta);
       obj->center.z() = obj->height/2;
     }
     //obj on the road,heading front
     if(obj->center.x() >= -3 && obj->center.x() <= 1){
-      obj->direction = Eigen::Vector3f(1.0, 0.0, 0.0);
-      obj->theta = 0;
+      obj->direction = Eigen::Vector3f(0.0, 1.0, 0.0);
+      obj->theta = 1.5708;
       obj->center.x() = obj->center.x()+(obj->length/2)*sin(obj->theta);
       obj->center.y() =obj->center.y()+(obj->length/2)*cos(obj->theta);
       obj->center.z() = obj->height/2;
     }
-    //ADEBUG <<"tda2id:"<< i << "tda2obj-x:" << obj_x[i] << "tda2obj-y:" << obj_y[i] << "type:" <<obj_type[i];
     
     }
 
@@ -283,7 +282,7 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
   ADEBUG << "camera process succ, there are " << (out_objs->objects).size()
          << " objects.";
   //20210201 - Add Image Visualization
-  /*int x_min = 0;
+  int x_min = 0;
   int y_min = 0;
   int x_max = 0;
   int y_max = 0;
@@ -296,7 +295,7 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
     
     cv::putText(result_vis,std::to_string(converter_->get_real_distance_y(i)),cvPoint(x_min,y_min),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
     cv::putText(result_vis,std::to_string(converter_->get_real_distance_x(i)),cvPoint(x_min,y_max),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
-  }*/
+  }
   cv::string out_path;
   out_path = "test_result/result_vis_"+std::to_string(count)+".jpg";
   cv::imwrite(out_path,result_vis);
