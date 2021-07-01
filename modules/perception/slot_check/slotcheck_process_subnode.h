@@ -92,7 +92,7 @@ class SlotCheckProcessSubnode : public Subnode
   } //车辆坐标系点直接转换成大地坐标系的坐标
 
 //  const jmc_auto::hdmap::HDMap *hdmap_ = jmc_auto::hdmap::HDMapUtil::BaseMapPtr();
-const jmc_auto::hdmap::HDMap *hdmap_ = nullptr;
+ const jmc_auto::hdmap::HDMap *hdmap_ = nullptr; 
 
  jmc_auto::hdmap::ParkingSpaceInfoConstPtr parking_spaces;
 
