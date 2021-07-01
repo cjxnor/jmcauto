@@ -62,7 +62,7 @@ double MF::Update(const double measurement) {
     RemoveEarliest();
   }
   Insert(measurement);
-  if (values_.size() > 2) {
+  if (!(values_.size() > 2)) {
     return (sum_ - GetMin() - GetMax()) / (values_.size() - 2);
   } else {
     return sum_ / values_.size();

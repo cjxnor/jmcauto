@@ -22,7 +22,7 @@ cc_library(
         "//modules/perception/obstacle/onboard:perception_obstacle_shared_data",
         "//modules/perception/obstacle/onboard:radar_subnode",
         "//modules/perception/obstacle/onboard:visualization_subnode",
-        "//modules/perception/slot_check/onboard:slotcheck_process_subnode",
+        "//modules/perception/slot_check:slot_check_lib",
         "//modules/perception/obstacle/onboard:ultrasonic_obstacle_subnode",
         "//modules/perception/onboard",
         "//modules/perception/proto:cnn_segmentation_config_lib_proto",

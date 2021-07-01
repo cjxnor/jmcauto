@@ -38,6 +38,7 @@ namespace jmc_auto
 
     bool SlotCheckProcessSubnode::InitInternal()
     {
+      ADEBUG << "slot_check_init";
       if (inited_)
       {
         return true;
@@ -91,6 +92,7 @@ namespace jmc_auto
       tte.debug_rightvplslot_ptcd_464().rightvplslot_ptd_x();
       tte.debug_rightvplslot_ptcd_464().rightvplslot_ptd_y();
       GetSlot(chassis_.steering_percentage(),tte); //Main Logic function with updated steer angle， 还要加入tte变量说明。 
+      AINFO<<"publish";
       PublishValidSlot();
       return;
     }
