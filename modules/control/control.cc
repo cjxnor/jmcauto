@@ -196,14 +196,22 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
             jmc_auto::common::EngageAdvice::READY_TO_ENGAGE);
       }
   }
-      if(tte_radar_.debug_apafrontdistanceinfo_458().apafrs_distance() * 100 <= 200||
+      if(tte_radar_.debug_apafrontdistanceinfo_458().apafrs_distance() * 100 <= 100||
         tte_radar_.debug_apafrontdistanceinfo_458().apafrm_distance() <= 200 ||
-        tte_radar_.debug_apafrontdistanceinfo_458().apafr_distance() <= 200 ||
-        tte_radar_.debug_apafrontdistanceinfo_458().apafls_distance() * 100 <= 200 ||
+        tte_radar_.debug_apafrontdistanceinfo_458().apafr_distance() <= 150 ||
+        tte_radar_.debug_apafrontdistanceinfo_458().apafls_distance() * 100 <= 100 ||
         tte_radar_.debug_apafrontdistanceinfo_458().apaflm_distance() <= 200 ||
-        tte_radar_.debug_apafrontdistanceinfo_458().apafl_distance() <= 200){
+        tte_radar_.debug_apafrontdistanceinfo_458().apafl_distance() <= 150){
           estop_ = true ;    
           ADEBUG << "Estop from tte radar." ;   
+        //s is m ,no s is cm
+ 	  ADEBUG <<"frs " <<tte_radar_.debug_apafrontdistanceinfo_458().apafrs_distance() * 100 ;
+          ADEBUG <<"frm " <<tte_radar_.debug_apafrontdistanceinfo_458().apafrm_distance() ;
+          ADEBUG <<"fr " <<tte_radar_.debug_apafrontdistanceinfo_458().apafr_distance() ;
+  	  ADEBUG <<"fls " <<tte_radar_.debug_apafrontdistanceinfo_458().apafls_distance() * 100 ;
+          ADEBUG <<"flm " <<tte_radar_.debug_apafrontdistanceinfo_458().apaflm_distance() ;
+          ADEBUG <<"fl " <<tte_radar_.debug_apafrontdistanceinfo_458().apafl_distance() ;
+
         }
   // check estop,if planning set estop, then no control process triggered
   estop_ = FLAGS_enable_persistent_estop ?
@@ -312,12 +320,15 @@ Status Control::CheckInput() {
   VehicleStateProvider::instance()->Update(localization_, chassis_);
 
   auto tte_conti_radar_adapter = AdapterManager::GetTteContiRadar();
-  if (!tte_conti_radar_adapter->Empty())
-  {
+  if (!tte_conti_radar_adapter->Empty()) {
     tte_radar_ = tte_conti_radar_adapter->GetLatestObserved();
     ADEBUG << "Received Radar message." ;
-  }
-  
+  }else{
+   ADEBUG << "NO radar message.";
+   return Status(ErrorCode::CONTROL_COMPUTE_ERROR,
+                  "radar no message.");
+
+}  
 
   AINFO << "Input no problem!" ;
   return Status::OK();

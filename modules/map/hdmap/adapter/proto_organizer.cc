@@ -60,7 +60,7 @@ void ProtoOrganizer::GetRoadElements(std::vector<RoadInternal>* roads) {
     }
     // parking_spaces
     for (auto& parking_space : road_internal.parking_spaces) {
-      proto_data_.pb_[parking_space.id().id()] = parking_space;
+      proto_data_.pb_parking_spaces[parking_space.id().id()] = parking_space;
     }
     // clear areas
     for (auto& clear_area : road_internal.clear_areas) {
