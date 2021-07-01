@@ -57,6 +57,8 @@ class MapService {
 //  std::vector<ParkingSpaceInfoConstPtr> CheckPointInParkingSpace(jmc_auto::common::PointENU &point) const;
   bool CheckPointInParkingSpace(jmc_auto::common::PointENU &point, std::string &id, std::vector<jmc_auto::common::PointENU> &points) const;
 
+  bool getParkingspaceBy_id(const std::string &id, std::vector<jmc_auto::common::PointENU> &points) const;
+
 
 
   void CollectMapElementIds(const jmc_auto::common::PointENU &point,

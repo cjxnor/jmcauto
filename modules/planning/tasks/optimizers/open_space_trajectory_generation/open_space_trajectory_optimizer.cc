@@ -59,7 +59,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
     double rotate_angle, const Vec2d& translate_origin,
     const Eigen::MatrixXi& obstacles_edges_num,
     const Eigen::MatrixXd& obstacles_A, const Eigen::MatrixXd& obstacles_b,
-    const std::vector<std::vector<Vec2d>>& obstacles_vertices_vec, const bool gear,
+    const std::vector<std::vector<Vec2d>>& obstacles_vertices_vec, const bool mode,
     double* time_latency) {
   if (XYbounds.empty() || end_pose.empty() || obstacles_edges_num.cols() == 0 ||
       obstacles_A.cols() == 0 || obstacles_b.cols() == 0) {
@@ -185,7 +185,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
   HybridAStartResult result;
 
   if (warm_start_->Plan(init_x, init_y, init_phi, end_pose[0], end_pose[1],
-                        end_pose[2], XYbounds, obstacles_vertices_vec, gear,
+                        end_pose[2], XYbounds, obstacles_vertices_vec, mode,
                         &result)) {
     ADEBUG << "State warm start problem solved successfully!";
   } else {
@@ -213,6 +213,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
       return Status(ErrorCode::PLANNING_ERROR, "Hybrid Astar partition failed");
     }
     size_t size = partition_trajectories_.size();
+    ADEBUG << "SUM_TRA_SIZE: " << size;
     //if(size == 1){
     //  is_last_ = true;
     //}
@@ -286,7 +287,8 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
       }
       // TODO(Jinyun): Further testing
       const auto smoother_start_timestamp = std::chrono::system_clock::now();
-      if (FLAGS_use_iterative_anchoring_smoother) {
+//      if (FLAGS_use_iterative_anchoring_smoother) {
+      if(mode){
         if (!GenerateDecoupledTraj(
                 xWS_vec[i], last_time_u(1, 0), init_v, obstacles_vertices_vec,
                 &state_result_ds_vec[i], &control_result_ds_vec[i],
@@ -372,7 +374,8 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
     const double init_v = trajectory_stitching_point.v();
 
 //NEW ADD 尝试不分段优化
-    if (FLAGS_use_iterative_anchoring_smoother) {
+   // if (FLAGS_use_iterative_anchoring_smoother) {
+      if(mode){
         if (!GenerateDecoupledTraj(
                 xWS, last_time_u(1, 0), init_v, obstacles_vertices_vec,
                 &state_result_ds, &control_result_ds,
@@ -576,6 +579,9 @@ bool OpenSpaceTrajectoryOptimizer::IsInitPointNearDestination(
   end_pose_to_world_frame.SelfRotate(rotate_angle);
   end_pose_to_world_frame += translate_origin;
 
+  double end_theta_to_world_frame = end_pose[2];
+  end_theta_to_world_frame += rotate_angle;
+
   const common::PathPoint path_point = planning_init_point.path_point();
   double distance_to_init_point =
       std::sqrt((path_point.x() - end_pose_to_world_frame.x()) *
@@ -583,8 +589,13 @@ bool OpenSpaceTrajectoryOptimizer::IsInitPointNearDestination(
                 (path_point.y() - end_pose_to_world_frame.y()) *
                     (path_point.y() - end_pose_to_world_frame.y()));
 
+  double theta_to_init_point = std::abs(common::math::AngleDiff(
+      path_point.theta(), end_theta_to_world_frame));
+
+
   if (distance_to_init_point <
-      config_.planner_open_space_config().is_near_destination_threshold()) {
+      config_.planner_open_space_config().is_near_destination_threshold() &&
+      theta_to_init_point < config_.planner_open_space_config().is_near_destination_theta_threshold()) {
     return true;
   }
   return false;

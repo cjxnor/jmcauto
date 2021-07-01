@@ -181,6 +181,11 @@ class Frame {
   const bool rerouting_status() const { return rerouting_status_; }
 
   void set_rerouting_status(bool type){ rerouting_status_ = type; }
+
+  const ParkingStatus parking_status() const { return parking_status_; }
+
+  void set_parking_status(ParkingStatus type){ parking_status_ = type; }
+
   /**
    * @brief Adjust reference line priority according to actual road conditions
    * @id_to_priority lane id and reference line priority mapping relationship
@@ -251,6 +256,7 @@ class Frame {
   bool rerouting_status_ = false;
   bool pad_rerouting_ = false;
   std::pair<int, bool> current_partitioned_;
+  ParkingStatus parking_status_;
   
   /**
    * the reference line info that the vehicle finally choose to drive on

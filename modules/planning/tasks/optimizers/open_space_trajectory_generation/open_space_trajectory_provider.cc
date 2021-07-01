@@ -110,10 +110,11 @@ Status OpenSpaceTrajectoryProvider::Process() {
   const common::VehicleState vehicle_state = frame_->vehicle_state();
   auto* previous_frame = FrameHistory::Instance()->Latest();
   //NEW add
-  bool current_gear = true;
-  if(vehicle_state.gear() == 2){
-    current_gear = false;
-  }
+//  if(vehicle_state.gear() == 2){
+//    current_gear = false;
+//  }
+  //判断是否是泊出模式
+  bool current_mode = (frame_->local_view().pad_msg->appmode() == 4);
   // Use complete raw trajectory from last frame for stitching purpose
   std::vector<TrajectoryPoint> stitching_trajectory;
   if (!IsVehicleStopDueToFallBack(
@@ -175,7 +176,7 @@ Status OpenSpaceTrajectoryProvider::Process() {
       thread_data_.obstacles_vertices_vec =
           open_space_info.obstacles_vertices_vec();
       thread_data_.XYbounds = open_space_info.ROI_xy_boundary();
-      thread_data_.gear = current_gear;
+      thread_data_.mode = current_mode;
       data_ready_.store(true);
     }
 
@@ -193,6 +194,9 @@ Status OpenSpaceTrajectoryProvider::Process() {
             open_space_info.origin_heading(), open_space_info.origin_point(),
             &end_pose_to_world)) {
       GenerateStopTrajectory(trajectory_data);
+      if(frame_->local_view().pad_msg->appmode() != control::SUMMON_INPARKING){
+        frame_->set_parking_status(planning::SUCCEED);
+      }
       //is_generation_thread_stop_.store(true);
       frame_->mutable_open_space_info()->set_open_space_provider_success(false);
       return Status(ErrorCode::OK, "Vehicle is near to destination");
@@ -237,6 +241,7 @@ Status OpenSpaceTrajectoryProvider::Process() {
       // iteration hybrid astar algorithm which requires start position to be
       // strictly in bound
       if (optimizer_thread_counter > 1000) {
+        frame_->set_parking_status(planning::FAILED);
         return Status(ErrorCode::PLANNING_ERROR,
                       "open_space_optimizer failed too many times");
       }
@@ -271,6 +276,9 @@ Status OpenSpaceTrajectoryProvider::Process() {
     if (IsVehicleNearDestination(vehicle_state, end_pose, rotate_angle,
                                  translate_origin, &end_pose_to_world)) {
       GenerateStopTrajectory(trajectory_data);
+      if(frame_->local_view().pad_msg->appmode() != control::SUMMON_INPARKING){
+        frame_->set_parking_status(planning::SUCCEED);
+      }
       return Status(ErrorCode::OK, "Vehicle is near to destination");
     }
 
@@ -279,7 +287,7 @@ Status OpenSpaceTrajectoryProvider::Process() {
     Status status = open_space_trajectory_optimizer_->Plan(
         stitching_trajectory, end_pose, XYbounds, rotate_angle,
         translate_origin, obstacles_edges_num, obstacles_A, obstacles_b,
-        obstacles_vertices_vec, current_gear,  &time_latency);
+        obstacles_vertices_vec, current_mode,  &time_latency);
     frame_->mutable_open_space_info()->set_time_latency(time_latency);
 
     // If status is OK, update vehicle trajectory;
@@ -307,7 +315,7 @@ void OpenSpaceTrajectoryProvider::GenerateTrajectoryThread() {
           thread_data.XYbounds, thread_data.rotate_angle,
           thread_data.translate_origin, thread_data.obstacles_edges_num,
           thread_data.obstacles_A, thread_data.obstacles_b,
-          thread_data.obstacles_vertices_vec, thread_data.gear,  &time_latency);
+          thread_data.obstacles_vertices_vec, thread_data.mode,  &time_latency);
       frame_->mutable_open_space_info()->set_time_latency(time_latency);
       if (status == Status::OK()) {
         std::lock_guard<std::mutex> lock(open_space_mutex_);

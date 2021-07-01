@@ -44,6 +44,7 @@ Status ReferenceLineEnd::ApplyRule(
   // check
   double remain_s =
       reference_line.Length() - reference_line_info->AdcSlBoundary().end_s();
+//ADEBUG << "REMAIN_S:" << remain_s;
   if (remain_s >
       config_.reference_line_end().min_reference_line_remain_length()) {
     return Status::OK();

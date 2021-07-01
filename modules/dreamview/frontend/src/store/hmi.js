@@ -110,8 +110,7 @@ export default class HMI {
 
     @action update(world) {
         this.enableStartAuto = world.engageAdvice === "READY_TO_ENGAGE";
-        this.enablePause = true;
-        //world.autoDrivingCar.disengageType === "DISENGAGE_NONE";
+        this.enablePause = world.autoDrivingCar.disengageType === "DISENGAGE_NONE";
     }
 
     updateVehicleParam(vehicleParam) {

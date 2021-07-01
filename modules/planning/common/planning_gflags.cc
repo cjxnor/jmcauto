@@ -554,3 +554,9 @@ DEFINE_bool(use_front_axe_center_in_path_planning, false,
             "more agile.");
 
 DEFINE_bool(use_road_boundary_from_map, false, "get road boundary from HD map");
+
+DEFINE_double(safedistance_normal, 200.0,
+              "(unit: meter/sec^2) for open space stand still at destination");
+
+DEFINE_double(safedistance_parking, 0.2,
+              "(unit: meter/sec^2) for open space stand still at destination");

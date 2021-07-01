@@ -211,6 +211,7 @@ class OpenSpaceRoiDecider : public Decider {
   ThreadSafeIndexedObstacles *obstacles_by_frame_;
 
   common::VehicleState vehicle_state_;
+  bool right_summon_ = false;
 };
 
 }  // namespace planning
