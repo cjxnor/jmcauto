@@ -12,56 +12,12 @@ layer {
   }
 }
 layer {
-  name: "focus"
-  type: "Reorg"
+  name: "Conv_0"
+  type: "Convolution"
   bottom: "images"
-  top: "167"
-  reorg_param {
-    stride: 2
-    reverse: false
-  }
-}
-layer {
-  name: "Conv_41"
-  type: "Convolution"
-  bottom: "167"
-  top: "168"
+  top: "179"
   convolution_param {
-    num_output: 32
-    bias_term: true
-    group: 1
-    pad_h: 1
-    pad_w: 1
-    kernel_h: 3
-    kernel_w: 3
-    stride_h: 1
-    stride_w: 1
-    dilation: 1
-  }
-}
-layer {
-  name: "Sigmoid_42"
-  type: "Sigmoid"
-  bottom: "168"
-  top: "169"
-}
-layer {
-  name: "Mul_43"
-  type: "Eltwise"
-  bottom: "168"
-  bottom: "169"
-  top: "170"
-  eltwise_param {
-    operation: PROD
-  }
-}
-layer {
-  name: "Conv_44"
-  type: "Convolution"
-  bottom: "170"
-  top: "171"
-  convolution_param {
-    num_output: 64
+    num_output: 48
     bias_term: true
     group: 1
     pad_h: 1
@@ -74,28 +30,62 @@ layer {
   }
 }
 layer {
-  name: "Sigmoid_45"
+  name: "Sigmoid_1"
   type: "Sigmoid"
-  bottom: "171"
-  top: "172"
+  bottom: "179"
+  top: "180"
 }
 layer {
-  name: "Mul_46"
+  name: "Mul_2"
   type: "Eltwise"
-  bottom: "171"
-  bottom: "172"
-  top: "173"
+  bottom: "179"
+  bottom: "180"
+  top: "181"
   eltwise_param {
     operation: PROD
   }
 }
 layer {
-  name: "Conv_47"
+  name: "Conv_3"
   type: "Convolution"
-  bottom: "173"
-  top: "174"
+  bottom: "181"
+  top: "182"
   convolution_param {
-    num_output: 32
+    num_output: 96
+    bias_term: true
+    group: 1
+    pad_h: 1
+    pad_w: 1
+    kernel_h: 3
+    kernel_w: 3
+    stride_h: 2
+    stride_w: 2
+    dilation: 1
+  }
+}
+layer {
+  name: "Sigmoid_4"
+  type: "Sigmoid"
+  bottom: "182"
+  top: "183"
+}
+layer {
+  name: "Mul_5"
+  type: "Eltwise"
+  bottom: "182"
+  bottom: "183"
+  top: "184"
+  eltwise_param {
+    operation: PROD
+  }
+}
+layer {
+  name: "Conv_6"
+  type: "Convolution"
+  bottom: "184"
+  top: "185"
+  convolution_param {
+    num_output: 48
     bias_term: true
     group: 1
     pad_h: 0
@@ -108,28 +98,486 @@ layer {
   }
 }
 layer {
-  name: "Sigmoid_48"
+  name: "Sigmoid_7"
   type: "Sigmoid"
-  bottom: "174"
-  top: "175"
+  bottom: "185"
+  top: "186"
 }
 layer {
-  name: "Mul_49"
+  name: "Mul_8"
   type: "Eltwise"
-  bottom: "174"
-  bottom: "175"
-  top: "176"
+  bottom: "185"
+  bottom: "186"
+  top: "187"
   eltwise_param {
     operation: PROD
   }
 }
 layer {
+  name: "Conv_9"
+  type: "Convolution"
+  bottom: "187"
+  top: "188"
+  convolution_param {
+    num_output: 48
+    bias_term: true
+    group: 1
+    pad_h: 0
+    pad_w: 0
+    kernel_h: 1
+    kernel_w: 1
+    stride_h: 1
+    stride_w: 1
+    dilation: 1
+  }
+}
+layer {
+  name: "Sigmoid_10"
+  type: "Sigmoid"
+  bottom: "188"
+  top: "189"
+}
+layer {
+  name: "Mul_11"
+  type: "Eltwise"
+  bottom: "188"
+  bottom: "189"
+  top: "190"
+  eltwise_param {
+    operation: PROD
+  }
+}
+layer {
+  name: "Conv_12"
+  type: "Convolution"
+  bottom: "190"
+  top: "191"
+  convolution_param {
+    num_output: 48
+    bias_term: true
+    group: 1
+    pad_h: 1
+    pad_w: 1
+    kernel_h: 3
+    kernel_w: 3
+    stride_h: 1
+    stride_w: 1
+    dilation: 1
+  }
+}
+layer {
+  name: "Sigmoid_13"
+  type: "Sigmoid"
+  bottom: "191"
+  top: "192"
+}
+layer {
+  name: "Mul_14"
+  type: "Eltwise"
+  bottom: "191"
+  bottom: "192"
+  top: "193"
+  eltwise_param {
+    operation: PROD
+  }
+}
+layer {
+  name: "Add_15"
+  type: "Eltwise"
+  bottom: "187"
+  bottom: "193"
+  top: "194"
+  eltwise_param {
+    operation: SUM
+  }
+}
+layer {
+  name: "Conv_16"
+  type: "Convolution"
+  bottom: "194"
+  top: "195"
+  convolution_param {
+    num_output: 48
+    bias_term: true
+    group: 1
+    pad_h: 0
+    pad_w: 0
+    kernel_h: 1
+    kernel_w: 1
+    stride_h: 1
+    stride_w: 1
+    dilation: 1
+  }
+}
+layer {
+  name: "Sigmoid_17"
+  type: "Sigmoid"
+  bottom: "195"
+  top: "196"
+}
+layer {
+  name: "Mul_18"
+  type: "Eltwise"
+  bottom: "195"
+  bottom: "196"
+  top: "197"
+  eltwise_param {
+    operation: PROD
+  }
+}
+layer {
+  name: "Conv_19"
+  type: "Convolution"
+  bottom: "197"
+  top: "198"
+  convolution_param {
+    num_output: 48
+    bias_term: true
+    group: 1
+    pad_h: 1
+    pad_w: 1
+    kernel_h: 3
+    kernel_w: 3
+    stride_h: 1
+    stride_w: 1
+    dilation: 1
+  }
+}
+layer {
+  name: "Sigmoid_20"
+  type: "Sigmoid"
+  bottom: "198"
+  top: "199"
+}
+layer {
+  name: "Mul_21"
+  type: "Eltwise"
+  bottom: "198"
+  bottom: "199"
+  top: "200"
+  eltwise_param {
+    operation: PROD
+  }
+}
+layer {
+  name: "Add_22"
+  type: "Eltwise"
+  bottom: "194"
+  bottom: "200"
+  top: "201"
+  eltwise_param {
+    operation: SUM
+  }
+}
+layer {
+  name: "Conv_23"
+  type: "Convolution"
+  bottom: "184"
+  top: "202"
+  convolution_param {
+    num_output: 48
+    bias_term: true
+    group: 1
+    pad_h: 0
+    pad_w: 0
+    kernel_h: 1
+    kernel_w: 1
+    stride_h: 1
+    stride_w: 1
+    dilation: 1
+  }
+}
+layer {
+  name: "Sigmoid_24"
+  type: "Sigmoid"
+  bottom: "202"
+  top: "203"
+}
+layer {
+  name: "Mul_25"
+  type: "Eltwise"
+  bottom: "202"
+  bottom: "203"
+  top: "204"
+  eltwise_param {
+    operation: PROD
+  }
+}
+layer {
+  name: "Concat_26"
+  type: "Concat"
+  bottom: "201"
+  bottom: "204"
+  top: "205"
+  concat_param {
+    axis: 1
+  }
+}
+layer {
+  name: "Conv_27"
+  type: "Convolution"
+  bottom: "205"
+  top: "206"
+  convolution_param {
+    num_output: 96
+    bias_term: true
+    group: 1
+    pad_h: 0
+    pad_w: 0
+    kernel_h: 1
+    kernel_w: 1
+    stride_h: 1
+    stride_w: 1
+    dilation: 1
+  }
+}
+layer {
+  name: "Sigmoid_28"
+  type: "Sigmoid"
+  bottom: "206"
+  top: "207"
+}
+layer {
+  name: "Mul_29"
+  type: "Eltwise"
+  bottom: "206"
+  bottom: "207"
+  top: "208"
+  eltwise_param {
+    operation: PROD
+  }
+}
+layer {
+  name: "Conv_30"
+  type: "Convolution"
+  bottom: "208"
+  top: "209"
+  convolution_param {
+    num_output: 192
+    bias_term: true
+    group: 1
+    pad_h: 1
+    pad_w: 1
+    kernel_h: 3
+    kernel_w: 3
+    stride_h: 2
+    stride_w: 2
+    dilation: 1
+  }
+}
+layer {
+  name: "Sigmoid_31"
+  type: "Sigmoid"
+  bottom: "209"
+  top: "210"
+}
+layer {
+  name: "Mul_32"
+  type: "Eltwise"
+  bottom: "209"
+  bottom: "210"
+  top: "211"
+  eltwise_param {
+    operation: PROD
+  }
+}
+layer {
+  name: "Conv_33"
+  type: "Convolution"
+  bottom: "211"
+  top: "212"
+  convolution_param {
+    num_output: 96
+    bias_term: true
+    group: 1
+    pad_h: 0
+    pad_w: 0
+    kernel_h: 1
+    kernel_w: 1
+    stride_h: 1
+    stride_w: 1
+    dilation: 1
+  }
+}
+layer {
+  name: "Sigmoid_34"
+  type: "Sigmoid"
+  bottom: "212"
+  top: "213"
+}
+layer {
+  name: "Mul_35"
+  type: "Eltwise"
+  bottom: "212"
+  bottom: "213"
+  top: "214"
+  eltwise_param {
+    operation: PROD
+  }
+}
+layer {
+  name: "Conv_36"
+  type: "Convolution"
+  bottom: "214"
+  top: "215"
+  convolution_param {
+    num_output: 96
+    bias_term: true
+    group: 1
+    pad_h: 0
+    pad_w: 0
+    kernel_h: 1
+    kernel_w: 1
+    stride_h: 1
+    stride_w: 1
+    dilation: 1
+  }
+}
+layer {
+  name: "Sigmoid_37"
+  type: "Sigmoid"
+  bottom: "215"
+  top: "216"
+}
+layer {
+  name: "Mul_38"
+  type: "Eltwise"
+  bottom: "215"
+  bottom: "216"
+  top: "217"
+  eltwise_param {
+    operation: PROD
+  }
+}
+layer {
+  name: "Conv_39"
+  type: "Convolution"
+  bottom: "217"
+  top: "218"
+  convolution_param {
+    num_output: 96
+    bias_term: true
+    group: 1
+    pad_h: 1
+    pad_w: 1
+    kernel_h: 3
+    kernel_w: 3
+    stride_h: 1
+    stride_w: 1
+    dilation: 1
+  }
+}
+layer {
+  name: "Sigmoid_40"
+  type: "Sigmoid"
+  bottom: "218"
+  top: "219"
+}
+layer {
+  name: "Mul_41"
+  type: "Eltwise"
+  bottom: "218"
+  bottom: "219"
+  top: "220"
+  eltwise_param {
+    operation: PROD
+  }
+}
+layer {
+  name: "Add_42"
+  type: "Eltwise"
+  bottom: "214"
+  bottom: "220"
+  top: "221"
+  eltwise_param {
+    operation: SUM
+  }
+}
+layer {
+  name: "Conv_43"
+  type: "Convolution"
+  bottom: "221"
+  top: "222"
+  convolution_param {
+    num_output: 96
+    bias_term: true
+    group: 1
+    pad_h: 0
+    pad_w: 0
+    kernel_h: 1
+    kernel_w: 1
+    stride_h: 1
+    stride_w: 1
+    dilation: 1
+  }
+}
+layer {
+  name: "Sigmoid_44"
+  type: "Sigmoid"
+  bottom: "222"
+  top: "223"
+}
+layer {
+  name: "Mul_45"
+  type: "Eltwise"
+  bottom: "222"
+  bottom: "223"
+  top: "224"
+  eltwise_param {
+    operation: PROD
+  }
+}
+layer {
+  name: "Conv_46"
+  type: "Convolution"
+  bottom: "224"
+  top: "225"
+  convolution_param {
+    num_output: 96
+    bias_term: true
+    group: 1
+    pad_h: 1
+    pad_w: 1
+    kernel_h: 3
+    kernel_w: 3
+    stride_h: 1
+    stride_w: 1
+    dilation: 1
+  }
+}
+layer {
+  name: "Sigmoid_47"
+  type: "Sigmoid"
+  bottom: "225"
+  top: "226"
+}
+layer {
+  name: "Mul_48"
+  type: "Eltwise"
+  bottom: "225"
+  bottom: "226"
+  top: "227"
+  eltwise_param {
+    operation: PROD
+  }
+}
+layer {
+  name: "Add_49"
+  type: "Eltwise"
+  bottom: "221"
+  bottom: "227"
+  top: "228"
+  eltwise_param {
+    operation: SUM
+  }
+}
+layer {
   name: "Conv_50"
   type: "Convolution"
-  bottom: "176"
-  top: "177"
+  bottom: "228"
+  top: "229"
   convolution_param {
-    num_output: 32
+    num_output: 96
     bias_term: true
     group: 1
     pad_h: 0
@@ -144,15 +592,15 @@ layer {
 layer {
   name: "Sigmoid_51"
   type: "Sigmoid"
-  bottom: "177"
-  top: "178"
+  bottom: "229"
+  top: "230"
 }
 layer {
   name: "Mul_52"
   type: "Eltwise"
-  bottom: "177"
-  bottom: "178"
-  top: "179"
+  bottom: "229"
+  bottom: "230"
+  top: "231"
   eltwise_param {
     operation: PROD
   }
@@ -160,10 +608,10 @@ layer {
 layer {
   name: "Conv_53"
   type: "Convolution"
-  bottom: "179"
-  top: "180"
+  bottom: "231"
+  top: "232"
   convolution_param {
-    num_output: 32
+    num_output: 96
     bias_term: true
     group: 1
     pad_h: 1
@@ -178,15 +626,15 @@ layer {
 layer {
   name: "Sigmoid_54"
   type: "Sigmoid"
-  bottom: "180"
-  top: "181"
+  bottom: "232"
+  top: "233"
 }
 layer {
   name: "Mul_55"
   type: "Eltwise"
-  bottom: "180"
-  bottom: "181"
-  top: "182"
+  bottom: "232"
+  bottom: "233"
+  top: "234"
   eltwise_param {
     operation: PROD
   }
@@ -194,9 +642,9 @@ layer {
 layer {
   name: "Add_56"
   type: "Eltwise"
-  bottom: "176"
-  bottom: "182"
-  top: "183"
+  bottom: "228"
+  bottom: "234"
+  top: "235"
   eltwise_param {
     operation: SUM
   }
@@ -204,10 +652,10 @@ layer {
 layer {
   name: "Conv_57"
   type: "Convolution"
-  bottom: "173"
-  top: "184"
+  bottom: "235"
+  top: "236"
   convolution_param {
-    num_output: 32
+    num_output: 96
     bias_term: true
     group: 1
     pad_h: 0
@@ -222,36 +670,70 @@ layer {
 layer {
   name: "Sigmoid_58"
   type: "Sigmoid"
-  bottom: "184"
-  top: "185"
+  bottom: "236"
+  top: "237"
 }
 layer {
   name: "Mul_59"
   type: "Eltwise"
-  bottom: "184"
-  bottom: "185"
-  top: "186"
+  bottom: "236"
+  bottom: "237"
+  top: "238"
   eltwise_param {
     operation: PROD
   }
 }
 layer {
-  name: "Concat_60"
-  type: "Concat"
-  bottom: "183"
-  bottom: "186"
-  top: "187"
-  concat_param {
-    axis: 1
+  name: "Conv_60"
+  type: "Convolution"
+  bottom: "238"
+  top: "239"
+  convolution_param {
+    num_output: 96
+    bias_term: true
+    group: 1
+    pad_h: 1
+    pad_w: 1
+    kernel_h: 3
+    kernel_w: 3
+    stride_h: 1
+    stride_w: 1
+    dilation: 1
   }
 }
 layer {
-  name: "Conv_61"
+  name: "Sigmoid_61"
+  type: "Sigmoid"
+  bottom: "239"
+  top: "240"
+}
+layer {
+  name: "Mul_62"
+  type: "Eltwise"
+  bottom: "239"
+  bottom: "240"
+  top: "241"
+  eltwise_param {
+    operation: PROD
+  }
+}
+layer {
+  name: "Add_63"
+  type: "Eltwise"
+  bottom: "235"
+  bottom: "241"
+  top: "242"
+  eltwise_param {
+    operation: SUM
+  }
+}
+layer {
+  name: "Conv_64"
   type: "Convolution"
-  bottom: "187"
-  top: "188"
+  bottom: "242"
+  top: "243"
   convolution_param {
-    num_output: 64
+    num_output: 96
     bias_term: true
     group: 1
     pad_h: 0
@@ -264,28 +746,228 @@ layer {
   }
 }
 layer {
-  name: "Sigmoid_62"
+  name: "Sigmoid_65"
   type: "Sigmoid"
-  bottom: "188"
-  top: "189"
+  bottom: "243"
+  top: "244"
 }
 layer {
-  name: "Mul_63"
+  name: "Mul_66"
   type: "Eltwise"
-  bottom: "188"
-  bottom: "189"
-  top: "190"
+  bottom: "243"
+  bottom: "244"
+  top: "245"
   eltwise_param {
     operation: PROD
   }
 }
 layer {
-  name: "Conv_64"
+  name: "Conv_67"
   type: "Convolution"
-  bottom: "190"
-  top: "191"
+  bottom: "245"
+  top: "246"
   convolution_param {
-    num_output: 128
+    num_output: 96
+    bias_term: true
+    group: 1
+    pad_h: 1
+    pad_w: 1
+    kernel_h: 3
+    kernel_w: 3
+    stride_h: 1
+    stride_w: 1
+    dilation: 1
+  }
+}
+layer {
+  name: "Sigmoid_68"
+  type: "Sigmoid"
+  bottom: "246"
+  top: "247"
+}
+layer {
+  name: "Mul_69"
+  type: "Eltwise"
+  bottom: "246"
+  bottom: "247"
+  top: "248"
+  eltwise_param {
+    operation: PROD
+  }
+}
+layer {
+  name: "Add_70"
+  type: "Eltwise"
+  bottom: "242"
+  bottom: "248"
+  top: "249"
+  eltwise_param {
+    operation: SUM
+  }
+}
+layer {
+  name: "Conv_71"
+  type: "Convolution"
+  bottom: "249"
+  top: "250"
+  convolution_param {
+    num_output: 96
+    bias_term: true
+    group: 1
+    pad_h: 0
+    pad_w: 0
+    kernel_h: 1
+    kernel_w: 1
+    stride_h: 1
+    stride_w: 1
+    dilation: 1
+  }
+}
+layer {
+  name: "Sigmoid_72"
+  type: "Sigmoid"
+  bottom: "250"
+  top: "251"
+}
+layer {
+  name: "Mul_73"
+  type: "Eltwise"
+  bottom: "250"
+  bottom: "251"
+  top: "252"
+  eltwise_param {
+    operation: PROD
+  }
+}
+layer {
+  name: "Conv_74"
+  type: "Convolution"
+  bottom: "252"
+  top: "253"
+  convolution_param {
+    num_output: 96
+    bias_term: true
+    group: 1
+    pad_h: 1
+    pad_w: 1
+    kernel_h: 3
+    kernel_w: 3
+    stride_h: 1
+    stride_w: 1
+    dilation: 1
+  }
+}
+layer {
+  name: "Sigmoid_75"
+  type: "Sigmoid"
+  bottom: "253"
+  top: "254"
+}
+layer {
+  name: "Mul_76"
+  type: "Eltwise"
+  bottom: "253"
+  bottom: "254"
+  top: "255"
+  eltwise_param {
+    operation: PROD
+  }
+}
+layer {
+  name: "Add_77"
+  type: "Eltwise"
+  bottom: "249"
+  bottom: "255"
+  top: "256"
+  eltwise_param {
+    operation: SUM
+  }
+}
+layer {
+  name: "Conv_78"
+  type: "Convolution"
+  bottom: "211"
+  top: "257"
+  convolution_param {
+    num_output: 96
+    bias_term: true
+    group: 1
+    pad_h: 0
+    pad_w: 0
+    kernel_h: 1
+    kernel_w: 1
+    stride_h: 1
+    stride_w: 1
+    dilation: 1
+  }
+}
+layer {
+  name: "Sigmoid_79"
+  type: "Sigmoid"
+  bottom: "257"
+  top: "258"
+}
+layer {
+  name: "Mul_80"
+  type: "Eltwise"
+  bottom: "257"
+  bottom: "258"
+  top: "259"
+  eltwise_param {
+    operation: PROD
+  }
+}
+layer {
+  name: "Concat_81"
+  type: "Concat"
+  bottom: "256"
+  bottom: "259"
+  top: "260"
+  concat_param {
+    axis: 1
+  }
+}
+layer {
+  name: "Conv_82"
+  type: "Convolution"
+  bottom: "260"
+  top: "261"
+  convolution_param {
+    num_output: 192
+    bias_term: true
+    group: 1
+    pad_h: 0
+    pad_w: 0
+    kernel_h: 1
+    kernel_w: 1
+    stride_h: 1
+    stride_w: 1
+    dilation: 1
+  }
+}
+layer {
+  name: "Sigmoid_83"
+  type: "Sigmoid"
+  bottom: "261"
+  top: "262"
+}
+layer {
+  name: "Mul_84"
+  type: "Eltwise"
+  bottom: "261"
+  bottom: "262"
+  top: "263"
+  eltwise_param {
+    operation: PROD
+  }
+}
+layer {
+  name: "Conv_85"
+  type: "Convolution"
+  bottom: "263"
+  top: "264"
+  convolution_param {
+    num_output: 384
     bias_term: true
     group: 1
     pad_h: 1
@@ -298,28 +980,28 @@ layer {
   }
 }
 layer {
-  name: "Sigmoid_65"
+  name: "Sigmoid_86"
   type: "Sigmoid"
-  bottom: "191"
-  top: "192"
+  bottom: "264"
+  top: "265"
 }
 layer {
-  name: "Mul_66"
+  name: "Mul_87"
   type: "Eltwise"
-  bottom: "191"
-  bottom: "192"
-  top: "193"
+  bottom: "264"
+  bottom: "265"
+  top: "266"
   eltwise_param {
     operation: PROD
   }
 }
 layer {
-  name: "Conv_67"
+  name: "Conv_88"
   type: "Convolution"
-  bottom: "193"
-  top: "194"
+  bottom: "266"
+  top: "267"
   convolution_param {
-    num_output: 64
+    num_output: 192
     bias_term: true
     group: 1
     pad_h: 0
@@ -332,262 +1014,28 @@ layer {
   }
 }
 layer {
-  name: "Sigmoid_68"
+  name: "Sigmoid_89"
   type: "Sigmoid"
-  bottom: "194"
-  top: "195"
+  bottom: "267"
+  top: "268"
 }
 layer {
-  name: "Mul_69"
+  name: "Mul_90"
   type: "Eltwise"
-  bottom: "194"
-  bottom: "195"
-  top: "196"
+  bottom: "267"
+  bottom: "268"
+  top: "269"
   eltwise_param {
     operation: PROD
-  }
-}
-layer {
-  name: "Conv_70"
-  type: "Convolution"
-  bottom: "196"
-  top: "197"
-  convolution_param {
-    num_output: 64
-    bias_term: true
-    group: 1
-    pad_h: 0
-    pad_w: 0
-    kernel_h: 1
-    kernel_w: 1
-    stride_h: 1
-    stride_w: 1
-    dilation: 1
-  }
-}
-layer {
-  name: "Sigmoid_71"
-  type: "Sigmoid"
-  bottom: "197"
-  top: "198"
-}
-layer {
-  name: "Mul_72"
-  type: "Eltwise"
-  bottom: "197"
-  bottom: "198"
-  top: "199"
-  eltwise_param {
-    operation: PROD
-  }
-}
-layer {
-  name: "Conv_73"
-  type: "Convolution"
-  bottom: "199"
-  top: "200"
-  convolution_param {
-    num_output: 64
-    bias_term: true
-    group: 1
-    pad_h: 1
-    pad_w: 1
-    kernel_h: 3
-    kernel_w: 3
-    stride_h: 1
-    stride_w: 1
-    dilation: 1
-  }
-}
-layer {
-  name: "Sigmoid_74"
-  type: "Sigmoid"
-  bottom: "200"
-  top: "201"
-}
-layer {
-  name: "Mul_75"
-  type: "Eltwise"
-  bottom: "200"
-  bottom: "201"
-  top: "202"
-  eltwise_param {
-    operation: PROD
-  }
-}
-layer {
-  name: "Add_76"
-  type: "Eltwise"
-  bottom: "196"
-  bottom: "202"
-  top: "203"
-  eltwise_param {
-    operation: SUM
-  }
-}
-layer {
-  name: "Conv_77"
-  type: "Convolution"
-  bottom: "203"
-  top: "204"
-  convolution_param {
-    num_output: 64
-    bias_term: true
-    group: 1
-    pad_h: 0
-    pad_w: 0
-    kernel_h: 1
-    kernel_w: 1
-    stride_h: 1
-    stride_w: 1
-    dilation: 1
-  }
-}
-layer {
-  name: "Sigmoid_78"
-  type: "Sigmoid"
-  bottom: "204"
-  top: "205"
-}
-layer {
-  name: "Mul_79"
-  type: "Eltwise"
-  bottom: "204"
-  bottom: "205"
-  top: "206"
-  eltwise_param {
-    operation: PROD
-  }
-}
-layer {
-  name: "Conv_80"
-  type: "Convolution"
-  bottom: "206"
-  top: "207"
-  convolution_param {
-    num_output: 64
-    bias_term: true
-    group: 1
-    pad_h: 1
-    pad_w: 1
-    kernel_h: 3
-    kernel_w: 3
-    stride_h: 1
-    stride_w: 1
-    dilation: 1
-  }
-}
-layer {
-  name: "Sigmoid_81"
-  type: "Sigmoid"
-  bottom: "207"
-  top: "208"
-}
-layer {
-  name: "Mul_82"
-  type: "Eltwise"
-  bottom: "207"
-  bottom: "208"
-  top: "209"
-  eltwise_param {
-    operation: PROD
-  }
-}
-layer {
-  name: "Add_83"
-  type: "Eltwise"
-  bottom: "203"
-  bottom: "209"
-  top: "210"
-  eltwise_param {
-    operation: SUM
-  }
-}
-layer {
-  name: "Conv_84"
-  type: "Convolution"
-  bottom: "210"
-  top: "211"
-  convolution_param {
-    num_output: 64
-    bias_term: true
-    group: 1
-    pad_h: 0
-    pad_w: 0
-    kernel_h: 1
-    kernel_w: 1
-    stride_h: 1
-    stride_w: 1
-    dilation: 1
-  }
-}
-layer {
-  name: "Sigmoid_85"
-  type: "Sigmoid"
-  bottom: "211"
-  top: "212"
-}
-layer {
-  name: "Mul_86"
-  type: "Eltwise"
-  bottom: "211"
-  bottom: "212"
-  top: "213"
-  eltwise_param {
-    operation: PROD
-  }
-}
-layer {
-  name: "Conv_87"
-  type: "Convolution"
-  bottom: "213"
-  top: "214"
-  convolution_param {
-    num_output: 64
-    bias_term: true
-    group: 1
-    pad_h: 1
-    pad_w: 1
-    kernel_h: 3
-    kernel_w: 3
-    stride_h: 1
-    stride_w: 1
-    dilation: 1
-  }
-}
-layer {
-  name: "Sigmoid_88"
-  type: "Sigmoid"
-  bottom: "214"
-  top: "215"
-}
-layer {
-  name: "Mul_89"
-  type: "Eltwise"
-  bottom: "214"
-  bottom: "215"
-  top: "216"
-  eltwise_param {
-    operation: PROD
-  }
-}
-layer {
-  name: "Add_90"
-  type: "Eltwise"
-  bottom: "210"
-  bottom: "216"
-  top: "217"
-  eltwise_param {
-    operation: SUM
   }
 }
 layer {
   name: "Conv_91"
   type: "Convolution"
-  bottom: "193"
-  top: "218"
+  bottom: "269"
+  top: "270"
   convolution_param {
-    num_output: 64
+    num_output: 192
     bias_term: true
     group: 1
     pad_h: 0
@@ -602,36 +1050,70 @@ layer {
 layer {
   name: "Sigmoid_92"
   type: "Sigmoid"
-  bottom: "218"
-  top: "219"
+  bottom: "270"
+  top: "271"
 }
 layer {
   name: "Mul_93"
   type: "Eltwise"
-  bottom: "218"
-  bottom: "219"
-  top: "220"
+  bottom: "270"
+  bottom: "271"
+  top: "272"
   eltwise_param {
     operation: PROD
   }
 }
 layer {
-  name: "Concat_94"
-  type: "Concat"
-  bottom: "217"
-  bottom: "220"
-  top: "221"
-  concat_param {
-    axis: 1
+  name: "Conv_94"
+  type: "Convolution"
+  bottom: "272"
+  top: "273"
+  convolution_param {
+    num_output: 192
+    bias_term: true
+    group: 1
+    pad_h: 1
+    pad_w: 1
+    kernel_h: 3
+    kernel_w: 3
+    stride_h: 1
+    stride_w: 1
+    dilation: 1
   }
 }
 layer {
-  name: "Conv_95"
+  name: "Sigmoid_95"
+  type: "Sigmoid"
+  bottom: "273"
+  top: "274"
+}
+layer {
+  name: "Mul_96"
+  type: "Eltwise"
+  bottom: "273"
+  bottom: "274"
+  top: "275"
+  eltwise_param {
+    operation: PROD
+  }
+}
+layer {
+  name: "Add_97"
+  type: "Eltwise"
+  bottom: "269"
+  bottom: "275"
+  top: "276"
+  eltwise_param {
+    operation: SUM
+  }
+}
+layer {
+  name: "Conv_98"
   type: "Convolution"
-  bottom: "221"
-  top: "222"
+  bottom: "276"
+  top: "277"
   convolution_param {
-    num_output: 128
+    num_output: 192
     bias_term: true
     group: 1
     pad_h: 0
@@ -644,51 +1126,17 @@ layer {
   }
 }
 layer {
-  name: "Sigmoid_96"
-  type: "Sigmoid"
-  bottom: "222"
-  top: "223"
-}
-layer {
-  name: "Mul_97"
-  type: "Eltwise"
-  bottom: "222"
-  bottom: "223"
-  top: "224"
-  eltwise_param {
-    operation: PROD
-  }
-}
-layer {
-  name: "Conv_98"
-  type: "Convolution"
-  bottom: "224"
-  top: "225"
-  convolution_param {
-    num_output: 256
-    bias_term: true
-    group: 1
-    pad_h: 1
-    pad_w: 1
-    kernel_h: 3
-    kernel_w: 3
-    stride_h: 2
-    stride_w: 2
-    dilation: 1
-  }
-}
-layer {
   name: "Sigmoid_99"
   type: "Sigmoid"
-  bottom: "225"
-  top: "226"
+  bottom: "277"
+  top: "278"
 }
 layer {
   name: "Mul_100"
   type: "Eltwise"
-  bottom: "225"
-  bottom: "226"
-  top: "227"
+  bottom: "277"
+  bottom: "278"
+  top: "279"
   eltwise_param {
     operation: PROD
   }
@@ -696,16 +1144,16 @@ layer {
 layer {
   name: "Conv_101"
   type: "Convolution"
-  bottom: "227"
-  top: "228"
+  bottom: "279"
+  top: "280"
   convolution_param {
-    num_output: 128
+    num_output: 192
     bias_term: true
     group: 1
-    pad_h: 0
-    pad_w: 0
-    kernel_h: 1
-    kernel_w: 1
+    pad_h: 1
+    pad_w: 1
+    kernel_h: 3
+    kernel_w: 3
     stride_h: 1
     stride_w: 1
     dilation: 1
@@ -714,26 +1162,36 @@ layer {
 layer {
   name: "Sigmoid_102"
   type: "Sigmoid"
-  bottom: "228"
-  top: "229"
+  bottom: "280"
+  top: "281"
 }
 layer {
   name: "Mul_103"
   type: "Eltwise"
-  bottom: "228"
-  bottom: "229"
-  top: "230"
+  bottom: "280"
+  bottom: "281"
+  top: "282"
   eltwise_param {
     operation: PROD
   }
 }
 layer {
-  name: "Conv_104"
+  name: "Add_104"
+  type: "Eltwise"
+  bottom: "276"
+  bottom: "282"
+  top: "283"
+  eltwise_param {
+    operation: SUM
+  }
+}
+layer {
+  name: "Conv_105"
   type: "Convolution"
-  bottom: "230"
-  top: "231"
+  bottom: "283"
+  top: "284"
   convolution_param {
-    num_output: 128
+    num_output: 192
     bias_term: true
     group: 1
     pad_h: 0
@@ -746,28 +1204,28 @@ layer {
   }
 }
 layer {
-  name: "Sigmoid_105"
+  name: "Sigmoid_106"
   type: "Sigmoid"
-  bottom: "231"
-  top: "232"
+  bottom: "284"
+  top: "285"
 }
 layer {
-  name: "Mul_106"
+  name: "Mul_107"
   type: "Eltwise"
-  bottom: "231"
-  bottom: "232"
-  top: "233"
+  bottom: "284"
+  bottom: "285"
+  top: "286"
   eltwise_param {
     operation: PROD
   }
 }
 layer {
-  name: "Conv_107"
+  name: "Conv_108"
   type: "Convolution"
-  bottom: "233"
-  top: "234"
+  bottom: "286"
+  top: "287"
   convolution_param {
-    num_output: 128
+    num_output: 192
     bias_term: true
     group: 1
     pad_h: 1
@@ -780,38 +1238,38 @@ layer {
   }
 }
 layer {
-  name: "Sigmoid_108"
+  name: "Sigmoid_109"
   type: "Sigmoid"
-  bottom: "234"
-  top: "235"
+  bottom: "287"
+  top: "288"
 }
 layer {
-  name: "Mul_109"
+  name: "Mul_110"
   type: "Eltwise"
-  bottom: "234"
-  bottom: "235"
-  top: "236"
+  bottom: "287"
+  bottom: "288"
+  top: "289"
   eltwise_param {
     operation: PROD
   }
 }
 layer {
-  name: "Add_110"
+  name: "Add_111"
   type: "Eltwise"
-  bottom: "230"
-  bottom: "236"
-  top: "237"
+  bottom: "283"
+  bottom: "289"
+  top: "290"
   eltwise_param {
     operation: SUM
   }
 }
 layer {
-  name: "Conv_111"
+  name: "Conv_112"
   type: "Convolution"
-  bottom: "237"
-  top: "238"
+  bottom: "290"
+  top: "291"
   convolution_param {
-    num_output: 128
+    num_output: 192
     bias_term: true
     group: 1
     pad_h: 0
@@ -824,28 +1282,28 @@ layer {
   }
 }
 layer {
-  name: "Sigmoid_112"
+  name: "Sigmoid_113"
   type: "Sigmoid"
-  bottom: "238"
-  top: "239"
+  bottom: "291"
+  top: "292"
 }
 layer {
-  name: "Mul_113"
+  name: "Mul_114"
   type: "Eltwise"
-  bottom: "238"
-  bottom: "239"
-  top: "240"
+  bottom: "291"
+  bottom: "292"
+  top: "293"
   eltwise_param {
     operation: PROD
   }
 }
 layer {
-  name: "Conv_114"
+  name: "Conv_115"
   type: "Convolution"
-  bottom: "240"
-  top: "241"
+  bottom: "293"
+  top: "294"
   convolution_param {
-    num_output: 128
+    num_output: 192
     bias_term: true
     group: 1
     pad_h: 1
@@ -858,38 +1316,38 @@ layer {
   }
 }
 layer {
-  name: "Sigmoid_115"
+  name: "Sigmoid_116"
   type: "Sigmoid"
-  bottom: "241"
-  top: "242"
+  bottom: "294"
+  top: "295"
 }
 layer {
-  name: "Mul_116"
+  name: "Mul_117"
   type: "Eltwise"
-  bottom: "241"
-  bottom: "242"
-  top: "243"
+  bottom: "294"
+  bottom: "295"
+  top: "296"
   eltwise_param {
     operation: PROD
   }
 }
 layer {
-  name: "Add_117"
+  name: "Add_118"
   type: "Eltwise"
-  bottom: "237"
-  bottom: "243"
-  top: "244"
+  bottom: "290"
+  bottom: "296"
+  top: "297"
   eltwise_param {
     operation: SUM
   }
 }
 layer {
-  name: "Conv_118"
+  name: "Conv_119"
   type: "Convolution"
-  bottom: "244"
-  top: "245"
+  bottom: "297"
+  top: "298"
   convolution_param {
-    num_output: 128
+    num_output: 192
     bias_term: true
     group: 1
     pad_h: 0
@@ -902,28 +1360,28 @@ layer {
   }
 }
 layer {
-  name: "Sigmoid_119"
+  name: "Sigmoid_120"
   type: "Sigmoid"
-  bottom: "245"
-  top: "246"
+  bottom: "298"
+  top: "299"
 }
 layer {
-  name: "Mul_120"
+  name: "Mul_121"
   type: "Eltwise"
-  bottom: "245"
-  bottom: "246"
-  top: "247"
+  bottom: "298"
+  bottom: "299"
+  top: "300"
   eltwise_param {
     operation: PROD
   }
 }
 layer {
-  name: "Conv_121"
+  name: "Conv_122"
   type: "Convolution"
-  bottom: "247"
-  top: "248"
+  bottom: "300"
+  top: "301"
   convolution_param {
-    num_output: 128
+    num_output: 192
     bias_term: true
     group: 1
     pad_h: 1
@@ -936,38 +1394,38 @@ layer {
   }
 }
 layer {
-  name: "Sigmoid_122"
+  name: "Sigmoid_123"
   type: "Sigmoid"
-  bottom: "248"
-  top: "249"
+  bottom: "301"
+  top: "302"
 }
 layer {
-  name: "Mul_123"
+  name: "Mul_124"
   type: "Eltwise"
-  bottom: "248"
-  bottom: "249"
-  top: "250"
+  bottom: "301"
+  bottom: "302"
+  top: "303"
   eltwise_param {
     operation: PROD
   }
 }
 layer {
-  name: "Add_124"
+  name: "Add_125"
   type: "Eltwise"
-  bottom: "244"
-  bottom: "250"
-  top: "251"
+  bottom: "297"
+  bottom: "303"
+  top: "304"
   eltwise_param {
     operation: SUM
   }
 }
 layer {
-  name: "Conv_125"
+  name: "Conv_126"
   type: "Convolution"
-  bottom: "227"
-  top: "252"
+  bottom: "304"
+  top: "305"
   convolution_param {
-    num_output: 128
+    num_output: 192
     bias_term: true
     group: 1
     pad_h: 0
@@ -980,44 +1438,34 @@ layer {
   }
 }
 layer {
-  name: "Sigmoid_126"
+  name: "Sigmoid_127"
   type: "Sigmoid"
-  bottom: "252"
-  top: "253"
+  bottom: "305"
+  top: "306"
 }
 layer {
-  name: "Mul_127"
+  name: "Mul_128"
   type: "Eltwise"
-  bottom: "252"
-  bottom: "253"
-  top: "254"
+  bottom: "305"
+  bottom: "306"
+  top: "307"
   eltwise_param {
     operation: PROD
-  }
-}
-layer {
-  name: "Concat_128"
-  type: "Concat"
-  bottom: "251"
-  bottom: "254"
-  top: "255"
-  concat_param {
-    axis: 1
   }
 }
 layer {
   name: "Conv_129"
   type: "Convolution"
-  bottom: "255"
-  top: "256"
+  bottom: "307"
+  top: "308"
   convolution_param {
-    num_output: 256
+    num_output: 192
     bias_term: true
     group: 1
-    pad_h: 0
-    pad_w: 0
-    kernel_h: 1
-    kernel_w: 1
+    pad_h: 1
+    pad_w: 1
+    kernel_h: 3
+    kernel_w: 3
     stride_h: 1
     stride_w: 1
     dilation: 1
@@ -1026,26 +1474,114 @@ layer {
 layer {
   name: "Sigmoid_130"
   type: "Sigmoid"
-  bottom: "256"
-  top: "257"
+  bottom: "308"
+  top: "309"
 }
 layer {
   name: "Mul_131"
   type: "Eltwise"
-  bottom: "256"
-  bottom: "257"
-  top: "258"
+  bottom: "308"
+  bottom: "309"
+  top: "310"
   eltwise_param {
     operation: PROD
   }
 }
 layer {
-  name: "Conv_132"
+  name: "Add_132"
+  type: "Eltwise"
+  bottom: "304"
+  bottom: "310"
+  top: "311"
+  eltwise_param {
+    operation: SUM
+  }
+}
+layer {
+  name: "Conv_133"
   type: "Convolution"
-  bottom: "258"
-  top: "259"
+  bottom: "266"
+  top: "312"
   convolution_param {
-    num_output: 512
+    num_output: 192
+    bias_term: true
+    group: 1
+    pad_h: 0
+    pad_w: 0
+    kernel_h: 1
+    kernel_w: 1
+    stride_h: 1
+    stride_w: 1
+    dilation: 1
+  }
+}
+layer {
+  name: "Sigmoid_134"
+  type: "Sigmoid"
+  bottom: "312"
+  top: "313"
+}
+layer {
+  name: "Mul_135"
+  type: "Eltwise"
+  bottom: "312"
+  bottom: "313"
+  top: "314"
+  eltwise_param {
+    operation: PROD
+  }
+}
+layer {
+  name: "Concat_136"
+  type: "Concat"
+  bottom: "311"
+  bottom: "314"
+  top: "315"
+  concat_param {
+    axis: 1
+  }
+}
+layer {
+  name: "Conv_137"
+  type: "Convolution"
+  bottom: "315"
+  top: "316"
+  convolution_param {
+    num_output: 384
+    bias_term: true
+    group: 1
+    pad_h: 0
+    pad_w: 0
+    kernel_h: 1
+    kernel_w: 1
+    stride_h: 1
+    stride_w: 1
+    dilation: 1
+  }
+}
+layer {
+  name: "Sigmoid_138"
+  type: "Sigmoid"
+  bottom: "316"
+  top: "317"
+}
+layer {
+  name: "Mul_139"
+  type: "Eltwise"
+  bottom: "316"
+  bottom: "317"
+  top: "318"
+  eltwise_param {
+    operation: PROD
+  }
+}
+layer {
+  name: "Conv_140"
+  type: "Convolution"
+  bottom: "318"
+  top: "319"
+  convolution_param {
+    num_output: 768
     bias_term: true
     group: 1
     pad_h: 1
@@ -1058,28 +1594,28 @@ layer {
   }
 }
 layer {
-  name: "Sigmoid_133"
+  name: "Sigmoid_141"
   type: "Sigmoid"
-  bottom: "259"
-  top: "260"
+  bottom: "319"
+  top: "320"
 }
 layer {
-  name: "Mul_134"
+  name: "Mul_142"
   type: "Eltwise"
-  bottom: "259"
-  bottom: "260"
-  top: "261"
+  bottom: "319"
+  bottom: "320"
+  top: "321"
   eltwise_param {
     operation: PROD
   }
 }
 layer {
-  name: "Conv_135"
+  name: "Conv_143"
   type: "Convolution"
-  bottom: "261"
-  top: "262"
+  bottom: "321"
+  top: "322"
   convolution_param {
-    num_output: 256
+    num_output: 384
     bias_term: true
     group: 1
     pad_h: 0
@@ -1092,26 +1628,26 @@ layer {
   }
 }
 layer {
-  name: "Sigmoid_136"
+  name: "Sigmoid_144"
   type: "Sigmoid"
-  bottom: "262"
-  top: "263"
+  bottom: "322"
+  top: "323"
 }
 layer {
-  name: "Mul_137"
+  name: "Mul_145"
   type: "Eltwise"
-  bottom: "262"
-  bottom: "263"
-  top: "264"
+  bottom: "322"
+  bottom: "323"
+  top: "324"
   eltwise_param {
     operation: PROD
   }
 }
 layer {
-  name: "MaxPool_138"
+  name: "MaxPool_146"
   type: "Pooling"
-  bottom: "264"
-  top: "265"
+  bottom: "324"
+  top: "325"
   pooling_param {
     pool: MAX
     kernel_h: 5
@@ -1123,10 +1659,10 @@ layer {
   }
 }
 layer {
-  name: "MaxPool_139"
+  name: "MaxPool_147"
   type: "Pooling"
-  bottom: "264"
-  top: "266"
+  bottom: "324"
+  top: "326"
   pooling_param {
     pool: MAX
     kernel_h: 9
@@ -1138,10 +1674,10 @@ layer {
   }
 }
 layer {
-  name: "MaxPool_140"
+  name: "MaxPool_148"
   type: "Pooling"
-  bottom: "264"
-  top: "267"
+  bottom: "324"
+  top: "327"
   pooling_param {
     pool: MAX
     kernel_h: 13
@@ -1153,24 +1689,24 @@ layer {
   }
 }
 layer {
-  name: "Concat_141"
+  name: "Concat_149"
   type: "Concat"
-  bottom: "264"
-  bottom: "265"
-  bottom: "266"
-  bottom: "267"
-  top: "268"
+  bottom: "324"
+  bottom: "325"
+  bottom: "326"
+  bottom: "327"
+  top: "328"
   concat_param {
     axis: 1
   }
 }
 layer {
-  name: "Conv_142"
+  name: "Conv_150"
   type: "Convolution"
-  bottom: "268"
-  top: "269"
+  bottom: "328"
+  top: "329"
   convolution_param {
-    num_output: 512
+    num_output: 768
     bias_term: true
     group: 1
     pad_h: 0
@@ -1183,28 +1719,28 @@ layer {
   }
 }
 layer {
-  name: "Sigmoid_143"
+  name: "Sigmoid_151"
   type: "Sigmoid"
-  bottom: "269"
-  top: "270"
+  bottom: "329"
+  top: "330"
 }
 layer {
-  name: "Mul_144"
+  name: "Mul_152"
   type: "Eltwise"
-  bottom: "269"
-  bottom: "270"
-  top: "271"
+  bottom: "329"
+  bottom: "330"
+  top: "331"
   eltwise_param {
     operation: PROD
   }
 }
 layer {
-  name: "Conv_145"
+  name: "Conv_153"
   type: "Convolution"
-  bottom: "271"
-  top: "272"
+  bottom: "331"
+  top: "332"
   convolution_param {
-    num_output: 256
+    num_output: 384
     bias_term: true
     group: 1
     pad_h: 0
@@ -1217,28 +1753,28 @@ layer {
   }
 }
 layer {
-  name: "Sigmoid_146"
+  name: "Sigmoid_154"
   type: "Sigmoid"
-  bottom: "272"
-  top: "273"
+  bottom: "332"
+  top: "333"
 }
 layer {
-  name: "Mul_147"
+  name: "Mul_155"
   type: "Eltwise"
-  bottom: "272"
-  bottom: "273"
-  top: "274"
+  bottom: "332"
+  bottom: "333"
+  top: "334"
   eltwise_param {
     operation: PROD
   }
 }
 layer {
-  name: "Conv_148"
+  name: "Conv_156"
   type: "Convolution"
-  bottom: "274"
-  top: "275"
+  bottom: "334"
+  top: "335"
   convolution_param {
-    num_output: 256
+    num_output: 384
     bias_term: true
     group: 1
     pad_h: 0
@@ -1251,28 +1787,28 @@ layer {
   }
 }
 layer {
-  name: "Sigmoid_149"
+  name: "Sigmoid_157"
   type: "Sigmoid"
-  bottom: "275"
-  top: "276"
+  bottom: "335"
+  top: "336"
 }
 layer {
-  name: "Mul_150"
+  name: "Mul_158"
   type: "Eltwise"
-  bottom: "275"
-  bottom: "276"
-  top: "277"
+  bottom: "335"
+  bottom: "336"
+  top: "337"
   eltwise_param {
     operation: PROD
   }
 }
 layer {
-  name: "Conv_151"
+  name: "Conv_159"
   type: "Convolution"
-  bottom: "277"
-  top: "278"
+  bottom: "337"
+  top: "338"
   convolution_param {
-    num_output: 256
+    num_output: 384
     bias_term: true
     group: 1
     pad_h: 1
@@ -1285,28 +1821,28 @@ layer {
   }
 }
 layer {
-  name: "Sigmoid_152"
+  name: "Sigmoid_160"
   type: "Sigmoid"
-  bottom: "278"
-  top: "279"
+  bottom: "338"
+  top: "339"
 }
 layer {
-  name: "Mul_153"
+  name: "Mul_161"
   type: "Eltwise"
-  bottom: "278"
-  bottom: "279"
-  top: "280"
+  bottom: "338"
+  bottom: "339"
+  top: "340"
   eltwise_param {
     operation: PROD
   }
 }
 layer {
-  name: "Conv_154"
+  name: "Conv_162"
   type: "Convolution"
-  bottom: "271"
-  top: "281"
+  bottom: "340"
+  top: "341"
   convolution_param {
-    num_output: 256
+    num_output: 384
     bias_term: true
     group: 1
     pad_h: 0
@@ -1319,201 +1855,112 @@ layer {
   }
 }
 layer {
-  name: "Sigmoid_155"
+  name: "Sigmoid_163"
   type: "Sigmoid"
-  bottom: "281"
-  top: "282"
+  bottom: "341"
+  top: "342"
 }
 layer {
-  name: "Mul_156"
+  name: "Mul_164"
   type: "Eltwise"
-  bottom: "281"
-  bottom: "282"
-  top: "283"
+  bottom: "341"
+  bottom: "342"
+  top: "343"
   eltwise_param {
     operation: PROD
   }
 }
 layer {
-  name: "Concat_157"
+  name: "Conv_165"
+  type: "Convolution"
+  bottom: "343"
+  top: "344"
+  convolution_param {
+    num_output: 384
+    bias_term: true
+    group: 1
+    pad_h: 1
+    pad_w: 1
+    kernel_h: 3
+    kernel_w: 3
+    stride_h: 1
+    stride_w: 1
+    dilation: 1
+  }
+}
+layer {
+  name: "Sigmoid_166"
+  type: "Sigmoid"
+  bottom: "344"
+  top: "345"
+}
+layer {
+  name: "Mul_167"
+  type: "Eltwise"
+  bottom: "344"
+  bottom: "345"
+  top: "346"
+  eltwise_param {
+    operation: PROD
+  }
+}
+layer {
+  name: "Conv_168"
+  type: "Convolution"
+  bottom: "331"
+  top: "347"
+  convolution_param {
+    num_output: 384
+    bias_term: true
+    group: 1
+    pad_h: 0
+    pad_w: 0
+    kernel_h: 1
+    kernel_w: 1
+    stride_h: 1
+    stride_w: 1
+    dilation: 1
+  }
+}
+layer {
+  name: "Sigmoid_169"
+  type: "Sigmoid"
+  bottom: "347"
+  top: "348"
+}
+layer {
+  name: "Mul_170"
+  type: "Eltwise"
+  bottom: "347"
+  bottom: "348"
+  top: "349"
+  eltwise_param {
+    operation: PROD
+  }
+}
+layer {
+  name: "Concat_171"
   type: "Concat"
-  bottom: "280"
-  bottom: "283"
-  top: "284"
+  bottom: "346"
+  bottom: "349"
+  top: "350"
   concat_param {
     axis: 1
-  }
-}
-layer {
-  name: "Conv_158"
-  type: "Convolution"
-  bottom: "284"
-  top: "285"
-  convolution_param {
-    num_output: 512
-    bias_term: true
-    group: 1
-    pad_h: 0
-    pad_w: 0
-    kernel_h: 1
-    kernel_w: 1
-    stride_h: 1
-    stride_w: 1
-    dilation: 1
-  }
-}
-layer {
-  name: "Sigmoid_159"
-  type: "Sigmoid"
-  bottom: "285"
-  top: "286"
-}
-layer {
-  name: "Mul_160"
-  type: "Eltwise"
-  bottom: "285"
-  bottom: "286"
-  top: "287"
-  eltwise_param {
-    operation: PROD
-  }
-}
-layer {
-  name: "Conv_161"
-  type: "Convolution"
-  bottom: "287"
-  top: "288"
-  convolution_param {
-    num_output: 256
-    bias_term: true
-    group: 1
-    pad_h: 0
-    pad_w: 0
-    kernel_h: 1
-    kernel_w: 1
-    stride_h: 1
-    stride_w: 1
-    dilation: 1
-  }
-}
-layer {
-  name: "Sigmoid_162"
-  type: "Sigmoid"
-  bottom: "288"
-  top: "289"
-}
-layer {
-  name: "Mul_163"
-  type: "Eltwise"
-  bottom: "288"
-  bottom: "289"
-  top: "290"
-  eltwise_param {
-    operation: PROD
-  }
-}
-layer {
-  name: "Resize_164"
-  type: "Upsample"
-  bottom: "290"
-  top: "294"
-  upsample_param {
-    height_scale: 2
-    width_scale: 2
-    mode: NEAREST
-  }
-}
-layer {
-  name: "Concat_165"
-  type: "Concat"
-  bottom: "294"
-  bottom: "258"
-  top: "295"
-  concat_param {
-    axis: 1
-  }
-}
-layer {
-  name: "Conv_166"
-  type: "Convolution"
-  bottom: "295"
-  top: "296"
-  convolution_param {
-    num_output: 128
-    bias_term: true
-    group: 1
-    pad_h: 0
-    pad_w: 0
-    kernel_h: 1
-    kernel_w: 1
-    stride_h: 1
-    stride_w: 1
-    dilation: 1
-  }
-}
-layer {
-  name: "Sigmoid_167"
-  type: "Sigmoid"
-  bottom: "296"
-  top: "297"
-}
-layer {
-  name: "Mul_168"
-  type: "Eltwise"
-  bottom: "296"
-  bottom: "297"
-  top: "298"
-  eltwise_param {
-    operation: PROD
-  }
-}
-layer {
-  name: "Conv_169"
-  type: "Convolution"
-  bottom: "298"
-  top: "299"
-  convolution_param {
-    num_output: 128
-    bias_term: true
-    group: 1
-    pad_h: 0
-    pad_w: 0
-    kernel_h: 1
-    kernel_w: 1
-    stride_h: 1
-    stride_w: 1
-    dilation: 1
-  }
-}
-layer {
-  name: "Sigmoid_170"
-  type: "Sigmoid"
-  bottom: "299"
-  top: "300"
-}
-layer {
-  name: "Mul_171"
-  type: "Eltwise"
-  bottom: "299"
-  bottom: "300"
-  top: "301"
-  eltwise_param {
-    operation: PROD
   }
 }
 layer {
   name: "Conv_172"
   type: "Convolution"
-  bottom: "301"
-  top: "302"
+  bottom: "350"
+  top: "351"
   convolution_param {
-    num_output: 128
+    num_output: 768
     bias_term: true
     group: 1
-    pad_h: 1
-    pad_w: 1
-    kernel_h: 3
-    kernel_w: 3
+    pad_h: 0
+    pad_w: 0
+    kernel_h: 1
+    kernel_w: 1
     stride_h: 1
     stride_w: 1
     dilation: 1
@@ -1522,15 +1969,15 @@ layer {
 layer {
   name: "Sigmoid_173"
   type: "Sigmoid"
-  bottom: "302"
-  top: "303"
+  bottom: "351"
+  top: "352"
 }
 layer {
   name: "Mul_174"
   type: "Eltwise"
-  bottom: "302"
-  bottom: "303"
-  top: "304"
+  bottom: "351"
+  bottom: "352"
+  top: "353"
   eltwise_param {
     operation: PROD
   }
@@ -1538,10 +1985,10 @@ layer {
 layer {
   name: "Conv_175"
   type: "Convolution"
-  bottom: "295"
-  top: "305"
+  bottom: "353"
+  top: "354"
   convolution_param {
-    num_output: 128
+    num_output: 384
     bias_term: true
     group: 1
     pad_h: 0
@@ -1556,338 +2003,351 @@ layer {
 layer {
   name: "Sigmoid_176"
   type: "Sigmoid"
-  bottom: "305"
-  top: "306"
+  bottom: "354"
+  top: "355"
 }
 layer {
   name: "Mul_177"
   type: "Eltwise"
-  bottom: "305"
-  bottom: "306"
-  top: "307"
+  bottom: "354"
+  bottom: "355"
+  top: "356"
   eltwise_param {
     operation: PROD
   }
 }
 layer {
-  name: "Concat_178"
-  type: "Concat"
-  bottom: "304"
-  bottom: "307"
-  top: "308"
-  concat_param {
-    axis: 1
-  }
-}
-layer {
-  name: "Conv_179"
-  type: "Convolution"
-  bottom: "308"
-  top: "309"
+  name: "ConvTranspose_178"
+  type: "Deconvolution"
+  bottom: "356"
+  top: "357"
   convolution_param {
-    num_output: 256
+    num_output: 384
     bias_term: true
     group: 1
     pad_h: 0
     pad_w: 0
-    kernel_h: 1
-    kernel_w: 1
-    stride_h: 1
-    stride_w: 1
-    dilation: 1
-  }
-}
-layer {
-  name: "Sigmoid_180"
-  type: "Sigmoid"
-  bottom: "309"
-  top: "310"
-}
-layer {
-  name: "Mul_181"
-  type: "Eltwise"
-  bottom: "309"
-  bottom: "310"
-  top: "311"
-  eltwise_param {
-    operation: PROD
-  }
-}
-layer {
-  name: "Conv_182"
-  type: "Convolution"
-  bottom: "311"
-  top: "312"
-  convolution_param {
-    num_output: 128
-    bias_term: true
-    group: 1
-    pad_h: 0
-    pad_w: 0
-    kernel_h: 1
-    kernel_w: 1
-    stride_h: 1
-    stride_w: 1
-    dilation: 1
-  }
-}
-layer {
-  name: "Sigmoid_183"
-  type: "Sigmoid"
-  bottom: "312"
-  top: "313"
-}
-layer {
-  name: "Mul_184"
-  type: "Eltwise"
-  bottom: "312"
-  bottom: "313"
-  top: "314"
-  eltwise_param {
-    operation: PROD
-  }
-}
-layer {
-  name: "Resize_185"
-  type: "Upsample"
-  bottom: "314"
-  top: "318"
-  upsample_param {
-    height_scale: 2
-    width_scale: 2
-    mode: NEAREST
-  }
-}
-layer {
-  name: "Concat_186"
-  type: "Concat"
-  bottom: "318"
-  bottom: "224"
-  top: "319"
-  concat_param {
-    axis: 1
-  }
-}
-layer {
-  name: "Conv_187"
-  type: "Convolution"
-  bottom: "319"
-  top: "320"
-  convolution_param {
-    num_output: 64
-    bias_term: true
-    group: 1
-    pad_h: 0
-    pad_w: 0
-    kernel_h: 1
-    kernel_w: 1
-    stride_h: 1
-    stride_w: 1
-    dilation: 1
-  }
-}
-layer {
-  name: "Sigmoid_188"
-  type: "Sigmoid"
-  bottom: "320"
-  top: "321"
-}
-layer {
-  name: "Mul_189"
-  type: "Eltwise"
-  bottom: "320"
-  bottom: "321"
-  top: "322"
-  eltwise_param {
-    operation: PROD
-  }
-}
-layer {
-  name: "Conv_190"
-  type: "Convolution"
-  bottom: "322"
-  top: "323"
-  convolution_param {
-    num_output: 64
-    bias_term: true
-    group: 1
-    pad_h: 0
-    pad_w: 0
-    kernel_h: 1
-    kernel_w: 1
-    stride_h: 1
-    stride_w: 1
-    dilation: 1
-  }
-}
-layer {
-  name: "Sigmoid_191"
-  type: "Sigmoid"
-  bottom: "323"
-  top: "324"
-}
-layer {
-  name: "Mul_192"
-  type: "Eltwise"
-  bottom: "323"
-  bottom: "324"
-  top: "325"
-  eltwise_param {
-    operation: PROD
-  }
-}
-layer {
-  name: "Conv_193"
-  type: "Convolution"
-  bottom: "325"
-  top: "326"
-  convolution_param {
-    num_output: 64
-    bias_term: true
-    group: 1
-    pad_h: 1
-    pad_w: 1
-    kernel_h: 3
-    kernel_w: 3
-    stride_h: 1
-    stride_w: 1
-    dilation: 1
-  }
-}
-layer {
-  name: "Sigmoid_194"
-  type: "Sigmoid"
-  bottom: "326"
-  top: "327"
-}
-layer {
-  name: "Mul_195"
-  type: "Eltwise"
-  bottom: "326"
-  bottom: "327"
-  top: "328"
-  eltwise_param {
-    operation: PROD
-  }
-}
-layer {
-  name: "Conv_196"
-  type: "Convolution"
-  bottom: "319"
-  top: "329"
-  convolution_param {
-    num_output: 64
-    bias_term: true
-    group: 1
-    pad_h: 0
-    pad_w: 0
-    kernel_h: 1
-    kernel_w: 1
-    stride_h: 1
-    stride_w: 1
-    dilation: 1
-  }
-}
-layer {
-  name: "Sigmoid_197"
-  type: "Sigmoid"
-  bottom: "329"
-  top: "330"
-}
-layer {
-  name: "Mul_198"
-  type: "Eltwise"
-  bottom: "329"
-  bottom: "330"
-  top: "331"
-  eltwise_param {
-    operation: PROD
-  }
-}
-layer {
-  name: "Concat_199"
-  type: "Concat"
-  bottom: "328"
-  bottom: "331"
-  top: "332"
-  concat_param {
-    axis: 1
-  }
-}
-layer {
-  name: "Conv_200"
-  type: "Convolution"
-  bottom: "332"
-  top: "333"
-  convolution_param {
-    num_output: 128
-    bias_term: true
-    group: 1
-    pad_h: 0
-    pad_w: 0
-    kernel_h: 1
-    kernel_w: 1
-    stride_h: 1
-    stride_w: 1
-    dilation: 1
-  }
-}
-layer {
-  name: "Sigmoid_201"
-  type: "Sigmoid"
-  bottom: "333"
-  top: "334"
-}
-layer {
-  name: "Mul_202"
-  type: "Eltwise"
-  bottom: "333"
-  bottom: "334"
-  top: "335"
-  eltwise_param {
-    operation: PROD
-  }
-}
-layer {
-  name: "Conv_203"
-  type: "Convolution"
-  bottom: "335"
-  top: "336"
-  convolution_param {
-    num_output: 128
-    bias_term: true
-    group: 1
-    pad_h: 1
-    pad_w: 1
-    kernel_h: 3
-    kernel_w: 3
+    kernel_h: 2
+    kernel_w: 2
     stride_h: 2
     stride_w: 2
+  }
+}
+layer {
+  name: "Concat_179"
+  type: "Concat"
+  bottom: "357"
+  bottom: "318"
+  top: "358"
+  concat_param {
+    axis: 1
+  }
+}
+layer {
+  name: "Conv_180"
+  type: "Convolution"
+  bottom: "358"
+  top: "359"
+  convolution_param {
+    num_output: 192
+    bias_term: true
+    group: 1
+    pad_h: 0
+    pad_w: 0
+    kernel_h: 1
+    kernel_w: 1
+    stride_h: 1
+    stride_w: 1
     dilation: 1
   }
 }
 layer {
-  name: "Sigmoid_204"
+  name: "Sigmoid_181"
   type: "Sigmoid"
-  bottom: "336"
-  top: "337"
+  bottom: "359"
+  top: "360"
 }
 layer {
-  name: "Mul_205"
+  name: "Mul_182"
   type: "Eltwise"
-  bottom: "336"
-  bottom: "337"
-  top: "338"
+  bottom: "359"
+  bottom: "360"
+  top: "361"
   eltwise_param {
     operation: PROD
+  }
+}
+layer {
+  name: "Conv_183"
+  type: "Convolution"
+  bottom: "361"
+  top: "362"
+  convolution_param {
+    num_output: 192
+    bias_term: true
+    group: 1
+    pad_h: 0
+    pad_w: 0
+    kernel_h: 1
+    kernel_w: 1
+    stride_h: 1
+    stride_w: 1
+    dilation: 1
+  }
+}
+layer {
+  name: "Sigmoid_184"
+  type: "Sigmoid"
+  bottom: "362"
+  top: "363"
+}
+layer {
+  name: "Mul_185"
+  type: "Eltwise"
+  bottom: "362"
+  bottom: "363"
+  top: "364"
+  eltwise_param {
+    operation: PROD
+  }
+}
+layer {
+  name: "Conv_186"
+  type: "Convolution"
+  bottom: "364"
+  top: "365"
+  convolution_param {
+    num_output: 192
+    bias_term: true
+    group: 1
+    pad_h: 1
+    pad_w: 1
+    kernel_h: 3
+    kernel_w: 3
+    stride_h: 1
+    stride_w: 1
+    dilation: 1
+  }
+}
+layer {
+  name: "Sigmoid_187"
+  type: "Sigmoid"
+  bottom: "365"
+  top: "366"
+}
+layer {
+  name: "Mul_188"
+  type: "Eltwise"
+  bottom: "365"
+  bottom: "366"
+  top: "367"
+  eltwise_param {
+    operation: PROD
+  }
+}
+layer {
+  name: "Conv_189"
+  type: "Convolution"
+  bottom: "367"
+  top: "368"
+  convolution_param {
+    num_output: 192
+    bias_term: true
+    group: 1
+    pad_h: 0
+    pad_w: 0
+    kernel_h: 1
+    kernel_w: 1
+    stride_h: 1
+    stride_w: 1
+    dilation: 1
+  }
+}
+layer {
+  name: "Sigmoid_190"
+  type: "Sigmoid"
+  bottom: "368"
+  top: "369"
+}
+layer {
+  name: "Mul_191"
+  type: "Eltwise"
+  bottom: "368"
+  bottom: "369"
+  top: "370"
+  eltwise_param {
+    operation: PROD
+  }
+}
+layer {
+  name: "Conv_192"
+  type: "Convolution"
+  bottom: "370"
+  top: "371"
+  convolution_param {
+    num_output: 192
+    bias_term: true
+    group: 1
+    pad_h: 1
+    pad_w: 1
+    kernel_h: 3
+    kernel_w: 3
+    stride_h: 1
+    stride_w: 1
+    dilation: 1
+  }
+}
+layer {
+  name: "Sigmoid_193"
+  type: "Sigmoid"
+  bottom: "371"
+  top: "372"
+}
+layer {
+  name: "Mul_194"
+  type: "Eltwise"
+  bottom: "371"
+  bottom: "372"
+  top: "373"
+  eltwise_param {
+    operation: PROD
+  }
+}
+layer {
+  name: "Conv_195"
+  type: "Convolution"
+  bottom: "358"
+  top: "374"
+  convolution_param {
+    num_output: 192
+    bias_term: true
+    group: 1
+    pad_h: 0
+    pad_w: 0
+    kernel_h: 1
+    kernel_w: 1
+    stride_h: 1
+    stride_w: 1
+    dilation: 1
+  }
+}
+layer {
+  name: "Sigmoid_196"
+  type: "Sigmoid"
+  bottom: "374"
+  top: "375"
+}
+layer {
+  name: "Mul_197"
+  type: "Eltwise"
+  bottom: "374"
+  bottom: "375"
+  top: "376"
+  eltwise_param {
+    operation: PROD
+  }
+}
+layer {
+  name: "Concat_198"
+  type: "Concat"
+  bottom: "373"
+  bottom: "376"
+  top: "377"
+  concat_param {
+    axis: 1
+  }
+}
+layer {
+  name: "Conv_199"
+  type: "Convolution"
+  bottom: "377"
+  top: "378"
+  convolution_param {
+    num_output: 384
+    bias_term: true
+    group: 1
+    pad_h: 0
+    pad_w: 0
+    kernel_h: 1
+    kernel_w: 1
+    stride_h: 1
+    stride_w: 1
+    dilation: 1
+  }
+}
+layer {
+  name: "Sigmoid_200"
+  type: "Sigmoid"
+  bottom: "378"
+  top: "379"
+}
+layer {
+  name: "Mul_201"
+  type: "Eltwise"
+  bottom: "378"
+  bottom: "379"
+  top: "380"
+  eltwise_param {
+    operation: PROD
+  }
+}
+layer {
+  name: "Conv_202"
+  type: "Convolution"
+  bottom: "380"
+  top: "381"
+  convolution_param {
+    num_output: 192
+    bias_term: true
+    group: 1
+    pad_h: 0
+    pad_w: 0
+    kernel_h: 1
+    kernel_w: 1
+    stride_h: 1
+    stride_w: 1
+    dilation: 1
+  }
+}
+layer {
+  name: "Sigmoid_203"
+  type: "Sigmoid"
+  bottom: "381"
+  top: "382"
+}
+layer {
+  name: "Mul_204"
+  type: "Eltwise"
+  bottom: "381"
+  bottom: "382"
+  top: "383"
+  eltwise_param {
+    operation: PROD
+  }
+}
+layer {
+  name: "ConvTranspose_205"
+  type: "Deconvolution"
+  bottom: "383"
+  top: "384"
+  convolution_param {
+    num_output: 192
+    bias_term: true
+    group: 1
+    pad_h: 0
+    pad_w: 0
+    kernel_h: 2
+    kernel_w: 2
+    stride_h: 2
+    stride_w: 2
   }
 }
 layer {
   name: "Concat_206"
   type: "Concat"
-  bottom: "338"
-  bottom: "314"
-  top: "339"
+  bottom: "384"
+  bottom: "263"
+  top: "385"
   concat_param {
     axis: 1
   }
@@ -1895,10 +2355,10 @@ layer {
 layer {
   name: "Conv_207"
   type: "Convolution"
-  bottom: "339"
-  top: "340"
+  bottom: "385"
+  top: "386"
   convolution_param {
-    num_output: 128
+    num_output: 96
     bias_term: true
     group: 1
     pad_h: 0
@@ -1913,15 +2373,15 @@ layer {
 layer {
   name: "Sigmoid_208"
   type: "Sigmoid"
-  bottom: "340"
-  top: "341"
+  bottom: "386"
+  top: "387"
 }
 layer {
   name: "Mul_209"
   type: "Eltwise"
-  bottom: "340"
-  bottom: "341"
-  top: "342"
+  bottom: "386"
+  bottom: "387"
+  top: "388"
   eltwise_param {
     operation: PROD
   }
@@ -1929,10 +2389,10 @@ layer {
 layer {
   name: "Conv_210"
   type: "Convolution"
-  bottom: "342"
-  top: "343"
+  bottom: "388"
+  top: "389"
   convolution_param {
-    num_output: 128
+    num_output: 96
     bias_term: true
     group: 1
     pad_h: 0
@@ -1947,15 +2407,15 @@ layer {
 layer {
   name: "Sigmoid_211"
   type: "Sigmoid"
-  bottom: "343"
-  top: "344"
+  bottom: "389"
+  top: "390"
 }
 layer {
   name: "Mul_212"
   type: "Eltwise"
-  bottom: "343"
-  bottom: "344"
-  top: "345"
+  bottom: "389"
+  bottom: "390"
+  top: "391"
   eltwise_param {
     operation: PROD
   }
@@ -1963,10 +2423,10 @@ layer {
 layer {
   name: "Conv_213"
   type: "Convolution"
-  bottom: "345"
-  top: "346"
+  bottom: "391"
+  top: "392"
   convolution_param {
-    num_output: 128
+    num_output: 96
     bias_term: true
     group: 1
     pad_h: 1
@@ -1981,15 +2441,15 @@ layer {
 layer {
   name: "Sigmoid_214"
   type: "Sigmoid"
-  bottom: "346"
-  top: "347"
+  bottom: "392"
+  top: "393"
 }
 layer {
   name: "Mul_215"
   type: "Eltwise"
-  bottom: "346"
-  bottom: "347"
-  top: "348"
+  bottom: "392"
+  bottom: "393"
+  top: "394"
   eltwise_param {
     operation: PROD
   }
@@ -1997,10 +2457,10 @@ layer {
 layer {
   name: "Conv_216"
   type: "Convolution"
-  bottom: "339"
-  top: "349"
+  bottom: "394"
+  top: "395"
   convolution_param {
-    num_output: 128
+    num_output: 96
     bias_term: true
     group: 1
     pad_h: 0
@@ -2015,36 +2475,60 @@ layer {
 layer {
   name: "Sigmoid_217"
   type: "Sigmoid"
-  bottom: "349"
-  top: "350"
+  bottom: "395"
+  top: "396"
 }
 layer {
   name: "Mul_218"
   type: "Eltwise"
-  bottom: "349"
-  bottom: "350"
-  top: "351"
+  bottom: "395"
+  bottom: "396"
+  top: "397"
   eltwise_param {
     operation: PROD
   }
 }
 layer {
-  name: "Concat_219"
-  type: "Concat"
-  bottom: "348"
-  bottom: "351"
-  top: "352"
-  concat_param {
-    axis: 1
+  name: "Conv_219"
+  type: "Convolution"
+  bottom: "397"
+  top: "398"
+  convolution_param {
+    num_output: 96
+    bias_term: true
+    group: 1
+    pad_h: 1
+    pad_w: 1
+    kernel_h: 3
+    kernel_w: 3
+    stride_h: 1
+    stride_w: 1
+    dilation: 1
   }
 }
 layer {
-  name: "Conv_220"
+  name: "Sigmoid_220"
+  type: "Sigmoid"
+  bottom: "398"
+  top: "399"
+}
+layer {
+  name: "Mul_221"
+  type: "Eltwise"
+  bottom: "398"
+  bottom: "399"
+  top: "400"
+  eltwise_param {
+    operation: PROD
+  }
+}
+layer {
+  name: "Conv_222"
   type: "Convolution"
-  bottom: "352"
-  top: "353"
+  bottom: "385"
+  top: "401"
   convolution_param {
-    num_output: 256
+    num_output: 96
     bias_term: true
     group: 1
     pad_h: 0
@@ -2057,28 +2541,72 @@ layer {
   }
 }
 layer {
-  name: "Sigmoid_221"
+  name: "Sigmoid_223"
   type: "Sigmoid"
-  bottom: "353"
-  top: "354"
+  bottom: "401"
+  top: "402"
 }
 layer {
-  name: "Mul_222"
+  name: "Mul_224"
   type: "Eltwise"
-  bottom: "353"
-  bottom: "354"
-  top: "355"
+  bottom: "401"
+  bottom: "402"
+  top: "403"
   eltwise_param {
     operation: PROD
   }
 }
 layer {
-  name: "Conv_223"
+  name: "Concat_225"
+  type: "Concat"
+  bottom: "400"
+  bottom: "403"
+  top: "404"
+  concat_param {
+    axis: 1
+  }
+}
+layer {
+  name: "Conv_226"
   type: "Convolution"
-  bottom: "355"
-  top: "356"
+  bottom: "404"
+  top: "405"
   convolution_param {
-    num_output: 256
+    num_output: 192
+    bias_term: true
+    group: 1
+    pad_h: 0
+    pad_w: 0
+    kernel_h: 1
+    kernel_w: 1
+    stride_h: 1
+    stride_w: 1
+    dilation: 1
+  }
+}
+layer {
+  name: "Sigmoid_227"
+  type: "Sigmoid"
+  bottom: "405"
+  top: "406"
+}
+layer {
+  name: "Mul_228"
+  type: "Eltwise"
+  bottom: "405"
+  bottom: "406"
+  top: "407"
+  eltwise_param {
+    operation: PROD
+  }
+}
+layer {
+  name: "Conv_229"
+  type: "Convolution"
+  bottom: "407"
+  top: "408"
+  convolution_param {
+    num_output: 192
     bias_term: true
     group: 1
     pad_h: 1
@@ -2091,112 +2619,44 @@ layer {
   }
 }
 layer {
-  name: "Sigmoid_224"
+  name: "Sigmoid_230"
   type: "Sigmoid"
-  bottom: "356"
-  top: "357"
+  bottom: "408"
+  top: "409"
 }
 layer {
-  name: "Mul_225"
+  name: "Mul_231"
   type: "Eltwise"
-  bottom: "356"
-  bottom: "357"
-  top: "358"
+  bottom: "408"
+  bottom: "409"
+  top: "410"
   eltwise_param {
     operation: PROD
   }
 }
 layer {
-  name: "Concat_226"
+  name: "Concat_232"
   type: "Concat"
-  bottom: "358"
-  bottom: "290"
-  top: "359"
+  bottom: "410"
+  bottom: "383"
+  top: "411"
   concat_param {
     axis: 1
   }
 }
 layer {
-  name: "Conv_227"
-  type: "Convolution"
-  bottom: "359"
-  top: "360"
-  convolution_param {
-    num_output: 256
-    bias_term: true
-    group: 1
-    pad_h: 0
-    pad_w: 0
-    kernel_h: 1
-    kernel_w: 1
-    stride_h: 1
-    stride_w: 1
-    dilation: 1
-  }
-}
-layer {
-  name: "Sigmoid_228"
-  type: "Sigmoid"
-  bottom: "360"
-  top: "361"
-}
-layer {
-  name: "Mul_229"
-  type: "Eltwise"
-  bottom: "360"
-  bottom: "361"
-  top: "362"
-  eltwise_param {
-    operation: PROD
-  }
-}
-layer {
-  name: "Conv_230"
-  type: "Convolution"
-  bottom: "362"
-  top: "363"
-  convolution_param {
-    num_output: 256
-    bias_term: true
-    group: 1
-    pad_h: 0
-    pad_w: 0
-    kernel_h: 1
-    kernel_w: 1
-    stride_h: 1
-    stride_w: 1
-    dilation: 1
-  }
-}
-layer {
-  name: "Sigmoid_231"
-  type: "Sigmoid"
-  bottom: "363"
-  top: "364"
-}
-layer {
-  name: "Mul_232"
-  type: "Eltwise"
-  bottom: "363"
-  bottom: "364"
-  top: "365"
-  eltwise_param {
-    operation: PROD
-  }
-}
-layer {
   name: "Conv_233"
   type: "Convolution"
-  bottom: "365"
-  top: "366"
+  bottom: "411"
+  top: "412"
   convolution_param {
-    num_output: 256
+    num_output: 192
     bias_term: true
     group: 1
-    pad_h: 1
-    pad_w: 1
-    kernel_h: 3
-    kernel_w: 3
+    pad_h: 0
+    pad_w: 0
+    kernel_h: 1
+    kernel_w: 1
     stride_h: 1
     stride_w: 1
     dilation: 1
@@ -2205,15 +2665,15 @@ layer {
 layer {
   name: "Sigmoid_234"
   type: "Sigmoid"
-  bottom: "366"
-  top: "367"
+  bottom: "412"
+  top: "413"
 }
 layer {
   name: "Mul_235"
   type: "Eltwise"
-  bottom: "366"
-  bottom: "367"
-  top: "368"
+  bottom: "412"
+  bottom: "413"
+  top: "414"
   eltwise_param {
     operation: PROD
   }
@@ -2221,10 +2681,10 @@ layer {
 layer {
   name: "Conv_236"
   type: "Convolution"
-  bottom: "359"
-  top: "369"
+  bottom: "414"
+  top: "415"
   convolution_param {
-    num_output: 256
+    num_output: 192
     bias_term: true
     group: 1
     pad_h: 0
@@ -2239,36 +2699,60 @@ layer {
 layer {
   name: "Sigmoid_237"
   type: "Sigmoid"
-  bottom: "369"
-  top: "370"
+  bottom: "415"
+  top: "416"
 }
 layer {
   name: "Mul_238"
   type: "Eltwise"
-  bottom: "369"
-  bottom: "370"
-  top: "371"
+  bottom: "415"
+  bottom: "416"
+  top: "417"
   eltwise_param {
     operation: PROD
   }
 }
 layer {
-  name: "Concat_239"
-  type: "Concat"
-  bottom: "368"
-  bottom: "371"
-  top: "372"
-  concat_param {
-    axis: 1
+  name: "Conv_239"
+  type: "Convolution"
+  bottom: "417"
+  top: "418"
+  convolution_param {
+    num_output: 192
+    bias_term: true
+    group: 1
+    pad_h: 1
+    pad_w: 1
+    kernel_h: 3
+    kernel_w: 3
+    stride_h: 1
+    stride_w: 1
+    dilation: 1
   }
 }
 layer {
-  name: "Conv_240"
+  name: "Sigmoid_240"
+  type: "Sigmoid"
+  bottom: "418"
+  top: "419"
+}
+layer {
+  name: "Mul_241"
+  type: "Eltwise"
+  bottom: "418"
+  bottom: "419"
+  top: "420"
+  eltwise_param {
+    operation: PROD
+  }
+}
+layer {
+  name: "Conv_242"
   type: "Convolution"
-  bottom: "372"
-  top: "373"
+  bottom: "420"
+  top: "421"
   convolution_param {
-    num_output: 512
+    num_output: 192
     bias_term: true
     group: 1
     pad_h: 0
@@ -2281,26 +2765,430 @@ layer {
   }
 }
 layer {
-  name: "Sigmoid_241"
+  name: "Sigmoid_243"
   type: "Sigmoid"
-  bottom: "373"
-  top: "374"
+  bottom: "421"
+  top: "422"
 }
 layer {
-  name: "Mul_242"
+  name: "Mul_244"
   type: "Eltwise"
-  bottom: "373"
-  bottom: "374"
-  top: "375"
+  bottom: "421"
+  bottom: "422"
+  top: "423"
   eltwise_param {
     operation: PROD
   }
 }
 layer {
-  name: "Conv_243"
+  name: "Conv_245"
   type: "Convolution"
-  bottom: "335"
-  top: "376"
+  bottom: "423"
+  top: "424"
+  convolution_param {
+    num_output: 192
+    bias_term: true
+    group: 1
+    pad_h: 1
+    pad_w: 1
+    kernel_h: 3
+    kernel_w: 3
+    stride_h: 1
+    stride_w: 1
+    dilation: 1
+  }
+}
+layer {
+  name: "Sigmoid_246"
+  type: "Sigmoid"
+  bottom: "424"
+  top: "425"
+}
+layer {
+  name: "Mul_247"
+  type: "Eltwise"
+  bottom: "424"
+  bottom: "425"
+  top: "426"
+  eltwise_param {
+    operation: PROD
+  }
+}
+layer {
+  name: "Conv_248"
+  type: "Convolution"
+  bottom: "411"
+  top: "427"
+  convolution_param {
+    num_output: 192
+    bias_term: true
+    group: 1
+    pad_h: 0
+    pad_w: 0
+    kernel_h: 1
+    kernel_w: 1
+    stride_h: 1
+    stride_w: 1
+    dilation: 1
+  }
+}
+layer {
+  name: "Sigmoid_249"
+  type: "Sigmoid"
+  bottom: "427"
+  top: "428"
+}
+layer {
+  name: "Mul_250"
+  type: "Eltwise"
+  bottom: "427"
+  bottom: "428"
+  top: "429"
+  eltwise_param {
+    operation: PROD
+  }
+}
+layer {
+  name: "Concat_251"
+  type: "Concat"
+  bottom: "426"
+  bottom: "429"
+  top: "430"
+  concat_param {
+    axis: 1
+  }
+}
+layer {
+  name: "Conv_252"
+  type: "Convolution"
+  bottom: "430"
+  top: "431"
+  convolution_param {
+    num_output: 384
+    bias_term: true
+    group: 1
+    pad_h: 0
+    pad_w: 0
+    kernel_h: 1
+    kernel_w: 1
+    stride_h: 1
+    stride_w: 1
+    dilation: 1
+  }
+}
+layer {
+  name: "Sigmoid_253"
+  type: "Sigmoid"
+  bottom: "431"
+  top: "432"
+}
+layer {
+  name: "Mul_254"
+  type: "Eltwise"
+  bottom: "431"
+  bottom: "432"
+  top: "433"
+  eltwise_param {
+    operation: PROD
+  }
+}
+layer {
+  name: "Conv_255"
+  type: "Convolution"
+  bottom: "433"
+  top: "434"
+  convolution_param {
+    num_output: 384
+    bias_term: true
+    group: 1
+    pad_h: 1
+    pad_w: 1
+    kernel_h: 3
+    kernel_w: 3
+    stride_h: 2
+    stride_w: 2
+    dilation: 1
+  }
+}
+layer {
+  name: "Sigmoid_256"
+  type: "Sigmoid"
+  bottom: "434"
+  top: "435"
+}
+layer {
+  name: "Mul_257"
+  type: "Eltwise"
+  bottom: "434"
+  bottom: "435"
+  top: "436"
+  eltwise_param {
+    operation: PROD
+  }
+}
+layer {
+  name: "Concat_258"
+  type: "Concat"
+  bottom: "436"
+  bottom: "356"
+  top: "437"
+  concat_param {
+    axis: 1
+  }
+}
+layer {
+  name: "Conv_259"
+  type: "Convolution"
+  bottom: "437"
+  top: "438"
+  convolution_param {
+    num_output: 384
+    bias_term: true
+    group: 1
+    pad_h: 0
+    pad_w: 0
+    kernel_h: 1
+    kernel_w: 1
+    stride_h: 1
+    stride_w: 1
+    dilation: 1
+  }
+}
+layer {
+  name: "Sigmoid_260"
+  type: "Sigmoid"
+  bottom: "438"
+  top: "439"
+}
+layer {
+  name: "Mul_261"
+  type: "Eltwise"
+  bottom: "438"
+  bottom: "439"
+  top: "440"
+  eltwise_param {
+    operation: PROD
+  }
+}
+layer {
+  name: "Conv_262"
+  type: "Convolution"
+  bottom: "440"
+  top: "441"
+  convolution_param {
+    num_output: 384
+    bias_term: true
+    group: 1
+    pad_h: 0
+    pad_w: 0
+    kernel_h: 1
+    kernel_w: 1
+    stride_h: 1
+    stride_w: 1
+    dilation: 1
+  }
+}
+layer {
+  name: "Sigmoid_263"
+  type: "Sigmoid"
+  bottom: "441"
+  top: "442"
+}
+layer {
+  name: "Mul_264"
+  type: "Eltwise"
+  bottom: "441"
+  bottom: "442"
+  top: "443"
+  eltwise_param {
+    operation: PROD
+  }
+}
+layer {
+  name: "Conv_265"
+  type: "Convolution"
+  bottom: "443"
+  top: "444"
+  convolution_param {
+    num_output: 384
+    bias_term: true
+    group: 1
+    pad_h: 1
+    pad_w: 1
+    kernel_h: 3
+    kernel_w: 3
+    stride_h: 1
+    stride_w: 1
+    dilation: 1
+  }
+}
+layer {
+  name: "Sigmoid_266"
+  type: "Sigmoid"
+  bottom: "444"
+  top: "445"
+}
+layer {
+  name: "Mul_267"
+  type: "Eltwise"
+  bottom: "444"
+  bottom: "445"
+  top: "446"
+  eltwise_param {
+    operation: PROD
+  }
+}
+layer {
+  name: "Conv_268"
+  type: "Convolution"
+  bottom: "446"
+  top: "447"
+  convolution_param {
+    num_output: 384
+    bias_term: true
+    group: 1
+    pad_h: 0
+    pad_w: 0
+    kernel_h: 1
+    kernel_w: 1
+    stride_h: 1
+    stride_w: 1
+    dilation: 1
+  }
+}
+layer {
+  name: "Sigmoid_269"
+  type: "Sigmoid"
+  bottom: "447"
+  top: "448"
+}
+layer {
+  name: "Mul_270"
+  type: "Eltwise"
+  bottom: "447"
+  bottom: "448"
+  top: "449"
+  eltwise_param {
+    operation: PROD
+  }
+}
+layer {
+  name: "Conv_271"
+  type: "Convolution"
+  bottom: "449"
+  top: "450"
+  convolution_param {
+    num_output: 384
+    bias_term: true
+    group: 1
+    pad_h: 1
+    pad_w: 1
+    kernel_h: 3
+    kernel_w: 3
+    stride_h: 1
+    stride_w: 1
+    dilation: 1
+  }
+}
+layer {
+  name: "Sigmoid_272"
+  type: "Sigmoid"
+  bottom: "450"
+  top: "451"
+}
+layer {
+  name: "Mul_273"
+  type: "Eltwise"
+  bottom: "450"
+  bottom: "451"
+  top: "452"
+  eltwise_param {
+    operation: PROD
+  }
+}
+layer {
+  name: "Conv_274"
+  type: "Convolution"
+  bottom: "437"
+  top: "453"
+  convolution_param {
+    num_output: 384
+    bias_term: true
+    group: 1
+    pad_h: 0
+    pad_w: 0
+    kernel_h: 1
+    kernel_w: 1
+    stride_h: 1
+    stride_w: 1
+    dilation: 1
+  }
+}
+layer {
+  name: "Sigmoid_275"
+  type: "Sigmoid"
+  bottom: "453"
+  top: "454"
+}
+layer {
+  name: "Mul_276"
+  type: "Eltwise"
+  bottom: "453"
+  bottom: "454"
+  top: "455"
+  eltwise_param {
+    operation: PROD
+  }
+}
+layer {
+  name: "Concat_277"
+  type: "Concat"
+  bottom: "452"
+  bottom: "455"
+  top: "456"
+  concat_param {
+    axis: 1
+  }
+}
+layer {
+  name: "Conv_278"
+  type: "Convolution"
+  bottom: "456"
+  top: "457"
+  convolution_param {
+    num_output: 768
+    bias_term: true
+    group: 1
+    pad_h: 0
+    pad_w: 0
+    kernel_h: 1
+    kernel_w: 1
+    stride_h: 1
+    stride_w: 1
+    dilation: 1
+  }
+}
+layer {
+  name: "Sigmoid_279"
+  type: "Sigmoid"
+  bottom: "457"
+  top: "458"
+}
+layer {
+  name: "Mul_280"
+  type: "Eltwise"
+  bottom: "457"
+  bottom: "458"
+  top: "459"
+  eltwise_param {
+    operation: PROD
+  }
+}
+layer {
+  name: "Conv_281"
+  type: "Convolution"
+  bottom: "407"
+  top: "460"
   convolution_param {
     num_output: 255
     bias_term: true
@@ -2315,10 +3203,10 @@ layer {
   }
 }
 layer {
-  name: "Reshape_257"
+  name: "Reshape_295"
   type: "Reshape"
-  bottom: "376"
-  top: "394"
+  bottom: "460"
+  top: "478"
   reshape_param {
     shape {
       dim: 1
@@ -2330,9 +3218,9 @@ layer {
   }
 }
 layer {
-  name: "Transpose_258"
+  name: "Transpose_296"
   type: "Permute"
-  bottom: "394"
+  bottom: "478"
   top: "output"
   permute_param {
     order: 0
@@ -2343,10 +3231,10 @@ layer {
   }
 }
 layer {
-  name: "Conv_259"
+  name: "Conv_297"
   type: "Convolution"
-  bottom: "355"
-  top: "396"
+  bottom: "433"
+  top: "480"
   convolution_param {
     num_output: 255
     bias_term: true
@@ -2361,10 +3249,10 @@ layer {
   }
 }
 layer {
-  name: "Reshape_273"
+  name: "Reshape_311"
   type: "Reshape"
-  bottom: "396"
-  top: "414"
+  bottom: "480"
+  top: "498"
   reshape_param {
     shape {
       dim: 1
@@ -2376,10 +3264,10 @@ layer {
   }
 }
 layer {
-  name: "Transpose_274"
+  name: "Transpose_312"
   type: "Permute"
-  bottom: "414"
-  top: "415"
+  bottom: "498"
+  top: "499"
   permute_param {
     order: 0
     order: 1
@@ -2389,10 +3277,10 @@ layer {
   }
 }
 layer {
-  name: "Conv_275"
+  name: "Conv_313"
   type: "Convolution"
-  bottom: "375"
-  top: "416"
+  bottom: "459"
+  top: "500"
   convolution_param {
     num_output: 255
     bias_term: true
@@ -2407,10 +3295,10 @@ layer {
   }
 }
 layer {
-  name: "Reshape_289"
+  name: "Reshape_327"
   type: "Reshape"
-  bottom: "416"
-  top: "434"
+  bottom: "500"
+  top: "518"
   reshape_param {
     shape {
       dim: 1
@@ -2422,10 +3310,10 @@ layer {
   }
 }
 layer {
-  name: "Transpose_290"
+  name: "Transpose_328"
   type: "Permute"
-  bottom: "434"
-  top: "435"
+  bottom: "518"
+  top: "519"
   permute_param {
     order: 0
     order: 1
