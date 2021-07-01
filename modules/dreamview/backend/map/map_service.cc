@@ -22,6 +22,7 @@
 #include "modules/common/util/json_util.h"
 #include "modules/common/util/string_util.h"
 #include "modules/map/hdmap/hdmap_util.h"
+#include "modules/common/proto/geometry.pb.h"
 
 namespace jmc_auto {
 namespace dreamview {
@@ -47,12 +48,14 @@ using jmc_auto::hdmap::YieldSignInfoConstPtr;
 using jmc_auto::routing::RoutingRequest;
 using jmc_auto::routing::RoutingResponse;
 using google::protobuf::RepeatedPtrField;
+//using jmc_auto::control::PadMessage;
 
 namespace {
-
+//RepeatedPtrField为protobuf repeated类型
 template <typename MapElementInfoConstPtr>
 void ExtractIds(const std::vector<MapElementInfoConstPtr> &items,
                 RepeatedPtrField<std::string> *ids) {
+  //为容器预留空间
   ids->Reserve(items.size());
   for (const auto &item : items) {
     ids->Add()->assign(item->id().id());
@@ -236,6 +239,7 @@ void MapService::CollectMapElementIds(const PointENU &point, double radius,
   if (SimMap()->GetParkingSpaces(point, radius, &parking_spaces) != 0) {
     AERROR << "Failed to get parking spaces from sim_map.";
   }
+  //将找到的对应元素的id取出来
   ExtractIds(parking_spaces, ids->mutable_parking_space());
   //AWARN << "The parking_spaces is: " << parking_spaces;
 }
@@ -375,19 +379,27 @@ bool MapService::GetPoseWithRegardToLane(const double x, const double y,
 }
 
 bool MapService::ConstructLaneWayPoint(
-    const double x, const double y, routing::LaneWaypoint *laneWayPoint) const {
+    const double x, const double y, routing::LaneWaypoint *laneWayPoint, const short int flag_appmode) const {
   double s, l;
   LaneInfoConstPtr lane;
+  PointENU summon_point;
   if (!GetNearestLane(x, y, &lane, &s, &l)) {
     return false;
   }
-
   laneWayPoint->set_id(lane->id().id());
-  laneWayPoint->set_s(s);
   auto *pose = laneWayPoint->mutable_pose();
-  pose->set_x(x);
-  pose->set_y(y);
-
+  if (flag_appmode == 1){
+      s = s + 10 >= lane -> total_length() ? lane -> total_length():s + 10;
+      summon_point = lane -> GetSmoothPoint(s);
+      laneWayPoint->set_s(s);
+      pose -> CopyFrom(summon_point);
+  }
+  else {
+    laneWayPoint->set_s(s);
+    pose->set_x(x);
+    pose->set_y(y);
+  }
+  AINFO << "the flag_appmode is: " << flag_appmode;
   return true;
 }
 
@@ -445,6 +457,57 @@ bool MapService::AddPathFromPassageRegion(
 size_t MapService::CalculateMapHash(const MapElementIds &ids) const {
   static std::hash<std::string> hash_function;
   return hash_function(ids.DebugString());
+}
+
+//判断点是否在凸四边形内部
+//采用向量叉积法，同向为正
+bool isPointInRect(jmc_auto::common::PointENU &point0, jmc_auto::common::PointENU &point1, jmc_auto::common::PointENU &point2, jmc_auto::common::PointENU &point3, jmc_auto::common::PointENU &point4){
+  double a, b, c, d;//c存储四个向量的计算结果
+  a = (point2.x() - point1.x()) * (point0.y() - point1.y()) - (point2.y() - point1.y()) * (point0.x() - point1.x());
+  b = (point3.x() - point2.x()) * (point0.y() - point2.y()) - (point3.y() - point2.y()) * (point0.x() - point2.x());
+  c = (point4.x() - point3.x()) * (point0.y() - point3.y()) - (point4.y() - point3.y()) * (point0.x() - point3.x());
+  d = (point1.x() - point4.x()) * (point0.y() - point4.y()) - (point1.y() - point4.y()) * (point0.x() - point4.x());
+  if ((a > 0 && b > 0 && c > 0 && d > 0) || (a < 0 && b < 0 && c < 0 && d < 0)){
+    return true;
+  }
+  return false;
+}
+
+//点在车位内，将车位信息输出
+bool MapService::CheckPointInParkingSpace(jmc_auto::common::PointENU &point, std::string &id, std::vector<jmc_auto::common::PointENU> &points) const{
+
+  boost::shared_lock<boost::shared_mutex> reader_lock(mutex_);
+
+  std::vector<ParkingSpaceInfoConstPtr> parking_spaces;
+  SimMap()->GetParkingSpaces(point, 1, &parking_spaces);
+  if (parking_spaces.empty()){
+    AINFO << "point is not in!";
+    return false;
+  }
+  for (auto parking_space : parking_spaces){
+    AINFO << "point is in" << parking_space -> parking_space().DebugString();
+    jmc_auto::common::PointENU point_left_down;
+    jmc_auto::common::PointENU point_right_down;
+    jmc_auto::common::PointENU point_right_up;
+    jmc_auto::common::PointENU point_left_up;
+    point_left_down.set_x(parking_space -> polygon().points()[1].x());
+    point_left_down.set_y(parking_space -> polygon().points()[1].y());
+    point_right_down.set_x(parking_space -> polygon().points()[2].x());
+    point_right_down.set_y(parking_space -> polygon().points()[2].y());
+    point_right_up.set_x(parking_space -> polygon().points()[3].x());
+    point_right_up.set_y(parking_space -> polygon().points()[3].y());
+    point_left_up.set_x(parking_space -> polygon().points()[0].x());
+    point_left_up.set_y(parking_space -> polygon().points()[0].y());
+    if(isPointInRect(point, point_left_down, point_right_down, point_right_up, point_left_up)){
+      points.emplace_back(point_left_up);
+      points.emplace_back(point_left_down);
+      points.emplace_back(point_right_down);
+      points.emplace_back(point_right_up);
+      id = parking_space -> id().id();
+      return true;
+    }
+  }
+  return false;
 }
 
 }  // namespace dreamview

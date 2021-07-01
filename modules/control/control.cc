@@ -69,8 +69,7 @@ Status Control::Start() {
   // should init_vehicle first, let car enter work status, then use status msg trigger control触发控制
   AINFO << "Control default driving action is "
         << DrivingAction_Name(control_conf_.action());
-//  pad_msg_.set_actionDrivingAction_NameDrivingAction_NameDrivingAction_NameDrivingAction_NameDrivingAction_Nameon(control_conf_.action());
- pad_msg_.set_action(control_conf_.action());
+  pad_msg_.set_action(control_conf_.action());
   timer_ = AdapterManager::CreateTimer(
       ros::Duration(control_conf_.control_period()), &Control::OnTimer, this);
   AINFO << "Control init done!";
@@ -114,6 +113,7 @@ void Control::OnTimer(const ros::TimerEvent &) {
                           << status.error_message();
 
   double end_timestamp = Clock::NowInSeconds();
+   //received Pad Message
   if (pad_received_) {
     control_command.mutable_pad_msg()->CopyFrom(pad_msg_);
     control_command.set_steering_angle(chassis_.steering_percentage());
@@ -151,8 +151,7 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
       estop_ = true;
       status = status_ts;
       if (chassis_.driving_mode() !=
-          jmc_auto::canbus::Chassis::COMPLETE_AUTO_DRIVE)
-      {
+          jmc_auto::canbus::Chassis::COMPLETE_AUTO_DRIVE){
         control_command->mutable_engage_advice()->set_advice(
             jmc_auto::common::EngageAdvice::DISALLOW_ENGAGE);
         control_command->mutable_engage_advice()->set_reason(

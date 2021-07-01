@@ -30,6 +30,7 @@
 #include "modules/dreamview/proto/simulation_world.pb.h"
 #include "modules/map/pnc_map/pnc_map.h"
 #include "third_party/json/json.hpp"
+#include "modules/common/proto/geometry.pb.h"
 
 /**
  * @namespace jmc_auto::dreamview
@@ -37,6 +38,8 @@
  */
 namespace jmc_auto {
 namespace dreamview {
+ // using jmc_auto::control::PadMessage;
+  using jmc_auto::hdmap::ParkingSpaceInfoConstPtr;
 
 class MapService {
  public:
@@ -48,6 +51,13 @@ class MapService {
   inline double GetYOffset() const {
     return y_offset_;
   }
+
+
+//  bool isPointInRect(jmc_auto::common::PointENU &point0, jmc_auto::common::PointENU &point1, jmc_auto::common::PointENU &point2, jmc_auto::common::PointENU &point3, jmc_auto::common::PointENU &point4);
+//  std::vector<ParkingSpaceInfoConstPtr> CheckPointInParkingSpace(jmc_auto::common::PointENU &point) const;
+  bool CheckPointInParkingSpace(jmc_auto::common::PointENU &point, std::string &id, std::vector<jmc_auto::common::PointENU> &points) const;
+
+
 
   void CollectMapElementIds(const jmc_auto::common::PointENU &point,
                             double raidus, MapElementIds *ids) const;
@@ -72,10 +82,12 @@ class MapService {
    * @param x position
    * @param y position
    * @param laneWayPoint RoutingRequest's lane waypoint
+   * @param flag_appmode when parking set to 1
    * @return True if the lane waypoint is filled successfully.
    */
   bool ConstructLaneWayPoint(const double x, const double y,
-                             routing::LaneWaypoint *laneWayPoint) const;
+                             routing::LaneWaypoint *laneWayPoint, const short int flag_appmode) const;
+
 
   // Reload map from current FLAGS_map_dir.
   bool ReloadMap(bool force_reload);

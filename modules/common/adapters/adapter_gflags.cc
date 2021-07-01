@@ -155,4 +155,7 @@ DEFINE_string(localization_dy_topic, "/jmc_auto/localization_dy/pose", "localiza
 // DEFINE_string(ros_imu_topic, "/jmc_auto/imu", "imu topic name");
 
 //for valid slot
-DEFINE_string(validslot_topic, "/jmc_auto/slotcheck", "valid slot topic name");
+DEFINE_string(valid_slot_topic, "/jmc_auto/slotcheck", "valid slot topic name");
+
+DEFINE_string(tte_conti_radar_topic, "/jmc_auto/sensor/tte_conti_radar", "tte_conti_radar topic name");
+// DEFINE_string(ros_imu_topic, "/jmc_auto/imu", "imu topic name");

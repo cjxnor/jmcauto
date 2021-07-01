@@ -193,3 +193,23 @@ proto_library(
         "//modules/common/proto:header_proto_lib",
     ],
 )
+
+cc_proto_library(
+    name = "slotcheck_Info_proto",
+    deps = [
+        ":slotcheck_Info_lib",
+    ],
+)
+
+
+proto_library(
+    name = "slotcheck_Info_lib",
+    srcs = [
+        "slotcheck_Info.proto",
+    ],
+    deps = [
+        "//modules/common/proto:common_proto_lib",
+        "//modules/map/proto:map_proto_lib",
+        "//modules/common/proto:header_proto_lib",
+    ],
+)
