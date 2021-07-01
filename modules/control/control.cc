@@ -196,7 +196,6 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
             jmc_auto::common::EngageAdvice::READY_TO_ENGAGE);
       }
   }
-   if(tte_radar_ != nullptr){
       if(tte_radar_.debug_apafrontdistanceinfo_458().apafrs_distance() * 100 <= 200||
         tte_radar_.debug_apafrontdistanceinfo_458().apafrm_distance() <= 200 ||
         tte_radar_.debug_apafrontdistanceinfo_458().apafr_distance() <= 200 ||
@@ -205,7 +204,6 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
         tte_radar_.debug_apafrontdistanceinfo_458().apafl_distance() <= 200){
           estop_ = true ;    
           ADEBUG << "Estop from tte radar." ;   
-        }
         }
   // check estop,if planning set estop, then no control process triggered
   estop_ = FLAGS_enable_persistent_estop ?

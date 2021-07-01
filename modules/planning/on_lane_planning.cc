@@ -224,7 +224,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
         local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafl_distance() < FLAGS_safedistance_normal){
           ADCTrajectory estop_trajectory;
           EStop* estop = estop_trajectory.mutable_estop();
-          estop->set_is_estop(true);
+          estop->set_is_estop(false);
           estop->set_reason("the obstacle is within the safe distance");
           ADEBUG << "the obstacle is within the safe distance";
           ptr_trajectory_pb->CopyFrom(estop_trajectory);
@@ -242,7 +242,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
           local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafl_distance() < FLAGS_safedistance_parking){
             ADCTrajectory estop_trajectory;
             EStop* estop = estop_trajectory.mutable_estop();
-            estop->set_is_estop(true);
+            estop->set_is_estop(false);
             ADEBUG << "the obstacle is within the safe distance";
             estop->set_reason("the obstacle is within the safe distance");
             ptr_trajectory_pb->CopyFrom(estop_trajectory);
@@ -259,7 +259,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
           local_view_.tte_radar->debug_apareardistanceinfo_457().aparl_distance() < FLAGS_safedistance_parking){
             ADCTrajectory estop_trajectory;
             EStop* estop = estop_trajectory.mutable_estop();
-            estop->set_is_estop(true);
+            estop->set_is_estop(false);
             ADEBUG << "the obstacle is within the safe distance";
             estop->set_reason("the obstacle is within the safe distance");
             ptr_trajectory_pb->CopyFrom(estop_trajectory);
