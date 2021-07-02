@@ -155,7 +155,7 @@ void HMI::RegisterMessageHandlers() {
 
   //将暂停/继续功能推送给后端，将消息通过pad发送出去
   websocket_->RegisterMessageHandler(
-      "ChangeDrivingAction",
+      "changeDrivingAction",
       [this](const Json &json, WebSocketHandler::Connection *conn) {
         // json should contain {new_mode: "DrivingModeName"}.
         // DrivingModeName should be one of canbus::Chassis::DrivingMode.

@@ -330,7 +330,7 @@ export default class RosWebSocketEndpoint {
 
     changeDrivingAction(mode) {
         this.websocket.send(JSON.stringify({
-            type: "ChangeDrivingAction",
+            type: "changeDrivingAction",
             new_mode: mode,
         }));
     }

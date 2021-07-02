@@ -206,12 +206,12 @@ Status FusionSubnode::ProcEvents() {
     }
 
     // public obstacle message
-    PerceptionObstacles obstacles;
+    /*PerceptionObstacles obstacles;
     if (GeneratePbMsg(&obstacles)) {
       common::adapter::AdapterManager::PublishPerceptionObstacles(obstacles);
     }
     AINFO << "Publish 3d perception fused msg. timestamp:"
-          << GLOG_TIMESTAMP(timestamp_) << " obj_cnt:" << objects_.size();
+          << GLOG_TIMESTAMP(timestamp_) << " obj_cnt:" << objects_.size();*/
   }
   return Status::OK();
 }
@@ -431,7 +431,7 @@ bool FusionSubnode::GeneratePbMsg(PerceptionObstacles *obstacles) {
 
   obstacles->set_error_code(error_code_);
 
-  for (const auto &obj : objects_) {
+  for (const auto &obj : tte_objects_) {
     PerceptionObstacle *obstacle = obstacles->add_perception_obstacle();
     // add CIPV
     if (obj->b_cipv == true) {
@@ -475,9 +475,9 @@ void FusionSubnode::OnChassis(const Chassis &chassis){}
 
 void FusionSubnode::OnTteContiRadar(const TteContiRadar &ttecontiradar) {
   //ADEBUG << "Received tte_chassis data: run tte_chassis callback.";
-  /*tte_chassis_.CopyFrom(ttecontiradar);
+  tte_chassis_.CopyFrom(ttecontiradar);
   //ADEBUG << "Received chassis information " << chassis_.ShortDebugString();
-  chassis_speed_mps_ = chassis_.speed_mps();
+  //chassis_speed_mps_ = chassis_.speed_mps();
   tte_objects_.clear();
   obj_type.clear();
   obj_x.clear();
@@ -588,24 +588,24 @@ void FusionSubnode::OnTteContiRadar(const TteContiRadar &ttecontiradar) {
               obj->width = 0.3;
               obj->height = 0.5;}
     //obj on the right,heading left
-    if(obj->center.x()>200){
+    if(obj->center.x()>100){
+      obj->direction = Eigen::Vector3d(-1, 0, 0);
+      obj->theta = 3.1416;
+      obj->center.x() = obj_x[i]/100+(obj->length/200)*sin(obj->theta);
+      obj->center.y() = obj_y[i]/100+(obj->length/200)*cos(obj->theta);
+      obj->center.z() = obj->height/2;
+    }
+    //obj on the left,heading right
+    if(obj->center.x()<-300){
       obj->direction = Eigen::Vector3d(1, 0, 0);
       obj->theta = 0;
       obj->center.x() = obj_x[i]/100+(obj->length/200)*sin(obj->theta);
       obj->center.y() = obj_y[i]/100+(obj->length/200)*cos(obj->theta);
       obj->center.z() = obj->height/2;
     }
-    //obj on the left,heading right
-    if(obj->center.x()<-200){
-      obj->direction = Eigen::Vector3d(0, 1, 0);
-      obj->theta = 3.1416;
-      obj->center.x() = obj_x[i]/100+(obj->length/200)*sin(obj->theta);
-      obj->center.y() = obj_y[i]/100+(obj->length/200)*cos(obj->theta);
-      obj->center.z() = obj->height/2;
-    }
     //obj on the road,heading front
-    if(obj->center.x() >= -200 && obj->center.x() <= 200){
-      obj->direction = Eigen::Vector3d(1, 0, 0);
+    if(obj->center.x() >= -300 && obj->center.x() <= 100){
+      obj->direction = Eigen::Vector3d(0, 1, 0);
       obj->theta = 1.5708;
       obj->center.x() = obj_x[i]/100+(obj->length/200)*sin(obj->theta);
       obj->center.y() = obj_y[i]/100+(obj->length/200)*cos(obj->theta);
@@ -644,7 +644,7 @@ void FusionSubnode::OnTteContiRadar(const TteContiRadar &ttecontiradar) {
       common::adapter::AdapterManager::PublishPerceptionObstacles(obstacles);
     }
     AINFO << "Publish 3d perception fused msg. timestamp:"
-          << GLOG_TIMESTAMP(timestamp_) << " obj_cnt:" << objects_.size();*/
+          << GLOG_TIMESTAMP(timestamp_) << " obj_cnt:" << objects_.size();
 }
 
 }  // namespace perception

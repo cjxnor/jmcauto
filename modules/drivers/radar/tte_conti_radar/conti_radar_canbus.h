@@ -76,26 +76,37 @@ class fliterTte{
     limitTimes=b;
     outliner=a;
     predata=a;
+    AINFO<<"limitTimes"<<limitTimes;
+    AINFO<<"outliner"<<outliner;
   }
- inline void startFliter(double & data){
-    if (data!=outliner)
+ inline double startFliter(double  data){
+    if (outliner-data>2)
     {
+     currentTimes=0;
      predata= data;
-     //return data;
+     return data;
     }
     else
     {
-      currentTimes++;
+      
+      AINFO<<"currentTimes"<<currentTimes;
         if (currentTimes<limitTimes)
         {
-          data=predata;
-          //return predata;
+          AINFO<<"send predata";
+          AINFO<<"currentTimes"<<currentTimes;
+          currentTimes++;
+          //data=predata;
+          return predata;
         }
-        else
-        {
-          data=outliner;
+        //else
+        //{
+        //  AINFO<<"send outliner";
+        //  data=outliner;
           //return outliner;
-        }
+       // }
+       return data;
+       AINFO<<"outliner"<<outliner;
+       AINFO<<"predata"<<predata;
     }
     
   }

@@ -52,7 +52,7 @@ class SlotCheckProcessSubnode : public Subnode
  private:
  typedef std::pair<double, jmc_auto::localization::LocalizationEstimate>LocalizationPair;
  bool InitInternal() override;
- //void OnChassis(const jmc_auto::canbus::Chassis &chassis);
+ void OnChassis(const jmc_auto::canbus::Chassis &chassis);
  jmc_auto::canbus::Chassis chassis_; //New variable for get lastest chassis steering angle value. 
 
  void OnTteContiRadar(const jmc_auto::drivers::TteContiRadar &tte);
@@ -65,7 +65,6 @@ class SlotCheckProcessSubnode : public Subnode
  jmc_auto::perception::ValidMapSlot slot;//在package jmc_auto::perception目录下，自动在proto内搜寻匹配的message名字
  MulvalidSlot mulvalidslot;
  std::queue<jmc_auto::perception::ValidMapSlot> q1;
-
  std::vector<std::string> s1;
  bool IsContainId(std::vector<std::string> &s1, std::string Id)
  {
@@ -89,8 +88,7 @@ class SlotCheckProcessSubnode : public Subnode
   {
      Eigen::Quaternion<double> quaternion(Quaternion.qw(),Quaternion.qx(), Quaternion.qy(), Quaternion.qz());
      return quaternion.toRotationMatrix().inverse() * p + vehpose;
-  } //车辆坐标系点直接转换成大地坐标系的坐标
-
+  } //车辆坐标系点直接转换成大地坐标系的坐�?
 //  const jmc_auto::hdmap::HDMap *hdmap_ = jmc_auto::hdmap::HDMapUtil::BaseMapPtr();
  const jmc_auto::hdmap::HDMap *hdmap_ = nullptr; 
 
