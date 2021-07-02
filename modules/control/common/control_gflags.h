@@ -77,11 +77,11 @@ DECLARE_bool(use_dynamic_model);
 DECLARE_double(drive_pure_distance);
 DECLARE_double(reverse_pure_distance);
 //RADAR SAFE DISTANCE
-DECLARE_double(drive_safe_distance_level_0);
-DECLARE_double(drive_safe_distance_level_1);
-DECLARE_double(drive_safe_distance_level_2);
-DECLARE_double(parking_safe_distance_level_0);
-DECLARE_double(parking_safe_distance_level_1);
-DECLARE_double(parking_safe_distance_level_2);
+DECLARE_double(safe_distance_level_0);
+DECLARE_double(safe_distance_level_1);
+DECLARE_double(safe_distance_level_2);
+DECLARE_double(safe_distance_level_3);
+DECLARE_double(safe_distance_level_4);
+DECLARE_double(safe_distance_level_5);
 
 #endif  // MODULES_CONTROL_COMMON_CONTROL_GFLAGS_H_
