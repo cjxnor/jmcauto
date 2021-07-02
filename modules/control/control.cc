@@ -381,7 +381,7 @@ void Control::SendCmd(ControlCommand *control_command) {
 void Control::Stop() {}
 
 void Control::CheckRadarDistance(){
-  if (!(tte_radar_.has_debug_apareardistanceinfo_457()||tte_radar_.has_debug_apareardistanceinfo_458()))
+  if (!(tte_radar_.has_debug_apareardistanceinfo_457()||tte_radar_.has_debug_apafrontdistanceinfo_458()))
   {
     return ;
   }
