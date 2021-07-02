@@ -310,9 +310,6 @@ Status Control::CheckInput() {
     ADEBUG << "Received Radar message." ;
   }else{
    ADEBUG << "NO radar message.";
-   return Status(ErrorCode::CONTROL_COMPUTE_ERROR,
-                  "radar no message.");
-
 }  
 
   AINFO << "Input no problem!" ;
@@ -384,7 +381,31 @@ void Control::SendCmd(ControlCommand *control_command) {
 void Control::Stop() {}
 
 void Control::CheckRadarDistance(){
-    if (trajectory_.decision().main_decision().has_parking()){
+  if (!(tte_radar_.has_debug_apareardistanceinfo_457()||tte_radar_.has_debug_apareardistanceinfo_458()))
+  {
+    return ;
+  }
+  
+    if (!trajectory_.decision().main_decision().has_parking() || chassis_.gear_location()==canbus::Chassis::GEAR_DRIVE){
+
+      ADEBUG << "DRIVE MODE" ;
+      if(tte_radar_.debug_apafrontdistanceinfo_458().apaflm_distance() <= FLAGS_drive_safe_distance_level_2||
+            tte_radar_.debug_apafrontdistanceinfo_458().apafrm_distance() <= FLAGS_drive_safe_distance_level_2 ||
+            tte_radar_.debug_apafrontdistanceinfo_458().apafr_distance() <= FLAGS_drive_safe_distance_level_1 ||
+            tte_radar_.debug_apafrontdistanceinfo_458().apafl_distance() <= FLAGS_drive_safe_distance_level_1 ||
+            tte_radar_.debug_apafrontdistanceinfo_458().apafls_distance()*100 <= FLAGS_drive_safe_distance_level_0 ||
+            tte_radar_.debug_apafrontdistanceinfo_458().apafrs_distance()*100 <= FLAGS_drive_safe_distance_level_0){
+              estop_ = true ;    
+              ADEBUG << "Estop from tte radar,drive." ;   
+            //s is m ,no s is cm
+        ADEBUG <<"frs " <<tte_radar_.debug_apafrontdistanceinfo_458().apafrs_distance() * 100 ;
+        ADEBUG <<"frm " <<tte_radar_.debug_apafrontdistanceinfo_458().apafrm_distance() ;
+        ADEBUG <<"fr " <<tte_radar_.debug_apafrontdistanceinfo_458().apafr_distance() ;
+        ADEBUG <<"fls " <<tte_radar_.debug_apafrontdistanceinfo_458().apafls_distance() * 100 ;
+        ADEBUG <<"flm " <<tte_radar_.debug_apafrontdistanceinfo_458().apaflm_distance() ;
+        ADEBUG <<"fl " <<tte_radar_.debug_apafrontdistanceinfo_458().apafl_distance() ;
+
+    } else{
       ADEBUG << "PARKING MODE" ;
       if(tte_radar_.debug_apareardistanceinfo_457().aparrm_distance()<= FLAGS_parking_safe_distance_level_2||
             tte_radar_.debug_apareardistanceinfo_457().aparlm_distance() <= FLAGS_parking_safe_distance_level_2 ||
@@ -402,23 +423,7 @@ void Control::CheckRadarDistance(){
         ADEBUG <<"rls " <<tte_radar_.debug_apareardistanceinfo_457().aparls_distance()*100 ;
         ADEBUG <<"rrs " <<tte_radar_.debug_apareardistanceinfo_457().aparrs_distance()*100;
       }
-    } else{
-      ADEBUG << "DRIVE MODE" ;
-      if(tte_radar_.debug_apafrontdistanceinfo_458().apaflm_distance() <= FLAGS_drive_safe_distance_level_2||
-            tte_radar_.debug_apafrontdistanceinfo_458().apafrm_distance() <= FLAGS_drive_safe_distance_level_2 ||
-            tte_radar_.debug_apafrontdistanceinfo_458().apafr_distance() <= FLAGS_drive_safe_distance_level_1 ||
-            tte_radar_.debug_apafrontdistanceinfo_458().apafl_distance() <= FLAGS_drive_safe_distance_level_1 ||
-            tte_radar_.debug_apafrontdistanceinfo_458().apafls_distance()*100 <= FLAGS_drive_safe_distance_level_0 ||
-            tte_radar_.debug_apafrontdistanceinfo_458().apafrs_distance()*100 <= FLAGS_drive_safe_distance_level_0){
-              estop_ = true ;    
-              ADEBUG << "Estop from tte radar,drive." ;   
-            //s is m ,no s is cm
-        ADEBUG <<"frs " <<tte_radar_.debug_apafrontdistanceinfo_458().apafrs_distance() * 100 ;
-        ADEBUG <<"frm " <<tte_radar_.debug_apafrontdistanceinfo_458().apafrm_distance() ;
-        ADEBUG <<"fr " <<tte_radar_.debug_apafrontdistanceinfo_458().apafr_distance() ;
-        ADEBUG <<"fls " <<tte_radar_.debug_apafrontdistanceinfo_458().apafls_distance() * 100 ;
-        ADEBUG <<"flm " <<tte_radar_.debug_apafrontdistanceinfo_458().apaflm_distance() ;
-        ADEBUG <<"fl " <<tte_radar_.debug_apafrontdistanceinfo_458().apafl_distance() ;
+      
       }
     }
     
