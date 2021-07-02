@@ -78,6 +78,7 @@ class Control : public jmc_auto::common::JmcAutoApp {
   common::Status CheckTimestamp();
   common::Status CheckPad();
   void CheckRadarDistance() ;
+  void PrintfRadarDistance() ;
   void SendCmd(ControlCommand *control_command);
  private:
   double init_time_ = 0.0;
