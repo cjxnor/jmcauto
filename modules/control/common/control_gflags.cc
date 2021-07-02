@@ -98,7 +98,7 @@ DEFINE_bool(use_dynamic_model, true, "true to use LQR,false to use kinetic model
 DEFINE_double(drive_pure_distance , 3.0 ,"The distance of pure pursuit preview distance in drive");
 DEFINE_double(reverse_pure_distance , 1.4 ,"The distance of pure pursuit preview distance in reverse");
 
-DEFINE_double(safe_distance_level_0 , 50.0,"left or right fls or frs no important distance");
+DEFINE_double(safe_distance_level_0 , 30.0,"left or right fls or frs no important distance");
 DEFINE_double(safe_distance_level_1 , 70.0 ,"important safe distance fl or fr");
 DEFINE_double(safe_distance_level_2 , 90.0 , "very important distance flm or frm");
 
