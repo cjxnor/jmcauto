@@ -13,6 +13,7 @@
 #include "modules/control/common/control_gflags.h"
 
 #include "modules/localization/proto/localization.pb.h"
+#include "modules/planning/proto/decision.pb.h"
 
 namespace jmc_auto {
 namespace control {
@@ -196,23 +197,7 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
             jmc_auto::common::EngageAdvice::READY_TO_ENGAGE);
       }
   }
-      if(tte_radar_.debug_apafrontdistanceinfo_458().apafrs_distance() * 100 <= 100||
-        tte_radar_.debug_apafrontdistanceinfo_458().apafrm_distance() <= 200 ||
-        tte_radar_.debug_apafrontdistanceinfo_458().apafr_distance() <= 150 ||
-        tte_radar_.debug_apafrontdistanceinfo_458().apafls_distance() * 100 <= 100 ||
-        tte_radar_.debug_apafrontdistanceinfo_458().apaflm_distance() <= 200 ||
-        tte_radar_.debug_apafrontdistanceinfo_458().apafl_distance() <= 150){
-          estop_ = true ;    
-          ADEBUG << "Estop from tte radar." ;   
-        //s is m ,no s is cm
- 	  ADEBUG <<"frs " <<tte_radar_.debug_apafrontdistanceinfo_458().apafrs_distance() * 100 ;
-          ADEBUG <<"frm " <<tte_radar_.debug_apafrontdistanceinfo_458().apafrm_distance() ;
-          ADEBUG <<"fr " <<tte_radar_.debug_apafrontdistanceinfo_458().apafr_distance() ;
-  	  ADEBUG <<"fls " <<tte_radar_.debug_apafrontdistanceinfo_458().apafls_distance() * 100 ;
-          ADEBUG <<"flm " <<tte_radar_.debug_apafrontdistanceinfo_458().apaflm_distance() ;
-          ADEBUG <<"fl " <<tte_radar_.debug_apafrontdistanceinfo_458().apafl_distance() ;
-
-        }
+   CheckRadarDistance() ;
   // check estop,if planning set estop, then no control process triggered
   estop_ = FLAGS_enable_persistent_estop ?
     estop_ || trajectory_.estop().is_estop() : trajectory_.estop().is_estop();
@@ -397,6 +382,48 @@ void Control::SendCmd(ControlCommand *control_command) {
 }
 
 void Control::Stop() {}
+
+void Control::CheckRadarDistance(){
+    if (trajectory_.decision().main_decision().has_parking()){
+      ADEBUG << "PARKING MODE" ;
+      if(tte_radar_.debug_apafrontdistanceinfo_457().aparrm_distance() * 100 <= FLAGS_parking_safe_distance_level_2||
+            tte_radar_.debug_apafrontdistanceinfo_457().aparlm_distance() <= FLAGS_parking_safe_distance_level_2 ||
+            tte_radar_.debug_apafrontdistanceinfo_457().aparr_distance() <= FLAGS_parking_safe_distance_level_1 ||
+            tte_radar_.debug_apafrontdistanceinfo_457().aparl_distance() * 100 <= FLAGS_parking_safe_distance_levle_1 ||
+            tte_radar_.debug_apafrontdistanceinfo_457().aparls_distance() <= FLAGS_parking_safe_distance_levle_0 ||
+            tte_radar_.debug_apafrontdistanceinfo_457().aparrs_distance() <= FLAGS_parking_safe_distance_levle_0){
+              estop_ = true ;    
+              ADEBUG << "Estop from tte radar,parking" ;   
+            //s is m ,no s is cm
+        ADEBUG <<"frs " <<tte_radar_.debug_apafrontdistanceinfo_458().aparrm_distance() * 100 ;
+        ADEBUG <<"frm " <<tte_radar_.debug_apafrontdistanceinfo_458().aparlm_distance() ;
+        ADEBUG <<"fr " <<tte_radar_.debug_apafrontdistanceinfo_458().aparr_distance() ;
+        ADEBUG <<"fls " <<tte_radar_.debug_apafrontdistanceinfo_458().aparl_distance() * 100 ;
+        ADEBUG <<"flm " <<tte_radar_.debug_apafrontdistanceinfo_458().aparls_distance() ;
+        ADEBUG <<"fl " <<tte_radar_.debug_apafrontdistanceinfo_458().aparrs_distance() ;
+      }
+    } else{
+      ADEBUG << "DRIVE MODE" ;
+      if(tte_radar_.debug_apafrontdistanceinfo_458().apaflm_distance() * 100 <= FLAGS_drive_safe_distance_level_2||
+            tte_radar_.debug_apafrontdistanceinfo_458().apafrm_distance() <= FLAGS_drive_safe_distance_level_2 ||
+            tte_radar_.debug_apafrontdistanceinfo_458().apafr_distance() <= FLAGS_drive_safe_distance_level_1 ||
+            tte_radar_.debug_apafrontdistanceinfo_458().apafl_distance() * 100 <= FLAGS_drive_safe_distance_level_1 ||
+            tte_radar_.debug_apafrontdistanceinfo_458().apafls_distance() <= FLAGS_drive_safe_distance_level_0 ||
+            tte_radar_.debug_apafrontdistanceinfo_458().apafrs_distance() <= FLAGS_drive_safe_distance_level_0){
+              estop_ = true ;    
+              ADEBUG << "Estop from tte radar,drive." ;   
+            //s is m ,no s is cm
+        ADEBUG <<"frs " <<tte_radar_.debug_apafrontdistanceinfo_458().apafrs_distance() * 100 ;
+        ADEBUG <<"frm " <<tte_radar_.debug_apafrontdistanceinfo_458().apafrm_distance() ;
+        ADEBUG <<"fr " <<tte_radar_.debug_apafrontdistanceinfo_458().apafr_distance() ;
+        ADEBUG <<"fls " <<tte_radar_.debug_apafrontdistanceinfo_458().apafls_distance() * 100 ;
+        ADEBUG <<"flm " <<tte_radar_.debug_apafrontdistanceinfo_458().apaflm_distance() ;
+        ADEBUG <<"fl " <<tte_radar_.debug_apafrontdistanceinfo_458().apafl_distance() ;
+      }
+    }
+    
+  return;
+}
 
 }  // namespace control
 }  // namespace jmc_auto
