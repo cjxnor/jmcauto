@@ -43,36 +43,49 @@ namespace jmc_auto
       {
         return true;
       }
+      ADEBUG << " get hdmap";
       hdmap_ = jmc_auto::hdmap::HDMapUtil::BaseMapPtr();
       CHECK(hdmap_) << "Failed to load map file:" << jmc_auto::hdmap::BaseMapFile();
-      CHECK(AdapterManager::GetChassis()) << "chassis is not initialized.";
-      /*AdapterManager::AddChassisCallback(&SlotCheckProcessSubnode::OnChassis, this);*/
+      ADEBUG << " GetChassis";
+      // CHECK(AdapterManager::GetChassis()) << "chassis is not initialized.";
+      // /*AdapterManager::AddChassisCallback(&SlotCheckProcessSubnode::OnChassis, this);*/
 
-      auto* chassis_adapter = AdapterManager::GetChassis(); 
-      chassis_ = chassis_adapter->GetLatestObserved(); //取Chassis通道内最新的变量值
-
+      // auto* chassis_adapter = AdapterManager::GetChassis(); 
+      // chassis_ = chassis_adapter->GetLatestObserved(); //取Chassis通道内最新的变量值
+      ADEBUG << " GetTteContiRadar";
       CHECK(AdapterManager::GetTteContiRadar()) << "TTE Debug Information is not initialized.";
       AdapterManager::AddTteContiRadarCallback(&SlotCheckProcessSubnode::OnTteContiRadar, this);
-
+      ADEBUG << " GetLocalization";
       CHECK(AdapterManager::GetLocalization()) << "Localiztion is not initialized.";
       AdapterManager::AddLocalizationCallback(&SlotCheckProcessSubnode::OnLocalization, this);
-      
+      CHECK(AdapterManager::GetChassis()) << "chassis is not initialized.";
+      AdapterManager::AddChassisCallback(&SlotCheckProcessSubnode::OnChassis, this);
       inited_ = true;
       return true;
+      ADEBUG << "slot_check_init ok";
     }
- 
+
+    void SlotCheckProcessSubnode::OnChassis(const jmc_auto::canbus::Chassis &chassis)
+    {
+      chassis_=chassis;
+    }
     void SlotCheckProcessSubnode::OnLocalization(const jmc_auto::localization::LocalizationEstimate &localization)
     {
+      ADEBUG << "start  Localization";
       double timestamp = localization.header().timestamp_sec();
       ADEBUG << "localization timestamp:" << GLOG_TIMESTAMP(timestamp);
+	  ADEBUG<<"localization message"<<localization.ShortDebugString();
       vehpose << localization.pose().position().x(), localization.pose().position().y(), localization.pose().position().z();
       quaternion = localization.pose().orientation();
     }
 
     void SlotCheckProcessSubnode::OnTteContiRadar(const jmc_auto::drivers::TteContiRadar &tte)
     {
-      auto* chassis_adapter = AdapterManager::GetChassis();
-      chassis_ = chassis_adapter->GetLatestObserved();
+      ADEBUG << "start  TteContiRadar";
+      // CHECK(AdapterManager::GetChassis()) << "chassis is not initialized.";
+      // auto chassis_adapter = AdapterManager::GetChassis();
+      // // chassis_ = chassis_adapter->GetLatestObserved();
+      // chassis_ = chassis_adapter->GetLatestObservedPtr(); 
       //RRS sensor detect object distance- M1
       tte.debug_apareardistanceinfo_457().aparrs_distance();
 
@@ -91,8 +104,9 @@ namespace jmc_auto
       tte.debug_rightvplslot_ptcd_464().rightvplslot_ptc_y();
       tte.debug_rightvplslot_ptcd_464().rightvplslot_ptd_x();
       tte.debug_rightvplslot_ptcd_464().rightvplslot_ptd_y();
+	  ADEBUG<<"tte message"<<tte.ShortDebugString();
       GetSlot(chassis_.steering_percentage(),tte); //Main Logic function with updated steer angle， 还要加入tte变量说明。 
-      AINFO<<"publish";
+      AINFO<<"publish_tte_jhh steering_percentage"<<chassis_.steering_percentage();
       PublishValidSlot();
       return;
     }
@@ -117,8 +131,16 @@ namespace jmc_auto
       double cm3_y = tte.debug_rightvplslot_ptcd_464().rightvplslot_ptc_y();
       double dm3_x = tte.debug_rightvplslot_ptcd_464().rightvplslot_ptd_x();
       double dm3_y = tte.debug_rightvplslot_ptcd_464().rightvplslot_ptd_y();
-   
-      //M1- only using RRS sensor as input, which no obstacle means a valid parking space area.
+	 
+	  
+	  		 auto *a=  mulvalidslot.add_slotsum();
+			   a->mutable_id_v()->set_id("0");
+			  auto *apoint10 = a->mutable_polygon_v()->add_point();
+              apoint10->set_x(am3_x);
+              apoint10->set_y(am3_y);
+	  
+	  
+    /*  //M1- only using RRS sensor as input, which no obstacle means a valid parking space area.
       if (B)
       {
        //初始化M1内B点和C点大地坐标
@@ -221,7 +243,7 @@ namespace jmc_auto
             }
             else if (AB_distance > 2.6) //No valid map lot has been found, only valid parking space area available.
             {
-             /* jmc_auto::perception::ValidMapSlot slot;*/
+             // jmc_auto::perception::ValidMapSlot slot;
               slot.mutable_id_v()->set_id("0_"+vpa_cout);//Extract valid map slot ID into slot check SW module. 0-invalid map slot(->Parking area)
               s1.push_back("0_"+vpa_cout);
               vpa_cout++;
@@ -238,6 +260,10 @@ namespace jmc_auto
               point13->set_x(M1_3(1));
               point13->set_y(M1_3(2));
               slot.set_slottype(ValidMapSlot::VPA);
+			  
+		
+			   
+		
               q1.push(slot);
               if (q1.size() > 10)
               {
@@ -318,7 +344,7 @@ namespace jmc_auto
 
             if (k0_0 > 0 && k0_1 > 0 && k0_2 > 0 && k0_3 && k3_0 > 0 && k3_1 > 0 && k3_2 > 0 && k3_3 > 0) // Means the map slot 0&3 point inside parking space ABCD.
             {
-              /*jmc_auto::perception::ValidMapSlot slot;*/
+              //jmc_auto::perception::ValidMapSlot slot;
               slot.mutable_id_v()->set_id(parking->id().id()); //Extract valid map slot ID into slot check SW module.
               auto *point20 = slot.mutable_polygon_v()->add_point();
               point20->set_x(x0);
@@ -353,7 +379,7 @@ namespace jmc_auto
             }
             else if (AB_Distance > 2.6) //No valid map lot has been found, only valid parking space area available.
             {
-              /*jmc_auto::perception::ValidMapSlot slot;*/
+              //jmc_auto::perception::ValidMapSlot slot;
               slot.mutable_id_v()->set_id("0_"+vpa_cout);//Extract valid map slot ID into slot check SW module. 0-invalid map slot(->Parking area)
               s1.push_back("0_"+vpa_cout);
               vpa_cout++;
@@ -444,7 +470,7 @@ namespace jmc_auto
 
             if (k0_0 > 0 && k0_1 > 0 && k0_2 > 0 && k0_3 && k3_0 > 0 && k3_1 > 0 && k3_2 > 0 && k3_3 > 0) // Means the map slot 0&3 point inside parking space ABCD.
             {
-              /*jmc_auto::perception::ValidMapSlot slot;*/
+              //jmc_auto::perception::ValidMapSlot slot;
               slot.mutable_id_v()->set_id(parking->id().id()); //Extract valid map slot ID into slot check SW module.
               auto *point30 = slot.mutable_polygon_v()->add_point();
               point30->set_x(x0);
@@ -479,7 +505,7 @@ namespace jmc_auto
             }
             else if (AB_DIstance > 2.6) //No valid map lot has been found, only valid parking space area available.
             {
-              /*jmc_auto::perception::ValidMapSlot slot;*/
+              //jmc_auto::perception::ValidMapSlot slot;
               slot.mutable_id_v()->set_id("0_"+vpa_cout);//Extract valid map slot ID into slot check SW module. 0-invalid map slot(->Parking area)
               s1.push_back("0_"+vpa_cout);
               vpa_cout++;
@@ -509,13 +535,29 @@ namespace jmc_auto
             }
           }
         }
-      }
+      }*/
     }
 
     void SlotCheckProcessSubnode::PublishValidSlot()
     {
-      AdapterManager::FillValidSlotHeader("ValidSlot", &mulvalidslot);
+		
+      //MulvalidSlot mulvalidslot;
+	  if (q1.size()>0){
+		 //auto *a=  mulvalidslot.add_slotsum();
+     // ADEBUG<<"start publish"<<q1.front().id_v().id();
+     // a->mutable_id_v()->set_id(q1.front().id_v().id());
+	 // a->set_slottype(q1.front().slottype());
+      //ADEBUG<<"q1"<<q1.front().ShortDebugString();
+	  ADEBUG<<"q1>0";
+	  
+	  }
+	  ADEBUG<<"PublishValidSlot";
+	  AdapterManager::FillValidSlotHeader("ValidSlot", &mulvalidslot);
       AdapterManager::PublishValidSlot(mulvalidslot);
+      
+      // for(auto & slot : mulvalidslot.SlotSum()){
+      //   ADEBUG << "SLot id: " << slot.id_v();
+      // }
     }
 
   } // namespace perception

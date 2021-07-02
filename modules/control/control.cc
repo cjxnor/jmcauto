@@ -386,30 +386,30 @@ void Control::Stop() {}
 void Control::CheckRadarDistance(){
     if (trajectory_.decision().main_decision().has_parking()){
       ADEBUG << "PARKING MODE" ;
-      if(tte_radar_.debug_apafrontdistanceinfo_457().aparrm_distance() * 100 <= FLAGS_parking_safe_distance_level_2||
-            tte_radar_.debug_apafrontdistanceinfo_457().aparlm_distance() <= FLAGS_parking_safe_distance_level_2 ||
-            tte_radar_.debug_apafrontdistanceinfo_457().aparr_distance() <= FLAGS_parking_safe_distance_level_1 ||
-            tte_radar_.debug_apafrontdistanceinfo_457().aparl_distance() * 100 <= FLAGS_parking_safe_distance_levle_1 ||
-            tte_radar_.debug_apafrontdistanceinfo_457().aparls_distance() <= FLAGS_parking_safe_distance_levle_0 ||
-            tte_radar_.debug_apafrontdistanceinfo_457().aparrs_distance() <= FLAGS_parking_safe_distance_levle_0){
+      if(tte_radar_.debug_apareardistanceinfo_457().aparrm_distance()<= FLAGS_parking_safe_distance_level_2||
+            tte_radar_.debug_apareardistanceinfo_457().aparlm_distance() <= FLAGS_parking_safe_distance_level_2 ||
+            tte_radar_.debug_apareardistanceinfo_457().aparr_distance() <= FLAGS_parking_safe_distance_level_1 ||
+            tte_radar_.debug_apareardistanceinfo_457().aparl_distance() <= FLAGS_parking_safe_distance_level_1 ||
+            tte_radar_.debug_apareardistanceinfo_457().aparls_distance()*100 <= FLAGS_parking_safe_distance_level_0 ||
+            tte_radar_.debug_apareardistanceinfo_457().aparrs_distance()*100 <= FLAGS_parking_safe_distance_level_0){
               estop_ = true ;    
               ADEBUG << "Estop from tte radar,parking" ;   
             //s is m ,no s is cm
-        ADEBUG <<"frs " <<tte_radar_.debug_apafrontdistanceinfo_458().aparrm_distance() * 100 ;
-        ADEBUG <<"frm " <<tte_radar_.debug_apafrontdistanceinfo_458().aparlm_distance() ;
-        ADEBUG <<"fr " <<tte_radar_.debug_apafrontdistanceinfo_458().aparr_distance() ;
-        ADEBUG <<"fls " <<tte_radar_.debug_apafrontdistanceinfo_458().aparl_distance() * 100 ;
-        ADEBUG <<"flm " <<tte_radar_.debug_apafrontdistanceinfo_458().aparls_distance() ;
-        ADEBUG <<"fl " <<tte_radar_.debug_apafrontdistanceinfo_458().aparrs_distance() ;
+        ADEBUG <<"rrm " <<tte_radar_.debug_apareardistanceinfo_457().aparrm_distance() ;
+        ADEBUG <<"rlm " <<tte_radar_.debug_apareardistanceinfo_457().aparlm_distance() ;
+        ADEBUG <<"rr " <<tte_radar_.debug_apareardistanceinfo_457().aparr_distance() ;
+        ADEBUG <<"rl " <<tte_radar_.debug_apareardistanceinfo_457().aparl_distance() ;
+        ADEBUG <<"rls " <<tte_radar_.debug_apareardistanceinfo_457().aparls_distance()*100 ;
+        ADEBUG <<"rrs " <<tte_radar_.debug_apareardistanceinfo_457().aparrs_distance()*100;
       }
     } else{
       ADEBUG << "DRIVE MODE" ;
-      if(tte_radar_.debug_apafrontdistanceinfo_458().apaflm_distance() * 100 <= FLAGS_drive_safe_distance_level_2||
+      if(tte_radar_.debug_apafrontdistanceinfo_458().apaflm_distance() <= FLAGS_drive_safe_distance_level_2||
             tte_radar_.debug_apafrontdistanceinfo_458().apafrm_distance() <= FLAGS_drive_safe_distance_level_2 ||
             tte_radar_.debug_apafrontdistanceinfo_458().apafr_distance() <= FLAGS_drive_safe_distance_level_1 ||
-            tte_radar_.debug_apafrontdistanceinfo_458().apafl_distance() * 100 <= FLAGS_drive_safe_distance_level_1 ||
-            tte_radar_.debug_apafrontdistanceinfo_458().apafls_distance() <= FLAGS_drive_safe_distance_level_0 ||
-            tte_radar_.debug_apafrontdistanceinfo_458().apafrs_distance() <= FLAGS_drive_safe_distance_level_0){
+            tte_radar_.debug_apafrontdistanceinfo_458().apafl_distance() <= FLAGS_drive_safe_distance_level_1 ||
+            tte_radar_.debug_apafrontdistanceinfo_458().apafls_distance()*100 <= FLAGS_drive_safe_distance_level_0 ||
+            tte_radar_.debug_apafrontdistanceinfo_458().apafrs_distance()*100 <= FLAGS_drive_safe_distance_level_0){
               estop_ = true ;    
               ADEBUG << "Estop from tte radar,drive." ;   
             //s is m ,no s is cm
