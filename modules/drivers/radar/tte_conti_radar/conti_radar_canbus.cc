@@ -152,32 +152,32 @@ void TteContiRadarCanbus::PublishSensorData() {
     conti_radar.mutable_debug_apafrontdistanceinfo_458()->set_apafl_distance(apafl_distance.startFliter(temp));
   }
   
-  /*if (conti_radar.has_debug_apareardistanceinfo_457())
+  if (conti_radar.has_debug_apareardistanceinfo_457())
   {
-    double temp=conti_radar.mutable_debug_apafrontdistanceinfo_458()->apafrm_distance();
-    apafrm_distance.startFliter(temp);
-    conti_radar.mutable_debug_apafrontdistanceinfo_458()->set_apafrm_distance(temp);
+    double temp=conti_radar.mutable_debug_apareardistanceinfo_457()->aparrm_distance();
+    //apafrm_distance.startFliter(temp);
+    conti_radar.mutable_debug_apareardistanceinfo_457()->set_aparrm_distance(aparrm_distance.startFliter(temp));
 
-    temp=conti_radar.mutable_debug_apafrontdistanceinfo_458()->apafrs_distance();
-    apafrs_distance.startFliter(temp);
-    conti_radar.mutable_debug_apafrontdistanceinfo_458()->set_apafrs_distance(temp);
+    temp=conti_radar.mutable_debug_apareardistanceinfo_457()->aparrs_distance();
+    //apafrs_distance.startFliter(temp);
+    conti_radar.mutable_debug_apareardistanceinfo_457()->set_aparrs_distance(aparrs_distance.startFliter(temp));
 
-    temp=conti_radar.mutable_debug_apafrontdistanceinfo_458()->apafr_distance();
-    apafr_distance.startFliter(temp);
-    conti_radar.mutable_debug_apafrontdistanceinfo_458()->set_apafr_distance(temp);
+    temp=conti_radar.mutable_debug_apareardistanceinfo_457()->aparr_distance();
+    //apafr_distance.startFliter(temp);
+    conti_radar.mutable_debug_apareardistanceinfo_457()->set_aparr_distance(aparr_distance.startFliter(temp));
 
-    temp=conti_radar.mutable_debug_apafrontdistanceinfo_458()->apafls_distance();
-    apafls_distance.startFliter(temp);
-    conti_radar.mutable_debug_apafrontdistanceinfo_458()->set_apafls_distance(temp);
+    temp=conti_radar.mutable_debug_apareardistanceinfo_457()->aparls_distance();
+    //apafls_distance.startFliter(temp);
+    conti_radar.mutable_debug_apareardistanceinfo_457()->set_aparls_distance(aparls_distance.startFliter(temp));
 
-    temp=conti_radar.mutable_debug_apafrontdistanceinfo_458()->apaflm_distance();
-    apaflm_distance.startFliter(temp);
-    conti_radar.mutable_debug_apafrontdistanceinfo_458()->set_apaflm_distance(temp);
+    temp=conti_radar.mutable_debug_apareardistanceinfo_457()->aparlm_distance();
+    //apaflm_distance.startFliter(temp);
+    conti_radar.mutable_debug_apareardistanceinfo_457()->set_aparlm_distance(aparlm_distance.startFliter(temp));
 
-    temp=conti_radar.mutable_debug_apafrontdistanceinfo_458()->apafl_distance();
-    apafl_distance.startFliter(temp);
-    conti_radar.mutable_debug_apafrontdistanceinfo_458()->set_apafl_distance(temp);
-  }*/
+    temp=conti_radar.mutable_debug_apareardistanceinfo_457()->aparl_distance();
+    //apafl_distance.startFliter(temp);
+    conti_radar.mutable_debug_apareardistanceinfo_457()->set_aparl_distance(aparl_distance.startFliter(temp));
+  }
 
 
   AdapterManager::FillTteContiRadarHeader(FLAGS_sensor_node_name, &conti_radar);
