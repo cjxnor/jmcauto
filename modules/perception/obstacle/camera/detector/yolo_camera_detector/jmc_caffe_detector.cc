@@ -30,8 +30,8 @@
 namespace jmc_auto {
 namespace perception {
   
-  std::string prototxt_path = "./yolo3d_1128/jmc_model/yolov5s-jimmy-sim.prototxt";
-  std::string weight_file = "./yolo3d_1128/jmc_model/yolov5s-jimmy-sim.caffemodel";
+  std::string prototxt_path = "modules/perception/obstacle/camera/detector/yolo_camera_detector/jmc_model/yolov5s-jimmy-sim.prototxt";
+  std::string weight_file = "modules/perception/obstacle/camera/detector/yolo_camera_detector/jmc_model/yolov5s-jimmy-sim.caffemodel";
   //std::string pic_path = "./jmc_model/img.jpg";
 
   using namespace cv;
@@ -57,7 +57,7 @@ namespace perception {
 	bool JmcCaffeDetector::Init(const CameraDetectorInitOptions &options) 
 	{
 		bool ret = true;
-    ::google::InitGoogleLogging("caffe"); //初始化日志文件,不调用会给出警告,但不会报错
+    //::google::InitGoogleLogging("caffe"); //初始化日志文件,不调用会给出警告,但不会报错
     Caffe::set_mode(Caffe::GPU);
     //Caffe::set_solver_rank(1); //不进行日志输出
     // init Net
@@ -146,6 +146,7 @@ namespace perception {
       cur_output_tensors.push_back(const_cast<float *>(output2));
 
       std::vector<Boundingbox> bboxes = postProcess(cur_output_tensors, conf_thresh_, nms_thresh_);
+      transform(frame.rows, frame.cols, input_width_, input_height_, bboxes, true);
 
       if(objects)
       {
@@ -164,7 +165,7 @@ namespace perception {
     }
 		return ret;
 	}
-  
+
   string JmcCaffeDetector::Name() const { return "JmcCaffeDetector"; }
 
 	bool JmcCaffeDetector::Multitask(const cv::Mat &frame, const CameraDetectorOptions &options,
@@ -196,6 +197,7 @@ namespace perception {
     bool ret = true;
     if(objects)
     {
+      objects->clear();
       if(bboxes.size() > 0)
       {
         int id = 0;
@@ -205,9 +207,11 @@ namespace perception {
           int max_cls = static_cast<int>(ObjectType::MAX_OBJECT_TYPE);
           if(static_cast<int>(type) < max_cls)
           {
+            ADEBUG << "cvt2vobj:" << id++;
             std::shared_ptr<VisualObject> obj(new VisualObject);
             obj->type = type;
             obj->id = id++;
+            obj->type_probs.assign(static_cast<int>(ObjectType::MAX_OBJECT_TYPE),0.0f);
             for (int k = 0; k < max_cls; ++k) 
             {
               obj->type_probs[k] = 0.0;
@@ -216,11 +220,11 @@ namespace perception {
                 obj->type_probs[k] = bboxes[i].score;
               }
             }
-            obj->upper_left[0] = bboxes[i].xmin;
-            obj->upper_left[1] = bboxes[i].ymin;
-            obj->lower_right[0] = bboxes[i].xmax;
-            obj->lower_right[1] = bboxes[i].ymax;
-
+            obj->upper_left.x() = bboxes[i].xmin;
+            obj->upper_left.y() = bboxes[i].ymin;
+            obj->lower_right.x() = bboxes[i].xmax;
+            obj->lower_right.y() = bboxes[i].ymax;
+            objects->push_back(obj);
           } 
         }
       }

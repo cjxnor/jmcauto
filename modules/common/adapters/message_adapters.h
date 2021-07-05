@@ -61,7 +61,7 @@
 #include "modules/common/adapters/adapter.h"
 
 #include "modules/drivers/proto/tte_conti_radar.pb.h"
-
+#include "modules/perception/proto/slotcheck_Info.pb.h"
 #include <sensor_msgs/Imu.h>
 
 /**
@@ -151,6 +151,8 @@ using RemoteControlAdapter = Adapter<::jmc_auto::remote::RemoteControl>;
 using LocalizationdyAdapter = Adapter<jmc_auto::localization_dy::LocalizationEstimate>;
 
 using TteContiRadarAdapter = Adapter<drivers::TteContiRadar>;
+using ValidSlotAdapter = Adapter<::jmc_auto::perception::MulvalidSlot>; 
+
 // using RosImuAdapter = Adapter<sensor_msgs::Imu>;
 }  // namespace adapter
 }  // namespace common

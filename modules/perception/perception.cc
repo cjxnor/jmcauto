@@ -38,6 +38,7 @@
 #include "modules/perception/obstacle/onboard/ultrasonic_obstacle_subnode.h"
 #include "modules/perception/traffic_light/onboard/tl_preprocessor_subnode.h"
 #include "modules/perception/traffic_light/onboard/tl_proc_subnode.h"
+#include "modules/perception/slot_check/slotcheck_process_subnode.h"
 
 namespace jmc_auto {
 namespace perception {
@@ -88,6 +89,8 @@ void Perception::RegistAllOnboardClass() {
   RegisterFactoryMotionService();
   RegisterFactoryUltrasonicObstacleSubnode();
   lowcostvisualizer::RegisterFactoryVisualizationSubnode();
+
+  RegisterFactorySlotCheckProcessSubnode();
 //  traffic_light::RegisterFactoryTLPreprocessorSubnode();
 //  traffic_light::RegisterFactoryTLProcSubnode();
 }

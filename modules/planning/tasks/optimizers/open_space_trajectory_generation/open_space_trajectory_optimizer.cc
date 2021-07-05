@@ -579,6 +579,9 @@ bool OpenSpaceTrajectoryOptimizer::IsInitPointNearDestination(
   end_pose_to_world_frame.SelfRotate(rotate_angle);
   end_pose_to_world_frame += translate_origin;
 
+  double end_theta_to_world_frame = end_pose[2];
+  end_theta_to_world_frame += rotate_angle;
+
   const common::PathPoint path_point = planning_init_point.path_point();
   double distance_to_init_point =
       std::sqrt((path_point.x() - end_pose_to_world_frame.x()) *
@@ -586,8 +589,13 @@ bool OpenSpaceTrajectoryOptimizer::IsInitPointNearDestination(
                 (path_point.y() - end_pose_to_world_frame.y()) *
                     (path_point.y() - end_pose_to_world_frame.y()));
 
+  double theta_to_init_point = std::abs(common::math::AngleDiff(
+      path_point.theta(), end_theta_to_world_frame));
+
+
   if (distance_to_init_point <
-      config_.planner_open_space_config().is_near_destination_threshold()) {
+      config_.planner_open_space_config().is_near_destination_threshold() &&
+      theta_to_init_point < config_.planner_open_space_config().is_near_destination_theta_threshold()) {
     return true;
   }
   return false;

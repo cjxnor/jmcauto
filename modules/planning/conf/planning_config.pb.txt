@@ -167,7 +167,7 @@ default_task_config: {
           xy_grid_resolution: 0.3
           phi_grid_resolution: 0.1
           next_node_num: 20
-          step_size: 0.3
+          step_size: 0.25
           traj_forward_penalty: 1.0
           traj_back_penalty: 1.0
           traj_gear_switch_penalty: 10.0
