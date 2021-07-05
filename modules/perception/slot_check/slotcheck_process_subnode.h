@@ -13,6 +13,7 @@
 * See the License for the specific language governing permissions and
 * limitations under the License.
 *****************************************************************************/
+//210702-根据测试情况,将队列q1设置为Vector来进行编译说明。
 
 #ifndef MODULES_PERCEPTION_SLOT_CHECK_SLOTCHECK_PROCESS_SUBNODE_H_
 #define MODULES_PERCEPTION_SLOT_CHECK_SLOTCHECK_PROCESS_SUBNODE_H_
@@ -35,8 +36,6 @@
 #include "modules/perception/onboard/subnode.h"
 #include "modules/map/hdmap/hdmap_common.h"
 #include "modules/perception/proto/slotcheck_Info.pb.h"
-// #include "modules/common/math/quaternion.h"
-
 
 namespace jmc_auto {
 namespace perception {
@@ -62,22 +61,10 @@ class SlotCheckProcessSubnode : public Subnode
  bool GetSlot(double steerangle,const jmc_auto::drivers::TteContiRadar &tte);//加入tte内debug信息说明, 
  void PublishValidSlot();
 
+//  MulvalidSlot mulvalidslot;
  jmc_auto::perception::ValidMapSlot slot;//在package jmc_auto::perception目录下，自动在proto内搜寻匹配的message名字
- MulvalidSlot mulvalidslot;
- std::queue<jmc_auto::perception::ValidMapSlot> q1;
- std::vector<std::string> s1;
- bool IsContainId(std::vector<std::string> &s1, std::string Id)
- {
-     for (size_t i = 0; i < s1.size(); i++)
-     {
-         if (s1[i]==Id)
-         {
-           return true;
-         }
-     } 
-     s1.push_back(Id);
-     return false;
- }//用于判断之前队列内是否存在相同地图车位ID
+ std::vector<jmc_auto::perception::ValidMapSlot> q1;//将q1设置为Vector类型，而不是队列形式。
+
 
  bool inited_ = false;
  common::ErrorCode error_code_ = common::OK;
@@ -88,15 +75,14 @@ class SlotCheckProcessSubnode : public Subnode
   {
      Eigen::Quaternion<double> quaternion(Quaternion.qw(),Quaternion.qx(), Quaternion.qy(), Quaternion.qz());
      return quaternion.toRotationMatrix().inverse() * p + vehpose;
-  } //车辆坐标系点直接转换成大地坐标系的坐�?
-//  const jmc_auto::hdmap::HDMap *hdmap_ = jmc_auto::hdmap::HDMapUtil::BaseMapPtr();
- const jmc_auto::hdmap::HDMap *hdmap_ = nullptr; 
+  } //车辆坐标系点直接转换成大地坐标系的坐标
 
+ const jmc_auto::hdmap::HDMap *hdmap_ = nullptr; 
  jmc_auto::hdmap::ParkingSpaceInfoConstPtr parking_spaces;
 
- int vpa_cout=0;//非地图车位的客泊车区域ID代号
+ int vpa_cout=0;//非地图车位的可泊车区域ID代号形式0_xx.
  
- double bm1_x=1.0; //RRS sensor location set as the initial B point. 
+ double bm1_x=1.0; //以RRS传感器在车辆坐标系点作为初始可泊车区域的范围B点和C点起点。参考涉及RRS探测距离为5.5m。
  double bm1_y=-0.5; 
  double cm1_x=6.5;
  double cm1_y=-0.5;
