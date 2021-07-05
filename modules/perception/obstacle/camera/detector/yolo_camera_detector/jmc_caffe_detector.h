@@ -137,6 +137,8 @@ class JmcCaffeDetector : public BaseCameraDetector {
 
   float *data_{nullptr};
 
+  //std::shared_ptr<VisualObject> obj(new VisualObject);
+
   std::vector<boost::shared_ptr<BaseFeatureExtractor>> extractors_;
   int input_width_{640};
   int input_height_{640};
