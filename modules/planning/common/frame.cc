@@ -430,6 +430,7 @@ Status Frame::InitFrameData() {
     AERROR << "Adc init point is not set";
     return Status(ErrorCode::PLANNING_ERROR, "Adc init point is not set");
   }
+  parking_status_ = planning::IS_ON;
   ADEBUG << "Enabled align prediction time ? : " << std::boolalpha
          << FLAGS_align_prediction_time;
 
