@@ -169,7 +169,7 @@ namespace jmc_auto
       M1[1] = M1_0[1] + (M1_3[1]- M1_0[1])/2;
       M1[2] = 0;
 
-      if (RRS_distance <32 || abs(steerangle) > 40 || AB_distance > 10) // Three conditions --> abondon the parking space area counting.
+      if (RRS_distance <32 || abs(steerangle) > 180 || AB_distance > 10) // Three conditions --> abondon the parking space area counting.
       {
         B = true; //B&C update conditions are OK
         ADEBUG << "M1 trigger Sucessfully";

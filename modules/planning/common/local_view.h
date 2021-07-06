@@ -27,6 +27,7 @@
 #include "modules/prediction/proto/prediction_obstacle.pb.h"
 #include "modules/routing/proto/routing.pb.h"
 #include "modules/drivers/proto/tte_conti_radar.pb.h"
+#include "modules/perception/proto/slotcheck_Info.pb.h"
 
 namespace jmc_auto {
 namespace planning {
@@ -47,6 +48,7 @@ struct LocalView {
   std::shared_ptr<relative_map::MapMsg> relative_map;
   std::shared_ptr<control::PadMessage> pad_msg;
   std::shared_ptr<drivers::TteContiRadar> tte_radar;
+  std::shared_ptr<perception::MulvalidSlot> valid_slots;
 };
 
 }  // namespace planning

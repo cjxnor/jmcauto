@@ -238,8 +238,8 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
   ADEBUG << "path remain " << debug->path_remain() ;
   ADEBUG << "preview speed "<< debug->preview_speed_reference();
   ADEBUG << "speed_reference " << debug->speed_reference();
-  if ((std::fabs(debug->speed_reference())<FLAGS_max_abs_speed_when_stopped &&
-      std::fabs(debug->preview_speed_reference()) <=FLAGS_max_abs_speed_when_stopped) ||
+  if (std::fabs(debug->speed_reference())<FLAGS_max_abs_speed_when_stopped &&
+      std::fabs(debug->preview_speed_reference()) <=FLAGS_max_abs_speed_when_stopped ||
       debug->path_remain() < FLAGS_stop_path_remain) {
        speed_cmd = 0.0 ;
        debug->set_path_remain(0);
