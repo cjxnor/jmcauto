@@ -640,6 +640,9 @@ void SimulationWorldService::UpdatePlanningTrajectory(
   if (trajectory.has_parking_status()) {
     world_.set_parking_status(ParkingStatus_Name(trajectory.parking_status()));
   }
+  else{
+    world_.clear_parking_status();
+  }
   AINFO << "the ParkingStatus is: " << world_.parking_status();
 }
 

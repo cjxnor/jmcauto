@@ -287,13 +287,13 @@ Status Control::CheckInput() {
     if(trajectory_.estop().is_estop()){
     ADEBUG << "Planning estop!" ;
    }
-  //  return Status(ErrorCode::CONTROL_COMPUTE_ERROR,
-  //                "planning has no trajectory point.");
+    return Status(ErrorCode::CONTROL_COMPUTE_ERROR,
+                  "planning has no trajectory point.");
 
   } else{
   for (auto &trajectory_point : *trajectory_.mutable_trajectory_point())
   {
-    if (trajectory_point.v() < control_conf_.minimum_speed_resolution())
+    if (std::fabs(trajectory_point.v()) < control_conf_.minimum_speed_resolution())
     {
       AINFO << "Trajectory_point v : " << trajectory_point.v() ;
       AINFO << "Control_conf minimum speed resolution" << control_conf_.minimum_speed_resolution() ;
