@@ -345,7 +345,7 @@ int Destination::MakeDecisions(Frame* frame,
       const double adc_speed = common::VehicleStateProvider::instance()->linear_velocity();
       double distance = dest_sl.s() - adc_sl.start_s();
 //      ADEBUG << "remain:" << distance << " " << adc_speed;
-      if(adc_speed < 0.01 && distance < 6){
+      if(adc_speed < 0.01 && distance < 5.7){
           ADEBUG << "SUMMON SUCCEED";
           frame->set_parking_status(planning::SUCCEED);
       }

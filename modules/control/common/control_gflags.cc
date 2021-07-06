@@ -23,7 +23,7 @@ DEFINE_string(control_adapter_config_filename,
               "modules/control/conf/adapter.conf", "The adapter config file");
 
 DEFINE_bool(enable_csv_debug, false, "True to write out csv debug file.");
-DEFINE_bool(enable_speed_station_preview, true, "enable speed/station preview");
+DEFINE_bool(enable_speed_station_preview, false, "enable speed/station preview");
 DEFINE_string(control_node_name, "control", "The control node name in proto");
 DEFINE_bool(is_control_test_mode, false, "True to run control in test mode");
 DEFINE_double(control_test_duration, -1.0,
@@ -65,7 +65,7 @@ DEFINE_bool(enable_persistent_estop, true,
 DEFINE_bool(enable_steering_calibration_compensate,false,"true to compensate steeing calibration") ;
 DEFINE_double(steering_calibration_coeff, 1.0, "the coeff of steering calibration");
 DEFINE_double(max_abs_speed_when_stopped, 0.0001, "Stop speed");
-DEFINE_double(stop_path_remain, 0.25, "Stop path remain");
+DEFINE_double(stop_path_remain, 0.15, "Stop path remain");
 
 
 DEFINE_bool(reverse_heading_control,true, "test vehicle reverse control");
