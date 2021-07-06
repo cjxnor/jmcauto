@@ -36,44 +36,43 @@ bool FlatCameraTransformer::Transform(
 
     // Get 2D vector of top down view
     Eigen::Vector3f center = obj_ptr->center;  // Center in Camera Space
-    //Eigen::Vector3f direction = obj_ptr->direction;
+    Eigen::Vector3f direction = obj_ptr->direction;
     Eigen::Vector4f center_v(center.x(), center.y(), center.z(), 0.0f);
-    //Eigen::Vector4f direction_v(direction.x(), direction.y(), direction.z(), 0.0f);
+    Eigen::Vector4f direction_v(direction.x(), direction.y(), direction.z(), 0.0f);
+
     center_v = camera2car_ * center_v;
-    //direction_v = camera2car_ * direction_v;
-    //center_v.z() = 0.0f;
-    Eigen::Vector3f unit_v_flat = MakeUnit(center_v.head(3));
+    direction_v = camera2car_ * direction_v;
+
+    //Eigen::Vector3f unit_v_flat = MakeUnit(center_v.head(3));
 
     // 2D position in top-down view of ego-car space
-    Eigen::Vector3f pos_ground = unit_v_flat * d_flat;
+    //Eigen::Vector3f pos_ground = unit_v_flat * d_flat;
     //obj_ptr->center = pos_ground + camera2car_flat_offset_;
     obj_ptr->center.x() = center_v.x() + camera2car_(0,3);
     obj_ptr->center.y() = center_v.y() + camera2car_(1,3);
     obj_ptr->center.z() = center_v.z() + camera2car_(2,3);
-    //obj_ptr->direction.x() = direction_v.x();
-    //obj_ptr->direction.y() = direction_v.y();
-    //obj_ptr->direction.z() = direction_v.z();
+    obj_ptr->direction = direction_v.head(3);
 
     // Orientation
     // Camera space
-    float theta = obj_ptr->theta;
+    //float theta = obj_ptr->theta;
     //Eigen::Vector4f dir(cos(theta), 0.0f, -sin(theta), 0.0f);
-    Eigen::Vector4f dir(cos(theta), sin(theta), 0.0f, 0.0f);
+    //Eigen::Vector4f dir(cos(theta), sin(theta), 0.0f, 0.0f);
     //Eigen::Vector4f dir(0.0f, 1.0f, 0.0f, 0.0f);
-    ADEBUG<<"trans_dir:"<<dir;
+
     // Ego car space
     //dir = camera2car_ * dir;
-    obj_ptr->direction = dir.head(3);
-    obj_ptr->theta = atan2(dir[1], dir[0]);
+    //obj_ptr->direction = dir.head(3);
+    obj_ptr->theta = atan2(direction_v[1], direction_v[0]);
 
-    if (HaveHighConfidence(obj_ptr)) {
+    /*if (HaveHighConfidence(obj_ptr)) {
       Eigen::Vector3f center_ego = pos_ground
        + Eigen::Vector3f(0.0f, 0.0f, obj_ptr->height / 2.0f);
       centers.emplace_back(std::make_pair(center, center_ego));
-    }
+    }*/
   }
 
-  GetDynamicExtrinsics(centers);
+  //GetDynamicExtrinsics(centers);
   return true;
 }
 
