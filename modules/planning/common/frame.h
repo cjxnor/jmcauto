@@ -186,6 +186,10 @@ class Frame {
 
   void set_parking_status(ParkingStatus type){ parking_status_ = type; }
 
+  const bool parking_start_collision() const { return parking_start_collision_; }
+
+  void set_parking_start_collision(bool type){ parking_start_collision_ = type; }
+
   /**
    * @brief Adjust reference line priority according to actual road conditions
    * @id_to_priority lane id and reference line priority mapping relationship
@@ -255,6 +259,7 @@ class Frame {
   bool parking_out_ = false;
   bool rerouting_status_ = false;
   bool pad_rerouting_ = false;
+  bool parking_start_collision_ = false;
   std::pair<int, bool> current_partitioned_;
   ParkingStatus parking_status_;
   

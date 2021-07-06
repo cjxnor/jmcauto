@@ -74,20 +74,21 @@ class SlotCheckProcessSubnode : public Subnode
  Eigen::Vector3d VehCoInvGeoCo(const jmc_auto::common::Quaternion &Quaternion, const Eigen::Vector3d &p, const Eigen::Vector3d &vehpose) 
   {
      Eigen::Quaternion<double> quaternion(Quaternion.qw(),Quaternion.qx(), Quaternion.qy(), Quaternion.qz());
-     return quaternion.toRotationMatrix().inverse() * p + vehpose;
+   //   return quaternion.toRotationMatrix().inverse() * p + vehpose;
+     return quaternion.toRotationMatrix() * p + vehpose;
   } //车辆坐标系点直接转换成大地坐标系的坐标
 
  const jmc_auto::hdmap::HDMap *hdmap_ = nullptr; 
  jmc_auto::hdmap::ParkingSpaceInfoConstPtr parking_spaces;
 
  int vpa_cout=0;//非地图车位的可泊车区域ID代号形式0_xx.
- 
  double bm1_x=1.0; //以RRS传感器在车辆坐标系点作为初始可泊车区域的范围B点和C点起点。参考涉及RRS探测距离为5.5m。
  double bm1_y=-0.5; 
  double cm1_x=6.5;
  double cm1_y=-0.5;
  Eigen::Vector3d M1_0;
  Eigen::Vector3d M1_1;
+ bool M;
 };
 
 REGISTER_SUBNODE(SlotCheckProcessSubnode);

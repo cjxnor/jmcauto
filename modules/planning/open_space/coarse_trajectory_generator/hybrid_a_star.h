@@ -69,6 +69,8 @@ class HybridAStar {
   bool TrajectoryPartition(const HybridAStartResult& result,
                            std::vector<HybridAStartResult>* partitioned_result);
 
+  bool IsStartNodeCollision(){return start_node_collision_;}
+
  private:
   bool AnalyticExpansion(std::shared_ptr<Node3d> current_node, const bool gear);
   // check collision and validity
@@ -115,6 +117,7 @@ class HybridAStar {
   std::shared_ptr<Node3d> start_node_;
   std::shared_ptr<Node3d> end_node_;
   std::shared_ptr<Node3d> final_node_;
+  bool start_node_collision_ = false;
   std::vector<std::vector<common::math::LineSegment2d>>
       obstacles_linesegments_vec_;
 

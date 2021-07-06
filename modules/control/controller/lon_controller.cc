@@ -255,7 +255,7 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
     speed_cmd = std::fabs(speed_cmd);
     speed_cmd = common::math::Clamp(speed_cmd,0.1,0.25);
  } else if(trajectory_message_->gear() == canbus::Chassis::GEAR_DRIVE &&(!debug->is_full_stop())){
-   speed_cmd = common::math::Clamp(speed_cmd,0.1,2.0);
+   speed_cmd = common::math::Clamp(speed_cmd,0.1,1.2);
  }
 //  if(FLAGS_enable_csv_debug && speed_log_file_ != nullptr) {
 //    fprintf(speed_log_file_,
@@ -349,10 +349,12 @@ void LonController::ComputeLongitudinalErrors(
   ADEBUG << "reference point:" << reference_point.DebugString();
   ADEBUG << "preview point:" << preview_point.DebugString();
   debug->set_station_error(reference_point.path_point().s() - s_matched);
+  debug->set_station_error(0);
   debug->set_speed_error(reference_point.v() - s_dot_matched);
   debug->set_station_reference(reference_point.path_point().s());
   debug->set_speed_reference(reference_point.v());
   debug->set_preview_station_error(preview_point.path_point().s() - s_matched);
+  debug->set_preview_station_error(0) ;
   debug->set_preview_speed_error(preview_point.v() - s_dot_matched);
   debug->set_preview_speed_reference(preview_point.v());
   debug->set_preview_acceleration_reference(preview_point.a());

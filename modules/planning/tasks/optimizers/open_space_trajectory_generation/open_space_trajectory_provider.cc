@@ -197,6 +197,7 @@ Status OpenSpaceTrajectoryProvider::Process() {
       GenerateStopTrajectory(trajectory_data);
       if(frame_->local_view().pad_msg->appmode() != control::SUMMON_INPARKING){
         frame_->set_parking_status(planning::SUCCEED);
+        ADEBUG << "SUCCEED";
       }
       //is_generation_thread_stop_.store(true);
       frame_->mutable_open_space_info()->set_open_space_provider_success(false);
@@ -204,10 +205,10 @@ Status OpenSpaceTrajectoryProvider::Process() {
     }
 
     //NEW ADD  添加剩余直线轨迹
-    //if(is_straightline_trajectory_){
-    //  GenerateStraightLineTrajectory(trajectory_data, end_pose_to_world);
-    //  return Status::OK();
-    //}
+//    if(is_straightline_trajectory_){
+//      GenerateStraightLineTrajectory(trajectory_data, end_pose_to_world);
+//      return Status::OK();
+//    }
 
    // if(is_secondend_trajectory_){
    //   GenerateStopTrajectory(trajectory_data);
@@ -243,6 +244,7 @@ Status OpenSpaceTrajectoryProvider::Process() {
       // strictly in bound
       if (optimizer_thread_counter > 1000) {
         frame_->set_parking_status(planning::FAILED);
+        ADEBUG << "PARKING FAILED";
         return Status(ErrorCode::PLANNING_ERROR,
                       "open_space_optimizer failed too many times");
       }
@@ -279,6 +281,7 @@ Status OpenSpaceTrajectoryProvider::Process() {
       GenerateStopTrajectory(trajectory_data);
       if(frame_->local_view().pad_msg->appmode() != control::SUMMON_INPARKING){
         frame_->set_parking_status(planning::SUCCEED);
+        ADEBUG << "SUCCEED";
       }
       return Status(ErrorCode::OK, "Vehicle is near to destination");
     }
@@ -326,6 +329,9 @@ void OpenSpaceTrajectoryProvider::GenerateTrajectoryThread() {
           std::lock_guard<std::mutex> lock(open_space_mutex_);
           trajectory_skipped_.store(true);
         } else {
+          if(open_space_trajectory_optimizer_->IsStartNodeCollison()){
+            frame_->set_parking_start_collision(true);
+          }
           std::lock_guard<std::mutex> lock(open_space_mutex_);
           trajectory_error_.store(true);
         }
@@ -420,15 +426,15 @@ ADEBUG << "distance_to_vehicle: " << distance_to_vehicle;
     return true;
   }
 //NEW ADD 
-  //else if(theta_to_vehicle < 0.12 &&
-  //        std::abs(vehicle_state.x() - end_pose_to_world_frame.x()) < 0.3){
-  //      end_pose_to_world->clear();
-  //      end_pose_to_world->push_back(end_pose_to_world_frame.x());
-  //      end_pose_to_world->push_back(end_pose_to_world_frame.y());
-  //      end_pose_to_world->push_back(end_theta_to_world_frame);
-  //      is_straightline_trajectory_ = true;
-  //      ADEBUG << "is_straightline_trajectory:" << is_straightline_trajectory_;
-  //}
+//  else if(theta_to_vehicle < 0.04 &&
+//          std::abs(vehicle_state.x() - end_pose_to_world_frame.x()) < 0.3){
+//        end_pose_to_world->clear();
+//        end_pose_to_world->push_back(end_pose_to_world_frame.x());
+//        end_pose_to_world->push_back(end_pose_to_world_frame.y());
+//        end_pose_to_world->push_back(end_theta_to_world_frame);
+//        is_straightline_trajectory_ = true;
+//        ADEBUG << "is_straightline_trajectory:" << is_straightline_trajectory_;
+//  }
  //} 
   return false;
 }
@@ -498,7 +504,7 @@ void OpenSpaceTrajectoryProvider::GenerateStraightLineTrajectory(
   point.mutable_path_point()->set_theta(frame_->vehicle_state().heading());
   point.mutable_path_point()->set_s(0.0);
   point.mutable_path_point()->set_kappa(0.0);
-  point.set_relative_time(0);
+  point.set_relative_time(0.0);
   point.set_v(standstill_acceleration < 0 ? -frame_->vehicle_state().linear_velocity() : frame_->vehicle_state().linear_velocity());
   point.set_a(standstill_acceleration);
   trajectory_data->emplace_back(point);
@@ -509,9 +515,9 @@ void OpenSpaceTrajectoryProvider::GenerateStraightLineTrajectory(
   point_end.mutable_path_point()->set_theta(end_pose_to_world[2]);
   point_end.mutable_path_point()->set_s(trajectory_length);
   point_end.mutable_path_point()->set_kappa(0.0);
-  point_end.set_relative_time(relative_time);
+  point_end.set_relative_time(trajectory_length/frame_->vehicle_state().linear_velocity());
   point_end.set_v(0.0);
-  point_end.set_a(0);
+  point_end.set_a(0.0);
   trajectory_data->emplace_back(point_end);
 }
 

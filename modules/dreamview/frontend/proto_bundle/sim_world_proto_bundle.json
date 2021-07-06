@@ -6732,7 +6732,7 @@
                   "type": "ParkingStatus",
                   "id": 24,
                   "options": {
-                    "default": "SUCCEED"
+                    "default": "IS_ON"
                   }
                 },
                 "rssInfo": {

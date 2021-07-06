@@ -413,6 +413,9 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
     if(previous_frame->parking_out()){
       frame_->set_parking_out(true);
     }
+    if(previous_frame->parking_start_collision()){
+      frame_->set_parking_start_collision(true);
+    }
     //frame_->set_parking_callback(previous_frame->parking_callback());
     //frame_->set_callback_rerouting(previous_frame->callback_rerouting());
     newrouting = previous_frame->rerouting_status();
@@ -530,9 +533,16 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
                                 ptr_trajectory_pb);
     }
   }
-
+//    if(frame_->parking_status()){
+//      ADEBUG << "PARKING SUCCED";
+//    }
+  if(frame_->parking_status() == 1 || frame_->parking_status() == 2){
     ptr_trajectory_pb->set_parking_status(frame_->parking_status());
-
+    ADEBUG << "SEND STATUS:" << ptr_trajectory_pb->parking_status();
+  }
+//else{
+//    ptr_trajectory_pb->set_parking_status(0);
+//  }
   const uint32_t n = frame_->SequenceNum();
   FrameHistory::Instance()->Add(n, std::move(frame_));
 }

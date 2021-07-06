@@ -372,6 +372,7 @@ void SimulationWorldService::GetWireFormatString(
   world_.SerializeToString(sim_world_with_planning_data);
 
   world_.clear_planning_data();
+
   world_.SerializeToString(sim_world);
 }
 
@@ -626,10 +627,20 @@ void SimulationWorldService::UpdatePlanningTrajectory(
         EngageAdvice_Advice_Name(trajectory.engage_advice().advice()));
   }
 
+  // the parkingstatus "SUCCEED" or "FAILED" send just once
+/*  if (trajectory.has_parking_status()) {
+    if (world_.parking_status() == "SUCCEED" || "FAILED"){
+      world_.clear_parking_status();
+    }
+    else{
+        world_.set_parking_status(ParkingStatus_Name(trajectory.parking_status()));
+    }
+    AINFO << "the ParkingStatus is: " << world_.parking_status();
+  }*/
   if (trajectory.has_parking_status()) {
     world_.set_parking_status(ParkingStatus_Name(trajectory.parking_status()));
-    AINFO << "the ParkingStatus is: " << world_.parking_status();
   }
+  AINFO << "the ParkingStatus is: " << world_.parking_status();
 }
 
 
