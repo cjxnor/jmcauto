@@ -123,7 +123,7 @@ message ADCTrajectory {
   // lane id along target reference line
   repeated jmc_auto.hdmap.Id target_lane_id = 23;
 
-  optional ParkingStatus parking_status = 24;
+  optional ParkingStatus parking_status = 24 [default = IS_ON];
 
   // output related to RSS
   optional RSSInfo rss_info = 100;

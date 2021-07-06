@@ -84,6 +84,8 @@ class OpenSpaceTrajectoryOptimizer {
   void UpdateDebugInfo(
       ::jmc_auto::planning_internal::OpenSpaceDebug* open_space_debug);
 
+  bool IsStartNodeCollison(){return start_node_collision_;}
+
   jmc_auto::planning_internal::OpenSpaceDebug* mutable_open_space_debug() {
     return &open_space_debug_;
   }
@@ -173,6 +175,7 @@ class OpenSpaceTrajectoryOptimizer {
   std::pair<int, bool> current_partition_;
   jmc_auto::planning_internal::OpenSpaceDebug open_space_debug_;
   std::vector<HybridAStartResult> partition_trajectories_;
+  bool start_node_collision_ = false;
 };
 }  // namespace planning
 }  // namespace jmc_auto

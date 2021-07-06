@@ -236,16 +236,16 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
     for (const auto &obj : objects){
     //obj on the right,heading left
     if(obj->center.x()>1){
-      obj->direction = Eigen::Vector3f(1.0, 0.0, 0.0);
-      obj->theta = 0;
+      obj->direction = Eigen::Vector3f(-1.0, 0.0, 0.0);
+      obj->theta = 3.1416;
       obj->center.x() = obj->center.x()+(obj->length/2)*sin(obj->theta);
       obj->center.y() = obj->center.y()+(obj->length/2)*cos(obj->theta);
       obj->center.z() = obj->height/2;
     }
     //obj on the left,heading right
     if(obj->center.x()<-3){
-      obj->direction = Eigen::Vector3f(-1.0, 0.0, 0.0);
-      obj->theta = 3.1416;
+      obj->direction = Eigen::Vector3f(1.0, 0.0, 0.0);
+      obj->theta = 0;
       obj->center.x() = obj->center.x()+(obj->length/2)*sin(obj->theta);
       obj->center.y() = obj->center.y()+(obj->length/2)*cos(obj->theta);
       obj->center.z() = obj->height/2;
@@ -292,9 +292,9 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
     x_max = objects[i]-> lower_right.x();
     y_max = objects[i]-> lower_right.y();
     cv::rectangle(result_vis,cvPoint(x_min,y_min),cvPoint(x_max,y_max),cv::Scalar(0,255,255),1,1,0);
-    
-    cv::putText(result_vis,std::to_string(converter_->get_real_distance_y(i)),cvPoint(x_min,y_min),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
-    cv::putText(result_vis,std::to_string(converter_->get_real_distance_x(i)),cvPoint(x_min,y_max),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
+    cv::putText(result_vis,std::to_string(objects[i]->score),cvPoint(x_min,y_min),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
+    //cv::putText(result_vis,"y:"+std::to_string(converter_->get_real_distance_y(i)),cvPoint(x_min,y_min),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
+    //cv::putText(result_vis,"x:"+std::to_string(converter_->get_real_distance_x(i)),cvPoint(x_min,y_max),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
   }
   cv::string out_path;
   out_path = "test_result/result_vis_"+std::to_string(count)+".jpg";

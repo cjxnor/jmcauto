@@ -10,7 +10,7 @@ soft_estop_brake_acceleration: -1.0
 active_controllers: LON_CONTROLLER
 active_controllers: LAT_CONTROLLER
 max_steering_percentage_allowed: 100
-minimum_speed_resolution: 0.05
+minimum_speed_resolution: 0.0001
 query_relative_time: 0.8
 minimum_speed_protection: 0.1
 lat_controller_conf {
@@ -23,11 +23,11 @@ lat_controller_conf {
   mass_rl: 520
   mass_rr: 520
   eps: 0.1
-  matrix_q: 2.0
+  matrix_q: 1.0
   matrix_q: 0.0
   matrix_q: 3.5
-  matrix_q: 0.0
-  reverse_matrix_q: 30
+  matrix_q: 1.0
+  reverse_matrix_q: 28
   reverse_matrix_q: 0
   reverse_matrix_q: 84
   reverse_matrix_q: 20

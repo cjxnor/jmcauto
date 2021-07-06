@@ -285,10 +285,10 @@ Status Control::CheckInput() {
     AERROR_EVERY(100) << "planning has no trajectory point. ";
     AERROR << "trajectory_: " << trajectory_.ShortDebugString();
     if(trajectory_.estop().is_estop()){
-    ADEBUG << "Planing estop!" ;
+    ADEBUG << "Planning estop!" ;
    }
-    return Status(ErrorCode::CONTROL_COMPUTE_ERROR,
-                  "planning has no trajectory point.");
+  //  return Status(ErrorCode::CONTROL_COMPUTE_ERROR,
+  //                "planning has no trajectory point.");
 
   } else{
   for (auto &trajectory_point : *trajectory_.mutable_trajectory_point())
@@ -301,7 +301,8 @@ Status Control::CheckInput() {
       trajectory_point.set_a(0.0);
       AINFO << "There are trajectroy points with velocity zero!";
     }
-    
+   }
+}
   VehicleStateProvider::instance()->Update(localization_, chassis_);
 
   auto tte_conti_radar_adapter = AdapterManager::GetTteContiRadar();
@@ -314,8 +315,7 @@ Status Control::CheckInput() {
 
   AINFO << "Input no problem!" ;
   return Status::OK();
-  }
-}
+
 }
 Status Control::CheckTimestamp()
 {
@@ -387,16 +387,16 @@ void Control::CheckRadarDistance(){
     if (trajectory_.decision().main_decision().has_parking()){
       ADEBUG << "PARKING MODE" ;
           if(chassis_.gear_location()==canbus::Chassis::GEAR_REVERSE){
-                if(tte_radar_.debug_apareardistanceinfo_457().aparrm_distance()<= FLAGS_safe_distance_level_5||
-                      tte_radar_.debug_apareardistanceinfo_457().aparlm_distance() <= FLAGS_safe_distance_level_5 ||
-                      tte_radar_.debug_apareardistanceinfo_457().aparr_distance() <= FLAGS_safe_distance_level_2 ||
-                      tte_radar_.debug_apareardistanceinfo_457().aparl_distance() <= FLAGS_safe_distance_level_2 ||
-                      tte_radar_.debug_apareardistanceinfo_457().aparls_distance()*100 <= FLAGS_parking_safe_distance_level_0 ||
-                      tte_radar_.debug_apareardistanceinfo_457().aparrs_distance()*100 <= FLAGS_parking_safe_distance_level_0||
-                      tte_radar_.debug_apafrontdistanceinfo_458().apafr_distance() <= FLAGS_parking_safe_distance_level_0 ||
-                      tte_radar_.debug_apafrontdistanceinfo_458().apafl_distance()<=FLAGS_parking_safe_distance_level_0 ||
-                      tte_radar_.debug_apafrontdistanceinfo_458().apafrs_distance()*100 <=FLAGS_parking_safe_distance_level_0 ||
-                      tte_radar_.debug_apafrontdistanceinfo_458().apafls_distance()*100<=FLAGS_parking_safe_distance_level_0 ||
+                if(tte_radar_.debug_apareardistanceinfo_457().aparrm_distance()<= FLAGS_safe_distance_level_1||
+                      tte_radar_.debug_apareardistanceinfo_457().aparlm_distance() <= FLAGS_safe_distance_level_1 ||
+                      tte_radar_.debug_apareardistanceinfo_457().aparr_distance() <= FLAGS_safe_distance_level_1 ||
+                      tte_radar_.debug_apareardistanceinfo_457().aparl_distance() <= FLAGS_safe_distance_level_1 ||
+                      tte_radar_.debug_apareardistanceinfo_457().aparls_distance()*100 <= FLAGS_safe_distance_level_0 ||
+                      tte_radar_.debug_apareardistanceinfo_457().aparrs_distance()*100 <= FLAGS_safe_distance_level_0||
+                      tte_radar_.debug_apafrontdistanceinfo_458().apafr_distance() <= FLAGS_safe_distance_level_0 ||
+                      tte_radar_.debug_apafrontdistanceinfo_458().apafl_distance()<=FLAGS_safe_distance_level_0 ||
+                      tte_radar_.debug_apafrontdistanceinfo_458().apafrs_distance()*100 <=FLAGS_safe_distance_level_0 ||
+                      tte_radar_.debug_apafrontdistanceinfo_458().apafls_distance()*100<=FLAGS_safe_distance_level_0
                       ){
                         estop_ = true ;    
                         ADEBUG << "Estop from tte radar,parking reverse" ;   
@@ -405,14 +405,14 @@ void Control::CheckRadarDistance(){
           }else{
             if(tte_radar_.debug_apafrontdistanceinfo_458().apaflm_distance() <= FLAGS_safe_distance_level_5||
                   tte_radar_.debug_apafrontdistanceinfo_458().apafrm_distance() <= FLAGS_safe_distance_level_5 ||
-                  tte_radar_.debug_apafrontdistanceinfo_458().apafr_distance() <= FLAGS_drive_safe_distance_level_1 ||
-                  tte_radar_.debug_apafrontdistanceinfo_458().apafl_distance() <= FLAGS_drive_safe_distance_level_1 ||
-                  tte_radar_.debug_apafrontdistanceinfo_458().apafls_distance()*100 <= FLAGS_drive_safe_distance_level_0 ||
-                  tte_radar_.debug_apafrontdistanceinfo_458().apafrs_distance()*100 <= FLAGS_drive_safe_distance_level_0||
+                  tte_radar_.debug_apafrontdistanceinfo_458().apafr_distance() <= FLAGS_safe_distance_level_1 ||
+                  tte_radar_.debug_apafrontdistanceinfo_458().apafl_distance() <= FLAGS_safe_distance_level_1 ||
+                  tte_radar_.debug_apafrontdistanceinfo_458().apafls_distance()*100 <= FLAGS_safe_distance_level_0 ||
+                  tte_radar_.debug_apafrontdistanceinfo_458().apafrs_distance()*100 <= FLAGS_safe_distance_level_0||
                   tte_radar_.debug_apareardistanceinfo_457().aparr_distance() <= FLAGS_safe_distance_level_1 ||
                   tte_radar_.debug_apareardistanceinfo_457().aparl_distance() <= FLAGS_safe_distance_level_1 ||
-                  tte_radar_.debug_apareardistanceinfo_457().aparls_distance()*100 <= FLAGS_parking_safe_distance_level_0 ||
-                  tte_radar_.debug_apareardistanceinfo_457().aparrs_distance()*100 <= FLAGS_parking_safe_distance_level_0){
+                  tte_radar_.debug_apareardistanceinfo_457().aparls_distance()*100 <= FLAGS_safe_distance_level_0 ||
+                  tte_radar_.debug_apareardistanceinfo_457().aparrs_distance()*100 <= FLAGS_safe_distance_level_0){
               estop_ = true ;    
               ADEBUG << "Estop from tte radar,parking ,drive." ;   
             //s is m ,no s is cm
@@ -421,12 +421,12 @@ void Control::CheckRadarDistance(){
           }
     } else{
         ADEBUG << "DRIVE MODE" ;
-        if(tte_radar_.debug_apafrontdistanceinfo_458().apaflm_distance() <= FLAGS_drive_safe_distance_level_2||
-            tte_radar_.debug_apafrontdistanceinfo_458().apafrm_distance() <= FLAGS_drive_safe_distance_level_2 ||
-            tte_radar_.debug_apafrontdistanceinfo_458().apafr_distance() <= FLAGS_drive_safe_distance_level_1 ||
-            tte_radar_.debug_apafrontdistanceinfo_458().apafl_distance() <= FLAGS_drive_safe_distance_level_1 ||
-            tte_radar_.debug_apafrontdistanceinfo_458().apafls_distance()*100 <= FLAGS_drive_safe_distance_level_0 ||
-            tte_radar_.debug_apafrontdistanceinfo_458().apafrs_distance()*100 <= FLAGS_drive_safe_distance_level_0){
+        if(tte_radar_.debug_apafrontdistanceinfo_458().apaflm_distance() <= FLAGS_safe_distance_level_5||
+            tte_radar_.debug_apafrontdistanceinfo_458().apafrm_distance() <= FLAGS_safe_distance_level_5 ||
+            tte_radar_.debug_apafrontdistanceinfo_458().apafr_distance() <= FLAGS_safe_distance_level_4 ||
+            tte_radar_.debug_apafrontdistanceinfo_458().apafl_distance() <= FLAGS_safe_distance_level_4 ||
+            tte_radar_.debug_apafrontdistanceinfo_458().apafls_distance()*100 <= FLAGS_safe_distance_level_0 ||
+            tte_radar_.debug_apafrontdistanceinfo_458().apafrs_distance()*100 <= FLAGS_safe_distance_level_0){
               estop_ = true ;    
               ADEBUG << "Estop from tte radar,drive." ;   
             //s is m ,no s is cm
