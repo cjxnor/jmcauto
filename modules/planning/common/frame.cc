@@ -440,10 +440,10 @@ Status Frame::InitFrameData() {
     local_view_.prediction_obstacles->CopyFrom(prediction);
   }
   //预测注释
-  for (auto &ptr :
-        Obstacle::CreateObstacles(*local_view_.prediction_obstacles)) {
-     AddObstacle(*ptr);
-  }
+  //for (auto &ptr :
+  //      Obstacle::CreateObstacles(*local_view_.prediction_obstacles)) {
+  //   AddObstacle(*ptr);
+ // }
   if (planning_start_point_.v() < 1e-3) {
     //NEW ADD
     //const auto *collision_obstacle = FindCollisionObstacle();
@@ -505,8 +505,8 @@ void Frame::RecordInputDebug(planning_internal::Debug *debug) {
     debug_routing->CopyFrom(*local_view_.routing);
   }
  //预测注释
-   planning_debug_data->mutable_prediction_header()->CopyFrom(
-       local_view_.prediction_obstacles->header());
+  // planning_debug_data->mutable_prediction_header()->CopyFrom(
+  //     local_view_.prediction_obstacles->header());
   /*
   auto relative_map = AdapterManager::GetRelativeMap();
   if (!relative_map->Empty()) {
