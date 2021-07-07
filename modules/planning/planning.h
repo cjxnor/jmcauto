@@ -90,7 +90,7 @@ class Planning : public jmc_auto::common::JmcAutoApp {
   routing::RoutingResponse routing_;
   control::PadMessage pad_msg_;
   routing::RoutingRequest  routing_request_;
-  canbus::Chassis          chassis_;
+  canbus::Chassis chassis_;
   localization::LocalizationEstimate localization_;
   prediction::PredictionObstacles prediction_obstacles_;
   drivers::TteContiRadar tte_radar_;
