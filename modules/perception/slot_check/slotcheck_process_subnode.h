@@ -52,12 +52,12 @@ class SlotCheckProcessSubnode : public Subnode
  typedef std::pair<double, jmc_auto::localization::LocalizationEstimate>LocalizationPair;
  bool InitInternal() override;
  void OnChassis(const jmc_auto::canbus::Chassis &chassis);
- jmc_auto::canbus::Chassis chassis_; //New variable for get lastest chassis steering angle value. 
+ jmc_auto::canbus::Chassis chassis_; 
 
  void OnTteContiRadar(const jmc_auto::drivers::TteContiRadar &tte);
  void OnLocalization(const jmc_auto::localization::LocalizationEstimate &localization);
 
- bool B=true; // Reset B and C while it is the initial time and update conditons fulfilled. 
+ bool B=true; // Reset B and C while it is the initial time and update conditions are fulfilled. 
  bool GetSlot(double steerangle,const jmc_auto::drivers::TteContiRadar &tte);//加入tte内debug信息说明, 
  void PublishValidSlot();
 
@@ -74,7 +74,7 @@ class SlotCheckProcessSubnode : public Subnode
  Eigen::Vector3d VehCoInvGeoCo(const jmc_auto::common::Quaternion &Quaternion, const Eigen::Vector3d &p, const Eigen::Vector3d &vehpose) 
   {
      Eigen::Quaternion<double> quaternion(Quaternion.qw(),Quaternion.qx(), Quaternion.qy(), Quaternion.qz());
-   //   return quaternion.toRotationMatrix().inverse() * p + vehpose;
+   //return quaternion.toRotationMatrix().inverse() * p + vehpose;
      return quaternion.toRotationMatrix() * p + vehpose;
   } //车辆坐标系点直接转换成大地坐标系的坐标
 

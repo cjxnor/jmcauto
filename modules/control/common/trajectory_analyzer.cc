@@ -187,7 +187,7 @@ TrajectoryPoint TrajectoryAnalyzer::QueryNearestPointByRelativeTime(
   auto it_low = std::lower_bound(trajectory_points_.begin(),
                                  trajectory_points_.end(), t, func_comp);
 
-  if (it_low == trajectory_points_.begin()) {
+  if (it_low == trajectory_points_.begin()) {  
     return trajectory_points_.front();
   }
 
@@ -203,7 +203,7 @@ TrajectoryPoint TrajectoryAnalyzer::QueryNearestPointByRelativeTime(
 }
 
 TrajectoryPoint TrajectoryAnalyzer::QueryNearestPointAndIndexByPosition(
-    const double x, const double y ,int & i) const {
+    const double x, const double y ,int & index) const {
   double d_min = PointDistanceSquare(trajectory_points_.front(), x, y);
   size_t index_min = 0;
 
@@ -214,7 +214,7 @@ TrajectoryPoint TrajectoryAnalyzer::QueryNearestPointAndIndexByPosition(
       index_min = i;
     }
   }
-  i=index_min;
+  index=index_min;
   return trajectory_points_[index_min];
 }
 
