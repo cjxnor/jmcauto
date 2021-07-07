@@ -206,12 +206,12 @@ Status FusionSubnode::ProcEvents() {
     }
 
     // public obstacle message
-    /*PerceptionObstacles obstacles;
+    PerceptionObstacles obstacles;
     if (GeneratePbMsg(&obstacles)) {
       common::adapter::AdapterManager::PublishPerceptionObstacles(obstacles);
     }
     AINFO << "Publish 3d perception fused msg. timestamp:"
-          << GLOG_TIMESTAMP(timestamp_) << " obj_cnt:" << objects_.size();*/
+          << GLOG_TIMESTAMP(timestamp_) << " obj_cnt:" << objects_.size();
   }
   return Status::OK();
 }
@@ -431,7 +431,7 @@ bool FusionSubnode::GeneratePbMsg(PerceptionObstacles *obstacles) {
 
   obstacles->set_error_code(error_code_);
 
-  for (const auto &obj : tte_objects_) {
+  for (const auto &obj : objects_) {
     PerceptionObstacle *obstacle = obstacles->add_perception_obstacle();
     // add CIPV
     if (obj->b_cipv == true) {
@@ -478,7 +478,7 @@ void FusionSubnode::OnTteContiRadar(const TteContiRadar &ttecontiradar) {
   tte_chassis_.CopyFrom(ttecontiradar);
   //ADEBUG << "Received chassis information " << chassis_.ShortDebugString();
   //chassis_speed_mps_ = chassis_.speed_mps();
-  tte_objects_.clear();
+  /*tte_objects_.clear();
   obj_type.clear();
   obj_x.clear();
   obj_y.clear();
@@ -644,7 +644,7 @@ void FusionSubnode::OnTteContiRadar(const TteContiRadar &ttecontiradar) {
       common::adapter::AdapterManager::PublishPerceptionObstacles(obstacles);
     }
     AINFO << "Publish 3d perception fused msg. timestamp:"
-          << GLOG_TIMESTAMP(timestamp_) << " obj_cnt:" << objects_.size();
+          << GLOG_TIMESTAMP(timestamp_) << " obj_cnt:" << objects_.size();*/
 }
 
 }  // namespace perception

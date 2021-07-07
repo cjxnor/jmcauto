@@ -141,18 +141,19 @@ bool Destination::SetParkingSpotStopFence(
   // }
   if (target_vehicle_offset > stop_distance_to_target) {
     stop_line_s = target_s + stop_distance_to_target;
-  } else if (std::abs(target_vehicle_offset) < stop_distance_to_target) {
+  } else if (std::abs(target_vehicle_offset) < stop_distance_to_target + 0.5) {
     stop_line_s = target_s + stop_distance_to_target;
     //stop_line_s = adc_front_edge_s;
   } else if (target_vehicle_offset < -stop_distance_to_target) {
     if (!frame->open_space_info().pre_stop_rightaway_flag()) {
       // TODO(Jinyun) Use constant comfortable deacceleration rather than
       // distance by config to set stop fence
-      stop_line_s =
-          adc_front_edge_s + 0.1;
+      stop_line_s = target_s + stop_distance_to_target;
+     //     adc_front_edge_s + 0.01;
       if (std::abs(vehicle_state.linear_velocity()) <
           static_linear_velocity_epsilon) {
-        stop_line_s = adc_front_edge_s;
+        stop_line_s = target_s + stop_distance_to_target;
+      //adc_front_edge_s;
       }
       *(frame->mutable_open_space_info()->mutable_pre_stop_rightaway_point()) =
           nearby_path.GetSmoothPoint(stop_line_s);
@@ -213,6 +214,24 @@ bool Destination::CheckADCStop(const Frame& frame) {
   return true;
 }
 
+
+bool Destination::CheckParkingValid(Frame *const frame)
+{
+//  const auto &reference_line_info = frame.reference_line_info().front();
+  if(frame->local_view().pad_msg->appmode() != 1){
+    return true;
+  }
+//  auto* slots = frame->local_view().valid_slots->mutable_SlotSum();
+  for(auto slot : frame->local_view().valid_slots->slotsum()){
+    if(target_parking_spot_id_ == slot.id_v().id()){
+      return true;
+    }
+  }
+  AERROR << target_parking_spot_id_ << " is invalid";
+  return false;
+}
+
+
 /**
  * @brief: build parking space stop decision
  */
@@ -253,7 +272,7 @@ int Destination::MakeParkingDecisions(Frame* frame,
       AERROR << "target parking spot found, but too far";
       return 0;
     }
-    if(CheckADCStop(*frame)){
+    if(CheckADCStop(*frame) && CheckParkingValid(frame)){
       //is_near_parking_ = true;
       frame->set_parking_destination(true);
     }else{
@@ -345,7 +364,7 @@ int Destination::MakeDecisions(Frame* frame,
       const double adc_speed = common::VehicleStateProvider::instance()->linear_velocity();
       double distance = dest_sl.s() - adc_sl.start_s();
 //      ADEBUG << "remain:" << distance << " " << adc_speed;
-      if(adc_speed < 0.01 && distance < 6){
+      if(adc_speed < 0.01 && distance < 5.7){
           ADEBUG << "SUMMON SUCCEED";
           frame->set_parking_status(planning::SUCCEED);
       }

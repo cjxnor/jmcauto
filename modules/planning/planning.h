@@ -38,6 +38,7 @@
 //#include "modules/planning/common/planning_util.h"
 #include "modules/common/adapters/adapter_manager.h"
 #include "modules/drivers/proto/tte_conti_radar.pb.h"
+#include "modules/perception/proto/slotcheck_Info.pb.h"
 
 namespace jmc_auto {
 namespace planning {
@@ -94,6 +95,7 @@ class Planning : public jmc_auto::common::JmcAutoApp {
   localization::LocalizationEstimate localization_;
   prediction::PredictionObstacles prediction_obstacles_;
   drivers::TteContiRadar tte_radar_;
+  perception::MulvalidSlot valid_slots_;
 
 //  perception::ParkingSpaceDetection parkingspace_;
 //  planning::PadMessage pad_msg_;

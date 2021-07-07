@@ -443,7 +443,7 @@ Status Frame::InitFrameData() {
   //for (auto &ptr :
   //      Obstacle::CreateObstacles(*local_view_.prediction_obstacles)) {
   //   AddObstacle(*ptr);
-  //}
+ // }
   if (planning_start_point_.v() < 1e-3) {
     //NEW ADD
     //const auto *collision_obstacle = FindCollisionObstacle();

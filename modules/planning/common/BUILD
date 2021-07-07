@@ -169,6 +169,7 @@ cc_library(
         "//modules/control/proto:control_proto",
         "//modules/prediction/proto:prediction_proto",
         "//modules/drivers/proto:sensor_proto",
+        "//modules/perception/proto:slotcheck_Info_proto",
     ],
 )
 

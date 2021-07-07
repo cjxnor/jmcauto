@@ -234,10 +234,10 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
         }
     }else{
       if(local_view_.chassis->gear_location() == canbus::Chassis::GEAR_DRIVE){
-        if(local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafrs_distance() < FLAGS_safedistance_parking ||
+        if(local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafrs_distance() * 100 < FLAGS_safedistance_parking ||
           local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafrm_distance() < FLAGS_safedistance_parking ||
           local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafr_distance() < FLAGS_safedistance_parking ||
-          local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafls_distance() < FLAGS_safedistance_parking ||
+          local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafls_distance() * 100< FLAGS_safedistance_parking ||
           local_view_.tte_radar->debug_apafrontdistanceinfo_458().apaflm_distance() < FLAGS_safedistance_parking ||
           local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafl_distance() < FLAGS_safedistance_parking){
             ADCTrajectory estop_trajectory;
@@ -251,10 +251,10 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
             return;
         }
       }else if(local_view_.chassis->gear_location() == canbus::Chassis::GEAR_REVERSE){
-        if(local_view_.tte_radar->debug_apareardistanceinfo_457().aparrs_distance() < FLAGS_safedistance_parking ||
+        if(local_view_.tte_radar->debug_apareardistanceinfo_457().aparrs_distance() * 100 < FLAGS_safedistance_parking ||
           local_view_.tte_radar->debug_apareardistanceinfo_457().aparrm_distance() < FLAGS_safedistance_parking ||
           local_view_.tte_radar->debug_apareardistanceinfo_457().aparr_distance() < FLAGS_safedistance_parking ||
-          local_view_.tte_radar->debug_apareardistanceinfo_457().aparls_distance() < FLAGS_safedistance_parking ||
+          local_view_.tte_radar->debug_apareardistanceinfo_457().aparls_distance() * 100 < FLAGS_safedistance_parking ||
           local_view_.tte_radar->debug_apareardistanceinfo_457().aparlm_distance() < FLAGS_safedistance_parking ||
           local_view_.tte_radar->debug_apareardistanceinfo_457().aparl_distance() < FLAGS_safedistance_parking){
             ADCTrajectory estop_trajectory;
@@ -536,10 +536,10 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
 //    if(frame_->parking_status()){
 //      ADEBUG << "PARKING SUCCED";
 //    }
- // if(frame_->parking_status() == 1 || frame_->parking_status() == 2){
+  if(previous_frame != nullptr && previous_frame->parking_status() != frame_->parking_status()){
     ptr_trajectory_pb->set_parking_status(frame_->parking_status());
-    ADEBUG << "SEND STATUS:" << ptr_trajectory_pb->parking_status();
-//  }
+    ADEBUG << "SEND STATUS:" << ptr_trajectory_pb->parking_status() << " " << frame_->parking_status();
+  }
 //else{
 //    ptr_trajectory_pb->set_parking_status(0);
 //  }
