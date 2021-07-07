@@ -54,6 +54,7 @@ class Destination : public TrafficRule {
                     ReferenceLineInfo* const reference_line_info);
   std::string target_parking_spot_id_;
   //bool is_near_parking_ = false;
+  //int count++;
 };
 
 }  // namespace planning
