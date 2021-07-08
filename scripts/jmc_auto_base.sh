@@ -64,6 +64,7 @@ function check_in_docker() {
 function set_lib_path() {
   if [ "$RELEASE_DOCKER" == 1 ];then
     source /jmcauto/ros/setup.bash
+    export QT_X11_NO_MITSHM=1
     export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/jmcauto/lib:/usr/local/jmc_auto/local_integ/lib:${HOME}/secure_upgrade/depend_lib
     PY_LIB_PATH=/jmcauto/lib
     PY_TOOLS_PATH=/jmcauto/modules/tools
@@ -89,6 +90,7 @@ function set_lib_path() {
 
   PY_LIB_PATH=${PY_LIB_PATH}:/usr/local/jmc_auto/snowboy/Python
   export PYTHONPATH=${PY_LIB_PATH}:${PY_TOOLS_PATH}
+  export PATH=$PATH:/home/tmp/JmcPercetionTool
   if [ -e /usr/local/cuda-8.0/ ];then
     export PATH=/usr/local/cuda-8.0/bin:$PATH
     export LD_LIBRARY_PATH=/usr/local/cuda-8.0/lib64:$LD_LIBRARY_PATH

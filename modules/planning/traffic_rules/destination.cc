@@ -219,16 +219,22 @@ bool Destination::CheckParkingValid(Frame *const frame)
 {
 //  const auto &reference_line_info = frame.reference_line_info().front();
   if(frame->local_view().pad_msg->appmode() != 1){
+//    count_ = 0;
     return true;
   }
 //  auto* slots = frame->local_view().valid_slots->mutable_SlotSum();
   for(auto slot : frame->local_view().valid_slots->slotsum()){
     if(target_parking_spot_id_ == slot.id_v().id()){
+      //count_ = 0;
       return true;
     }
   }
   AERROR << target_parking_spot_id_ << " is invalid";
-//  frame->set_parking_status(planning::FAILED);
+// << " count:" << count_;
+//  count_++;
+//  if(count_ > 30){
+   frame->set_parking_status(planning::FAILED);
+//  }
   return false;
 }
 
