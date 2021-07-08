@@ -30,7 +30,8 @@ using jmc_auto::planning::ADCTrajectory;
 
 std::string Control::Name() const { return FLAGS_control_node_name; }
 
-Status Control::Init() {
+Status Control::Init() 
+{
   cpu_set_t mask;
   CPU_ZERO(&mask);
   CPU_SET(6, &mask);
@@ -43,7 +44,8 @@ Status Control::Init() {
   AdapterManager::Init(FLAGS_control_adapter_config_filename);//读message消息类别，adapter.conf
   common::monitor::MonitorLogBuffer buffer(&monitor_logger_); //
   // set controller
-  if (!controller_agent_.Init(&control_conf_).ok()) {
+  if (!controller_agent_.Init(&control_conf_).ok()) 
+  {
     std::string error_msg = "Control init controller failed! Stopping...";
     buffer.ERROR(error_msg);
     AINFO << error_msg;
@@ -62,7 +64,8 @@ Status Control::Init() {
   return Status::OK();
 }
 
-Status Control::Start() {
+Status Control::Start() 
+{
   // set initial vehicle state by cmd通过cmd初始化车辆状态
   // need to sleep, because advertised channel is not ready immediately
   // simple test shows a short delay of 80 ms or so至少需要休眠80ms
@@ -80,69 +83,79 @@ Status Control::Start() {
   return Status::OK();
 }
 
-void Control::OnPad(const PadMessage &pad) {
+void Control::OnPad(const PadMessage &pad) 
+{
   pad_msg_ = pad;
   AINFO << "Received Pad Msg:" << pad.DebugString();
   // AERROR_IF(!pad_msg_.has_action()) << "pad message check failed!";
   // do something according to pad message
-  if (pad_msg_.action() == DrivingAction::RESET) {
+  if (pad_msg_.action() == DrivingAction::RESET) 
+  {
     AINFO << "Control received RESET action!";
     estop_ = true;
     estop_reason_.clear();
   }
-  if (pad_msg_.has_motion() && pad_msg_.motion()==DrivingMotion::PAUSE){
-      ADEBUG << "PAUSE FROM DREAMVIEW" ;
-      pause_status = true ;
-      pause_num =0;
-    }else if (pad_msg_.has_motion() && pad_msg_.motion()==DrivingMotion::CONTINUE)
-    {
-      ADEBUG << "CONTINUE FROM DREAMVIEW" ;
-      pause_status = false ;
-      pause_num = 0 ;
-    }
-    
+  if (pad_msg_.has_motion() && pad_msg_.motion()==DrivingMotion::PAUSE)
+  {
+    ADEBUG << "PAUSE FROM DREAMVIEW" ;
+    pause_status = true ;
+    pause_num =0;
+  }else if (pad_msg_.has_motion() && pad_msg_.motion()==DrivingMotion::CONTINUE)
+  {
+    ADEBUG << "CONTINUE FROM DREAMVIEW" ;
+    pause_status = false ;
+    pause_num = 0 ;
+  }
   pad_received_ = true;
 }
-void Control::OnMonitor(
-    const common::monitor::MonitorMessage &monitor_message) {
-  for (const auto &item : monitor_message.item()) {
-    if (item.log_level() == MonitorMessageItem::FATAL) {
+void Control::OnMonitor(const common::monitor::MonitorMessage &monitor_message)
+{
+  for (const auto &item : monitor_message.item()) 
+  {
+    if (item.log_level() == MonitorMessageItem::FATAL) 
+    {
       estop_ = true;
       return;
     }
   }
 }
 
-void Control::OnTimer(const ros::TimerEvent &) {
-  
+void Control::OnTimer(const ros::TimerEvent &) 
+{  
   double start_timestamp = Clock::NowInSeconds();
   ControlCommand control_command;
   double end_timestamp =0.0 ;
   double time_diff_ms = 0.0 ;
   Status status ;
-  if(!pause_status){
+  if(!pause_status)
+  {
     status = ProduceControlCommand(&control_command);
-  }else{
+  } else{
      ADEBUG << "To Pause" ;
-      status = CheckInput();
-     
+     status = CheckInput();
      control_command.set_speed(chassis_.speed_mps()-0.2);
-     if(pause_num == 0){
-     control_command.set_steering_angle(chassis_.steering_percentage());
+
+     if(pause_num == 0)
+     {
+        control_command.set_steering_angle(chassis_.steering_percentage());
      }else{
-     control_command.set_steering_angle(last_chassis_steering_angle);  
+        control_command.set_steering_angle(last_chassis_steering_angle);  
      }
+
      control_command.set_pam_esp_stop_distance(100);
      control_command.set_gear_location(chassis_.gear_location());
-     if (control_command.speed() < 0){
+
+     if (control_command.speed() < 0)
+     {
        control_command.set_speed(0) ;
        control_command.set_pam_esp_stop_distance(0) ;
      }
+
      last_chassis_steering_angle = control_command.steering_angle();
      ++pause_num ;
      ADEBUG << "pause_num " << pause_num ;
   }
-    AERROR_IF(!status.ok()) << "Failed to produce control command:"
+  AERROR_IF(!status.ok()) << "Failed to produce control command:"
                           << status.error_message();
 
     end_timestamp = Clock::NowInSeconds();
