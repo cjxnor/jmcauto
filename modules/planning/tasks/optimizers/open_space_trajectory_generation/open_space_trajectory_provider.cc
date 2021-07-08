@@ -196,7 +196,7 @@ Status OpenSpaceTrajectoryProvider::Process() {
             open_space_info.origin_heading(), open_space_info.origin_point(),
             &end_pose_to_world)) {
       GenerateStopTrajectory(trajectory_data);
-      if(frame_->local_view().pad_msg->appmode() != control::SUMMON_INPARKING){
+      if(frame_->local_view().pad_msg->appmode() != control::SUMMON_INPARKING &&vehicle_state.linear_velocity() < 0.01){
         frame_->set_parking_status(planning::SUCCEED);
         ADEBUG << "SUCCEED";
       }
@@ -280,7 +280,7 @@ Status OpenSpaceTrajectoryProvider::Process() {
     if (IsVehicleNearDestination(vehicle_state, end_pose, rotate_angle,
                                  translate_origin, &end_pose_to_world)) {
       GenerateStopTrajectory(trajectory_data);
-      if(frame_->local_view().pad_msg->appmode() != control::SUMMON_INPARKING){
+      if(frame_->local_view().pad_msg->appmode() != control::SUMMON_INPARKING && vehicle_state.linear_velocity() < 0.01){
         frame_->set_parking_status(planning::SUCCEED);
         ADEBUG << "SUCCEED";
       }
