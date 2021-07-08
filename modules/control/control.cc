@@ -436,8 +436,8 @@ void Control::CheckRadarDistance(){
         ADEBUG << "DRIVE MODE" ;
         if(tte_radar_.debug_apafrontdistanceinfo_458().apaflm_distance() <= FLAGS_safe_distance_level_5||
             tte_radar_.debug_apafrontdistanceinfo_458().apafrm_distance() <= FLAGS_safe_distance_level_5 ||
-            tte_radar_.debug_apafrontdistanceinfo_458().apafr_distance() <= FLAGS_safe_distance_level_4 ||
-            tte_radar_.debug_apafrontdistanceinfo_458().apafl_distance() <= FLAGS_safe_distance_level_4 ||
+            tte_radar_.debug_apafrontdistanceinfo_458().apafr_distance() <= FLAGS_safe_distance_level_2 ||
+            tte_radar_.debug_apafrontdistanceinfo_458().apafl_distance() <= FLAGS_safe_distance_level_2 ||
             tte_radar_.debug_apafrontdistanceinfo_458().apafls_distance()*100 <= FLAGS_safe_distance_level_0 ||
             tte_radar_.debug_apafrontdistanceinfo_458().apafrs_distance()*100 <= FLAGS_safe_distance_level_0){
               estop_ = true ;    

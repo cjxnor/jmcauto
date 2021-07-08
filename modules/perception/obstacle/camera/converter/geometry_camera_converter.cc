@@ -79,8 +79,8 @@ bool GeometryCameraConverter::Convert(
     }
 
     obj->distance = distance;
-    obj->center.x() = world_distance_x + (obj->length/2)*sin(obj->theta);
-    obj->center.y() = world_distance_y + (obj->length/2)*cos(obj->theta) + 4;
+    obj->center.x() = world_distance_x;
+    obj->center.y() = world_distance_y + 2.8;
     obj->center.z() = 0;
     Eigen::Vector3f camera_ray = camera_model_.unproject(mass_center_pixel);
     DecideAngle(camera_ray, obj);

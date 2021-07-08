@@ -65,7 +65,7 @@ class TrajectoryAnalyzer {
    * @brief get sequence number of the trajecotry
    * @return sequence number.
    */
-  unsigned int seq_num() { return se q_num_; }
+  unsigned int seq_num() { return seq_num_; }
 
   /**
    * @brief query a point of trajectery that its absolute time is closest
@@ -92,7 +92,8 @@ class TrajectoryAnalyzer {
    */
   common::TrajectoryPoint QueryNearestPointByPosition(const double x,
                                                       const double y) const;
-
+  common::TrajectoryPoint QueryNearestPointAndIndexByPosition(const double x,
+                                           const double y,int & index) const ;
   /**
    * @brief query a point on trajectery that its position is closest
    * to the given position.
