@@ -106,7 +106,7 @@ class Planning : public jmc_auto::common::JmcAutoApp {
   std::unique_ptr<PlanningBase> planning_base_;
 
 //测试计数用
-  int count_ = 0;
+//  int count_ = 0;
 
   PlanningConfig config_;
   //PlanningModeConfig mode_config_;

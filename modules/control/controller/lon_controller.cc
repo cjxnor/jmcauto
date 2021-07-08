@@ -223,7 +223,7 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
   if (std::fabs(debug->speed_reference())<FLAGS_max_abs_speed_when_stopped &&
       std::fabs(debug->preview_speed_reference()) <=FLAGS_max_abs_speed_when_stopped ||
       debug->path_remain() < FLAGS_stop_path_remain) { 
-      speed_cmd = chassis->speed_mps() - 0.05 ;
+      speed_cmd = previous_speed_cmd - 0.01;
       if(speed_cmd < 0 )
       {
         speed_cmd = 0.0 ;

@@ -30,8 +30,8 @@
 namespace jmc_auto {
 namespace perception {
   
-  std::string prototxt_path = "modules/perception/obstacle/camera/detector/yolo_camera_detector/jmc_model/yolov5s-jimmy-sim.prototxt";
-  std::string weight_file = "modules/perception/obstacle/camera/detector/yolo_camera_detector/jmc_model/yolov5s-jimmy-sim.caffemodel";
+  std::string prototxt_path = "modules/perception/obstacle/camera/detector/yolo_camera_detector/jmc_model/jmc_v0.0.3.prototxt";
+  std::string weight_file = "modules/perception/obstacle/camera/detector/yolo_camera_detector/jmc_model/jmc_v0.0.3.caffemodel";
   //std::string pic_path = "./jmc_model/img.jpg";
 
   using namespace cv;

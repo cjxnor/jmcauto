@@ -282,7 +282,7 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
   ADEBUG << "camera process succ, there are " << (out_objs->objects).size()
          << " objects.";
   //20210201 - Add Image Visualization
-  int x_min = 0;
+  /*int x_min = 0;
   int y_min = 0;
   int x_max = 0;
   int y_max = 0;
@@ -295,7 +295,7 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
     //cv::putText(result_vis,std::to_string(objects[i]->score),cvPoint(x_min,y_min),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
     cv::putText(result_vis,"y:"+std::to_string(converter_->get_real_distance_y(i)),cvPoint(x_min,y_min),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
     cv::putText(result_vis,"x:"+std::to_string(converter_->get_real_distance_x(i)),cvPoint(x_min,y_max),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
-  }
+  }*/
   cv::string out_path;
   out_path = "test_result/result_vis_"+std::to_string(count)+".jpg";
   cv::imwrite(out_path,result_vis);
