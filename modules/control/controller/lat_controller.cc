@@ -409,7 +409,7 @@ Status LatController::ComputeControlCommand(
 //车速<锁轮速度且D档且完全自动驾驶
   if (vehicle_state->linear_velocity() <
           FLAGS_lock_steer_speed && vehicle_state->linear_velocity() > 0.01) {
-    steer_angle = pre_steer_angle_;
+//    steer_angle = pre_steer_angle_;
     AINFO << "vehicle speed <lock_steer_speed, Use pre_steer_angle!" ;
   }
   pre_steer_angle_ = steer_angle;

@@ -175,15 +175,25 @@ bool GeometryCameraConverter::ConvertSingle(
   ground_point.x() = (lower_right.x() + upper_left.x())/2;
   ground_point.y() = lower_right.y();
 
+  top_point.x() = (lower_right.x() + upper_left.x())/2;
+  top_point.y() = upper_left.y();
+
   pixel_distance_x = ground_point.x() - 1920/2;
   pixel_distance_y = ground_point.y() - 1080/2;
-  ADEBUG<<"ground_point.x:"<<ground_point.x()<<"ground_point.y:"<<ground_point.y();
+
+  //ADEBUG<<"ground_point.x:"<<ground_point.x()<<"ground_point.y:"<<ground_point.y();
   gamma_angle = atan(pixel_distance_y /focal_length_y);
-  ADEBUG<<"gamma_angle:"<<gamma_angle<<"tan_gamma:"<<tan(gamma_angle);
+  //ADEBUG<<"gamma_angle:"<<gamma_angle<<"tan_gamma:"<<tan(gamma_angle);
   beta_angle = gamma_angle + camera_angle;
-  ADEBUG<<"tan_beta:"<<tan(beta_angle);
+  //ADEBUG<<"tan_beta:"<<tan(beta_angle);
   world_distance_y = camera_height/tan(beta_angle);
+  
+  if(top_point.y() < 490){
+    world_distance_y = world_distance_y - 0.04*(490-top_point.y());
+  }
+  
   world_distance_x = (camera_height*pixel_distance_x*focal_length/focal_length_x)/(sin(beta_angle)*pow((pow(pixel_distance_y*focal_length/focal_length_y,2)+pow(focal_length,2)),0.5));
+  
   real_distance_y.push_back(world_distance_y);
   real_distance_x.push_back(world_distance_x);
 

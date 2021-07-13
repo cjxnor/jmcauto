@@ -145,7 +145,7 @@ Status OpenSpaceTrajectoryProvider::Process() {
                                   ->mutable_planning_status()
                                   ->mutable_open_space();
     open_space_status->set_position_init(false);
-    frame_->mutable_open_space_info()->set_open_space_provider_success(false);
+//    frame_->mutable_open_space_info()->set_open_space_provider_success(false);
   }
   // Get open_space_info from current frame
   const auto& open_space_info = frame_->open_space_info();

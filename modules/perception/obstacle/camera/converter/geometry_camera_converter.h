@@ -124,9 +124,8 @@ class GeometryCameraConverter : public BaseCameraConverter {
   float world_distance_y;
   std::vector<float> real_distance_x;
   std::vector<float> real_distance_y;
-  Eigen::Vector2f lowest_point_left;
-  Eigen::Vector2f lowest_point_right;
   Eigen::Vector2f ground_point;
+  Eigen::Vector2f top_point;
   //20210401
   geometry_camera_converter_config::ModelConfigs config_;
 
