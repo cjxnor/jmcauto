@@ -292,8 +292,8 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
       // TODO(Jinyun): Further testing
       const auto smoother_start_timestamp = std::chrono::system_clock::now();
 //      if (FLAGS_use_iterative_anchoring_smoother) {
-      if(mode){
-//        if(true){
+//      if(mode){
+     if(true){
         if (!GenerateDecoupledTraj(
                 xWS_vec[i], last_time_u(1, 0), init_v, obstacles_vertices_vec,
                 &state_result_ds_vec[i], &control_result_ds_vec[i],
@@ -654,6 +654,7 @@ void OpenSpaceTrajectoryOptimizer::LoadTrajectory(
     point.mutable_path_point()->set_s(relative_s);
     // TODO(Jinyun): Evaluate how to set end states control input
     if (i == controls_size) {
+      point.set_v(0.0);
       point.set_steer(0.0);
       point.set_a(0.0);
     } else {

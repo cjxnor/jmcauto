@@ -20,7 +20,6 @@
 #include "modules/planning/tasks/optimizers/open_space_trajectory_partition/open_space_trajectory_partition.h"
 
 #include <queue>
-//待修改
 #include "absl/strings/str_cat.h"
 #include "modules/common/time/time.h"
 #include "modules/common/math/polygon2d.h"
