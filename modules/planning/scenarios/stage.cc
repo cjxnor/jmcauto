@@ -133,17 +133,17 @@ bool Stage::ExecuteTaskOnOpenSpace(Frame* frame) {
     }
   }
 
-  if (frame->open_space_info().fallback_flag()) {
-    auto& trajectory = frame->open_space_info().fallback_trajectory().first;
-    auto& gear = frame->open_space_info().fallback_trajectory().second;
-    PublishableTrajectory publishable_trajectory(Clock::NowInSeconds(),
-                                                 trajectory);
-    auto publishable_traj_and_gear =
-        std::make_pair(std::move(publishable_trajectory), gear);
+//  if (frame->open_space_info().fallback_flag()) {
+//    auto& trajectory = frame->open_space_info().fallback_trajectory().first;
+//    auto& gear = frame->open_space_info().fallback_trajectory().second;
+//    PublishableTrajectory publishable_trajectory(Clock::NowInSeconds(),
+//                                                 trajectory);
+//    auto publishable_traj_and_gear =
+//        std::make_pair(std::move(publishable_trajectory), gear);
 
-    *(frame->mutable_open_space_info()->mutable_publishable_trajectory_data()) =
-        std::move(publishable_traj_and_gear);
-  } else {
+//    *(frame->mutable_open_space_info()->mutable_publishable_trajectory_data()) =
+//        std::move(publishable_traj_and_gear);
+//  } else {
     auto& trajectory =
         frame->open_space_info().chosen_partitioned_trajectory().first;
     auto& gear =
@@ -155,7 +155,7 @@ bool Stage::ExecuteTaskOnOpenSpace(Frame* frame) {
 
     *(frame->mutable_open_space_info()->mutable_publishable_trajectory_data()) =
         std::move(publishable_traj_and_gear);
-  }
+//  }
   return true;
 }
 

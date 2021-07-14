@@ -100,11 +100,12 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
   const common::TrajectoryPoint trajectory_stitching_point =
       stitching_trajectory.back();
 
-  if(previous_frame->open_space_info().fallback_flag()){
-    is_first_ = true;
-  }
+//  if(previous_frame->open_space_info().fallback_flag()){
+//    is_first_ = true;
+//  }
 
-  if(previous_frame->check_end() && !is_first_){
+//  if(previous_frame->check_end()
+  if(previous_frame->open_space_info().fallback_flag() && !is_first_){
      int current_indix = 0;
      current_indix = previous_frame->current_partitioned().first;
      current_partition_.second = false;
@@ -129,6 +130,16 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
      last_time_u << init_steer, init_a;
 
      const double init_v = trajectory_stitching_point.v();
+  //   if (!GenerateDecoupledTraj(
+  //         xW, last_time_u(1, 0), init_v, obstacles_vertices_vec,
+  //          &state_result_d, &control_result_d,
+  //          &time_result_d)) {
+  //        ADEBUG << "Smoother fail at " << i << "th trajectory";
+ //         ADEBUG << i << "th trajectory size is " << xWS_vec[i].cols();
+ //      return Status(
+ //             ErrorCode::PLANNING_ERROR,
+ //             "iterative anchoring smoothing problem failed to solve");
+ //    }
      if (!GenerateDistanceApproachTraj(
                   xW, uW, XYbounds, obstacles_edges_num, obstacles_A, obstacles_b,
                   obstacles_vertices_vec, last_time_u, init_v, &state_result_d,

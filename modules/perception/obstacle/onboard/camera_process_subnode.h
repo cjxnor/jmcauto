@@ -96,14 +96,21 @@ class CameraProcessSubnode : public Subnode {
   void PublishPerceptionPbLnMsk(const cv::Mat& mask,
                                 const sensor_msgs::Image &message);
 
+  bool GeneratePbMsg(const SharedDataPtr<SensorObjects> &sensor_objects,
+                    PerceptionObstacles *obstacles);
+
+  void SensorObjToPubObj(const std::shared_ptr<SensorObjects> &sensor_objects);
+
   // General
   std::string device_id_ = "camera";
   SeqId seq_num_ = 0;
   double timestamp_ns_ = 0.0;
+  double timestamp_ = 0.0;
 
   // Shared Data
   CameraObjectData* cam_obj_data_;
   //CameraSharedData* cam_shared_data_;
+  std::vector<std::shared_ptr<Object>> pub_objects_;
 
   // Calibration
   int32_t image_height_ = 1080;

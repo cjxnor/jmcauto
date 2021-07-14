@@ -189,7 +189,7 @@ bool GeometryCameraConverter::ConvertSingle(
   world_distance_y = camera_height/tan(beta_angle);
   
   if(top_point.y() < 490){
-    world_distance_y = world_distance_y - 0.04*(490-top_point.y());
+    world_distance_y = world_distance_y - 0.035*(490-top_point.y());
   }
   
   world_distance_x = (camera_height*pixel_distance_x*focal_length/focal_length_x)/(sin(beta_angle)*pow((pow(pixel_distance_y*focal_length/focal_length_y,2)+pow(focal_length,2)),0.5));
