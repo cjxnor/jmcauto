@@ -674,8 +674,8 @@ void LatController::ComputeLateralErrors(
  if(VehicleStateProvider::instance()->gear() ==
       canbus::Chassis::GEAR_REVERSE){
       target_point = trajectory_analyzer.QueryMatchedPathPoint(preview_xy.x(), preview_xy.y());
-      dx = preview_xy.x() - target_point.x();
-      dy = preview_xy.y() - target_point.y(); 
+      dx = x - target_point.x();
+      dy = y - target_point.y(); 
       cos_target_heading = std::cos(target_point.theta()+M_PI);
       sin_target_heading = std::sin(target_point.theta()+M_PI);
     }

@@ -274,10 +274,11 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
     out_objs->timestamp = timestamp;
     VisualObjToSensorObj(objects, &out_objs);
   }
+
   SharedDataPtr<CameraItem> camera_item_ptr(new CameraItem);
   //camera_item_ptr->image_src_mat = img.clone();
   //mask.copyTo(out_objs->camera_frame_supplement->lane_map);
-  PublishDataAndEvent(timestamp, out_objs, camera_item_ptr);
+  //PublishDataAndEvent(timestamp, out_objs, camera_item_ptr);
   PERF_BLOCK_END("CameraProcessSubnode publish in DAG");
   ADEBUG << "camera process succ, there are " << (out_objs->objects).size()
          << " objects.";
@@ -291,8 +292,8 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
     y_min = objects[i]-> upper_left.y();
     x_max = objects[i]-> lower_right.x();
     y_max = objects[i]-> lower_right.y();
-    cv::rectangle(result_vis,cvPoint(x_min,y_min),cvPoint(x_max,y_max),cv::Scalar(0,255,255),1,1,0);
-    cv::putText(result_vis,std::to_string(objects[i]->upper_left.y()),cvPoint(x_min,y_min),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
+    //cv::rectangle(result_vis,cvPoint(x_min,y_min),cvPoint(x_max,y_max),cv::Scalar(0,255,255),1,1,0);
+    //cv::putText(result_vis,std::to_string(objects[i]->upper_left.y()),cvPoint(x_min,y_min),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
     //cv::putText(result_vis,"y:"+std::to_string(converter_->get_real_distance_y(i)),cvPoint(x_min,y_min),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
     //cv::putText(result_vis,"x:"+std::to_string(converter_->get_real_distance_x(i)),cvPoint(x_min,y_max),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
   }
@@ -302,9 +303,53 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
   //sensor_msgs::Image pub_msg;
   //MatToMessage(result_vis,&pub_msg);
   //AdapterManager::PublishImageShort(pub_msg);
-  //PublishPerceptionPbObj(out_objs);
+  PublishPerceptionPbObj(out_objs);
   count++;
   //20210201
+
+  /*
+  PerceptionObstacles obstacles;
+  if (GeneratePbMsg(&obstacles)) {
+      common::adapter::AdapterManager::PublishPerceptionObstacles(obstacles);
+  }
+  AINFO << "Publish 3d perception fused msg. timestamp:"
+        << GLOG_TIMESTAMP(timestamp_ns_) << " obj_cnt:" << objects.size();*/
+  
+}
+
+void CameraProcessSubnode::SensorObjToPubObj(const std::shared_ptr<SensorObjects> &sensor_objects){
+
+}
+
+bool CameraProcessSubnode::GeneratePbMsg(const SharedDataPtr<SensorObjects> &sensor_objects,
+    PerceptionObstacles *obstacles) {
+  common::adapter::AdapterManager::FillPerceptionObstaclesHeader(
+      FLAGS_obstacle_module_name, obstacles);
+  common::Header *header = obstacles->mutable_header();
+
+  header->set_lidar_timestamp(0);  // in ns
+  header->set_camera_timestamp(timestamp_ns_ * 1e9);
+  header->set_radar_timestamp(0);
+
+  obstacles->set_error_code(sensor_objects->error_code);
+
+  for (const auto &obj : sensor_objects->objects) {
+    PerceptionObstacle *obstacle = obstacles->add_perception_obstacle();
+    // add CIPV
+    if (obj->b_cipv == true) {
+      CIPVInfo *cipv = obstacles->mutable_cipv_info();
+      cipv->set_cipv_id(obj->track_id);
+    }
+    // add drops
+    for (size_t i = 0; i < obj->drops.size(); i++) {
+      Point *drops = obstacle->add_drops();
+      drops->set_x(obj->drops[i][0]);
+      drops->set_y(obj->drops[i][1]);
+      drops->set_z(obj->drops[i][2]);
+    }
+    obj->Serialize(obstacle);
+  }
+
 }
 
 void CameraProcessSubnode::ChassisCallback(

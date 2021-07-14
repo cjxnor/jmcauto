@@ -269,7 +269,8 @@ Status OpenSpaceTrajectoryPartition::Process() {
   ADEBUG << "chosen_partitioned_trajectory [" << trajectory->size() << "]";
 
 //NEW ADD
- if(frame_->check_end() && previous_frame->current_partitioned().second){
+// if(frame_->check_end()
+ if(frame_->second_parking() && previous_frame->current_partitioned().second){
     frame_->set_current_partitioned(previous_frame->current_partitioned().first + 1, false);
  }
  ADEBUG << "current_part_num: " << frame_->current_partitioned().first << " traj bool: " << frame_->current_partitioned().second;
@@ -295,9 +296,9 @@ Status OpenSpaceTrajectoryPartition::Process() {
                          chosen_partitioned_trajectory);
 //NEW ADD
  // frame_->set_current_partitioned(current_trajectory_index);
-  if(frame_->second_parking()){
-    frame_->set_current_partitioned(0, false);
-  }
+ // if(frame_->second_parking()){
+ //   frame_->set_current_partitioned(0, false);
+ // }
   ADEBUG << "current_trajectory_index:" << current_trajectory_index;
   return Status::OK();
 }
