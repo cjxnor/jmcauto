@@ -57,8 +57,6 @@ DECLARE_double(steering_calibration_coeff);
 DECLARE_double(max_abs_speed_when_stopped);
 DECLARE_double(stop_path_remain);
 
-
-
 //5.5
 DECLARE_bool(reverse_heading_control);
 DECLARE_bool(trajectory_transform_to_com_reverse);
@@ -76,6 +74,7 @@ DECLARE_bool(enable_gear_drive_negative_speed_protection);
 DECLARE_bool(use_dynamic_model);
 DECLARE_double(drive_pure_distance);
 DECLARE_double(reverse_pure_distance);
+DECLARE_bool(FLAGS_enable_lateral_preview);
 //RADAR SAFE DISTANCE
 DECLARE_double(safe_distance_level_0);
 DECLARE_double(safe_distance_level_1);
