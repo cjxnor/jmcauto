@@ -309,7 +309,7 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
 }
 
 void CameraProcessSubnode::RemoveObj(std::vector<std::shared_ptr<VisualObject>> *objects){
-  std::vector<std::shared_ptr<VisualObject>>::iterator obj;
+ /* std::vector<std::shared_ptr<VisualObject>>::iterator obj;
   for(obj = *objects->begin();obj != *objects->end();){
     if(*obj->center.y() >= 20){
       obj = *objects->erase(obj);
@@ -317,7 +317,7 @@ void CameraProcessSubnode::RemoveObj(std::vector<std::shared_ptr<VisualObject>> 
     else{
       ++obj;
     }
-  }
+  }*/
 }
 
 void CameraProcessSubnode::ChassisCallback(
