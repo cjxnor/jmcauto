@@ -273,37 +273,20 @@ Status LatController::ComputeControlCommand(
   debug->Clear();
   if (FLAGS_use_dynamic_model) {
   //将planning轨迹点由后轴中心转化为车辆质心
-  if ((FLAGS_trajectory_transform_to_com_reverse && vehicle_state->gear()==canbus::Chassis::GEAR_REVERSE)||
-       FLAGS_trajectory_transform_to_com_drive && vehicle_state->gear()==canbus::Chassis::GEAR_DRIVE){
+  if ((FLAGS_trajectory_transform_to_com_reverse && planning_published_trajectory->decision().main_decision().has_parking()){
         ADEBUG << "R,planning trajectory coordinate change to center of mass" ;
         trajectory_analyzer_.TrajectoryTransformToCOM(lr_);
   }
   //判断档位,根据档位设置模型参数
    if (vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE) {
-    /*
-    A matrix (Gear Reverse)
-    [0.0, 0.0, 1.0 * v 0.0;
-     0.0, (-(c_f + c_r) / m) / v, (c_f + c_r) / m,
-     (l_r * c_r - l_f * c_f) / m / v;
-     0.0, 0.0, 0.0, 1.0;
-     0.0, ((lr * cr - lf * cf) / i_z) / v, (l_f * c_f - l_r * c_r) / i_z,
-     (-1.0 * (l_f^2 * c_f + l_r^2 * c_r) / i_z) / v;]
-    */
+
     ADEBUG << "Gear R coeff" ;
     cf_ = -control_conf_->lat_controller_conf().cf();
     cr_ = -control_conf_->lat_controller_conf().cr();
     matrix_a_(0, 1) = 0.0;
     matrix_a_coeff_(0, 2) = 1.0;
   } else {
-    /*
-    A matrix (Gear Drive)
-    [0.0, 1.0, 0.0, 0.0;
-     0.0, (-(c_f + c_r) / m) / v, (c_f + c_r) / m,
-     (l_r * c_r - l_f * c_f) / m / v;
-     0.0, 0.0, 0.0, 1.0;
-     0.0, ((lr * cr - lf * cf) / i_z) / v, (l_f * c_f - l_r * c_r) / i_z,
-     (-1.0 * (l_f^2 * c_f + l_r^2 * c_r) / i_z) / v;]
-    */
+
     ADEBUG << "Gear D coeff" ;
     cf_ = control_conf_->lat_controller_conf().cf();
     cr_ = control_conf_->lat_controller_conf().cr();
@@ -548,39 +531,35 @@ void LatController::UpdateState(SimpleLateralDebug *debug) {
   }
   matrix_state_(1, 0) = debug->lateral_error_rate();
   matrix_state_(3, 0) = debug->heading_error_rate();
-    ADEBUG << "lateral_error " <<debug->lateral_error();
-        ADEBUG << "lateral_error_rate " <<debug->lateral_error_rate();
-    ADEBUG << "heading_error " <<debug->heading_error();
-    ADEBUG << "heading_error_rate " <<debug->heading_error_rate();
-//  int preview_window_d = 10 ;
-//   if(vehicle_state->gear() ==
-//      canbus::Chassis::GEAR_REVERSE){
-//    preview_window_d = preview_window_ ;
-//   }
- //  ADEBUG << "preview window " << preview_window_d ;
-   //用apollo原始的预瞄方法FLAGS_use_preview_point = false
+  ADEBUG << "lateral_error " <<debug->lateral_error();
+  ADEBUG << "lateral_error_rate " <<debug->lateral_error_rate();
+  ADEBUG << "heading_error " <<debug->heading_error();
+  ADEBUG << "heading_error_rate " <<debug->heading_error_rate();
   // Next elements are depending on preview window size;后四个元素取决于预瞄窗口的大小，设置的preview_window=0 ;
-  for (int i = 0; i < preview_window_; ++i) {
-  //  AINFO << "lat use preview_window, lat preview_window size is :" << preview_window_ ;
-    const double preview_time = ts_ * (i + 1);
-    const auto preview_point =
-        trajectory_analyzer_.QueryNearestPointByRelativeTime(preview_time);//这应该是目标轨迹点
-   // AINFO << "preview_point information:" << preview_point.ShortDebugString() ;
-    const auto matched_point = trajectory_analyzer_.QueryNearestPointByPosition(
-        preview_point.path_point().x(), preview_point.path_point().y());//???matched point和preview——point为一个点？这应该是
-        //预瞄时间之后的车辆位置
-      //  AINFO << "matched_point information:" << matched_point.ShortDebugString() ;
-    const double dx =
-        preview_point.path_point().x() - matched_point.path_point().x();
-    const double dy =
-        preview_point.path_point().y() - matched_point.path_point().y();
-    const double cos_matched_theta =
-        std::cos(matched_point.path_point().theta());
-    const double sin_matched_theta =
-        std::sin(matched_point.path_point().theta());
-    const double preview_d_error =
-        cos_matched_theta * dy - sin_matched_theta * dx;//预瞄横向误差
-    matrix_state_(basic_state_size_ + i, 0) = preview_d_error;//在X的下一行增加预瞄横向误差
+  if(FLAGS_enable_lateral_preview)
+  {
+    for (int i = 0; i < preview_window_; ++i) {
+    //  AINFO << "lat use preview_window, lat preview_window size is :" << preview_window_ ;
+      const double preview_time = ts_ * (i + 1);
+      const auto preview_point =
+          trajectory_analyzer_.QueryNearestPointByRelativeTime(preview_time);//这应该是目标轨迹点
+    // AINFO << "preview_point information:" << preview_point.ShortDebugString() ;
+      const auto matched_point = trajectory_analyzer_.QueryNearestPointByPosition(
+          preview_point.path_point().x(), preview_point.path_point().y());//???matched point和preview——point为一个点？这应该是
+          //预瞄时间之后的车辆位置
+        //  AINFO << "matched_point information:" << matched_point.ShortDebugString() ;
+      const double dx =
+          preview_point.path_point().x() - matched_point.path_point().x();
+      const double dy =
+          preview_point.path_point().y() - matched_point.path_point().y();
+      const double cos_matched_theta =
+          std::cos(matched_point.path_point().theta());
+      const double sin_matched_theta =
+          std::sin(matched_point.path_point().theta());
+      const double preview_d_error =
+          cos_matched_theta * dy - sin_matched_theta * dx;//预瞄横向误差
+      matrix_state_(basic_state_size_ + i, 0) = preview_d_error;//在X的下一行增加预瞄横向误差
+    }
   }
   AINFO << "Update state X succeed!";
 }
@@ -613,11 +592,14 @@ void LatController::UpdateMatrixCompound() {
   // Initialize preview matrix
   matrix_adc_.block(0, 0, basic_state_size_, basic_state_size_) = matrix_ad_;
   matrix_bdc_.block(0, 0, basic_state_size_, 1) = matrix_bd_;
-  if (preview_window_ > 0) {
-    matrix_bdc_(matrix_bdc_.rows() - 1, 0) = 1;
-    // Update A matrix;
-    for (int i = 0; i < preview_window_ - 1; ++i) {
-      matrix_adc_(basic_state_size_ + i, basic_state_size_ + 1 + i) = 1;
+  if(FLAGS_enable_lateral_preview)
+  {
+    if (preview_window_ > 0) {
+      matrix_bdc_(matrix_bdc_.rows() - 1, 0) = 1;
+      // Update A matrix;
+      for (int i = 0; i < preview_window_ - 1; ++i) {
+        matrix_adc_(basic_state_size_ + i, basic_state_size_ + 1 + i) = 1;
+      }
     }
   }
   
