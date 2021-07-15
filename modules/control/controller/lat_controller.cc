@@ -273,7 +273,7 @@ Status LatController::ComputeControlCommand(
   debug->Clear();
   if (FLAGS_use_dynamic_model) {
   //将planning轨迹点由后轴中心转化为车辆质心
-  if ((FLAGS_trajectory_transform_to_com_reverse && planning_published_trajectory->decision().main_decision().has_parking()){
+  if (FLAGS_trajectory_transform_to_com_reverse && planning_published_trajectory->decision().main_decision().has_parking()){
         ADEBUG << "R,planning trajectory coordinate change to center of mass" ;
         trajectory_analyzer_.TrajectoryTransformToCOM(lr_);
   }
@@ -365,7 +365,7 @@ Status LatController::ComputeControlCommand(
   }else
   {
     ADEBUG << "Has feedforward" ;
-    steer_angle = common::math::Clamp(steer_angle_feedback + steer_angle_feedforward , -108.0,108.0) ;
+    steer_angle = common::math::Clamp(steer_angle_feedback , -108.0,108.0) ;
   }
   AINFO << "steer_angle = " << steer_angle ;
   if (FLAGS_set_steer_limit) {
@@ -507,15 +507,15 @@ Status LatController::Reset() {
 //更新状态矩阵
 void LatController::UpdateState(SimpleLateralDebug *debug) {
   auto vehicle_state = VehicleStateProvider::instance();
-    const auto &com = vehicle_state->ComputeCOMPosition(lr_);
-    vehicle_x = com.x() ;
-    vehicle_y = com.y() ;
-     ComputeLateralErrors(vehicle_x,vehicle_y,
-                         driving_orientation_,
-                         vehicle_state->linear_velocity(),
-                         vehicle_state->angular_velocity(),
-                         vehicle_state->linear_acceleration(),
-                         trajectory_analyzer_, debug);
+  const auto &com = vehicle_state->ComputeCOMPosition(lr_);
+  vehicle_x = com.x() ;
+  vehicle_y = com.y() ;
+  ComputeLateralErrors(vehicle_x,vehicle_y,
+                       driving_orientation_,
+                       vehicle_state->linear_velocity(),
+                       vehicle_state->angular_velocity(),
+                       vehicle_state->linear_acceleration(),
+                       trajectory_analyzer_, debug);
   // Reverse heading error if vehicle is going in reverse
     if (vehicle_state->gear() ==
         canbus::Chassis::GEAR_REVERSE) {

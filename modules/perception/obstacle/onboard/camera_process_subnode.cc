@@ -206,7 +206,7 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
 
   converter_->Convert(&objects);
   PERF_BLOCK_END("CameraProcessSubnode_converter_");
-
+  RemoveObj(&objects);
   //if use yolo v2
   if(use_yolo_v5 == false){
   transformer_->SetExtrinsics(camera_to_world_);
@@ -306,50 +306,18 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
   PublishPerceptionPbObj(out_objs);
   count++;
   //20210201
-
-  /*
-  PerceptionObstacles obstacles;
-  if (GeneratePbMsg(&obstacles)) {
-      common::adapter::AdapterManager::PublishPerceptionObstacles(obstacles);
-  }
-  AINFO << "Publish 3d perception fused msg. timestamp:"
-        << GLOG_TIMESTAMP(timestamp_ns_) << " obj_cnt:" << objects.size();*/
-  
 }
 
-void CameraProcessSubnode::SensorObjToPubObj(const std::shared_ptr<SensorObjects> &sensor_objects){
-
-}
-
-bool CameraProcessSubnode::GeneratePbMsg(const SharedDataPtr<SensorObjects> &sensor_objects,
-    PerceptionObstacles *obstacles) {
-  common::adapter::AdapterManager::FillPerceptionObstaclesHeader(
-      FLAGS_obstacle_module_name, obstacles);
-  common::Header *header = obstacles->mutable_header();
-
-  header->set_lidar_timestamp(0);  // in ns
-  header->set_camera_timestamp(timestamp_ns_ * 1e9);
-  header->set_radar_timestamp(0);
-
-  obstacles->set_error_code(sensor_objects->error_code);
-
-  for (const auto &obj : sensor_objects->objects) {
-    PerceptionObstacle *obstacle = obstacles->add_perception_obstacle();
-    // add CIPV
-    if (obj->b_cipv == true) {
-      CIPVInfo *cipv = obstacles->mutable_cipv_info();
-      cipv->set_cipv_id(obj->track_id);
+void CameraProcessSubnode::RemoveObj(std::vector<std::shared_ptr<VisualObject>> *objects){
+  std::vector<std::shared_ptr<VisualObject>>::iterator obj;
+  for(obj = *objects->begin();obj != *objects->end();){
+    if(*obj->center.y() >= 20){
+      obj = *objects->erase(obj);
     }
-    // add drops
-    for (size_t i = 0; i < obj->drops.size(); i++) {
-      Point *drops = obstacle->add_drops();
-      drops->set_x(obj->drops[i][0]);
-      drops->set_y(obj->drops[i][1]);
-      drops->set_z(obj->drops[i][2]);
+    else{
+      ++obj;
     }
-    obj->Serialize(obstacle);
   }
-
 }
 
 void CameraProcessSubnode::ChassisCallback(
