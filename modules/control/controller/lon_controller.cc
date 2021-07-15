@@ -220,7 +220,7 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
   //接近终点降速
   if(debug->path_remain() < 1.0 )
   {
-    speed_cmd = previous_speed_cmd - 0.1 ;
+    speed_cmd = previous_speed_cmd - 0.2 ;
     speed_cmd = std::max(speed_cmd , 0.1) ;
   }
 

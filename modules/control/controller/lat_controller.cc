@@ -634,21 +634,18 @@ double LatController::ComputeFeedForward(double ref_curvature) const {
 void LatController::ComputeLateralErrors(
     const double x, const double y, const double theta, const double linear_v,
     const double angular_v,const double linear_a, const TrajectoryAnalyzer &trajectory_analyzer,
-    SimpleLateralDebug *debug) {
-   double heading_error = 0.0 ;
-   double lateral_error = 0.0 ;
-   // double heading_error_rate = 0.0 ;
-  // double lateral_error_rate = 0.0 ;
-    //直行时匹配最近点为参考点
+    SimpleLateralDebug *debug) 
+    {
+      double heading_error = 0.0 ;
+      double lateral_error = 0.0 ;
      
   //   const auto &preview_xy = VehicleStateProvider::instance()->EstimateFuturePosition(ts_*preview_window_);
   //   PathPoint target_point = trajectory_analyzer.QueryMatchedPathPoint(preview_xy.x(),preview_xy.y());
     //  TrajectoryPoint target_point = trajectory_analyzer.QueryNearestPointByPosition(preview_xy.x(), preview_xy.y());
-    TrajectoryPoint match_point = trajectory_analyzer.QueryNearestPointByPosition(x,y);
-    double preview_control_time = match_point.relative_time()+ ts_* preview_window_;
-    TrajectoryPoint target_point =
-      trajectory_analyzer.QueryNearestPointByRelativeTime(preview_control_time);
- auto d_theta = linear_v * std::tan(debug->steering_position()) / wheelbase_ ;
+      TrajectoryPoint match_point = trajectory_analyzer.QueryNearestPointByPosition(x,y);
+      double preview_control_time = match_point.relative_time()+ ts_* preview_window_;
+      TrajectoryPoint target_point = trajectory_analyzer.QueryNearestPointByRelativeTime(preview_control_time);
+      auto d_theta = linear_v * std::tan(debug->steering_position()) / wheelbase_ ;
       auto preview_theta = theta + d_theta * ts_ * preview_window_ ;
       double dx = x - target_point.path_point().x();
       double dy = y - target_point.path_point().y();
