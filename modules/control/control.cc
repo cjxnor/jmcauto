@@ -155,7 +155,7 @@ void Control::OnTimer(const ros::TimerEvent &)
      ++pause_num ;
      ADEBUG << "pause_num " << pause_num ;
   }
-  AERROR_IF(!status.ok()) << "Failed to produce control command:"
+    AERROR_IF(!status.ok()) << "Failed to produce control command:"
                           << status.error_message();
 
     end_timestamp = Clock::NowInSeconds();
@@ -176,8 +176,17 @@ void Control::OnTimer(const ros::TimerEvent &)
       estop_ = false ;
       AINFO << "Reset estop to false" ;
     }
+    //先打方向，再启动车辆
+    double steering_angle_command_diff = control_command.steering_angle() -last_chassis_steering_angle ;
+    if (chassis_.speed_mps() == 0 && steering_angle_command_diff > 3)
+    {
+      control_command.set_speed(0);
+      control_command.set_pam_esp_stop_distance(0);
+    }
+    last_chassis_steering_angle = control_command.steering_angle() ;
+    
     //SendCmd(&control_command);
-  SendCmd(&control_command);
+    SendCmd(&control_command);
 }
 
 Status Control::ProduceControlCommand(ControlCommand *control_command) {

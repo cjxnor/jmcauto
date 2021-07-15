@@ -358,11 +358,13 @@ Status LatController::ComputeControlCommand(
   double steer_angle_feedforward = ComputeFeedForward(debug->curvature());
   double steer_angle = 0;
   AINFO << "steer_angle_feedforward = " << steer_angle_feedforward ;
-  if(vehicle_state->gear() ==canbus::Chassis::GEAR_REVERSE)
+  if(planning_published_trajectory->decision().main_decision().has_parking())
   {
+    ADEBUG << "NO feedforward" ;
     steer_angle =common::math::Clamp(steer_angle_feedback, -108.0, 108.0);
-  }else if(vehicle_state->gear() ==canbus::Chassis::GEAR_DRIVE)
+  }else
   {
+    ADEBUG << "Has feedforward" ;
     steer_angle = common::math::Clamp(steer_angle_feedback + steer_angle_feedforward , -108.0,108.0) ;
   }
   AINFO << "steer_angle = " << steer_angle ;
@@ -460,9 +462,9 @@ Status LatController::ComputeControlCommand(
      }  
     double Ld = std::sqrt((pure_point.x() - vehicle_state->x())*(pure_point.x() - vehicle_state->x())+(pure_point.y() - vehicle_state->y())*(pure_point.y() - vehicle_state->y())) ;
     ADEBUG << "Ld origin " << Ld ;
- //   Ld = std::max(Ld , Ld0);
- //   double aphi =std::asin(std::fabs(-(pure_point.x()-vehicle_state->x())*std::sin(driving_orientation_)
-  //                             +(pure_point.y()-vehicle_state->y()*std::cos(driving_orientation_)))/Ld); 
+    //   Ld = std::max(Ld , Ld0);
+    //   double aphi =std::asin(std::fabs(-(pure_point.x()-vehicle_state->x())*std::sin(driving_orientation_)
+    //                             +(pure_point.y()-vehicle_state->y()*std::cos(driving_orientation_)))/Ld); 
     ADEBUG << "Ld = " << Ld ;
     if ( Ld < Ld0) {
      use_dymethed = true ;
