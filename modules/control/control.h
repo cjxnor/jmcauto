@@ -95,6 +95,7 @@ class Control : public jmc_auto::common::JmcAutoApp {
   bool pad_received_ = false;
   bool pause_status =false ;
   double last_chassis_steering_angle = 0;
+  double last_steering_angle_command = 0;
   int pause_num ;
   ros::Timer timer_;
 };
