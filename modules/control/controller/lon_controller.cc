@@ -218,7 +218,7 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
   ADEBUG << "preview speed "<< debug->preview_speed_reference();
   ADEBUG << "speed_reference " << debug->speed_reference();
   //接近终点降速
-  if(debug->path_remain() < 1.5 )
+  if(debug->path_remain() < 1.0 )
   {
     speed_cmd = previous_speed_cmd - 0.2 ;
     speed_cmd = std::max(speed_cmd , 0.1) ;
@@ -355,7 +355,7 @@ void LonController::SetDigitalFilter(double ts, double cutoff_freq,
 }
 
 void LonController::GetPathRemain(SimpleLongitudinalDebug *debug) {
-  int stop_index = 0;
+  int stop_index = 1;
   static constexpr double kSpeedThreshold = 0.001;
   static constexpr double kForwardAccThreshold = -0.0001;
   static constexpr double kBackwardAccThreshold = 0.0001;
@@ -393,12 +393,12 @@ void LonController::GetPathRemain(SimpleLongitudinalDebug *debug) {
       auto &next_trajectory_point =
           trajectory_message_->trajectory_point(stop_index+1);
 
-      if ((current_trajectory_point.v() < kSpeedThreshold&&
+      if ((current_trajectory_point.v() > -kSpeedThreshold&&
           current_trajectory_point.a() < kBackwardAccThreshold &&
-          current_trajectory_point.a() > 0.0 )&&
-          (next_trajectory_point.v() < kSpeedThreshold&&
+          current_trajectory_point.a() >= 0.0 )&&
+          (next_trajectory_point.v() > -kSpeedThreshold&&
           next_trajectory_point.a() < kBackwardAccThreshold &&
-          next_trajectory_point.a() > 0.0)) 
+          next_trajectory_point.a() >= 0.0)) 
           {
             //0<a<0.0001
             break;
