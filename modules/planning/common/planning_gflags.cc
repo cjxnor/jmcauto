@@ -150,9 +150,9 @@ DEFINE_bool(enable_trajectory_stitcher, true, "enable stitching trajectory");
 DEFINE_bool(enable_reference_line_stitching, true,
             "Enable stitching reference line, which can reducing computing "
             "time and improve stability");
-DEFINE_double(look_forward_extend_distance, 50,
+DEFINE_double(look_forward_extend_distance, 20,
               "The step size when extending reference line.");
-DEFINE_double(reference_line_stitch_overlap_distance, 20,
+DEFINE_double(reference_line_stitch_overlap_distance, 10,
               "The overlap distance with the existing reference line when "
               "stitching the existing reference line");
 
@@ -495,7 +495,7 @@ DEFINE_bool(enable_osqp_debug, false,
             "True to turn on OSQP verbose debug output in log.");
 
 DEFINE_bool(export_chart, false, "export chart in planning");
-DEFINE_bool(enable_record_debug, true,
+DEFINE_bool(enable_record_debug, false,
             "True to enable record debug info in chart format");
 
 DEFINE_double(
