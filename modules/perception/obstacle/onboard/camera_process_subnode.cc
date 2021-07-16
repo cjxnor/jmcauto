@@ -206,7 +206,9 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
 
   converter_->Convert(&objects);
   PERF_BLOCK_END("CameraProcessSubnode_converter_");
-  RemoveObj(&objects);
+
+  RemoveObj(objects);
+
   //if use yolo v2
   if(use_yolo_v5 == false){
   transformer_->SetExtrinsics(camera_to_world_);
@@ -225,7 +227,6 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
   //auto calibrator = ccm->get_camera_calibration();
   //calibrator->SetCar2CameraExtrinsicsAdj(camera_to_car_adj_,
                                          //adjusted_extrinsics_);
-
   out_objs->timestamp = timestamp;
   VisualObjToSensorObj(objects, &out_objs);
   }
@@ -308,16 +309,16 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
   //20210201
 }
 
-void CameraProcessSubnode::RemoveObj(std::vector<std::shared_ptr<VisualObject>> *objects){
- /* std::vector<std::shared_ptr<VisualObject>>::iterator obj;
-  for(obj = *objects->begin();obj != *objects->end();){
-    if(*obj->center.y() >= 20){
-      obj = *objects->erase(obj);
+void CameraProcessSubnode::RemoveObj(std::vector<std::shared_ptr<VisualObject>> objects){
+  std::vector<std::shared_ptr<VisualObject>>::iterator obj;
+  for(obj = objects.begin();obj != objects.end();){
+    if(obj->center.y() >= 20){
+      obj = objects.erase(obj);
     }
     else{
       ++obj;
     }
-  }*/
+  }
 }
 
 void CameraProcessSubnode::ChassisCallback(

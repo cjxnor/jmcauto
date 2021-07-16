@@ -511,7 +511,7 @@ void LatController::UpdateState(SimpleLateralDebug *debug) {
   auto vehicle_state = VehicleStateProvider::instance();
   vehicle_x = vehicle_state->x() ;
   vehicle_y = vehicle_state->y() ;
-  if (vehicle_state->gear == canbus::Chassis::GEAR_REVERSE)
+  if (vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE)
   {
       const auto &com = vehicle_state->ComputeCOMPosition(lr_);
       vehicle_x = com.x() ;

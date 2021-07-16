@@ -96,7 +96,7 @@ class CameraProcessSubnode : public Subnode {
   void PublishPerceptionPbLnMsk(const cv::Mat& mask,
                                 const sensor_msgs::Image &message);
 
-  void RemoveObj(std::vector<std::shared_ptr<VisualObject>> *objects);
+  void RemoveObj(std::vector<std::shared_ptr<VisualObject>> objects);
 
   // General
   std::string device_id_ = "camera";
