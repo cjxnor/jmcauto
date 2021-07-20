@@ -94,6 +94,8 @@ class TrajectoryAnalyzer {
                                                       const double y) const;
   common::TrajectoryPoint QueryNearestPointAndIndexByPosition(const double x,
                                            const double y,int & index) const ;
+  /*根据当前位置匹配最近点，再在该点的基础上往前10个点*/                                  
+  common::TrajectoryPoint QueryPreviewPointByPosition(const double x, const double y,const int preview_window) const;
   /**
    * @brief query a point on trajectery that its position is closest
    * to the given position.

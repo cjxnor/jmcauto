@@ -128,7 +128,7 @@ class LatController : public Controller {
                    const canbus::Chassis *chassis);
   void LoadSteerCalibrationTable(const LatControllerConf &lat_controller_conf) ;
   void CloseLogFile();
-
+  void ComputeSteeringAngle(const double feedback , const double feedforward);
   // vehicle parameter
   const ControlConf *control_conf_ = nullptr;
   common::VehicleParam vehicle_param_;
@@ -136,8 +136,9 @@ class LatController : public Controller {
 
   // a proxy to analyze the planning trajectory
   TrajectoryAnalyzer trajectory_analyzer_;
-  
+  const canbus::Chassis *chassis_ = nullptr;
   // the following parameters are vehicle physics related.
+  const double rad_to_deg = 180 /M_PI ;
   // control time interval
   double ts_ = 0.0;
   // corner stiffness; front
@@ -157,7 +158,7 @@ class LatController : public Controller {
   // the ratio between the turn of the steering wheel and the turn of the wheels
   double steer_transmission_ratio_ = 0.0;
   // the maximum turn of steer
-  double steer_single_direction_max_degree_ = 0.0;
+  double steering_max_degree_ = 0.0;
   //vehicle position x now
   double vehicle_x = 0.0 ;
   //vehicle position y now ;
