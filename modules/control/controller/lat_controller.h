@@ -128,7 +128,7 @@ class LatController : public Controller {
                    const canbus::Chassis *chassis);
   void LoadSteerCalibrationTable(const LatControllerConf &lat_controller_conf) ;
   void CloseLogFile();
-  void ComputeSteeringAngle(const double feedback , const double feedforward);
+  void ComputeSteeringAngle(double & steering_angle_);
   // vehicle parameter
   const ControlConf *control_conf_ = nullptr;
   common::VehicleParam vehicle_param_;
@@ -246,6 +246,7 @@ class LatController : public Controller {
   double steering_angle = 0.0 ;
   double steer_angle_feedforward = 0.0 ;
   double last_target_theta = 0.0 ;
+
   //double init_vehicle_y_ = 0.0;
 
   //double init_vehicle_heading_ = 0.0;

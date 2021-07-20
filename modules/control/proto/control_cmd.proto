@@ -142,8 +142,8 @@ message SimpleLateralDebug {
   // Augmented feedback control term in addition to LQR control
   optional double steer_angle_feedback_augment = 33;
   optional bool is_parking_mode = 34 ;
+  optional bool is_frist_reverse = 35 [default = true];
 }
-
 message InputDebug {
   optional jmc_auto.common.Header localization_header = 1;
   optional jmc_auto.common.Header canbus_header = 2;

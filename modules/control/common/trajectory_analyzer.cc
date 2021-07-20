@@ -239,14 +239,13 @@ TrajectoryPoint TrajectoryAnalyzer::QueryPreviewPointByPosition(
     TrajectoryPoint target_point = QueryNearestPointAndIndexByPosition(x,y,point_index);
     ADEBUG << "point_index " << point_index ;
     point_index += preview_window ;
+    ADEBUG << "after preview point_index " << point_index ;
     if (point_index + 1 < trajectory_points_.size())
     {
       return trajectory_points_[point_index] ;
     }else{
       return trajectory_points_.back();
     }
-    
-    return ;
 }
 
 const std::vector<TrajectoryPoint> &TrajectoryAnalyzer::trajectory_points()
