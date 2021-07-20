@@ -22,17 +22,17 @@ lat_controller_conf {
   mass_fr: 520
   mass_rl: 520
   mass_rr: 520
-  eps: 0.1
-  matrix_q: 2.0
+  eps: 1.5
+  matrix_q: 1.0
   matrix_q: 0.0
-  matrix_q: 5.0
-  matrix_q: 5.0
-  reverse_matrix_q: 28
+  matrix_q: 3.5
+  matrix_q: 1.0
+  reverse_matrix_q: 0.5
   reverse_matrix_q: 0
-  reverse_matrix_q: 84
-  reverse_matrix_q: 20
+  reverse_matrix_q: 10
+  reverse_matrix_q: 0
   cutoff_freq: 10
-  mean_filter_window_size: 25
+  mean_filter_window_size: 5
   max_iteration:1600
   max_lateral_acceleration: 2.5
   enable_reverse_leadlag_compensation: false

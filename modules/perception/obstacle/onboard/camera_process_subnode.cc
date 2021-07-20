@@ -23,6 +23,7 @@
 #include "modules/common/adapters/adapter_manager.h"
 #include "modules/common/log.h"
 #include "modules/perception/common/perception_gflags.h"
+#include "modules/perception/obstacle/onboard/hdmap_input.h"
 
 
 namespace jmc_auto {
@@ -310,9 +311,21 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
 }
 
 void CameraProcessSubnode::RemoveObj(std::vector<std::shared_ptr<VisualObject>> objects){
+  /*std::vector<int> id_to_remove;
+  for(size_t i = 0;i < objects.size();i++){
+    if(objects[i]->center.y() >= 20){
+     id_to_remove.push_back(i);
+    }
+  }
+  
+  for (const auto &id : id_to_remove) {
+    objects.erase(id);
+  }*/
+  
+  
   std::vector<std::shared_ptr<VisualObject>>::iterator obj;
   for(obj = objects.begin();obj != objects.end();){
-    if(obj->center.y() >= 20){
+    if(obj-> id >= 20){
       obj = objects.erase(obj);
     }
     else{
