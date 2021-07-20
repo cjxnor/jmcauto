@@ -323,7 +323,7 @@ void LonController::ComputeLongitudinalErrors(
 //          current_control_time);
   TrajectoryPoint reference_point =trajectory_analyzer->QueryNearestPointByPosition(
 		 VehicleStateProvider::instance()->x(), VehicleStateProvider::instance()->y());
-   double preview_control_time = reference_point.relative_time()+preview_time;  
+  double preview_control_time = reference_point.relative_time()+preview_time;  
   TrajectoryPoint preview_point =
       trajectory_analyzer->QueryNearestPointByRelativeTime(
           preview_control_time);

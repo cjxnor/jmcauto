@@ -60,11 +60,12 @@ message ControlCommand {
   optional bool ACC_StandstillReq=30;
   optional double steering_angle =31 ;
   optional bool parking_brake=33;
+  optional int32 PAM_ESP_Target_Gear_Request = 37 ;
   //CX756 APA
 //APA转向方向盘角度，deg，[-780,780],0.0238
  //APA停车距离，cm ，[0,4094] , 1
    //APA 速度 kph ，[0,25.4], 0.1
-  optional int32 PAM_ESP_Target_Gear_Request = 37 ;
+  
 }
 
 message SimpleLongitudinalDebug {
@@ -140,6 +141,7 @@ message SimpleLateralDebug {
   // current planning target point
   // Augmented feedback control term in addition to LQR control
   optional double steer_angle_feedback_augment = 33;
+  optional bool is_parking_mode = 34 ;
 }
 
 message InputDebug {
