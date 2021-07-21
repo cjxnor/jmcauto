@@ -332,9 +332,8 @@ Status LatController::ComputeControlCommand(
         if(vehicle_state->linear_velocity()==0 && vehicle_state->gear()==canbus::Chassis::GEAR_DRIVE && debug->is_frist_reverse())
         {
            debug->set_is_frist_reverse(false);
-	      }
-     //   debug->set_is_frist_reverse(true) ;
-        if(debug->is_frist_reverse() && vehicle_state->linear_velocity()==0)
+	}
+        if(debug->is_frist_reverse())
         {
  	          if(debug->curvature() < 0)
            {
@@ -386,6 +385,7 @@ Status LatController::ComputeControlCommand(
                                 * steer_transmission_ratio_ * rad_to_deg ;
         ADEBUG << "steering_angle_feedback " << steering_angle_feedback ;
         double steering_angle_feedforward = ComputeFeedForward(debug->curvature());
+         ADEBUG << "steering_angle_feedforward " << steering_angle_feedforward ;
         steering_angle = steering_angle_feedback + steering_angle_feedforward ;
         ComputeSteeringAngle(steering_angle) ;
         cmd->set_steering_angle(steering_angle) ;
@@ -475,28 +475,24 @@ void LatController::UpdateState(SimpleLateralDebug *debug) {
  //  ADEBUG << "preview window " << preview_window_d ;
    //用apollo原始的预瞄方法FLAGS_use_preview_point = false
   // Next elements are depending on preview window size;后四个元素取决于预瞄窗口的大小，设置的preview_window=0 ;
-  for (int i = 0; i < preview_window_; ++i) {
-  //  AINFO << "lat use preview_window, lat preview_window size is :" << preview_window_ ;
-    const double preview_time = ts_ * (i + 1);
-    const auto preview_point =
-        trajectory_analyzer_.QueryNearestPointByRelativeTime(preview_time);//这应该是目标轨迹点
-   // AINFO << "preview_point information:" << preview_point.ShortDebugString() ;
-    const auto matched_point = trajectory_analyzer_.QueryNearestPointByPosition(
-        preview_point.path_point().x(), preview_point.path_point().y());//???matched point和preview——point为一个点？这应该是
-        //预瞄时间之后的车辆位置
-      //  AINFO << "matched_point information:" << matched_point.ShortDebugString() ;
-    const double dx =
-        preview_point.path_point().x() - matched_point.path_point().x();
-    const double dy =
-        preview_point.path_point().y() - matched_point.path_point().y();
-    const double cos_matched_theta =
-        std::cos(matched_point.path_point().theta());
-    const double sin_matched_theta =
-        std::sin(matched_point.path_point().theta());
-    const double preview_d_error =
-        cos_matched_theta * dy - sin_matched_theta * dx;//预瞄横向误差
-    matrix_state_(basic_state_size_ + i, 0) = preview_d_error;//在X的下一行增加预瞄横向误差
-  }
+//  for (int i = 0; i < preview_window_; ++i) {
+//    const double preview_time = ts_ * (i + 1);
+//    const auto preview_point =
+//        trajectory_analyzer_.QueryNearestPointByRelativeTime(preview_time);//这应该是目标轨迹点
+//    const auto matched_point = trajectory_analyzer_.QueryNearestPointByPosition(
+//        preview_point.path_point().x(), preview_point.path_point().y());//???matched point和preview——point为一个点？这应该是
+//    const double dx =
+//        preview_point.path_point().x() - matched_point.path_point().x();
+//    const double dy =
+//        preview_point.path_point().y() - matched_point.path_point().y();
+//    const double cos_matched_theta =
+//        std::cos(matched_point.path_point().theta());
+//    const double sin_matched_theta =
+//        std::sin(matched_point.path_point().theta());
+//    const double preview_d_error =
+//        cos_matched_theta * dy - sin_matched_theta * dx;//预瞄横向误差
+//    matrix_state_(basic_state_size_ + i, 0) = preview_d_error;//在X的下一行增加预瞄横向误差
+//  }
   AINFO << "Update state X succeed!";
 }
 
@@ -655,11 +651,11 @@ void LatController::ComputeSteeringAngle(double & steering_angle_)
    ADEBUG << "after digital filter steering_angle" << steering_angle_ ;
    //和底盘反馈当前方向盘角度对比,前后差值不能超过90度
    double steering_angle_diff = steering_angle_ - chassis_->steering_percentage() ;
-   steering_angle_diff = common::math::Clamp(steering_angle_diff,-50.0,50.0) ;
+   steering_angle_diff = common::math::Clamp(steering_angle_diff,-60.0,60.0) ;
    steering_angle_ = chassis_->steering_percentage() + steering_angle_diff ;
    ADEBUG << "after chassis limited steering angle " << steering_angle_ ;
    //均值滤波
-   steering_angle_ = lateral_error_filter_.Update(steering_angle_);
+   // steering_angle_ = lateral_error_filter_.Update(steering_angle_);
    //限制角度防止底盘执行超调
    steering_angle = common::math::Clamp(steering_angle_,-482.0,482.0) ;
    return ;   
