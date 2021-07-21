@@ -178,7 +178,7 @@ void Control::OnTimer(const ros::TimerEvent &)
     }
     //先打方向，再启动车辆
     double steering_angle_command_diff = control_command.steering_angle() -last_chassis_steering_angle ;
-    if (chassis_.speed_mps() == 0 && steering_angle_command_diff > 0.1)
+    if (chassis_.speed_mps() == 0 && steering_angle_command_diff > 0.5)
     {
      ADEBUG << "First turning";
        control_command.set_speed(0);

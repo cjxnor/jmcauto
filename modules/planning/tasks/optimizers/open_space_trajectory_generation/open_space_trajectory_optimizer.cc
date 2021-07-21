@@ -130,24 +130,24 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
      last_time_u << init_steer, init_a;
 
      const double init_v = trajectory_stitching_point.v();
-  //   if (!GenerateDecoupledTraj(
-  //         xW, last_time_u(1, 0), init_v, obstacles_vertices_vec,
-  //          &state_result_d, &control_result_d,
-  //          &time_result_d)) {
-  //        ADEBUG << "Smoother fail at " << i << "th trajectory";
- //         ADEBUG << i << "th trajectory size is " << xWS_vec[i].cols();
- //      return Status(
- //             ErrorCode::PLANNING_ERROR,
- //             "iterative anchoring smoothing problem failed to solve");
- //    }
-     if (!GenerateDistanceApproachTraj(
-                  xW, uW, XYbounds, obstacles_edges_num, obstacles_A, obstacles_b,
-                  obstacles_vertices_vec, last_time_u, init_v, &state_result_d,
-                  &control_result_d, &time_result_d, &l_warm_u, &n_warm_u,
-                  &dual_l_result_d, &dual_n_result_d)) {
-        return Status(ErrorCode::PLANNING_ERROR,
-                    "distance approach smoothing problem failed to solve");
+     if (!GenerateDecoupledTraj(
+           xW, last_time_u(1, 0), init_v, obstacles_vertices_vec,
+            &state_result_d, &control_result_d,
+            &time_result_d)) {
+        //  ADEBUG << "Smoother fail at " << i << "th trajectory";
+        //  ADEBUG << i << "th trajectory size is " << xWS_vec[i].cols();
+       return Status(
+              ErrorCode::PLANNING_ERROR,
+              "iterative anchoring smoothing problem failed to solve");
      }
+//     if (!GenerateDistanceApproachTraj(
+//                  xW, uW, XYbounds, obstacles_edges_num, obstacles_A, obstacles_b,
+  //                obstacles_vertices_vec, last_time_u, init_v, &state_result_d,
+   //               &control_result_d, &time_result_d, &l_warm_u, &n_warm_u,
+   //               &dual_l_result_d, &dual_n_result_d)) {
+   //     return Status(ErrorCode::PLANNING_ERROR,
+   //                 "distance approach smoothing problem failed to solve");
+   //  }
      
      // record debug info
      if (FLAGS_enable_record_debug) {

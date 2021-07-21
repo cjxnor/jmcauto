@@ -23,7 +23,7 @@
 #include "modules/common/adapters/adapter_manager.h"
 #include "modules/common/log.h"
 #include "modules/perception/common/perception_gflags.h"
-#include "modules/perception/obstacle/onboard/hdmap_input.h"
+//#include "modules/perception/obstacle/onboard/hdmap_input.h"
 
 
 namespace jmc_auto {
@@ -294,7 +294,7 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
     y_min = objects[i]-> upper_left.y();
     x_max = objects[i]-> lower_right.x();
     y_max = objects[i]-> lower_right.y();
-    //cv::rectangle(result_vis,cvPoint(x_min,y_min),cvPoint(x_max,y_max),cv::Scalar(0,255,255),1,1,0);
+    cv::rectangle(result_vis,cvPoint(x_min,y_min),cvPoint(x_max,y_max),cv::Scalar(0,255,255),1,1,0);
     //cv::putText(result_vis,std::to_string(objects[i]->upper_left.y()),cvPoint(x_min,y_min),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
     //cv::putText(result_vis,"y:"+std::to_string(converter_->get_real_distance_y(i)),cvPoint(x_min,y_min),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
     //cv::putText(result_vis,"x:"+std::to_string(converter_->get_real_distance_x(i)),cvPoint(x_min,y_max),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
@@ -320,18 +320,19 @@ void CameraProcessSubnode::RemoveObj(std::vector<std::shared_ptr<VisualObject>> 
   
   for (const auto &id : id_to_remove) {
     objects.erase(id);
-  }*/
-  
+  }
+  HdmapStructPtr hdmap = nullptr;
+  HDMapInput* hdmap_input_ = nullptr;
   
   std::vector<std::shared_ptr<VisualObject>>::iterator obj;
-  for(obj = objects.begin();obj != objects.end();){
-    if(obj-> id >= 20){
+  for(size_t i = 0;i < objects.size();i++){
+    if(objects[i] -> center.y() >= 20){
       obj = objects.erase(obj);
     }
     else{
       ++obj;
     }
-  }
+  }*/
 }
 
 void CameraProcessSubnode::ChassisCallback(
