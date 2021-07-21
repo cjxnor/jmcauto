@@ -218,7 +218,7 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
   ADEBUG << "preview speed "<< debug->preview_speed_reference();
   ADEBUG << "speed_reference " << debug->speed_reference();
   //接近终点降速
-  if(debug->path_remain() < 1.0 )
+  if(debug->path_remain() < 1.5 )
   {
     speed_cmd = previous_speed_cmd - 0.2 ;
     speed_cmd = std::max(speed_cmd , 0.1) ;
@@ -229,17 +229,15 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
       std::fabs(debug->preview_speed_reference()) <=FLAGS_max_abs_speed_when_stopped ||
       debug->path_remain() < FLAGS_stop_path_remain) 
   { 
-	ADEBUG << "Near stop location" ;
-      speed_cmd = speed_cmd - 0.02;
+      speed_cmd = previous_speed_cmd - 0.02;
       if(speed_cmd < 0 )
       {
         speed_cmd = 0.0 ;
         debug->set_path_remain(0);
         AINFO << "Stop location reached";
-        debug->set_is_full_stop(true);
       }
- //     ADEBUG << "Near stop location" ;
- //     debug->set_is_full_stop(true);
+      ADEBUG << "Near stop location" ;
+      debug->set_is_full_stop(true);
   } else 
   {
     AINFO << "NOT reached Stop location" ;
@@ -250,13 +248,13 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
   if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE && (!debug->is_full_stop())) {
     speed_cmd = common::math::Clamp(speed_cmd,0.2,0.25);
   } else if(trajectory_message_->gear() == canbus::Chassis::GEAR_DRIVE &&(!debug->is_full_stop())){
-    speed_cmd = common::math::Clamp(speed_cmd,0.2,1.2);
+    speed_cmd = common::math::Clamp(speed_cmd,0.1,2.0);
   }
 
 //档位控制，只有停车状态或者空档状态下才能换档
   if (chassis->gear_location() != trajectory_message_->gear()){
     ADEBUG << "Planning change gear,send stop command!";
-    speed_cmd = 0;
+    speed_cmd = 0; 
     debug->set_path_remain(0);
   }
 
@@ -325,10 +323,10 @@ void LonController::ComputeLongitudinalErrors(
 //          current_control_time);
   TrajectoryPoint reference_point =trajectory_analyzer->QueryNearestPointByPosition(
 		 VehicleStateProvider::instance()->x(), VehicleStateProvider::instance()->y());
-//  double preview_control_time = reference_point.relative_time()+preview_time;  
+  double preview_control_time = reference_point.relative_time()+preview_time;  
   TrajectoryPoint preview_point =
-      trajectory_analyzer->QueryPreviewPointByPosition(
-          VehicleStateProvider::instance()->x(), VehicleStateProvider::instance()->y(),20);
+      trajectory_analyzer->QueryNearestPointByRelativeTime(
+          preview_control_time);
 
   ADEBUG << "matched point:" << matched_point.DebugString();
   ADEBUG << "reference point:" << reference_point.DebugString();
@@ -357,8 +355,8 @@ void LonController::SetDigitalFilter(double ts, double cutoff_freq,
 }
 
 void LonController::GetPathRemain(SimpleLongitudinalDebug *debug) {
-  int stop_index = 0;
-  static constexpr double kSpeedThreshold = 0.00001;
+  int stop_index = 1;
+  static constexpr double kSpeedThreshold = 0.001;
   static constexpr double kForwardAccThreshold = -0.0001;
   static constexpr double kBackwardAccThreshold = 0.0001;
   static constexpr double kParkingSpeed = 0.01;
@@ -387,13 +385,13 @@ void LonController::GetPathRemain(SimpleLongitudinalDebug *debug) {
   {
     ADEBUG << "Planning gear location R" ;
     ADEBUG << "trajectory point size" << trajectory_message_->trajectory_point_size() ;
-    while (stop_index < trajectory_message_->trajectory_point_size()-20) 
+    while (stop_index < trajectory_message_->trajectory_point_size()-1) 
     {
       //同样的选连续两个点
       auto &current_trajectory_point =
           trajectory_message_->trajectory_point(stop_index);
       auto &next_trajectory_point =
-          trajectory_message_->trajectory_point(stop_index+19);
+          trajectory_message_->trajectory_point(stop_index+1);
 
       if ((current_trajectory_point.v() > -kSpeedThreshold&&
           current_trajectory_point.a() < kBackwardAccThreshold &&

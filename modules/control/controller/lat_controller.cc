@@ -320,22 +320,25 @@ Status LatController::ComputeControlCommand(
         ADEBUG << "lqr compute time " << (lqr_end_time - lqr_start_time) *1000 ;
         //计算方向盘转角
         //前轮弧度 -> 方向盘弧度 -> 方向盘角度
+        ADEBUG << "matrix_k_ " << matrix_k_(0,0) << "," << matrix_k_(0,1) << "," << matrix_k_(0,2) << "," << matrix_k_(0,3);
+        ADEBUG << "matrix_state_" << matrix_state_(0,0) << "," << matrix_state_(1,0) << "," << matrix_state_(2,0) << "," << matrix_state_(3,0);
         double steering_angle_feedback = -(matrix_k_ * matrix_state_)(0,0) 
                                 * steer_transmission_ratio_ * rad_to_deg ;
         ADEBUG << "steering_angle_feedback " << steering_angle_feedback ;
         double steering_angle_feedforward = ComputeFeedForward(debug->curvature());
+        ADEBUG << "steering_angle_feedforward " << steering_angle_feedforward ;
         steering_angle = steering_angle_feedback + steering_angle_feedforward ;
        // ComputeSteeringAngle(steering_angle_feedback,steering_angle_feedforward) ;
         if(vehicle_state->linear_velocity()==0 && vehicle_state->gear()==canbus::Chassis::GEAR_DRIVE && debug->is_frist_reverse())
         {
            debug->set_is_frist_reverse(false);
-	}
+	      }
      //   debug->set_is_frist_reverse(true) ;
         if(debug->is_frist_reverse() && vehicle_state->linear_velocity()==0)
         {
- 	   if(debug->curvature() < 0)
+ 	          if(debug->curvature() < 0)
            {
-	      steering_angle =-482.0 ;
+	            steering_angle =-482.0 ;
            }else
            {
               steering_angle = 482.0 ;
