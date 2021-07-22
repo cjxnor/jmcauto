@@ -47,4 +47,33 @@ cc_library(
     ],
 )
 
+cc_library(
+    name = "jmc_camera_tracker",
+    srcs = ["jmc_camera_tracker.cc",
+            "jmc_kcf/kcftracker.cpp",
+            "jmc_kcf/fhog.cpp"],
+
+    hdrs = ["jmc_camera_tracker.h",
+            "jmc_kcf/kcftracker.hpp",
+            "jmc_kcf/fhog.hpp",
+            "jmc_kcf/ffttools.hpp",
+            "jmc_kcf/recttools.hpp",
+            "jmc_kcf/tracker.h",
+            "jmc_kcf/labdata.hpp"],
+    deps = [
+        ":base_affinity",
+        ":util",
+        "//modules/common:log",
+        "//modules/perception/lib/base",
+        "//modules/perception/obstacle/base",
+        "//modules/perception/obstacle/camera/common",
+        "//modules/perception/obstacle/camera/interface",
+        "//modules/perception/obstacle/camera/tracker/cs2d",
+        "//modules/perception/obstacle/camera/tracker/dlf",
+        "//modules/perception/obstacle/camera/tracker/kcf",
+        "//modules/perception/obstacle/common",
+        "@eigen",
+    ],
+)
+
 cpplint()
