@@ -385,13 +385,13 @@ void LonController::GetPathRemain(SimpleLongitudinalDebug *debug) {
   {
     ADEBUG << "Planning gear location R" ;
     ADEBUG << "trajectory point size" << trajectory_message_->trajectory_point_size() ;
-    while (stop_index < trajectory_message_->trajectory_point_size()-1) 
+    while (stop_index < trajectory_message_->trajectory_point_size()-9) 
     {
       //同样的选连续两个点
       auto &current_trajectory_point =
           trajectory_message_->trajectory_point(stop_index);
       auto &next_trajectory_point =
-          trajectory_message_->trajectory_point(stop_index+1);
+          trajectory_message_->trajectory_point(stop_index+9);
 
       if ((current_trajectory_point.v() > -kSpeedThreshold&&
           current_trajectory_point.a() < kBackwardAccThreshold &&
