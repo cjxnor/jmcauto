@@ -329,39 +329,31 @@ Status LatController::ComputeControlCommand(
         ADEBUG << "steering_angle_feedforward " << steering_angle_feedforward ;
         steering_angle = steering_angle_feedback + steering_angle_feedforward ;
        // ComputeSteeringAngle(steering_angle_feedback,steering_angle_feedforward) ;
-       if(vehicle_state->linear_velocity()==0 && planning_published_trajectory->gear() == canbus::Chassis::GEAR_DRIVE&& is_first_drive)
-	{
-		is_first_drive = true ;
-                is_first_reverse = false ;
-	}
+        ADEBUG << "gear_change_num1 " << gear_change_num ;
+        if (planning_published_trajectory->gear() != preGear)
+        {
+          ++gear_change_num ;
+          ADEBUG << "gear_change_num2" << gear_change_num ;
+        }
+        ADEBUG << "gear_change_num3 " << gear_change_num ;
         
-      // ADEBUG <<  " is_first_reverse1 " << is_first_reverse ;
-     
-        if(vehicle_state->linear_velocity()==0 && planning_published_trajectory->gear() == canbus::Chassis::GEAR_REVERSE && is_first_drive)
+        if(gear_status == 1)
         {
-           is_first_drive = false ;
-           is_first_reverse = true ;
-    //       ADEBUG <<  " is_first_reverse2 " << is_first_reverse ;
-	}
-        ADEBUG << "kappa " << debug->curvature() << " is_first_reverse3 " << is_first_reverse ;
-        if(is_first_reverse)
-        {
- 	   if(debug->curvature() < 0)
+ 	        if(debug->curvature() < 0)
            {
 	            steering_angle =-482.0 ;
-        //   }else
-        //   {
-       //       steering_angle = 482.0 ;
+              ADEBUG << "first R" ;
            }
         }
         ComputeSteeringAngle(steering_angle) ;
+        preGear = planning_published_trajectory->gear() ;
         cmd->set_steering_angle(steering_angle) ;
     //    return Status::OK();
     }else
     {
         ADEBUG << "Driving Mode" ;
         //重置泊车第一端轨迹状态
-        is_first_drive = true ;
+        gear_change_num = 0 ;
         debug->set_is_parking_mode(false) ;
         //轨迹不转化到质心
         cf_ = control_conf_->lat_controller_conf().cf();

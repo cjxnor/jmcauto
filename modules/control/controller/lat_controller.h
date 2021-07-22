@@ -231,22 +231,23 @@ class LatController : public Controller {
   //double current_trajectory_timestamp_ = -1.0;
 
   //5.5
-  double lookahead_station_ = 0.0 ;
-  double lookback_station_ = 0.0 ;
+ // double lookahead_station_ = 0.0 ;
+ // double lookback_station_ = 0.0 ;
   double driving_orientation_ = 0.0 ;
-  double previous_lateral_acceleration_ = 0.0;
+ // double previous_lateral_acceleration_ = 0.0;
 
-  double previous_heading_rate_ = 0.0;
-  double previous_ref_heading_rate_ = 0.0;
+  //double previous_heading_rate_ = 0.0;
+ // double previous_ref_heading_rate_ = 0.0;
 
-  double previous_heading_acceleration_ = 0.0;
-  double previous_ref_heading_acceleration_ = 0.0;
-  bool use_dymethed = false;
+  //double previous_heading_acceleration_ = 0.0;
+  //double previous_ref_heading_acceleration_ = 0.0;
+  //bool use_dymethed = false;
   double steer_angle =0.0;
   double steering_angle = 0.0 ;
   double steer_angle_feedforward = 0.0 ;
   double last_target_theta = 0.0 ;
-  bool is_first_reverse = false ;
+  int gear_change_num = 0 ;
+  canbus::Chassis::GearPosition preGear;
   //double init_vehicle_y_ = 0.0;
 
   //double init_vehicle_heading_ = 0.0;
