@@ -235,9 +235,10 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
         speed_cmd = 0.0 ;
         debug->set_path_remain(0);
         AINFO << "Stop location reached";
+         debug->set_is_full_stop(true);
       }
       ADEBUG << "Near stop location" ;
-      debug->set_is_full_stop(true);
+   //   debug->set_is_full_stop(true);
   } else 
   {
     AINFO << "NOT reached Stop location" ;

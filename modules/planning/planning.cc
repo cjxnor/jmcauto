@@ -231,6 +231,9 @@ void Planning::OnTimer(const ros::TimerEvent&) {
   if (!prediction_adapter->Empty()){
     prediction_obstacles_ = prediction_adapter->GetLatestObserved();
     local_view_.prediction_obstacles = std::make_shared<prediction::PredictionObstacles>(prediction_obstacles_);
+//    if(prediction_obstacles_.prediction_obstacle().size() > 0){
+//      ADEBUG << "PREDICTION OBSTACLES";
+//    }
 //    ADEBUG << "Prediction obstacles nums: " << local_view_.prediction_obstacles->prediction_obstacle().size();
   }
 

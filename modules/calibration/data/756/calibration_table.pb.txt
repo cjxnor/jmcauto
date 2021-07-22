@@ -26,7 +26,7 @@ lat_controller_conf {
   matrix_q: 1.0
   matrix_q: 0.0
   matrix_q: 3.5
-  matrix_q: 0.0
+  matrix_q: 1.0
   reverse_matrix_q: 0.5
   reverse_matrix_q: 0
   reverse_matrix_q: 5
