@@ -329,18 +329,29 @@ Status LatController::ComputeControlCommand(
         ADEBUG << "steering_angle_feedforward " << steering_angle_feedforward ;
         steering_angle = steering_angle_feedback + steering_angle_feedforward ;
        // ComputeSteeringAngle(steering_angle_feedback,steering_angle_feedforward) ;
-        if(vehicle_state->linear_velocity()==0 && vehicle_state->gear()==canbus::Chassis::GEAR_DRIVE && debug->is_frist_reverse())
-        {
-           debug->set_is_frist_reverse(false);
+       if(vehicle_state->linear_velocity()==0 && planning_published_trajectory->gear() == canbus::Chassis::GEAR_DRIVE&& is_first_drive)
+	{
+		is_first_drive = true ;
+                is_first_reverse = false ;
 	}
-        if(debug->is_frist_reverse())
+        
+      // ADEBUG <<  " is_first_reverse1 " << is_first_reverse ;
+     
+        if(vehicle_state->linear_velocity()==0 && planning_published_trajectory->gear() == canbus::Chassis::GEAR_REVERSE && is_first_drive)
         {
- 	          if(debug->curvature() < 0)
+           is_first_drive = false ;
+           is_first_reverse = true ;
+    //       ADEBUG <<  " is_first_reverse2 " << is_first_reverse ;
+	}
+        ADEBUG << "kappa " << debug->curvature() << " is_first_reverse3 " << is_first_reverse ;
+        if(is_first_reverse)
+        {
+ 	   if(debug->curvature() < 0)
            {
 	            steering_angle =-482.0 ;
-           }else
-           {
-              steering_angle = 482.0 ;
+        //   }else
+        //   {
+       //       steering_angle = 482.0 ;
            }
         }
         ComputeSteeringAngle(steering_angle) ;
@@ -349,6 +360,8 @@ Status LatController::ComputeControlCommand(
     }else
     {
         ADEBUG << "Driving Mode" ;
+        //重置泊车第一端轨迹状态
+        is_first_drive = true ;
         debug->set_is_parking_mode(false) ;
         //轨迹不转化到质心
         cf_ = control_conf_->lat_controller_conf().cf();

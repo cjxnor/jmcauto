@@ -310,7 +310,7 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
   //20210201
 }
 
-void CameraProcessSubnode::RemoveObj(std::vector<std::shared_ptr<VisualObject>> objects){
+void CameraProcessSubnode::RemoveObj(std::vector<std::shared_ptr<VisualObject>> &objects){
   /*std::vector<int> id_to_remove;
   for(size_t i = 0;i < objects.size();i++){
     if(objects[i]->center.y() >= 20){
@@ -323,16 +323,19 @@ void CameraProcessSubnode::RemoveObj(std::vector<std::shared_ptr<VisualObject>> 
   }
   HdmapStructPtr hdmap = nullptr;
   HDMapInput* hdmap_input_ = nullptr;
-  
+  */
   std::vector<std::shared_ptr<VisualObject>>::iterator obj;
-  for(size_t i = 0;i < objects.size();i++){
-    if(objects[i] -> center.y() >= 20){
+  int i = 0;
+  for(obj = objects.begin();obj != objects.end();){
+    if(objects[i] -> center.y() >= 20 || objects[i] -> center.x() >= 4 || objects[i] -> center.x() <= -4){
       obj = objects.erase(obj);
+      ADEBUG << "remove 1 object! size of objects is"<<objects.size() ;
     }
     else{
       ++obj;
+      i++;
     }
-  }*/
+  }
 }
 
 void CameraProcessSubnode::ChassisCallback(
