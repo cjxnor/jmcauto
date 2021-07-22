@@ -440,10 +440,12 @@ Status Frame::InitFrameData() {
     local_view_.prediction_obstacles->CopyFrom(prediction);
   }
   //预测注释
-  //for (auto &ptr :
-  //      Obstacle::CreateObstacles(*local_view_.prediction_obstacles)) {
-  //   AddObstacle(*ptr);
-  //}
+  if(local_view_.prediction_obstacles != nullptr){
+  for (auto &ptr :
+        Obstacle::CreateObstacles(*local_view_.prediction_obstacles)) {
+    AddObstacle(*ptr);
+  }
+  }
   if (planning_start_point_.v() < 1e-3) {
     //NEW ADD
     //const auto *collision_obstacle = FindCollisionObstacle();

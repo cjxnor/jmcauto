@@ -98,8 +98,8 @@ bool LatController::LoadControlConf(const ControlConf *control_conf) {
   cf_ = control_conf->lat_controller_conf().cf();
   cr_ = control_conf->lat_controller_conf().cr();
   preview_window_ = control_conf->lat_controller_conf().preview_window();
-  lookahead_station_ = control_conf->lat_controller_conf().lookahead_station();
-  lookback_station_ = control_conf->lat_controller_conf().lookback_station();
+//  lookahead_station_ = control_conf->lat_controller_conf().lookahead_station();
+//  lookback_station_ = control_conf->lat_controller_conf().lookback_station();
   wheelbase_ = vehicle_param_.wheel_base();
   steer_transmission_ratio_ = vehicle_param_.steer_ratio();
   steering_max_degree_ =
@@ -219,7 +219,7 @@ Status LatController::Init(const ControlConf *control_conf) {
 //  AINFO << "LAT PID coeff " << lat_controller_conf.steering_pid_conf().kp() ;
   LogInitParameters();
   AINFO << "Lat init succeed!";
-  use_dymethed = false ;
+//  use_dymethed = false ;
   return Status::OK();
 }
 
@@ -277,19 +277,39 @@ Status LatController::ComputeControlCommand(
         debug->set_is_parking_mode(true);
         //将轨迹点转化到质心
         trajectory_analyzer_.TrajectoryTransformToCOM(lr_);
-        //读取参数
-        cf_ = -control_conf_->lat_controller_conf().cf();
-        cr_ = -control_conf_->lat_controller_conf().cr();
         //Q矩阵
         for (int i = 0; i < q_param_size ; i++)
         {
           matrix_q_(i,i) = control_conf_->lat_controller_conf().reverse_matrix_q(i) ;
           ADEBUG << "Q(" << i << ") " << matrix_q_(i, i) ;
         }
-        
+          //读取参数
+        if(vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE)
+        {
+          cf_ = -control_conf_->lat_controller_conf().cf();
+          cr_ = -control_conf_->lat_controller_conf().cr();
+          matrix_a_(0,1) = 0.0 ;
+          matrix_a_coeff_(0,2) = 1.0 ;
+        }else
+        {
+          matrix_a_(0,1) = 1.0 ;
+          matrix_a_coeff_(0,2) = 0.0 ;
+
+          cf_ = control_conf_->lat_controller_conf().cf();
+          cr_ = control_conf_->lat_controller_conf().cr();
+          matrix_q_(0,0) = 10.0 ;
+          matrix_q_(1,1) = 0.0 ;
+	  matrix_q_(2,2) = 5.0 ;
+	  matrix_q_(3,3) = 5.0 ;
+
+     //     ADEBUG << "Q(" << i << ") " << matrix_q_(i, i) ;
+
+
+        }
+      
         //更新A
-        matrix_a_(0,1) = 0.0 ;
-        matrix_a_coeff_(0,2) = 1.0 ;
+//        matrix_a_(0,1) = 0.0 ;
+//        matrix_a_coeff_(0,2) = 1.0 ;
         matrix_a_(1, 2) = (cf_ + cr_) / mass_;
         matrix_a_(3, 2) = (lf_ * cf_ - lr_ * cr_) / iz_;
         matrix_a_coeff_(1, 1) = -(cf_ + cr_) / mass_;
@@ -337,7 +357,7 @@ Status LatController::ComputeControlCommand(
         }
         ADEBUG << "gear_change_num3 " << gear_change_num ;
         
-        if(gear_status == 1)
+        if(gear_change_num == 1 && vehicle_state->gear() ==canbus::Chassis::GEAR_REVERSE)
         {
  	        if(debug->curvature() < 0)
            {
@@ -397,6 +417,7 @@ Status LatController::ComputeControlCommand(
       //  return Status::OK();
 
     }
+    preGear = planning_published_trajectory->gear() ;
     ADEBUG << "gear " << vehicle_state->gear() ;
     ADEBUG << "CAR speed" << vehicle_state->linear_velocity() ;
     ADEBUG << "steering angle command " << steering_angle ;
@@ -514,6 +535,7 @@ void LatController::UpdateMatrix() {
     v = std::max(VehicleStateProvider::instance()->linear_velocity(),
                  minimum_speed_protection_);
     matrix_a_(0, 2) = 0.0;
+ //   v= minimum_speed_protection_ ;
   }
   matrix_a_(1, 1) = matrix_a_coeff_(1, 1) / v;
   matrix_a_(1, 3) = matrix_a_coeff_(1, 3) / v;
@@ -652,7 +674,7 @@ void LatController::ComputeSteeringAngle(double & steering_angle_)
  //  steering_angle = common::math::Clamp(steering_angle,-steering_max_degree_,steering_max_degree_);
    ADEBUG << "origin steering_angle" << steering_angle_ ;
    //数字滤波
-   steering_angle_ = digital_filter_.Filter(steering_angle);
+//   steering_angle_ = digital_filter_.Filter(steering_angle);
    ADEBUG << "after digital filter steering_angle" << steering_angle_ ;
    //和底盘反馈当前方向盘角度对比,前后差值不能超过90度
    double steering_angle_diff = steering_angle_ - chassis_->steering_percentage() ;

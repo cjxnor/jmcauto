@@ -110,6 +110,7 @@ cc_library(
         "object_shared_data.h",
     ],
     deps = [
+        ":hdmapinput",
         ":perception_obstacle_shared_data",
         "//modules/common:log",
         "//modules/common/adapters:adapter_manager",

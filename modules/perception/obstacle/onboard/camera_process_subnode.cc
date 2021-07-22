@@ -23,7 +23,7 @@
 #include "modules/common/adapters/adapter_manager.h"
 #include "modules/common/log.h"
 #include "modules/perception/common/perception_gflags.h"
-//#include "modules/perception/obstacle/onboard/hdmap_input.h"
+#include "modules/perception/obstacle/onboard/hdmap_input.h"
 
 
 namespace jmc_auto {
@@ -311,25 +311,21 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
 }
 
 void CameraProcessSubnode::RemoveObj(std::vector<std::shared_ptr<VisualObject>> &objects){
-  /*std::vector<int> id_to_remove;
-  for(size_t i = 0;i < objects.size();i++){
-    if(objects[i]->center.y() >= 20){
-     id_to_remove.push_back(i);
-    }
-  }
   
-  for (const auto &id : id_to_remove) {
-    objects.erase(id);
-  }
-  HdmapStructPtr hdmap = nullptr;
+  /*HdmapStructPtr hdmap = nullptr;
   HDMapInput* hdmap_input_ = nullptr;
-  */
+
+  hdmap.reset(new HdmapStruct);
+  PointD velodyne_pose = {0.0, 0.0, 0.0, 0};
+  hdmap_input_->GetROI(velodyne_pose, FLAGS_map_radius, &hdmap);*/
+  
   std::vector<std::shared_ptr<VisualObject>>::iterator obj;
   int i = 0;
   for(obj = objects.begin();obj != objects.end();){
-    if(objects[i] -> center.y() >= 20 || objects[i] -> center.x() >= 4 || objects[i] -> center.x() <= -4){
+    if(objects[i] -> center.y() >= 20
+     || objects[i] -> center.x() >= 2 || objects[i] -> center.x() <= -4){
       obj = objects.erase(obj);
-      ADEBUG << "remove 1 object! size of objects is"<<objects.size() ;
+      ADEBUG << "Remove 1 object! Size of objects is"<<objects.size() ;
     }
     else{
       ++obj;
@@ -484,6 +480,9 @@ void CameraProcessSubnode::PublishPerceptionPbObj(
 
   AdapterManager::PublishPerceptionObstacles(obstacles);
   ADEBUG << "PublishPerceptionObstacles: " << obstacles.ShortDebugString();
+  if(obstacles.perception_obstacle().size() > 0){
+    ADEBUG << "Time Check";
+  } 
 }
 
 void CameraProcessSubnode::PublishPerceptionPbLnMsk(
