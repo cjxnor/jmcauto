@@ -221,7 +221,7 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
   if(debug->path_remain() < 1.5 )
   {
     speed_cmd = previous_speed_cmd - 0.2 ;
-    speed_cmd = std::max(speed_cmd , 0.2) ;
+    speed_cmd = std::max(speed_cmd , 0.3) ;
   }
 
   //判断是否到达终点
@@ -249,7 +249,7 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
   if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE && (!debug->is_full_stop())) {
     speed_cmd = common::math::Clamp(speed_cmd,0.2,0.25);
   } else if(trajectory_message_->gear() == canbus::Chassis::GEAR_DRIVE &&(!debug->is_full_stop())){
-    speed_cmd = common::math::Clamp(speed_cmd,0.2,2.0);
+    speed_cmd = common::math::Clamp(speed_cmd,0.3,2.0);
   }
 
 //档位控制，只有停车状态或者空档状态下才能换档

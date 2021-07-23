@@ -178,7 +178,7 @@ Status LatController::Init(const ControlConf *control_conf) {
                   "failed to load control_conf");
   }
   // Matrix init operations.
-  const int matrix_size = basic_state_size_ + preview_window_;
+  const int matrix_size = basic_state_size_ ;
   matrix_a_ = Matrix::Zero(basic_state_size_, basic_state_size_); //矩阵A初始化为全零矩阵
   matrix_ad_ = Matrix::Zero(basic_state_size_, basic_state_size_);
   matrix_adc_ = Matrix::Zero(matrix_size, matrix_size);
@@ -324,7 +324,7 @@ Status LatController::ComputeControlCommand(
         UpdateDrivingOrientation();
         //更新X
         double  x_start_time = Clock::NowInSeconds();
-        UpdateState(debug);
+    //    UpdateState(debug);
         double x_end_time = Clock::NowInSeconds();
         ADEBUG << "x compute time " << (x_end_time - x_start_time) *1000 ;
 
@@ -338,6 +338,7 @@ Status LatController::ComputeControlCommand(
                                       lqr_eps_,lqr_max_iteration_,&matrix_k_);
         double lqr_end_time = Clock::NowInSeconds();
         ADEBUG << "lqr compute time " << (lqr_end_time - lqr_start_time) *1000 ;
+        UpdateState(debug);
         //计算方向盘转角
         //前轮弧度 -> 方向盘弧度 -> 方向盘角度
         ADEBUG << "matrix_k_ " << matrix_k_(0,0) << "," << matrix_k_(0,1) << "," << matrix_k_(0,2) << "," << matrix_k_(0,3);
@@ -361,7 +362,7 @@ Status LatController::ComputeControlCommand(
         {
  	        if(debug->curvature() < 0)
            {
-	            steering_angle =-482.0 ;
+	 //           steering_angle =-482.0 ;
               ADEBUG << "first R" ;
            }
         }
@@ -396,14 +397,19 @@ Status LatController::ComputeControlCommand(
         //更新航向，倒车时要+pi
         UpdateDrivingOrientation();
         //更新X
-        UpdateState(debug);
+//        UpdateState(debug);
         //更新A
         UpdateMatrix();
         //A离散
         UpdateMatrixCompound();
         //LQR求解
+        double  lqr_start_time = Clock::NowInSeconds();
         common::math::SolveLQRProblem(matrix_adc_,matrix_bdc_,matrix_q_,matrix_r_,
                                       lqr_eps_,lqr_max_iteration_,&matrix_k_);
+         double lqr_end_time = Clock::NowInSeconds();
+        ADEBUG << "lqr compute time " << (lqr_end_time - lqr_start_time) *1000 ;
+         UpdateState(debug);
+
         //计算方向盘转角
         //前轮弧度 -> 方向盘弧度 -> 方向盘角度
         double steering_angle_feedback = -(matrix_k_ * matrix_state_)(0,0) 
@@ -535,7 +541,7 @@ void LatController::UpdateMatrix() {
     v = std::max(VehicleStateProvider::instance()->linear_velocity(),
                  minimum_speed_protection_);
     matrix_a_(0, 2) = 0.0;
- //   v= minimum_speed_protection_ ;
+  //  v= minimum_speed_protection_ ;
   }
   matrix_a_(1, 1) = matrix_a_coeff_(1, 1) / v;
   matrix_a_(1, 3) = matrix_a_coeff_(1, 3) / v;
@@ -551,13 +557,13 @@ void LatController::UpdateMatrixCompound() {
   // Initialize preview matrix
   matrix_adc_.block(0, 0, basic_state_size_, basic_state_size_) = matrix_ad_;
   matrix_bdc_.block(0, 0, basic_state_size_, 1) = matrix_bd_;
-  if (preview_window_ > 0) {
-    matrix_bdc_(matrix_bdc_.rows() - 1, 0) = 1;
+//  if (preview_window_ > 0) {
+//    matrix_bdc_(matrix_bdc_.rows() - 1, 0) = 1;
     // Update A matrix;
-    for (int i = 0; i < preview_window_ - 1; ++i) {
-      matrix_adc_(basic_state_size_ + i, basic_state_size_ + 1 + i) = 1;
-    }
-  }
+//    for (int i = 0; i < preview_window_ - 1; ++i) {
+//      matrix_adc_(basic_state_size_ + i, basic_state_size_ + 1 + i) = 1;
+//    }
+ // }
   
   AINFO << "UpdateMatrixCompound succeed!" ;
 }
