@@ -6,7 +6,6 @@ adduser --disabled-password --force-badname --gecos '' "$DOCKER_USER" \
 usermod -aG sudo "$DOCKER_USER"
 echo '%sudo ALL=(ALL) NOPASSWD:ALL' >> /etc/sudoers
 cp -r /etc/skel/. /home/${DOCKER_USER}
-echo "export PATH=\$PATH:/jmcauto/scripts:/usr/local/miniconda2/bin/" >> /home/${DOCKER_USER}/.bashrc
 echo 'if [ -e "/jmcauto/scripts/jmc_auto_base.sh" ]; then source /jmcauto/scripts/jmc_auto_base.sh; fi' >> "/home/${DOCKER_USER}/.bashrc"
 echo "ulimit -c unlimited" >> /home/${DOCKER_USER}/.bashrc
 
