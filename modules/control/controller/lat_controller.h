@@ -113,7 +113,7 @@ class LatController : public Controller {
 
   void UpdateMatrixCompound();
 
-  double ComputeFeedForward(double ref_curvature) const;
+  double ComputeFeedForward(SimpleLateralDebug *debug) const;
 
   void ComputeLateralErrors(const double x, const double y, const double theta,
                             const double linear_v, const double angular_v,
@@ -248,7 +248,6 @@ class LatController : public Controller {
   double last_target_theta = 0.0 ;
   int gear_change_num = 0 ;
   canbus::Chassis::GearPosition preGear;
-  //double init_vehicle_y_ = 0.0;
 
   //double init_vehicle_heading_ = 0.0;
 };

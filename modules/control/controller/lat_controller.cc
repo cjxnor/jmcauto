@@ -178,7 +178,7 @@ Status LatController::Init(const ControlConf *control_conf) {
                   "failed to load control_conf");
   }
   // Matrix init operations.
-  const int matrix_size = basic_state_size_ ;
+  const int matrix_size = basic_state_size_;
   matrix_a_ = Matrix::Zero(basic_state_size_, basic_state_size_); //矩阵A初始化为全零矩阵
   matrix_ad_ = Matrix::Zero(basic_state_size_, basic_state_size_);
   matrix_adc_ = Matrix::Zero(matrix_size, matrix_size);
@@ -271,10 +271,11 @@ Status LatController::ComputeControlCommand(
     SimpleLateralDebug *debug = cmd->mutable_debug()->mutable_simple_lat_debug();
     debug->Clear();
     int q_param_size = control_conf_->lat_controller_conf().matrix_q_size();
+    debug->set_is_parking_mode(trajectory->decision().main_decision().has_parking());
+
     if (planning_published_trajectory->decision().main_decision().has_parking())
     {
         ADEBUG << "Parking mode" ;
-        debug->set_is_parking_mode(true);
         //将轨迹点转化到质心
         trajectory_analyzer_.TrajectoryTransformToCOM(lr_);
         //Q矩阵
@@ -299,8 +300,8 @@ Status LatController::ComputeControlCommand(
           cr_ = control_conf_->lat_controller_conf().cr();
           matrix_q_(0,0) = 10.0 ;
           matrix_q_(1,1) = 0.0 ;
-	  matrix_q_(2,2) = 5.0 ;
-	  matrix_q_(3,3) = 5.0 ;
+	        matrix_q_(2,2) = 5.0 ;
+	        matrix_q_(3,3) = 5.0 ;
 
      //     ADEBUG << "Q(" << i << ") " << matrix_q_(i, i) ;
 
@@ -324,7 +325,7 @@ Status LatController::ComputeControlCommand(
         UpdateDrivingOrientation();
         //更新X
         double  x_start_time = Clock::NowInSeconds();
-    //    UpdateState(debug);
+        UpdateState(debug);
         double x_end_time = Clock::NowInSeconds();
         ADEBUG << "x compute time " << (x_end_time - x_start_time) *1000 ;
 
@@ -338,15 +339,14 @@ Status LatController::ComputeControlCommand(
                                       lqr_eps_,lqr_max_iteration_,&matrix_k_);
         double lqr_end_time = Clock::NowInSeconds();
         ADEBUG << "lqr compute time " << (lqr_end_time - lqr_start_time) *1000 ;
-        UpdateState(debug);
         //计算方向盘转角
         //前轮弧度 -> 方向盘弧度 -> 方向盘角度
         ADEBUG << "matrix_k_ " << matrix_k_(0,0) << "," << matrix_k_(0,1) << "," << matrix_k_(0,2) << "," << matrix_k_(0,3);
         ADEBUG << "matrix_state_" << matrix_state_(0,0) << "," << matrix_state_(1,0) << "," << matrix_state_(2,0) << "," << matrix_state_(3,0);
         double steering_angle_feedback = -(matrix_k_ * matrix_state_)(0,0) 
                                 * steer_transmission_ratio_ * rad_to_deg ;
-        ADEBUG << "steering_angle_feedback " << steering_angle_feedback ;
-        double steering_angle_feedforward = ComputeFeedForward(debug->curvature());
+        ADEBUG << "steering_angle_feedback " << steering_angle_feedback ;    
+        double steering_angle_feedforward = ComputeFeedForward(debug);
         ADEBUG << "steering_angle_feedforward " << steering_angle_feedforward ;
         steering_angle = steering_angle_feedback + steering_angle_feedforward ;
        // ComputeSteeringAngle(steering_angle_feedback,steering_angle_feedforward) ;
@@ -362,7 +362,7 @@ Status LatController::ComputeControlCommand(
         {
  	        if(debug->curvature() < 0)
            {
-	 //           steering_angle =-482.0 ;
+	            steering_angle =-482.0 ;
               ADEBUG << "first R" ;
            }
         }
@@ -397,25 +397,20 @@ Status LatController::ComputeControlCommand(
         //更新航向，倒车时要+pi
         UpdateDrivingOrientation();
         //更新X
-//        UpdateState(debug);
+        UpdateState(debug);
         //更新A
         UpdateMatrix();
         //A离散
         UpdateMatrixCompound();
         //LQR求解
-        double  lqr_start_time = Clock::NowInSeconds();
         common::math::SolveLQRProblem(matrix_adc_,matrix_bdc_,matrix_q_,matrix_r_,
                                       lqr_eps_,lqr_max_iteration_,&matrix_k_);
-         double lqr_end_time = Clock::NowInSeconds();
-        ADEBUG << "lqr compute time " << (lqr_end_time - lqr_start_time) *1000 ;
-         UpdateState(debug);
-
         //计算方向盘转角
         //前轮弧度 -> 方向盘弧度 -> 方向盘角度
         double steering_angle_feedback = -(matrix_k_ * matrix_state_)(0,0) 
                                 * steer_transmission_ratio_ * rad_to_deg ;
         ADEBUG << "steering_angle_feedback " << steering_angle_feedback ;
-        double steering_angle_feedforward = ComputeFeedForward(debug->curvature());
+        double steering_angle_feedforward = ComputeFeedForward(debug);
          ADEBUG << "steering_angle_feedforward " << steering_angle_feedforward ;
         steering_angle = steering_angle_feedback + steering_angle_feedforward ;
         ComputeSteeringAngle(steering_angle) ;
@@ -504,28 +499,7 @@ void LatController::UpdateState(SimpleLateralDebug *debug) {
     ADEBUG << "lateral_error_rate " <<debug->lateral_error_rate();
     ADEBUG << "heading_error " <<debug->heading_error();
     ADEBUG << "heading_error_rate " <<debug->heading_error_rate();
- //  ADEBUG << "preview window " << preview_window_d ;
-   //用apollo原始的预瞄方法FLAGS_use_preview_point = false
-  // Next elements are depending on preview window size;后四个元素取决于预瞄窗口的大小，设置的preview_window=0 ;
-//  for (int i = 0; i < preview_window_; ++i) {
-//    const double preview_time = ts_ * (i + 1);
-//    const auto preview_point =
-//        trajectory_analyzer_.QueryNearestPointByRelativeTime(preview_time);//这应该是目标轨迹点
-//    const auto matched_point = trajectory_analyzer_.QueryNearestPointByPosition(
-//        preview_point.path_point().x(), preview_point.path_point().y());//???matched point和preview——point为一个点？这应该是
-//    const double dx =
-//        preview_point.path_point().x() - matched_point.path_point().x();
-//    const double dy =
-//        preview_point.path_point().y() - matched_point.path_point().y();
-//    const double cos_matched_theta =
-//        std::cos(matched_point.path_point().theta());
-//    const double sin_matched_theta =
-//        std::sin(matched_point.path_point().theta());
-//    const double preview_d_error =
-//        cos_matched_theta * dy - sin_matched_theta * dx;//预瞄横向误差
-//    matrix_state_(basic_state_size_ + i, 0) = preview_d_error;//在X的下一行增加预瞄横向误差
-//  }
-  AINFO << "Update state X succeed!";
+    AINFO << "Update state X succeed!";
 }
 
 void LatController::UpdateMatrix() {
@@ -541,7 +515,7 @@ void LatController::UpdateMatrix() {
     v = std::max(VehicleStateProvider::instance()->linear_velocity(),
                  minimum_speed_protection_);
     matrix_a_(0, 2) = 0.0;
-  //  v= minimum_speed_protection_ ;
+ //   v= minimum_speed_protection_ ;
   }
   matrix_a_(1, 1) = matrix_a_coeff_(1, 1) / v;
   matrix_a_(1, 3) = matrix_a_coeff_(1, 3) / v;
@@ -557,26 +531,18 @@ void LatController::UpdateMatrixCompound() {
   // Initialize preview matrix
   matrix_adc_.block(0, 0, basic_state_size_, basic_state_size_) = matrix_ad_;
   matrix_bdc_.block(0, 0, basic_state_size_, 1) = matrix_bd_;
-//  if (preview_window_ > 0) {
-//    matrix_bdc_(matrix_bdc_.rows() - 1, 0) = 1;
-    // Update A matrix;
-//    for (int i = 0; i < preview_window_ - 1; ++i) {
-//      matrix_adc_(basic_state_size_ + i, basic_state_size_ + 1 + i) = 1;
-//    }
- // }
   
   AINFO << "UpdateMatrixCompound succeed!" ;
 }
 
-double LatController::ComputeFeedForward(double ref_curvature) const {
+double LatController::ComputeFeedForward(SimpleLateralDebug *debug) const {
   const double kv =
       lr_ * mass_ / 2 / cf_ / wheelbase_ - lf_ * mass_ / 2 / cr_ / wheelbase_;
-
+  double ref_curvature = debug->curvature ;
   // then change it from rad to %
   const double v = VehicleStateProvider::instance()->linear_velocity();
   double steer_angle_feedforwardterm = 0.0;
-  if (VehicleStateProvider::instance()->gear() ==
-      canbus::Chassis::GEAR_REVERSE) {
+  if (debug->is_parking_mode()) {
    ADEBUG << "kappa " << ref_curvature ;
     steer_angle_feedforwardterm = wheelbase_ * ref_curvature * rad_to_deg * steer_transmission_ratio_ ;
   } else {
