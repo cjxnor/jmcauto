@@ -271,7 +271,7 @@ Status LatController::ComputeControlCommand(
     SimpleLateralDebug *debug = cmd->mutable_debug()->mutable_simple_lat_debug();
     debug->Clear();
     int q_param_size = control_conf_->lat_controller_conf().matrix_q_size();
-    debug->set_is_parking_mode(trajectory->decision().main_decision().has_parking());
+    debug->set_is_parking_mode(planning_published_trajectory->decision().main_decision().has_parking());
 
     if (planning_published_trajectory->decision().main_decision().has_parking())
     {
@@ -279,16 +279,17 @@ Status LatController::ComputeControlCommand(
         //将轨迹点转化到质心
         trajectory_analyzer_.TrajectoryTransformToCOM(lr_);
         //Q矩阵
-        for (int i = 0; i < q_param_size ; i++)
-        {
-          matrix_q_(i,i) = control_conf_->lat_controller_conf().reverse_matrix_q(i) ;
-          ADEBUG << "Q(" << i << ") " << matrix_q_(i, i) ;
-        }
           //读取参数
         if(vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE)
         {
           cf_ = -control_conf_->lat_controller_conf().cf();
           cr_ = -control_conf_->lat_controller_conf().cr();
+          for (int i = 0; i < q_param_size ; i++)
+          {
+             matrix_q_(i,i) = control_conf_->lat_controller_conf().reverse_matrix_q(i) ;
+             ADEBUG << "Q(" << i << ") " << matrix_q_(i, i) ;
+          }
+
           matrix_a_(0,1) = 0.0 ;
           matrix_a_coeff_(0,2) = 1.0 ;
         }else
@@ -300,10 +301,10 @@ Status LatController::ComputeControlCommand(
           cr_ = control_conf_->lat_controller_conf().cr();
           matrix_q_(0,0) = 10.0 ;
           matrix_q_(1,1) = 0.0 ;
-	        matrix_q_(2,2) = 5.0 ;
-	        matrix_q_(3,3) = 5.0 ;
+	  matrix_q_(2,2) = 5.0 ;
+	  matrix_q_(3,3) = 5.0 ;
 
-     //     ADEBUG << "Q(" << i << ") " << matrix_q_(i, i) ;
+          ADEBUG << "Q(0,0) " << matrix_q_(0, 0) ;
 
 
         }
@@ -362,7 +363,7 @@ Status LatController::ComputeControlCommand(
         {
  	        if(debug->curvature() < 0)
            {
-	            steering_angle =-482.0 ;
+	//            steering_angle =-482.0 ;
               ADEBUG << "first R" ;
            }
         }
@@ -565,6 +566,12 @@ void LatController::ComputeLateralErrors(
    double lateral_error = 0.0 ;
    double lateral_error_rate = 0.0 ;
     //泊车时选取预瞄点为目标点
+    if(debug->is_parking_mode()){
+	preview_window_ = 120 ;
+	}else
+	{
+	  preview_window_=10 ;
+	}
     auto target_point = trajectory_analyzer.QueryPreviewPointByPosition(x,y,preview_window_);
     double target_point_theta = target_point.path_point().theta() ;
     if (VehicleStateProvider::instance()->gear() == canbus::Chassis::GEAR_REVERSE)
@@ -647,7 +654,7 @@ void LatController::ComputeSteeringAngle(double & steering_angle_)
    ADEBUG << "origin steering_angle" << steering_angle_ ;
    //数字滤波
 //   steering_angle_ = digital_filter_.Filter(steering_angle);
-   ADEBUG << "after digital filter steering_angle" << steering_angle_ ;
+//   ADEBUG << "after digital filter steering_angle" << steering_angle_ ;
    //和底盘反馈当前方向盘角度对比,前后差值不能超过90度
    double steering_angle_diff = steering_angle_ - chassis_->steering_percentage() ;
    steering_angle_diff = common::math::Clamp(steering_angle_diff,-60.0,60.0) ;
