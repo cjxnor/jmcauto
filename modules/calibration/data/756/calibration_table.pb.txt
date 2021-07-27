@@ -23,10 +23,10 @@ lat_controller_conf {
   mass_rl: 520
   mass_rr: 520
   eps: 1.0
-  matrix_q: 1.0
+  matrix_q: 12.0
   matrix_q: 0.0
-  matrix_q: 3.5
-  matrix_q: 1.0
+  matrix_q: 10.0
+  matrix_q: 0.0
   reverse_matrix_q: 0.5
   reverse_matrix_q: 0
   reverse_matrix_q: 5
