@@ -224,15 +224,14 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
     ADEBUG << "Near stop location" ;
     speed_cmd = previous_speed_cmd - 0.02 ;
     speed_cmd = std::max(speed_cmd , 0.2) ;
-    if(debug->path_remain() < FLAGS_stop_path_remain){
-	debug->set_is_full_stop(true) ;
-    }
+  //  if(debug->path_remain() < FLAGS_stop_path_remain){
+	//    debug->set_is_full_stop(true) ;
+  //  }
   }
 
   //判断是否到达终点
   if (std::fabs(debug->speed_reference())<FLAGS_max_abs_speed_when_stopped &&
-      std::fabs(debug->preview_speed_reference()) <=FLAGS_max_abs_speed_when_stopped ||
-      debug->is_full_stop()) 
+      std::fabs(debug->preview_speed_reference()) <=FLAGS_max_abs_speed_when_stopped ) 
   { 
         speed_cmd = 0.0 ;
         debug->set_path_remain(0);
