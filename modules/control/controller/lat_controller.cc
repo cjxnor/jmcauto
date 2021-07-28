@@ -570,7 +570,7 @@ void LatController::ComputeLateralErrors(
 	preview_window_ = 90 ;
 	}else
 	{
-	  preview_window_=10 ;
+	  preview_window_=0 ;
 	}
     auto target_point = trajectory_analyzer.QueryPreviewPointByPosition(x,y,preview_window_);
     double target_point_theta = target_point.path_point().theta() ;
