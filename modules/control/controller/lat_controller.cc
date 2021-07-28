@@ -299,7 +299,7 @@ Status LatController::ComputeControlCommand(
 
           cf_ = control_conf_->lat_controller_conf().cf();
           cr_ = control_conf_->lat_controller_conf().cr();
-          matrix_q_(0,0) = 10.0 ;
+          matrix_q_(0,0) = 0.0 ;
           matrix_q_(1,1) = 0.0 ;
 	  matrix_q_(2,2) = 5.0 ;
 	  matrix_q_(3,3) = 5.0 ;
@@ -547,12 +547,12 @@ double LatController::ComputeFeedForward(SimpleLateralDebug *debug) const {
    ADEBUG << "kappa " << ref_curvature ;
     steer_angle_feedforwardterm = wheelbase_ * ref_curvature * rad_to_deg * steer_transmission_ratio_ ;
   } else {
-    steer_angle_feedforwardterm =
-        (wheelbase_ * ref_curvature + kv * v * v * ref_curvature -
-         matrix_k_(0, 2) *
-             (lr_ * ref_curvature -
-              lf_ * mass_ * v * v * ref_curvature / 2 / cr_ / wheelbase_)) *
-        rad_to_deg * steer_transmission_ratio_ ;
+    steer_angle_feedforwardterm =wheelbase_ * ref_curvature * rad_to_deg * steer_transmission_ratio_ ;
+//        (wheelbase_ * ref_curvature + kv * v * v * ref_curvature -
+//         matrix_k_(0, 2) *
+//             (lr_ * ref_curvature -
+//              lf_ * mass_ * v * v * ref_curvature / 2 / cr_ / wheelbase_)) *
+//        rad_to_deg * steer_transmission_ratio_ ;
   }
   AINFO << "ComputeFeedForward succeed!" ;
   return steer_angle_feedforwardterm;
@@ -566,11 +566,11 @@ void LatController::ComputeLateralErrors(
    double lateral_error = 0.0 ;
    double lateral_error_rate = 0.0 ;
     //泊车时选取预瞄点为目标点
-    if(debug->is_parking_mode()){
-	preview_window_ = 120 ;
+    if(debug->is_parking_mode()&&chassis_->gear_location() ==canbus::Chassis::GEAR_REVERSE ){
+	preview_window_ = 90 ;
 	}else
 	{
-	  preview_window_=10 ;
+	  preview_window_=0 ;
 	}
     auto target_point = trajectory_analyzer.QueryPreviewPointByPosition(x,y,preview_window_);
     double target_point_theta = target_point.path_point().theta() ;
