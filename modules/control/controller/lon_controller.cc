@@ -222,17 +222,16 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
   if(debug->path_remain() < 1.5  )
   {
     ADEBUG << "Near stop location" ;
-    speed_cmd = previous_speed_cmd - 0.02 ;
+    speed_cmd = previous_speed_cmd - 0.2 ;
     speed_cmd = std::max(speed_cmd , 0.2) ;
     if(debug->path_remain() < FLAGS_stop_path_remain){
 	debug->set_is_full_stop(true) ;
-    }
+  }
   }
 
   //判断是否到达终点
   if (std::fabs(debug->speed_reference())<FLAGS_max_abs_speed_when_stopped &&
-      std::fabs(debug->preview_speed_reference()) <=FLAGS_max_abs_speed_when_stopped ||
-      debug->is_full_stop()) 
+      std::fabs(debug->preview_speed_reference()) <=FLAGS_max_abs_speed_when_stopped||debug->is_full_stop() ) 
   { 
         speed_cmd = 0.0 ;
         debug->set_path_remain(0);
@@ -246,7 +245,7 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
   }
 
   if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE && (!debug->is_full_stop())) {
-    speed_cmd = common::math::Clamp(speed_cmd,0.2,0.25);
+    speed_cmd = common::math::Clamp(speed_cmd,0.2,0.5);
   } else if(trajectory_message_->gear() == canbus::Chassis::GEAR_DRIVE &&(!debug->is_full_stop())){
     speed_cmd = common::math::Clamp(speed_cmd,0.35,2.0);
   }
@@ -439,9 +438,9 @@ void LonController::GetPathRemain(SimpleLongitudinalDebug *debug) {
   ADEBUG << "stop index " << stop_index ; 
   ADEBUG << "trajectory station " << trajectory_message_->trajectory_point(stop_index).path_point().s() ;
   ADEBUG << "current station " << debug->current_station() ;
-  if(trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE && stop_index>0)
+  if(trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE && stop_index>1)
   {
-    debug->set_path_remain(debug->current_station() - trajectory_message_->trajectory_point(stop_index).path_point().s());
+    debug->set_path_remain(debug->current_station() - trajectory_message_->trajectory_point(trajectory_message_->trajectory_point_size()-1).path_point().s());
   }
   return ;
 }

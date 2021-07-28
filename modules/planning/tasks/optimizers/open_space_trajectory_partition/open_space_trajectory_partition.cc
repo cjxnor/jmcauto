@@ -599,7 +599,7 @@ bool OpenSpaceTrajectoryPartition::CheckReachTrajectoryEnd(
       is_short_path = true;
     }
     if(!is_short_path){
-      if(distance_to_trajs_end < 1.0){
+      if(distance_to_trajs_end < 0.5){
         frame_->set_second_parking(true);
         ADEBUG << "replanning_parking";
       }

@@ -425,20 +425,16 @@ Status LatController::ComputeControlCommand(
     ADEBUG << "steering angle command " << steering_angle ;
     cmd->set_steering_rate(FLAGS_steer_angle_rate);
   const double steer_angle_lateral_contribution =
-      -matrix_k_(0, 0) * matrix_state_(0, 0) * 180 / M_PI * steer_transmission_ratio_ /
-      steering_max_degree_ * 100;
+      -matrix_k_(0, 0) * matrix_state_(0, 0) * 180 / M_PI * steer_transmission_ratio_;
 
   const double steer_angle_lateral_rate_contribution =
-      -matrix_k_(0, 1) * matrix_state_(1, 0) * 180 / M_PI * steer_transmission_ratio_ /
-      steering_max_degree_ * 100;
+      -matrix_k_(0, 1) * matrix_state_(1, 0) * 180 / M_PI * steer_transmission_ratio_;
 
   const double steer_angle_heading_contribution =
-      -matrix_k_(0, 2) * matrix_state_(2, 0) * 180 / M_PI * steer_transmission_ratio_ /
-      steering_max_degree_ * 100;
+      -matrix_k_(0, 2) * matrix_state_(2, 0) * 180 / M_PI * steer_transmission_ratio_;
 
   const double steer_angle_heading_rate_contribution =
-      -matrix_k_(0, 3) * matrix_state_(3, 0) * 180 / M_PI * steer_transmission_ratio_ /
-      steering_max_degree_ * 100;
+      -matrix_k_(0, 3) * matrix_state_(3, 0) * 180 / M_PI * steer_transmission_ratio_;
   ADEBUG << "Q(0-3) contribution" << steer_angle_lateral_contribution << "," 
             << steer_angle_lateral_rate_contribution << ","
             << steer_angle_heading_contribution << ","
@@ -570,7 +566,7 @@ void LatController::ComputeLateralErrors(
 	preview_window_ = 90 ;
 	}else
 	{
-	  preview_window_=0 ;
+	  preview_window_=10 ;
 	}
     auto target_point = trajectory_analyzer.QueryPreviewPointByPosition(x,y,preview_window_);
     double target_point_theta = target_point.path_point().theta() ;
