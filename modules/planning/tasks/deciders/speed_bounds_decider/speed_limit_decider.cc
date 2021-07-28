@@ -160,7 +160,7 @@ Status SpeedLimitDecider::GetSpeedLimits(
                     std::min({speed_limit_from_reference_line,
                               speed_limit_from_centripetal_acc}));
     }
-    //curr_speed_limit = 2.2;
+    curr_speed_limit = 2;
     speed_limit_data->AppendSpeedLimit(path_s, curr_speed_limit);
   }
   return Status::OK();
