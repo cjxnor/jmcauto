@@ -272,8 +272,15 @@ Status LatController::ComputeControlCommand(
     debug->Clear();
     int q_param_size = control_conf_->lat_controller_conf().matrix_q_size();
     debug->set_is_parking_mode(planning_published_trajectory->decision().main_decision().has_parking());
-
-    if (planning_published_trajectory->decision().main_decision().has_parking())
+    if (planning_published_trajectory->decision().main_decision().has_parking() || planning_published_trajectory->decision().main_decision().has_sumom())
+    {
+      previous_window = 90 ;
+    }else
+    {
+      previous_window = 10 ;
+    }
+    
+    if (planning_published_trajectory->decision().main_decision().has_parking()|| planning_published_trajectory->decision().main_decision().has_sumom())
     {
         ADEBUG << "Parking mode" ;
         //将轨迹点转化到质心
@@ -562,12 +569,6 @@ void LatController::ComputeLateralErrors(
    double lateral_error = 0.0 ;
    double lateral_error_rate = 0.0 ;
     //泊车时选取预瞄点为目标点
-    if(debug->is_parking_mode()&&chassis_->gear_location() ==canbus::Chassis::GEAR_REVERSE ){
-	preview_window_ = 90 ;
-	}else
-	{
-	  preview_window_=10 ;
-	}
     auto target_point = trajectory_analyzer.QueryPreviewPointByPosition(x,y,preview_window_);
     double target_point_theta = target_point.path_point().theta() ;
     if (VehicleStateProvider::instance()->gear() == canbus::Chassis::GEAR_REVERSE)
