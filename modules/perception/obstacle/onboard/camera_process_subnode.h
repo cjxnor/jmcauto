@@ -52,6 +52,7 @@
 #include "modules/perception/obstacle/camera/interface/base_camera_tracker.h"
 #include "modules/perception/obstacle/camera/interface/base_camera_transformer.h"
 #include "modules/perception/obstacle/camera/tracker/cascaded_camera_tracker.h"
+#include "modules/perception/obstacle/camera/tracker/jmc_camera_tracker.h"
 #include "modules/perception/obstacle/camera/transformer/flat_camera_transformer.h"
 #include "modules/perception/obstacle/onboard/camera_shared_data.h"
 #include "modules/perception/obstacle/onboard/object_shared_data.h"
@@ -136,8 +137,10 @@ class CameraProcessSubnode : public Subnode {
   std::unique_ptr<BaseCameraDetector> detector_;
   std::unique_ptr<BaseCameraConverter> converter_;
   std::unique_ptr<BaseCameraTracker> tracker_;
+  std::unique_ptr<BaseCameraTracker> jmc_tracker_;
   std::unique_ptr<BaseCameraTransformer> transformer_;
   std::unique_ptr<BaseCameraFilter> filter_;
+  std::unique_ptr<BaseCameraTracker> bbox_tracker_;
 };
 
 REGISTER_SUBNODE(CameraProcessSubnode);
