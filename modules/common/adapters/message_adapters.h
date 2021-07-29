@@ -20,6 +20,7 @@
 #include "sensor_msgs/CompressedImage.h"
 #include "sensor_msgs/Image.h"
 #include "sensor_msgs/PointCloud2.h"
+#include "sensor_msgs/Imu.h"
 #include "std_msgs/String.h"
 #include "velodyne_msgs/VelodyneScanUnified.h"
 
@@ -153,7 +154,7 @@ using LocalizationdyAdapter = Adapter<jmc_auto::localization_dy::LocalizationEst
 using TteContiRadarAdapter = Adapter<drivers::TteContiRadar>;
 using ValidSlotAdapter = Adapter<::jmc_auto::perception::MulvalidSlot>; 
 
-// using RosImuAdapter = Adapter<sensor_msgs::Imu>;
+using RosImuAdapter = Adapter<sensor_msgs::Imu>;
 }  // namespace adapter
 }  // namespace common
 }  // namespace jmc_auto

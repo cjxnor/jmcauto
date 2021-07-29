@@ -44,6 +44,7 @@
 #include "sensor_msgs/CompressedImage.h"
 #include "sensor_msgs/Image.h"
 #include "sensor_msgs/PointCloud2.h"
+#include "sensor_msgs/Imu.h"
 #include "std_msgs/String.h"
 #include "velodyne_msgs/VelodyneScanUnified.h"
 
@@ -420,6 +421,11 @@ typename std::shared_ptr<T> to_std(typename boost::shared_ptr<T const> const& p)
   }
   bool FeedFile(const std::string& message_file,
                 IdentifierType<velodyne_msgs::VelodyneScanUnified>) {
+    return false;
+  }
+
+  bool FeedFile(const std::string& message_file,
+                IdentifierType<::sensor_msgs::Imu>) {
     return false;
   }
   // HasSequenceNumber returns false for non-proto-message data types.

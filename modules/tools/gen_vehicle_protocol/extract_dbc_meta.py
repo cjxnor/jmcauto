@@ -87,6 +87,7 @@ def extract_dbc_meta(dbc_file, out_file, car_type, black_list, sender_list,
                 if int(items[1]) > MAX_CAN_ID:
                     continue
                 protocol["id"] = "%x" % int(items[1])
+                print "Total parsed protocols: %d" % protocol["id"]
                 protocol["name"] = "%s_%s" % (p_name, protocol["id"])
                 protocol["sender"] = items[4]
                 if protocol["id"] in black_list:

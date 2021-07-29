@@ -178,7 +178,17 @@ namespace jmc_auto
       AdapterManager::PublishChassis(chassis);
       //发送ros格式的IMU消息
       sensor_msgs::Imu imu_data;
+      //imu_data.header.stamp =  chassis.ins_time();
       imu_data.header.stamp = ros::Time::now();
+      imu_data.header.frame_id = "imu_frame_id";
+      imu_data.header.seq = chassis.header().sequence_num();
+      imu_data.linear_acceleration.x=chassis.acc_x();
+      imu_data.linear_acceleration.y=chassis.acc_y();
+      imu_data.linear_acceleration.z=chassis.acc_z();
+      imu_data.angular_velocity.x=chassis.gyro_x();
+      imu_data.angular_velocity.y=chassis.gyro_y();
+      imu_data.angular_velocity.z=chassis.gyro_z();
+      AdapterManager::PublishRosImu(imu_data);
       // imu_data.header.frame_id = "base_link";
       // imu_data.orientation.x = q3;
       // imu_data.orientation.y = -q2;

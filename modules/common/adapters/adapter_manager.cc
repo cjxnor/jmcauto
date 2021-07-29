@@ -263,14 +263,13 @@ void AdapterManager::Init(const AdapterManagerConfig &configs) {
       case AdapterConfig::TTE_CONTI_RADAR:
         EnableTteContiRadar(FLAGS_tte_conti_radar_topic, config);
         break;
-      // case AdapterConfig::ROS_IMU:
-      //   EnableImu(FLAGS_ros_imu_topic, config);
-
+      case AdapterConfig::ROS_IMU:
+        EnableRosImu(FLAGS_ros_imu_topic, config);
+        break;
       // for valid slot
       case AdapterConfig::VALID_SLOT:
         EnableValidSlot(FLAGS_valid_slot_topic, config);
         break;
-      //   break;
       default:
         AERROR << "Unknown adapter config type!";
         break;
