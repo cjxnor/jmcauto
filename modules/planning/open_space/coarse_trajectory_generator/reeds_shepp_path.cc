@@ -171,9 +171,9 @@ bool ReedShepp::GenerateRSP(const std::shared_ptr<Node3d> start_node,
 //  if (!SCS(x, y, dphi, all_possible_paths)) {
 //    ADEBUG << "Fail at SCS";
 //  }
-//  if (!CSC(x, y, dphi, all_possible_paths)) {
-//    ADEBUG << "Fail at CSC";
-//  }
+  if (!CSC(x, y, dphi, all_possible_paths)) {
+    ADEBUG << "Fail at CSC";
+  }
   if (!CCC(x, y, dphi, all_possible_paths)) {
     ADEBUG << "Fail at CCC";
   }

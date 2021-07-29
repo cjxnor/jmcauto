@@ -208,6 +208,15 @@ message MainParking {
   optional ParkingStatus status = 1;
 }
 
+message MainSummon {
+  enum SummonStatus {
+    // TODO(QiL): implement and expand to more enums
+    SUMMON = 1;
+  }
+  optional SummonStatus status = 1;
+}
+
+
 message MainDecision {
   oneof task {
     MainCruise cruise = 1;
@@ -217,6 +226,7 @@ message MainDecision {
     MainMissionComplete mission_complete = 6;
     MainNotReady not_ready = 7;
     MainParking parking = 8;
+    MainSummon summon = 9;
   }
   repeated TargetLane target_lane = 5 [deprecated = true];
 }

@@ -665,6 +665,13 @@ Status OnLanePlanning::Plan(
         ->mutable_parking()
         ->set_status(MainParking::IN_PARKING);
 
+    if(local_view_.pad_msg->appmode() == control::SUMMON_INPARKING){
+      ptr_trajectory_pb->mutable_decision()
+        ->mutable_main_decision()
+        ->mutable_summon()
+        ->set_status(MainSummon::SUMMON);
+    }
+
     if (FLAGS_enable_record_debug) {
       // ptr_debug->MergeFrom(frame_->open_space_info().debug_instance());
       frame_->mutable_open_space_info()->RecordDebug(ptr_debug);
