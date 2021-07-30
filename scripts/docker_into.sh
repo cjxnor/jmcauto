@@ -13,6 +13,8 @@ source ${JMC_AUTO_ROOT_DIR}/scripts/jmc_auto_base.sh
 function local_volumes() {
     volumes="-v $JMC_AUTO_ROOT_DIR:/jmcauto \
              -v $HOME/.cache:${DOCKER_HOME}/.cache \
+             -v $HOME/.Xauthority:${DOCKER_HOME}/.Xauthority \
+             -v $HOME/.Xauthority:/root/.Xauthority \
              -v $HOME/$JMC_AUTO_VOLUME:${DOCKER_HOME}/$JMC_AUTO_VOLUME
              -v /home/tmp:/home/tmp \
              -v /dev:/dev \
@@ -42,7 +44,7 @@ function docker_start(){
     GRP=$(id -g -n)
     GRP_ID=$(id -g)
     LOCAL_HOST=`hostname`
-    DOCKER_HOME="/home/$USER"
+    DOCKER_HOME="/home/$JMC_AUTO_VOLUME"
     if [ "$USER" == "root" ];then
         DOCKER_HOME="/root"
     fi
@@ -67,8 +69,8 @@ function docker_start(){
         --privileged \
         --name ${JMC_AUTO_VOLUME} \
         -e DISPLAY=$display \
-        -e DOCKER_USER=$USER \
-        -e USER=$USER \
+        -e DOCKER_USER=$JMC_AUTO_VOLUME \
+        -e USER=$JMC_AUTO_VOLUME \
         -e DOCKER_USER_ID=$USER_ID \
         -e DOCKER_GRP="$GRP" \
         -e DOCKER_GRP_ID=$GRP_ID \
@@ -78,7 +80,6 @@ function docker_start(){
         -w /jmcauto \
         --add-host in_${JMC_AUTO_VOLUME}_docker:127.0.0.1 \
         --add-host ${LOCAL_HOST}:127.0.0.1 \
-        --hostname in_${JMC_AUTO_VOLUME}_docker \
         --shm-size 2G \
         --pid=host \
         ${DOCKER_REPO}:${REPO_VERSION} \
@@ -102,7 +103,7 @@ function docker_into(){
     info "Into..."
     xhost +local:root 1>/dev/null 2>&1
     docker exec \
-    	-u $USER \
+    	-u $JMC_AUTO_VOLUME \
     	-it ${JMC_AUTO_VOLUME} \
     	/bin/bash
 #    if [ $? -ne 0 ];then
