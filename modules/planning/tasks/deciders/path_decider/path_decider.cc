@@ -208,27 +208,27 @@ bool PathDecider::MakeStaticObstacleDecision(
     //} 
     else {
       // 3. NUDGE if laterally very close.
-      if (sl_boundary.end_l() < curr_l - min_nudge_l) {  // &&
+//      if (sl_boundary.end_l() < curr_l - min_nudge_l) {  // &&
         // sl_boundary.end_l() > curr_l - min_nudge_l - 0.3) {
         // LEFT_NUDGE
-        ObjectNudge *object_nudge_ptr = object_decision.mutable_nudge();
-        object_nudge_ptr->set_type(ObjectNudge::LEFT_NUDGE);
-        object_nudge_ptr->set_distance_l(
-            config_.path_decider_config().static_obstacle_buffer());
-        path_decision->AddLateralDecision("PathDecider/left-nudge",
-                                          obstacle->Id(), object_decision);
+//        ObjectNudge *object_nudge_ptr = object_decision.mutable_nudge();
+//        object_nudge_ptr->set_type(ObjectNudge::LEFT_NUDGE);
+//        object_nudge_ptr->set_distance_l(
+//            config_.path_decider_config().static_obstacle_buffer());
+//        path_decision->AddLateralDecision("PathDecider/left-nudge",
+//                                          obstacle->Id(), object_decision);
         //continue;
-      } else if (sl_boundary.start_l() > curr_l + min_nudge_l) {  // &&
+//      } else if (sl_boundary.start_l() > curr_l + min_nudge_l) {  // &&
         // sl_boundary.start_l() < curr_l + min_nudge_l + 0.3) {
         //                        
-        ObjectNudge *object_nudge_ptr = object_decision.mutable_nudge();
-        object_nudge_ptr->set_type(ObjectNudge::RIGHT_NUDGE);
-        object_nudge_ptr->set_distance_l(
-            -config_.path_decider_config().static_obstacle_buffer());
-        path_decision->AddLateralDecision("PathDecider/right-nudge",
-                                          obstacle->Id(), object_decision);
+//        ObjectNudge *object_nudge_ptr = object_decision.mutable_nudge();
+//        object_nudge_ptr->set_type(ObjectNudge::RIGHT_NUDGE);
+//        object_nudge_ptr->set_distance_l(
+//            -config_.path_decider_config().static_obstacle_buffer());
+//        path_decision->AddLateralDecision("PathDecider/right-nudge",
+//                                          obstacle->Id(), object_decision);
        //continue;
-      }
+//      }
     }
       const auto& adc_sl = reference_line_info_->AdcSlBoundary();
       double dis = obstacle->PerceptionSLBoundary().start_s() - adc_sl.end_s();
@@ -242,8 +242,8 @@ bool PathDecider::MakeStaticObstacleDecision(
         object_stop.set_reason_code(StopReasonCode::STOP_REASON_OBSTACLE);
         object_stop.set_distance_s(-dis);
 
-        const double stop_ref_s =
-        obstacle->PerceptionSLBoundary().start_s() - dis + 0.01;
+        const double stop_ref_s = adc_sl.end_s() + 0.01;
+//        obstacle->PerceptionSLBoundary().start_s() - dis + 0.01;
         const auto stop_ref_point =
         reference_line_info_->reference_line().GetReferencePoint(stop_ref_s);
         object_stop.mutable_stop_point()->set_x(stop_ref_point.x());

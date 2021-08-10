@@ -43,6 +43,7 @@
 
 #include "modules/canbus/vehicle/cx75/protocol/debug_extended_mode_736.h"
 #include "modules/canbus/vehicle/cx75/protocol/debug_parkingtype_533.h"
+#include "sensor_msgs/Imu.h"
 
 
 

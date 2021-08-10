@@ -272,8 +272,15 @@ Status LatController::ComputeControlCommand(
     debug->Clear();
     int q_param_size = control_conf_->lat_controller_conf().matrix_q_size();
     debug->set_is_parking_mode(planning_published_trajectory->decision().main_decision().has_parking());
-
-    if (planning_published_trajectory->decision().main_decision().has_parking())
+    if (planning_published_trajectory->decision().main_decision().has_parking() || planning_published_trajectory->decision().main_decision().has_sumom())
+    {
+      previous_window = 90 ;
+    }else
+    {
+      previous_window = 10 ;
+    }
+    
+    if (planning_published_trajectory->decision().main_decision().has_parking()|| planning_published_trajectory->decision().main_decision().has_sumom())
     {
         ADEBUG << "Parking mode" ;
         //将轨迹点转化到质心
@@ -299,7 +306,7 @@ Status LatController::ComputeControlCommand(
 
           cf_ = control_conf_->lat_controller_conf().cf();
           cr_ = control_conf_->lat_controller_conf().cr();
-          matrix_q_(0,0) = 10.0 ;
+          matrix_q_(0,0) = 0.0 ;
           matrix_q_(1,1) = 0.0 ;
 	  matrix_q_(2,2) = 5.0 ;
 	  matrix_q_(3,3) = 5.0 ;
@@ -425,20 +432,16 @@ Status LatController::ComputeControlCommand(
     ADEBUG << "steering angle command " << steering_angle ;
     cmd->set_steering_rate(FLAGS_steer_angle_rate);
   const double steer_angle_lateral_contribution =
-      -matrix_k_(0, 0) * matrix_state_(0, 0) * 180 / M_PI * steer_transmission_ratio_ /
-      steering_max_degree_ * 100;
+      -matrix_k_(0, 0) * matrix_state_(0, 0) * 180 / M_PI * steer_transmission_ratio_;
 
   const double steer_angle_lateral_rate_contribution =
-      -matrix_k_(0, 1) * matrix_state_(1, 0) * 180 / M_PI * steer_transmission_ratio_ /
-      steering_max_degree_ * 100;
+      -matrix_k_(0, 1) * matrix_state_(1, 0) * 180 / M_PI * steer_transmission_ratio_;
 
   const double steer_angle_heading_contribution =
-      -matrix_k_(0, 2) * matrix_state_(2, 0) * 180 / M_PI * steer_transmission_ratio_ /
-      steering_max_degree_ * 100;
+      -matrix_k_(0, 2) * matrix_state_(2, 0) * 180 / M_PI * steer_transmission_ratio_;
 
   const double steer_angle_heading_rate_contribution =
-      -matrix_k_(0, 3) * matrix_state_(3, 0) * 180 / M_PI * steer_transmission_ratio_ /
-      steering_max_degree_ * 100;
+      -matrix_k_(0, 3) * matrix_state_(3, 0) * 180 / M_PI * steer_transmission_ratio_;
   ADEBUG << "Q(0-3) contribution" << steer_angle_lateral_contribution << "," 
             << steer_angle_lateral_rate_contribution << ","
             << steer_angle_heading_contribution << ","
@@ -547,12 +550,12 @@ double LatController::ComputeFeedForward(SimpleLateralDebug *debug) const {
    ADEBUG << "kappa " << ref_curvature ;
     steer_angle_feedforwardterm = wheelbase_ * ref_curvature * rad_to_deg * steer_transmission_ratio_ ;
   } else {
-    steer_angle_feedforwardterm =
-        (wheelbase_ * ref_curvature + kv * v * v * ref_curvature -
-         matrix_k_(0, 2) *
-             (lr_ * ref_curvature -
-              lf_ * mass_ * v * v * ref_curvature / 2 / cr_ / wheelbase_)) *
-        rad_to_deg * steer_transmission_ratio_ ;
+    steer_angle_feedforwardterm =wheelbase_ * ref_curvature * rad_to_deg * steer_transmission_ratio_ ;
+//        (wheelbase_ * ref_curvature + kv * v * v * ref_curvature -
+//         matrix_k_(0, 2) *
+//             (lr_ * ref_curvature -
+//              lf_ * mass_ * v * v * ref_curvature / 2 / cr_ / wheelbase_)) *
+//        rad_to_deg * steer_transmission_ratio_ ;
   }
   AINFO << "ComputeFeedForward succeed!" ;
   return steer_angle_feedforwardterm;
@@ -566,12 +569,6 @@ void LatController::ComputeLateralErrors(
    double lateral_error = 0.0 ;
    double lateral_error_rate = 0.0 ;
     //泊车时选取预瞄点为目标点
-    if(debug->is_parking_mode()){
-	preview_window_ = 120 ;
-	}else
-	{
-	  preview_window_=10 ;
-	}
     auto target_point = trajectory_analyzer.QueryPreviewPointByPosition(x,y,preview_window_);
     double target_point_theta = target_point.path_point().theta() ;
     if (VehicleStateProvider::instance()->gear() == canbus::Chassis::GEAR_REVERSE)
