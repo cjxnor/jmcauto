@@ -218,27 +218,25 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
   ADEBUG << "preview speed "<< debug->preview_speed_reference();
   ADEBUG << "speed_reference " << debug->speed_reference();
   //接近终点降速
-  if(debug->path_remain() < 1.5 )
+//  double path_remain_diff = std::fabs(debug->path_remain() - previous_path_remain);
+  if(debug->path_remain() < 1.5  )
   {
+    ADEBUG << "Near stop location" ;
     speed_cmd = previous_speed_cmd - 0.2 ;
-    speed_cmd = std::max(speed_cmd , 0.35) ;
+    speed_cmd = std::max(speed_cmd , 0.2) ;
+    if(debug->path_remain() < FLAGS_stop_path_remain){
+	debug->set_is_full_stop(true) ;
+  }
   }
 
   //判断是否到达终点
   if (std::fabs(debug->speed_reference())<FLAGS_max_abs_speed_when_stopped &&
-      std::fabs(debug->preview_speed_reference()) <=FLAGS_max_abs_speed_when_stopped ||
-      debug->path_remain() < FLAGS_stop_path_remain) 
+      std::fabs(debug->preview_speed_reference()) <=FLAGS_max_abs_speed_when_stopped||debug->is_full_stop() ) 
   { 
-      speed_cmd = previous_speed_cmd - 0.02;
-      if(speed_cmd < 0 )
-      {
         speed_cmd = 0.0 ;
         debug->set_path_remain(0);
         AINFO << "Stop location reached";
-         debug->set_is_full_stop(true);
-      }
-      ADEBUG << "Near stop location" ;
-   //   debug->set_is_full_stop(true);
+        debug->set_is_full_stop(true);
   } else 
   {
     AINFO << "NOT reached Stop location" ;
@@ -247,7 +245,7 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
   }
 
   if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE && (!debug->is_full_stop())) {
-    speed_cmd = common::math::Clamp(speed_cmd,0.2,0.25);
+    speed_cmd = common::math::Clamp(speed_cmd,0.2,0.5);
   } else if(trajectory_message_->gear() == canbus::Chassis::GEAR_DRIVE &&(!debug->is_full_stop())){
     speed_cmd = common::math::Clamp(speed_cmd,0.35,2.0);
   }
@@ -365,12 +363,12 @@ void LonController::GetPathRemain(SimpleLongitudinalDebug *debug) {
   if (trajectory_message_->gear() == canbus::Chassis::GEAR_DRIVE) 
   {
     ADEBUG << "Planning gear location D" ;
-    while (stop_index < trajectory_message_->trajectory_point_size()-1) {
+    while (stop_index < trajectory_message_->trajectory_point_size()-9) {
       //选连续两个点
       auto &current_trajectory_point =
           trajectory_message_->trajectory_point(stop_index);
       auto &next_trajectory_point =
-          trajectory_message_->trajectory_point(stop_index+1);
+          trajectory_message_->trajectory_point(stop_index+9);
 
       if (fabs(current_trajectory_point.v()) < kSpeedThreshold &&
           current_trajectory_point.a() > kForwardAccThreshold &&
@@ -440,9 +438,9 @@ void LonController::GetPathRemain(SimpleLongitudinalDebug *debug) {
   ADEBUG << "stop index " << stop_index ; 
   ADEBUG << "trajectory station " << trajectory_message_->trajectory_point(stop_index).path_point().s() ;
   ADEBUG << "current station " << debug->current_station() ;
-  if(trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE && stop_index>0)
+  if(trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE && stop_index>1)
   {
-    debug->set_path_remain(debug->current_station() - trajectory_message_->trajectory_point(stop_index).path_point().s());
+    debug->set_path_remain(debug->current_station() - trajectory_message_->trajectory_point(trajectory_message_->trajectory_point_size()-1).path_point().s());
   }
   return ;
 }
