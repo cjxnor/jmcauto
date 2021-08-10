@@ -25,6 +25,7 @@
 #include "modules/drivers/canbus/can_client/can_client_factory.h"
 
 #include <sensor_msgs/Imu.h>
+#include "modules/common/time/time_util.h"
 namespace jmc_auto
 {
   namespace canbus
@@ -178,8 +179,17 @@ namespace jmc_auto
       AdapterManager::PublishChassis(chassis);
       //发送ros格式的IMU消息
       sensor_msgs::Imu imu_data;
+       sensor_msgs::Imu imu_data;
       //imu_data.header.stamp =  chassis.ins_time();
-      imu_data.header.stamp = ros::Time::now();
+      //imu_data.header.stamp = ros::Time::now();
+      AINFO<<"now time "<<ros::Time::now();
+      //获取imu的时间戳
+      
+      double imu_measure=jmc_auto::common::time::TimeUtil::Gpsweek2unix(chassis.ins_time()/1000,chassis.header().timestamp_sec());
+      AINFO<<"imu measure time1 "<<imu_measure;
+      imu_data.header.stamp.sec=int(imu_measure);
+      imu_data.header.stamp.nsec=(imu_measure-imu_data.header.stamp.sec)*1e+9;
+      // Unix2gps(chassis.header().timestamp_sec());
       imu_data.header.frame_id = "imu_frame_id";
       imu_data.header.seq = chassis.header().sequence_num();
       imu_data.linear_acceleration.x=chassis.acc_x();
