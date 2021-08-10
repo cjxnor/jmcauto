@@ -38,6 +38,18 @@ class TimeUtil {
     return static_cast<T>(gps_time);
   }
 
+  // @brief: GPS 周内秒 timestamp to UNIX timestamp, in seconds.
+  template <typename T>
+  static T Gpsweek2unix(T gps_time,T unix_time) {
+   T gps=Unix2gps(unix_time);
+   gps_time=int(gps/WEEK_SECOND)*WEEK_SECOND+gps_time;
+    unix_time = gps_time + UNIX_GPS_DIFF;
+    if (unix_time + 1 < LEAP_SECOND_TIMESTAMP) {
+      unix_time += 1.0;
+    }
+    return static_cast<T>(unix_time);
+  }
+  
   // @brief: GPS timestamp to UNIX timestamp, in seconds.
   template <typename T>
   static T Gps2unix(T gps_time) {
