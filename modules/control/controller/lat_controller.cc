@@ -274,10 +274,10 @@ Status LatController::ComputeControlCommand(
     debug->set_is_parking_mode(planning_published_trajectory->decision().main_decision().has_parking()); 
     if (planning_published_trajectory->decision().main_decision().has_parking() || planning_published_trajectory->decision().main_decision().has_summon())
     {
-      previous_window = 90 ;
+      preview_window_ = 90 ;
     }else
     {
-      previous_window = 10 ;
+      preview_window_ = 10 ;
     }
     
     if (planning_published_trajectory->decision().main_decision().has_parking()|| planning_published_trajectory->decision().main_decision().has_summon())
