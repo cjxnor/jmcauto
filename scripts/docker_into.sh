@@ -15,7 +15,6 @@ function local_volumes() {
              -v $HOME/.cache:${DOCKER_HOME}/.cache \
              -v $HOME/.Xauthority:${DOCKER_HOME}/.Xauthority \
              -v $HOME/.Xauthority:/root/.Xauthority \
-             -v $HOME/$JMC_AUTO_VOLUME:${DOCKER_HOME}/$JMC_AUTO_VOLUME
              -v /home/tmp:/home/tmp \
              -v /dev:/dev \
              -v /media:/media \
@@ -25,6 +24,9 @@ function local_volumes() {
              -v /lib/modules:/lib/modules"
     if [ -e /home/gpu_jmc ]; then
         volumes="${volumes} -v /home/gpu_jmc:/home/gpu_jmc"
+    fi
+    if [ -e $HOME/$JMC_AUTO_VOLUME ]; then
+        volumes="${volumes} -v $HOME/$JMC_AUTO_VOLUME:${DOCKER_HOME}/$JMC_AUTO_VOLUME"
     fi
     echo "${volumes}"
 }
