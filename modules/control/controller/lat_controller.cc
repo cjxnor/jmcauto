@@ -271,7 +271,7 @@ Status LatController::ComputeControlCommand(
     SimpleLateralDebug *debug = cmd->mutable_debug()->mutable_simple_lat_debug();
     debug->Clear();
     int q_param_size = control_conf_->lat_controller_conf().matrix_q_size();
-    debug->set_is_parking_mode(planning_published_trajectory->decision().main_decision().has_parking());
+    debug->set_is_parking_mode(planning_published_trajectory->decision().main_decision().has_parking()); 
     if (planning_published_trajectory->decision().main_decision().has_parking() || planning_published_trajectory->decision().main_decision().has_sumom())
     {
       previous_window = 90 ;
