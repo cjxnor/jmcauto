@@ -15,7 +15,6 @@ function local_volumes() {
              -v $HOME/.cache:${DOCKER_HOME}/.cache \
              -v $HOME/.Xauthority:${DOCKER_HOME}/.Xauthority \
              -v $HOME/.Xauthority:/root/.Xauthority \
-             -v $HOME/$JMC_AUTO_VOLUME:${DOCKER_HOME}/$JMC_AUTO_VOLUME
              -v /home/tmp:/home/tmp \
              -v /dev:/dev \
              -v /media:/media \
@@ -25,6 +24,9 @@ function local_volumes() {
              -v /lib/modules:/lib/modules"
     if [ -e /home/gpu_jmc ]; then
         volumes="${volumes} -v /home/gpu_jmc:/home/gpu_jmc"
+    fi
+    if [ -e $HOME/$JMC_AUTO_VOLUME ]; then
+        volumes="${volumes} -v $HOME/$JMC_AUTO_VOLUME:${DOCKER_HOME}/$JMC_AUTO_VOLUME"
     fi
     echo "${volumes}"
 }
@@ -72,7 +74,7 @@ function docker_start(){
         -e DOCKER_USER=$JMC_AUTO_VOLUME \
         -e USER=$JMC_AUTO_VOLUME \
         -e DOCKER_USER_ID=$USER_ID \
-        -e DOCKER_GRP="$GRP" \
+        -e DOCKER_GRP=$JMC_AUTO_VOLUME \
         -e DOCKER_GRP_ID=$GRP_ID \
         -e DOCKER_IMG=${DOCKER_REPO}:latest \
         $(local_volumes) \
@@ -88,7 +90,7 @@ function docker_start(){
     if [ $? -ne 0 ];then
         error "Failed to start docker container \"${JMC_AUTO_VOLUME}\""
         exit 1
-    elif [ "${USER}" != "root" ] && [ "${USER}" != "caros" ] ; then
+    elif [ "${USER}" != "root" ]; then
         docker exec -u root ${JMC_AUTO_VOLUME} bash -c '/jmcauto/scripts/adduser_docker.sh'
     else
         ok "Successfully start"
