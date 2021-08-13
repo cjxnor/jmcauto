@@ -272,7 +272,7 @@ Status LatController::ComputeControlCommand(
     debug->Clear();
     int q_param_size = control_conf_->lat_controller_conf().matrix_q_size();
     debug->set_is_parking_mode(planning_published_trajectory->decision().main_decision().has_parking()); 
-    if (planning_published_trajectory->decision().main_decision().has_parking() || planning_published_trajectory->decision().main_decision().has_sumom())
+    if (planning_published_trajectory->decision().main_decision().has_parking() || planning_published_trajectory->decision().main_decision().has_summon())
     {
       previous_window = 90 ;
     }else
@@ -280,7 +280,7 @@ Status LatController::ComputeControlCommand(
       previous_window = 10 ;
     }
     
-    if (planning_published_trajectory->decision().main_decision().has_parking()|| planning_published_trajectory->decision().main_decision().has_sumom())
+    if (planning_published_trajectory->decision().main_decision().has_parking()|| planning_published_trajectory->decision().main_decision().has_summon())
     {
         ADEBUG << "Parking mode" ;
         //将轨迹点转化到质心
