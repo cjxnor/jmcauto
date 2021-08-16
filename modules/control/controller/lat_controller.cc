@@ -272,6 +272,7 @@ Status LatController::ComputeControlCommand(
     debug->Clear();
     int q_param_size = control_conf_->lat_controller_conf().matrix_q_size();
     debug->set_is_parking_mode(planning_published_trajectory->decision().main_decision().has_parking()); 
+    debug->set_is_summon_mode(planning_published_trajectory->decision().main_decision().has_summon());
     if (planning_published_trajectory->decision().main_decision().has_parking() || planning_published_trajectory->decision().main_decision().has_summon())
     {
       preview_window_ = 90 ;
@@ -303,22 +304,16 @@ Status LatController::ComputeControlCommand(
         {
           matrix_a_(0,1) = 1.0 ;
           matrix_a_coeff_(0,2) = 0.0 ;
-
           cf_ = control_conf_->lat_controller_conf().cf();
           cr_ = control_conf_->lat_controller_conf().cr();
           matrix_q_(0,0) = 0.0 ;
           matrix_q_(1,1) = 0.0 ;
-	  matrix_q_(2,2) = 5.0 ;
-	  matrix_q_(3,3) = 5.0 ;
-
+	        matrix_q_(2,2) = 5.0 ;
+	        matrix_q_(3,3) = 5.0 ;
           ADEBUG << "Q(0,0) " << matrix_q_(0, 0) ;
-
-
         }
       
         //更新A
-//        matrix_a_(0,1) = 0.0 ;
-//        matrix_a_coeff_(0,2) = 1.0 ;
         matrix_a_(1, 2) = (cf_ + cr_) / mass_;
         matrix_a_(3, 2) = (lf_ * cf_ - lr_ * cr_) / iz_;
         matrix_a_coeff_(1, 1) = -(cf_ + cr_) / mass_;
@@ -350,7 +345,7 @@ Status LatController::ComputeControlCommand(
         //计算方向盘转角
         //前轮弧度 -> 方向盘弧度 -> 方向盘角度
         ADEBUG << "matrix_k_ " << matrix_k_(0,0) << "," << matrix_k_(0,1) << "," << matrix_k_(0,2) << "," << matrix_k_(0,3);
-        ADEBUG << "matrix_state_" << matrix_state_(0,0) << "," << matrix_state_(1,0) << "," << matrix_state_(2,0) << "," << matrix_state_(3,0);
+        ADEBUG << "matrix_state_ " << matrix_state_(0,0) << " " << matrix_state_(1,0) << " " << matrix_state_(2,0) << " " << matrix_state_(3,0);
         double steering_angle_feedback = -(matrix_k_ * matrix_state_)(0,0) 
                                 * steer_transmission_ratio_ * rad_to_deg ;
         ADEBUG << "steering_angle_feedback " << steering_angle_feedback ;    
@@ -467,7 +462,7 @@ Status LatController::Reset() {
 //更新状态矩阵
 void LatController::UpdateState(SimpleLateralDebug *debug) {
   auto vehicle_state = VehicleStateProvider::instance();
-  if (debug->is_parking_mode())
+  if (debug->is_parking_mode() || debug->is_summon_mode())
   {
      const auto &com = vehicle_state->ComputeCOMPosition(lr_);
      vehicle_x = com.x() ;
@@ -540,6 +535,7 @@ void LatController::UpdateMatrixCompound() {
 }
 
 double LatController::ComputeFeedForward(SimpleLateralDebug *debug) const {
+  ADEBUG << "kappa_printf " << ref_curvature ;
   const double kv =
       lr_ * mass_ / 2 / cf_ / wheelbase_ - lf_ * mass_ / 2 / cr_ / wheelbase_;
   double ref_curvature = debug->curvature() ;
@@ -547,7 +543,6 @@ double LatController::ComputeFeedForward(SimpleLateralDebug *debug) const {
   const double v = VehicleStateProvider::instance()->linear_velocity();
   double steer_angle_feedforwardterm = 0.0;
   if (debug->is_parking_mode()) {
-   ADEBUG << "kappa " << ref_curvature ;
     steer_angle_feedforwardterm = wheelbase_ * ref_curvature * rad_to_deg * steer_transmission_ratio_ ;
   } else {
     steer_angle_feedforwardterm =wheelbase_ * ref_curvature * rad_to_deg * steer_transmission_ratio_ ;
@@ -569,6 +564,11 @@ void LatController::ComputeLateralErrors(
    double lateral_error = 0.0 ;
    double lateral_error_rate = 0.0 ;
     //泊车时选取预瞄点为目标点
+    auto match_nearest_point = trajectory_analyzer.QueryMatchedPathPoint(x,y);
+    ADEBUG << "x_error y_error heading_error " << x - match_nearest_point.x() << " "
+                                                  y - match_nearest_point.y() << " "
+                                                  theta - match_nearest_point.theta();
+
     auto target_point = trajectory_analyzer.QueryPreviewPointByPosition(x,y,preview_window_);
     double target_point_theta = target_point.path_point().theta() ;
     if (VehicleStateProvider::instance()->gear() == canbus::Chassis::GEAR_REVERSE)
