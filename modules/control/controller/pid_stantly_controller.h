@@ -39,6 +39,8 @@
 #include "modules/control/controller/controller.h"
 #include "modules/control/common/pid_controller.h"
 #include <map>
+
+#include "modules/common/math/vec2d.h"
 /**
  * @namespace jmc_auto::control
  * @brief jmc_auto::control
@@ -102,18 +104,10 @@ class PidStantlyController : public Controller {
   std::string Name() const override;
 
  protected:
- //TODO:坐标转换，车辆坐标由后轴中心转化为前轴中心
- 
- math::Vec2d ComputeWheelFLPosition(const double rear_to_front_distance) const; 
-
 
   void UpdateDrivingOrientation();
   
   void UpdateState(SimpleLateralDebug *debug);
-
-  void UpdateMatrix();
-
-  void UpdateMatrixCompound();
 
   double ComputeFeedForward(SimpleLateralDebug *debug) const;
 
@@ -124,11 +118,11 @@ class PidStantlyController : public Controller {
                             SimpleLateralDebug *debug);
   bool LoadControlConf(const ControlConf *control_conf);
   void InitializeFilters(const ControlConf *control_conf);
-  void LoadLatGainScheduler(const LatControllerConf &lat_controller_conf);
+
   void LogInitParameters();
   void ProcessLogs(const SimpleLateralDebug *debug,
                    const canbus::Chassis *chassis);
-  void LoadSteerCalibrationTable(const LatControllerConf &lat_controller_conf) ;
+
   void CloseLogFile();
   void ComputeSteeringAngle(double & steering_angle_);
   // vehicle parameter
@@ -143,18 +137,16 @@ class PidStantlyController : public Controller {
   const double rad_to_deg = 180 /M_PI ;
   // control time interval
   double ts_ = 0.0;
-  // corner stiffness; front
-  double cf_ = 0.0;
-  // corner stiffness; rear
-  double cr_ = 0.0;
+  
   // distance between front and rear wheel center
   double wheelbase_ = 0.0;
-  // mass of the vehicle
-  double mass_ = 0.0;
+ 
   // distance from front wheel center to COM
   double lf_ = 0.0;
   // distance from rear wheel center to COM
   double lr_ = 0.0;
+  // distance from rear wheel center to front wheel center
+  double fr_ = 0.0 ;
   // rotational inertia
   double iz_ = 0.0;
   // the ratio between the turn of the steering wheel and the turn of the wheels
@@ -237,6 +229,8 @@ class PidStantlyController : public Controller {
   double last_target_theta = 0.0 ;
   int gear_change_num = 0 ;
   canbus::Chassis::GearPosition preGear;
+
+  math::Vec2d preview_position ;
 
   //double init_vehicle_heading_ = 0.0;
 };
