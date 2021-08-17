@@ -216,12 +216,7 @@ class LatController : public Controller {
 
   const std::string name_;
 
-  double pre_steer_angle_ = 0.0;
- // double previous_steer_angle_feedback = 0.0 ;
-  //double previous_steer_angle_feedforward = 0.0 ;
-
   double minimum_speed_protection_ = 0.1;
-  double steering_torque_ = 0.0 ; 
   PIDController steering_pid_controller_ ; //转向PID定义
   PIDController heading_pid_controller_;
   PIDController lateral_pid_controller_; 
@@ -234,14 +229,6 @@ class LatController : public Controller {
  // double lookahead_station_ = 0.0 ;
  // double lookback_station_ = 0.0 ;
   double driving_orientation_ = 0.0 ;
- // double previous_lateral_acceleration_ = 0.0;
-
-  //double previous_heading_rate_ = 0.0;
- // double previous_ref_heading_rate_ = 0.0;
-
-  //double previous_heading_acceleration_ = 0.0;
-  //double previous_ref_heading_acceleration_ = 0.0;
-  //bool use_dymethed = false;
   double steer_angle =0.0;
   double steering_angle = 0.0 ;
   double steer_angle_feedforward = 0.0 ;
