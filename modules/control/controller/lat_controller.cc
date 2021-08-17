@@ -212,6 +212,8 @@ Status LatController::Init(const ControlConf *control_conf) {
   }
   matrix_q_updated_ = matrix_q_;
   InitializeFilters(control_conf_);
+  //PID初始化
+  lateral_pid_controller_.Init(control_conf_->lat_controller_conf().lateral_pid_conf());
 //  auto &lat_controller_conf = control_conf->lat_controller_conf();
 //  LoadLatGainScheduler(lat_controller_conf);
 //  LoadSteerCalibrationTable(lat_controller_conf);
@@ -351,8 +353,17 @@ Status LatController::ComputeControlCommand(
         ADEBUG << "steering_angle_feedback " << steering_angle_feedback ;    
         double steering_angle_feedforward = ComputeFeedForward(debug);
         ADEBUG << "steering_angle_feedforward " << steering_angle_feedforward ;
-        steering_angle = steering_angle_feedback + steering_angle_feedforward ;
-       // ComputeSteeringAngle(steering_angle_feedback,steering_angle_feedforward) ;
+
+        //TODO:横向误差PID补偿
+        double lateral_error_angle_compensate = 0.0 ;
+        if (debug->is_parking_mode() && std::fabs(matrix_state_(0,0)) > 0.1 )
+        {
+          lateral_error_angle_compensate = lateral_pid_controller_.Control(matrix_state_(0,0),ts_);
+        }
+
+        steering_angle = steering_angle_feedback + steering_angle_feedforward + lateral_error_angle_compensate ;
+       // TODO:判断切换档位次数
+       /*
         ADEBUG << "gear_change_num1 " << gear_change_num ;
         if (planning_published_trajectory->gear() != preGear)
         {
@@ -369,6 +380,7 @@ Status LatController::ComputeControlCommand(
               ADEBUG << "first R" ;
            }
         }
+        */
         ComputeSteeringAngle(steering_angle) ;
         preGear = planning_published_trajectory->gear() ;
         cmd->set_steering_angle(steering_angle) ;
@@ -377,8 +389,9 @@ Status LatController::ComputeControlCommand(
     {
         ADEBUG << "Driving Mode" ;
         //重置泊车第一端轨迹状态
-        gear_change_num = 0 ;
+        //gear_change_num = 0 ;
         debug->set_is_parking_mode(false) ;
+        debug->is_summon_mode(false);
         //轨迹不转化到质心
         cf_ = control_conf_->lat_controller_conf().cf();
         cr_ = control_conf_->lat_controller_conf().cr();
@@ -456,7 +469,8 @@ Status LatController::ComputeControlCommand(
 }
 
 Status LatController::Reset() {
-  steering_pid_controller_.Reset();
+  //steering_pid_controller_.Reset();
+  lateral_pid_controller_.Reset();
   return Status::OK();
 }
 //更新状态矩阵
@@ -491,8 +505,8 @@ void LatController::UpdateState(SimpleLateralDebug *debug) {
 // State matrix update;
   // First four elements are fixed;
     matrix_state_(0, 0) = debug->lateral_error();
-    matrix_state_(2, 0) = debug->heading_error();
     matrix_state_(1, 0) = debug->lateral_error_rate();
+    matrix_state_(2, 0) = debug->heading_error();
     matrix_state_(3, 0) = debug->heading_error_rate();
     ADEBUG << "lateral_error " <<debug->lateral_error();
     ADEBUG << "lateral_error_rate " <<debug->lateral_error_rate();
