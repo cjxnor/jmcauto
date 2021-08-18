@@ -42,6 +42,8 @@ class Navigator {
   bool SearchRoute(const RoutingRequest& request,
                    RoutingResponse* const response);
 
+  double DistanceRouting(const RoutingRequest& request);
+
  private:
   bool Init(const RoutingRequest& request, const TopoGraph* graph,
             std::vector<const TopoNode*>* const way_nodes,

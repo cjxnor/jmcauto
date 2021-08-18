@@ -25,6 +25,7 @@
 
 #include "modules/common/util/point_factory.h"
 #include "modules/planning/common/planning_context.h"
+#include "modules/routing/core/navigator.h"
 
 namespace jmc_auto {
 namespace planning {
@@ -86,6 +87,15 @@ Status OpenSpaceRoiDecider::Process(Frame *frame) {
       const std::string msg = "Fail to get parking boundary from map";
       AERROR << msg;
       return Status(ErrorCode::PLANNING_ERROR, msg);
+    }
+
+    if(frame->local_view().pad_msg->appmode() == 4){
+      if(summon_direction_ == UNKNOW){
+        ADEBUG << "JISUAN";
+        SummonDirection(frame, spot_vertices);
+      }
+    }else{
+      summon_direction_ = UNKNOW;
     }
 
     SetOrigin(frame, spot_vertices);
@@ -157,6 +167,84 @@ Status OpenSpaceRoiDecider::Process(Frame *frame) {
 
   return Status::OK();
 }
+
+void OpenSpaceRoiDecider::SummonDirection(Frame *const frame, const std::array<common::math::Vec2d, 4> &vertices){
+    auto left_top = vertices[0];
+    common::PointENU rightsummon_point;
+    rightsummon_point.set_x(left_top.x());
+    rightsummon_point.set_y(left_top.y());
+
+    //左边没空间
+    double rightsummon_s = 0.0;
+    double rightsummon_l = 0.0;
+    hdmap::LaneInfoConstPtr rightsummon_lane;
+    if (hdmap_->GetNearestLane(rightsummon_point, &rightsummon_lane, &rightsummon_s, &rightsummon_l) == 0) {
+      if(rightsummon_s < 10){
+        summon_direction_ = RIGHT_SUMMON;
+        return;
+      }
+    }else{
+      ADEBUG << "summon get nearestlane failed";
+    }
+    //右边没空间
+    auto left_laneid = rightsummon_lane->lane().left_neighbor_reverse_lane_id(0);
+    auto leftsummon_lane = hdmap_->GetLaneById(left_laneid);
+    double leftsummon_s = leftsummon_lane->total_length() - rightsummon_s;
+    if(leftsummon_s < 10){
+      summon_direction_ = LEFT_SUMMON;
+      return;
+    }
+    
+    common::PointENU summon_point;
+    summon_point.set_x(frame->local_view().pad_msg->point().end().x());
+    summon_point.set_y(frame->local_view().pad_msg->point().end().y());
+    double summon_s = 0.0;
+    double summon_l = 0.0;
+    hdmap::LaneInfoConstPtr summon_lane;
+    if (hdmap_->GetNearestLane(summon_point, &summon_lane, &summon_s, &summon_l) != 0) {
+      AERROR << "Failed to find nearest lane from map at position: "
+             << summon_point.DebugString();
+      return;
+    }
+    //左泊出路径构建
+    auto request_left = frame->local_view().routing->routing_request();
+    request_left.clear_header();
+    request_left.clear_waypoint();
+    auto *left_point = request_left.add_waypoint();
+    left_point->set_id(leftsummon_lane->id().id());
+    left_point->set_s(leftsummon_s);
+    left_point->mutable_pose()->CopyFrom(rightsummon_point);
+    auto *end_point1 = request_left.add_waypoint();
+    end_point1->set_id(summon_lane->id().id());
+    end_point1->set_s(summon_s);
+    end_point1->mutable_pose()->CopyFrom(summon_point);
+    //右泊出路径构建
+    auto request_right = frame->local_view().routing->routing_request();
+    request_right.clear_header();
+    request_right.clear_waypoint();
+    auto *right_point = request_left.add_waypoint();
+    right_point->set_id(rightsummon_lane->id().id());
+    right_point->set_s(rightsummon_s);
+    right_point->mutable_pose()->CopyFrom(rightsummon_point);
+    auto *end_point2 = request_right.add_waypoint();
+    end_point2->set_id(summon_lane->id().id());
+    end_point2->set_s(summon_s);
+    end_point2->mutable_pose()->CopyFrom(summon_point);
+    //获取路径长度
+    std::unique_ptr<routing::Navigator> navigator_ptr;
+    navigator_ptr.reset(new routing::Navigator(jmc_auto::hdmap::RoutingMapFile()));
+    double left_distance = navigator_ptr->DistanceRouting(request_left);
+    double right_distance = navigator_ptr->DistanceRouting(request_right);
+    if(left_distance < 0 && right_distance < 0) return;
+    //选择短的路径泊出
+    ADEBUG << "left_summon_distance:" << left_distance << " right_summon_distance:" << right_distance;
+    if(left_distance > right_distance && right_distance > 0){
+      summon_direction_ = RIGHT_SUMMON;
+    }else{
+      summon_direction_ = LEFT_SUMMON;
+    }
+}
+
 
 // get origin from ADC
 void OpenSpaceRoiDecider::SetOriginFromADC(Frame *const frame,
@@ -248,7 +336,7 @@ void OpenSpaceRoiDecider::SetParkingSpotEndPose(
   if(frame->local_view().pad_msg->appmode() == 4){
     end_x = -10;
     end_y = 3.5;
-    if(right_summon_){
+    if(summon_direction_ == RIGHT_SUMMON){
       end_x = 12;
       end_y = 3;
     }
@@ -261,8 +349,7 @@ void OpenSpaceRoiDecider::SetParkingSpotEndPose(
   //  }else{
       end_pose->push_back(end_x);
       end_pose->push_back(end_y);
-      end_pose->push_back(right_summon_ ? common::math::NormalizeAngle(parking_spot_heading + M_PI_2)
-                                         : common::math::NormalizeAngle(parking_spot_heading - M_PI_2));
+      end_pose->push_back(summon_direction_ == RIGHT_SUMMON ? common::math::NormalizeAngle(parking_spot_heading + M_PI_2) : common::math::NormalizeAngle(parking_spot_heading - M_PI_2));
       end_pose->push_back(0.0);
   //    ADEBUG << " First heading:" << end_pose->at(2);
   //    ADEBUG << "parking_spot_heading:" << parking_spot_heading;
@@ -446,7 +533,7 @@ void OpenSpaceRoiDecider::GetRoadBoundary(
       center_line_s +
       config_.open_space_roi_decider_config().roi_longitudinal_range_end();
 
-  if(right_summon_){
+  if(summon_direction_ == RIGHT_SUMMON){
     start_s = center_line_s - 5;
     end_s = center_line_s + 15;
   }
@@ -1457,24 +1544,24 @@ bool OpenSpaceRoiDecider::GetParkingSpot(Frame *const frame,
   *vertices = std::move(parking_vertices);
 
   //判断是否需要右泊出
-  if(frame->local_view().pad_msg->appmode() == 4){
-    common::PointENU summon_point;
-    summon_point.set_x(left_top.x());
-    summon_point.set_y(left_top.y());
+//  if(frame->local_view().pad_msg->appmode() == 4){
+//    common::PointENU summon_point;
+//    summon_point.set_x(left_top.x());
+//    summon_point.set_y(left_top.y());
 
-    double summon_s = 0.0;
-    double summon_l = 0.0;
-    hdmap::LaneInfoConstPtr summon_lane;
-    if (hdmap_->GetNearestLane(summon_point, &summon_lane, &summon_s, &summon_l) == 0) {
-      if(summon_s < 10){
-        right_summon_ = true;
-      }
-    }else{
-      ADEBUG << "summon get nearestlane failed";
-    }
-  }else{
-    right_summon_ = false;
-  }
+//    double summon_s = 0.0;
+//    double summon_l = 0.0;
+//    hdmap::LaneInfoConstPtr summon_lane;
+//    if (hdmap_->GetNearestLane(summon_point, &summon_lane, &summon_s, &summon_l) == 0) {
+//      if(summon_s < 10){
+//        right_summon_ = true;
+//      }
+//    }else{
+//      ADEBUG << "summon get nearestlane failed";
+//    }
+//  }else{
+//    right_summon_ = false;
+//  }
 
   return true;
 }

@@ -41,6 +41,7 @@ class ResultGenerator {
                              const TopoRangeManager& range_manager,
                              RoutingResponse* const result);
 
+double CalDistance(const std::vector<NodeWithRange>& nodes);
  private:
   struct PassageInfo {
     std::vector<NodeWithRange> nodes;

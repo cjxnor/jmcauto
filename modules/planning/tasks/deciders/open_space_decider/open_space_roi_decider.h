@@ -45,6 +45,13 @@
 
 namespace jmc_auto {
 namespace planning {
+
+enum SummonType{
+    UNKNOW = 0,
+    LEFT_SUMMON = 1,
+    RIGHT_SUMMON = 2,
+};
+
 class OpenSpaceRoiDecider : public Decider {
  public:
   explicit OpenSpaceRoiDecider(const TaskConfig &config);
@@ -73,6 +80,8 @@ class OpenSpaceRoiDecider : public Decider {
 
   void SetPullOverSpotEndPose(Frame *const frame);
   void SetParkAndGoEndPose(Frame *const frame);
+
+  void SummonDirection(Frame *const frame, const std::array<common::math::Vec2d, 4> &vertices);
 
   // @brief Get road boundaries of both sides
   void GetRoadBoundary(
@@ -211,7 +220,7 @@ class OpenSpaceRoiDecider : public Decider {
   ThreadSafeIndexedObstacles *obstacles_by_frame_;
 
   common::VehicleState vehicle_state_;
-  bool right_summon_ = false;
+  SummonType summon_direction_ = UNKNOW;
   bool start_collision_ = false;
 };
 

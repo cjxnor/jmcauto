@@ -356,10 +356,10 @@ Status LatController::ComputeControlCommand(
 
         //TODO:横向误差PID补偿
         double lateral_error_angle_compensate = 0.0 ;
-        if (debug->is_parking_mode() && std::fabs(matrix_state_(0,0)) > 0.1 )
-        {
-          lateral_error_angle_compensate = lateral_pid_controller_.Control(matrix_state_(0,0),ts_);
-        }
+       // if (debug->is_parking_mode() && std::fabs(matrix_state_(0,0)) > 0.1 )
+       // {
+       //   lateral_error_angle_compensate = lateral_pid_controller_.Control(matrix_state_(0,0),ts_);
+       // }
 
         steering_angle = steering_angle_feedback + steering_angle_feedforward + lateral_error_angle_compensate ;
        // TODO:判断切换档位次数
@@ -391,7 +391,7 @@ Status LatController::ComputeControlCommand(
         //重置泊车第一端轨迹状态
         //gear_change_num = 0 ;
         debug->set_is_parking_mode(false) ;
-        debug->is_summon_mode(false);
+        debug->set_is_summon_mode(false);
         //轨迹不转化到质心
         cf_ = control_conf_->lat_controller_conf().cf();
         cr_ = control_conf_->lat_controller_conf().cr();
@@ -549,7 +549,7 @@ void LatController::UpdateMatrixCompound() {
 }
 
 double LatController::ComputeFeedForward(SimpleLateralDebug *debug) const {
-  ADEBUG << "kappa_printf " << ref_curvature ;
+  ADEBUG << "kappa_printf " << debug->curvature() ;
   const double kv =
       lr_ * mass_ / 2 / cf_ / wheelbase_ - lf_ * mass_ / 2 / cr_ / wheelbase_;
   double ref_curvature = debug->curvature() ;
@@ -580,8 +580,8 @@ void LatController::ComputeLateralErrors(
     //泊车时选取预瞄点为目标点
     auto match_nearest_point = trajectory_analyzer.QueryMatchedPathPoint(x,y);
     ADEBUG << "x_error y_error heading_error " << x - match_nearest_point.x() << " "
-                                                  y - match_nearest_point.y() << " "
-                                                  theta - match_nearest_point.theta();
+                                               << y - match_nearest_point.y() << " "
+                                               << theta - match_nearest_point.theta();
 
     auto target_point = trajectory_analyzer.QueryPreviewPointByPosition(x,y,preview_window_);
     double target_point_theta = target_point.path_point().theta() ;
