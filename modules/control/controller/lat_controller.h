@@ -228,7 +228,7 @@ class LatController : public Controller {
   //5.5
  // double lookahead_station_ = 0.0 ;
  // double lookback_station_ = 0.0 ;
-  double driving_orientation_ = 0.0 ;
+  double driving_orientation = 0.0 ;
   double steer_angle =0.0;
   double steering_angle = 0.0 ;
   double steer_angle_feedforward = 0.0 ;
