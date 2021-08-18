@@ -91,7 +91,7 @@ Status OpenSpaceRoiDecider::Process(Frame *frame) {
 
     if(frame->local_view().pad_msg->appmode() == 4){
       if(summon_direction_ == UNKNOW){
-        ADEBUG << "JISUAN";
+//        ADEBUG << "JISUAN";
         SummonDirection(frame, spot_vertices);
       }
     }else{
@@ -222,7 +222,7 @@ void OpenSpaceRoiDecider::SummonDirection(Frame *const frame, const std::array<c
     auto request_right = frame->local_view().routing->routing_request();
     request_right.clear_header();
     request_right.clear_waypoint();
-    auto *right_point = request_left.add_waypoint();
+    auto *right_point = request_right.add_waypoint();
     right_point->set_id(rightsummon_lane->id().id());
     right_point->set_s(rightsummon_s);
     right_point->mutable_pose()->CopyFrom(rightsummon_point);
@@ -231,10 +231,12 @@ void OpenSpaceRoiDecider::SummonDirection(Frame *const frame, const std::array<c
     end_point2->set_s(summon_s);
     end_point2->mutable_pose()->CopyFrom(summon_point);
     //获取路径长度
-    std::unique_ptr<routing::Navigator> navigator_ptr;
-    navigator_ptr.reset(new routing::Navigator(jmc_auto::hdmap::RoutingMapFile()));
-    double left_distance = navigator_ptr->DistanceRouting(request_left);
-    double right_distance = navigator_ptr->DistanceRouting(request_right);
+    routing::Navigator navigator(jmc_auto::hdmap::RoutingMapFile());
+//    navigator_ptr.reset(new routing::Navigator(jmc_auto::hdmap::RoutingMapFile()));
+//    ADEBUG << jmc_auto::hdmap::RoutingMapFile();
+    //double left_distance = navigator_ptr->DistanceRouting(request_left);
+    double right_distance = navigator.DistanceRouting(request_right);
+    double left_distance = navigator.DistanceRouting(request_left);
     if(left_distance < 0 && right_distance < 0) return;
     //选择短的路径泊出
     ADEBUG << "left_summon_distance:" << left_distance << " right_summon_distance:" << right_distance;
