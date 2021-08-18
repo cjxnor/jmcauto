@@ -210,8 +210,9 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
   double speed_controller_offset = 0.0 ;
   speed_controller_offset = speed_pid_controller_.Control(speed_controller_input_limited, ts);
   AINFO << "speed_controller_offset = "<< speed_controller_offset ;
-  double speed_cmd = std::fabs(speed_controller_offset + debug->speed_reference());
+  //double speed_cmd = std::fabs(speed_controller_offset + debug->speed_reference());
 
+  double speed_cmd = std::fabs(speed_offset + debug->speed_reference());
   debug->set_is_full_stop(false);
   GetPathRemain(debug);
   ADEBUG << "path remain " << debug->path_remain() ;
@@ -219,10 +220,10 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
   ADEBUG << "speed_reference " << debug->speed_reference();
   //接近终点降速
 //  double path_remain_diff = std::fabs(debug->path_remain() - previous_path_remain);
-  if(debug->path_remain() < 1.5  )
+  if(debug->path_remain() < 1.0 )
   {
     ADEBUG << "Near stop location" ;
-    speed_cmd = previous_speed_cmd - 0.2 ;
+    speed_cmd = previous_speed_cmd - 0.1 ;
     speed_cmd = std::max(speed_cmd , 0.2) ;
     if(debug->path_remain() < FLAGS_stop_path_remain){
 	debug->set_is_full_stop(true) ;
@@ -247,7 +248,7 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
   if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE && (!debug->is_full_stop())) {
     speed_cmd = common::math::Clamp(speed_cmd,0.2,0.5);
   } else if(trajectory_message_->gear() == canbus::Chassis::GEAR_DRIVE &&(!debug->is_full_stop())){
-    speed_cmd = common::math::Clamp(speed_cmd,0.35,2.0);
+    speed_cmd = common::math::Clamp(speed_cmd,0.2,3.0);
   }
 
 //档位控制，只有停车状态或者空档状态下才能换档

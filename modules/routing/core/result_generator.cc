@@ -260,6 +260,19 @@ void ResultGenerator::ExtendPassages(const TopoRangeManager& range_manager,
   }
 }
 
+double ResultGenerator::CalDistance(const std::vector<NodeWithRange>& nodes) {
+  double distance = nodes.at(0).EndS() - nodes.at(0).StartS();
+  for (size_t i = 1; i < nodes.size(); ++i) {
+    auto edge =
+        nodes.at(i - 1).GetTopoNode()->GetOutEdgeTo(nodes.at(i).GetTopoNode());
+    if (edge->Type() != TET_FORWARD) {
+      continue;
+    }
+    distance += nodes.at(i).EndS() - nodes.at(i).StartS();
+  }
+  return distance;
+}
+
 void LaneNodesToPassageRegion(
     const std::vector<NodeWithRange>::const_iterator first,
     const std::vector<NodeWithRange>::const_iterator last,

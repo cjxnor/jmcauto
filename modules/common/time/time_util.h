@@ -38,7 +38,7 @@ class TimeUtil {
     return static_cast<T>(gps_time);
   }
 
-  // @brief: GPS 周内秒 timestamp to UNIX timestamp, in seconds.
+  // @brief: GPS 周内�?timestamp to UNIX timestamp, in seconds.
   template <typename T>
   static T Gpsweek2unix(T gps_time,T unix_time) {
    T gps=Unix2gps(unix_time);
@@ -72,7 +72,7 @@ class TimeUtil {
   static const int UNIX_GPS_DIFF = 315964782;
   // unix timestamp(2016.12.31 23:59:59(60) UTC/GMT)
   static const int LEAP_SECOND_TIMESTAMP = 1483228799;
-
+  static const int WEEK_SECOND = 604800;
   TimeUtil(const TimeUtil &);
   TimeUtil &operator=(const TimeUtil&);
 };

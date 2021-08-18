@@ -1,4 +1,4 @@
-/******************************************************************************
+/*
   * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
   *
   * Licensed under the Apache License, Version 2.0 (the "License");
@@ -153,6 +153,37 @@ bool Navigator::MergeRoute(
     }
   }
   return true;
+}
+
+double Navigator::DistanceRouting(const RoutingRequest& request){
+  if (!ShowRequestInfo(request, graph_.get())) {
+    AERROR << "Error encountered when reading request point!";
+    return -1;
+  }
+
+  if (!IsReady()) {
+    AERROR << "Navigator is not ready!";
+    return -1;
+  }
+  std::vector<const TopoNode*> way_nodes;
+  std::vector<double> way_s;
+  if (!Init(request, graph_.get(), &way_nodes, &way_s)) {
+    AERROR << "Failed to initialize navigator!";
+    return -1;
+  }
+
+  std::vector<NodeWithRange> result_nodes;
+  if (!SearchRouteByStrategy(graph_.get(), way_nodes, way_s, &result_nodes)) {
+    AERROR << "Failed to initialize navigator!";
+    return -1;
+  }
+  if (result_nodes.empty()) {
+    AERROR << "Failed to result nodes!";
+    return request.waypoint().rbegin()->s() - request.waypoint().begin()->s();
+  }
+  result_nodes.front().SetStartS(request.waypoint().begin()->s());
+  result_nodes.back().SetEndS(request.waypoint().rbegin()->s());
+  return  result_generator_->CalDistance(result_nodes);
 }
 
 bool Navigator::SearchRouteByStrategy(

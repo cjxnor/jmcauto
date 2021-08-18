@@ -11,6 +11,7 @@ cc_library(
         "//modules/planning/common:planning_context",
         "//modules/planning/common:planning_gflags",
         "//modules/planning/tasks/deciders:decider_base",
+        "//modules/routing/core",
     ],
 )
 

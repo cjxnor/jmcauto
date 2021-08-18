@@ -303,8 +303,8 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
     y_max = objects[i]-> lower_right.y();
     cv::rectangle(result_vis,cvPoint(x_min,y_min),cvPoint(x_max,y_max),cv::Scalar(0,255,255),1,1,0);
     //cv::putText(result_vis,std::to_string(objects[i]->upper_left.y()),cvPoint(x_min,y_min),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
-    cv::putText(result_vis,"y:"+std::to_string(converter_->get_real_distance_y(i)),cvPoint(x_min,y_min),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
-    cv::putText(result_vis,"x:"+std::to_string(converter_->get_real_distance_x(i)),cvPoint(x_min,y_max),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
+    //cv::putText(result_vis,"y:"+std::to_string(converter_->get_real_distance_y(i)),cvPoint(x_min,y_min),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
+    //cv::putText(result_vis,"x:"+std::to_string(converter_->get_real_distance_x(i)),cvPoint(x_min,y_max),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
   }
   cv::string out_path;
   out_path = "test_result/result_vis_"+std::to_string(count)+".jpg";
@@ -318,19 +318,12 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
 }
 
 void CameraProcessSubnode::RemoveObj(std::vector<std::shared_ptr<VisualObject>> &objects){
-  
-  /*HdmapStructPtr hdmap = nullptr;
-  HDMapInput* hdmap_input_ = nullptr;
 
-  hdmap.reset(new HdmapStruct);
-  PointD velodyne_pose = {0.0, 0.0, 0.0, 0};
-  hdmap_input_->GetROI(velodyne_pose, FLAGS_map_radius, &hdmap);*/
-  
   std::vector<std::shared_ptr<VisualObject>>::iterator obj;
   int i = 0;
   for(obj = objects.begin();obj != objects.end();){
     if(objects[i] -> center.y() >= 20
-     || objects[i] -> center.x() >= 2 || objects[i] -> center.x() <= -4){
+     || objects[i] -> center.x() >= 2.5 || objects[i] -> center.x() <= -4){
       obj = objects.erase(obj);
       ADEBUG << "Remove 1 object! Size of objects is"<<objects.size() ;
     }

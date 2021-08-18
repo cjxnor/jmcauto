@@ -179,7 +179,7 @@ namespace jmc_auto
       AdapterManager::PublishChassis(chassis);
       //发送ros格式的IMU消息
       sensor_msgs::Imu imu_data;
-       sensor_msgs::Imu imu_data;
+      // sensor_msgs::Imu imu_data;
       //imu_data.header.stamp =  chassis.ins_time();
       //imu_data.header.stamp = ros::Time::now();
       AINFO<<"now time "<<ros::Time::now();
