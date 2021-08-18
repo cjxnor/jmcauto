@@ -101,8 +101,8 @@ bool LatController::LoadControlConf(const ControlConf *control_conf) {
   steer_transmission_ratio_ = vehicle_param_.steer_ratio();
   steering_max_degree_ = vehicle_param_.max_steer_angle() / M_PI * 180;
 //预瞄距离
-  lookahead_ =  control_conf->pid_stantly_controller_conf().lookahead_station();
-  lookback_ = control_conf->pid_stantly_controller_conf().lookback_station();
+  lookahead =  control_conf->pid_stantly_controller_conf().lookahead_station();
+  lookback = control_conf->pid_stantly_controller_conf().lookback_station();
 
    //车辆前端距车辆质心距离
   lf_ = wheelbase_ * (1.0 - mass_front / mass_);// mass_front越大，Lf越小
@@ -207,27 +207,43 @@ Status LatController::ComputeControlCommand(
    
     debug->set_is_parking_mode(planning_published_trajectory->decision().main_decision().has_parking()); 
     debug->set_is_summon_mode(planning_published_trajectory->decision().main_decision().has_summon());
-    if (planning_published_trajectory->decision().main_decision().has_parking() || planning_published_trajectory->decision().main_decision().has_summon())
-    {
-      preview_window_ = 90 ;
-    }else
-    {
-      preview_window_ = 10 ;
-    }
     
     if (planning_published_trajectory->decision().main_decision().has_parking()|| planning_published_trajectory->decision().main_decision().has_summon())
     {
         ADEBUG << "Parking mode" ;
+        /***********************************************************
         //sub_1:计算预瞄点及距离预瞄点最近的轨迹路径点----------------start
-        //sub_1.1计算车辆前轴中心坐标
-        const auto &fcom = vehicle_state->ComputeCOMPosition(fr_);
-        //更新航向
+        front_com:前轴中心坐标
+        driving_orientation:车辆前进方向
+        preview_position:预瞄位置
+        preview_point:根据预瞄位置匹配的预瞄点
+        ************************************************************/
+
+        //1.1 计算车辆前轴中心坐标
+        const auto &front_com = vehicle_state->ComputeCOMPosition(fr_);
+        //1.2 更新航向
         UpdateDrivingOrientation();
+        //1.3 D 档 R档下找预瞄点    
         if (vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE)
         {
-            preview_position.set_x(vehicle_state->x());
-            
+          preview_position.set_x(vehicle_state->x()+lookback*std::cos(driving_orientation));
+          preview_position.set_y(vehicle_state->y()+lookback*std::sin(driving_orientation));
+        }else
+        {
+          preview_position.set_x(front_com.x() + lookahead*std::cos(driving_orientation));
+          preview_position.set_y(front_com.y() + lookahead*std::sin(driving_orientation));
         }
+        //1.4 找轨迹点中距离预瞄点最近的点
+        const auto preview_point = trajectory_analyzer_.QueryMatchedPathPoint(preview_position.x(),preview_position.y());
+       
+        /***********************************************************
+        //sub_2: 计算预瞄点和预瞄位置的横向偏差----------------------start
+        ************************************************************/
+        
+        //2.1 计算横向误差lateral_error
+        double lateral_error = -(preview_point.x() - preview_position.x())*std::sin(preview_point.theta())
+                              + (preview_point.y() - preview_position.y()*std::cos(preview_point.theta()));
+                
         
 
 
@@ -334,7 +350,7 @@ void LatController::UpdateState(SimpleLateralDebug *debug) {
      vehicle_x = com.x() ;
      vehicle_y = com.y() ;
      ComputeLateralErrors(vehicle_x,vehicle_y,
-                         driving_orientation_,
+                         driving_orientation,
                          vehicle_state->linear_velocity(),
                          vehicle_state->angular_velocity(),
                          vehicle_state->linear_acceleration(),
@@ -342,7 +358,7 @@ void LatController::UpdateState(SimpleLateralDebug *debug) {
   }else
   {
     ComputeLateralErrors(vehicle_state->x(),vehicle_state->y(),
-                         driving_orientation_,
+                         driving_orientation,
                          vehicle_state->linear_velocity(),
                          vehicle_state->angular_velocity(),
                          vehicle_state->linear_acceleration(),
@@ -495,13 +511,13 @@ void LatController::LoadSteerCalibrationTable(const LatControllerConf &lat_contr
 
 void LatController::UpdateDrivingOrientation() {
   auto vehicle_state = VehicleStateProvider::instance();
-  driving_orientation_ = vehicle_state->heading();
+  driving_orientation = vehicle_state->heading();
   matrix_bd_ = matrix_b_ * ts_;
   // Reverse the driving direction if the vehicle is in reverse mode
   if (FLAGS_reverse_heading_control) {
     if (vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE) {
-      driving_orientation_ =
-          common::math::NormalizeAngle(driving_orientation_ + M_PI);
+      driving_orientation =
+          common::math::NormalizeAngle(driving_orientation + M_PI);
       // Update Matrix_b for reverse mode
       matrix_bd_ = -matrix_b_ * ts_;
       ADEBUG << "Matrix_b changed due to gear direction";

@@ -163,32 +163,6 @@ class PidStantlyController : public Controller {
   // number of control cycles look ahead (preview controller)
   int preview_window_ = 0;
   // number of states without previews, includes
-  // lateral error, lateral error rate, heading error, heading error rate
-  const int basic_state_size_ = 4;
-  // vehicle state matrix
-  Eigen::MatrixXd matrix_a_;
-  // vehicle state matrix (discrete-time)
-  Eigen::MatrixXd matrix_ad_;
-  // vehicle state matrix compound; related to preview
-  Eigen::MatrixXd matrix_adc_;
-  // control matrix
-  Eigen::MatrixXd matrix_b_;
-  // control matrix (discrete-time)
-  Eigen::MatrixXd matrix_bd_;
-  // control matrix compound
-  Eigen::MatrixXd matrix_bdc_;
-  // gain matrix
-  Eigen::MatrixXd matrix_k_;
-  // control authority weighting matrix
-  Eigen::MatrixXd matrix_r_;
-  // state weighting matrix
-  Eigen::MatrixXd matrix_q_;
-  // updated state weighting matrix
-  Eigen::MatrixXd matrix_q_updated_;
-  // vehicle state matrix coefficients
-  Eigen::MatrixXd matrix_a_coeff_;
-  // 4 by 1 matrix; state matrix
-  Eigen::MatrixXd matrix_state_;
 
   // parameters for lqr solver; number of iterations
   int lqr_max_iteration_ = 0;
@@ -222,7 +196,7 @@ class PidStantlyController : public Controller {
   //5.5
  // double lookahead_station_ = 0.0 ;
  // double lookback_station_ = 0.0 ;
-  double driving_orientation_ = 0.0 ;
+  double driving_orientation = 0.0 ;
   double steer_angle =0.0;
   double steering_angle = 0.0 ;
   double steer_angle_feedforward = 0.0 ;
@@ -231,8 +205,9 @@ class PidStantlyController : public Controller {
   canbus::Chassis::GearPosition preGear;
 
   math::Vec2d preview_position ;
+  double lookahead = 0.0 ;
+  double lookback = 0.0 ;
 
-  //double init_vehicle_heading_ = 0.0;
 };
 
 }  // namespace control

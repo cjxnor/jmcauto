@@ -224,15 +224,15 @@ void LatController::LoadSteerCalibrationTable(const LatControllerConf &lat_contr
           //1.先找到离当前位置最近的路径点的下标
      auto pure_point = trajectory_analyzer_.QueryPurePathPoint(
       vehicle_state->x(), vehicle_state->y() , vehicle_state->linear_velocity(),kv , Ld0);
-     double aphi = std::atan2(pure_point.y() - vehicle_state->y() , pure_point.x() - vehicle_state->x()) - driving_orientation_ ;
+     double aphi = std::atan2(pure_point.y() - vehicle_state->y() , pure_point.x() - vehicle_state->x()) - driving_orientation ;
      if(vehicle_state->gear()==canbus::Chassis::GEAR_REVERSE){
          aphi = -aphi ;
      }  
   double Ld = std::sqrt((pure_point.x() - vehicle_state->x())*(pure_point.x() - vehicle_state->x())+(pure_point.y() - vehicle_state->y())*(pure_point.y() - vehicle_state->y())) ;
    ADEBUG << "Ld origin " << Ld ;
  //   Ld = std::max(Ld , Ld0);
- //   double aphi =std::asin(std::fabs(-(pure_point.x()-vehicle_state->x())*std::sin(driving_orientation_)
-  //                             +(pure_point.y()-vehicle_state->y()*std::cos(driving_orientation_)))/Ld); 
+ //   double aphi =std::asin(std::fabs(-(pure_point.x()-vehicle_state->x())*std::sin(driving_orientation)
+  //                             +(pure_point.y()-vehicle_state->y()*std::cos(driving_orientation)))/Ld); 
     ADEBUG << "Ld = " << Ld ;
  if ( Ld < Ld0) {
      use_dymethed = true ;

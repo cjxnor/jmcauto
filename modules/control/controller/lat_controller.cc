@@ -482,7 +482,7 @@ void LatController::UpdateState(SimpleLateralDebug *debug) {
      vehicle_x = com.x() ;
      vehicle_y = com.y() ;
      ComputeLateralErrors(vehicle_x,vehicle_y,
-                         driving_orientation_,
+                         driving_orientation,
                          vehicle_state->linear_velocity(),
                          vehicle_state->angular_velocity(),
                          vehicle_state->linear_acceleration(),
@@ -490,7 +490,7 @@ void LatController::UpdateState(SimpleLateralDebug *debug) {
   }else
   {
     ComputeLateralErrors(vehicle_state->x(),vehicle_state->y(),
-                         driving_orientation_,
+                         driving_orientation,
                          vehicle_state->linear_velocity(),
                          vehicle_state->angular_velocity(),
                          vehicle_state->linear_acceleration(),
@@ -643,13 +643,13 @@ void LatController::LoadSteerCalibrationTable(const LatControllerConf &lat_contr
 
 void LatController::UpdateDrivingOrientation() {
   auto vehicle_state = VehicleStateProvider::instance();
-  driving_orientation_ = vehicle_state->heading();
+  driving_orientation = vehicle_state->heading();
   matrix_bd_ = matrix_b_ * ts_;
   // Reverse the driving direction if the vehicle is in reverse mode
   if (FLAGS_reverse_heading_control) {
     if (vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE) {
-      driving_orientation_ =
-          common::math::NormalizeAngle(driving_orientation_ + M_PI);
+      driving_orientation =
+          common::math::NormalizeAngle(driving_orientation + M_PI);
       // Update Matrix_b for reverse mode
       matrix_bd_ = -matrix_b_ * ts_;
       ADEBUG << "Matrix_b changed due to gear direction";
