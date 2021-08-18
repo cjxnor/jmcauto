@@ -560,11 +560,11 @@ double LatController::ComputeFeedForward(SimpleLateralDebug *debug) const {
     steer_angle_feedforwardterm = wheelbase_ * ref_curvature * rad_to_deg * steer_transmission_ratio_ ;
   } else {
     steer_angle_feedforwardterm =wheelbase_ * ref_curvature * rad_to_deg * steer_transmission_ratio_ ;
-//        (wheelbase_ * ref_curvature + kv * v * v * ref_curvature -
-//         matrix_k_(0, 2) *
-//             (lr_ * ref_curvature -
-//              lf_ * mass_ * v * v * ref_curvature / 2 / cr_ / wheelbase_)) *
-//        rad_to_deg * steer_transmission_ratio_ ;
+        (wheelbase_ * ref_curvature + kv * v * v * ref_curvature -
+         matrix_k_(0, 2) *
+             (lr_ * ref_curvature -
+              lf_ * mass_ * v * v * ref_curvature / 2 / cr_ / wheelbase_)) *
+        rad_to_deg * steer_transmission_ratio_ ;
   }
   AINFO << "ComputeFeedForward succeed!" ;
   return steer_angle_feedforwardterm;

@@ -210,9 +210,9 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
   double speed_controller_offset = 0.0 ;
   speed_controller_offset = speed_pid_controller_.Control(speed_controller_input_limited, ts);
   AINFO << "speed_controller_offset = "<< speed_controller_offset ;
-  //double speed_cmd = std::fabs(speed_controller_offset + debug->speed_reference());
+//  double speed_cmd = std::fabs(speed_controller_offset + debug->speed_reference());
 
-  double speed_cmd = std::fabs(speed_offset + debug->speed_reference());
+  double speed_cmd = std::fabs(speed_offset + debug->speed_reference());  
   debug->set_is_full_stop(false);
   GetPathRemain(debug);
   ADEBUG << "path remain " << debug->path_remain() ;
@@ -220,10 +220,10 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
   ADEBUG << "speed_reference " << debug->speed_reference();
   //接近终点降速
 //  double path_remain_diff = std::fabs(debug->path_remain() - previous_path_remain);
-  if(debug->path_remain() < 1.0 )
+  if(debug->path_remain() < 1.5 )
   {
     ADEBUG << "Near stop location" ;
-    speed_cmd = previous_speed_cmd - 0.1 ;
+    speed_cmd = previous_speed_cmd - 0.3 ;
     speed_cmd = std::max(speed_cmd , 0.2) ;
     if(debug->path_remain() < FLAGS_stop_path_remain){
 	debug->set_is_full_stop(true) ;
@@ -384,7 +384,6 @@ void LonController::GetPathRemain(SimpleLongitudinalDebug *debug) {
   } else if(trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE)
   {
     ADEBUG << "Planning gear location R" ;
-    ADEBUG << "trajectory point size" << trajectory_message_->trajectory_point_size() ;
     while (stop_index < trajectory_message_->trajectory_point_size()-9) 
     {
       //同样的选连续两个点
@@ -436,7 +435,9 @@ void LonController::GetPathRemain(SimpleLongitudinalDebug *debug) {
   
   debug->set_path_remain(
       trajectory_message_->trajectory_point(stop_index).path_point().s() - debug->current_station());
-  ADEBUG << "stop index " << stop_index ; 
+  ADEBUG << "stop index " << stop_index ;
+   ADEBUG << "trajectory point size" << trajectory_message_->trajectory_point_size() ;
+ 
   ADEBUG << "trajectory station " << trajectory_message_->trajectory_point(stop_index).path_point().s() ;
   ADEBUG << "current station " << debug->current_station() ;
   if(trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE && stop_index>1)
