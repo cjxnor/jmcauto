@@ -33,7 +33,10 @@ enum class ObjectType {
   PEDESTRIAN = 3,
   BICYCLE = 4,
   VEHICLE = 5,
-  MAX_OBJECT_TYPE = 6,
+  CAR = 6,
+  TRUCK = 7,
+  BUS = 8,
+  MAX_OBJECT_TYPE = 9,
 };
 
 enum InternalObjectType {

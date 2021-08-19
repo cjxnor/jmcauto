@@ -425,6 +425,9 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
     last_padmsg_ = *local_view_.pad_msg;
     if(local_view_.pad_msg->appmode() != control::PARKING){
       frame_->set_pad_rerouting(true);
+     // if(local_view_.pad_msg->appmode() == control::SUMMON_INPARKING){
+       // frame_->set_parking_out(true);
+     // }
     }else if(frame_->parking_out() &&
             (local_view_.pad_msg->appmode() == control::PARKING || local_view_.pad_msg->appmode() == control::PARKING_NOID)){
       frame_->set_parking_out(false);
@@ -494,6 +497,21 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
          << ptr_trajectory_pb->latency_stats().DebugString();
 
   if (!status.ok()) {
+    //解决泊出卡顿
+    if(local_view_.pad_msg->appmode() == control::SUMMON_INPARKING && frame_->parking_out()){
+      ptr_trajectory_pb->CopyFrom(previous_frame->current_frame_planned_trajectory());
+      FillPlanningPb(start_timestamp, ptr_trajectory_pb);
+      frame_->set_current_frame_planned_trajectory(*ptr_trajectory_pb);
+        for (const auto& p : ptr_trajectory_pb->trajectory_point()) {
+         ADEBUG << p.DebugString();
+         }
+
+      const uint32_t num = frame_->SequenceNum();
+      FrameHistory::Instance()->Add(num, std::move(frame_));
+      ADEBUG << "Mode Change";
+      return;
+    }
+
     status.Save(ptr_trajectory_pb->mutable_header()->mutable_status());
     AERROR << "Planning failed:" << status.ToString();
     if (FLAGS_publish_estop) {
@@ -506,6 +524,10 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
       estop->set_reason(status.error_message());
     }
   }
+//else if(local_view_.pad_msg->appmode() == control::SUMMON_INPARKING && !frame_->parking_out() && !need_referenceline){
+//    frame_->set_parking_out(true);
+//    ADEBUG << "Mode Change Success";
+//  }
 
   ptr_trajectory_pb->set_is_replan(stitching_trajectory.size() == 1);
   if (ptr_trajectory_pb->is_replan()) {

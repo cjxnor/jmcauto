@@ -43,7 +43,7 @@ LonController::LonController()
     time_t rawtime;
     char name_buffer[80];
     std::time(&rawtime);
-    strftime(name_buffer, 80, "/tmp/speed_log__%F_%H%M%S.csv",
+    strftime(name_buffer, 80, "speed_log__%F_%H%M%S.csv",
              localtime(&rawtime));
     speed_log_file_ = fopen(name_buffer, "w");
     if (speed_log_file_ == nullptr) {
@@ -62,9 +62,6 @@ LonController::LonController()
               "preview_speed_reference,"
               "preview_speed_error,"
               "preview_acceleration_reference,"
-              "acceleration_cmd_closeloop,"
-              "acceleration_cmd,"
-              "acceleration_lookup,"
               "speed_real,"
               "is_full_stop,"
               "\r\n");
@@ -280,6 +277,20 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
   AINFO << "Distance command" << cmd->pam_esp_stop_distance();
   debug->set_speed_offset(speed_offset);
   debug->set_speed_real(chassis_->speed_mps());
+//output speedData
+  if (FLAGS_enable_csv_debug && speed_log_file_ != nullptr) {
+    fprintf(speed_log_file_,
+            "%.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f,"
+            "%.6f, %d,\r\n",
+            debug->station_reference(), debug->station_error(),
+            station_error_limited, debug->preview_station_error(),
+            debug->speed_reference(), debug->speed_error(),
+            speed_controller_input_limited, debug->preview_speed_reference(),
+            debug->preview_speed_error(),
+            debug->preview_acceleration_reference(), 
+            debug->speed_real(), debug->is_full_stop());
+  }
+
   return Status::OK();
 }
 

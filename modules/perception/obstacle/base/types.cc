@@ -40,6 +40,15 @@ std::string GetObjectName(const ObjectType& obj_type) {
     case ObjectType::VEHICLE:
       obj_name = "vehicle";
       break;
+    case ObjectType::CAR:
+      obj_name = "car";
+      break;
+    case ObjectType::TRUCK:
+      obj_name = "truck";
+      break;
+    case ObjectType::BUS:
+      obj_name = "bus";
+      break;
     default:
       obj_name = "error";
       break;
