@@ -240,13 +240,15 @@ namespace perception {
   {
     #if 0
       enum class ObjectType {
-        UNKNOWN = 0,
-        UNKNOWN_MOVABLE = 1,
-        UNKNOWN_UNMOVABLE = 2,
-        PEDESTRIAN = 3,
-        BICYCLE = 4,
-        VEHICLE = 5,
-        MAX_OBJECT_TYPE = 6,
+      UNKNOWN = 0,
+      UNKNOWN_MOVABLE = 1,
+      UNKNOWN_UNMOVABLE = 2,
+      PEDESTRIAN = 3,
+      BICYCLE = 4,
+      CAR = 5,
+      TRUCK = 6,
+      BUS = 7,
+      MAX_OBJECT_TYPE = 8,
       };
     #endif
     ObjectType type = ObjectType::MAX_OBJECT_TYPE;
@@ -262,10 +264,17 @@ namespace perception {
     {
       type = ObjectType::MAX_OBJECT_TYPE;
     }
-    else if(cid == 2 || cid == 5
-      || cid == 6 || cid == 7)
+    else if(cid == 2)
     {
-      type = ObjectType::VEHICLE;
+      type = ObjectType::CAR;
+    }
+    else if(cid == 5)
+    {
+      type = ObjectType::BUS;
+    }
+    else if(cid == 7)
+    {
+      type = ObjectType::TRUCK;
     }
     else if(cid >= 9 && cid <= 13)
     {

@@ -56,7 +56,7 @@ void ValetParkingScenario::Init() {
 }
 
 void ValetParkingScenario::RegisterStages() {
-  if (s_stage_factory_.Empty()) {
+  if (!s_stage_factory_.Empty()) {
     s_stage_factory_.Clear();
   }
   s_stage_factory_.Register(
