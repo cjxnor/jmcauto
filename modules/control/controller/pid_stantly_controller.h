@@ -26,21 +26,17 @@
 #include <memory>
 #include <string>
 
-#include "Eigen/Core"
-
 #include "modules/common/configs/proto/vehicle_config.pb.h"
 
 #include "modules/common/filters/digital_filter.h"
 #include "modules/common/filters/digital_filter_coefficients.h"
 #include "modules/common/filters/mean_filter.h"
-#include "modules/control/common/interpolation_1d.h"
-#include "modules/control/common/interpolation_2d.h"
 #include "modules/control/common/trajectory_analyzer.h"
 #include "modules/control/controller/controller.h"
 #include "modules/control/common/pid_controller.h"
 #include <map>
 
-#include "modules/common/math/vec2d.h"
+
 /**
  * @namespace jmc_auto::control
  * @brief jmc_auto::control
@@ -104,22 +100,19 @@ class PidStantlyController : public Controller {
   std::string Name() const override;
 
  protected:
-
+  /*****************************
+   * 获取车辆行驶方向航向角
+   ****************************/
   void UpdateDrivingOrientation();
   
-  void UpdateState(SimpleLateralDebug *debug);
+  void UpdateErrors(SimpleLateralDebug *debug);
 
-  double ComputeFeedForward(SimpleLateralDebug *debug) const;
 
-  void ComputeLateralErrors(const double x, const double y, const double theta,
-                            const double linear_v, const double angular_v,
-                            const double linear_a ,
+  void ComputeErrors(const double x, const double y, const double theta,
+                            const double preview_distance,
                             const TrajectoryAnalyzer &trajectory_analyzer,
                             SimpleLateralDebug *debug);
   bool LoadControlConf(const ControlConf *control_conf);
-  void InitializeFilters(const ControlConf *control_conf);
-
-  void LogInitParameters();
   void ProcessLogs(const SimpleLateralDebug *debug,
                    const canbus::Chassis *chassis);
 
@@ -128,8 +121,6 @@ class PidStantlyController : public Controller {
   // vehicle parameter
   const ControlConf *control_conf_ = nullptr;
   common::VehicleParam vehicle_param_;
-  std::unique_ptr<Interpolation1D> steer_torque_interpolation_;
-
   // a proxy to analyze the planning trajectory
   TrajectoryAnalyzer trajectory_analyzer_;
   const canbus::Chassis *chassis_ = nullptr;
@@ -137,56 +128,21 @@ class PidStantlyController : public Controller {
   const double rad_to_deg = 180 /M_PI ;
   // control time interval
   double ts_ = 0.0;
-  
   // distance between front and rear wheel center
   double wheelbase_ = 0.0;
- 
-  // distance from front wheel center to COM
-  double lf_ = 0.0;
-  // distance from rear wheel center to COM
-  double lr_ = 0.0;
   // distance from rear wheel center to front wheel center
   double fr_ = 0.0 ;
-  // rotational inertia
-  double iz_ = 0.0;
   // the ratio between the turn of the steering wheel and the turn of the wheels
   double steer_transmission_ratio_ = 0.0;
   // the maximum turn of steer
   double steering_max_degree_ = 0.0;
-  //vehicle position x now
-  double vehicle_x = 0.0 ;
-  //vehicle position y now ;
-  double vehicle_y = 0.0 ;
-  // limit steering to maximum theoretical lateral acceleration
-  double max_lat_acc_ = 0.0;
-
-  // number of control cycles look ahead (preview controller)
-  int preview_window_ = 0;
-  // number of states without previews, includes
-
-  // parameters for lqr solver; number of iterations
-  int lqr_max_iteration_ = 0;
-  // parameters for lqr solver; threshold for computation
-  double lqr_eps_ = 0.0;
-
-  common::DigitalFilter digital_filter_;
-
-  std::unique_ptr<Interpolation1D> lat_err_interpolation_;
-
-  std::unique_ptr<Interpolation1D> heading_err_interpolation_;
-
-  // MeanFilter heading_rate_filter_;
-  common::MeanFilter lateral_error_filter_;
-  common::MeanFilter heading_error_filter_;
 
   // for logging purpose
   std::ofstream steer_log_file_;
 
   const std::string name_;
 
-  double minimum_speed_protection_ = 0.1;
-  PIDController steering_pid_controller_ ; //转向PID定义
-  PIDController heading_pid_controller_;
+  double minimum_speed_protection_ = 0.01;
   PIDController lateral_pid_controller_; 
   double previous_steering_angle = 0.0 ;
   //double previous_steering_angle_cmd = 0.0;
@@ -197,16 +153,14 @@ class PidStantlyController : public Controller {
  // double lookahead_station_ = 0.0 ;
  // double lookback_station_ = 0.0 ;
   double driving_orientation = 0.0 ;
-  double steer_angle =0.0;
   double steering_angle = 0.0 ;
-  double steer_angle_feedforward = 0.0 ;
-  double last_target_theta = 0.0 ;
-  int gear_change_num = 0 ;
-  canbus::Chassis::GearPosition preGear;
-
-  math::Vec2d preview_position ;
   double lookahead = 0.0 ;
   double lookback = 0.0 ;
+  double kp = 0.0;
+  double lateral_error = 0.0 ;
+  double heading_error = 0.0 ;
+  double lateral_compensation ;
+  double heading_compensation ;
 
 };
 

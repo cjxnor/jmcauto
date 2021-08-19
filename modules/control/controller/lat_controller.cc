@@ -460,7 +460,7 @@ Status LatController::ComputeControlCommand(
 //  debug->set_steer_angle_feedback(steer_angle_feedback);
   debug->set_steering_position(chassis->steering_percentage()/steer_transmission_ratio_/180*M_PI);
   debug->set_ref_speed(vehicle_state->linear_velocity());
-  debug->set_steer_targe_position_error(steering_angle - chassis->steering_percentage()) ;//增加车轮目标位置和实际位置误差输出信息
+  debug->set_steer_target_position_error(steering_angle - chassis->steering_percentage()) ;//增加车轮目标位置和实际位置误差输出信息
   ADEBUG << "steering_position:" << debug->steering_position();
   ADEBUG << "steering_angle :" << steering_angle ;
   ProcessLogs(debug, chassis); 
