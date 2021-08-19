@@ -31,7 +31,7 @@ using jmc_auto::common::Status;
 using jmc_auto::common::time::Clock;
 
 void ControllerAgent::RegisterControllers(const ControlConf *control_conf) {
-  AINFO << "Only support Lat + Lon controllers as of now";
+  AINFO << "Only support Lat + Lon + PidStantly controllers as of now";
   for (auto active_controller : control_conf->active_controllers()) {
     switch (active_controller) {
       case ControlConf::LAT_CONTROLLER:
@@ -43,6 +43,10 @@ void ControllerAgent::RegisterControllers(const ControlConf *control_conf) {
         controller_factory_.Register(
             ControlConf::LON_CONTROLLER,
             []() -> Controller * { return new LonController(); });
+      case ControlConf::PID_STANTLY_CONTROLLER:
+        controller_factory_.Register(
+            ControlConf::PID_STANTLY_CONTROLLER,
+            []() -> Controller * { return new PidStantlyController(); });
         break;
       default:
         AERROR << "Unknown active controller type:" << active_controller;
