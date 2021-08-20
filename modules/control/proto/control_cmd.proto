@@ -103,12 +103,12 @@ message SimpleLateralDebug {
   optional double lateral_error_rate = 6;
   optional double curvature = 7;//----------曲率
   optional double steer_angle = 8;//--------轮胎转角
-  optional double steer_angle_feedforward = 9;
-  optional double steer_angle_lateral_contribution = 10;
-  optional double steer_angle_lateral_rate_contribution = 11;
-  optional double steer_angle_heading_contribution = 12;
-  optional double steer_angle_heading_rate_contribution = 13;
-  optional double steer_angle_feedback = 14;
+  optional double steering_angle_feedforward = 9;
+  optional double steering_angle_lateral_contribution = 10;
+  optional double steering_angle_lateral_rate_contribution = 11;
+  optional double steering_angle_heading_contribution = 12;
+  optional double steering_angle_heading_rate_contribution = 13;
+  optional double steering_angle_feedback = 14;
   optional double steering_position = 15;//-------方向盘角度位置
   optional double ref_speed = 16;
   optional double steer_angle_limited = 17;
@@ -151,7 +151,7 @@ message SimpleLateralDebug {
   optional double lateral_compensation = 40 ;
   optional double heading_compensation = 41 ;
   optional double steering_angle_cmd = 42 ;
-  optional jmc_auto.canbus.Chassis.GearPosition gear_location = 25;
+  optional jmc_auto.canbus.Chassis.GearPosition gear_location = 43;
 }
 message InputDebug {
   optional jmc_auto.common.Header localization_header = 1;

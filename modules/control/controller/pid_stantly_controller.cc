@@ -165,7 +165,7 @@ Status PidStantlyController::ComputeControlCommand(
     kp_v = vehicle_state->linear_velocity() * kp ;
     double v_ = ksoft + vehicle_state->linear_velocity();
     v_ = std::max(v_, 0.01); //------防止v_为0
-    lateral_compensation = -std::atan2(kp_v*lateral_error/v_)*steer_transmission_ratio_*rad_to_deg;
+    lateral_compensation = -std::atan(kp_v*lateral_error/v_)*steer_transmission_ratio_*rad_to_deg;
     if (vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE)
     {
       lateral_compensation = lateral_pid_controller_.Control(lateral_error,ts_);
@@ -184,7 +184,7 @@ Status PidStantlyController::ComputeControlCommand(
     cmd->set_steering_rate(FLAGS_steer_angle_rate);
     debug->set_steering_position(chassis->steering_percentage()/steer_transmission_ratio_/180*M_PI);
     debug->set_ref_speed(vehicle_state->linear_velocity());
-    debug->set_steering_targe_position_error(steering_angle - chassis->steering_percentage()) ;//增加车轮目标位置和实际位置误差输出信息
+    debug->set_steering_target_position_error(steering_angle - chassis->steering_percentage()) ;//增加车轮目标位置和实际位置误差输出信息
     debug->set_steering_angle_cmd(steering_angle);
     ADEBUG << "steering_position:" << debug->steering_position();
     ADEBUG << "steering_angle :" << steering_angle ;
@@ -214,7 +214,7 @@ void PidStantlyController::UpdateErrors(SimpleLateralDebug *debug)
   {
     ADEBUG << "UpdateErrors D" ;
     const auto &front_com = vehicle_state->ComputeCOMPosition(wheelbase_);
-    ComputeLateralErrors(front_com->x(),front_com->y(),
+    ComputeErrors(front_com.x(),front_com.y(),
                          driving_orientation,lookback,
                          trajectory_analyzer_, debug);
   }
@@ -243,16 +243,19 @@ void PidStantlyController::ComputeErrors(
     {
       trajectory_analyzer_.TrajectoryTransformToCOM(wheelbase_);
     }
+    auto match_nearest_point = trajectory_analyzer.QueryMatchedPathPoint(x,y);
+    auto match_theta = match_nearest_point.theta();
     //1.计算预瞄位置
-    math::Vec2d preview_position ;
+    common::math::Vec2d preview_position ;
     preview_position.set_x(x + preview_distance*std::cos(driving_orientation));
     preview_position.set_y(y + preview_distance*std::sin(driving_orientation));
     //2 找轨迹点中距离预瞄点最近的点
     const auto preview_point = trajectory_analyzer_.QueryMatchedPathPoint(preview_position.x(),preview_position.y());
     double preview_point_theta = preview_point.theta();
-    if (vehicle_state->gear()==canbus::Chassis::REVERSE)
+    if (vehicle_state->gear()==canbus::Chassis::GEAR_REVERSE)
     {
-      preview_point_theta = common::math::NormalizeAngle(target_point.path_point().theta() + M_PI );
+      preview_point_theta = common::math::NormalizeAngle(preview_point_theta + M_PI );
+      match_theta = common::math::NormalizeAngle(match_theta + M_PI );
     }
     
     //3.计算横向误差
@@ -270,7 +273,7 @@ void PidStantlyController::ComputeErrors(
     ADEBUG << "heading_error " << heading_error ;
     ADEBUG << "lateral_error " << lateral_error ;
 
-    auto match_nearest_point = trajectory_analyzer.QueryMatchedPathPoint(x,y);
+    
     double x_error = x - match_nearest_point.x() ;
     double y_error = y - match_nearest_point.y() ;
     ADEBUG << "x_error y_error heading_error " << x_error << " "
@@ -282,7 +285,7 @@ void PidStantlyController::ComputeErrors(
     debug->set_heading_error(heading_error);
     debug->set_x_error(x_error);
     debug->set_y_error(y_error);
-    debug->set_theta_error(theta_error);
+    debug->set_theta_error(theta - match_theta);
     debug->set_vp_point_distance(vp_point_distance);
     debug->set_curvature(preview_point.kappa());
     debug->set_ref_heading(preview_point_theta);
@@ -293,14 +296,12 @@ void PidStantlyController::ComputeErrors(
 void PidStantlyController::UpdateDrivingOrientation() {
   auto vehicle_state = VehicleStateProvider::instance();
   driving_orientation = vehicle_state->heading();
-  matrix_bd_ = matrix_b_ * ts_;
   // Reverse the driving direction if the vehicle is in reverse mode
   if (FLAGS_reverse_heading_control) {
     if (vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE) {
       driving_orientation =
           common::math::NormalizeAngle(driving_orientation + M_PI);
       // Update Matrix_b for reverse mode
-      matrix_bd_ = -matrix_b_ * ts_;
       ADEBUG << "Matrix_b changed due to gear direction";
     }
   }

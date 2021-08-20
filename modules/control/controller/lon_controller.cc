@@ -217,19 +217,19 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
   ADEBUG << "speed_reference " << debug->speed_reference();
   //接近终点降速
 //  double path_remain_diff = std::fabs(debug->path_remain() - previous_path_remain);
-  if(debug->path_remain() < 1.5 )
-  {
-    ADEBUG << "Near stop location" ;
-    speed_cmd = previous_speed_cmd - 0.3 ;
-    speed_cmd = std::max(speed_cmd , 0.2) ;
-    if(debug->path_remain() < FLAGS_stop_path_remain){
-	debug->set_is_full_stop(true) ;
-  }
-  }
+//  if(debug->path_remain() < 2.0 && chassis->gear_location() == canbus::Chassis::GEAR_DRIVE)
+//  {
+//    ADEBUG << "Near stop location" ;
+//    speed_cmd = previous_speed_cmd - 0.03 ;
+//    speed_cmd = std::max(speed_cmd , 0.15) ;
+//    if(debug->path_remain() < FLAGS_stop_path_remain){
+//	debug->set_is_full_stop(true) ;
+//  }
+ // }
 
   //判断是否到达终点
   if (std::fabs(debug->speed_reference())<FLAGS_max_abs_speed_when_stopped &&
-      std::fabs(debug->preview_speed_reference()) <=FLAGS_max_abs_speed_when_stopped||debug->is_full_stop() ) 
+      std::fabs(debug->preview_speed_reference()) <=FLAGS_max_abs_speed_when_stopped) 
   { 
         speed_cmd = 0.0 ;
         debug->set_path_remain(0);
@@ -238,14 +238,28 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
   } else 
   {
     AINFO << "NOT reached Stop location" ;
-    debug->set_path_remain(1000);
+    debug->set_path_remain(debug->path_remain()*100);
     debug->set_is_full_stop(false) ;
   }
 
   if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE && (!debug->is_full_stop())) {
-    speed_cmd = common::math::Clamp(speed_cmd,0.2,0.5);
+    //speed_cmd = common::math::Clamp(speed_cmd,0.2,0.5);
+     if(chassis->speed_mps() == 0)
+    {
+      speed_cmd = common::math::Clamp(speed_cmd,0.35,3.0);
+    }else
+    {
+       speed_cmd = common::math::Clamp(speed_cmd,0.15,3.0);
+    }
   } else if(trajectory_message_->gear() == canbus::Chassis::GEAR_DRIVE &&(!debug->is_full_stop())){
-    speed_cmd = common::math::Clamp(speed_cmd,0.2,3.0);
+    if(chassis->speed_mps() == 0)
+    {
+      speed_cmd = common::math::Clamp(speed_cmd,0.35,3.0);
+    }else
+    {
+       speed_cmd = common::math::Clamp(speed_cmd,0.15,3.0);
+    }
+
   }
 
 //档位控制，只有停车状态或者空档状态下才能换档
