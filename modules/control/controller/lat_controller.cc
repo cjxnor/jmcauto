@@ -59,24 +59,45 @@ std::string GetLogFileName() {
 }
 
 void WriteHeaders(std::ofstream &file_stream) {
-  file_stream << "current_lateral_error,"
-              << "current_ref_heading,"
-              << "current_heading,"
-              << "current_heading_error,"
-              << "heading_error_rate,"
-              << "lateral_error_rate,"
-              << "current_curvature,"
-              << "steer_angle,"
+  file_stream << "lateral_error,"
+              << "heading_error,"
+              << "x_error,"
+              << "y_error,"
+              << "theta_error,"
+              << "steering_angle_cmd,"
+              << "curvature,"
+              << "gear,"
               << "steer_angle_feedforward,"
-              << "steer_angle_lateral_contribution,"
-              << "steer_angle_lateral_rate_contribution,"
-              << "steer_angle_heading_contribution,"
-              << "steer_angle_heading_rate_contribution,"
+              << "lqr_lateral_contribution,"
+              << "lqr_lateral_rate_contribution,"
+              << "lqr_heading_contribution,"
+              << "lqr_heading_rate_contribution,"
               << "steer_angle_feedback,"
               << "steering_position,"
               << "v" << std::endl;
 }
 }  // namespace
+
+void LatController::ProcessLogs(const SimpleLateralDebug *debug,
+                                const canbus::Chassis *chassis) {
+  // StrCat supports 9 arguments at most.
+  const std::string log_str = StrCat(
+      StrCat(debug->lateral_error(), ",", debug->heading_error(), ",",
+             debug->x_error(), ",",debug->y_error(), ","),
+      StrCat(debug->theta_error(), ",", debug->steering_angle_cmd(), ",",
+             debug->curvature(), ",", debug->gear_location(), ","),
+      StrCat(debug->steer_angle_feedforward(), ",",
+             debug->steer_angle_lateral_contribution(), ",",
+             debug->steer_angle_lateral_rate_contribution(), ",",
+             debug->steer_angle_heading_contribution(), ","),
+      StrCat(debug->steer_angle_heading_rate_contribution(), ",",
+             debug->steer_angle_feedback(), ",", chassis->steering_percentage(),
+             ",", VehicleStateProvider::instance()->linear_velocity()));
+  if (FLAGS_enable_csv_debug) {
+    steer_log_file_ << log_str << std::endl;
+  }
+  //ADEBUG << "Steer_Control_Detail: " << log_str;
+}
 
 LatController::LatController() : name_("LQR-based Lateral Controller") {
   if (FLAGS_enable_csv_debug) {
@@ -125,27 +146,7 @@ bool LatController::LoadControlConf(const ControlConf *control_conf) {
   return true;
 }
 
-void LatController::ProcessLogs(const SimpleLateralDebug *debug,
-                                const canbus::Chassis *chassis) {
-  // StrCat supports 9 arguments at most.
-  const std::string log_str = StrCat(
-      StrCat(debug->lateral_error(), ",", debug->ref_heading(), ",",
-             VehicleStateProvider::instance()->heading(), ",",
-             debug->heading_error(), ","),
-      StrCat(debug->heading_error_rate(), ",", debug->lateral_error_rate(), ",",
-             debug->curvature(), ",", debug->steer_angle(), ","),
-      StrCat(debug->steer_angle_feedforward(), ",",
-             debug->steer_angle_lateral_contribution(), ",",
-             debug->steer_angle_lateral_rate_contribution(), ",",
-             debug->steer_angle_heading_contribution(), ","),
-      StrCat(debug->steer_angle_heading_rate_contribution(), ",",
-             debug->steer_angle_feedback(), ",", chassis->steering_percentage(),
-             ",", VehicleStateProvider::instance()->linear_velocity()));
-  if (FLAGS_enable_csv_debug) {
-    steer_log_file_ << log_str << std::endl;
-  }
-  //ADEBUG << "Steer_Control_Detail: " << log_str;
-}
+
 
 void LatController::LogInitParameters() {
   AINFO << name_ << " begin.";
@@ -455,14 +456,20 @@ Status LatController::ComputeControlCommand(
             << steer_angle_heading_contribution << ","
             << steer_angle_heading_rate_contribution ;
 
+  debug->set_steer_angle_lateral_contribution(steer_angle_lateral_contribution);
+  debug->set_steer_angle_lateral_rate_contribution(steer_angle_lateral_rate_contribution);
+  debug->set_steer_angle_heading_contribution(steer_angle_heading_contribution);
+  debug->set_steer_angle_heading_rate_contribution(steer_angle_heading_rate_contribution);
   debug->set_heading(vehicle_state->heading());
-//  debug->set_steer_angle_feedforward(steer_angle_feedforward);
-//  debug->set_steer_angle_feedback(steer_angle_feedback);
+  debug->set_steer_angle_feedforward(steer_angle_feedforward);
+  debug->set_steer_angle_feedback(steer_angle_feedback);
   debug->set_steering_position(chassis->steering_percentage()/steer_transmission_ratio_/180*M_PI);
-  debug->set_ref_speed(vehicle_state->linear_velocity());
+  debug->set_ref_spe d(vehicle_state->linear_velocity());
   debug->set_steer_target_position_error(steering_angle - chassis->steering_percentage()) ;//增加车轮目标位置和实际位置误差输出信息
   ADEBUG << "steering_position:" << debug->steering_position();
   ADEBUG << "steering_angle :" << steering_angle ;
+  debug->set_steering_angle_cmd(steering_angle);
+  debug->set_gear_location(vehicle_state->gear());
   ProcessLogs(debug, chassis); 
     return Status::OK();
 
@@ -580,15 +587,19 @@ void LatController::ComputeLateralErrors(
     //泊车时选取预瞄点为目标点
     auto match_nearest_point = trajectory_analyzer.QueryMatchedPathPoint(x,y);
     ADEBUG << "x_error y_error heading_error " << x - match_nearest_point.x() << " "
-                                               << y - match_nearest_point.y() << " "
-                                               << theta - match_nearest_point.theta();
-
+                                               << y - match_nearest_point.y();
+    double match_theta = 0.0 ; 
     auto target_point = trajectory_analyzer.QueryPreviewPointByPosition(x,y,preview_window_);
     double target_point_theta = target_point.path_point().theta() ;
     if (VehicleStateProvider::instance()->gear() == canbus::Chassis::GEAR_REVERSE)
     {
       target_point_theta = common::math::NormalizeAngle(target_point.path_point().theta() + M_PI );
+      match_theta =common::math::NormalizeAngle(match_nearest_point.theta() + M_PI );
     }
+    debug->set_theta_error(theta - match_theta);
+    ADEBUG << "nearest point heading error" << debug->theta_error();
+    debug->set_x_error(x - match_nearest_point.x());
+    debug->set_y_error(y - match_nearest_point.y());
     
     ADEBUG << "target point " << target_point.ShortDebugString() ;
     ADEBUG << "x,y " << x << " , " << y ; 
