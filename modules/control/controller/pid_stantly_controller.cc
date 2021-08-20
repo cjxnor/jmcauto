@@ -57,7 +57,7 @@ std::string GetLogFileName() {
 }
 
 void WriteHeaders(std::ofstream &file_stream) {
-  file_stream << "lateral_error"
+  file_stream << "lateral_error,"
               << "heading_error,"
               << "x_error,"
               << "y_error,"

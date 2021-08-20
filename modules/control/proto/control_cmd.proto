@@ -151,6 +151,7 @@ message SimpleLateralDebug {
   optional double lateral_compensation = 40 ;
   optional double heading_compensation = 41 ;
   optional double steering_angle_cmd = 42 ;
+  optional jmc_auto.canbus.Chassis.GearPosition gear_location = 25;
 }
 message InputDebug {
   optional jmc_auto.common.Header localization_header = 1;
