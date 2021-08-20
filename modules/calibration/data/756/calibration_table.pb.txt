@@ -13,6 +13,20 @@ max_steering_percentage_allowed: 100
 minimum_speed_resolution: 0.005
 query_relative_time: 0.8
 minimum_speed_protection: 0.1
+pid_stantly_conf{
+  ts:0.01
+  lookahead: 3
+  lookback: 3
+  kp: 0.45
+  ksoft: -5
+  lateral_pid_conf{
+    integrator_enable: false
+    integrator_saturation_level: 0.3
+    kp: 500
+    ki: 0.0
+    kd: 0.0
+  }
+}
 lat_controller_conf {
   ts: 0.01
   preview_window: 120
