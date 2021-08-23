@@ -473,8 +473,8 @@ Status LatController::ComputeControlCommand(
 void LatController::ProcessLogs(const SimpleLateralDebug *debug,
                                 const canbus::Chassis *chassis) {
   fprintf(steer_log_file_,
-          "%.6f , %.6f , %.6f , %.6f , %.6f , %.6f , %.6f , %d , 
-          %.6f , %.6f , %.6f , %.6f , %.6f , %.6f , %.6f , %.6f ,\r\n",
+          "%.6f , %.6f , %.6f , %.6f , %.6f , %.6f , %.6f , %d ," 
+         " %.6f , %.6f , %.6f , %.6f , %.6f , %.6f , %.6f , %.6f ,\r\n",
           debug->lateral_error() , debug->heading_error(),
           debug->x_error() , debug->y_error(),
           debug->theta_error(),debug->steering_angle_cmd(),
