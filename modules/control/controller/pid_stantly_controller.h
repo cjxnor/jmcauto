@@ -145,13 +145,6 @@ class PidStantlyController : public Controller {
   double minimum_speed_protection_ = 0.01;
   PIDController lateral_pid_controller_; 
   double previous_steering_angle = 0.0 ;
-  //double previous_steering_angle_cmd = 0.0;
- // double previous_kappa = 0.0 ;
-  //double current_trajectory_timestamp_ = -1.0;
-
-  //5.5
- // double lookahead_station_ = 0.0 ;
- // double lookback_station_ = 0.0 ;
   double driving_orientation = 0.0 ;
   double steering_angle = 0.0 ;
   double lookahead = 0.0 ;
@@ -161,6 +154,7 @@ class PidStantlyController : public Controller {
   double heading_error = 0.0 ;
   double lateral_compensation ;
   double heading_compensation ;
+  double ksoft = 0.0 ;
 
 };
 
