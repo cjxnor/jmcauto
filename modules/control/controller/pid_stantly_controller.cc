@@ -164,13 +164,13 @@ Status PidStantlyController::ComputeControlCommand(
     double kp_v = 0 ;//--------------根据速度v实时调整比例系数
     kp_v = vehicle_state->linear_velocity() * kp ;
     double v_ = ksoft + vehicle_state->linear_velocity();
-    v_ = std::max(v_, 0.01); //------防止v_为0
-    lateral_compensation = -std::atan2(kp_v*lateral_error/v_)*steer_transmission_ratio_*rad_to_deg;
-    if (vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE)
-    {
-      lateral_compensation = lateral_pid_controller_.Control(lateral_error,ts_);
-    }
-    lateral_compensation = lateral_compensation * steer_transmission_ratio_ * rad_to_deg ;
+    //v_ = std::max(v_, 0.01); //------防止v_为0
+    //lateral_compensation = -std::atan2(kp_v*lateral_error/v_)*steer_transmission_ratio_*rad_to_deg;
+    //if (vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE)
+    //{
+    lateral_compensation = lateral_pid_controller_.Control(lateral_error,ts_);
+    //}
+    //lateral_compensation = lateral_compensation * steer_transmission_ratio_ * rad_to_deg ;
     heading_compensation = heading_error * steer_transmission_ratio_*rad_to_deg;
     ADEBUG << "lateral_compensation " << lateral_compensation ;
     ADEBUG << "heading_compensation " << heading_compensation ;
