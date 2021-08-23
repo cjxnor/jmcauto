@@ -53,10 +53,12 @@ std::string GetLogFileName() {
   std::time(&raw_time);
   strftime(name_buffer, 80, "/tmp/steer_log_simple_optimal_%F_%H%M%S.csv",
            localtime(&raw_time));
+  ADEBUG << "Log file name " << name_buffer ;
   return std::string(name_buffer);
 }
 
 void WriteHeaders(std::ofstream &file_stream) {
+  ADEBUG << "WhiteHeaders" ;
   file_stream << "lateral_error,"
               << "heading_error,"
               << "x_error,"
@@ -73,6 +75,7 @@ void WriteHeaders(std::ofstream &file_stream) {
 void PidStantlyController::ProcessLogs(const SimpleLateralDebug *debug,
                                 const canbus::Chassis *chassis) {
   // StrCat supports 9 arguments at most.
+  ADEBUG << "Process log" ;
   const std::string log_str = StrCat(
       StrCat(debug->lateral_error(), ",", debug->heading_error(), ",",
              debug->x_error(), ",",
@@ -90,9 +93,17 @@ void PidStantlyController::ProcessLogs(const SimpleLateralDebug *debug,
 PidStantlyController::PidStantlyController() : name_("PidStantly Controller") {
   if (FLAGS_enable_csv_debug) {
     steer_log_file_.open(GetLogFileName());
-    steer_log_file_ << std::fixed;
-    steer_log_file_ << std::setprecision(6);
-    WriteHeaders(steer_log_file_);
+    if (steer_log_file_.is_open())
+    {
+      ADEBUG << "White log to csv " ;
+      steer_log_file_ << std::fixed;
+      steer_log_file_ << std::setprecision(6);
+      WriteHeaders(steer_log_file_);
+    }else
+    {
+      AERROR << "Fail to open file " << GetLogFileName() ;
+      FLAGS_enable_csv_debug = false ;
+    }
   }
   AINFO << "Using " << name_;
 }

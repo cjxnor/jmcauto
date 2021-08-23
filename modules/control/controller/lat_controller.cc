@@ -47,69 +47,61 @@ using jmc_auto::common::util::StrCat;
 using Matrix = Eigen::MatrixXd;
 using jmc_auto::common::time::Clock;
 using jmc_auto::common::PathPoint;
-namespace {
-
-std::string GetLogFileName() {
-  time_t raw_time;
-  char name_buffer[80];
-  std::time(&raw_time);
-  strftime(name_buffer, 80, "/tmp/steer_log_simple_optimal_%F_%H%M%S.csv",
-           localtime(&raw_time));
-  return std::string(name_buffer);
-}
-
-void WriteHeaders(std::ofstream &file_stream) {
-  file_stream << "lateral_error,"
-              << "heading_error,"
-              << "x_error,"
-              << "y_error,"
-              << "theta_error,"
-              << "steering_angle_cmd,"
-              << "curvature,"
-              << "gear,"
-              << "steer_angle_feedforward,"
-              << "lqr_lateral_contribution,"
-              << "lqr_lateral_rate_contribution,"
-              << "lqr_heading_contribution,"
-              << "lqr_heading_rate_contribution,"
-              << "steer_angle_feedback,"
-              << "steering_position,"
-              << "v" << std::endl;
-}
-}  // namespace
-
-void LatController::ProcessLogs(const SimpleLateralDebug *debug,
-                                const canbus::Chassis *chassis) {
-  // StrCat supports 9 arguments at most.
-  const std::string log_str = StrCat(
-      StrCat(debug->lateral_error(), ",", debug->heading_error(), ",",
-             debug->x_error(), ",",debug->y_error(), ","),
-      StrCat(debug->theta_error(), ",", debug->steering_angle_cmd(), ",",
-             debug->curvature(), ",", VehicleStateProvider::instance()->gear(), ","),
-      StrCat(debug->steering_angle_feedforward(), ",",
-             debug->steering_angle_lateral_contribution(), ",",
-             debug->steering_angle_lateral_rate_contribution(), ",",
-             debug->steering_angle_heading_contribution(), ","),
-      StrCat(debug->steering_angle_heading_rate_contribution(), ",",
-             debug->steering_angle_feedback(), ",", chassis->steering_percentage(),
-             ",", VehicleStateProvider::instance()->linear_velocity()));
-  if (FLAGS_enable_csv_debug) {
-    steer_log_file_ << log_str << std::endl;
-  }
-  //ADEBUG << "Steer_Control_Detail: " << log_str;
-}
 
 LatController::LatController() : name_("LQR-based Lateral Controller") {
   if (FLAGS_enable_csv_debug) {
-    steer_log_file_.open(GetLogFileName());
+  time_t raw_time;
+  char name_buffer[80];
+  std::time(&raw_time);
+  strftime(name_buffer, 80, "/tmp/steer_log_%F_%H%M%S.csv",
+           localtime(&raw_time));
+  steer_log_file_.fopen(name_buffer,"w");
+  if (steer_log_file_ == nullptr)
+  {
+    AERROR << "Fail to open file:" << name_buffer ;
+    FLAGS_enable_csv_debug = false ; 
+  }else
+  {
     steer_log_file_ << std::fixed;
     steer_log_file_ << std::setprecision(6);
-    WriteHeaders(steer_log_file_);
+    fprintf(steer_log_file_,
+            "lateral_error,"
+             "heading_error,"
+             "x_error,"
+             "y_error,"
+             "theta_error,"
+             "steering_angle_cmd,"
+             "curvature,"
+             "gear,"
+             "steer_angle_feedforward,"
+             "lqr_lateral_contribution,"
+             "lqr_lateral_rate_contribution,"
+             "lqr_heading_contribution,"
+             "lqr_heading_rate_contribution,"
+             "steer_angle_feedback,"
+             "steering_position,"
+             "v,"
+             "\r\n");
+    fflush(steer_log_file_);
+  }
   }
   AINFO << "Using " << name_;
 }
+void LatController::CloseLogFile() {
+  if (FLAGS_enable_csv_debug ) {
+    if (steer_log_file_ != nullptr) 
+    {
+      fclose(steer_log_file_);
+      speed_log_file_ = nullptr;
+    }
+  }
+}
 
 LatController::~LatController() { CloseLogFile(); }
+
+void LatController::Stop() { CloseLogFile(); }
+
+std::string LatController::Name() const { return name_; }
 
 bool LatController::LoadControlConf(const ControlConf *control_conf) {
   const auto &vehicle_param_ =
@@ -226,11 +218,6 @@ Status LatController::Init(const ControlConf *control_conf) {
   return Status::OK();
 }
 
-void LatController::CloseLogFile() {
-  if (FLAGS_enable_csv_debug && steer_log_file_.is_open()) {
-    steer_log_file_.close();
-  }
-}
 
 void LatController::LoadLatGainScheduler(
     const LatControllerConf &lat_controller_conf) {
@@ -257,9 +244,6 @@ void LatController::LoadLatGainScheduler(
   AINFO << "Load Lateral control gain scheduler succeed!";
 }
 
-void LatController::Stop() { CloseLogFile(); }
-
-std::string LatController::Name() const { return name_; }
 
 Status LatController::ComputeControlCommand(
     const localization::LocalizationEstimate *localization,
@@ -447,39 +431,64 @@ Status LatController::ComputeControlCommand(
     ADEBUG << "CAR speed" << vehicle_state->linear_velocity() ;
     ADEBUG << "steering angle command " << steering_angle ;
     cmd->set_steering_rate(FLAGS_steer_angle_rate);
-  const double steer_angle_lateral_contribution =
+    const double steer_angle_lateral_contribution =
       -matrix_k_(0, 0) * matrix_state_(0, 0) * 180 / M_PI * steer_transmission_ratio_;
 
-  const double steer_angle_lateral_rate_contribution =
+    const double steer_angle_lateral_rate_contribution =
       -matrix_k_(0, 1) * matrix_state_(1, 0) * 180 / M_PI * steer_transmission_ratio_;
 
-  const double steer_angle_heading_contribution =
+    const double steer_angle_heading_contribution =
       -matrix_k_(0, 2) * matrix_state_(2, 0) * 180 / M_PI * steer_transmission_ratio_;
 
-  const double steer_angle_heading_rate_contribution =
+    const double steer_angle_heading_rate_contribution =
       -matrix_k_(0, 3) * matrix_state_(3, 0) * 180 / M_PI * steer_transmission_ratio_;
-  ADEBUG << "Q(0-3) contribution" << steer_angle_lateral_contribution << "," 
+    ADEBUG << "Q(0-3) contribution" << steer_angle_lateral_contribution << "," 
             << steer_angle_lateral_rate_contribution << ","
             << steer_angle_heading_contribution << ","
             << steer_angle_heading_rate_contribution ;
 
-  debug->set_steering_angle_lateral_contribution(steer_angle_lateral_contribution);
-  debug->set_steering_angle_lateral_rate_contribution(steer_angle_lateral_rate_contribution);
-  debug->set_steering_angle_heading_contribution(steer_angle_heading_contribution);
-  debug->set_steering_angle_heading_rate_contribution(steer_angle_heading_rate_contribution);
-  debug->set_heading(vehicle_state->heading());
-  debug->set_steering_angle_feedforward(steering_angle_feedforward);
-  debug->set_steering_angle_feedback(steering_angle_feedback);
-  debug->set_steering_position(chassis->steering_percentage()/steer_transmission_ratio_/180*M_PI);
-  debug->set_ref_speed(vehicle_state->linear_velocity());
-  debug->set_steering_target_position_error(steering_angle - chassis->steering_percentage()) ;//增加车轮目标位置和实际位置误差输出信息
-  ADEBUG << "steering_position:" << debug->steering_position();
-  ADEBUG << "steering_angle :" << steering_angle ;
-  debug->set_steering_angle_cmd(steering_angle);
+    debug->set_steering_angle_lateral_contribution(steer_angle_lateral_contribution);
+    debug->set_steering_angle_lateral_rate_contribution(steer_angle_lateral_rate_contribution);
+    debug->set_steering_angle_heading_contribution(steer_angle_heading_contribution);
+    debug->set_steering_angle_heading_rate_contribution(steer_angle_heading_rate_contribution);
+    debug->set_heading(vehicle_state->heading());
+    debug->set_steering_angle_feedforward(steering_angle_feedforward);
+    debug->set_steering_angle_feedback(steering_angle_feedback);
+    debug->set_steering_position(chassis->steering_percentage()/steer_transmission_ratio_/180*M_PI);
+    debug->set_ref_speed(vehicle_state->linear_velocity());
+    debug->set_steering_target_position_error(steering_angle - chassis->steering_percentage()) ;//增加车轮目标位置和实际位置误差输出信息
+    ADEBUG << "steering_position:" << debug->steering_position();
+    ADEBUG << "steering_angle :" << steering_angle ;
+    debug->set_steering_angle_cmd(steering_angle);
   //debug->set_gear_location(canbus::Chassis::vehicle_state->gear());
-  ProcessLogs(debug, chassis); 
+  //输出csv日志
+    if (FLAGS_enable_csv_debug && steer_log_file_ != nullptr)
+    {
+      ProcessLogs(debug, chassis); 
+    }
     return Status::OK();
 
+}
+
+void LatController::ProcessLogs(const SimpleLateralDebug *debug,
+                                const canbus::Chassis *chassis) {
+  fprintf(steer_log_file_,
+          "%.6f , %.6f , %.6f , %.6f , %.6f , %.6f , %.6f , %d , 
+          %.6f , %.6f , %.6f , %.6f , %.6f , %.6f , %.6f , %.6f ,\r\n",
+          debug->lateral_error() , debug->heading_error(),
+          debug->x_error() , debug->y_error(),
+          debug->theta_error(),debug->steering_angle_cmd(),
+          debug->curvature(),chassis->gear_location(),
+          debug->steering_angle_feedforward(),
+          debug->steering_angle_lateral_contribution(),
+          debug->steering_angle_lateral_rate_contribution(),
+          debug->steering_angle_heading_contribution(),
+          debug->steering_angle_heading_rate_contribution(),
+          debug->steering_angle_feedback(),
+          chassis->steering_percentage(),
+          VehicleStateProvider::instance()->linear_velocity());
+  return ;
+  //ADEBUG << "Steer_Control_Detail: " << log_str;
 }
 
 Status LatController::Reset() {

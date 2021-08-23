@@ -212,7 +212,8 @@ class LatController : public Controller {
   common::MeanFilter heading_error_filter_;
 
   // for logging purpose
-  std::ofstream steer_log_file_;
+  //std::ofstream steer_log_file_;
+  FILE *steer_log_file_ = nullptr ;
 
   const std::string name_;
 
