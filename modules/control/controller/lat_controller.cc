@@ -55,15 +55,15 @@ LatController::LatController() : name_("LQR-based Lateral Controller") {
   std::time(&raw_time);
   strftime(name_buffer, 80, "/tmp/steer_log_%F_%H%M%S.csv",
            localtime(&raw_time));
-  steer_log_file_.fopen(name_buffer,"w");
+  steer_log_file_ = fopen(name_buffer,"w");
   if (steer_log_file_ == nullptr)
   {
     AERROR << "Fail to open file:" << name_buffer ;
     FLAGS_enable_csv_debug = false ; 
   }else
   {
-    steer_log_file_ << std::fixed;
-    steer_log_file_ << std::setprecision(6);
+   // steer_log_file_ << std::fixed;
+   // steer_log_file_ << std::setprecision(6);
     fprintf(steer_log_file_,
             "lateral_error,"
              "heading_error,"
@@ -92,7 +92,7 @@ void LatController::CloseLogFile() {
     if (steer_log_file_ != nullptr) 
     {
       fclose(steer_log_file_);
-      speed_log_file_ = nullptr;
+      steer_log_file_ = nullptr;
     }
   }
 }
