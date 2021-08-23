@@ -22,6 +22,7 @@
 #include "modules/control/common/control_gflags.h"
 #include "modules/control/controller/lat_controller.h"
 #include "modules/control/controller/lon_controller.h"
+#include "modules/control/controller/pid_stantly_controller.h"
 
 namespace jmc_auto {
 namespace control {
