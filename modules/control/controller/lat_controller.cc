@@ -268,13 +268,13 @@ Status LatController::ComputeControlCommand(
     double steering_angle_feedforward = 0.0 ;
     if (planning_published_trajectory->decision().main_decision().has_parking())
     {
-      preview_window_ = 90 ;
+      preview_window_ = 80 ;
     }else if(debug->is_summon_mode())
     {
       preview_window_ = 10 ;
     }else
     {
-      preview_window_ = 0 ;
+      preview_window_ = 10 ;
     }
     
     if (planning_published_trajectory->decision().main_decision().has_parking()|| planning_published_trajectory->decision().main_decision().has_summon())
@@ -605,9 +605,7 @@ void LatController::ComputeLateralErrors(
    double lateral_error_rate = 0.0 ;
     //泊车时选取预瞄点为目标点
     auto match_nearest_point = trajectory_analyzer.QueryMatchedPathPoint(x,y);
-    ADEBUG << "x_error y_error heading_error " << x - match_nearest_point.x() << " "
-                                               << y - match_nearest_point.y();
-    double match_theta = 0.0 ; 
+    double match_theta = match_nearest_point.theta() ; 
     auto target_point = trajectory_analyzer.QueryPreviewPointByPosition(x,y,preview_window_);
     double target_point_theta = target_point.path_point().theta() ;
     if (VehicleStateProvider::instance()->gear() == canbus::Chassis::GEAR_REVERSE)
@@ -615,6 +613,10 @@ void LatController::ComputeLateralErrors(
       target_point_theta = common::math::NormalizeAngle(target_point.path_point().theta() + M_PI );
       match_theta =common::math::NormalizeAngle(match_nearest_point.theta() + M_PI );
     }
+    ADEBUG << "x_error y_error heading_error " << x - match_nearest_point.x() << " "
+                                               << y - match_nearest_point.y() << " "
+                                               << theta - match_theta ;
+
     debug->set_theta_error(theta - match_theta);
     ADEBUG << "nearest point heading error" << debug->theta_error();
     debug->set_x_error(x - match_nearest_point.x());

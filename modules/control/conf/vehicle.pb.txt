@@ -32,16 +32,16 @@ lat_controller_conf {
   preview_window: 120
   cf: 155493.663
   cr: 155493.663
-  mass_fl: 520
-  mass_fr: 520
-  mass_rl: 520
-  mass_rr: 520
-  eps: 1.0
-  matrix_q: 0.25
+  mass_fl: 510
+  mass_fr: 510
+  mass_rl: 410
+  mass_rr: 410
+  eps: 0.01
+  matrix_q: 0.5
   matrix_q: 0.0
   matrix_q: 1.0
   matrix_q: 0.0
-  reverse_matrix_q: 0.5
+  reverse_matrix_q: 2.0
   reverse_matrix_q: 0
   reverse_matrix_q: 5
   reverse_matrix_q: 0

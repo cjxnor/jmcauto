@@ -427,15 +427,15 @@ ADEBUG << "distance_to_vehicle: " << distance_to_vehicle;
     return true;
   }
 //NEW ADD
-  else if(theta_to_vehicle < 0.04 &&
-          std::abs(vehicle_state.x() - end_pose_to_world_frame.x()) < 0.3){
-        end_pose_to_world->clear();
-        end_pose_to_world->push_back(end_pose_to_world_frame.x());
-        end_pose_to_world->push_back(end_pose_to_world_frame.y());
-        end_pose_to_world->push_back(end_theta_to_world_frame);
-        is_straightline_trajectory_ = true;
-        ADEBUG << "is_straightline_trajectory:" << is_straightline_trajectory_;
-  }
+ // else if(theta_to_vehicle < 0.04 &&
+ //         std::abs(vehicle_state.x() - end_pose_to_world_frame.x()) < 0.3){
+//        end_pose_to_world->clear();
+//        end_pose_to_world->push_back(end_pose_to_world_frame.x());
+//        end_pose_to_world->push_back(end_pose_to_world_frame.y());
+//        end_pose_to_world->push_back(end_theta_to_world_frame);
+//        is_straightline_trajectory_ = true;
+//        ADEBUG << "is_straightline_trajectory:" << is_straightline_trajectory_;
+//  }
  //} 
   return false;
 }

@@ -53,17 +53,18 @@ LonController::LonController()
     if (speed_log_file_ != nullptr) {
       fprintf(speed_log_file_,
               "station_reference,"
+              "current_station,"
               "station_error,"
               "station_error_limited,"
               "preview_station_error,"
               "speed_reference,"
+              "speed_real,"
               "speed_error,"
               "speed_error_limited,"
               "preview_speed_reference,"
               "preview_speed_error,"
               "preview_acceleration_reference,"
               "match_acceleration_reference,"
-              "speed_real,"
               "is_full_stop,"
               "\r\n");
       fflush(speed_log_file_);
@@ -217,12 +218,19 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
   AINFO << "speed_controller_offset = "<< speed_controller_offset ;
 //  double speed_cmd = std::fabs(speed_controller_offset + debug->speed_reference());
 
-  double speed_cmd = std::fabs(speed_offset + debug->speed_reference());  
+  double speed_cmd = std::fabs(speed_offset + debug->speed_reference());
+//   double speed_cmd = std::fabs( debug->speed_reference()); 
+
   debug->set_is_full_stop(false);
   GetPathRemain(debug);
   ADEBUG << "path remain " << debug->path_remain() ;
   ADEBUG << "preview speed "<< debug->preview_speed_reference();
   ADEBUG << "speed_reference " << debug->speed_reference();
+
+  //测试超规划线10cm停车
+ // if(debug->path_remain() < 20){ 
+ //   debug->set_path_remain(debug->path_remain() + 10);
+ // }
   //接近终点降速
 //  double path_remain_diff = std::fabs(debug->path_remain() - previous_path_remain);
 //  if(debug->path_remain() < 2.0 && chassis->gear_location() == canbus::Chassis::GEAR_DRIVE)
@@ -303,15 +311,15 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
   if (FLAGS_enable_csv_debug && speed_log_file_ != nullptr) {
     fprintf(speed_log_file_,
             "%.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f,"
-            "%.6f, %.6f, %d,\r\n",
-            debug->station_reference(), debug->station_error(),
+            "%.6f, %.6f, %.6f, %d,\r\n",
+            debug->station_reference(), debug->current_station(), debug->station_error(),
             station_error_limited, debug->preview_station_error(),
-            debug->speed_reference(), debug->speed_error(),
+            debug->speed_reference(), debug->speed_real(), debug->speed_error(),
             speed_controller_input_limited, debug->preview_speed_reference(),
             debug->preview_speed_error(),
             debug->preview_acceleration_reference(), 
             debug->match_acceleration_reference(),
-            debug->speed_real(), debug->is_full_stop());
+            debug->is_full_stop());
   }
 
   return Status::OK();
@@ -366,7 +374,7 @@ void LonController::ComputeLongitudinalErrors(
   ADEBUG << "reference point:" << reference_point.DebugString();
   ADEBUG << "preview point:" << preview_point.DebugString();
   debug->set_station_error(reference_point.path_point().s() - s_matched);
-//  debug->set_station_error(0);
+//  debug->set_station_error(0); 
   debug->set_speed_error(reference_point.v() - s_dot_matched);
   debug->set_station_reference(reference_point.path_point().s());
   debug->set_speed_reference(reference_point.v());
