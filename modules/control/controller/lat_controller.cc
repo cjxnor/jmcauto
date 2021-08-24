@@ -50,10 +50,11 @@ using jmc_auto::common::PathPoint;
 
 LatController::LatController() : name_("LQR-based Lateral Controller") {
   if (FLAGS_enable_csv_debug) {
+  ADEBUG << "printf lat csv log";
   time_t raw_time;
   char name_buffer[80];
   std::time(&raw_time);
-  strftime(name_buffer, 80, "/tmp/steer_log_%F_%H%M%S.csv",
+  strftime(name_buffer, 80, "steer_log_%F_%H%M%S.csv",
            localtime(&raw_time));
   steer_log_file_ = fopen(name_buffer,"w");
   if (steer_log_file_ == nullptr)
@@ -62,6 +63,7 @@ LatController::LatController() : name_("LQR-based Lateral Controller") {
     FLAGS_enable_csv_debug = false ; 
   }else
   {
+    ADEBUG << "steer_log_file not empty" ;
    // steer_log_file_ << std::fixed;
    // steer_log_file_ << std::setprecision(6);
     fprintf(steer_log_file_,
@@ -272,7 +274,7 @@ Status LatController::ComputeControlCommand(
       preview_window_ = 10 ;
     }else
     {
-      preview_window_ = 10 ;
+      preview_window_ = 0 ;
     }
     
     if (planning_published_trajectory->decision().main_decision().has_parking()|| planning_published_trajectory->decision().main_decision().has_summon())
@@ -626,6 +628,8 @@ void LatController::ComputeLateralErrors(
     //以目标点航向建立SL坐标系
     double cos_theta = std::cos(target_point_theta);
     double sin_theta = std::sin(target_point_theta);
+    ADEBUG << "cos_theta " << cos_theta ;
+    ADEBUG << "sin_theta " << sin_theta ;
     //横向误差，SL坐标系
     lateral_error = dy * cos_theta - dx * sin_theta;
     debug->set_lateral_error(lateral_error) ;
@@ -638,7 +642,7 @@ void LatController::ComputeLateralErrors(
     debug->set_curvature(target_point.path_point().kappa());
     //横向误差变化率
     lateral_error_rate = linear_v * std::sin(heading_error);
-    debug->set_lateral_error(lateral_error_rate);
+    debug->set_lateral_error_rate(lateral_error_rate);
     //航向误差率
     debug->set_ref_heading_rate(target_point.path_point().kappa() * linear_v);
     if (VehicleStateProvider::instance()->gear() == canbus::Chassis::GEAR_REVERSE)

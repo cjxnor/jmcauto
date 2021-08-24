@@ -62,6 +62,7 @@ LonController::LonController()
               "preview_speed_reference,"
               "preview_speed_error,"
               "preview_acceleration_reference,"
+              "match_acceleration_reference,"
               "speed_real,"
               "is_full_stop,"
               "\r\n");
@@ -149,10 +150,16 @@ Status LonController::ComputeControlCommand(
   chassis_ = chassis;
   trajectory_message_ = planning_published_trajectory;
 
+
   if (trajectory_analyzer_ == nullptr || 
       trajectory_analyzer_->seq_num() != trajectory_message_->header().sequence_num()) {
     trajectory_analyzer_.reset(new TrajectoryAnalyzer(trajectory_message_));
   }
+
+//  for (int i = 0; i < trajectory_message_ -> trajectory_point_size(); i++) {
+//    AINFO << "the trajectory point is: " << trajectory_message_ -> trajectory_point(i).DebugString();
+//  }
+
   const LonControllerConf &lon_controller_conf = control_conf_->lon_controller_conf();
 
   auto debug = cmd->mutable_debug()->mutable_simple_lon_debug();
@@ -167,7 +174,8 @@ Status LonController::ComputeControlCommand(
     AERROR << error_msg;
     return Status(ErrorCode::CONTROL_COMPUTE_ERROR, error_msg);
   }
-    
+
+
   // 计算纵向误差
   ComputeLongitudinalErrors(trajectory_analyzer_.get(), preview_time, debug);
 
@@ -295,13 +303,14 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
   if (FLAGS_enable_csv_debug && speed_log_file_ != nullptr) {
     fprintf(speed_log_file_,
             "%.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f,"
-            "%.6f, %d,\r\n",
+            "%.6f, %.6f, %d,\r\n",
             debug->station_reference(), debug->station_error(),
             station_error_limited, debug->preview_station_error(),
             debug->speed_reference(), debug->speed_error(),
             speed_controller_input_limited, debug->preview_speed_reference(),
             debug->preview_speed_error(),
             debug->preview_acceleration_reference(), 
+            debug->match_acceleration_reference(),
             debug->speed_real(), debug->is_full_stop());
   }
 
