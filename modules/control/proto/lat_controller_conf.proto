@@ -37,4 +37,7 @@ message LatControllerConf {
   optional double lookback_station = 24 [default = 0.0];
   optional PidConf heading_pid_conf = 25 ;
   optional PidConf lateral_pid_conf = 26 ;
+  optional int32 parking_preview_window = 27 ;//--------------泊车预瞄窗口
+  optional int32 summon_preview_window = 28 ;//---------------召唤预瞄窗口
+  optional int32 driving_preview_window = 29 ;//--------------行车预瞄窗口
 }

@@ -268,13 +268,13 @@ Status LatController::ComputeControlCommand(
     double steering_angle_feedforward = 0.0 ;
     if (planning_published_trajectory->decision().main_decision().has_parking())
     {
-      preview_window_ = 80 ;
+      preview_window_ = control_conf_->lat_controller_conf().parking_preview_window() ;
     }else if(debug->is_summon_mode())
     {
-      preview_window_ = 10 ;
+      preview_window_ = control_conf_->lat_controller_conf().summon_preview_window() ;
     }else
     {
-      preview_window_ = 10 ;
+      preview_window_ = control_conf_->lat_controller_conf().driving_preview_window() ;
     }
     
     if (planning_published_trajectory->decision().main_decision().has_parking()|| planning_published_trajectory->decision().main_decision().has_summon())
