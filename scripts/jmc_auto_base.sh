@@ -89,7 +89,7 @@ function set_lib_path() {
   export LD_LIBRARY_PATH=/usr/local/lib:$LD_LIBRARY_PATH
 
   PY_LIB_PATH=${PY_LIB_PATH}:/usr/local/jmc_auto/snowboy/Python
-  export PYTHONPATH=${PY_LIB_PATH}:${PY_TOOLS_PATH}
+  export PYTHONPATH=${PY_LIB_PATH}:${PY_TOOLS_PATH}:${PYTHONPATH}
   export PATH=$PATH:/home/tmp/JmcPercetionTool
   if [ -e /usr/local/cuda-8.0/ ];then
     export PATH=/usr/local/cuda-8.0/bin:$PATH
