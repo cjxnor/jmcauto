@@ -6,14 +6,22 @@
 
 #!/bin/bash
 
-grep -E 'target_theta' $1 >> target_theta.csv
-cat target_theta.csv |awk '{print $7}' >> target_theta1.csv
+#grep -E 'lat_controller.cc:625' $1 >> target_x.csv
+#cat target_x.csv |awk '{print $11}' >> target_x1.csv
+#mv target_x1.csv target_x.csv
+#sed '/^[  ]*$/d' target_x.csv
+
+#grep -E -w 'lat_controller.cc:625' $1 >> target_y.csv
+#cat target_y.csv |awk '{print $13}' >> target_y1.csv
+#mv target_y1.csv target_y.csv
+#sed '/^[  ]*$/d' target_y.csv
+grep -E -w 'lat_controller.cc:642' $1 >> target_theta.csv
+cat target_theta.csv |awk '{print $10}' >> target_theta1.csv
 mv target_theta1.csv target_theta.csv
 sed '/^[  ]*$/d' target_theta.csv
 
-grep -E -w 'lat_controller.cc:587' $1 >> heading_error.csv
-cat heading_error.csv |awk '{print $6}' >> heading_error1.csv
-mv heading_error1.csv heading_error.csv
-sed '/^[  ]*$/d' heading_error.csv
-sed '/heading_error/d' heading_error.csv
+grep -E -w 'lat_controller.cc:642' $1 >> theta.csv
+cat theta.csv |awk '{print $7}' >> theta1.csv
+mv theta1.csv theta.csv
+sed '/^[  ]*$/d' theta.csv
 
