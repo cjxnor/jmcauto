@@ -114,8 +114,19 @@ class LatController : public Controller {
   void UpdateMatrixCompound();
 
   double ComputeFeedForward(SimpleLateralDebug *debug) const;
-
+  //根据预瞄点个数选择预瞄点
   void ComputeLateralErrors(const double x, const double y, const double theta,
+                            const double linear_v, const double angular_v,
+                            const double linear_a ,
+                            const TrajectoryAnalyzer &trajectory_analyzer,
+                            SimpleLateralDebug *debug);
+  /************************************************
+  根据预瞄时间选择预瞄点
+  1.预估pretime时间后车辆位置，记为预瞄位置
+  2.根据预瞄位置匹配最近的轨迹点，记为预瞄点
+  3.预瞄位置和预瞄点之间的横向和航向误差为状态矩阵
+  *************************************************/
+  void ComputeLateralErrorsUsePretime(const double x,const double y, const double theta,
                             const double linear_v, const double angular_v,
                             const double linear_a ,
                             const TrajectoryAnalyzer &trajectory_analyzer,
@@ -209,7 +220,7 @@ class LatController : public Controller {
 
   // MeanFilter heading_rate_filter_;
   common::MeanFilter lateral_error_filter_;
-  common::MeanFilter heading_error_filter_;
+  common::MeanFilter mean_filter;
 
   // for logging purpose
   //std::ofstream steer_log_file_;
