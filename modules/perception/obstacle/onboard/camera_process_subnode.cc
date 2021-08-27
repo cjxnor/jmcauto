@@ -212,7 +212,7 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
   converter_->Convert(&objects);
   PERF_BLOCK_END("CameraProcessSubnode_converter_");
 
-  RemoveObj(objects);
+  //RemoveObj(objects);
 
   //if use yolo v2
   if(use_yolo_v5 == false){
@@ -244,7 +244,7 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
       if(obj->center.x()>1){
         obj->direction = Eigen::Vector3f(-1.0, 0.0, 0.0);
         obj->theta = 3.1416;
-        obj->center.x() = obj->center.x()+(obj->length/2)+(0.05*obj->center.y());
+        obj->center.x() = obj->center.x()+(0.5*(obj->length/2));//+(0.05*obj->center.y());
         obj->center.y() = obj->center.y();
         obj->center.z() = obj->height/2;
       }
@@ -252,7 +252,7 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
       if(obj->center.x()<-3){
         obj->direction = Eigen::Vector3f(1.0, 0.0, 0.0);
         obj->theta = 0;
-        obj->center.x() = obj->center.x()-(obj->length/2);
+        obj->center.x() = obj->center.x()-(obj->length/2)+(0.05*obj->center.y());
         obj->center.y() = obj->center.y();
         obj->center.z() = obj->height/2;
       }
@@ -260,19 +260,19 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
       if(obj->center.x() >= -3 && obj->center.x() <= 1){
         obj->direction = Eigen::Vector3f(0.0, 1.0, 0.0);
         obj->theta = 1.5708;
-        obj->center.x() = obj->center.x();
+        obj->center.x() = obj->center.x()+(0.05*obj->center.y());
         obj->center.y() =obj->center.y()+(obj->length/2);
         obj->center.z() = obj->height/2;
       }
       /*if(obj->upper_left.y()<490 && obj->type == PEDESTRIAN){
         obj->center.y() = obj->center.y()- 0.035*(490-obj->upper_left.y());
       }
-      if(obj->upper_left.y()<490 && obj->type == VEHICLE){
+      if(obj->upper_left.y()<490 && obj->type == CAR){
         obj->center.y() = obj->center.y()- 0.035*(490-obj->upper_left.y());
       }*/
     
     }
-
+    //RemoveObj(objects);
     transformer_->SetExtrinsics(camera_to_world_);
     transformer_->Transform(&objects);
     PERF_BLOCK_END("CameraProcessSubnode_transformer_");
@@ -330,10 +330,14 @@ void CameraProcessSubnode::RemoveObj(std::vector<std::shared_ptr<VisualObject>> 
   int i = 0;
   for(obj = objects.begin();obj != objects.end();){
     if(objects[i] -> center.y() >= 20
-     || objects[i] -> center.x() >= 2.5 || objects[i] -> center.x() <= -4){
+     || objects[i] -> center.x() >= 3.5 || objects[i] -> center.x() <= -4){
       obj = objects.erase(obj);
       ADEBUG << "Remove 1 object! Size of objects is"<<objects.size() ;
     }
+    /*if(objects[i] -> center.x() >= 0 && objects[i] -> center.x() <= 2){
+      obj = objects.erase(obj);
+      ADEBUG << "Remove 1 object! Size of objects is"<<objects.size();
+    }*/
     else{
       ++obj;
       i++;
@@ -483,6 +487,7 @@ void CameraProcessSubnode::PublishPerceptionPbObj(
   for (auto obstacle : obstacles.perception_obstacle()) {
     obstacle.mutable_velocity()->set_x(obstacle.velocity().x() +
                                        chassis_.speed_mps());
+    ADEBUG << "obstacle_type:" << obstacle.type();
   }
 
   AdapterManager::PublishPerceptionObstacles(obstacles);

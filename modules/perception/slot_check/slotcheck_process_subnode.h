@@ -88,7 +88,8 @@ class SlotCheckProcessSubnode : public Subnode
  double cm1_y=-0.5;
  Eigen::Vector3d M1_0;
  Eigen::Vector3d M1_1;
- bool M;
+ bool M = false; //true 说明存在M2有效地图车位压入vector数组内, 无需进行VPA存储。
+ std::vector<std::string> OB_ID; //FRS检测障碍物落入地图车位ID合集
 };
 
 REGISTER_SUBNODE(SlotCheckProcessSubnode);

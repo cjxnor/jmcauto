@@ -751,8 +751,8 @@ void LatController::ComputeLateralErrorsUsePretime(const double x,const double y
     
     ADEBUG << "target point " << target_point.ShortDebugString() ;
     ADEBUG << "x,y " << x << " , " << y ; 
-    double dx = preview_station.x() - target_point.path_point().x();
-    double dy = preview_station.y() - target_point.path_point().y();
+    double dx = preview_station.x() - target_point.x();
+    double dy = preview_station.y() - target_point.y();
     ADEBUG << "dx dy " << dx << " , " << dy ;
     //以目标点航向建立SL坐标系
     double cos_theta = std::cos(target_point_theta);

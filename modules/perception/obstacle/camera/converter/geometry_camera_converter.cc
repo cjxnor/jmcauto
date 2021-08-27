@@ -201,7 +201,6 @@ bool GeometryCameraConverter::ConvertSingle(
   //*distance = pow(pow(world_distance_x,2) + pow(world_distance_y,2),0.5);
   //20210401
   
-  
   float max_pixel_x = std::numeric_limits<float>::min();
   float min_pixel_x = std::numeric_limits<float>::max();
   float max_pixel_y = std::numeric_limits<float>::min();
@@ -367,7 +366,7 @@ Eigen::Matrix<float, 3, 1> GeometryCameraConverter::MakeUnit(
 
 void GeometryCameraConverter::CheckSizeSanity(
     std::shared_ptr<VisualObject> obj) const {
-  if (obj->type == ObjectType::VEHICLE) {
+  if (obj->type == ObjectType::VEHICLE || obj->type == ObjectType::CAR || obj->type == ObjectType::BUS || obj->type == ObjectType::TRUCK) {
     obj->length = std::max(obj->length, 3.6f);
     obj->width = std::max(obj->width, 1.6f);
     obj->height = std::max(obj->height, 1.5f);

@@ -428,6 +428,8 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
      // if(local_view_.pad_msg->appmode() == control::SUMMON_INPARKING){
        // frame_->set_parking_out(true);
      // }
+    }else if(local_view_.pad_msg->appmode() == control::SUMMON_INPARKING){
+       summoning_ = true;
     }else if(frame_->parking_out() &&
             (local_view_.pad_msg->appmode() == control::PARKING || local_view_.pad_msg->appmode() == control::PARKING_NOID)){
       frame_->set_parking_out(false);
@@ -498,7 +500,8 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
 
   if (!status.ok()) {
     //解决泊出卡顿
-    if(local_view_.pad_msg->appmode() == control::SUMMON_INPARKING && frame_->parking_out()){
+    //if(local_view_.pad_msg->appmode() == control::SUMMON_INPARKING && frame_->parking_out()){
+    if(summoning_){
       ptr_trajectory_pb->CopyFrom(previous_frame->current_frame_planned_trajectory());
       FillPlanningPb(start_timestamp, ptr_trajectory_pb);
       frame_->set_current_frame_planned_trajectory(*ptr_trajectory_pb);
@@ -523,7 +526,9 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
       estop->set_is_estop(true);
       estop->set_reason(status.error_message());
     }
-  }
+  }else if(summoning_ && !need_referenceline){
+      summoning_ = false;
+    }
 //else if(local_view_.pad_msg->appmode() == control::SUMMON_INPARKING && !frame_->parking_out() && !need_referenceline){
 //    frame_->set_parking_out(true);
 //    ADEBUG << "Mode Change Success";
