@@ -107,6 +107,7 @@ class OnLanePlanning : public PlanningBase {
   std::unique_ptr<ReferenceLineProvider> reference_line_provider_;
   Smoother planning_smoother_;
   bool need_referenceline = false;
+  bool summoning_ = false;
 };
 
 }  // namespace planning

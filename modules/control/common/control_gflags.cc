@@ -41,6 +41,9 @@ DEFINE_int32(max_chassis_miss_num, 20,
              "Max missing number of chassis before entering estop mode");
 DEFINE_int32(max_planning_miss_num, 20,
              "Max missing number of planning before entering estop mode");
+DEFINE_int32(planning_zero_velocity_num, 9,
+             "Zero velocity number of planning when start");
+
 
 DEFINE_double(max_acceleration_when_stopped, 0.01,
               "max acceleration can be observed when vehicle is stopped");
@@ -65,7 +68,7 @@ DEFINE_bool(enable_persistent_estop, true,
 DEFINE_bool(enable_steering_calibration_compensate,false,"true to compensate steeing calibration") ;
 DEFINE_double(steering_calibration_coeff, 1.0, "the coeff of steering calibration");
 DEFINE_double(max_abs_speed_when_stopped, 0.0001, "Stop speed");
-DEFINE_double(stop_path_remain, 0.15, "Stop path remain");
+DEFINE_double(stop_path_remain, 0.20, "Stop path remain");
 
 
 DEFINE_bool(reverse_heading_control,true, "test vehicle reverse control");

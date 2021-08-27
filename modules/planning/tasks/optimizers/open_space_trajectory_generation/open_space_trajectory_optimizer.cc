@@ -140,14 +140,14 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
               ErrorCode::PLANNING_ERROR,
               "iterative anchoring smoothing problem failed to solve");
      }
-//     if (!GenerateDistanceApproachTraj(
-//                  xW, uW, XYbounds, obstacles_edges_num, obstacles_A, obstacles_b,
+  //   if (!GenerateDistanceApproachTraj(
+  //                xW, uW, XYbounds, obstacles_edges_num, obstacles_A, obstacles_b,
   //                obstacles_vertices_vec, last_time_u, init_v, &state_result_d,
-   //               &control_result_d, &time_result_d, &l_warm_u, &n_warm_u,
-   //               &dual_l_result_d, &dual_n_result_d)) {
-   //     return Status(ErrorCode::PLANNING_ERROR,
-   //                 "distance approach smoothing problem failed to solve");
-   //  }
+  //                &control_result_d, &time_result_d, &l_warm_u, &n_warm_u,
+  //                &dual_l_result_d, &dual_n_result_d)) {
+  //      return Status(ErrorCode::PLANNING_ERROR,
+  //                  "distance approach smoothing problem failed to solve");
+  //   }
      
      // record debug info
      if (FLAGS_enable_record_debug) {
