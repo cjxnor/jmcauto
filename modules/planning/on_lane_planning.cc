@@ -526,9 +526,10 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
       estop->set_is_estop(true);
       estop->set_reason(status.error_message());
     }
-  }else if(summoning_ && !need_referenceline){
-      summoning_ = false;
-    }
+  }
+//else if(summoning_ && !need_referenceline){
+//      summoning_ = false;
+//    }
 //else if(local_view_.pad_msg->appmode() == control::SUMMON_INPARKING && !frame_->parking_out() && !need_referenceline){
 //    frame_->set_parking_out(true);
 //    ADEBUG << "Mode Change Success";
@@ -718,6 +719,8 @@ Status OnLanePlanning::Plan(
         last_publishable_trajectory_->Clear();
       }
       return Status(ErrorCode::PLANNING_ERROR, msg);
+    }else if(summoning_){
+      summoning_ = false;
     }
     // Store current frame stitched path for possible speed fallback in next
     // frames

@@ -219,8 +219,8 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
 //  double speed_cmd = std::fabs(speed_controller_offset + debug->speed_reference());
 
 //  double speed_cmd = std::fabs(speed_offset + debug->speed_reference());
-   double speed_cmd = std::fabs( debug->speed_reference()); 
-
+//   double speed_cmd = std::fabs( debug->speed_reference()); 
+   double speed_cmd = std::fabs(debug->preview_speed_reference());
   debug->set_is_full_stop(false);
   GetPathRemain(debug);
   ADEBUG << "path remain " << debug->path_remain() ;
@@ -238,9 +238,9 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
 //    ADEBUG << "Near stop location" ;
 //    speed_cmd = previous_speed_cmd - 0.03 ;
 //    speed_cmd = std::max(speed_cmd , 0.15) ;
-//    if(debug->path_remain() < FLAGS_stop_path_remain){
-//	debug->set_is_full_stop(true) ;
-//  }
+    if(std::fabs(debug->path_remain()) < FLAGS_stop_path_remain){
+	debug->set_is_full_stop(true) ;
+    }
  // }
 
   //判断是否到达终点
@@ -463,16 +463,11 @@ void LonController::GetPathRemain(SimpleLongitudinalDebug *debug) {
       trajectory_message_->trajectory_point(stop_index + 9).path_point().s() -
       debug->current_station());
       return ;
-    } else 
-    {
-      ADEBUG << "the last point found in path and speed > speed_deadzone";
-      debug->set_path_remain(10000);
-      return ;
-    }
-  } else if (stop_index == 0){
+    } else if (stop_index == 1){
       debug->set_path_remain(0);
       ADEBUG << "Planning start point is stop point" ;
       return ;
+       }
   }
   
   debug->set_path_remain(
