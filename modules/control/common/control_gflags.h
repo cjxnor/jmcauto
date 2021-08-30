@@ -40,6 +40,8 @@ DECLARE_bool(enable_input_timestamp_check);
 DECLARE_int32(max_localization_miss_num);
 DECLARE_int32(max_chassis_miss_num);
 DECLARE_int32(max_planning_miss_num);
+DECLARE_int32(planning_zero_velocity_num);
+
 
 DECLARE_double(max_acceleration_when_stopped);
 

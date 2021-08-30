@@ -116,6 +116,7 @@ Status OpenSpaceTrajectoryPartition::Process() {
         open_space_info_ptr->mutable_stitched_trajectory_result();
     AdjustRelativeTimeAndS(open_space_info.partitioned_trajectories(), 0, 0,
                            mutable_trajectory, chosen_partitioned_trajectory);
+    ADEBUG << "partition early return";
     return Status::OK();
   }
 
