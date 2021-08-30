@@ -284,10 +284,10 @@ default_task_config: {
           delta_t: 0.2
         }
         delta_t: 0.5
-        is_near_destination_threshold: 0.25
+        is_near_destination_threshold: 0.02
         enable_check_parallel_trajectory: false
         enable_linear_interpolation: false
-        is_near_destination_theta_threshold: 0.04
+        is_near_destination_theta_threshold: 0.003
       }
     }
   }
@@ -298,7 +298,7 @@ default_task_config: {
     gear_shift_max_t: 6.0
     gear_shift_unit_t: 0.02
     gear_shift_period_duration: 2.0
-    interpolated_pieces_num: 10 
+    interpolated_pieces_num: 5 
     initial_gear_check_horizon: 15
     heading_search_range: 0.59
     heading_track_range: 1.3
