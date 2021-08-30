@@ -139,9 +139,9 @@ Status Planning::Init() {
   // initialize planning thread pool
   // PlanningThreadPool::instance()->Init();
 
-  if (!AdapterManager::Initialized()) {
+//  if (!AdapterManager::Initialized()) {
     AdapterManager::Init(FLAGS_planning_adapter_config_filename);
-  }
+//  }
   CHECK_ADAPTER(Localization);
   CHECK_ADAPTER(Chassis);
   CHECK_ADAPTER(RoutingResponse);
@@ -442,7 +442,7 @@ void Planning::Stop() {
   // }
   // last_publishable_trajectory_.reset(nullptr);
   // frame_.reset(nullptr);
-  //planner_base_.reset(nullptr);
+  planning_base_.reset(nullptr);
  // FrameHistory::instance()->Clear();
 }
 

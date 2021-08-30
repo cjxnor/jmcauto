@@ -30,6 +30,9 @@ pid_stantly_conf{
 lat_controller_conf {
   ts: 0.01
   preview_window: 120
+  parking_preview_window: 80
+  summon_preview_window: 10
+  driving_preview_window: 10
   cf: 155493.663
   cr: 155493.663
   mass_fl: 510
@@ -41,9 +44,9 @@ lat_controller_conf {
   matrix_q: 0.0
   matrix_q: 1.0
   matrix_q: 0.0
-  reverse_matrix_q: 2.0
+  reverse_matrix_q: 1.5
   reverse_matrix_q: 0
-  reverse_matrix_q: 5
+  reverse_matrix_q: 3
   reverse_matrix_q: 0
   cutoff_freq: 10
   mean_filter_window_size: 5
@@ -227,7 +230,7 @@ lon_controller_conf {
   ts: 0.01
   speed_controller_input_limit: 2.0
   station_error_limit: 2.0
-  preview_window: 10
+  preview_window: 5
   standstill_acceleration: -2.0
   mean_filter_window_size : 1
   station_pid_conf {
