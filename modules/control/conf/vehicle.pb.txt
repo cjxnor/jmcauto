@@ -49,8 +49,8 @@ lat_controller_conf {
   reverse_matrix_q: 3
   reverse_matrix_q: 0
   cutoff_freq: 10
-  mean_filter_window_size: 5
-  max_iteration:2000
+  mean_filter_window_size: 15
+  max_iteration:3000
   max_lateral_acceleration: 2.5
   enable_reverse_leadlag_compensation: false
   enable_look_ahead_back_control:false

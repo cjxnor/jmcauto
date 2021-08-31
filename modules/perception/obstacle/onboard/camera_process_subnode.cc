@@ -176,6 +176,9 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
   // }
   PERF_BLOCK_END("CameraProcessSubnode_detector_");
 
+  jmc_tracker_->Associate(img, timestamp, &objects);
+  PERF_BLOCK_END("CameraProcessSubnode_jmc_tracker_");
+
   //20210416 add - Get car to world trans
   const double query_time = message.header.stamp.toSec();
   ros::Time query_stamp(query_time);
@@ -272,13 +275,11 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
       }*/
     
     }
-    //RemoveObj(objects);
+    RemoveObj(objects);
+
     transformer_->SetExtrinsics(camera_to_world_);
     transformer_->Transform(&objects);
     PERF_BLOCK_END("CameraProcessSubnode_transformer_");
-
-    jmc_tracker_->Associate(img, timestamp, &objects);
-    PERF_BLOCK_END("CameraProcessSubnode_jmc_tracker_");
 
     tracker_->Associate(img, timestamp, &objects);
     PERF_BLOCK_END("CameraProcessSubnode_tracker_");
@@ -308,10 +309,10 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
     x_max = objects[i]-> lower_right.x();
     y_max = objects[i]-> lower_right.y();
     cv::rectangle(result_vis,cvPoint(x_min,y_min),cvPoint(x_max,y_max),cv::Scalar(0,255,255),1,1,0);
-    cv::putText(result_vis,GetObjectName(objects[i]->type),cvPoint(x_min,y_min),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
+    //cv::putText(result_vis,GetObjectName(objects[i]->type),cvPoint(x_min,y_min),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
     //cv::putText(result_vis,std::to_string(objects[i]->upper_left.y()),cvPoint(x_min,y_min),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
     //cv::putText(result_vis,"y:"+std::to_string(converter_->get_real_distance_y(i)),cvPoint(x_min,y_min),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
-    //cv::putText(result_vis,"x:"+std::to_string(converter_->get_real_distance_x(i)),cvPoint(x_min,y_max),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
+    cv::putText(result_vis,"x:"+std::to_string(converter_->get_real_distance_x(i)),cvPoint(x_min,y_max),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
   }
   cv::string out_path;
   out_path = "test_result/result_vis_"+std::to_string(count)+".jpg";
@@ -330,7 +331,7 @@ void CameraProcessSubnode::RemoveObj(std::vector<std::shared_ptr<VisualObject>> 
   int i = 0;
   for(obj = objects.begin();obj != objects.end();){
     if(objects[i] -> center.y() >= 20
-     || objects[i] -> center.x() >= 3.5 || objects[i] -> center.x() <= -4){
+     /*|| objects[i] -> center.x() >= 3.5 */|| objects[i] -> center.x() <= -4){
       obj = objects.erase(obj);
       ADEBUG << "Remove 1 object! Size of objects is"<<objects.size() ;
     }
