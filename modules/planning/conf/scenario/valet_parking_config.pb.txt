@@ -91,10 +91,10 @@ stage_config: {
     task_type: OPEN_SPACE_TRAJECTORY_PARTITION
     open_space_trajectory_partition_config {
       heading_offset_to_midpoint: 0.1
-      lateral_offset_to_midpoint: 0.1
+      lateral_offset_to_midpoint: 0.2
       longitudinal_offset_to_midpoint: 0.2
       vehicle_box_iou_threshold_to_midpoint: 0.3
-      linear_velocity_threshold_on_ego: 0.5
+      linear_velocity_threshold_on_ego: 0.001
     }
   }
   task_config: {

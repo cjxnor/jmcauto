@@ -284,10 +284,10 @@ default_task_config: {
           delta_t: 0.2
         }
         delta_t: 0.5
-        is_near_destination_threshold: 0.02
+        is_near_destination_threshold: 0.1
         enable_check_parallel_trajectory: false
         enable_linear_interpolation: false
-        is_near_destination_theta_threshold: 0.003
+        is_near_destination_theta_threshold: 0.03
       }
     }
   }
@@ -314,7 +314,7 @@ default_task_config: {
   task_type: OPEN_SPACE_ROI_DECIDER
   open_space_roi_decider_config {
     roi_longitudinal_range_start: 12
-    roi_longitudinal_range_end: 8.5
+    roi_longitudinal_range_end: 8.6
     parking_start_range: 20.0
     parking_inwards: false
     enable_perception_obstacles: true
