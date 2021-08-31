@@ -31,7 +31,7 @@ class ImageCreator():
     def __init__(self):
         self.bridge = CvBridge()
         rospy.init_node('listener_long')
-        self.image_sub = rospy.Subscriber("/cam_long/image_raw",Image, self.callback)
+        self.image_sub = rospy.Subscriber("/usb_cam/image_raw",Image, self.callback)
         rospy.spin()
 
 
