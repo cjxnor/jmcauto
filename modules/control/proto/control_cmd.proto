@@ -117,7 +117,7 @@ message SimpleLateralDebug {
 // time derivative of lateral error rate, in m/s^2
   optional double lateral_acceleration = 20;
   // second time derivative of lateral error rate, in m/s^3
-  optional double lateral_jerk = 21;
+ // optional double lateral_jerk = 21;
   optional double ref_heading_rate = 22;
   optional double heading_rate = 23;
 
@@ -129,9 +129,9 @@ message SimpleLateralDebug {
 
   // heading_jerk, as known as yaw jerk, is the second time derivative of
   // heading rate, in rad/s^3
-  optional double ref_heading_jerk = 27;
-  optional double heading_jerk = 28;
-  optional double heading_error_jerk = 29;
+ // optional double ref_heading_jerk = 27;
+  //optional double heading_jerk = 28;
+  //optional double heading_error_jerk = 29;
 
   // modified lateral_error and heading_error with look-ahead or look-back
   // station, as the feedback term for control usage
@@ -152,6 +152,8 @@ message SimpleLateralDebug {
   optional double heading_compensation = 41 ;
   optional double steering_angle_cmd = 42 ;
   optional jmc_auto.canbus.Chassis.GearPosition gear_location = 43;
+  optional double match_x =44 ;//--------- 匹配点的x坐标
+  optional double match_y = 45;//--------- 匹配点的y坐标
 }
 message InputDebug {
   optional jmc_auto.common.Header localization_header = 1;

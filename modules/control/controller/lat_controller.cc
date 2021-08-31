@@ -83,6 +83,8 @@ LatController::LatController() : name_("LQR-based Lateral Controller") {
              "steer_angle_feedback,"
              "steering_position,"
              "v,"
+             "match_x,"
+             "match_y,"
              "\r\n");
     fflush(steer_log_file_);
   }
@@ -476,7 +478,7 @@ void LatController::ProcessLogs(const SimpleLateralDebug *debug,
                                 const canbus::Chassis *chassis) {
   fprintf(steer_log_file_,
           "%.6f , %.6f , %.6f , %.6f , %.6f , %.6f , %.6f , %d ," 
-         " %.6f , %.6f , %.6f , %.6f , %.6f , %.6f , %.6f , %.6f ,\r\n",
+         " %.6f , %.6f , %.6f , %.6f , %.6f , %.6f , %.6f , %.6f ,%.6f,%.6f,\r\n",
           debug->lateral_error() , debug->heading_error(),
           debug->x_error() , debug->y_error(),
           debug->theta_error(),debug->steering_angle_cmd(),
@@ -488,7 +490,8 @@ void LatController::ProcessLogs(const SimpleLateralDebug *debug,
           debug->steering_angle_heading_rate_contribution(),
           debug->steering_angle_feedback(),
           chassis->steering_percentage(),
-          VehicleStateProvider::instance()->linear_velocity());
+          VehicleStateProvider::instance()->linear_velocity(),
+          debug->match_x(),debug->match_y());
   return ;
   //ADEBUG << "Steer_Control_Detail: " << log_str;
 }
@@ -621,6 +624,8 @@ void LatController::ComputeLateralErrors(
     ADEBUG << "nearest point heading error" << debug->theta_error();
     debug->set_x_error(x - match_nearest_point.x());
     debug->set_y_error(y - match_nearest_point.y());
+    debug->set_match_x(match_nearest_point.x());
+    debug->set_match_y(match_nearest_point.y());
     
     ADEBUG << "target point " << target_point.ShortDebugString() ;
     ADEBUG << "x,y " << x << " , " << y ; 
