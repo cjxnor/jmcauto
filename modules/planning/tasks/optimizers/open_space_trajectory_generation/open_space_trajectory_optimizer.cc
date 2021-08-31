@@ -79,8 +79,8 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
   }
 
   // Initiate initial states
-  stitching_trajectory_ = stitching_trajectory;
-
+//  stitching_trajectory_ = stitching_trajectory;
+//ADEBUG << "First IS:" << is_first_;
     //NEW ADD
   auto* previous_frame = FrameHistory::Instance()->Latest();
   if(previous_frame == nullptr){
@@ -94,7 +94,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
   const auto start_timestamp = std::chrono::system_clock::now();
 
   // Initiate initial states
-//  stitching_trajectory_ = stitching_trajectory;
+  stitching_trajectory_ = stitching_trajectory;
 
   // Init trajectory point is the stitching point from last trajectory
   const common::TrajectoryPoint trajectory_stitching_point =
@@ -104,8 +104,8 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
 //    is_first_ = true;
 //  }
 
-//  if(previous_frame->check_end()
-  if(previous_frame->open_space_info().fallback_flag() && !is_first_){
+  if(previous_frame->check_end() && !is_first_){
+//  if(previous_frame->open_space_info().fallback_flag() && !is_first_){
      int current_indix = 0;
      current_indix = previous_frame->current_partitioned().first;
      current_partition_.second = false;
@@ -124,12 +124,19 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
      Eigen::MatrixXd dual_n_result_d;
      LoadHybridAstarResultInEigen(&partition_trajectories_[current_indix], &xW, &uW);
 
-     const double init_steer = trajectory_stitching_point.steer();
-     const double init_a = trajectory_stitching_point.a();
+//     const double init_steer = trajectory_stitching_point.steer();
+//     const double init_a = trajectory_stitching_point.a();
+     double init_v = 0.0;
      Eigen::MatrixXd last_time_u(2, 1);
-     last_time_u << init_steer, init_a;
-
-     const double init_v = trajectory_stitching_point.v();
+      if (current_indix == 0) {
+        const double init_steer = trajectory_stitching_point.steer();
+        const double init_a = trajectory_stitching_point.a();
+        last_time_u << init_steer, init_a;
+        init_v = trajectory_stitching_point.v();
+      } else {
+        last_time_u << 0.0, 0.0;
+        init_v = 0.0;
+      }
      if (!GenerateDecoupledTraj(
            xW, last_time_u(1, 0), init_v, obstacles_vertices_vec,
             &state_result_d, &control_result_d,
@@ -140,14 +147,14 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
               ErrorCode::PLANNING_ERROR,
               "iterative anchoring smoothing problem failed to solve");
      }
-  //   if (!GenerateDistanceApproachTraj(
-  //                xW, uW, XYbounds, obstacles_edges_num, obstacles_A, obstacles_b,
-  //                obstacles_vertices_vec, last_time_u, init_v, &state_result_d,
-  //                &control_result_d, &time_result_d, &l_warm_u, &n_warm_u,
-  //                &dual_l_result_d, &dual_n_result_d)) {
-  //      return Status(ErrorCode::PLANNING_ERROR,
-  //                  "distance approach smoothing problem failed to solve");
-  //   }
+//     if (!GenerateDistanceApproachTraj(
+//                  xW, uW, XYbounds, obstacles_edges_num, obstacles_A, obstacles_b,
+//                  obstacles_vertices_vec, last_time_u, init_v, &state_result_d,
+//                  &control_result_d, &time_result_d, &l_warm_u, &n_warm_u,
+//                  &dual_l_result_d, &dual_n_result_d)) {
+//        return Status(ErrorCode::PLANNING_ERROR,
+//                    "distance approach smoothing problem failed to solve");
+//     }
      
      // record debug info
      if (FLAGS_enable_record_debug) {
@@ -666,7 +673,7 @@ void OpenSpaceTrajectoryOptimizer::LoadTrajectory(
     // TODO(Jinyun): Evaluate how to set end states control input
     if (i == controls_size) {
       point.set_v(0.0);
-      point.set_steer(0.0);
+   //   point.set_steer(0.0);
       point.set_a(0.0);
     } else {
       point.set_steer(control_result(0, i));

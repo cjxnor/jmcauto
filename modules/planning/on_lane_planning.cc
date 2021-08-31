@@ -500,20 +500,20 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
 
   if (!status.ok()) {
     //解决泊出卡顿
-    //if(local_view_.pad_msg->appmode() == control::SUMMON_INPARKING && frame_->parking_out()){
-    if(summoning_){
-      ptr_trajectory_pb->CopyFrom(previous_frame->current_frame_planned_trajectory());
-      FillPlanningPb(start_timestamp, ptr_trajectory_pb);
-      frame_->set_current_frame_planned_trajectory(*ptr_trajectory_pb);
-        for (const auto& p : ptr_trajectory_pb->trajectory_point()) {
-         ADEBUG << p.DebugString();
-         }
+//    if(local_view_.pad_msg->appmode() == control::SUMMON_INPARKING && frame_->parking_out()){
+   //   if(summoning_){
+//      ptr_trajectory_pb->CopyFrom(previous_frame->current_frame_planned_trajectory());
+//      FillPlanningPb(start_timestamp, ptr_trajectory_pb);
+//      frame_->set_current_frame_planned_trajectory(*ptr_trajectory_pb);
+//        for (const auto& p : ptr_trajectory_pb->trajectory_point()) {
+//         ADEBUG << p.DebugString();
+//         }
 
-//      const uint32_t num = frame_->SequenceNum();
-//      FrameHistory::Instance()->Add(num, std::move(frame_));
-      ADEBUG << "Mode Change";
-      return;
-    }
+  //      const uint32_t num = frame_->SequenceNum();
+  //      FrameHistory::Instance()->Add(num, std::move(frame_));
+//      ADEBUG << "Mode Change";
+//      return;
+//    }
 
     status.Save(ptr_trajectory_pb->mutable_header()->mutable_status());
     AERROR << "Planning failed:" << status.ToString();
@@ -719,9 +719,10 @@ Status OnLanePlanning::Plan(
         last_publishable_trajectory_->Clear();
       }
       return Status(ErrorCode::PLANNING_ERROR, msg);
-    }else if(summoning_){
-      summoning_ = false;
     }
+//else if(summoning_){
+//      summoning_ = false;
+//    }
     // Store current frame stitched path for possible speed fallback in next
     // frames
     DiscretizedPath current_frame_planned_path;
