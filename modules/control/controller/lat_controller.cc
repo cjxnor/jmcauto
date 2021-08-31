@@ -711,7 +711,7 @@ void LatController::ComputeSteeringAngle(double & steering_angle_)
    steering_angle_ = chassis_->steering_percentage() + steering_angle_diff ;
    ADEBUG << "after chassis limited steering angle " << steering_angle_ ;
    //均值滤波
-   //steering_angle_ = lateral_error_filter_.Update(steering_angle_);
+  // steering_angle_ = mean_filter.Update(steering_angle_);
    //限制角度防止底盘执行超调
    steering_angle = common::math::Clamp(steering_angle_,-482.0,482.0) ;
    return ;   
