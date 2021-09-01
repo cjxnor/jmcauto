@@ -47,6 +47,12 @@ third_party/ros_aarch64/
 third_party/ros_x86_64/
 modules/ros/third_party/fast-rtps
 modules/dreamview/fronted/node_modules
+modules/map/AVP*
+modules/perception/model/yolo_camera_detector/lane2d_0627
+modules/perception/model/yolo_camera_detector/yolo3d_1128
+modules/perception/model/yolo_camera_detector/lane13d_0716
+*.run
+
 
 # Data
 data/prediction
@@ -76,7 +82,7 @@ py_proto
 
 # Data bag
 docs/demo_guide/*.bag
-modules/perception/data
+modules/perception/data/*test
 
 # Cmake file
 modules/perception/cuda_util/cmake_build
