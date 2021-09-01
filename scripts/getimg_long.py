@@ -16,8 +16,7 @@ else:
     path = fpath
 
 
-class ImageCreator():
-
+class ImageCreator:
     def callback(self, data):
         try:
             cv_image = self.bridge.imgmsg_to_cv2(data, "bgr8")
@@ -30,12 +29,12 @@ class ImageCreator():
 
     def __init__(self):
         self.bridge = CvBridge()
-        rospy.init_node('listener_long')
-        self.image_sub = rospy.Subscriber("/usb_cam/image_raw",Image, self.callback)
+        rospy.init_node("listener_long")
+        self.image_sub = rospy.Subscriber("/cam_long/image_raw", Image, self.callback)
         rospy.spin()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     try:
         ImageCreator()
     except rospy.ROSInterruptException:
