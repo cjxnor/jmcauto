@@ -76,6 +76,7 @@ py_proto
 
 # Data bag
 docs/demo_guide/*.bag
+modules/perception/data
 
 # Cmake file
 modules/perception/cuda_util/cmake_build
