@@ -428,8 +428,6 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
      // if(local_view_.pad_msg->appmode() == control::SUMMON_INPARKING){
        // frame_->set_parking_out(true);
      // }
-    }else if(local_view_.pad_msg->appmode() == control::SUMMON_INPARKING){
-       summoning_ = true;
     }else if(frame_->parking_out() &&
             (local_view_.pad_msg->appmode() == control::PARKING || local_view_.pad_msg->appmode() == control::PARKING_NOID)){
       frame_->set_parking_out(false);
@@ -438,6 +436,9 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
 //        && frame_->parking_out()){
 //        frame_->set_parking_out(false);
 //    }
+    if(local_view_.pad_msg->appmode() == control::SUMMON_INPARKING){
+       summoning_ = true;
+    }
     ADEBUG << "new pad_msg";
   }
   if(frame_->pad_rerouting() && newrouting && !failed_to_update_reference_line){
@@ -501,19 +502,19 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
   if (!status.ok()) {
     //解决泊出卡顿
 //    if(local_view_.pad_msg->appmode() == control::SUMMON_INPARKING && frame_->parking_out()){
-   //   if(summoning_){
-//      ptr_trajectory_pb->CopyFrom(previous_frame->current_frame_planned_trajectory());
-//      FillPlanningPb(start_timestamp, ptr_trajectory_pb);
-//      frame_->set_current_frame_planned_trajectory(*ptr_trajectory_pb);
+    if(summoning_){
+      ptr_trajectory_pb->CopyFrom(previous_frame->current_frame_planned_trajectory());
+      FillPlanningPb(start_timestamp, ptr_trajectory_pb);
+      frame_->set_current_frame_planned_trajectory(*ptr_trajectory_pb);
 //        for (const auto& p : ptr_trajectory_pb->trajectory_point()) {
 //         ADEBUG << p.DebugString();
 //         }
 
   //      const uint32_t num = frame_->SequenceNum();
   //      FrameHistory::Instance()->Add(num, std::move(frame_));
-//      ADEBUG << "Mode Change";
-//      return;
-//    }
+      ADEBUG << "Mode Change";
+      return;
+    }
 
     status.Save(ptr_trajectory_pb->mutable_header()->mutable_status());
     AERROR << "Planning failed:" << status.ToString();
@@ -720,9 +721,12 @@ Status OnLanePlanning::Plan(
       }
       return Status(ErrorCode::PLANNING_ERROR, msg);
     }
-//else if(summoning_){
-//      summoning_ = false;
-//    }
+
+    //行车轨迹正常,泊出部分完成
+    if(summoning_ && (best_ref_info->trajectory_type() == ADCTrajectory::NORMAL)){
+      ADEBUG << "泊出部分完成"; 
+      summoning_ = false;
+    }
     // Store current frame stitched path for possible speed fallback in next
     // frames
     DiscretizedPath current_frame_planned_path;
@@ -734,7 +738,7 @@ Status OnLanePlanning::Plan(
               std::back_inserter(current_frame_planned_path));
     frame_->set_current_frame_planned_path(current_frame_planned_path);
 
-    ptr_debug->MergeFrom(best_ref_info->debug());
+    //ptr_debug->MergeFrom(best_ref_info->debug());
     if (FLAGS_export_chart) {
       ExportOnLaneChart(best_ref_info->debug(), ptr_debug);
     } else {
