@@ -45,65 +45,57 @@ using jmc_auto::common::util::StrCat;
 
 using jmc_auto::common::time::Clock;
 using jmc_auto::common::PathPoint;
-namespace {
-
-std::string GetLogFileName() {
-  time_t raw_time;
-  char name_buffer[80];
-  std::time(&raw_time);
-  strftime(name_buffer, 80, "/tmp/steer_log_simple_optimal_%F_%H%M%S.csv",
-           localtime(&raw_time));
-  ADEBUG << "Log file name " << name_buffer ;
-  return std::string(name_buffer);
-}
-
-void WriteHeaders(std::ofstream &file_stream) {
-  ADEBUG << "WhiteHeaders" ;
-  file_stream << "lateral_error,"
-              << "heading_error,"
-              << "x_error,"
-              << "y_error,"
-              << "lateral_compensation,"
-              << "heading_compensation,"
-              << "steering_angle_cmd,"
-              << "steering_position,"
-              << "vp_point_distance,"
-              <<"steering_target_position_error,"
-              << std::endl;
-}
-}  // namespace
+ // namespace
 void PidStantlyController::ProcessLogs(const SimpleLateralDebug *debug,
                                 const canbus::Chassis *chassis) {
   // StrCat supports 9 arguments at most.
   ADEBUG << "Process log" ;
-  const std::string log_str = StrCat(
-      StrCat(debug->lateral_error(), ",", debug->heading_error(), ",",
-             debug->x_error(), ",",
-             debug->y_error(), ","),
-      StrCat(debug->lateral_compensation(), ",", debug->heading_compensation(), ",",
-             debug->steering_angle_cmd(), ",", debug->steering_position(), ","),
-      StrCat(debug->vp_point_distance(), ",",
-             debug->steering_target_position_error()));
-  if (FLAGS_enable_csv_debug) {
-    steer_log_file_ << log_str << std::endl;
-  }
+   fprintf(steer_log_file_,
+          "%.6f , %.6f , %.6f , %.6f , %.6f , %.6f , %.6f , " 
+         " %.6f , %.6f , %.6f ,\r\n",
+          debug->lateral_error() , debug->heading_error(),
+          debug->x_error() , debug->y_error(),
+          debug->lateral_compensation(), debug->heading_compensation(),
+          debug->steering_angle_cmd(), debug->steering_position(),
+          debug->vp_point_distance(),
+          debug->steering_target_position_error());
+
+  return ;
   //ADEBUG << "Steer_Control_Detail: " << log_str;
 }
 
 PidStantlyController::PidStantlyController() : name_("PidStantly Controller") {
-  if (FLAGS_enable_csv_debug) {
-    steer_log_file_.open(GetLogFileName());
-    if (steer_log_file_.is_open())
-    {
-      ADEBUG << "White log to csv " ;
-      steer_log_file_ << std::fixed;
-      steer_log_file_ << std::setprecision(6);
-      WriteHeaders(steer_log_file_);
-    }else
-    {
-      AERROR << "Fail to open file " << GetLogFileName() ;
-      FLAGS_enable_csv_debug = false ;
-    }
+if (FLAGS_enable_csv_debug) {
+  ADEBUG << "printf pidstantly csv log";
+  time_t raw_time;
+  char name_buffer[80];
+  std::time(&raw_time);
+  strftime(name_buffer, 80, "steer_log_pid_stantly_%F_%H%M%S.csv",
+           localtime(&raw_time));
+  steer_log_file_ = fopen(name_buffer,"w");
+  if (steer_log_file_ == nullptr)
+  {
+    AERROR << "Fail to open file:" << name_buffer ;
+    FLAGS_enable_csv_debug = false ; 
+  }else
+  {
+    ADEBUG << "steer_log_file not empty" ;
+   // steer_log_file_ << std::fixed;
+   // steer_log_file_ << std::setprecision(6);
+    fprintf(steer_log_file_,
+              "lateral_error,"
+              "heading_error,"
+              "x_error,"
+              "y_error,"
+              "lateral_compensation,"
+              "heading_compensation,"
+              "steering_angle_cmd,"
+              "steering_position,"
+              "vp_point_distance,"
+              "steering_target_position_error,"
+             "\r\n");
+    fflush(steer_log_file_);
+  }
   }
   AINFO << "Using " << name_;
 }
@@ -144,8 +136,12 @@ Status PidStantlyController::Init(const ControlConf *control_conf) {
 }
 
 void PidStantlyController::CloseLogFile() {
-  if (FLAGS_enable_csv_debug && steer_log_file_.is_open()) {
-    steer_log_file_.close();
+  if (FLAGS_enable_csv_debug ) {
+    if (steer_log_file_ != nullptr) 
+    {
+      fclose(steer_log_file_);
+      steer_log_file_ = nullptr;
+    }
   }
 }
 
@@ -174,7 +170,7 @@ Status PidStantlyController::ComputeControlCommand(
     //计算横向误差->方向盘角度
     double kp_v = 0 ;//--------------根据速度v实时调整比例系数
     kp_v = vehicle_state->linear_velocity() * kp ;
-    double v_ = ksoft + vehicle_state->linear_velocity();
+    //double v_ = ksoft + vehicle_state->linear_velocity();
     //v_ = std::max(v_, 0.01); //------防止v_为0
     //lateral_compensation = -std::atan2(kp_v*lateral_error/v_)*steer_transmission_ratio_*rad_to_deg;
     //if (vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE)
@@ -197,6 +193,8 @@ Status PidStantlyController::ComputeControlCommand(
     debug->set_ref_speed(vehicle_state->linear_velocity());
     debug->set_steering_target_position_error(steering_angle - chassis->steering_percentage()) ;//增加车轮目标位置和实际位置误差输出信息
     debug->set_steering_angle_cmd(steering_angle);
+    debug->set_lateral_compensation(lateral_compensation);
+    debug->set_heading_compensation(heading_compensation); 
     ADEBUG << "steering_position:" << debug->steering_position();
     ADEBUG << "steering_angle :" << steering_angle ;
     ProcessLogs(debug, chassis); 
@@ -258,8 +256,8 @@ void PidStantlyController::ComputeErrors(
     auto match_theta = match_nearest_point.theta();
     //1.计算预瞄位置
     common::math::Vec2d preview_position ;
-    preview_position.set_x(x + preview_distance*std::cos(driving_orientation));
-    preview_position.set_y(y + preview_distance*std::sin(driving_orientation));
+    preview_position.set_x(x + preview_distance*std::cos(theta));
+    preview_position.set_y(y + preview_distance*std::sin(theta));
     //2 找轨迹点中距离预瞄点最近的点
     const auto preview_point = trajectory_analyzer_.QueryMatchedPathPoint(preview_position.x(),preview_position.y());
     double preview_point_theta = preview_point.theta();
@@ -273,7 +271,7 @@ void PidStantlyController::ComputeErrors(
     lateral_error = -(preview_point.x() - preview_position.x())*std::sin(preview_point_theta)
                               + (preview_point.y() - preview_position.y())*std::cos(preview_point_theta);
     //4.计算航向误差
-    heading_error = common::math::NormalizeAngle(preview_point_theta-driving_orientation) ;
+    heading_error = common::math::NormalizeAngle(preview_point_theta-theta) ;
     //倒档下航向误差和横向误差相反
     if (vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE)
     {
@@ -288,7 +286,8 @@ void PidStantlyController::ComputeErrors(
     double x_error = x - match_nearest_point.x() ;
     double y_error = y - match_nearest_point.y() ;
     ADEBUG << "x_error y_error heading_error " << x_error << " "
-                                               << y_error ;
+                                               << y_error << " "
+                                               << theta - match_theta ;
                                            
     double vp_point_distance = std::sqrt(x_error*x_error + y_error*y_error) ;
     ADEBUG << "vp_point_distance " << vp_point_distance ;
@@ -301,6 +300,7 @@ void PidStantlyController::ComputeErrors(
     debug->set_curvature(preview_point.kappa());
     debug->set_ref_heading(preview_point_theta);
     debug->set_heading(driving_orientation);
+    debug->set_steering_target_position_error(theta - match_theta);
     return ;
  }
 
