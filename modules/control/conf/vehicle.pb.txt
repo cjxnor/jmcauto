@@ -30,7 +30,7 @@ pid_stantly_conf{
 lat_controller_conf {
   ts: 0.01
   preview_window: 120
-  parking_preview_window: 130
+  parking_preview_window: 120
   summon_preview_window: 10
   driving_preview_window: 10
   cf: 155493.663
