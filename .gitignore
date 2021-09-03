@@ -68,6 +68,7 @@ data/gpsbin
 modules/data/conf/task_info_template.pb.txt
 modules/tools/ota/update.ini
 modules/tools/ota/vehicle_info.pb.txt
+modules/dreamview/frontend/dist/assets/map_data~*
 *.bag
 *.csv
 
