@@ -6,7 +6,7 @@ package jmc_auto.hdmap;
 
 // This proto defines the format of an auxiliary file that helps to
 // define the speed limit on certain area of road.
-// JmcAuto can use this file to quickly fix speed problems on maps,
+// jmc_auto can use this file to quickly fix speed problems on maps,
 // instead of waiting for updating map data.
 message SpeedControl {
   optional string name = 1;

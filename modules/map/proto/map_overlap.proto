@@ -2,18 +2,16 @@ syntax = "proto2";
 
 package jmc_auto.hdmap;
 
+import "modules/common/proto/geometry.proto";
 import "modules/map/proto/map_id.proto";
 import "modules/map/proto/map_geometry.proto";
 
 message LaneOverlapInfo {
-  optional double start_s = 1;  //position (s-coordinate)
-  optional double end_s = 2;    //position (s-coordinate)
+  optional double start_s = 1;  // position (s-coordinate)
+  optional double end_s = 2;    // position (s-coordinate)
   optional bool is_merge = 3;
 
-  optional bool has_precedence = 4;
-  //自己添加，猜测
-  optional Id region_overlap_id = 5;
-
+  optional Id region_overlap_id = 4;
 }
 
 message SignalOverlapInfo {
@@ -23,9 +21,7 @@ message StopSignOverlapInfo {
 }
 
 message CrosswalkOverlapInfo {
-  //自己添加，猜测
   optional Id region_overlap_id = 1;
-
 }
 
 message JunctionOverlapInfo {
@@ -43,6 +39,30 @@ message SpeedBumpOverlapInfo {
 message ParkingSpaceOverlapInfo {
 }
 
+message PNCJunctionOverlapInfo {
+}
+
+message RegionOverlapInfo {
+  optional Id id = 1;
+  repeated Polygon polygon = 2;
+}
+
+message MarkPointOverlapInfo {
+}
+
+message RemarkOverlapInfo{
+}
+
+message MarkPolygonOverlapInfo{
+}
+
+message MarkLineOverlapInfo{
+}
+
+// by DiMai
+message LocationOverlapInfo{
+}
+
 // Information about one object in the overlap.
 message ObjectOverlapInfo {
   optional Id id = 1;
@@ -57,13 +77,13 @@ message ObjectOverlapInfo {
     ClearAreaOverlapInfo clear_area_overlap_info = 9;
     SpeedBumpOverlapInfo speed_bump_overlap_info = 10;
     ParkingSpaceOverlapInfo parking_space_overlap_info = 11;
+    PNCJunctionOverlapInfo pnc_junction_overlap_info = 12;
+    MarkPointOverlapInfo mark_point_overlap_info = 21;
+    RemarkOverlapInfo remark_overlap_info = 22;
+    MarkPolygonOverlapInfo mark_polygon_overlap_info = 23;
+    LocationOverlapInfo location_overlap_info = 24; // by DiMai
+    MarkLineOverlapInfo mark_line_overlap_info = 25;
   }
-}
-
-//自己添加，猜测
-message RegionOverlapInfo {
-  optional Id region_overlap_id = 1;
-  repeated Polygon polygon = 2;
 }
 
 // Here, the "overlap" includes any pair of objects on the map
@@ -74,7 +94,6 @@ message Overlap {
   // Information about one overlap, include all overlapped objects.
   repeated ObjectOverlapInfo object = 2;
 
-   //自己添加。测试
-  repeated RegionOverlapInfo region_overlap_info = 3;
-
+  repeated RegionOverlapInfo region_overlap = 3;
+  optional jmc_auto.common.PointENU point = 4; // by DiMai
 }

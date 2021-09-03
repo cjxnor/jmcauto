@@ -5,7 +5,8 @@ package jmc_auto.hdmap;
 import "modules/map/proto/map_id.proto";
 import "modules/map/proto/map_geometry.proto";
 
-// A stop sign is a traffic sign to notify drivers that they must stop before proceeding.
+// A stop sign is a traffic sign to notify drivers that they must stop before
+// proceeding.
 message StopSign {
 
   optional Id id = 1;
@@ -23,8 +24,4 @@ message StopSign {
     ALL_WAY = 5;
   };
   optional StopType type = 4;
-
-
-  // optional jmc_auto.common.PointENU location = 5;
-  // optional Id signal_id = 6;
 }

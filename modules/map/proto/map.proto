@@ -13,12 +13,26 @@ import "modules/map/proto/map_stop_sign.proto";
 import "modules/map/proto/map_yield_sign.proto";
 import "modules/map/proto/map_road.proto";
 import "modules/map/proto/map_parking_space.proto";
+import "modules/map/proto/map_pnc_junction.proto";
+import "modules/map/proto/map_mark_point.proto";
+import "modules/map/proto/map_remark.proto";
+import "modules/map/proto/map_mark_polygon.proto";
+import "modules/map/proto/map_mark_line.proto";
 
 // This message defines how we project the ellipsoidal Earth surface to a plane.
 message Projection {
   // PROJ.4 setting:
-  // "+proj=tmerc +lat_0={origin.lat} +lon_0={origin.lon} +k={scale_factor} +ellps=WGS84 +no_defs"
+  // "+proj=tmerc +lat_0={origin.lat} +lon_0={origin.lon} +k={scale_factor}
+  // +ellps=WGS84 +no_defs"
   optional string proj = 1;
+}
+
+// This message defines the offset for each plane in an opendrive file.
+message Offset {
+  optional double x = 1;
+  optional double y = 2;
+  optional double z = 3;
+  optional double hdg = 4;
 }
 
 message Header {
@@ -34,6 +48,7 @@ message Header {
   optional double right = 10;
   optional double bottom = 11;
   optional bytes vendor = 12;
+  optional Offset offset = 21;
 }
 
 message Map {
@@ -50,4 +65,9 @@ message Map {
   repeated SpeedBump speed_bump = 10;
   repeated Road road = 11;
   repeated ParkingSpace parking_space = 12;
+  repeated PNCJunction pnc_junction = 13;
+  repeated MarkPoint mark_point = 21;
+  repeated Remark remark = 22;
+  repeated MarkPolygon mark_polygon = 23;
+  repeated MarkLine mark_line = 24;
 }
