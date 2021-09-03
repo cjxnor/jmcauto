@@ -138,7 +138,7 @@ class PidStantlyController : public Controller {
   double steering_max_degree_ = 0.0;
 
   // for logging purpose
-  std::ofstream steer_log_file_;
+   FILE *steer_log_file_ = nullptr;
 
   const std::string name_;
 
