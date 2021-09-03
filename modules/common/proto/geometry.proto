@@ -60,3 +60,8 @@ message Quaternion {
 message Polygon {
   repeated Point3D point = 1;
 }
+message Size {
+  optional double length = 1;
+  optional double width = 2;
+  optional double height = 3;
+}
