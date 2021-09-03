@@ -151,7 +151,7 @@ void Control::OnTimer(const ros::TimerEvent &)
        control_command.set_pam_esp_stop_distance(0) ;
      }
 
-     last_chassis_steering_angle = control_command.steering_angle();
+     //last_chassis_steering_angle = control_command.steering_angle();
      ++pause_num ;
      ADEBUG << "pause_num " << pause_num ;
   }
@@ -185,8 +185,6 @@ void Control::OnTimer(const ros::TimerEvent &)
       control_command.set_pam_esp_stop_distance(0);
     }
     last_chassis_steering_angle = control_command.steering_angle() ;
-    
-    //SendCmd(&control_command);
     SendCmd(&control_command);
 }
 
