@@ -1,8 +1,8 @@
 JMC_AUTO_ROOT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )/.." && pwd )"
 
-if [ ! -e /jmcauto ]; then
-    sudo ln -sf ${JMC_AUTO_ROOT_DIR} /jmcauto
-fi
+#if [ ! -e /jmcauto ]; then
+#    sudo ln -sf ${JMC_AUTO_ROOT_DIR} /jmcauto
+#fi
 
 if [ -e /proc/sys/kernel ]; then
     echo "/jmcauto/data/core/core_%e.%p" | sudo tee /proc/sys/kernel/core_pattern > /dev/null
