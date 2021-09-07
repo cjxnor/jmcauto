@@ -59,12 +59,15 @@ LonController::LonController()
               "preview_station_error,"
               "speed_reference,"
               "speed_real,"
+              "speed_cmd,"
               "speed_error,"
               "speed_error_limited,"
               "preview_speed_reference,"
               "preview_speed_error,"
               "preview_acceleration_reference,"
               "match_acceleration_reference,"
+              "speed_controller_offset,"
+              "path_remain,"
               "is_full_stop,"
               "match_x,"
               "match_y,"
@@ -224,11 +227,15 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
   double speed_controller_offset = 0.0 ;
   speed_controller_offset = speed_pid_controller_.Control(speed_controller_input_limited, ts);
   AINFO << "speed_controller_offset = "<< speed_controller_offset ;
-//  double speed_cmd = std::fabs(speed_controller_offset + debug->speed_reference());
-
-//  double speed_cmd = std::fabs(speed_offset + debug->speed_reference());
 //   double speed_cmd = std::fabs( debug->speed_reference()); 
-   double speed_cmd = std::fabs(debug->preview_speed_reference());
+double speed_cmd = 0.0;
+if (FLAGS_enable_speed_station_preview){
+  speed_cmd = std::fabs(debug->preview_speed_reference());
+} else{
+  //speed_cmd = std::fabs( debug->speed_reference());
+  //speed_cmd = std::fabs(speed_offset + debug->speed_reference());
+  speed_cmd = std::fabs(speed_controller_offset + debug->speed_reference());
+}
   debug->set_is_full_stop(false);
   GetPathRemain(debug);
   ADEBUG << "path remain " << debug->path_remain() ;
@@ -322,7 +329,8 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
             "%.6f, %.6f, %.6f, %d, %.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,\r\n",
             debug->station_reference(), debug->current_station(), debug->station_error(),
             station_error_limited, debug->preview_station_error(),
-            debug->speed_reference(), debug->speed_real(), debug->speed_error(),
+            debug->speed_reference(), debug->speed_real(), 
+            speed_cmd, debug->speed_error(),
             speed_controller_input_limited, debug->preview_speed_reference(),
             debug->preview_speed_error(),
             debug->preview_acceleration_reference(), 
