@@ -22,7 +22,7 @@ pid_stantly_conf{
   lateral_pid_conf{
     integrator_enable: false
     integrator_saturation_level: 0.3
-    kp: 500
+    kp: 300
     ki: 0.0
     kd: 0.0
   }
@@ -44,7 +44,7 @@ lat_controller_conf {
   matrix_q: 0.0
   matrix_q: 1.0
   matrix_q: 0.0
-  reverse_matrix_q: 1.5
+  reverse_matrix_q: 1.3
   reverse_matrix_q: 0
   reverse_matrix_q: 3
   reverse_matrix_q: 0
