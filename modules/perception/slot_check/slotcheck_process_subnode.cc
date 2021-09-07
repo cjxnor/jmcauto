@@ -369,7 +369,7 @@ namespace jmc_auto
 
       //M2-使用TTE输出超声波内车位信息来进行地图车位匹配 & 非地图车位-在障碍物的隔壁存在可泊车车位(解决地图车位和真实车位匹配误差问题)
 
-      double bm2_x0 = bm2_x - 1;             //缩短AB点靠近车身的距离, 提高匹配的鲁棒性
+      double bm2_x0 = bm2_x - 1;             //缩短AB点靠近车身的距离, 提高地图匹配的鲁棒性
       Eigen::Vector3d bm2(bm2_x0, bm2_y, 0); //TTE ABCD match with map slot 0123 points. A-3, B-0, C-1, D-2
       Eigen::Vector3d M2_0;
       M2_0 = VehCoInvGeoCo(quaternion, bm2, vehpose);
@@ -379,7 +379,7 @@ namespace jmc_auto
       Eigen::Vector3d M2_3;
       M2_3 = VehCoInvGeoCo(quaternion, am2, vehpose);
 
-      double cm2_x = bm2_x + 5.5; //根据TTE给出AB点坐标点, 衍生换算CD坐标点
+      double cm2_x = bm2_x + 5.5; //根据TTE给出AB点坐标点, 衍生换算CD坐标点.非地图车位也复用该CD点坐标点
       double cm2_y = bm2_y;
       double dm2_x = am2_x + 5.5;
       double dm2_y = am2_y;
@@ -399,7 +399,7 @@ namespace jmc_auto
       M2[1] = M2_0[1] + (M2_3[1] - M2_0[1]) / 2;
       M2[2] = 0;
 
-      if (am2_x + am2_y + bm2_x + bm2_y != 0) //当车位坐标点AB非0,意味着存在超声波车位输出
+      if (am2_x + am2_y + bm2_x + bm2_y != 0) //当车位坐标点AB非0,意味着存在右侧超声波车位输出
       {
         ADEBUG << "M2 trigger Sucessfully";
         jmc_auto::common::PointENU mpoint;
@@ -484,23 +484,41 @@ namespace jmc_auto
             }
           }
         }
-        if (M ==false) //说明M2超声波识别车位未能匹配地图车位, 此时将该车为设置为VPA车位
+        Eigen::Vector3d bm22(bm2_x, bm2_y, 0); //计算非地图车位的坐标点, 以TTE原始输出AB点作为车位点,
+        Eigen::Vector3d M22_0;
+        M22_0 = VehCoInvGeoCo(quaternion, bm22, vehpose);
+
+        double Pre_bm2_x; //在此范围内定义
+        double Pre_bm2_y;
+        Eigen::Vector3d BM22(Pre_bm2_x, Pre_bm2_y, 0); //计算上一帧的B点世界坐标点
+        Eigen::Vector3d BM22_0;
+        BM22_0 = VehCoInvGeoCo(quaternion, BM22, vehpose);
+
+        double D1 = abs(M22_0[0] - BM22_0[0]); //用于判断B点是否移动变化, 得出是否为重复车位。
+
+        Eigen::Vector3d am22(am2_x, am2_y, 0);
+        Eigen::Vector3d M22_3;
+        M22_3 = VehCoInvGeoCo(quaternion, am22, vehpose);
+
+        double AB_Distance_1 = sqrt((M22_0[0] - M22_3[0]) * (M22_0[0] - M22_3[0]) + (M22_0[1] - M22_3[1]) * (M22_0[1] - M22_3[1]));
+
+        if (M == false && D1 > 3 && AB_Distance_1 < 4.5) //M2超声波识别车位未能匹配地图车位,设置为VPA车位. 避免相同非地图车位重复输出。垂直车位
         {
           slot.clear_polygon_v();
-          slot.mutable_id_v()->set_id("0_" + vpa_cout); //非地图车位ID编号 0_XX
-          vpa_cout++;                                   //自动加1
-          auto *point20 = slot.mutable_polygon_v()->add_point();//将超声波识别ABCD点世界坐标放入到输出车位中
-          point20->set_x(M2_0[1]);
-          point20->set_y(M2_0[2]);
+          slot.mutable_id_v()->set_id("USS Slot"); //非地图车位ID编号USS Slot
+          //vpa_cout++;
+          auto *point20 = slot.mutable_polygon_v()->add_point(); //将超声波识别ABCD点世界坐标放入到输出车位中
+          point20->set_x(M22_0[0]);
+          point20->set_y(M22_0[1]);
           auto *point21 = slot.mutable_polygon_v()->add_point();
-          point21->set_x(M2_2[1]);
-          point21->set_y(M2_2[2]);
+          point21->set_x(M2_1[0]);
+          point21->set_y(M2_1[1]);
           auto *point22 = slot.mutable_polygon_v()->add_point();
-          point22->set_x(M2_2[1]);
-          point22->set_y(M2_2[2]);
+          point22->set_x(M2_2[0]);
+          point22->set_y(M2_2[1]);
           auto *point23 = slot.mutable_polygon_v()->add_point();
-          point23->set_x(M2_3[1]);
-          point23->set_y(M2_3[2]);
+          point23->set_x(M22_3[0]);
+          point23->set_y(M22_3[1]);
           slot.set_slottype(ValidMapSlot::VPA);
           q1.push_back(slot);
           ADEBUG << "M2 VPA OK";
@@ -511,6 +529,8 @@ namespace jmc_auto
           }
         }
       }
+      Pre_bm2_x = bm2_x; //存储上一帧的USS车位的B点
+      Pre_bm2_y = bm2_y;
 
       //M3-采用TTE输出TTE融合车位信息来进行地图车位匹配
 
