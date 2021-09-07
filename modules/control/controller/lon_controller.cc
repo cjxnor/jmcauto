@@ -66,6 +66,14 @@ LonController::LonController()
               "preview_acceleration_reference,"
               "match_acceleration_reference,"
               "is_full_stop,"
+              "match_x,"
+              "match_y,"
+              "match_speed,"
+              "match_acceleration,"
+              "vehicle_x,"
+              "vehicle_y,"
+              "vehicle_speed,"
+              "vehicle_acceleration,"
               "\r\n");
       fflush(speed_log_file_);
     }
@@ -311,7 +319,7 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
   if (FLAGS_enable_csv_debug && speed_log_file_ != nullptr) {
     fprintf(speed_log_file_,
             "%.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f,"
-            "%.6f, %.6f, %.6f, %d,\r\n",
+            "%.6f, %.6f, %.6f, %d, %.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,\r\n",
             debug->station_reference(), debug->current_station(), debug->station_error(),
             station_error_limited, debug->preview_station_error(),
             debug->speed_reference(), debug->speed_real(), debug->speed_error(),
@@ -319,7 +327,9 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
             debug->preview_speed_error(),
             debug->preview_acceleration_reference(), 
             debug->match_acceleration_reference(),
-            debug->is_full_stop());
+            debug->is_full_stop(),debug->match_x(),debug->match_y(),debug->match_speed(),
+            debug->match_acceleration(),debug->vehicle_x(),debug->vehicle_y(),
+            debug->vehicle_speed(),debug->vehicle_acceleration());
   }
 
   return Status::OK();
@@ -386,6 +396,15 @@ void LonController::ComputeLongitudinalErrors(
   debug->set_current_station(s_matched);
   debug->set_preview_kappa(preview_point.path_point().kappa());
   debug->set_match_acceleration_reference(reference_point.a());
+  debug->set_match_x(reference_point.path_point().x());
+  debug->set_match_y(reference_point.path_point().y());
+  debug->set_match_speed(std::fabs(reference_point.v()));
+  debug->set_match_acceleration(reference_point.a());
+  debug->set_vehicle_x(VehicleStateProvider::instance()->x());
+  debug->set_vehicle_y(VehicleStateProvider::instance()->y());
+  debug->set_vehicle_speed(VehicleStateProvider::instance()->linear_velocity());
+  debug->set_vehicle_acceleration(VehicleStateProvider::instance()->linear_acceleration());
+
 }
 
 void LonController::SetDigitalFilter(double ts, double cutoff_freq,

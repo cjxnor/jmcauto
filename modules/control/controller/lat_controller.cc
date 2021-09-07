@@ -85,12 +85,41 @@ LatController::LatController() : name_("LQR-based Lateral Controller") {
              "v,"
              "match_x,"
              "match_y,"
+             "match_theta,"
+             "vehicle_x,"
+             "vehicle_y,"
+             "heading,"
              "\r\n");
     fflush(steer_log_file_);
   }
   }
   AINFO << "Using " << name_;
 }
+
+void LatController::ProcessLogs(const SimpleLateralDebug *debug,
+                                const canbus::Chassis *chassis) {
+  fprintf(steer_log_file_,
+         " %.6f , %.6f , %.6f , %.6f , %.6f , %.6f , %.6f , %d ," 
+         " %.6f , %.6f , %.6f , %.6f , %.6f , %.6f , %.6f , %.6f ,%.6f,%.6f,"
+         " %.6f , %.6f , %.6f , %.6f , \r\n",
+          debug->lateral_error() , debug->heading_error(),
+          debug->x_error() , debug->y_error(),
+          debug->theta_error(),debug->steering_angle_cmd(),
+          debug->curvature(),chassis->gear_location(),
+          debug->steering_angle_feedforward(),
+          debug->steering_angle_lateral_contribution(),
+          debug->steering_angle_lateral_rate_contribution(),
+          debug->steering_angle_heading_contribution(),
+          debug->steering_angle_heading_rate_contribution(),
+          debug->steering_angle_feedback(),
+          chassis->steering_percentage(),
+          VehicleStateProvider::instance()->linear_velocity(),
+          debug->match_x(),debug->match_y(),debug->match_theta()
+          debug->vehicle_x(),debug->vehicle_y(),debug->heading());
+  return ;
+  //ADEBUG << "Steer_Control_Detail: " << log_str;
+}
+
 void LatController::CloseLogFile() {
   if (FLAGS_enable_csv_debug ) {
     if (steer_log_file_ != nullptr) 
@@ -474,27 +503,7 @@ Status LatController::ComputeControlCommand(
 
 }
 
-void LatController::ProcessLogs(const SimpleLateralDebug *debug,
-                                const canbus::Chassis *chassis) {
-  fprintf(steer_log_file_,
-          "%.6f , %.6f , %.6f , %.6f , %.6f , %.6f , %.6f , %d ," 
-         " %.6f , %.6f , %.6f , %.6f , %.6f , %.6f , %.6f , %.6f ,%.6f,%.6f,\r\n",
-          debug->lateral_error() , debug->heading_error(),
-          debug->x_error() , debug->y_error(),
-          debug->theta_error(),debug->steering_angle_cmd(),
-          debug->curvature(),chassis->gear_location(),
-          debug->steering_angle_feedforward(),
-          debug->steering_angle_lateral_contribution(),
-          debug->steering_angle_lateral_rate_contribution(),
-          debug->steering_angle_heading_contribution(),
-          debug->steering_angle_heading_rate_contribution(),
-          debug->steering_angle_feedback(),
-          chassis->steering_percentage(),
-          VehicleStateProvider::instance()->linear_velocity(),
-          debug->match_x(),debug->match_y());
-  return ;
-  //ADEBUG << "Steer_Control_Detail: " << log_str;
-}
+
 
 Status LatController::Reset() {
   //steering_pid_controller_.Reset();
@@ -619,14 +628,20 @@ void LatController::ComputeLateralErrors(
     ADEBUG << "x_error y_error heading_error " << x - match_nearest_point.x() << " "
                                                << y - match_nearest_point.y() << " "
                                                << theta - match_theta ;
-
+    /***********debug信息输出***************/
+    //**********************************// 
     debug->set_theta_error(theta - match_theta);
     ADEBUG << "nearest point heading error" << debug->theta_error();
     debug->set_x_error(x - match_nearest_point.x());
     debug->set_y_error(y - match_nearest_point.y());
     debug->set_match_x(match_nearest_point.x());
     debug->set_match_y(match_nearest_point.y());
-    
+    debug->set match_theta(match_theta);
+    debug->set_vehicle_x(x);
+    debug->set_vehicle_y(y);
+    debug->set_heading(theta);
+    /*********************************/
+
     ADEBUG << "target point " << target_point.ShortDebugString() ;
     ADEBUG << "x,y " << x << " , " << y ; 
     double dx = x - target_point.path_point().x();
