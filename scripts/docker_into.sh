@@ -1,8 +1,8 @@
 JMC_AUTO_ROOT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )/.." && pwd )"
 
-if [ ! -e /jmcauto ]; then
-    sudo ln -sf ${JMC_AUTO_ROOT_DIR} /jmcauto
-fi
+#if [ ! -e /jmcauto ]; then
+#    sudo ln -sf ${JMC_AUTO_ROOT_DIR} /jmcauto
+#fi
 
 if [ -e /proc/sys/kernel ]; then
     echo "/jmcauto/data/core/core_%e.%p" | sudo tee /proc/sys/kernel/core_pattern > /dev/null
@@ -13,8 +13,6 @@ source ${JMC_AUTO_ROOT_DIR}/scripts/jmc_auto_base.sh
 function local_volumes() {
     volumes="-v $JMC_AUTO_ROOT_DIR:/jmcauto \
              -v $HOME/.cache:${DOCKER_HOME}/.cache \
-             -v $HOME/.Xauthority:${DOCKER_HOME}/.Xauthority \
-             -v $HOME/.Xauthority:/root/.Xauthority \
              -v /home/tmp:/home/tmp \
              -v /dev:/dev \
              -v /media:/media \
@@ -27,6 +25,13 @@ function local_volumes() {
     fi
     if [ -e $HOME/$JMC_AUTO_VOLUME ]; then
         volumes="${volumes} -v $HOME/$JMC_AUTO_VOLUME:${DOCKER_HOME}/$JMC_AUTO_VOLUME"
+    fi
+    if [ -e /data/home/$JMC_AUTO_VOLUME ]; then
+        volumes="${volumes} -v /data/home/$JMC_AUTO_VOLUME:${DOCKER_HOME}/$JMC_AUTO_VOLUME"
+    fi
+    if [ -e $HOME/.Xauthority ]; then
+        volumes="${volumes} -v $HOME/.Xauthority:${DOCKER_HOME}/.Xauthority \
+                            -v $HOME/.Xauthority:/root/.Xauthority"
     fi
     echo "${volumes}"
 }
