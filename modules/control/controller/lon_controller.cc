@@ -52,6 +52,7 @@ LonController::LonController()
     }
     if (speed_log_file_ != nullptr) {
       fprintf(speed_log_file_,
+              "timestramp,"
               "station_reference,"
               "current_station,"
               "station_error,"
@@ -66,9 +67,9 @@ LonController::LonController()
               "preview_speed_error,"
               "preview_acceleration_reference,"
               "match_acceleration_reference,"
+              "speed_offset,"
               "speed_controller_offset,"
               "path_remain,"
-              "is_full_stop,"
               "match_x,"
               "match_y,"
               "match_speed,"
@@ -77,6 +78,7 @@ LonController::LonController()
               "vehicle_y,"
               "vehicle_speed,"
               "vehicle_acceleration,"
+              "is_full_stop,"
               "\r\n");
       fflush(speed_log_file_);
     }
@@ -215,17 +217,28 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
    if(trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE){
      speed_offset = 0.0 ;
 }
-   if (FLAGS_enable_speed_station_preview ) {
-     speed_controller_input = speed_offset + debug->preview_speed_error();
+//   if (FLAGS_enable_speed_station_preview ) {
+//     speed_controller_input = speed_offset + debug->preview_speed_error();
+//   } else {
+//     speed_controller_input = speed_offset + debug->speed_error();
+//   }
+
+  if (FLAGS_enable_speed_station_preview ) {
+     speed_controller_input = debug->preview_speed_error();
    } else {
-     speed_controller_input = speed_offset + debug->speed_error();
+     speed_controller_input = debug->speed_error();
    }
    speed_controller_input_limited =
        common::math::Clamp(speed_controller_input, -speed_controller_input_limit,
                            speed_controller_input_limit);
   ADEBUG << "speed_controller_input_limited: "<< speed_controller_input_limited;
   double speed_controller_offset = 0.0 ;
-  speed_controller_offset = speed_pid_controller_.Control(speed_controller_input_limited, ts);
+  double acc_k = 0.2;
+
+  speed_controller_offset = speed_pid_controller_.Control(speed_controller_input_limited, ts)
+  - VehicleStateProvider::instance()->linear_acceleration() * acc_k;
+
+
   AINFO << "speed_controller_offset = "<< speed_controller_offset ;
 //   double speed_cmd = std::fabs( debug->speed_reference()); 
 double speed_cmd = 0.0;
@@ -323,21 +336,38 @@ if (FLAGS_enable_speed_station_preview){
   debug->set_speed_offset(speed_offset);
   debug->set_speed_real(chassis_->speed_mps());
 //output speedData
+  double current_control_time = Clock::NowInSeconds();
   if (FLAGS_enable_csv_debug && speed_log_file_ != nullptr) {
     fprintf(speed_log_file_,
-            "%.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f,"
-            "%.6f, %.6f, %.6f, %d, %.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,\r\n",
-            debug->station_reference(), debug->current_station(), debug->station_error(),
-            station_error_limited, debug->preview_station_error(),
-            debug->speed_reference(), debug->speed_real(), 
-            speed_cmd, debug->speed_error(),
-            speed_controller_input_limited, debug->preview_speed_reference(),
+            "%.6f,%.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f,"
+            "%.6f, %.6f, %.6f, %.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f, %.6f, %d , \r\n",
+	          current_control_time ,
+            debug->station_reference(), 
+            debug->current_station(), 
+            debug->station_error(),
+            station_error_limited, 
+            debug->preview_station_error(),
+            debug->speed_reference(), 
+            debug->speed_real(), 
+            speed_cmd, 
+            debug->speed_error(),
+            speed_controller_input_limited, 
+            debug->preview_speed_reference(),
             debug->preview_speed_error(),
             debug->preview_acceleration_reference(), 
             debug->match_acceleration_reference(),
-            debug->is_full_stop(),debug->match_x(),debug->match_y(),debug->match_speed(),
-            debug->match_acceleration(),debug->vehicle_x(),debug->vehicle_y(),
-            debug->vehicle_speed(),debug->vehicle_acceleration());
+            speed_offset, 
+            speed_controller_offset,
+            debug -> path_remain(), 
+            debug->match_x(),
+            debug->match_y(),
+            debug->match_speed(),
+            debug->match_acceleration(),
+            debug->vehicle_x(),
+            debug->vehicle_y(),
+            debug->vehicle_speed(),
+            debug->vehicle_acceleration(),
+            debug->is_full_stop());
   }
 
   return Status::OK();

@@ -446,6 +446,7 @@ void PathAssessmentDecider::TrimTailingOutLanePoints(
     path_point_decision.pop_back();
   }
   path_data->SetFrenetPath(std::move(frenet_path));
+  ADEBUG << "frenet_path.size():" << frenet_path.size();
   path_data->SetPathPointDecisionGuide(std::move(path_point_decision));
 }
 

@@ -67,6 +67,7 @@ LatController::LatController() : name_("LQR-based Lateral Controller") {
    // steer_log_file_ << std::fixed;
    // steer_log_file_ << std::setprecision(6);
     fprintf(steer_log_file_,
+	    "timestramp,"
             "lateral_error,"
              "heading_error,"
              "x_error,"
@@ -98,10 +99,12 @@ LatController::LatController() : name_("LQR-based Lateral Controller") {
 
 void LatController::ProcessLogs(const SimpleLateralDebug *debug,
                                 const canbus::Chassis *chassis) {
+  double current_control_time = Clock::NowInSeconds();
   fprintf(steer_log_file_,
-         " %.6f , %.6f , %.6f , %.6f , %.6f , %.6f , %.6f , %d ," 
+         "%.6f, %.6f , %.6f , %.6f , %.6f , %.6f , %.6f , %.6f , %d ," 
          " %.6f , %.6f , %.6f , %.6f , %.6f , %.6f , %.6f , %.6f ,%.6f,%.6f,"
          " %.6f , %.6f , %.6f , %.6f , \r\n",
+	  current_control_time ,
           debug->lateral_error() , debug->heading_error(),
           debug->x_error() , debug->y_error(),
           debug->theta_error(),debug->steering_angle_cmd(),
@@ -114,7 +117,7 @@ void LatController::ProcessLogs(const SimpleLateralDebug *debug,
           debug->steering_angle_feedback(),
           chassis->steering_percentage(),
           VehicleStateProvider::instance()->linear_velocity(),
-          debug->match_x(),debug->match_y(),debug->match_theta()
+          debug->match_x(),debug->match_y(),debug->match_theta(),
           debug->vehicle_x(),debug->vehicle_y(),debug->heading());
   return ;
   //ADEBUG << "Steer_Control_Detail: " << log_str;
@@ -230,6 +233,8 @@ Status LatController::Init(const ControlConf *control_conf) {
   matrix_state_ = Matrix::Zero(matrix_size, 1);
   matrix_k_ = Matrix::Zero(1, matrix_size);
   matrix_r_ = Matrix::Identity(1, 1);
+  matrix_r_(0,0) = 0.5 ;
+  ADEBUG << "matrix_r " << matrix_r_ ;
   matrix_q_ = Matrix::Zero(matrix_size, matrix_size);
   int q_param_size = control_conf_->lat_controller_conf().matrix_q_size();
 
@@ -297,6 +302,7 @@ Status LatController::ComputeControlCommand(
     ADEBUG << "summon mode" << debug->is_summon_mode();
     double steering_angle_feedback = 0.0 ;
     double steering_angle_feedforward = 0.0 ;
+    matrix_r_(0,0) = 0.5 ;
     if (planning_published_trajectory->decision().main_decision().has_parking())
     {
       preview_window_ = control_conf_->lat_controller_conf().parking_preview_window() ;
@@ -636,7 +642,7 @@ void LatController::ComputeLateralErrors(
     debug->set_y_error(y - match_nearest_point.y());
     debug->set_match_x(match_nearest_point.x());
     debug->set_match_y(match_nearest_point.y());
-    debug->set match_theta(match_theta);
+    debug->set_match_theta(match_theta);
     debug->set_vehicle_x(x);
     debug->set_vehicle_y(y);
     debug->set_heading(theta);

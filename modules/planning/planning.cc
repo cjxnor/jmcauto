@@ -322,7 +322,7 @@ void Planning::CheckParkingSpace(){
     local_view_.parkingspace_id = pad_msg_.parkingspace_info().id();
     ADEBUG << "APPMODE: " << pad_msg_.appmode() << " parking_ID: " << pad_msg_.parkingspace_info().id();
   }
-//  else if(pad_msg_.appmode() == control::PARKING_NOID && valid_slots_.has_SlotSum()){
+//  else if(pad_msg_.appmode() == control::PARKING_NOID && valid_slots_.has_slotsum()){
 //    bool update_parking = true;
 //    for(auto slot : valid_slots_.slotsum()){
 //      if(local_view_.parkingspace_id == slot.id_v().id()){
@@ -332,21 +332,21 @@ void Planning::CheckParkingSpace(){
 //          break;
 //        }
 //        update_parking = false;
-//        local_view_.pad_msg->mutable_parkingspace_info()->set_point_left_up(slot->polygon_v().point(0));
-//        local_view_.pad_msg->mutable_parkingspace_info()->set_point_left_down(slo->polygon_v().point(1));
-//        local_view_.pad_msg->mutable_parkingspace_info()->set_point_right_down(slot->polygon_v().point(2));
-//        local_view_.pad_msg->mutable_parkingspace_info()->set_point_right_up(slot->polygon_v().point(3));
+//        local_view_.pad_msg->mutable_parkingspace_info()->set_allocated_point_left_up(slot.polygon_v().point(0));
+//        local_view_.pad_msg->mutable_parkingspace_info()->set_allocated_point_left_down(slot.polygon_v().point(1));
+//        local_view_.pad_msg->mutable_parkingspace_info()->set_allocated_point_right_down(slot.polygon_v().point(2));
+//        local_view_.pad_msg->mutable_parkingspace_info()->set_allocated_point_right_up(slot.polygon_v().point(3));
 //        break;
 //      }
 //    }
 //    if(update_parking){
-//      auto size = valid_slots_.SlotSum_size();
-//      auto Slot = valid_slots_.SlotSum(size - 1);
+//      auto size = valid_slots_.slotsum_size();
+//      auto Slot = valid_slots_.slotsum(size - 1);
 //      local_view_.parkingspace_id = Slot.id_v().id();
-//      local_view_.pad_msg->mutable_parkingspace_info()->set_point_left_up(Slot.polygon_v().point(0));
-//      local_view_.pad_msg->mutable_parkingspace_info()->set_point_left_down(Slot.polygon_v().point(1));
-//      local_view_.pad_msg->mutable_parkingspace_info()->set_point_right_down(Slot.polygon_v().point(2));
-//      local_view_.pad_msg->mutable_parkingspace_info()->set_point_right_up(Slot.polygon_v().point(3));
+//      local_view_.pad_msg->mutable_parkingspace_info()->set_allocated_point_left_up(Slot.polygon_v().point(0));
+//      local_view_.pad_msg->mutable_parkingspace_info()->set_allocated_point_left_down(Slot.polygon_v().point(1));
+//      local_view_.pad_msg->mutable_parkingspace_info()->set_allocated_point_right_down(Slot.polygon_v().point(2));
+//      local_view_.pad_msg->mutable_parkingspace_info()->set_allocated_point_right_up(Slot.polygon_v().point(3));
 //    }
 //  }
 //  ParkingSpaceInfoConstPtr target_parking_spot_ptr;

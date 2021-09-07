@@ -243,9 +243,9 @@ lon_controller_conf {
   low_speed_pid_conf {
     integrator_enable: true
     integrator_saturation_level: 0.3
-    kp: 0.01
-    ki: 0.001
-    kd: 0.0
+    kp: 0.5
+    ki: 0.01
+    kd: 0.05
   }
   high_speed_pid_conf {
     integrator_enable: true
