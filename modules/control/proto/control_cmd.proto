@@ -92,6 +92,14 @@ message SimpleLongitudinalDebug {
   optional double match_acceleration_reference = 23 ;
   optional double speed_offset = 24 ;
   optional jmc_auto.canbus.Chassis.GearPosition gear_location = 25;
+  optional double match_acceleration = 26 ;
+  optional double match_speed = 27 ;
+  optional double match_x = 28 ;
+  optional double match_y = 29 ;
+  optional double vehicle_x = 30 ;
+  optional double vehicle_y = 31 ;
+  optional double vehicle_speed = 32 ;
+  optional double vehicle_acceleration = 33 ;
 }
 
 message SimpleLateralDebug {
@@ -154,6 +162,9 @@ message SimpleLateralDebug {
   optional jmc_auto.canbus.Chassis.GearPosition gear_location = 43;
   optional double match_x =44 ;//--------- 匹配点的x坐标
   optional double match_y = 45;//--------- 匹配点的y坐标
+  optional double vehicle_x = 46 ;//------ 车辆x坐标
+  optional double vehicle_y = 47 ;//------ 车辆y坐标
+  optional double match_theta = 48 ;//-----匹配点的航向角
 }
 message InputDebug {
   optional jmc_auto.common.Header localization_header = 1;
