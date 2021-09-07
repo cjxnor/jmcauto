@@ -90,6 +90,8 @@ class SlotCheckProcessSubnode : public Subnode
  Eigen::Vector3d M1_1;
  bool M = false; //true 说明存在M2有效地图车位压入vector数组内, 无需进行VPA存储。
  std::vector<std::string> OB_ID; //FRS检测障碍物落入地图车位ID合集
+ double Pre_bm2_x=0;//记录前一帧右侧USS车位的B点坐标
+ double Pre_bm2_y=0;
 };
 
 REGISTER_SUBNODE(SlotCheckProcessSubnode);

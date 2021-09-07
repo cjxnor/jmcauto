@@ -79,9 +79,11 @@ bool GeometryCameraConverter::Convert(
     }
 
     obj->distance = distance;
-    obj->center.x() = world_distance_x;
+    obj->center.x() = (world_distance_x_left + world_distance_x_right)/2;
     obj->center.y() = world_distance_y + 2.8;
     obj->center.z() = 0;
+    obj->width = world_distance_x_right - world_distance_x_left;
+    ADEBUG<<"obj_width:"<<obj->width;
     Eigen::Vector3f camera_ray = camera_model_.unproject(mass_center_pixel);
     DecideAngle(camera_ray, obj);
 
@@ -172,14 +174,14 @@ bool GeometryCameraConverter::ConvertSingle(
   focal_length_x = camera_model_.get_focal_length_x();  //from camera intrinsic calibration
   focal_length_y = camera_model_.get_focal_length_y();  //from camera intrinsic calibration
 
-  ground_point.x() = (lower_right.x() + upper_left.x())/2;
+  ground_point.x() = (upper_left.x()+lower_right.x())/2;
   ground_point.y() = lower_right.y();
 
-  top_point.x() = (lower_right.x() + upper_left.x())/2;
-  top_point.y() = upper_left.y();
-
   pixel_distance_x = ground_point.x() - 1920/2;
-  pixel_distance_y = ground_point.y() - 1080/2;
+  pixel_distance_x_left = upper_left.x() - 1920/2;
+  pixel_distance_x_right = lower_right.x() - 1920/2;
+
+  pixel_distance_y = lower_right.y() - 1080/2;
 
   //ADEBUG<<"ground_point.x:"<<ground_point.x()<<"ground_point.y:"<<ground_point.y();
   gamma_angle = atan(pixel_distance_y /focal_length_y);
@@ -188,16 +190,18 @@ bool GeometryCameraConverter::ConvertSingle(
   //ADEBUG<<"tan_beta:"<<tan(beta_angle);
   world_distance_y = camera_height/tan(beta_angle);
   
-  if(top_point.y() < 490){
-    world_distance_y = world_distance_y - 0.035*(490-top_point.y());
+  if(upper_left.y() < 490){
+    world_distance_y = world_distance_y - 0.035*(490-upper_left.y());
   }
-  
-  world_distance_x = (camera_height*pixel_distance_x*focal_length/focal_length_x)/(sin(beta_angle)*pow((pow(pixel_distance_y*focal_length/focal_length_y,2)+pow(focal_length,2)),0.5));
-  
-  real_distance_y.push_back(world_distance_y);
-  real_distance_x.push_back(world_distance_x);
+  //world_distance_x = (camera_height*pixel_distance_x*focal_length/focal_length_x)/(sin(beta_angle)*pow((pow(pixel_distance_y*focal_length/focal_length_y,2)+pow(focal_length,2)),0.5));
+  world_distance_x_left = (camera_height*pixel_distance_x_left*focal_length/focal_length_x)/(sin(beta_angle)*pow((pow(pixel_distance_y*focal_length/focal_length_y,2)+pow(focal_length,2)),0.5));
+  world_distance_x_right = (camera_height*pixel_distance_x_right*focal_length/focal_length_x)/(sin(beta_angle)*pow((pow(pixel_distance_y*focal_length/focal_length_y,2)+pow(focal_length,2)),0.5));
 
-  ADEBUG<< "real_distance_x:" << world_distance_x<< "real_distance_y:" << world_distance_y;
+  real_distance_y.push_back(world_distance_y);
+  //real_distance_x.push_back(world_distance_x);
+  real_distance_x.push_back(world_distance_x_right - world_distance_x_left);
+
+  //ADEBUG<< "real_distance_x:" << world_distance_x<< "real_distance_y:" << world_distance_y;
   //*distance = pow(pow(world_distance_x,2) + pow(world_distance_y,2),0.5);
   //20210401
   

@@ -247,16 +247,20 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
       if(obj->center.x()>1){
         obj->direction = Eigen::Vector3f(-1.0, 0.0, 0.0);
         obj->theta = 3.1416;
-        obj->center.x() = obj->center.x()+(0.5*(obj->length/2));//+(0.05*obj->center.y());
-        obj->center.y() = obj->center.y();
+        obj->length = obj->width;
+        obj->width = 1.5;
+        obj->center.x() = obj->center.x()+(0.05*obj->center.y());
+        obj->center.y() = obj->center.y()+(obj->width)/2;
         obj->center.z() = obj->height/2;
       }
       //obj on the left,heading right
       if(obj->center.x()<-3){
         obj->direction = Eigen::Vector3f(1.0, 0.0, 0.0);
         obj->theta = 0;
-        obj->center.x() = obj->center.x()-(obj->length/2)+(0.05*obj->center.y());
-        obj->center.y() = obj->center.y();
+        obj->length = obj->width;
+        obj->width = 1.5;
+        obj->center.x() = obj->center.x()+(0.05*obj->center.y());
+        obj->center.y() = obj->center.y()+(obj->width)/2;
         obj->center.z() = obj->height/2;
       }
       //obj on the road,heading front
@@ -275,7 +279,7 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
       }*/
     
     }
-    RemoveObj(objects);
+    //RemoveObj(objects);
 
     transformer_->SetExtrinsics(camera_to_world_);
     transformer_->Transform(&objects);
@@ -310,7 +314,7 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
     y_max = objects[i]-> lower_right.y();
     cv::rectangle(result_vis,cvPoint(x_min,y_min),cvPoint(x_max,y_max),cv::Scalar(0,255,255),1,1,0);
     //cv::putText(result_vis,GetObjectName(objects[i]->type),cvPoint(x_min,y_min),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
-    //cv::putText(result_vis,std::to_string(objects[i]->upper_left.y()),cvPoint(x_min,y_min),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
+    cv::putText(result_vis,std::to_string(objects[i]-> id),cvPoint(x_min,y_min),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
     //cv::putText(result_vis,"y:"+std::to_string(converter_->get_real_distance_y(i)),cvPoint(x_min,y_min),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
     cv::putText(result_vis,"x:"+std::to_string(converter_->get_real_distance_x(i)),cvPoint(x_min,y_max),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
   }
