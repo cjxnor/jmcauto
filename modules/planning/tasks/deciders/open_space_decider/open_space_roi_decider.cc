@@ -76,7 +76,7 @@ Status OpenSpaceRoiDecider::Process(Frame *frame) {
     //     routing_request.parking_info().has_parking_space_id()) {
     //   target_parking_spot_id_ =
     //       routing_request.parking_info().parking_space_id();
-//    target_parking_spot_id_ = frame->local_view().parkingspace_id;
+    target_parking_spot_id_ = frame->local_view().parkingspace_id;
     // } else {
     //   const std::string msg = "Failed to get parking space id from routing";
     //   AERROR << msg;
@@ -1526,18 +1526,38 @@ bool OpenSpaceRoiDecider::GetParkingSpot(Frame *const frame,
   //Vec2d right_top = target_parking_spot->polygon().points().at(1);
 
 // 晶众厂区地图停车位
-  // Vec2d left_top = target_parking_spot->polygon().points().at(0);
-  // Vec2d left_down = target_parking_spot->polygon().points().at(1);
-  // Vec2d right_down = target_parking_spot->polygon().points().at(2);
-  // Vec2d right_top = target_parking_spot->polygon().points().at(3);
-  Vec2d left_top(frame->local_view().pad_msg->parkingspace_info().point_left_up().x(),
-                 frame->local_view().pad_msg->parkingspace_info().point_left_up().y());
-  Vec2d left_down(frame->local_view().pad_msg->parkingspace_info().point_left_down().x(),
-                 frame->local_view().pad_msg->parkingspace_info().point_left_down().y());
-  Vec2d right_down(frame->local_view().pad_msg->parkingspace_info().point_right_down().x(),
-                 frame->local_view().pad_msg->parkingspace_info().point_right_down().y());
-  Vec2d right_top(frame->local_view().pad_msg->parkingspace_info().point_right_up().x(),
-                 frame->local_view().pad_msg->parkingspace_info().point_right_up().y());
+   Vec2d left_top;
+   Vec2d left_down;
+   Vec2d right_down;
+   Vec2d right_top;
+  if(frame->local_view().pad_msg->appmode() != 2){
+    left_top.set_x(frame->local_view().pad_msg->parkingspace_info().point_left_up().x());
+    left_top.set_y(frame->local_view().pad_msg->parkingspace_info().point_left_up().y());
+    left_down.set_x(frame->local_view().pad_msg->parkingspace_info().point_left_down().x());
+    left_down.set_y(frame->local_view().pad_msg->parkingspace_info().point_left_down().y());
+    right_down.set_x(frame->local_view().pad_msg->parkingspace_info().point_right_down().x());
+    right_down.set_y(frame->local_view().pad_msg->parkingspace_info().point_right_down().y());
+    right_top.set_x(frame->local_view().pad_msg->parkingspace_info().point_right_up().x());
+    right_top.set_y(frame->local_view().pad_msg->parkingspace_info().point_right_up().y());
+  }else{
+    for(auto slot : frame->local_view().valid_slots->slotsum()){
+      if(target_parking_spot_id_ == slot.id_v().id()){
+        left_top.set_x(slot.polygon_v().point(0).x());
+        left_top.set_y(slot.polygon_v().point(0).y());
+        left_down.set_x(slot.polygon_v().point(1).x());
+        left_down.set_y(slot.polygon_v().point(1).y());
+        right_down.set_x(slot.polygon_v().point(2).x());
+        right_down.set_y(slot.polygon_v().point(2).y());
+        right_top.set_x(slot.polygon_v().point(3).x());
+        right_top.set_y(slot.polygon_v().point(3).y());
+        //left_top(slot.polygon_v().point(0).x(), slot.polygon_v().point(0).y());
+        //left_down(slot.polygon_v().point(1).x(), slot.polygon_v().point(1).y());
+        //right_down(slot.polygon_v().point(2).x(), slot.polygon_v().point(2).y());
+        //right_top(slot.polygon_v().point(3).x(), slot.polygon_v().point(3).y());
+        break;
+      }
+    }
+  }
 
 
   std::array<Vec2d, 4> parking_vertices{left_top, left_down, right_down,
