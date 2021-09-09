@@ -233,7 +233,7 @@ Status LatController::Init(const ControlConf *control_conf) {
   matrix_state_ = Matrix::Zero(matrix_size, 1);
   matrix_k_ = Matrix::Zero(1, matrix_size);
   matrix_r_ = Matrix::Identity(1, 1);
-  matrix_r_(0,0) = 0.5 ;
+ // matrix_r_(0,0) = 0.5 ;
   ADEBUG << "matrix_r " << matrix_r_ ;
   matrix_q_ = Matrix::Zero(matrix_size, matrix_size);
   int q_param_size = control_conf_->lat_controller_conf().matrix_q_size();
@@ -302,7 +302,7 @@ Status LatController::ComputeControlCommand(
     ADEBUG << "summon mode" << debug->is_summon_mode();
     double steering_angle_feedback = 0.0 ;
     double steering_angle_feedforward = 0.0 ;
-    matrix_r_(0,0) = 0.5 ;
+    //matrix_r_(0,0) = 0.5 ;
     if (planning_published_trajectory->decision().main_decision().has_parking())
     {
       preview_window_ = control_conf_->lat_controller_conf().parking_preview_window() ;
