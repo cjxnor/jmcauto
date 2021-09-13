@@ -155,6 +155,8 @@ using TteContiRadarAdapter = Adapter<drivers::TteContiRadar>;
 using ValidSlotAdapter = Adapter<::jmc_auto::perception::MulvalidSlot>; 
 
 using RosImuAdapter = Adapter<sensor_msgs::Imu>;
+
+using InsAdapter = Adapter<drivers::gnss::Ins>;
 }  // namespace adapter
 }  // namespace common
 }  // namespace jmc_auto

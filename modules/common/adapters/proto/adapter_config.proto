@@ -76,6 +76,7 @@ message AdapterConfig {
     TTE_CONTI_RADAR = 68;
     ROS_IMU = 70;
     VALID_SLOT = 69;
+    INS = 71;
   }
   enum Mode {
     RECEIVE_ONLY = 0;
