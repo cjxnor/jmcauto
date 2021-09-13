@@ -97,4 +97,6 @@ DECLARE_string(ros_imu_topic);
 
 //for valid slot topic
 DECLARE_string(valid_slot_topic);
+
+DECLARE_string(ins_topic);
 #endif  // MODULES_COMMON_ADAPTERS_ADAPTER_GFLAGS_H_

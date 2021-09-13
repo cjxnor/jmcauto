@@ -158,4 +158,6 @@ DEFINE_string(ros_imu_topic, "/jmc_auto/imu", "imu topic name");
 DEFINE_string(valid_slot_topic, "/jmc_auto/slotcheck", "valid slot topic name");
 
 DEFINE_string(tte_conti_radar_topic, "/jmc_auto/sensor/tte_conti_radar", "tte_conti_radar topic name");
+
+DEFINE_string(ins_topic, "/jmc_auto/sensor/gnss/ins", "ins topic name");
 // DEFINE_string(ros_imu_topic, "/jmc_auto/imu", "imu topic name");
