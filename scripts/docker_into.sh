@@ -107,10 +107,16 @@ function docker_start(){
 
 function docker_into(){
 
+    if [[ -z ${DISPLAY} ]];then
+        display=":0"
+    else
+        display="${DISPLAY}"
+    fi
     info "Into..."
     xhost +local:root 1>/dev/null 2>&1
     docker exec \
     	-u $JMC_AUTO_VOLUME \
+	-e DISPLAY=$display \
     	-it ${JMC_AUTO_VOLUME} \
     	/bin/bash
 #    if [ $? -ne 0 ];then

@@ -82,10 +82,28 @@ bool Destination::CheckParkingSpotPreStop(
       // 晶众厂区地图停车位
   //     Vec2d left_bottom_point = target_parking_spot_ptr->polygon().points().at(1);
   //     Vec2d right_bottom_point = target_parking_spot_ptr->polygon().points().at(2);
-      Vec2d left_bottom_point(frame->local_view().pad_msg->parkingspace_info().point_left_down().x(),
-                 frame->local_view().pad_msg->parkingspace_info().point_left_up().y());
-      Vec2d right_bottom_point(frame->local_view().pad_msg->parkingspace_info().point_right_down().x(),
-                 frame->local_view().pad_msg->parkingspace_info().point_right_up().y());
+      Vec2d left_bottom_point;
+//      (frame->local_view().pad_msg->parkingspace_info().point_left_down().x(),
+//                 frame->local_view().pad_msg->parkingspace_info().point_left_up().y());
+      Vec2d right_bottom_point;
+//      (frame->local_view().pad_msg->parkingspace_info().point_right_down().x(),
+//                 frame->local_view().pad_msg->parkingspace_info().point_right_up().y());
+      if(frame->local_view().pad_msg->appmode() != 2){
+        left_bottom_point.set_x(frame->local_view().pad_msg->parkingspace_info().point_left_up().x());
+        left_bottom_point.set_y(frame->local_view().pad_msg->parkingspace_info().point_left_up().y());
+        right_bottom_point.set_x(frame->local_view().pad_msg->parkingspace_info().point_right_up().x());
+        right_bottom_point.set_y(frame->local_view().pad_msg->parkingspace_info().point_right_up().y());
+      }else{
+        for(auto slot : frame->local_view().valid_slots->slotsum()){
+          if(target_parking_spot_id_ == slot.id_v().id()){
+            left_bottom_point.set_x(slot.polygon_v().point(0).x());
+            left_bottom_point.set_y(slot.polygon_v().point(0).y());
+            right_bottom_point.set_x(slot.polygon_v().point(3).x());
+            right_bottom_point.set_y(slot.polygon_v().point(3).y());
+            break;
+      }
+    }
+  }
       // Vec2d left_bottom_point =
       //     target_parking_spot_ptr->polygon().points().at(1);
       // Vec2d right_bottom_point =
@@ -217,9 +235,9 @@ bool Destination::CheckADCStop(const Frame& frame) {
 
 bool Destination::CheckParkingValid(Frame *const frame)
 {
-  return true;
+//  return true;
 //  const auto &reference_line_info = frame.reference_line_info().front();
-  if(frame->local_view().pad_msg->appmode() != 1){
+  if(frame->local_view().pad_msg->appmode() == 4){
 //    count_ = 0;
     return true;
   }

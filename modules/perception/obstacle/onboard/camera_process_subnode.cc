@@ -279,7 +279,7 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
       }*/
     
     }
-    //RemoveObj(objects);
+    RemoveObj(objects);
 
     transformer_->SetExtrinsics(camera_to_world_);
     transformer_->Transform(&objects);
@@ -334,8 +334,8 @@ void CameraProcessSubnode::RemoveObj(std::vector<std::shared_ptr<VisualObject>> 
   std::vector<std::shared_ptr<VisualObject>>::iterator obj;
   int i = 0;
   for(obj = objects.begin();obj != objects.end();){
-    if(objects[i] -> center.y() >= 20
-     /*|| objects[i] -> center.x() >= 3.5 */|| objects[i] -> center.x() <= -4){
+    if(objects[i] -> center.y() >= 20 /*|| objects[i] -> center.x() >= 3.5 || objects[i] -> center.x() <= -4 */
+    ||objects[i] -> width <= 0 || objects[i] -> length <= 0){
       obj = objects.erase(obj);
       ADEBUG << "Remove 1 object! Size of objects is"<<objects.size() ;
     }
