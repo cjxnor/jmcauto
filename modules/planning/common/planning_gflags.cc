@@ -28,7 +28,7 @@ DEFINE_string(test_parkingspace_id,
 
 DEFINE_bool(planning_test_mode, false, "Enable planning test mode.");
 
-DEFINE_int32(planning_loop_rate, 20, "Loop rate for planning node");
+DEFINE_int32(planning_loop_rate, 10, "Loop rate for planning node");
 
 DEFINE_int32(history_max_record_num, 5,
              "the number of planning history frame to keep");
@@ -495,7 +495,7 @@ DEFINE_bool(enable_osqp_debug, false,
             "True to turn on OSQP verbose debug output in log.");
 
 DEFINE_bool(export_chart, false, "export chart in planning");
-DEFINE_bool(enable_record_debug, false,
+DEFINE_bool(enable_record_debug, true,
             "True to enable record debug info in chart format");
 
 DEFINE_double(
