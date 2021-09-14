@@ -29,10 +29,10 @@ pid_stantly_conf{
 }
 lat_controller_conf {
   ts: 0.01
-  preview_window: 120
+  preview_window: 10
   parking_preview_window: 120
   summon_preview_window: 10
-  driving_preview_window: 10
+  driving_preview_window: 20
   cf: 155493.663
   cr: 155493.663
   mass_fl: 510
@@ -40,13 +40,13 @@ lat_controller_conf {
   mass_rl: 410
   mass_rr: 410
   eps: 0.01
-  matrix_q: 0.5
+  matrix_q: 0.4
   matrix_q: 0.0
-  matrix_q: 1.0
+  matrix_q: 0.8
   matrix_q: 0.0
   reverse_matrix_q: 1.3
   reverse_matrix_q: 0
-  reverse_matrix_q: 3
+  reverse_matrix_q: 3.0
   reverse_matrix_q: 0
   cutoff_freq: 10
   mean_filter_window_size: 15
@@ -243,9 +243,9 @@ lon_controller_conf {
   low_speed_pid_conf {
     integrator_enable: true
     integrator_saturation_level: 0.3
-    kp: 0.01
-    ki: 0.001
-    kd: 0.0
+    kp: 0.5
+    ki: 0.02
+    kd: 0.02
   }
   high_speed_pid_conf {
     integrator_enable: true
