@@ -233,7 +233,7 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
                            speed_controller_input_limit);
   ADEBUG << "speed_controller_input_limited: "<< speed_controller_input_limited;
   double speed_controller_offset = 0.0 ;
-  double acc_k = 0.2;
+  double acc_k = 0.4;
 
   speed_controller_offset = speed_pid_controller_.Control(speed_controller_input_limited, ts)
   - VehicleStateProvider::instance()->linear_acceleration() * acc_k;
