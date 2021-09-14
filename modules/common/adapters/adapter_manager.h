@@ -319,6 +319,8 @@ class AdapterManager {
   //for valid slot
   REGISTER_ADAPTER(ValidSlot); 
 
+  REGISTER_ADAPTER(Ins); 
+
   DECLARE_SINGLETON(AdapterManager);
 };
 
