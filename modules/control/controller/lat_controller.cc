@@ -56,17 +56,17 @@ LatController::LatController() : name_("LQR-based Lateral Controller") {
   std::time(&raw_time);
   strftime(name_buffer, 80, "steer_log_%F_%H%M%S.csv",
            localtime(&raw_time));
-  steer_log_file_ = fopen(name_buffer,"w");
-  if (steer_log_file_ == nullptr)
+  steer_log_file = fopen(name_buffer,"w");
+  if (steer_log_file == nullptr)
   {
     AERROR << "Fail to open file:" << name_buffer ;
     FLAGS_enable_csv_debug = false ; 
   }else
   {
     ADEBUG << "steer_log_file not empty" ;
-   // steer_log_file_ << std::fixed;
-   // steer_log_file_ << std::setprecision(6);
-    fprintf(steer_log_file_,
+   // steer_log_file << std::fixed;
+   // steer_log_file << std::setprecision(6);
+    fprintf(steer_log_file,
 	    "timestramp,"
             "lateral_error,"
              "heading_error,"
@@ -91,7 +91,7 @@ LatController::LatController() : name_("LQR-based Lateral Controller") {
              "vehicle_y,"
              "heading,"
              "\r\n");
-    fflush(steer_log_file_);
+    fflush(steer_log_file);
   }
   }
   AINFO << "Using " << name_;
@@ -100,7 +100,7 @@ LatController::LatController() : name_("LQR-based Lateral Controller") {
 void LatController::ProcessLogs(const SimpleLateralDebug *debug,
                                 const canbus::Chassis *chassis) {
   double current_control_time = Clock::NowInSeconds();
-  fprintf(steer_log_file_,
+  fprintf(steer_log_file,
          "%.6f, %.6f , %.6f , %.6f , %.6f , %.6f , %.6f , %.6f , %d ," 
          " %.6f , %.6f , %.6f , %.6f , %.6f , %.6f , %.6f , %.6f ,%.6f,%.6f,"
          " %.6f , %.6f , %.6f , %.6f , \r\n",
@@ -125,10 +125,10 @@ void LatController::ProcessLogs(const SimpleLateralDebug *debug,
 
 void LatController::CloseLogFile() {
   if (FLAGS_enable_csv_debug ) {
-    if (steer_log_file_ != nullptr) 
+    if (steer_log_file != nullptr) 
     {
-      fclose(steer_log_file_);
-      steer_log_file_ = nullptr;
+      fclose(steer_log_file);
+      steer_log_file = nullptr;
     }
   }
 }
@@ -169,7 +169,7 @@ bool LatController::LoadControlConf(const ControlConf *control_conf) {
   iz_ = lf_ * lf_ * mass_front + lr_ * lr_ * mass_rear;
   lqr_eps_ = control_conf->lat_controller_conf().eps();
   lqr_max_iteration_ = control_conf->lat_controller_conf().max_iteration();
-  minimum_speed_protection_ = control_conf->minimum_speed_protection();
+  minimum_speed_protection = control_conf->minimum_speed_protection();
   AINFO << "Load lat control conf file succeed!" ;
   return true;
 }
@@ -192,7 +192,7 @@ void LatController::InitializeFilters(const ControlConf *control_conf) {
   common::LpfCoefficients(
       ts_, control_conf->lat_controller_conf().cutoff_freq(), &den, &num);
   digital_filter_.set_coefficients(den, num);
-  lateral_error_filter_ = common::MeanFilter(
+  lateral_error_filter = common::MeanFilter(
       control_conf->lat_controller_conf().mean_filter_window_size());
   mean_filter = common::MeanFilter(
       control_conf->lat_controller_conf().mean_filter_window_size());
@@ -244,11 +244,11 @@ Status LatController::Init(const ControlConf *control_conf) {
   matrix_q_updated_ = matrix_q_;
   InitializeFilters(control_conf_);
   //PID初始化
-  lateral_pid_controller_.Init(control_conf_->lat_controller_conf().lateral_pid_conf());
+  lateral_pid_controller.Init(control_conf_->lat_controller_conf().lateral_pid_conf());
 //  auto &lat_controller_conf = control_conf->lat_controller_conf();
 //  LoadLatGainScheduler(lat_controller_conf);
 //  LoadSteerCalibrationTable(lat_controller_conf);
-//  steering_pid_controller_.Init(lat_controller_conf.steering_pid_conf()) ;
+//  steering_pid_controller.Init(lat_controller_conf.steering_pid_conf()) ;
 //  AINFO << "LAT PID coeff " << lat_controller_conf.steering_pid_conf().kp() ;
   LogInitParameters();
   AINFO << "Lat init succeed!";
@@ -272,12 +272,12 @@ void LatController::LoadLatGainScheduler(
     xy2.push_back(std::make_pair(scheduler.speed(), scheduler.ratio()));
   }
 
-  lat_err_interpolation_.reset(new Interpolation1D);
-  CHECK(lat_err_interpolation_->Init(xy1))
+  lat_err_interpolation.reset(new Interpolation1D);
+  CHECK(lat_err_interpolation->Init(xy1))
       << "Fail to load lateral error gain scheduler";
 
-  heading_err_interpolation_.reset(new Interpolation1D);
-  CHECK(heading_err_interpolation_->Init(xy2))
+  heading_err_interpolation.reset(new Interpolation1D);
+  CHECK(heading_err_interpolation->Init(xy2))
       << "Fail to load heading error gain scheduler";
   AINFO << "Load Lateral control gain scheduler succeed!";
 }
@@ -291,6 +291,7 @@ Status LatController::ComputeControlCommand(
     
     auto vehicle_state = VehicleStateProvider::instance() ;
     chassis_ = chassis;
+    trajectory_message = planning_published_trajectory ;
     trajectory_analyzer_ =
       std::move(TrajectoryAnalyzer(planning_published_trajectory)); 
     SimpleLateralDebug *debug = cmd->mutable_debug()->mutable_simple_lat_debug();
@@ -337,13 +338,13 @@ Status LatController::ComputeControlCommand(
         {
           matrix_a_(0,1) = 1.0 ;
           matrix_a_coeff_(0,2) = 0.0 ;
-          preview_window_ = 60 ;
+          //preview_window_ = 60 ;
           cf_ = control_conf_->lat_controller_conf().cf();
           cr_ = control_conf_->lat_controller_conf().cr();
           matrix_q_(0,0) = 1.0 ;
           matrix_q_(1,1) = 0.0 ;
-	  matrix_q_(2,2) = 2.0 ;
-	  matrix_q_(3,3) = 0.0 ;
+	        matrix_q_(2,2) = 2.0 ;
+	        matrix_q_(3,3) = 0.0 ;
           ADEBUG << "Q(0,0) " << matrix_q_(0, 0) ;
         }
       
@@ -361,10 +362,7 @@ Status LatController::ComputeControlCommand(
         //更新航向，倒车时要+pi
         UpdateDrivingOrientation();
         //更新X
-        double  x_start_time = Clock::NowInSeconds();
         UpdateState(debug);
-        double x_end_time = Clock::NowInSeconds();
-        ADEBUG << "x compute time " << (x_end_time - x_start_time) *1000 ;
 
         //更新A
         UpdateMatrix();
@@ -390,29 +388,28 @@ Status LatController::ComputeControlCommand(
         double lateral_error_angle_compensate = 0.0 ;
        // if (debug->is_parking_mode() && std::fabs(matrix_state_(0,0)) > 0.1 )
        // {
-       //   lateral_error_angle_compensate = lateral_pid_controller_.Control(matrix_state_(0,0),ts_);
+       //   lateral_error_angle_compensate = lateral_pid_controller.Control(matrix_state_(0,0),ts_);
        // }
 
         steering_angle = steering_angle_feedback + steering_angle_feedforward + lateral_error_angle_compensate ;
-       // TODO:判断切换档位次数
-       /*
-        ADEBUG << "gear_change_num1 " << gear_change_num ;
-        if (planning_published_trajectory->gear() != preGear)
-        {
-          ++gear_change_num ;
-          ADEBUG << "gear_change_num2" << gear_change_num ;
-        }
-        ADEBUG << "gear_change_num3 " << gear_change_num ;
-        
-        if(gear_change_num == 1 && vehicle_state->gear() ==canbus::Chassis::GEAR_REVERSE)
-        {
- 	        if(debug->curvature() < 0)
-           {
-	//            steering_angle =-482.0 ;
-              ADEBUG << "first R" ;
-           }
-        }
-        */
+       // TODO:判断切换档位次数,  第二段轨迹看情况是否需要左打死
+       
+        // ADEBUG << "gear_change_num1 " << gear_change_num ;
+        // if (planning_published_trajectory->gear() != preGear)
+        // {
+        //   ++gear_change_num ;
+        //   ADEBUG << "gear_change_num2" << gear_change_num ;
+        // }
+        // ADEBUG << "gear_change_num3 " << gear_change_num ;
+        // if(gear_change_num == 2 && vehicle_state->gear() ==canbus::Chassis::GEAR_DRIVE)
+        // {
+ 	      //   if(debug->curvature() > 0)
+        //    {
+	      //       steering_angle =482.0 ;
+        //       ADEBUG << "first D" ;
+        //    }
+        // }
+      
         ComputeSteeringAngle(steering_angle) ;
         preGear = planning_published_trajectory->gear() ;
         cmd->set_steering_angle(steering_angle) ;
@@ -420,6 +417,7 @@ Status LatController::ComputeControlCommand(
     }else if(debug->is_summon_mode())
     {
       ADEBUG << "SUMMON MODE" ;
+      gear_change_num = 0 ;
       //将轨迹点转化到质心
 //	preview_window_ = 60 ;
         trajectory_analyzer_.TrajectoryTransformToCOM(lr_);
@@ -481,7 +479,7 @@ Status LatController::ComputeControlCommand(
     {
         ADEBUG << "Driving Mode" ;
         //重置泊车第一端轨迹状态
-        //gear_change_num = 0 ;
+        gear_change_num = 0 ;
         debug->set_is_parking_mode(false) ;
         debug->set_is_summon_mode(false);
         //轨迹不转化到质心
@@ -562,7 +560,7 @@ Status LatController::ComputeControlCommand(
     debug->set_steering_angle_cmd(steering_angle);
   //debug->set_gear_location(canbus::Chassis::vehicle_state->gear());
   //输出csv日志
-    if (FLAGS_enable_csv_debug && steer_log_file_ != nullptr)
+    if (FLAGS_enable_csv_debug && steer_log_file != nullptr)
     {
       ProcessLogs(debug, chassis); 
     }
@@ -573,8 +571,8 @@ Status LatController::ComputeControlCommand(
 
 
 Status LatController::Reset() {
-  //steering_pid_controller_.Reset();
-  lateral_pid_controller_.Reset();
+  //steering_pid_controller.Reset();
+  lateral_pid_controller.Reset();
   return Status::OK();
 }
 //更新状态矩阵
@@ -625,14 +623,14 @@ void LatController::UpdateMatrix() {
     if (VehicleStateProvider::instance()->gear() ==
       canbus::Chassis::GEAR_REVERSE) {
     v = std::min(-VehicleStateProvider::instance()->linear_velocity(),
-                 -minimum_speed_protection_);
+                 -minimum_speed_protection);
     ADEBUG << "UpdateMatrix v= " << v ;
     matrix_a_(0, 2) = matrix_a_coeff_(0, 2) * v;
   } else {
     v = std::max(VehicleStateProvider::instance()->linear_velocity(),
-                 minimum_speed_protection_);
+                 minimum_speed_protection);
     matrix_a_(0, 2) = 0.0;
- //   v= minimum_speed_protection_ ;
+ //   v= minimum_speed_protection ;
   }
   matrix_a_(1, 1) = matrix_a_coeff_(1, 1) / v;
   matrix_a_(1, 3) = matrix_a_coeff_(1, 3) / v;
@@ -682,25 +680,30 @@ void LatController::ComputeLateralErrors(
    double heading_error = 0.0 ;
    double lateral_error = 0.0 ;
    double lateral_error_rate = 0.0 ;
-    //泊车时选取预瞄点为目标点
-    auto match_nearest_point = trajectory_analyzer.QueryMatchedPathPoint(x,y);
+    auto match_nearest_point = trajectory_analyzer.QueryMatchedPathPoint(x,y);//---离车辆当前位置最近点
     double match_theta = match_nearest_point.theta() ; 
-    auto target_point = trajectory_analyzer.QueryPreviewPointByPosition(x,y,preview_window_);
+    auto target_point = trajectory_analyzer.QueryPreviewPointByPosition(x,y,preview_window_);//预瞄点
     double target_point_theta = target_point.path_point().theta() ;
+
+    ADEBUG << "trajectory size " << trajectory_message->trajectory_point_size();
+    auto trajectory_last_point = trajectory_message->trajectory_point(
+                                            trajectory_message->trajectory_point_size()-1);
+    auto trajectory_last_point_theta = trajectory_last_point.path_point().theta(); 
     if (VehicleStateProvider::instance()->gear() == canbus::Chassis::GEAR_REVERSE)
     {
       target_point_theta = common::math::NormalizeAngle(target_point.path_point().theta() + M_PI );
       match_theta =common::math::NormalizeAngle(match_nearest_point.theta() + M_PI );
+      trajectory_last_point_theta = common::math::NormalizeAngle(trajectory_last_point_theta+ M_PI );
     }
-    ADEBUG << "x_error y_error heading_error " << x - match_nearest_point.x() << " "
-                                               << y - match_nearest_point.y() << " "
-                                               << theta - match_theta ;
+    ADEBUG << "x_error y_error heading_error " << x - trajectory_last_point.path_point().x() << " "
+                                               << y - trajectory_last_point.path_point().y() << " "
+                                               << theta - trajectory_last_point_theta ;
     /***********debug信息输出***************/
     //**********************************// 
-    debug->set_theta_error(theta - match_theta);
-    ADEBUG << "nearest point heading error" << debug->theta_error();
-    debug->set_x_error(x - match_nearest_point.x());
-    debug->set_y_error(y - match_nearest_point.y());
+
+    debug->set_theta_error(theta - match_theta);//-----距离轨迹最末点的航向误差
+    debug->set_x_error(x - trajectory_last_point.path_point().x());//--距离轨迹最末点的x误差
+    debug->set_y_error(y - trajectory_last_point.path_point().y());//--距离轨迹最末点的y误差
     debug->set_match_x(match_nearest_point.x());
     debug->set_match_y(match_nearest_point.y());
     debug->set_match_theta(match_theta);
@@ -711,14 +714,16 @@ void LatController::ComputeLateralErrors(
 
     ADEBUG << "target point " << target_point.ShortDebugString() ;
     ADEBUG << "x,y " << x << " , " << y ; 
-    double dx = x - target_point.path_point().x();
-    double dy = y - target_point.path_point().y();
-   // dx = debug->x_error();
-   // dy = debug->y_error() ;
+    //double dx = x - target_point.path_point().x();
+    //double dy = y - target_point.path_point().y();
+    double dx = x - match_nearest_point.x();//---------- 距离最近点的x误差
+    double dy = y - match_nearest_point.y() ;//--------- 距离最近点的y误差
     ADEBUG << "dx dy " << dx << " , " << dy ;
     //以目标点航向建立SL坐标系
-    double cos_theta = std::cos(target_point_theta);
-    double sin_theta = std::sin(target_point_theta);
+    //double cos_theta = std::cos(target_point_theta);
+    //double sin_theta = std::sin(target_point_theta);
+    double cos_theta = std::cos(match_theta);
+    double sin_theta = std::sin(match_theta);
     ADEBUG << "cos_theta " << cos_theta ;
     ADEBUG << "sin_theta " << sin_theta ;
     //横向误差，SL坐标系
