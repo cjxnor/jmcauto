@@ -180,8 +180,8 @@ namespace jmc_auto
           return ErrorCode::CANBUS_ERROR;
         }
         can_sender_->AddMessage(Pam0x270270::ID, pam_0x270_270_, false,6);
-        can_sender_->AddMessage(true,Debugextendedmode736::ID, debug_extended_mode_736_, false);
-        can_sender_->AddMessage(Debugparkingtype533::ID, debug_parkingtype_533_, false);
+        // can_sender_->AddMessage(true,Debugextendedmode736::ID, debug_extended_mode_736_, false);
+        // can_sender_->AddMessage(Debugparkingtype533::ID, debug_parkingtype_533_, false);
         //can_sender_->AddMessage(Pam0x271271::ID, pam_0x271_271_, false);
         //can_sender_->AddMessage(Pam0x272272::ID, pam_0x272_272_, false);
         // can_sender_->AddMessage(Mrr0x238238::ID, mrr_0x238_238_, false,6);
@@ -253,8 +253,7 @@ namespace jmc_auto
 
         // 3
         chassis_.set_engine_started(true);
-        /* ADD YOUR OWN CAR CHASSIS OPERATION
-  */			
+        /* ADD YOUR OWN CAR CHASSIS OPERATION*/			
 		AINFO<<"EPS_LKAControlStatus:"<<chassis_detail.cx75().eps_advanced_0x176_176().eps_lkacontrolstatus();
 		AINFO<<"ESP_VLC_Active:"<<chassis_detail.cx75().esp_vlc_0x223_223().esp_vlc_active();
 		AINFO<<"ESP_VLC_Available:"<<chassis_detail.cx75().esp_vlc_0x223_223().esp_vlc_available();
