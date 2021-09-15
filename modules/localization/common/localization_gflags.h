@@ -32,6 +32,7 @@ DECLARE_string(proj4_text);
 
 DECLARE_string(localization_config_file);
 DECLARE_string(rtk_adapter_config_file);
+DECLARE_string(rtk_m2_adapter_config_file);
 DECLARE_string(vins_adapter_config_file);
  DECLARE_string(msf_adapter_config_file);
  DECLARE_string(msf_visual_adapter_config_file);
