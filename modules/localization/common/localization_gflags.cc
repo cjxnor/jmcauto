@@ -35,6 +35,9 @@ DEFINE_string(localization_config_file,
 DEFINE_string(rtk_adapter_config_file,
               "modules/localization/conf/rtk_adapter.conf",
               "rtk adapter configuration");
+DEFINE_string(rtk_m2_adapter_config_file,
+              "modules/localization/conf/rtk_m2_adapter.conf",
+              "rtk adapter configuration");
 DEFINE_string(vins_adapter_config_file,
               "modules/localization/conf/vins_adapter.conf",
               "vins adapter configuration");

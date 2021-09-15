@@ -45,6 +45,7 @@ cc_library(
         "//modules/localization/proto:gnss_pnt_result_proto",
         "//modules/localization/proto:measure_proto",
         "//modules/localization/rtk:rtk_localization",
+        "//modules/localization/rtk_m2:rtk_m2_localization",
         "//modules/localization/vins:vins_localization",
 	"//modules/localization/pprtk:ppseven_rtk_localization",
    

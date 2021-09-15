@@ -24,6 +24,7 @@
 // #endif
 #include "modules/localization/rtk/rtk_localization.h"
 #include "modules/localization/vins/vins_localization.h"
+#include "modules/localization/rtk_m2/rtk_localization.h"
 
 namespace jmc_auto {
 namespace localization {
@@ -49,6 +50,10 @@ void Localization::RegisterLocalizationMethods() {
   localization_factory_.Register(
       LocalizationConfig::VINS,
       []() -> LocalizationBase* { return new VINSLocalization(); });
+
+  localization_factory_.Register(
+      LocalizationConfig::RTK,
+      []() -> LocalizationBase* { return new RTKM2Localization(); });
 
 }
 
