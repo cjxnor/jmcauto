@@ -599,11 +599,11 @@ void LatController::UpdateState(SimpleLateralDebug *debug) {
                          trajectory_analyzer_, debug);
   }
   // Reverse heading error if vehicle is going in reverse
-    if (vehicle_state->gear() ==
-        canbus::Chassis::GEAR_REVERSE) {
-     debug->set_heading_error(-debug->heading_error());
-      AINFO << "vehicle is going in reverse!" ;
-    }
+ //   if (vehicle_state->gear() ==
+ //       canbus::Chassis::GEAR_REVERSE) {
+ //    debug->set_heading_error(-debug->heading_error());
+ //     AINFO << "vehicle is going in reverse!" ;
+ //   }
 // State matrix update;
   // First four elements are fixed;
     matrix_state_(0, 0) = debug->lateral_error();
@@ -686,24 +686,24 @@ void LatController::ComputeLateralErrors(
     double target_point_theta = target_point.path_point().theta() ;
 
     ADEBUG << "trajectory size " << trajectory_message->trajectory_point_size();
-    auto trajectory_last_point = trajectory_message->trajectory_point(
-                                            trajectory_message->trajectory_point_size()-1);
-    auto trajectory_last_point_theta = trajectory_last_point.path_point().theta(); 
+   // auto trajectory_last_point = trajectory_message->trajectory_point(
+   //                                         trajectory_message->trajectory_point_size()-1);
+   // auto trajectory_last_point_theta = trajectory_last_point.path_point().theta(); 
     if (VehicleStateProvider::instance()->gear() == canbus::Chassis::GEAR_REVERSE)
     {
       target_point_theta = common::math::NormalizeAngle(target_point.path_point().theta() + M_PI );
       match_theta =common::math::NormalizeAngle(match_nearest_point.theta() + M_PI );
-      trajectory_last_point_theta = common::math::NormalizeAngle(trajectory_last_point_theta+ M_PI );
+   //   trajectory_last_point_theta = common::math::NormalizeAngle(trajectory_last_point_theta+ M_PI );
     }
-    ADEBUG << "x_error y_error heading_error " << x - trajectory_last_point.path_point().x() << " "
-                                               << y - trajectory_last_point.path_point().y() << " "
-                                               << theta - trajectory_last_point_theta ;
+    ADEBUG << "x_error y_error heading_error " << x - match_nearest_point.x() << " "
+                                               << y - match_nearest_point.y() << " "
+                                               << theta - match_theta ;
     /***********debug信息输出***************/
     //**********************************// 
 
     debug->set_theta_error(theta - match_theta);//-----距离轨迹最末点的航向误差
-    debug->set_x_error(x - trajectory_last_point.path_point().x());//--距离轨迹最末点的x误差
-    debug->set_y_error(y - trajectory_last_point.path_point().y());//--距离轨迹最末点的y误差
+    debug->set_x_error(x - match_nearest_point.x());//--距离轨迹最末点的x误差
+    debug->set_y_error(y - match_nearest_point.y());//--距离轨迹最末点的y误差
     debug->set_match_x(match_nearest_point.x());
     debug->set_match_y(match_nearest_point.y());
     debug->set_match_theta(match_theta);
@@ -733,11 +733,17 @@ void LatController::ComputeLateralErrors(
     heading_error = common::math::NormalizeAngle(theta - target_point_theta);
     debug->set_ref_heading(target_point_theta);
     debug->set_heading_error(heading_error);
+    if (VehicleStateProvider::instance()->gear() ==
+        canbus::Chassis::GEAR_REVERSE) {
+     debug->set_heading_error(-heading_error);
+      AINFO << "vehicle is going in reverse!" ;
+    }
+
     ADEBUG << "theta " << theta << " target theta " << target_point_theta ;
     //曲率
     debug->set_curvature(target_point.path_point().kappa());
     //横向误差变化率
-    lateral_error_rate = linear_v * std::sin(heading_error);
+    lateral_error_rate = linear_v * std::sin(debug->heading_error());
     debug->set_lateral_error_rate(lateral_error_rate);
     //航向误差率
     debug->set_ref_heading_rate(target_point.path_point().kappa() * linear_v);

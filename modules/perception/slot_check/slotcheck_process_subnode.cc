@@ -13,6 +13,9 @@
 * See the License for the specific language governing permissions and
 * limitations under the License.
 *****************************************************************************/
+//0915-变更点1: 修改原来VPA内四个角点坐标跳变, 先固化出上一帧的大地坐标系，就不会产生变化。
+//0915-变更点2: 滑窗距离设置缩短至4m, 保证M1车位及时输出。 
+//0915-变更点3: 去掉M1车位检索的转角要求, 已匹配入弯车位的识别。
 
 #include "modules/perception/slot_check/slotcheck_process_subnode.h"
 
@@ -59,6 +62,7 @@ namespace jmc_auto
       CHECK(AdapterManager::GetChassis()) << "chassis is not initialized.";
       AdapterManager::AddChassisCallback(&SlotCheckProcessSubnode::OnChassis, this);
       inited_ = true;
+
       return true;
       ADEBUG << "slot_check_init ok";
     }
@@ -156,7 +160,7 @@ namespace jmc_auto
       double AB_distance = sqrt((M1_0[0] - M1_3[0]) * (M1_0[0] - M1_3[0]) + (M1_0[1] - M1_3[1]) * (M1_0[1] - M1_3[1])); //Parking Space Area AB points distance
       ADEBUG << "AB_distance " << AB_distance;
 
-      if (RRS_distance < 32 || abs(steerangle) > 90)
+      if (RRS_distance < 32)//变更点3-去掉转角限制
       {
         B = true; //重新计算B点和C点的大地坐标点
         ADEBUG << "M1-Ostable detected or no straight driving";
@@ -250,10 +254,10 @@ namespace jmc_auto
           }
         }
       }
-      else if (RRS_distance > 32 && AB_distance > 3 && abs(steerangle) <= 90) //当车辆连续直行超过3m以上, 且未发现任何障碍物。进入到滑窗地图车位比对的工况
+      else if (RRS_distance > 32 && AB_distance > 3) //变更点3-去掉转角限制
       {
         ADEBUG << "M1-Big Sliding Window trigger";
-        if (AB_distance > 5)
+        if (AB_distance > 4) //变更点2- 缩短滑窗的距离判断,提升地图车位发出效率
         {
           double bm11_x = am1_x; //设置距离实时更新的AD的B1、C1点车辆坐标
           double bm11_y = am1_y - 5;
@@ -488,12 +492,6 @@ namespace jmc_auto
         Eigen::Vector3d M22_0;
         M22_0 = VehCoInvGeoCo(quaternion, bm22, vehpose);
 
-        double Pre_bm2_x; //在此范围内定义
-        double Pre_bm2_y;
-        Eigen::Vector3d BM22(Pre_bm2_x, Pre_bm2_y, 0); //计算上一帧的B点世界坐标点
-        Eigen::Vector3d BM22_0;
-        BM22_0 = VehCoInvGeoCo(quaternion, BM22, vehpose);
-
         double D1 = abs(M22_0[0] - BM22_0[0]); //用于判断B点是否移动变化, 得出是否为重复车位。
 
         Eigen::Vector3d am22(am2_x, am2_y, 0);
@@ -529,8 +527,11 @@ namespace jmc_auto
           }
         }
       }
-      Pre_bm2_x = bm2_x; //存储上一帧的USS车位的B点
+      Pre_bm2_x = bm2_x; //存储上一帧B点的USS车身坐标的
       Pre_bm2_y = bm2_y;
+      Eigen::Vector3d BM22(Pre_bm2_x, Pre_bm2_y, 0); //变更点1: 计算出上一帧的B点世界坐标点
+      Eigen::Vector3d BM22_0;
+      BM22_0 = VehCoInvGeoCo(quaternion, BM22, vehpose);
 
       //M3-采用TTE输出TTE融合车位信息来进行地图车位匹配
 

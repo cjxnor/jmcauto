@@ -67,7 +67,7 @@ class GeometryCameraConverter : public BaseCameraConverter {
  private:
   bool LoadCameraIntrinsics(const std::string &file_path);
 
-  bool ConvertSingle(const float h, const float w, const float l,
+  bool ConvertSingle(const float h, const float w, const float l, const ObjectType type, 
                      const float alpha_deg, const Eigen::Vector2f &upper_left,
                      const Eigen::Vector2f &lower_right, bool use_width,
                      float *distance, Eigen::Vector2f *mass_center_pixel);
