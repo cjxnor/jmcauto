@@ -109,6 +109,7 @@ Status OpenSpaceTrajectoryProvider::Process() {
   // Get stitching trajectory from last frame
   const common::VehicleState vehicle_state = frame_->vehicle_state();
   auto* previous_frame = FrameHistory::Instance()->Latest();
+  frame_->set_current_partitioned(previous_frame->current_partitioned().first, previous_frame->current_partitioned().second);
   //NEW add
 //  if(vehicle_state.gear() == 2){
 //    current_gear = false;
@@ -560,7 +561,10 @@ void OpenSpaceTrajectoryProvider::LoadResult(
       frame_->open_space_info().stitching_trajectory_data());
   frame_->mutable_open_space_info()->set_open_space_provider_success(true);
   //frame_->set_is_last(open_space_trajectory_optimizer_->is_last());
-  frame_->set_current_partitioned(open_space_trajectory_optimizer_->current_partition().first, open_space_trajectory_optimizer_->current_partition().second);
+  if(open_space_trajectory_optimizer_->current_partition().second){
+    frame_->set_current_partitioned(open_space_trajectory_optimizer_->current_partition().first, open_space_trajectory_optimizer_->current_partition().second);
+  }
+  //frame_->set_current_partitioned(open_space_trajectory_optimizer_->current_partition().first, open_space_trajectory_optimizer_->current_partition().second);
   frame_->set_check_end(false);
 }
 
