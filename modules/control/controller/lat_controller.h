@@ -214,24 +214,24 @@ class LatController : public Controller {
 
   common::DigitalFilter digital_filter_;
 
-  std::unique_ptr<Interpolation1D> lat_err_interpolation;
+  std::unique_ptr<Interpolation1D> lat_err_interpolation_;
 
-  std::unique_ptr<Interpolation1D> heading_err_interpolation;
+  std::unique_ptr<Interpolation1D> heading_err_interpolation_;
 
   // MeanFilter heading_rate_filter_;
-  common::MeanFilter lateral_error_filter;
+  common::MeanFilter lateral_error_filter_;
   common::MeanFilter mean_filter;
 
   // for logging purpose
-  //std::ofstream steer_log_file;
-  FILE *steer_log_file = nullptr ;
+  //std::ofstream steer_log_file_;
+  FILE *steer_log_file_ = nullptr ;
 
   const std::string name_;
 
-  double minimum_speed_protection = 0.1;
-  PIDController steering_pid_controller ; //转向PID定义
-  PIDController heading_pid_controller;
-  PIDController lateral_pid_controller; 
+  double minimum_speed_protection_ = 0.1;
+  PIDController steering_pid_controller_ ; //转向PID定义
+  PIDController heading_pid_controller_;
+  PIDController lateral_pid_controller_; 
   double previous_steering_angle = 0.0 ;
   //double previous_steering_angle_cmd = 0.0;
  // double previous_kappa = 0.0 ;
@@ -247,7 +247,7 @@ class LatController : public Controller {
   double last_target_theta = 0.0 ;
   int gear_change_num = 0 ;
   canbus::Chassis::GearPosition preGear;
-  const planning::ADCTrajectory *trajectory_message = nullptr ;
+
   //double init_vehicle_heading_ = 0.0;
 };
 
