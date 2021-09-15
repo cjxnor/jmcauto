@@ -63,12 +63,12 @@ bool GeometryCameraConverter::Convert(
     if (obj->trunc_height < 0.25f) {
       // No truncation on 2D height
       ADEBUG << "object_id::" << obj-> id; 
-      ConvertSingle(obj->height, obj->width, obj->length, deg_alpha, upper_left,
+      ConvertSingle(obj->height, obj->width, obj->length, obj->type, deg_alpha, upper_left,
                     lower_right, false, &distance, &mass_center_pixel);
     } else if (obj->trunc_width < 0.25f && obj->trunc_height > 0.25f) {
       // 2D height truncation and no width truncation
       ADEBUG << "object_id::" << obj-> id;
-      ConvertSingle(obj->height, obj->width, obj->length, deg_alpha, upper_left,
+      ConvertSingle(obj->height, obj->width, obj->length, obj->type, deg_alpha, upper_left,
                     lower_right, true, &distance, &mass_center_pixel);
     } else {
       // truncation on both sides
@@ -130,7 +130,7 @@ bool GeometryCameraConverter::LoadCameraIntrinsics(
 }
 
 bool GeometryCameraConverter::ConvertSingle(
-    const float h, const float w, const float l, const float alpha_deg,
+    const float h, const float w, const float l, const ObjectType type, const float alpha_deg,
     const Eigen::Vector2f &upper_left, const Eigen::Vector2f &lower_right,
     bool use_width, float *distance, Eigen::Vector2f *mass_center_pixel) {
   // Target Goals: Projection target
@@ -190,8 +190,15 @@ bool GeometryCameraConverter::ConvertSingle(
   //ADEBUG<<"tan_beta:"<<tan(beta_angle);
   world_distance_y = camera_height/tan(beta_angle);
   
-  if(upper_left.y() < 490){
+  if(type ==  ObjectType::PEDESTRIAN || type ==  ObjectType::UNKNOWN || type ==  ObjectType::CAR){
+    if(upper_left.y() < 490){
     world_distance_y = world_distance_y - 0.035*(490-upper_left.y());
+    }
+  }
+  if(type ==  ObjectType::BUS || type ==  ObjectType::TRUCK){
+    if(upper_left.y() < 90){
+    world_distance_y = world_distance_y - 0.035*(90-upper_left.y());
+    }
   }
   //world_distance_x = (camera_height*pixel_distance_x*focal_length/focal_length_x)/(sin(beta_angle)*pow((pow(pixel_distance_y*focal_length/focal_length_y,2)+pow(focal_length,2)),0.5));
   world_distance_x_left = (camera_height*pixel_distance_x_left*focal_length/focal_length_x)/(sin(beta_angle)*pow((pow(pixel_distance_y*focal_length/focal_length_y,2)+pow(focal_length,2)),0.5));
