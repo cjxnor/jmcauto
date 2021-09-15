@@ -803,8 +803,8 @@ void OpenSpaceRoiDecider::AddBoundaryKeyPoint(
   double current_road_width;
   if(CheckIsinJunctionByS(nearby_path, check_point_s)){
      current_road_width =
-      is_left_curb ? nearby_path.GetRoadLeftWidth(check_point_s) +
-                     nearby_path.GetLaneLeftWidth(check_point_s)*2
+      is_left_curb ? nearby_path.GetRoadLeftWidth(check_point_s)*2 +
+                     nearby_path.GetRoadRightWidth(check_point_s)
                    : nearby_path.GetRoadRightWidth(check_point_s);
   }else{
      current_road_width =
@@ -845,8 +845,8 @@ void OpenSpaceRoiDecider::AddBoundaryKeyPoint(
   double next_road_width;
   if(CheckIsinJunctionByS(nearby_path, (check_point_s - previous_distance_s))){
     previous_road_width =
-      is_left_curb ? nearby_path.GetRoadLeftWidth(check_point_s - previous_distance_s) +
-                     nearby_path.GetLaneLeftWidth(check_point_s - previous_distance_s)*2
+      is_left_curb ? nearby_path.GetRoadLeftWidth(check_point_s - previous_distance_s)*2 +
+                     nearby_path.GetRoadRightWidth(check_point_s - previous_distance_s)
                    : nearby_path.GetRoadRightWidth(check_point_s - previous_distance_s);
   }else{
     previous_road_width =
@@ -856,8 +856,8 @@ void OpenSpaceRoiDecider::AddBoundaryKeyPoint(
 
   if(CheckIsinJunctionByS(nearby_path, (check_point_s + next_distance_s))){
     next_road_width =
-      is_left_curb ? nearby_path.GetRoadLeftWidth(check_point_s + next_distance_s) +
-                     nearby_path.GetLaneLeftWidth(check_point_s + next_distance_s)*2
+      is_left_curb ? nearby_path.GetRoadLeftWidth(check_point_s + next_distance_s)*2 +
+                     nearby_path.GetRoadRightWidth(check_point_s + next_distance_s)
                    : nearby_path.GetRoadRightWidth(check_point_s + next_distance_s);
   }else{
     next_road_width =
@@ -1472,7 +1472,13 @@ bool OpenSpaceRoiDecider::GetParkingSpot(Frame *const frame,
       return false;
     }
   }
+  //NEW ADD
+  // if(nearest_lane->junctions().size() > 0){
+  //   auto junction_id = HDMapUtil::BaseMap().GetJunctionById(nearest_lane->junctions()[0]->id());
+
+  // }
   frame->mutable_open_space_info()->set_target_parking_lane(nearest_lane);
+//  ADEBUG << "START LANE ID:" << nearest_lane->lane().id().id();
 
   // Find parking spot by getting nearestlane
   ParkingSpaceInfoConstPtr target_parking_spot = nullptr;
@@ -1489,7 +1495,7 @@ bool OpenSpaceRoiDecider::GetParkingSpot(Frame *const frame,
       for(int i = 0; i < pre_lanes_num; ++i){
         auto pre_lane_id = nearest_lane->lane().predecessor_id(i);
         auto pre_lane = hdmap_->GetLaneById(pre_lane_id);
-        if(pre_lane->lane().turn() == 0){
+        if(pre_lane->lane().turn() == 1){
           LaneSegment pre_lanesegment =
                 LaneSegment(pre_lane, pre_lane->accumulate_s().front(),
                             pre_lane->accumulate_s().back());

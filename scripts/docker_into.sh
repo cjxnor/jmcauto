@@ -13,6 +13,7 @@ source ${JMC_AUTO_ROOT_DIR}/scripts/jmc_auto_base.sh
 function local_volumes() {
     volumes="-v $JMC_AUTO_ROOT_DIR:/jmcauto \
              -v $HOME/.cache:${DOCKER_HOME}/.cache \
+             -v $HOME/.ros:${DOCKER_HOME}/.ros \
              -v /home/tmp:/home/tmp \
              -v /dev:/dev \
              -v /media:/media \
