@@ -321,6 +321,7 @@ Status LatController::ComputeControlCommand(
         trajectory_analyzer_.TrajectoryTransformToCOM(lr_);
         //Q矩阵
           //读取参数
+	double feedforward_coeff = 1 ;
         if(vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE)
         {
           cf_ = -control_conf_->lat_controller_conf().cf();
@@ -330,19 +331,19 @@ Status LatController::ComputeControlCommand(
              matrix_q_(i,i) = control_conf_->lat_controller_conf().reverse_matrix_q(i) ;
              ADEBUG << "Q(" << i << ") " << matrix_q_(i, i) ;
           }
-
+	  feedforward_coeff = 0.88;
           matrix_a_(0,1) = 0.0 ;
           matrix_a_coeff_(0,2) = 1.0 ;
         }else
         {
           matrix_a_(0,1) = 1.0 ;
           matrix_a_coeff_(0,2) = 0.0 ;
-          preview_window_ = 50 ;
+          preview_window_ = 155 ;
           cf_ = control_conf_->lat_controller_conf().cf();
           cr_ = control_conf_->lat_controller_conf().cr();
-          matrix_q_(0,0) = 1.0 ;
+          matrix_q_(0,0) = 0.0 ;
           matrix_q_(1,1) = 0.0 ;
-	  matrix_q_(2,2) = 2.0 ;
+	  matrix_q_(2,2) = 0.0 ;
 	  matrix_q_(3,3) = 0.0 ;
           ADEBUG << "Q(0,0) " << matrix_q_(0, 0) ;
         }
@@ -392,8 +393,8 @@ Status LatController::ComputeControlCommand(
        // {
        //   lateral_error_angle_compensate = lateral_pid_controller_.Control(matrix_state_(0,0),ts_);
        // }
-
-        steering_angle = steering_angle_feedback + steering_angle_feedforward + lateral_error_angle_compensate ;
+	ADEBUG << "feedforward_coeff " << feedforward_coeff ; 
+        steering_angle = steering_angle_feedback + feedforward_coeff * steering_angle_feedforward + lateral_error_angle_compensate ;
        // TODO:判断切换档位次数
        /*
         ADEBUG << "gear_change_num1 " << gear_change_num ;
