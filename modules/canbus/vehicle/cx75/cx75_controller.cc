@@ -1594,6 +1594,7 @@ namespace jmc_auto
       void Cx75Controller::ResetProtocol()
       {
         message_manager_->ResetSendMessages();
+		can_sender_->Update();
       }
 
       bool Cx75Controller::CheckChassisError()
@@ -1749,7 +1750,8 @@ namespace jmc_auto
           {
             // set_driving_mode(Chassis::EMERGENCY_MODE);
 			AERROR<<"COMPLETE_MANUAL,ResetSendMessages";
-			message_manager_->ResetSendMessages();
+			ResetProtocol();
+			//message_manager_->ResetSendMessages();
             set_driving_mode(Chassis::COMPLETE_MANUAL);
             //message_manager_->ResetSendMessages();
           }
