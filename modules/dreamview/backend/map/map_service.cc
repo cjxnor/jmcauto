@@ -378,7 +378,7 @@ bool MapService::GetPoseWithRegardToLane(const double x, const double y,
   return true;
 }
 
-bool MapService::ConstructLaneWayPoint(
+/*bool MapService::ConstructLaneWayPoint(
     const double x, const double y, routing::LaneWaypoint *laneWayPoint, const short int flag_appmode) const {
   double s, l;
   LaneInfoConstPtr lane;
@@ -391,6 +391,41 @@ bool MapService::ConstructLaneWayPoint(
   if (flag_appmode == 1){
       s = s + 10 >= lane -> total_length() ? lane -> total_length():s + 10;
       summon_point = lane -> GetSmoothPoint(s);
+      laneWayPoint->set_s(s);
+      pose -> CopyFrom(summon_point);
+  }
+  else {
+    laneWayPoint->set_s(s);
+    pose->set_x(x);
+    pose->set_y(y);
+  }
+  AINFO << "the flag_appmode is: " << flag_appmode;
+  return true;
+}
+*/
+
+bool MapService::ConstructLaneWayPoint(
+    const double x, const double y, routing::LaneWaypoint *laneWayPoint, const short int flag_appmode) const {
+  double s, l;
+  LaneInfoConstPtr lane;
+  PointENU summon_point;
+  if (!GetNearestLane(x, y, &lane, &s, &l)) {
+    return false;
+  }
+  //laneWayPoint->set_id(lane->id().id());
+  auto *pose = laneWayPoint->mutable_pose();
+  if (flag_appmode == 1){
+      s = s + 10;
+      if(s >= lane -> total_length()){
+        auto next_lane_id = lane -> lane().successor_id(0);
+        auto next_lane = HDMap()->GetLaneById(next_lane_id);
+        summon_point = next_lane->GetSmoothPoint(5);
+        AINFO << "NEXT LANE PARKING";
+        laneWayPoint->set_id(next_lane->id().id());
+      }else{
+        summon_point = lane -> GetSmoothPoint(s);
+        laneWayPoint->set_id(lane->id().id());
+      }
       laneWayPoint->set_s(s);
       pose -> CopyFrom(summon_point);
   }

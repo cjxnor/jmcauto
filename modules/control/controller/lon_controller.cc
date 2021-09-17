@@ -233,17 +233,17 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
                            speed_controller_input_limit);
   ADEBUG << "speed_controller_input_limited: "<< speed_controller_input_limited;
   double speed_controller_offset = 0.0 ;
-  double acc_k = 0.4;
-
-  speed_controller_offset = speed_pid_controller_.Control(speed_controller_input_limited, ts)
+if (!trajectory_message_ -> decision().main_decision().has_parking() && !trajectory_message_ -> decision().main_decision().has_summon()){
+        double acc_k = 0.4;
+      speed_controller_offset = speed_pid_controller_.Control(speed_controller_input_limited, ts)
   - VehicleStateProvider::instance()->linear_acceleration() * acc_k;
-
+}
 
   AINFO << "speed_controller_offset = "<< speed_controller_offset ;
 //   double speed_cmd = std::fabs( debug->speed_reference()); 
 double speed_cmd = 0.0;
 if (FLAGS_enable_speed_station_preview){
-  speed_cmd = std::fabs(debug->preview_speed_reference());
+  speed_cmd = std::fabs(debug->preview_speed_reference() + speed_controller_offset);
 } else{
   //speed_cmd = std::fabs( debug->speed_reference());
   //speed_cmd = std::fabs(speed_offset + debug->speed_reference());

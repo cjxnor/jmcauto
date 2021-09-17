@@ -731,6 +731,11 @@ void LatController::ComputeLateralErrors(
     ADEBUG << "theta " << theta << " target theta " << target_point_theta ;
     //曲率
     debug->set_curvature(target_point.path_point().kappa());
+//    if(debug->is_parking_mode()&& VehicleStateProvider::instance()->gear() == canbus::Chassis::GEAR_REVERSE&&
+//	debug->curvature()>0)
+//    {
+//	debug->set_curvature(0.5*debug->curvature());
+//    }
     //横向误差变化率
     lateral_error_rate = linear_v * std::sin(heading_error);
     debug->set_lateral_error_rate(lateral_error_rate);
