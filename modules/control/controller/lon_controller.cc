@@ -293,7 +293,7 @@ if (FLAGS_enable_speed_station_preview){
       speed_cmd = common::math::Clamp(speed_cmd,0.35,3.0);
     }else
     {
-       speed_cmd = common::math::Clamp(speed_cmd,0.1,0.45);
+       speed_cmd = common::math::Clamp(speed_cmd,0.1,0.5);
     }
   } else if(trajectory_message_->gear() == canbus::Chassis::GEAR_DRIVE &&(!debug->is_full_stop())){
     if(chassis->speed_mps() == 0)
