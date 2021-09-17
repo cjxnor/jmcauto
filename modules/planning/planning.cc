@@ -353,6 +353,8 @@ void Planning::CheckParkingSpace(){
 //      local_view_.pad_msg->mutable_parkingspace_info()->set_allocated_point_right_down(Slot.polygon_v().point(2));
 //      local_view_.pad_msg->mutable_parkingspace_info()->set_allocated_point_right_up(Slot.polygon_v().point(3));
     }
+  }else{
+    local_view_.parkingspace_id = "";
   }
 //  ParkingSpaceInfoConstPtr target_parking_spot_ptr;
 //  const hdmap::HDMap* hdmap = hdmap::HDMapUtil::BaseMapPtr();

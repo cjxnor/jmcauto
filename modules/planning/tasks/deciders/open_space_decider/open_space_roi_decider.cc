@@ -424,7 +424,7 @@ void OpenSpaceRoiDecider::SetParkingSpotEndPose(
     } else {
       ADEBUG << "end_position 4";
       end_y = left_down.y() + vehicle_params_.back_edge_to_center() + parking_depth_buffer;
-//        end_y = -4.2;
+//      if(end_y < -4.2) end_y = -4.5;
 //NEW ADD
 //end_y = left_down.y() + (std::max(top_to_down_distance / 4.0,
 //                                     vehicle_params_.back_edge_to_center()) +
@@ -1496,10 +1496,10 @@ bool OpenSpaceRoiDecider::GetParkingSpot(Frame *const frame,
       for(int i = 0; i < pre_lanes_num; ++i){
         auto pre_lane_id = nearest_lane->lane().predecessor_id(i);
         auto pre_lane = hdmap_->GetLaneById(pre_lane_id);
-        if(pre_lane->lane().turn() == 1){
-          LaneSegment pre_lanesegment =
+        LaneSegment pre_lanesegment =
                 LaneSegment(pre_lane, pre_lane->accumulate_s().front(),
                             pre_lane->accumulate_s().back());
+        if(pre_lane->lane().turn() == 1){
           //segments_vector.push_back(pre_lanesegment);
           if(pre_lane->lane().left_neighbor_reverse_lane_id().empty()){
             auto pre_pre_lane_id = pre_lane->lane().predecessor_id(0);
@@ -1514,6 +1514,8 @@ bool OpenSpaceRoiDecider::GetParkingSpot(Frame *const frame,
 //          pre_nearest_lane = pre_lane;
 //          distance +=  pre_lane->accumulate_s().back();
           break;
+        }else if(i == pre_lanes_num - 1){
+          segments_vector.push_back(pre_lanesegment);
         }
       }
     }

@@ -249,7 +249,7 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
         obj->theta = 3.1416;
         obj->length = obj->width;
         obj->width = 1.5;
-        obj->center.x() = obj->center.x()+(0.05*obj->center.y());
+        obj->center.x() = obj->center.x()-0.2/*+(0.05*obj->center.y())*/;
         obj->center.y() = obj->center.y()+(obj->width)/2;
         obj->center.z() = obj->height/2;
       }
@@ -259,7 +259,7 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
         obj->theta = 0;
         obj->length = obj->width;
         obj->width = 1.5;
-        obj->center.x() = obj->center.x()+(0.05*obj->center.y());
+        obj->center.x() = obj->center.x()-0.2/*+(0.05*obj->center.y())*/;
         obj->center.y() = obj->center.y()+(obj->width)/2;
         obj->center.z() = obj->height/2;
       }
@@ -267,7 +267,7 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
       if(obj->center.x() >= -3 && obj->center.x() <= 1){
         obj->direction = Eigen::Vector3f(0.0, 1.0, 0.0);
         obj->theta = 1.5708;
-        obj->center.x() = obj->center.x()+(0.05*obj->center.y());
+        obj->center.x() = obj->center.x()-0.2/*+(0.05*obj->center.y())*/;
         obj->center.y() =obj->center.y()+(obj->length/2);
         obj->center.z() = obj->height/2;
       }

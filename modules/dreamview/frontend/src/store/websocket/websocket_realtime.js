@@ -77,15 +77,17 @@ export default class RosWebSocketEndpoint {
                     break;
                 case "SimWorldUpdate":
                     this.checkMessage(message);
-                    //console.log("your simWorldUpdate is: ");
-                    //console.log(message.parkingStatus);
-                    //console.log(message);
                     if (message.parkingStatus === "SUCCEED"){
+                        this.changeDrivingMode("COMPLETE_MANUAL");
+                        console.log("Willing to change to manual");
                         alert("MISSION SUCCEED!");
                     }
                     else if(message.parkingStatus === "FAILED"){
+                        this.changeDrivingMode("COMPLETE_MANUAL");
+                        console.log("Willing to change to manual");
                         alert("MISSION FAILED");
                     }
+
 
                     const updateCoordination = (this.currentMode !== STORE.hmi.currentMode);
                     this.currentMode = STORE.hmi.currentMode;
