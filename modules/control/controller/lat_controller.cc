@@ -331,7 +331,7 @@ Status LatController::ComputeControlCommand(
              matrix_q_(i,i) = control_conf_->lat_controller_conf().reverse_matrix_q(i) ;
              ADEBUG << "Q(" << i << ") " << matrix_q_(i, i) ;
           }
-	  feedforward_coeff = 0.88;
+	  feedforward_coeff = 0.8723;
           matrix_a_(0,1) = 0.0 ;
           matrix_a_coeff_(0,2) = 1.0 ;
         }else
@@ -345,6 +345,7 @@ Status LatController::ComputeControlCommand(
           matrix_q_(1,1) = 0.0 ;
 	  matrix_q_(2,2) = 0.0 ;
 	  matrix_q_(3,3) = 0.0 ;
+         feedforward_coeff = 1.05 ; 
           ADEBUG << "Q(0,0) " << matrix_q_(0, 0) ;
         }
       

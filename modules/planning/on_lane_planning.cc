@@ -321,6 +321,9 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
     PlanningContext::Instance()->mutable_planning_status()->Clear();
     reference_line_provider_->UpdateRoutingResponse(*local_view_.routing);
     planner_->Init(config_);
+    if(frame_->is_parking_destination() && local_view_.pad_msg->appmode() != control::SUMMON_INPARKING){
+        frame_->set_parking_destination(false);
+      }
 //    newrouting = true;
   }
 
@@ -431,9 +434,9 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
     }else if(frame_->parking_out() &&
             (local_view_.pad_msg->appmode() == control::PARKING || local_view_.pad_msg->appmode() == control::PARKING_NOID)){
       frame_->set_parking_out(false);
-      if(frame_->is_parking_destination()){
-        frame_->set_parking_destination(false);
-      }
+      // if(frame_->is_parking_destination()){
+      //   frame_->set_parking_destination(false);
+      // }
     }
 //    if((local_view_.pad_msg->appmode() == control::PARKING || local_view_.pad_msg->appmode() == control::PARKING_NOID)
 //        && frame_->parking_out()){

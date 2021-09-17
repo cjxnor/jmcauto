@@ -1707,6 +1707,7 @@ namespace jmc_auto
               CheckResponse(CHECK_RESPONSE_ESPPAM_UNIT_FLAG, false) == false)
           {
             ++horizontal_ctrl_fail;
+			AINFO<<"horizontal_ctrl_fail:"<<horizontal_ctrl_fail;
             if (horizontal_ctrl_fail >= kMaxFailAttempt)
             {
               emergency_mode = true;
@@ -1747,8 +1748,10 @@ namespace jmc_auto
           if (emergency_mode && mode != Chassis::COMPLETE_MANUAL)
           {
             // set_driving_mode(Chassis::EMERGENCY_MODE);
+			AERROR<<"COMPLETE_MANUAL,ResetSendMessages";
+			message_manager_->ResetSendMessages();
             set_driving_mode(Chassis::COMPLETE_MANUAL);
-            message_manager_->ResetSendMessages();
+            //message_manager_->ResetSendMessages();
           }
           end = ::jmc_auto::common::time::AsInt64<::jmc_auto::common::time::micros>(
               ::jmc_auto::common::time::Clock::Now());
