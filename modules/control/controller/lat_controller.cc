@@ -659,6 +659,7 @@ double LatController::ComputeFeedForward(SimpleLateralDebug *debug) const {
   const double kv =
       lr_ * mass_ / 2 / cf_ / wheelbase_ - lf_ * mass_ / 2 / cr_ / wheelbase_;
   double ref_curvature = debug->curvature() ;
+  ref_curvature = common::math::Clamp(ref_curvature,-0.2,0.2); 
   // then change it from rad to %
   const double v = VehicleStateProvider::instance()->linear_velocity();
   double steer_angle_feedforwardterm = 0.0;
