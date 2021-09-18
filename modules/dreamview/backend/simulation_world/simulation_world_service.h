@@ -285,6 +285,9 @@ class SimulationWorldService {
   FRIEND_TEST(SimulationWorldServiceTest, UpdateControlCommandWithSimpleLonLat);
   FRIEND_TEST(SimulationWorldServiceTest, UpdateControlCommandWithSimpleMpc);
   FRIEND_TEST(SimulationWorldServiceTest, DownsampleSpeedPointsByInterval);
+
+  //泊车状态计数器
+  //int parkingStatusCount = 0;
 };
 
 }  // namespace dreamview

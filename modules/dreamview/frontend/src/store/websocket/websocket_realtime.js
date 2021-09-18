@@ -24,7 +24,7 @@ export default class RosWebSocketEndpoint {
     initialize() {
         try {
             this.websocket = new WebSocket(this.serverAddr);
-//console.log(this.serverAddr);
+            //console.log(this.serverAddr);
             this.websocket.binaryType = "arraybuffer";
             //定义收到的数据类型为二进制数据，建立连接之后修改传输类型，以字符数组形式进行数据传输。前端和后端双向(看代码应该是客户端收到了二进制数据数组)
         } catch (error) {
@@ -45,7 +45,7 @@ export default class RosWebSocketEndpoint {
                 data: event.data,
             });
         };
-//主线程接收来自子线程的消息
+        //主线程接收来自子线程的消息
         this.worker.onmessage = event => {
             const message = event.data;
             switch (message.type) {
@@ -58,11 +58,10 @@ export default class RosWebSocketEndpoint {
                     RENDERER.updateGroundImage(STORE.hmi.currentMap);
                     break;
                 case "ParkingPointCheck":
-                    if (message.status === 1){
+                    if (message.status === 1) {
                         this.requestRoute(message.start, [], message.end, message.status);
-//                        this.requestParking_app(message.start, message.end, message.parking_id);
                     }
-                    else{
+                    else {
                         const confirm_ = confirm("Find parking space automatically!");
                         if (confirm_ === true) {
                             this.requestRoute(message.start, [], message.end, message.status);
@@ -77,16 +76,20 @@ export default class RosWebSocketEndpoint {
                     break;
                 case "SimWorldUpdate":
                     this.checkMessage(message);
-                    if (message.parkingStatus === "SUCCEED"){
+                    if (message.parkingStatus === "SUCCEED"
+                    && message.parkingStatus !== preStatus) {
                         this.changeDrivingMode("COMPLETE_MANUAL");
                         console.log("Willing to change to manual");
-                        alert("MISSION SUCCEED!");
+                        alert("MISSION COMPLETED!");
                     }
-                    else if(message.parkingStatus === "FAILED"){
+                    else if (message.parkingStatus === "FAILED"
+                    && message.parkingStatus !== preStatus) {
                         this.changeDrivingMode("COMPLETE_MANUAL");
                         console.log("Willing to change to manual");
                         alert("MISSION FAILED");
                     }
+
+                    const preStatus = message.parkingStatus;
 
 
                     const updateCoordination = (this.currentMode !== STORE.hmi.currentMode);
@@ -131,21 +134,21 @@ export default class RosWebSocketEndpoint {
                         this.routingTime = message.routingTime;
                     }
                     break;
-                    //所有元素的Id
+                //所有元素的Id
                 case "MapElementIds":
                     RENDERER.updateMapIndex(message.mapHash,
-                            message.mapElementIds, message.mapRadius);
-//                    console.log("your MapElementIds is : ");
-//                    console.log(message.mapElementIds);
+                        message.mapElementIds, message.mapRadius);
+                    //                    console.log("your MapElementIds is : ");
+                    //                    console.log(message.mapElementIds);
                     break;
                 case "DefaultEndPoint":
                     STORE.routeEditingManager.updateDefaultRoutingEndPoint(message);
                     break;
                 case "RoutePath":
                     RENDERER.updateRouting(message.routingTime, message.routePath);
-//                    console.log("your routePath is: ");
-//                    console.log(message);
-//                    console.log(message.routePath);
+                    //                    console.log("your routePath is: ");
+                    //                    console.log(message);
+                    //                    console.log(message.routePath);
                     break;
             }
         };
@@ -168,8 +171,8 @@ export default class RosWebSocketEndpoint {
                 this.websocket.send(JSON.stringify({
                     //有请求，就会有响应，后端根据请求类型，调取相应的注册函数，发送相应的
                     //数据, planning的值为查看PNC面板
-                    type : "RequestSimulationWorld",
-                    planning : requestPlanningData,
+                    type: "RequestSimulationWorld",
+                    planning: requestPlanningData,
                 }));
             }
         }, this.simWorldUpdatePeriodMs);
@@ -217,8 +220,8 @@ export default class RosWebSocketEndpoint {
             waypoint: waypoint,
             parking_status: parking_status,
         }));
-    //    console.log("your end is: ");
-    //    console.log(end);
+        //    console.log("your end is: ");
+        //    console.log(end);
     }
 
     requestSummon(start, end) {
@@ -327,8 +330,8 @@ export default class RosWebSocketEndpoint {
             type: "ChangeDrivingMode",
             new_mode: mode,
         }));
-//        console.log("the mode is: ");
-//        console.log(mode);
+        //        console.log("the mode is: ");
+        //        console.log(mode);
     }
 
     changeDrivingAction(mode) {
@@ -339,7 +342,7 @@ export default class RosWebSocketEndpoint {
     }
 
     submitDriveEvent(eventTimeMs, eventMessage) {
-    	this.websocket.send(JSON.stringify({
+        this.websocket.send(JSON.stringify({
             type: "SubmitDriveEvent",
             event_time_ms: eventTimeMs,
             event_msg: eventMessage,
