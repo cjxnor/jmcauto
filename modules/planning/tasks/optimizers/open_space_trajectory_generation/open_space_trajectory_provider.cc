@@ -152,8 +152,8 @@ Status OpenSpaceTrajectoryProvider::Process() {
   const auto& open_space_info = frame_->open_space_info();
 
     //NEW ADD
-    std::vector<double> end_pose_to_world;
-    double parking_depth = std::abs(frame_->local_view().pad_msg->parkingspace_info().point_left_up().y() - frame_->local_view().pad_msg->parkingspace_info().point_left_down().y());
+     std::vector<double> end_pose_to_world;
+    // double parking_depth = std::abs(frame_->local_view().pad_msg->parkingspace_info().point_left_up().y() - frame_->local_view().pad_msg->parkingspace_info().point_left_down().y());
 
 
   if (FLAGS_enable_open_space_planner_thread) {
@@ -207,7 +207,7 @@ Status OpenSpaceTrajectoryProvider::Process() {
     }
 
     //NEW ADD  添加剩余直线轨迹
-    if(is_straightline_trajectory_ && parking_depth < 5.5){
+    if(is_straightline_trajectory_){
       GenerateStraightLineTrajectory(trajectory_data, end_pose_to_world);
       return Status::OK();
     }
@@ -420,7 +420,7 @@ ADEBUG << "distance_to_vehicle: " << distance_to_vehicle;
       theta_to_vehicle < config_.open_space_trajectory_provider_config()
                              .open_space_trajectory_optimizer_config()
                              .planner_open_space_config()
-                             .is_near_destination_theta_threshold()) {
+                             .is_near_destination_theta_threshold() && vehicle_state.linear_velocity() < 0.01) {
     ADEBUG << "vehicle reach end_pose";
     frame_->mutable_open_space_info()->set_destination_reached(true);
  //   frame_->set_parking_callback(false);
@@ -428,8 +428,8 @@ ADEBUG << "distance_to_vehicle: " << distance_to_vehicle;
     return true;
   }
 //NEW ADD
- // else if(theta_to_vehicle < 0.04 &&
- //         std::abs(vehicle_state.x() - end_pose_to_world_frame.x()) < 0.3){
+//  else if(theta_to_vehicle < 0.03 &&
+//          std::abs(vehicle_state.x() - end_pose_to_world_frame.x()) < 0.3){
 //        end_pose_to_world->clear();
 //        end_pose_to_world->push_back(end_pose_to_world_frame.x());
 //        end_pose_to_world->push_back(end_pose_to_world_frame.y());
@@ -493,10 +493,20 @@ void OpenSpaceTrajectoryProvider::GenerateStraightLineTrajectory(
   // TODO(Jinyun) Move to conf
   double trajectory_length = std::abs(frame_->vehicle_state().y() - end_pose_to_world[1]);
   ADEBUG << "straight line length:" << trajectory_length;
-  relative_time = trajectory_length / 0.5;
+  relative_time = trajectory_length / frame_->vehicle_state().linear_velocity();
+  double heading_angle = frame_->vehicle_state().heading();
+  const Vec2d init_tracking_vector(
+      end_pose_to_world[0] - frame_->vehicle_state().x(),
+      end_pose_to_world[1] - frame_->vehicle_state().y());
+  double tracking_angle = init_tracking_vector.Angle();
+  auto gear =
+      std::abs(common::math::NormalizeAngle(tracking_angle - heading_angle)) <
+              (M_PI_2)
+          ? canbus::Chassis::GEAR_DRIVE
+          : canbus::Chassis::GEAR_REVERSE;
   //static constexpr double vEpsilon = 0.00001;
   double standstill_acceleration =
-      frame_->vehicle_state().gear() == canbus::Chassis::GEAR_REVERSE
+      gear == canbus::Chassis::GEAR_REVERSE
 //      frame_->vehicle_state().linear_velocity() >= -vEpsilon
           ? -FLAGS_open_space_standstill_acceleration
           : FLAGS_open_space_standstill_acceleration;
@@ -508,15 +518,30 @@ void OpenSpaceTrajectoryProvider::GenerateStraightLineTrajectory(
   point.mutable_path_point()->set_s(0.0);
   point.mutable_path_point()->set_kappa(0.0);
   point.set_relative_time(0.0);
-  point.set_v(standstill_acceleration < 0 ? -0.5 : 0.5);
+  point.set_v(gear == canbus::Chassis::GEAR_REVERSE ? -frame_->vehicle_state().linear_velocity() : frame_->vehicle_state().linear_velocity());
   point.set_a(standstill_acceleration);
   trajectory_data->emplace_back(point);
+
+  // for (size_t i = 0; i < stop_trajectory_length; i++) {
+  //   TrajectoryPoint point;
+  //   point.mutable_path_point()->set_x(frame_->vehicle_state().x());
+  //   point.mutable_path_point()->set_y(frame_->vehicle_state().y());
+  //   point.mutable_path_point()->set_theta(frame_->vehicle_state().heading());
+  //   point.mutable_path_point()->set_s(0.0);
+  //   point.mutable_path_point()->set_kappa(0.0);
+  //   point.set_relative_time(relative_time);
+  //   point.set_v(0.0);
+  //   point.set_a(standstill_acceleration);
+  //   trajectory_data->emplace_back(point);
+  //   relative_time += relative_stop_time;
+  // }
+
 
   TrajectoryPoint point_end;
   point_end.mutable_path_point()->set_x(end_pose_to_world[0]);
   point_end.mutable_path_point()->set_y(end_pose_to_world[1]);
   point_end.mutable_path_point()->set_theta(end_pose_to_world[2]);
-  point_end.mutable_path_point()->set_s(trajectory_length);
+  point_end.mutable_path_point()->set_s(gear == canbus::Chassis::GEAR_REVERSE ? -trajectory_length : trajectory_length);
   point_end.mutable_path_point()->set_kappa(0.0);
   point_end.set_relative_time(relative_time);
   point_end.set_v(0.0);
