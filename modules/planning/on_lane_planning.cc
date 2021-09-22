@@ -321,9 +321,9 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
     PlanningContext::Instance()->mutable_planning_status()->Clear();
     reference_line_provider_->UpdateRoutingResponse(*local_view_.routing);
     planner_->Init(config_);
-    // if(frame_->is_parking_destination() && local_view_.pad_msg->appmode() != control::SUMMON_INPARKING){
-    //     frame_->set_parking_destination(false);
-    //   }
+    //if(local_view_.pad_msg->appmode() != control::SUMMON_INPARKING){
+    //    frame_->set_parking_destination(false);
+    //  }
 //    newrouting = true;
   }
 
@@ -572,8 +572,12 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
 //      ADEBUG << "PARKING SUCCED";
 //    }
   if(previous_frame != nullptr && previous_frame->parking_status() != frame_->parking_status()){
+    parking_status_send_count_ = 3;
     ptr_trajectory_pb->set_parking_status(frame_->parking_status());
     ADEBUG << "SEND STATUS:" << ptr_trajectory_pb->parking_status() << " " << frame_->parking_status();
+  }else if(parking_status_send_count_ > 0){
+    ptr_trajectory_pb->set_parking_status(frame_->parking_status());
+    parking_status_send_count_--;
   }
 //else{
 //    ptr_trajectory_pb->set_parking_status(0);

@@ -90,10 +90,11 @@ Status OpenSpaceRoiDecider::Process(Frame *frame) {
     }
 
     if(frame->local_view().pad_msg->appmode() == 4){
-      if(summon_direction_ == UNKNOW){
+//      if(summon_direction_ == UNKNOW){
 //        ADEBUG << "JISUAN";
         SummonDirection(frame, spot_vertices);
-      }
+        ADEBUG << "SUMMON TYPE:" << summon_direction_;
+//      }
     }else{
       summon_direction_ = UNKNOW;
     }
@@ -170,15 +171,21 @@ Status OpenSpaceRoiDecider::Process(Frame *frame) {
 
 void OpenSpaceRoiDecider::SummonDirection(Frame *const frame, const std::array<common::math::Vec2d, 4> &vertices){
     auto left_top = vertices[0];
+    auto right_top = vertices[3];
     common::PointENU rightsummon_point;
-    rightsummon_point.set_x(left_top.x());
-    rightsummon_point.set_y(left_top.y());
+    rightsummon_point.set_x((left_top.x() + right_top.x())/2);
+    rightsummon_point.set_y((left_top.y() + right_top.y())/2);
 
     //左边没空间
     double rightsummon_s = 0.0;
     double rightsummon_l = 0.0;
     hdmap::LaneInfoConstPtr rightsummon_lane;
     if (hdmap_->GetNearestLane(rightsummon_point, &rightsummon_lane, &rightsummon_s, &rightsummon_l) == 0) {
+      if(rightsummon_lane->lane().turn() != 1){
+        ADEBUG << "parking in the turn lane";
+        summon_direction_ = rightsummon_s < 3 ? LEFT_SUMMON : RIGHT_SUMMON;
+        return;
+      }
       if(rightsummon_s < 10){
         int pre_lanes_num = rightsummon_lane->lane().predecessor_id_size();
         if(pre_lanes_num != 0){
@@ -186,7 +193,7 @@ void OpenSpaceRoiDecider::SummonDirection(Frame *const frame, const std::array<c
           for(int i = 0; i < pre_lanes_num; ++i){
             auto pre_lane_id = rightsummon_lane->lane().predecessor_id(i);
             auto pre_lane = hdmap_->GetLaneById(pre_lane_id);
-            if(pre_lane->lane().turn() == 0){
+            if(pre_lane->lane().turn() == 1){
               no_turn = true;
               break;
             }
@@ -212,7 +219,7 @@ void OpenSpaceRoiDecider::SummonDirection(Frame *const frame, const std::array<c
           for(int i = 0; i < next_lanes_num; ++i){
             auto next_lane_id = rightsummon_lane->lane().successor_id(i);
             auto next_lane = hdmap_->GetLaneById(next_lane_id);
-            if(next_lane->lane().turn() == 0){
+            if(next_lane->lane().turn() == 1){
               No_turn = true;
               break;
             }
@@ -1464,14 +1471,33 @@ bool OpenSpaceRoiDecider::GetParkingSpot(Frame *const frame,
           frame->open_space_info().target_parking_spot_id()) {
     nearest_lane = previous_open_space_info.target_parking_lane();
   } else {
-    int status = HDMapUtil::BaseMap().GetNearestLaneWithHeading(
-        point, 10.0, vehicle_state_.heading(), M_PI / 1.5, &nearest_lane,
-        &vehicle_lane_s, &vehicle_lane_l);
-    if (status != 0) {
-      AERROR
-          << "Getlane failed at OpenSpaceRoiDecider::GetParkingSpotFromMap()";
-      return false;
-    }
+//    int status = HDMapUtil::BaseMap().GetNearestLaneWithHeading(
+//        point, 10.0, vehicle_state_.heading(), M_PI / 1.5, &nearest_lane,
+//        &vehicle_lane_s, &vehicle_lane_l);
+//    if (status != 0) {
+//      AERROR
+//          << "Getlane failed at OpenSpaceRoiDecider::GetParkingSpotFromMap()";
+//      return false;
+//    }
+      for (auto& ref_line_info : *frame->mutable_reference_line_info()){
+        Vec2d vehicle_point(vehicle_state_.x(), vehicle_state_.y());
+        for (const auto& segment : ref_line_info.Lanes()) {
+          if(segment.lane->IsOnLane(vehicle_point)){
+            nearest_lane = hdmap_->GetLaneById(segment.lane->id());
+            break;
+          }
+        }
+      }
+      if(nearest_lane == nullptr){
+        int status = HDMapUtil::BaseMap().GetNearestLaneWithHeading(
+            point, 10.0, vehicle_state_.heading(), M_PI / 1.5, &nearest_lane,
+            &vehicle_lane_s, &vehicle_lane_l);
+        if (status != 0) {
+          AERROR
+              << "Getlane failed at OpenSpaceRoiDecider::GetParkingSpotFromMap()";
+          return false;
+        }        
+      }
   }
   //NEW ADD
   // if(nearest_lane->junctions().size() > 0){
@@ -1537,6 +1563,14 @@ bool OpenSpaceRoiDecider::GetParkingSpot(Frame *const frame,
           LaneSegment(next_lane, next_lane->accumulate_s().front(),
                       next_lane->accumulate_s().back());
       segments_vector.push_back(next_lanesegment);
+      if(next_lane->total_length() < 18){
+        auto next_next_lane_id = next_lane->lane().successor_id(0);
+        auto next_next_lane = hdmap_->GetLaneById(next_next_lane_id);
+        LaneSegment next_next_lanesegment =
+            LaneSegment(next_next_lane, next_next_lane->accumulate_s().front(),
+                      next_next_lane->accumulate_s().back());
+        segments_vector.push_back(next_next_lanesegment);
+      }
       *nearby_path = Path(segments_vector);
 //      SearchTargetParkingSpotOnPath(*nearby_path, &target_parking_spot);
 //      if (target_parking_spot != nullptr) {
@@ -1713,10 +1747,13 @@ void OpenSpaceRoiDecider::SearchTargetParkingSpotOnPath(
 //NEW ADD 检测点是否在路口区域
 bool OpenSpaceRoiDecider::CheckIsinJunctionByS(
   const hdmap::Path &nearby_path, const double check_point_s){
-  for(const auto & junction : nearby_path.junction_overlaps()){
-    if(check_point_s <= junction.end_s && check_point_s >= junction.start_s){
-      return true;
-    }
+//  for(const auto & junction : nearby_path.junction_overlaps()){
+//    if(check_point_s <= junction.end_s && check_point_s >= junction.start_s){
+//      return true;
+//    }
+//  }
+  if(nearby_path.GetRoadLeftWidth(check_point_s) < 1.6){
+    return true;
   }
   return false;
 }

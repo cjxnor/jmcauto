@@ -28,7 +28,7 @@ DEFINE_string(test_parkingspace_id,
 
 DEFINE_bool(planning_test_mode, false, "Enable planning test mode.");
 
-DEFINE_int32(planning_loop_rate, 10, "Loop rate for planning node");
+DEFINE_int32(planning_loop_rate, 20, "Loop rate for planning node");
 
 DEFINE_int32(history_max_record_num, 5,
              "the number of planning history frame to keep");
