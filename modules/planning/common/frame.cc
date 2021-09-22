@@ -113,10 +113,13 @@ bool Frame::PadRerouting() {
   double l = 0.0;
   hdmap::LaneInfoConstPtr lane;
   if (hdmap_->GetNearestLaneWithHeading(point, 2.0, vehicle_state_.heading(),
-                                        M_PI / 6.0, &lane, &s, &l) != 0) {
+                                        M_PI / 10.0, &lane, &s, &l) != 0) {
     AERROR << "Failed to find nearest lane from map at position: "
            << point.DebugString() << ", heading:" << vehicle_state_.heading();
     return false;
+  }
+  if(lane->lane().turn() != 1){
+    return true;
   }
   request.clear_waypoint();
   auto *start_point = request.add_waypoint();

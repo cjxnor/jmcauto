@@ -108,6 +108,7 @@ class OnLanePlanning : public PlanningBase {
   Smoother planning_smoother_;
   bool need_referenceline = false;
   bool summoning_ = false;
+  int parking_status_send_count_ = 0;
 };
 
 }  // namespace planning

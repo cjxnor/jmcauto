@@ -403,9 +403,10 @@ void Control::Stop() {}
 
 void Control::CheckRadarDistance(){
     if (!(tte_radar_.has_debug_apareardistanceinfo_457()||tte_radar_.has_debug_apafrontdistanceinfo_458())){
+      ADEBUG << "No tte_radar data!!!";
       return ;
     }
-    if (trajectory_.decision().main_decision().has_parking()){
+/*    if (trajectory_.decision().main_decision().has_parking()){
       ADEBUG << "PARKING MODE" ;
           if(chassis_.gear_location()==canbus::Chassis::GEAR_REVERSE){
                 if(tte_radar_.debug_apareardistanceinfo_457().aparrm_distance()<= FLAGS_safe_distance_level_1||
@@ -454,6 +455,7 @@ void Control::CheckRadarDistance(){
               PrintfRadarDistance() ;
             }
       }
+      */
      return;
 }
 
