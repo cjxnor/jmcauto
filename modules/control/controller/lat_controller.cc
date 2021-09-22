@@ -386,7 +386,6 @@ Status LatController::ComputeControlCommand(
                                 * steer_transmission_ratio_ * rad_to_deg ;
         ADEBUG << "steering_angle_feedback " << steering_angle_feedback ;    
         steering_angle_feedforward = ComputeFeedForward(debug);
-        ADEBUG << "steering_angle_feedforward " << steering_angle_feedforward ;
 
         //TODO:横向误差PID补偿
         double lateral_error_angle_compensate = 0.0 ;
@@ -394,7 +393,7 @@ Status LatController::ComputeControlCommand(
        // {
        //   lateral_error_angle_compensate = lateral_pid_controller_.Control(matrix_state_(0,0),ts_);
        // }
-	ADEBUG << "feedforward_coeff " << feedforward_coeff ; 
+	ADEBUG << "feedforward_coeff " << feedforward_coeff << " , " << feedforward_coeff * steer_angle_feedforward ;  
         steering_angle = steering_angle_feedback + feedforward_coeff * steering_angle_feedforward + lateral_error_angle_compensate ;
        // TODO:判断切换档位次数
        /*
@@ -417,8 +416,7 @@ Status LatController::ComputeControlCommand(
         */
         ComputeSteeringAngle(steering_angle) ;
         preGear = planning_published_trajectory->gear() ;
-        cmd->set_steering_angle(steering_angle) ;
-    //    return Status::OK();
+        //cmd->set_steering_angle(steering_angle) ;
     }else if(debug->is_summon_mode())
     {
       ADEBUG << "SUMMON MODE" ;
@@ -474,11 +472,9 @@ Status LatController::ComputeControlCommand(
                                 * steer_transmission_ratio_ * rad_to_deg ;
         ADEBUG << "steering_angle_feedback " << steering_angle_feedback ;    
         steering_angle_feedforward = ComputeFeedForward(debug);
-        ADEBUG << "steering_angle_feedforward " << steering_angle_feedforward ;
-
         steering_angle = steering_angle_feedback + steering_angle_feedforward;
         ComputeSteeringAngle(steering_angle) ;
-        cmd->set_steering_angle(steering_angle) ;
+        //cmd->set_steering_angle(steering_angle) ;
     }else
     {
         ADEBUG << "Driving Mode" ;
@@ -521,13 +517,16 @@ Status LatController::ComputeControlCommand(
                                 * steer_transmission_ratio_ * rad_to_deg ;
         ADEBUG << "steering_angle_feedback " << steering_angle_feedback ;
         steering_angle_feedforward = ComputeFeedForward(debug);
-        ADEBUG << "steering_angle_feedforward " << steering_angle_feedforward ;
         steering_angle = steering_angle_feedback + steering_angle_feedforward ;
         ComputeSteeringAngle(steering_angle) ;
-        cmd->set_steering_angle(steering_angle) ;
-      //  return Status::OK();
+        //cmd->set_steering_angle(steering_angle) ;
 
     }
+    //底盘转速500deg/s限制
+    double steering_angle_cmd_diff = steering_angle - last_steering_angle_cmd ;
+    steering_angle_cmd_diff = common::math::Clamp(steering_angle_cmd_diff,-5.0,5.0);
+    steering_angle = last_steering_angle_cmd + steering_angle_cmd_diff ;
+    cmd->set_steering_angle(steering_angle);
     preGear = planning_published_trajectory->gear() ;
     ADEBUG << "gear " << vehicle_state->gear() ;
     ADEBUG << "CAR speed" << vehicle_state->linear_velocity() ;
@@ -562,6 +561,7 @@ Status LatController::ComputeControlCommand(
     ADEBUG << "steering_position:" << debug->steering_position();
     ADEBUG << "steering_angle :" << steering_angle ;
     debug->set_steering_angle_cmd(steering_angle);
+    last_steering_angle_cmd = steering_angle ;
   //debug->set_gear_location(canbus::Chassis::vehicle_state->gear());
   //输出csv日志
     if (FLAGS_enable_csv_debug && steer_log_file_ != nullptr)
@@ -672,9 +672,9 @@ double LatController::ComputeFeedForward(SimpleLateralDebug *debug) const {
     //         (lr_ * ref_curvature -
     //          lf_ * mass_ * v * v * ref_curvature / 2 / cr_ / wheelbase_)) *
     //    rad_to_deg * steer_transmission_ratio_ ;
-    ADEBUG << "driving or summon";
+    
   }
-  AINFO << "ComputeFeedForward succeed!" ;
+  ADEBUG << "steering_angle_feedforward " << steer_angle_feedforwardterm ;
   return steer_angle_feedforwardterm;
 }
 
@@ -701,7 +701,6 @@ void LatController::ComputeLateralErrors(
     /***********debug信息输出***************/
     //**********************************// 
     debug->set_theta_error(theta - match_theta);
-    ADEBUG << "nearest point heading error" << debug->theta_error();
     debug->set_x_error(x - match_nearest_point.x());
     debug->set_y_error(y - match_nearest_point.y());
     debug->set_match_x(match_nearest_point.x());
