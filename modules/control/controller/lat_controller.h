@@ -244,7 +244,7 @@ class LatController : public Controller {
   double steer_angle =0.0;
   double steering_angle = 0.0 ;
   double steer_angle_feedforward = 0.0 ;
-  double last_target_theta = 0.0 ;
+  double last_steering_angle_cmd = 0.0 ;
   int gear_change_num = 0 ;
   canbus::Chassis::GearPosition preGear;
 

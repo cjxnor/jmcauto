@@ -417,8 +417,7 @@ Status LatController::ComputeControlCommand(
         */
         ComputeSteeringAngle(steering_angle) ;
         preGear = planning_published_trajectory->gear() ;
-        cmd->set_steering_angle(steering_angle) ;
-    //    return Status::OK();
+        //cmd->set_steering_angle(steering_angle) ;
     }else if(debug->is_summon_mode())
     {
       ADEBUG << "SUMMON MODE" ;
@@ -478,7 +477,7 @@ Status LatController::ComputeControlCommand(
 
         steering_angle = steering_angle_feedback + steering_angle_feedforward;
         ComputeSteeringAngle(steering_angle) ;
-        cmd->set_steering_angle(steering_angle) ;
+        //cmd->set_steering_angle(steering_angle) ;
     }else
     {
         ADEBUG << "Driving Mode" ;
@@ -524,10 +523,14 @@ Status LatController::ComputeControlCommand(
         ADEBUG << "steering_angle_feedforward " << steering_angle_feedforward ;
         steering_angle = steering_angle_feedback + steering_angle_feedforward ;
         ComputeSteeringAngle(steering_angle) ;
-        cmd->set_steering_angle(steering_angle) ;
-      //  return Status::OK();
+        //cmd->set_steering_angle(steering_angle) ;
 
     }
+    //底盘转速500deg/s限制
+    double steering_angle_cmd_diff = steering_angle - last_steering_angle_cmd ;
+    steering_angle_cmd_diff = common::math::Clamp(steering_angle_cmd_diff,-5.0,5.0);
+    steering_angle = last_steering_angle_cmd + steering_angle_cmd_diff ;
+    cmd->set_steering_angle(steering_angle);
     preGear = planning_published_trajectory->gear() ;
     ADEBUG << "gear " << vehicle_state->gear() ;
     ADEBUG << "CAR speed" << vehicle_state->linear_velocity() ;
@@ -562,6 +565,7 @@ Status LatController::ComputeControlCommand(
     ADEBUG << "steering_position:" << debug->steering_position();
     ADEBUG << "steering_angle :" << steering_angle ;
     debug->set_steering_angle_cmd(steering_angle);
+    last_steering_angle_cmd = steering_angle ;
   //debug->set_gear_location(canbus::Chassis::vehicle_state->gear());
   //输出csv日志
     if (FLAGS_enable_csv_debug && steer_log_file_ != nullptr)
