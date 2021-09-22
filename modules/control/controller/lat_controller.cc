@@ -393,7 +393,7 @@ Status LatController::ComputeControlCommand(
        // {
        //   lateral_error_angle_compensate = lateral_pid_controller_.Control(matrix_state_(0,0),ts_);
        // }
-	ADEBUG << "feedforward_coeff " << feedforward_coeff << " , " << feedforward_coeff * steer_angle_feedforward ; 
+	ADEBUG << "feedforward_coeff " << feedforward_coeff << " , " << feedforward_coeff * steer_angle_feedforward ;  
         steering_angle = steering_angle_feedback + feedforward_coeff * steering_angle_feedforward + lateral_error_angle_compensate ;
        // TODO:判断切换档位次数
        /*
