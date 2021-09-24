@@ -166,7 +166,7 @@ void Control::OnTimer(const ros::TimerEvent &)
       pad_received_ = false;
     }//pad
     time_diff_ms = (end_timestamp - start_timestamp) * 1000;
-    control_command.mutable_latency_stats()->set_total_time_ms(time_diff_ms);
+    control_command.mutable_latency_stats()->scaret_total_time_ms(time_diff_ms);
     control_command.mutable_latency_stats()->set_total_time_exceeded(
     time_diff_ms < control_conf_.control_period());
     AINFO << "control cycle time is: " << time_diff_ms << " ms.";
@@ -406,7 +406,7 @@ void Control::CheckRadarDistance(){
       ADEBUG << "No tte_radar data!!!";
       return ;
     }
-/*    if (trajectory_.decision().main_decision().has_parking()){
+    if (trajectory_.decision().main_decision().has_parking()){
       ADEBUG << "PARKING MODE" ;
           if(chassis_.gear_location()==canbus::Chassis::GEAR_REVERSE){
                 if(tte_radar_.debug_apareardistanceinfo_457().aparrm_distance()<= FLAGS_safe_distance_level_1||
@@ -455,7 +455,6 @@ void Control::CheckRadarDistance(){
               PrintfRadarDistance() ;
             }
       }
-      */
      return;
 }
 

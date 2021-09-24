@@ -76,8 +76,8 @@ void RTKM2Localization::OnTimer(const ros::TimerEvent &event) {
   LocalizationEstimate localization;
   AdapterManager::Observe();
   //  chassis_ = AdapterManager::GetChassis()->GetLatestObserved();
-  if (AdapterManager::GetChassis()->Empty()) {
-    AERROR << "No Chassis msg yet. ";
+  if (AdapterManager::GetIns()->Empty()) {
+    AERROR << "No Ins msg yet. ";
     return;
   }
   ins_ = AdapterManager::GetIns()->GetLatestObserved();
@@ -120,6 +120,7 @@ void RTKM2Localization::PrepareLocalizationMsg(LocalizationEstimate *localizatio
      
          double x = ins_.position().lon();
          double y = ins_.position().lat();
+		 
          x *= DEG_TO_RAD_LOCAL;
          y *= DEG_TO_RAD_LOCAL;
          pj_transform(wgs84pj_source_, utm_target_, 1, 1, &x, &y, NULL);

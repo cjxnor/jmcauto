@@ -571,14 +571,14 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
 //    if(frame_->parking_status()){
 //      ADEBUG << "PARKING SUCCED";
 //    }
-  if(previous_frame != nullptr && previous_frame->parking_status() != frame_->parking_status()){
-    parking_status_send_count_ = 3;
-    ptr_trajectory_pb->set_parking_status(frame_->parking_status());
-    ADEBUG << "SEND STATUS:" << ptr_trajectory_pb->parking_status() << " " << frame_->parking_status();
-  }else if(parking_status_send_count_ > 0){
-    ptr_trajectory_pb->set_parking_status(frame_->parking_status());
-    parking_status_send_count_--;
-  }
+//  if(previous_frame != nullptr && previous_frame->parking_status() != frame_->parking_status()){
+//    parking_status_send_count_ = 3;
+//    ptr_trajectory_pb->set_parking_status(frame_->parking_status());
+//    ADEBUG << "SEND STATUS:" << ptr_trajectory_pb->parking_status() << " " << frame_->parking_status();
+//  }else if(parking_status_send_count_ > 0){
+//    ptr_trajectory_pb->set_parking_status(frame_->parking_status());
+//    parking_status_send_count_--;
+//  }
 //else{
 //    ptr_trajectory_pb->set_parking_status(0);
 //  }
@@ -759,8 +759,8 @@ Status OnLanePlanning::Plan(
         ExportFailedLaneChangeSTChart(failed_ref_info->debug(), ptr_debug);
       }
     }
-    ptr_trajectory_pb->mutable_latency_stats()->MergeFrom(
-        best_ref_info->latency_stats());
+    //ptr_trajectory_pb->mutable_latency_stats()->MergeFrom(
+    //    best_ref_info->latency_stats());
     // set right of way status
     ptr_trajectory_pb->set_right_of_way_status(
         best_ref_info->GetRightOfWayStatus());

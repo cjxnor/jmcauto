@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  *****************************************************************************/
-
+#include <stdio.h>
 #include "modules/localization/rtk/rtk_localization.h"
 
 #include "modules/common/adapters/adapter_manager.h"
@@ -44,14 +44,16 @@ RTKLocalization::RTKLocalization()
 RTKLocalization::~RTKLocalization() {}
 
 Status RTKLocalization::Start() {
+  AINFO << "初始化AdapterManager";
   AdapterManager::Init(FLAGS_rtk_adapter_config_file);
-
+  AINFO << "创建定时器";
   // start ROS timer, one-shot = false, auto-start = true
   const double duration = 1.0 / FLAGS_localization_publish_freq;
   timer_ = AdapterManager::CreateTimer(ros::Duration(duration),
                                        &RTKLocalization::OnTimer, this);
-  
+  AINFO << "创建buffer";
   common::monitor::MonitorLogBuffer buffer(&monitor_logger_);
+  AINFO << "获取chassis指针";
   if (!AdapterManager::GetChassis()) {
     buffer.ERROR() << "chassis input not initialized. Check file "
                    << FLAGS_rtk_adapter_config_file;
@@ -61,7 +63,7 @@ Status RTKLocalization::Start() {
 
   wgs84pj_source_ = pj_init_plus(WGS84_TEXT);
   utm_target_ = pj_init_plus(FLAGS_proj4_text.c_str());
-
+  AINFO << "定义tf2_broadcaster_";
   tf2_broadcaster_.reset(new tf2_ros::TransformBroadcaster);
 
   return Status::OK();
@@ -74,13 +76,17 @@ Status RTKLocalization::Stop() {
 
 void RTKLocalization::OnTimer(const ros::TimerEvent &event) {
   LocalizationEstimate localization;
+  AINFO << "进行观测";
   AdapterManager::Observe();
   //  chassis_ = AdapterManager::GetChassis()->GetLatestObserved();
+  AINFO << "获取chassis msg";
   if (AdapterManager::GetChassis()->Empty()) {
     AERROR << "No Chassis msg yet. ";
     return;
   }
+  AINFO << "获取最新chassis msg";
   chassis_ = AdapterManager::GetChassis()->GetLatestObserved();
+  AINFO << "chassis:"<<chassis_.DebugString();
   double time_delay =
       common::time::ToSecond(Clock::Now()) - last_received_timestamp_sec_;
   common::monitor::MonitorLogBuffer buffer(&monitor_logger_);
@@ -93,7 +99,9 @@ void RTKLocalization::OnTimer(const ros::TimerEvent &event) {
    //PrepareLocalizationMsg(&localization);
  
   // publish localization messages
+  AINFO << "PublishLocalization";
   PublishLocalization();
+  AINFO << "PublishLocalization over";
   // service_started_ = true;
   // watch dog
  
@@ -103,12 +111,16 @@ void RTKLocalization::OnTimer(const ros::TimerEvent &event) {
 
 
 void RTKLocalization::PublishLocalization() {
+	
    LocalizationEstimate localization;
+   AINFO << "处理定位数据";
    PrepareLocalizationMsg(&localization);
-
+   AINFO << "数据处理完毕";
      
    // publish localization messages
+   AINFO << "发送localization:"<<localization.DebugString();
    AdapterManager::PublishLocalization(localization);
+   AINFO << "PublishPoseBroadcastTF";
    PublishPoseBroadcastTF(localization);
    ADEBUG << "[OnTimer]: Localization message publish success!";
   // RunWatchDog(&localization);
@@ -120,10 +132,12 @@ void RTKLocalization::PrepareLocalizationMsg(LocalizationEstimate *localization_
      
          double x = chassis_.ins_longitude();
          double y = chassis_.ins_latitude();
+		 AINFO << "x： "<<x<<"  y: "<<y;
          x *= DEG_TO_RAD_LOCAL;
          y *= DEG_TO_RAD_LOCAL;
+		 AINFO << "开始坐标转换";
          pj_transform(wgs84pj_source_, utm_target_, 1, 1, &x, &y, NULL);
-
+		 AINFO << "坐标转换完成";
 
 
            // 2. orientation 欧拉角以正北为0，航向角以正东为0
@@ -205,7 +219,7 @@ void RTKLocalization::PrepareLocalizationMsg(LocalizationEstimate *localization_
          localization_dy->mutable_pose()->mutable_euler_angles()->set_x(chassis_.ins_rollangle()* DEG_TO_RAD_LOCAL);
          localization_dy->mutable_pose()->mutable_euler_angles()->set_y(chassis_.ins_pitchangle()* DEG_TO_RAD_LOCAL);
          localization_dy->mutable_pose()->mutable_euler_angles()->set_z(-chassis_.ins_headingangle()* DEG_TO_RAD_LOCAL);
-
+		 AINFO << "FillLocalizationHeader";
          //localization_dy->mutable_pose()->mutable_uncertainty()->mutable_position_std_dev()->set_x(ins_std_lat);
          AdapterManager::FillLocalizationHeader("localization_dy",
                                             localization_dy);
