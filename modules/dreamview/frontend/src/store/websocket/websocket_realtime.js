@@ -90,6 +90,8 @@ export default class RosWebSocketEndpoint {
                     }
 
                     const preStatus = message.parkingStatus;
+                    console.log("the preStatus is: ");
+                    console.log(preStatus);
 
 
                     const updateCoordination = (this.currentMode !== STORE.hmi.currentMode);

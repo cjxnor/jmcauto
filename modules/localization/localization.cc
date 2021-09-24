@@ -52,7 +52,7 @@ void Localization::RegisterLocalizationMethods() {
       []() -> LocalizationBase* { return new VINSLocalization(); });
 
   localization_factory_.Register(
-      LocalizationConfig::RTK,
+      LocalizationConfig::RTKM2,
       []() -> LocalizationBase* { return new RTKM2Localization(); });
 
 }

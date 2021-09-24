@@ -301,6 +301,7 @@ Status OpenSpaceTrajectoryProvider::Process() {
       LoadResult(trajectory_data);
       return status;
     } else {
+      LoadResult(trajectory_data);
       return status;
     }
   }

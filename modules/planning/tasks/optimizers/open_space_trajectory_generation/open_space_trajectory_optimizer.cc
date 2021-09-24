@@ -34,7 +34,7 @@ OpenSpaceTrajectoryOptimizer::OpenSpaceTrajectoryOptimizer(
     : config_(config) {
   // Load config
   config_ = config;
-
+  //current_partition_ = std::make_pair(-1, false);
   // Initialize hybrid astar class pointer
   warm_start_.reset(new HybridAStar(config.planner_open_space_config()));
 
@@ -86,6 +86,18 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
   if(previous_frame == nullptr){
     return Status(ErrorCode::OK, "previous frame is nullptr");
   }
+
+  ADEBUG << "cur: " << current_partition_.first << " pre: " << previous_frame->current_partitioned().first;
+
+//  if(current_partition_.first == previous_frame->current_partitioned().first){
+//    ADEBUG << "pre is computing so skip";
+//    return Status(ErrorCode::OK,
+//                  "pre is computing so skip");
+//  }else{
+//    ADEBUG << "new traj computing";
+//    current_partition_.first = previous_frame->current_partitioned().first;
+//  }
+
   if(!optimized_trajectory_.empty() && !previous_frame->open_space_info().fallback_flag() && !previous_frame->check_end()){
     //is_first_ = true;
     return Status::OK();
