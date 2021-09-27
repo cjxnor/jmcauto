@@ -127,7 +127,9 @@ common::Status PiecewiseJerkPathOptimizer::Process(
                  path_boundary.start_s();
       double kappa = reference_line.GetNearestReferencePoint(s).kappa();
       ddl_bounds.emplace_back(-lat_acc_bound - kappa, lat_acc_bound - kappa);
-      //ddl_bounds.emplace_back(-0.5, 0.5);
+      ADEBUG << "low s:" <<  path_boundary.boundary()[i].first << " high s: " << path_boundary.boundary()[i].second;
+      ADEBUG << "low kappa:" <<  -lat_acc_bound - kappa << " high kappa: " << lat_acc_bound - kappa; 
+     //ddl_bounds.emplace_back(-0.5, 0.5);
     }
 
     bool res_opt =

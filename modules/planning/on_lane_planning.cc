@@ -424,7 +424,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
     newrouting = previous_frame->rerouting_status();
   }
   //ADEBUG << "local_view_.pad_msg->point().end().x():" << local_view_.pad_msg->point().end().x() << " "<< local_view_.pad_msg->point().end().y();
-  if(!common::util::IsProtoEqual(*local_view_.pad_msg, last_padmsg_)){
+  if(util::IsDifferentPadMessage(*local_view_.pad_msg, last_padmsg_)){
     last_padmsg_ = *local_view_.pad_msg;
     if(local_view_.pad_msg->appmode() != control::PARKING){
       frame_->set_pad_rerouting(true);
@@ -573,7 +573,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
 //    }
 //  if(previous_frame != nullptr && previous_frame->parking_status() != frame_->parking_status()){
 //    parking_status_send_count_ = 3;
-//    ptr_trajectory_pb->set_parking_status(frame_->parking_status());
+    ptr_trajectory_pb->set_parking_status(frame_->parking_status());
 //    ADEBUG << "SEND STATUS:" << ptr_trajectory_pb->parking_status() << " " << frame_->parking_status();
 //  }else if(parking_status_send_count_ > 0){
 //    ptr_trajectory_pb->set_parking_status(frame_->parking_status());

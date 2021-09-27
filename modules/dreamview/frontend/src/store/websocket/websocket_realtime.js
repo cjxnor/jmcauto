@@ -18,6 +18,7 @@ export default class RosWebSocketEndpoint {
         this.routingTime = undefined;
         this.currentMode = null;
         this.worker = new Worker();
+        this.preStatus = "";
         //开子线程
     }
 
@@ -76,22 +77,32 @@ export default class RosWebSocketEndpoint {
                     break;
                 case "SimWorldUpdate":
                     this.checkMessage(message);
+                    console.log("the now status is: ");
+                    console.log(message.parkingStatus);
+                    console.log("ggggg");
+
                     if (message.parkingStatus === "SUCCEED"
-                    && message.parkingStatus !== preStatus) {
+                    && message.parkingStatus !== this.preStatus && this.preStatus !== undefined) {
+                        console.log("message.parkingStatus !== preStatus is: ");
+                        console.log(!message.parkingStatus === this.preStatus);
+                        console.log(typeof(this.preStatus));
+                        console.log(typeof(message.parkingStatus));
                         this.changeDrivingMode("COMPLETE_MANUAL");
                         console.log("Willing to change to manual");
                         alert("MISSION COMPLETED!");
                     }
                     else if (message.parkingStatus === "FAILED"
-                    && message.parkingStatus !== preStatus) {
+                    && message.parkingStatus !== this.preStatus && this.preStatus !==undefined) {
                         this.changeDrivingMode("COMPLETE_MANUAL");
                         console.log("Willing to change to manual");
                         alert("MISSION FAILED");
                     }
 
-                    const preStatus = message.parkingStatus;
+                    this.preStatus = message.parkingStatus;
                     console.log("the preStatus is: ");
-                    console.log(preStatus);
+                    console.log(this.preStatus);
+                    console.log(typeof(this.preStatus));
+                    console.log(typeof(message.parkingStatus));
 
 
                     const updateCoordination = (this.currentMode !== STORE.hmi.currentMode);

@@ -18,6 +18,7 @@ cc_library(
         "//modules/planning/common:reference_line_info",
         "//modules/planning/proto:planning_proto",
         "//modules/routing:routing_lib",
+        "//modules/control/proto:control_proto",
     ],
 )
 
