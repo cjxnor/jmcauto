@@ -290,7 +290,7 @@ if (FLAGS_enable_speed_station_preview){
     //speed_cmd = common::math::Clamp(speed_cmd,0.2,0.5);
      if(chassis->speed_mps() == 0)
     {
-      speed_cmd = common::math::Clamp(speed_cmd,0.35,3.0);
+      speed_cmd = common::math::Clamp(speed_cmd,0.15,3.0);
     }else
     {
        speed_cmd = common::math::Clamp(speed_cmd,0.1,0.5);

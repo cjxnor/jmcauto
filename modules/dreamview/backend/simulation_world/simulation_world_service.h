@@ -32,12 +32,14 @@
 #include "third_party/json/json.hpp"
 
 #include "modules/dreamview/backend/map/map_service.h"
+#include "modules/dreamview/backend/hmi/hmi_worker.h"
 #include "modules/dreamview/proto/simulation_world.pb.h"
 
 #include "modules/common/adapters/adapter_manager.h"
 #include "modules/common/log.h"
 #include "modules/common/monitor_log/monitor_log_buffer.h"
 #include "modules/common/proto/pnc_point.pb.h"
+//#include "modules/dreamview/proto/hmi_status.pb.h"
 
 /**
  * @namespace jmc_auto::dreamview
@@ -254,6 +256,13 @@ class SimulationWorldService {
 
   // The handle of MapService, not owned by SimulationWorldService.
   const MapService *map_service_;
+
+  // 收到泊车状态后，退出自动驾驶
+  const HMIWorker *hmi_worker_;
+  // 上一帧泊车状态
+  std::string preStatus = "";
+
+  int preStatus_num = 0;
 
   // The map holding obstacle string id to the actual object
   std::unordered_map<std::string, Object> obj_map_;

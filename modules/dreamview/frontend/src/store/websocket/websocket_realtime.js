@@ -82,7 +82,7 @@ export default class RosWebSocketEndpoint {
                     console.log("ggggg");
 
                     if (message.parkingStatus === "SUCCEED"
-                    && message.parkingStatus !== this.preStatus && this.preStatus !== undefined) {
+                    && message.parkingStatus !== this.preStatus) {
                         console.log("message.parkingStatus !== preStatus is: ");
                         console.log(!message.parkingStatus === this.preStatus);
                         console.log(typeof(this.preStatus));
@@ -92,7 +92,7 @@ export default class RosWebSocketEndpoint {
                         alert("MISSION COMPLETED!");
                     }
                     else if (message.parkingStatus === "FAILED"
-                    && message.parkingStatus !== this.preStatus && this.preStatus !==undefined) {
+                    && message.parkingStatus !== this.preStatus) {
                         this.changeDrivingMode("COMPLETE_MANUAL");
                         console.log("Willing to change to manual");
                         alert("MISSION FAILED");

@@ -644,6 +644,20 @@ void SimulationWorldService::UpdatePlanningTrajectory(
   else{
     world_.clear_parking_status();
   }
+  if (world_.parking_status() == "SUCCEED" 
+  || world_.parking_status() == "FAILED" 
+  && preStatus != world_.parking_status()){
+    if (preStatus_num == 5){
+          hmi_worker_ -> ChangeToDrivingMode(Chassis::COMPLETE_MANUAL);
+          AINFO << "backend to manual";
+    }
+  }
+  preStatus = world_.parking_status();
+  if (preStatus == "SUCCEED" || preStatus == "FAILED"){
+    preStatus_num = preStatus_num + 1;
+  }else {
+    preStatus_num = 0;
+  }
   AINFO << "the ParkingStatus is: " << world_.parking_status();
 }
 
