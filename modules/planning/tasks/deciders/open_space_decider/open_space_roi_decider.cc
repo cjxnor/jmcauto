@@ -212,7 +212,7 @@ void OpenSpaceRoiDecider::SummonDirection(Frame *const frame, const std::array<c
     auto left_laneid = rightsummon_lane->lane().left_neighbor_reverse_lane_id(0);
     auto leftsummon_lane = hdmap_->GetLaneById(left_laneid);
     double leftsummon_s = leftsummon_lane->total_length() - rightsummon_s;
-    if(leftsummon_s < 10){
+    if(leftsummon_s < 12){
         int next_lanes_num = rightsummon_lane->lane().successor_id_size();
         if(next_lanes_num != 0){
           bool No_turn = false;
@@ -556,7 +556,7 @@ void OpenSpaceRoiDecider::SetParkAndGoEndPose(Frame *const frame) {
 }
 
 void OpenSpaceRoiDecider::GetRoadBoundary(
-    const hdmap::Path &nearby_path, const double center_line_s,
+    Frame *const frame, const hdmap::Path &nearby_path, const double center_line_s,
     const common::math::Vec2d &origin_point, const double origin_heading,
     std::vector<Vec2d> *left_lane_boundary,
     std::vector<Vec2d> *right_lane_boundary,
@@ -572,6 +572,10 @@ void OpenSpaceRoiDecider::GetRoadBoundary(
   double end_s =
       center_line_s +
       config_.open_space_roi_decider_config().roi_longitudinal_range_end();
+
+  if(frame->local_view().pad_msg->appmode() == 2){
+    end_s += 3;
+  }
 
   if(summon_direction_ == RIGHT_SUMMON){
     start_s = center_line_s - 5;
@@ -986,7 +990,7 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
   // right_lane_boundary.
   std::vector<double> right_lane_road_width;
 
-  GetRoadBoundary(nearby_path, center_line_s, origin_point, origin_heading,
+  GetRoadBoundary(frame, nearby_path, center_line_s, origin_point, origin_heading,
                   &left_lane_boundary, &right_lane_boundary,
                   &center_lane_boundary_left, &center_lane_boundary_right,
                   &center_lane_s_left, &center_lane_s_right,
@@ -1259,7 +1263,7 @@ bool OpenSpaceRoiDecider::GetPullOverBoundary(
   std::vector<double> left_lane_road_width;
   std::vector<double> right_lane_road_width;
 
-  GetRoadBoundary(nearby_path, center_line_s, origin_point, origin_heading,
+  GetRoadBoundary(frame, nearby_path, center_line_s, origin_point, origin_heading,
                   &left_lane_boundary, &right_lane_boundary,
                   &center_lane_boundary_left, &center_lane_boundary_right,
                   &center_lane_s_left, &center_lane_s_right,
@@ -1371,7 +1375,7 @@ bool OpenSpaceRoiDecider::GetParkAndGoBoundary(
         &center_lane_boundary_right, &center_lane_s_left, &center_lane_s_right,
         &left_lane_road_width, &right_lane_road_width);
   } else {
-    GetRoadBoundary(nearby_path, center_line_s, origin_point, origin_heading,
+    GetRoadBoundary(frame, nearby_path, center_line_s, origin_point, origin_heading,
                     &left_lane_boundary, &right_lane_boundary,
                     &center_lane_boundary_left, &center_lane_boundary_right,
                     &center_lane_s_left, &center_lane_s_right,

@@ -214,62 +214,62 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
           .count();
 
   //超声波安全距离
-  if(local_view_.tte_radar != nullptr){
-    if(!need_referenceline){
-      if(local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafrs_distance() * 100 < FLAGS_safedistance_normal ||
-        local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafrm_distance() < FLAGS_safedistance_normal ||
-        local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafr_distance() < FLAGS_safedistance_normal ||
-        local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafls_distance() * 100 < FLAGS_safedistance_normal ||
-        local_view_.tte_radar->debug_apafrontdistanceinfo_458().apaflm_distance() < FLAGS_safedistance_normal ||
-        local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafl_distance() < FLAGS_safedistance_normal){
-          ADCTrajectory estop_trajectory;
-          EStop* estop = estop_trajectory.mutable_estop();
-          estop->set_is_estop(true);
-          estop->set_reason("the obstacle is within the safe distance");
-          ADEBUG << "the obstacle is within the safe distance";
-          ptr_trajectory_pb->CopyFrom(estop_trajectory);
-          ptr_trajectory_pb->set_gear(canbus::Chassis::GEAR_DRIVE);
-          FillPlanningPb(start_timestamp, ptr_trajectory_pb);
-          return;
-        }
-    }else{
-      if(local_view_.chassis->gear_location() == canbus::Chassis::GEAR_DRIVE){
-        if(local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafrs_distance() * 100 < FLAGS_safedistance_parking ||
-          local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafrm_distance() < FLAGS_safedistance_parking ||
-          local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafr_distance() < FLAGS_safedistance_parking ||
-          local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafls_distance() * 100< FLAGS_safedistance_parking ||
-          local_view_.tte_radar->debug_apafrontdistanceinfo_458().apaflm_distance() < FLAGS_safedistance_parking ||
-          local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafl_distance() < FLAGS_safedistance_parking){
-            ADCTrajectory estop_trajectory;
-            EStop* estop = estop_trajectory.mutable_estop();
-            estop->set_is_estop(true);
-            ADEBUG << "the obstacle is within the safe distance";
-            estop->set_reason("the obstacle is within the safe distance");
-            ptr_trajectory_pb->CopyFrom(estop_trajectory);
-            ptr_trajectory_pb->set_gear(canbus::Chassis::GEAR_DRIVE);
-            FillPlanningPb(start_timestamp, ptr_trajectory_pb);
-            return;
-        }
-      }else if(local_view_.chassis->gear_location() == canbus::Chassis::GEAR_REVERSE){
-        if(local_view_.tte_radar->debug_apareardistanceinfo_457().aparrs_distance() * 100 < FLAGS_safedistance_parking ||
-          local_view_.tte_radar->debug_apareardistanceinfo_457().aparrm_distance() < FLAGS_safedistance_parking ||
-          local_view_.tte_radar->debug_apareardistanceinfo_457().aparr_distance() < FLAGS_safedistance_parking ||
-          local_view_.tte_radar->debug_apareardistanceinfo_457().aparls_distance() * 100 < FLAGS_safedistance_parking ||
-          local_view_.tte_radar->debug_apareardistanceinfo_457().aparlm_distance() < FLAGS_safedistance_parking ||
-          local_view_.tte_radar->debug_apareardistanceinfo_457().aparl_distance() < FLAGS_safedistance_parking){
-            ADCTrajectory estop_trajectory;
-            EStop* estop = estop_trajectory.mutable_estop();
-            estop->set_is_estop(true);
-            ADEBUG << "the obstacle is within the safe distance";
-            estop->set_reason("the obstacle is within the safe distance");
-            ptr_trajectory_pb->CopyFrom(estop_trajectory);
-            ptr_trajectory_pb->set_gear(canbus::Chassis::GEAR_REVERSE);
-            FillPlanningPb(start_timestamp, ptr_trajectory_pb);
-            return;
-        }
-      }
-    }
-  }
+  // if(local_view_.tte_radar != nullptr){
+  //   if(!need_referenceline){
+  //     if(local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafrs_distance() * 100 < FLAGS_safedistance_normal ||
+  //       local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafrm_distance() < FLAGS_safedistance_normal ||
+  //       local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafr_distance() < FLAGS_safedistance_normal ||
+  //       local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafls_distance() * 100 < FLAGS_safedistance_normal ||
+  //       local_view_.tte_radar->debug_apafrontdistanceinfo_458().apaflm_distance() < FLAGS_safedistance_normal ||
+  //       local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafl_distance() < FLAGS_safedistance_normal){
+  //         ADCTrajectory estop_trajectory;
+  //         EStop* estop = estop_trajectory.mutable_estop();
+  //         estop->set_is_estop(true);
+  //         estop->set_reason("the obstacle is within the safe distance");
+  //         ADEBUG << "the obstacle is within the safe distance";
+  //         ptr_trajectory_pb->CopyFrom(estop_trajectory);
+  //         ptr_trajectory_pb->set_gear(canbus::Chassis::GEAR_DRIVE);
+  //         FillPlanningPb(start_timestamp, ptr_trajectory_pb);
+  //         return;
+  //       }
+  //   }else{
+  //     if(local_view_.chassis->gear_location() == canbus::Chassis::GEAR_DRIVE){
+  //       if(local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafrs_distance() * 100 < FLAGS_safedistance_parking ||
+  //         local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafrm_distance() < FLAGS_safedistance_parking ||
+  //         local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafr_distance() < FLAGS_safedistance_parking ||
+  //         local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafls_distance() * 100< FLAGS_safedistance_parking ||
+  //         local_view_.tte_radar->debug_apafrontdistanceinfo_458().apaflm_distance() < FLAGS_safedistance_parking ||
+  //         local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafl_distance() < FLAGS_safedistance_parking){
+  //           ADCTrajectory estop_trajectory;
+  //           EStop* estop = estop_trajectory.mutable_estop();
+  //           estop->set_is_estop(true);
+  //           ADEBUG << "the obstacle is within the safe distance";
+  //           estop->set_reason("the obstacle is within the safe distance");
+  //           ptr_trajectory_pb->CopyFrom(estop_trajectory);
+  //           ptr_trajectory_pb->set_gear(canbus::Chassis::GEAR_DRIVE);
+  //           FillPlanningPb(start_timestamp, ptr_trajectory_pb);
+  //           return;
+  //       }
+  //     }else if(local_view_.chassis->gear_location() == canbus::Chassis::GEAR_REVERSE){
+  //       if(local_view_.tte_radar->debug_apareardistanceinfo_457().aparrs_distance() * 100 < FLAGS_safedistance_parking ||
+  //         local_view_.tte_radar->debug_apareardistanceinfo_457().aparrm_distance() < FLAGS_safedistance_parking ||
+  //         local_view_.tte_radar->debug_apareardistanceinfo_457().aparr_distance() < FLAGS_safedistance_parking ||
+  //         local_view_.tte_radar->debug_apareardistanceinfo_457().aparls_distance() * 100 < FLAGS_safedistance_parking ||
+  //         local_view_.tte_radar->debug_apareardistanceinfo_457().aparlm_distance() < FLAGS_safedistance_parking ||
+  //         local_view_.tte_radar->debug_apareardistanceinfo_457().aparl_distance() < FLAGS_safedistance_parking){
+  //           ADCTrajectory estop_trajectory;
+  //           EStop* estop = estop_trajectory.mutable_estop();
+  //           estop->set_is_estop(true);
+  //           ADEBUG << "the obstacle is within the safe distance";
+  //           estop->set_reason("the obstacle is within the safe distance");
+  //           ptr_trajectory_pb->CopyFrom(estop_trajectory);
+  //           ptr_trajectory_pb->set_gear(canbus::Chassis::GEAR_REVERSE);
+  //           FillPlanningPb(start_timestamp, ptr_trajectory_pb);
+  //           return;
+  //       }
+  //     }
+  //   }
+  // }
 
 
 
@@ -378,7 +378,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
   ptr_trajectory_pb->mutable_latency_stats()->set_init_frame_time_ms(
       Clock::NowInSeconds() - start_timestamp);
 
-  if (!status.ok()) {
+  if (!status.ok() && !need_referenceline) {
     AERROR << status.ToString();
     if (FLAGS_publish_estop) {
       // "estop" signal check in function "Control::ProduceControlCommand()"
@@ -426,13 +426,13 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
   //ADEBUG << "local_view_.pad_msg->point().end().x():" << local_view_.pad_msg->point().end().x() << " "<< local_view_.pad_msg->point().end().y();
   if(util::IsDifferentPadMessage(*local_view_.pad_msg, last_padmsg_)){
     last_padmsg_ = *local_view_.pad_msg;
-    if(local_view_.pad_msg->appmode() != control::PARKING){
-      frame_->set_pad_rerouting(true);
+    //if(local_view_.pad_msg->appmode() != control::PARKING){
+    //  frame_->set_pad_rerouting(true);
      // if(local_view_.pad_msg->appmode() == control::SUMMON_INPARKING){
        // frame_->set_parking_out(true);
      // }
-    }else if(frame_->parking_out() &&
-            (local_view_.pad_msg->appmode() == control::PARKING || local_view_.pad_msg->appmode() == control::PARKING_NOID)){
+   // }else 
+    if(frame_->parking_out() && local_view_.pad_msg->appmode() != control::SUMMON){
       frame_->set_parking_out(false);
       if(frame_->is_parking_destination()){
         frame_->set_parking_destination(false);
@@ -443,6 +443,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
 //        frame_->set_parking_out(false);
 //    }
     if(local_view_.pad_msg->appmode() == control::SUMMON_INPARKING){
+       frame_->set_pad_rerouting(true);
        summoning_ = true;
     }
     ADEBUG << "new pad_msg";
@@ -512,6 +513,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
       ptr_trajectory_pb->CopyFrom(previous_frame->current_frame_planned_trajectory());
       FillPlanningPb(start_timestamp, ptr_trajectory_pb);
       frame_->set_current_frame_planned_trajectory(*ptr_trajectory_pb);
+  //    frame_->set_pad_rerouting(false);
 //        for (const auto& p : ptr_trajectory_pb->trajectory_point()) {
 //         ADEBUG << p.DebugString();
 //         }
@@ -571,14 +573,14 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
 //    if(frame_->parking_status()){
 //      ADEBUG << "PARKING SUCCED";
 //    }
-//  if(previous_frame != nullptr && previous_frame->parking_status() != frame_->parking_status()){
-//    parking_status_send_count_ = 3;
+  if(previous_frame != nullptr && previous_frame->parking_status() != frame_->parking_status()){
+    parking_status_send_count_ = 9;
     ptr_trajectory_pb->set_parking_status(frame_->parking_status());
-//    ADEBUG << "SEND STATUS:" << ptr_trajectory_pb->parking_status() << " " << frame_->parking_status();
-//  }else if(parking_status_send_count_ > 0){
-//    ptr_trajectory_pb->set_parking_status(frame_->parking_status());
-//    parking_status_send_count_--;
-//  }
+    ADEBUG << "SEND STATUS:" << ptr_trajectory_pb->parking_status() << " " << frame_->parking_status();
+  }else if(parking_status_send_count_ > 0){
+    ptr_trajectory_pb->set_parking_status(frame_->parking_status());
+    parking_status_send_count_--;
+  }
 //else{
 //    ptr_trajectory_pb->set_parking_status(0);
 //  }

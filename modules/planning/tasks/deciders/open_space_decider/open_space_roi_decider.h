@@ -85,7 +85,7 @@ class OpenSpaceRoiDecider : public Decider {
 
   // @brief Get road boundaries of both sides
   void GetRoadBoundary(
-      const hdmap::Path &nearby_path, const double center_line_s,
+      Frame *const frame, const hdmap::Path &nearby_path, const double center_line_s,
       const common::math::Vec2d &origin_point, const double origin_heading,
       std::vector<common::math::Vec2d> *left_lane_boundary,
       std::vector<common::math::Vec2d> *right_lane_boundary,

@@ -488,7 +488,7 @@ namespace jmc_auto
             }
           }
         }
-        Eigen::Vector3d bm22(bm2_x, bm2_y, 0); //计算非地图车位的坐标点, 以TTE原始输出AB点作为车位点,
+        /*Eigen::Vector3d bm22(bm2_x, bm2_y, 0); //计算非地图车位的坐标点, 以TTE原始输出AB点作为车位点,
         Eigen::Vector3d M22_0;
         M22_0 = VehCoInvGeoCo(quaternion, bm22, vehpose);
 
@@ -525,13 +525,13 @@ namespace jmc_auto
             q1.erase(q1.begin());
             ADEBUG << "M2-VPA-Larger than 10";
           }
-        }
+        }*/
       }
-      Pre_bm2_x = bm2_x; //存储上一帧B点的USS车身坐标的
+      /*Pre_bm2_x = bm2_x; //存储上一帧B点的USS车身坐标的
       Pre_bm2_y = bm2_y;
       Eigen::Vector3d BM22(Pre_bm2_x, Pre_bm2_y, 0); //变更点1: 计算出上一帧的B点世界坐标点
       Eigen::Vector3d BM22_0;
-      BM22_0 = VehCoInvGeoCo(quaternion, BM22, vehpose);
+      BM22_0 = VehCoInvGeoCo(quaternion, BM22, vehpose);*/
 
       //M3-采用TTE输出TTE融合车位信息来进行地图车位匹配
 

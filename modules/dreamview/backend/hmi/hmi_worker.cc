@@ -255,14 +255,20 @@ bool HMIWorker::ChangeToDrivingMode(const Chassis::DrivingMode mode) {
 void HMIWorker::ChangeToDrivingAction(const std::string& mode) {
 
   control::PadMessage pad;
-  if (mode == "Pause"){
-    pad.set_motion(DrivingMotion::PAUSE);
-  }
-  else if(mode == "keepOn"){
+  if (Chassis::COMPLETE_AUTO_DRIVE){
     pad.set_motion(DrivingMotion::CONTINUE);
-  }
-  else {
-    AFATAL << "Unknown action to change driving Action to " << mode;
+    if (mode == "Pause"){
+      pad.set_motion(DrivingMotion::PAUSE);
+    }
+    else if(mode == "keepOn"){
+      pad.set_motion(DrivingMotion::CONTINUE);
+    }
+    else {
+      AFATAL << "Unknown action to change driving Action to " << mode;
+    }
+//      pad.clear_motion();
+  }else{
+    pad.set_motion(DrivingMotion::CONTINUE);
   }
   AINFO << "the pause/keepon pad is: " <<pad.DebugString();
   AdapterManager::FillPadHeader("HMI", &pad);

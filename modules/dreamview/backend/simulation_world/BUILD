@@ -29,6 +29,7 @@ cc_library(
         "//modules/map/hdmap:hdmap_util",
         "//modules/planning/proto:planning_proto",
         "//third_party/json",
+        "//modules/dreamview/backend/hmi:hmi_worker",
         "@com_google_protobuf//:protobuf",
     ],
 )

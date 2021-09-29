@@ -94,6 +94,8 @@ void Control::OnPad(const PadMessage &pad)
     AINFO << "Control received RESET action!";
     estop_ = true;
     estop_reason_.clear();
+    pause_num = 0 ;
+    pause_status = false ;
   }
   if (pad_msg_.has_motion() && pad_msg_.motion()==DrivingMotion::PAUSE)
   {
@@ -129,6 +131,8 @@ void Control::OnTimer(const ros::TimerEvent &)
   Status status ;
   if(!pause_status)
   {
+    pause_num = 0 ;
+    pause_status = false ;
     status = ProduceControlCommand(&control_command);
   } else{
      ADEBUG << "To Pause" ;
@@ -166,7 +170,7 @@ void Control::OnTimer(const ros::TimerEvent &)
       pad_received_ = false;
     }//pad
     time_diff_ms = (end_timestamp - start_timestamp) * 1000;
-    control_command.mutable_latency_stats()->scaret_total_time_ms(time_diff_ms);
+    control_command.mutable_latency_stats()->set_total_time_ms(time_diff_ms);
     control_command.mutable_latency_stats()->set_total_time_exceeded(
     time_diff_ms < control_conf_.control_period());
     AINFO << "control cycle time is: " << time_diff_ms << " ms.";
