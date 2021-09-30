@@ -320,7 +320,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
     History::Instance()->Clear();
     PlanningContext::Instance()->mutable_planning_status()->Clear();
     reference_line_provider_->UpdateRoutingResponse(*local_view_.routing);
-    planner_->Init(config_);
+//    planner_->Init(config_);
     //if(local_view_.pad_msg->appmode() != control::SUMMON_INPARKING){
     //    frame_->set_parking_destination(false);
     //  }
@@ -367,6 +367,8 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
   const uint32_t frame_num = static_cast<uint32_t>(seq_num_++);
   status = InitFrame(frame_num, stitching_trajectory.back(), vehicle_state);
 
+  auto* previous_frame = FrameHistory::Instance()->Latest();
+
   if (status.ok()) {
     EgoInfo::Instance()->CalculateFrontObstacleClearDistance(
         frame_->obstacles());
@@ -378,8 +380,15 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
   ptr_trajectory_pb->mutable_latency_stats()->set_init_frame_time_ms(
       Clock::NowInSeconds() - start_timestamp);
 
-  if (!status.ok() && !need_referenceline) {
+  if (!status.ok()) {
     AERROR << status.ToString();
+    if(need_referenceline){
+      ptr_trajectory_pb->CopyFrom(previous_frame->current_frame_planned_trajectory());
+      FillPlanningPb(start_timestamp, ptr_trajectory_pb);
+      frame_->set_current_frame_planned_trajectory(*ptr_trajectory_pb);
+      ADEBUG << "Not Referenceinfo so using last traj";
+      return; 
+    }
     if (FLAGS_publish_estop) {
       // "estop" signal check in function "Control::ProduceControlCommand()"
       // estop_ = estop_ || local_view_.trajectory.estop().is_estop();
@@ -408,7 +417,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
   }
 
 //callback change current status
-  auto* previous_frame = FrameHistory::Instance()->Latest();
+//  auto* previous_frame = FrameHistory::Instance()->Latest();
   if(local_view_.pad_msg->appmode() != control::NORMAL && previous_frame != nullptr){
     if(previous_frame->pad_rerouting()){
       frame_->set_pad_rerouting(true);

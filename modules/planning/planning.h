@@ -102,6 +102,7 @@ class Planning : public jmc_auto::common::JmcAutoApp {
 //  relative_map::MapMsg relative_map_;
 
   LocalView local_view_;
+  bool NOID_parking_id_ = false;
 
   std::unique_ptr<PlanningBase> planning_base_;
 

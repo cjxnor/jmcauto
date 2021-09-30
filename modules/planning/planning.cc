@@ -293,7 +293,9 @@ void Planning::OnTimer(const ros::TimerEvent&) {
  // count_++;
 //  ADEBUG << "COUNT:" << count_;
 //  if(count_ > 30){
-    CheckParkingSpace();
+//  ADEBUG << "parking_id:" << parking_id_;
+  CheckParkingSpace();
+//  parking_id_.set_id(local_view_.parkingspace_id);
 //  }
 
   ADCTrajectory adc_trajectory_pb;
@@ -322,30 +324,35 @@ void Planning::CheckParkingSpace(){
   if(pad_msg_.appmode() == control::PARKING || pad_msg_.appmode() == control::SUMMON_INPARKING){
     local_view_.parkingspace_id = pad_msg_.parkingspace_info().id();
     ADEBUG << "APPMODE: " << pad_msg_.appmode() << " parking_ID: " << pad_msg_.parkingspace_info().id();
+    NOID_parking_id_ = false;
   }
   else if(pad_msg_.appmode() == control::PARKING_NOID && valid_slots_.slotsum_size() > 0){
     bool update_parking = true;
-    for(auto slot : valid_slots_.slotsum()){
-      if(local_view_.parkingspace_id == slot.id_v().id()){
-        double distance = ((slot.polygon_v().point(0).x() - localization_.pose().position().x())*(slot.polygon_v().point(0).x() - localization_.pose().position().x()))
-                        + ((slot.polygon_v().point(0).y() - localization_.pose().position().y())*(slot.polygon_v().point(0).y() - localization_.pose().position().y()));
-        if(distance > 150){
-          break;
-        }
-        update_parking = false;
+//    for(auto slot : valid_slots_.slotsum()){
+    //  std::string parking_id = slot.id_v().id();
+//      if(parking_id_.id() == slot.id_v().id()){
+//        double distance = ((slot.polygon_v().point(0).x() - localization_.pose().position().x())*(slot.polygon_v().point(0).x() - localization_.pose().position().x()))
+//                        + ((slot.polygon_v().point(0).y() - localization_.pose().position().y())*(slot.polygon_v().point(0).y() - localization_.pose().position().y()));
+//        ADEBUG << "PARKINGNOID Distance:" << distance;
+//        if(distance > 144){
+//          break;
+//        }
+//        update_parking = false;
+//        break;
 //        local_view_.pad_msg->mutable_parkingspace_info()->set_allocated_point_left_up(slot.polygon_v().point(0));
 //        local_view_.pad_msg->mutable_parkingspace_info()->set_allocated_point_left_down(slot.polygon_v().point(1));
 //        local_view_.pad_msg->mutable_parkingspace_info()->set_allocated_point_right_down(slot.polygon_v().point(2));
 //        local_view_.pad_msg->mutable_parkingspace_info()->set_allocated_point_right_up(slot.polygon_v().point(3));
 //        break;
-      }
-    }
-    if(update_parking){
+//      }
+//    }
+    if(!NOID_parking_id_){
       auto size = valid_slots_.slotsum_size();
       auto Slot = valid_slots_.slotsum(size - 1);
       double distance = ((Slot.polygon_v().point(0).x() - localization_.pose().position().x())*(Slot.polygon_v().point(0).x() - localization_.pose().position().x()))
                         + ((Slot.polygon_v().point(0).y() - localization_.pose().position().y())*(Slot.polygon_v().point(0).y() - localization_.pose().position().y()));
-      if(distance < 144){
+      ADEBUG << "PARKING Distance:" << distance;
+      if(distance < 40){
         //滤除弯道车位
         const hdmap::HDMap* hdmap = hdmap::HDMapUtil::BaseMapPtr();
         char *data_ptr;
@@ -369,7 +376,11 @@ void Planning::CheckParkingSpace(){
         }
         ADEBUG << "NOID Parking Id: " << Slot.id_v().id();
         local_view_.parkingspace_id = Slot.id_v().id();
+        NOID_parking_id_ = true;
       }
+//      else{
+//        NOID_parking_id_ = false;
+//      }
         //local_view_.parkingspace_id = Slot.id_v().id();
      // }                  
 //      local_view_.parkingspace_id = Slot.id_v().id();
@@ -380,7 +391,10 @@ void Planning::CheckParkingSpace(){
     }
   }else{
     local_view_.parkingspace_id = "";
+  //  NOID_parking_id_ = false;
   }
+
+//  parking_id = local_view_.parkingspace_id;
 //  ParkingSpaceInfoConstPtr target_parking_spot_ptr;
 //  const hdmap::HDMap* hdmap = hdmap::HDMapUtil::BaseMapPtr();
       // TODO(Jinyun) parking overlap s are wrong on map, not usable

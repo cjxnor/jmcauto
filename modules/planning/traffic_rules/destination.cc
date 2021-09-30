@@ -116,6 +116,7 @@ bool Destination::CheckParkingSpotPreStop(
                                   &left_bottom_point_l);
       nearby_path.GetNearestPoint(right_bottom_point, &right_bottom_point_s,
                                   &right_bottom_point_l);
+      //ADEBUG << "bottom" << right_bottom_point_l;
       if(std::abs(right_bottom_point_l) > 10){
         ADEBUG << "parking is not in reference_line";
         return false;
