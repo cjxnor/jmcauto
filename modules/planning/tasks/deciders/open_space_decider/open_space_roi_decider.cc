@@ -573,9 +573,9 @@ void OpenSpaceRoiDecider::GetRoadBoundary(
       center_line_s +
       config_.open_space_roi_decider_config().roi_longitudinal_range_end();
 
-  if(frame->local_view().pad_msg->appmode() == 2){
-    end_s += 3;
-  }
+ // if(frame->local_view().pad_msg->appmode() == 2){
+ //   end_s += 4;
+ // }
 
   if(summon_direction_ == RIGHT_SUMMON){
     start_s = center_line_s - 5;
