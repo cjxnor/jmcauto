@@ -320,7 +320,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
     History::Instance()->Clear();
     PlanningContext::Instance()->mutable_planning_status()->Clear();
     reference_line_provider_->UpdateRoutingResponse(*local_view_.routing);
-//    planner_->Init(config_);
+    planner_->Init(config_);
     //if(local_view_.pad_msg->appmode() != control::SUMMON_INPARKING){
     //    frame_->set_parking_destination(false);
     //  }
