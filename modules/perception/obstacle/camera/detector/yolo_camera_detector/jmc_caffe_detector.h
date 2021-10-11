@@ -1,4 +1,4 @@
-/******************************************************************************
+﻿/******************************************************************************
  * Copyright 2018 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -24,8 +24,8 @@
 
 #include "caffe/caffe.hpp"
 
-#include "modules/perception/obstacle/camera/detector/yolo_camera_detector/proto/yolo.pb.h"
-#include "modules/perception/proto/yolo_camera_detector_config.pb.h"
+//#include "modules/perception/obstacle/camera/detector/yolo_camera_detector/proto/yolo.pb.h"
+//#include "modules/perception/proto/yolo_camera_detector_config.pb.h"
 
 #include "modules/perception/cuda_util/network.h"
 #include "modules/perception/cuda_util/region_output.h"
@@ -36,36 +36,27 @@
 #include "modules/perception/obstacle/camera/dummy/dummy_algorithms.h"
 #include "modules/perception/obstacle/camera/interface/base_camera_detector.h"
 
+#include "modules/perception/obstacle/camera/detector/yolo_camera_detector/jmc_object_detector.h"
+#include "modules/perception/obstacle/camera/detector/yolo_camera_detector/jmc_objdet_3d.h"
+
 namespace jmc_auto {
 namespace perception {
-
-struct Boundingbox{
-    float xmin;
-    float ymin;
-    float xmax;
-    float ymax;
-    float score;
-    int cid;
-};
-
-struct Anchor{
-    float width;
-    float height;
-};
+#define ENABLE_3D_BBOX 0
 
 class JmcCaffeDetector : public BaseCameraDetector {
   public:
   JmcCaffeDetector() : BaseCameraDetector() 
   {
-    data_ = new float[3 * input_width_ * input_height_];
+    #if ENABLE_3D_BBOX
+    detect_inst_ = std::make_shared<jmc_auto::perception::JmcObjdet3D>();
+    #else
+    detect_inst_ = std::make_shared<jmc_auto::perception::JmcObjectDetector>();
+    #endif
   }
 
   virtual ~JmcCaffeDetector() 
   {
-    if(data_)
-    {
-      delete[] data_;
-    }
+    
   }
 
   bool Init(const CameraDetectorInitOptions &options =
@@ -87,66 +78,20 @@ class JmcCaffeDetector : public BaseCameraDetector {
     return true;
   }
 
+  void RenderVisualObject(cv::Mat &image, std::vector<std::shared_ptr<VisualObject>> *objects);
+
   std::string Name() const override;
 
-  protected:
-
-  template <typename T>
-  T clip(const T &n, const T &lower, const T &upper)
-  {
-      return std::max(lower, std::min(n, upper));
-  }
-
-  template<class ForwardIterator>
-  inline size_t argmax(ForwardIterator first, ForwardIterator last)
-  {
-      return std::distance(first, std::max_element(first, last));
-  }
-
-  template <typename T>
-  T sigmoid(const T &n) {
-      return 1 / (1 + exp(-n));
-  }
-
-  std::vector<Anchor> initAnchors();
-
-  void transform(const int &ih, const int &iw, const int &oh, const int &ow, std::vector<Boundingbox> &bboxes,
-                bool is_padding);
-
-  cv::Mat renderBoundingBox(cv::Mat image, const std::vector<Boundingbox> &bboxes);
-
-  void nms_cpu(std::vector<Boundingbox> &bboxes, float threshold);
-
-  void postProcessParall(const int height, const int width, int scale_idx, float postThres, 
-                float * origin_output, std::vector<int> Strides, std::vector<Anchor> Anchors, std::vector<Boundingbox> *bboxes);
-
-  std::vector<Boundingbox> postProcess(std::vector<float *> origin_output, float postThres, float nmsThres);
-
-  cv::Mat preprocess_img(const cv::Mat& img);
-
-  bool cvtToVisualObject(std::vector<Boundingbox> bboxes,std::vector<std::shared_ptr<VisualObject>> *objects);
-
-  ObjectType cvtToJmcobj(int cid);
-
   private:
-  //std::shared_ptr<CNNAdapter> cnnadapter_;
-  //std::shared_ptr<CNNAdapter> cnnadapter_lane_;
-  boost::shared_ptr<caffe::Net<float>> net_;
-
-  caffe::Blob<float> *input_layer_{nullptr};
-
-  float *data_{nullptr};
-
-  //std::shared_ptr<VisualObject> obj(new VisualObject);
 
   std::vector<boost::shared_ptr<BaseFeatureExtractor>> extractors_;
-  int input_width_{640};
-  int input_height_{640};
-  bool is_padding_{true};
-  int num_class_{80};
-  float nms_thresh_{0.6};
-  float conf_thresh_{0.3};
-  //int jmc_num_classes_{ObjectType::}
+
+#if ENABLE_3D_BBOX
+    std::shared_ptr<jmc_auto::perception::JmcObjdet3D> detect_inst_{nullptr};
+#else
+    std::shared_ptr<jmc_auto::perception::JmcObjectDetector> detect_inst_{nullptr};
+#endif
+  
 };
 
 REGISTER_CAMERA_DETECTOR(JmcCaffeDetector);
