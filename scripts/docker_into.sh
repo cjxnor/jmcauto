@@ -4,9 +4,10 @@ JMC_AUTO_ROOT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )/.." && pwd )"
 #    sudo ln -sf ${JMC_AUTO_ROOT_DIR} /jmcauto
 #fi
 
-if [ -e /proc/sys/kernel ]; then
+if [[ -n `groups |grep sudo` ]] && [[ -e /proc/sys/kernel ]]; then
     echo "/jmcauto/data/core/core_%e.%p" | sudo tee /proc/sys/kernel/core_pattern > /dev/null
 fi
+
 
 source ${JMC_AUTO_ROOT_DIR}/scripts/jmc_auto_base.sh
 
@@ -46,7 +47,11 @@ function docker_start(){
         display="${DISPLAY}"
     fi
 
-    setup_device
+    if [[ -n `groups |grep sudo` ]]; then
+        setup_device
+    else
+        warning "${USER} is not in the sudoers file, can't setup devices"
+    fi
 
     USER_ID=$(id -u)
     GRP=$(id -g -n)
