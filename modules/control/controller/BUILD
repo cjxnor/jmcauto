@@ -67,7 +67,31 @@ cc_library(
         "//modules/control/common:pid_controller",
     ],
 )
-
+cc_library(
+    name = "pure_controller",
+    srcs = [
+        "pure_controller.cc",
+    ],
+    hdrs = [
+        "pure_controller.h",
+    ],
+    deps = [
+        ":controller_interface",
+        "//modules/common:log",
+        "//modules/common/configs:vehicle_config_helper",
+        "//modules/common/filters:digital_filter",
+        "//modules/common/filters:digital_filter_coefficients",
+        "//modules/common/filters:mean_filter",
+        "//modules/common/math:euler_angles_zxy",
+        "//modules/common/math:geometry",
+        "//modules/common/proto:common_proto",
+        "//modules/common/status",
+        "//modules/common/time",
+        "//modules/control/common:control_gflags",
+        "//modules/control/common:trajectory_analyzer",
+        "//modules/control/proto:control_proto",
+    ],
+)
 cc_library(
     name = "lon_controller",
     srcs = [
@@ -102,6 +126,7 @@ cc_library(
         ":lat_controller",
         ":lon_controller",
         ":pid_stantly_controller",
+        ":pure_controller",
         "@eigen",
     ],
 )
@@ -119,6 +144,7 @@ cc_library(
         ":lat_controller",
         ":lon_controller",
         ":pid_stantly_controller",
+        ":pure_controller",
         "//modules/canbus/proto:canbus_proto",
         "//modules/common:log",
         "//modules/common/time",

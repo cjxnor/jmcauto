@@ -21,6 +21,7 @@ proto_library(
         "steer_torque_calibration.proto",
         "leadlag_conf.proto",
         "pid_stantly_conf.proto",
+        "pure_conf.proto",
     ],
     deps = [
         "//modules/canbus/proto:canbus_proto_lib",
