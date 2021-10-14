@@ -1,4 +1,4 @@
-/******************************************************************************
+﻿/******************************************************************************
  * Copyright 2018 The JmcAuto Authors. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -23,50 +23,47 @@
 
 #include "modules/perception/obstacle/camera/detector/common/proto/tracking_feature.pb.h"
 
-#include "modules/common/util/file.h"
+//#include "modules/common/util/file.h"
 #include "modules/perception/common/perception_gflags.h"
 #include "modules/perception/obstacle/camera/common/util.h"
 #include "modules/perception/obstacle/camera/detector/yolo_camera_detector/util.h"
 namespace jmc_auto {
 namespace perception {
+    #if 0
+    using namespace cv;
+    using namespace std;
+    using namespace caffe;
+    using std::string;
+
+    using caffe::Blob;
+    using caffe::Caffe;
+    using caffe::Layer;
+    using caffe::Net;
+    using caffe::shared_ptr;
+    using caffe::string;
+    using caffe::vector;
+    using std::cout;
+    using std::endl;
+    using std::ostringstream;
+
+    using jmc_auto::common::util::GetProtoFromFile;
+    using std::string;
+    using std::unordered_map;
+    using std::vector;
+    #endif
   
-  std::string prototxt_path = "modules/perception/obstacle/camera/detector/yolo_camera_detector/jmc_model/jmc_v0.0.3.prototxt";
-  std::string weight_file = "modules/perception/obstacle/camera/detector/yolo_camera_detector/jmc_model/jmc_v0.0.3.caffemodel";
-  //std::string pic_path = "./jmc_model/img.jpg";
+    std::string JmcCaffeDetector::Name() const
+    {
+        return std::string("jmc_caffe_detector");
+    }
 
-  using namespace cv;
-  using namespace std;
-  using namespace caffe;
-  using std::string;
-
-  using caffe::Blob;
-  using caffe::Caffe;
-  using caffe::Layer;
-  using caffe::Net;
-  using caffe::shared_ptr;
-  using caffe::string;
-  using caffe::vector;
-  using std::cout;
-  using std::endl;
-  using std::ostringstream;
-
-	using jmc_auto::common::util::GetProtoFromFile;
-	using std::string;
-	using std::unordered_map;
-	using std::vector;
 	bool JmcCaffeDetector::Init(const CameraDetectorInitOptions &options) 
 	{
 		bool ret = true;
-    //::google::InitGoogleLogging("caffe"); //初始化日志文件,不调用会给出警告,但不会报错
-    Caffe::set_mode(Caffe::GPU);
-    //Caffe::set_solver_rank(1); //不进行日志输出
-    // init Net
-    net_.reset(new caffe::Net<float>(prototxt_path, caffe::TEST));
-    CHECK((net_ != nullptr));
-    net_->CopyTrainedLayersFrom(weight_file);
-
-    input_layer_ = net_->input_blobs()[0];
-
+        if(detect_inst_)
+        {
+            detect_inst_->Init();
+        }
 		return ret;
 	}
 
@@ -74,114 +71,53 @@ namespace perception {
 		      std::vector<std::shared_ptr<VisualObject>> *objects) 
 	{
 		bool ret = true;
-    //caffe::Caffe::SetDevice(FLAGS_obs_camera_detector_gpu);
-    caffe::Timer pre_time;
-    pre_time.Start();
-    if(net_)
-    {
-      // 图片预处理,并加载图片进入blob
-      if(input_layer_)
-      {
-        float *input_data = input_layer_->mutable_cpu_data();
-        cv::Mat pre_img = preprocess_img(frame);
-        if(data_)
+  
+        std::vector<Boundingbox> bboxes;
+
+        if(objects && detect_inst_)
         {
-          int i = 0;
-          for (int row = 0; row < input_height_; ++row) {
-              uchar* uc_pixel = pre_img.data + row * pre_img.step;
-              for (int col = 0; col < input_width_; ++col) {
-                  data_[i] = (float)uc_pixel[2] / 255.0;
-                  data_[i + input_height_ * input_width_] = (float)uc_pixel[1] / 255.0;
-                  data_[i + 2 * input_height_ * input_width_] = (float)uc_pixel[0] / 255.0;
-                  uc_pixel += 3;
-                  ++i;
-              }
-          }
-          memcpy((float *) (input_data),
-                  data_, 3 * input_height_ * input_height_ * sizeof(float));
+            bboxes.clear();
+            if(detect_inst_->Detect(frame,bboxes))
+            {
+                /*
+                cvt bboxes to objects
+                */
+                caffe::Timer cvt_time;
+                cvt_time.Start();
+                detect_inst_->cvtToVisualObject(bboxes,objects);
+                cvt_time.Stop();
+                AINFO << "Running cvtToVisualObject: " << cvt_time.MilliSeconds() << " ms";
+                AINFO << "object cout: " << bboxes.size() << " output cout: "<< objects->size();
+            }
+            else
+            {
+                AERROR << "Detect failed.";
+                ret = false;
+            }
         }
         else
         {
-          AERROR << "'input_layer_' is a null pointer.";
+          AERROR << "'objects' or 'detect_inst_' is a null pointer.";
           ret = false;
-        }    
-      }
-      else
-      {
-        AERROR << "'input_layer_' is a null pointer.";
-        ret = false;
-      }  
-    }
-    pre_time.Stop();
-    AINFO << "Pre-processing: " << pre_time.MilliSeconds() << " ms";
-
-    if(ret)
-    {
-      caffe::Timer det_time;
-      det_time.Start();
-
-      net_->Forward();
-
-      det_time.Stop();
-      AINFO << "Running detection object: " << det_time.MilliSeconds() << " ms";
-
-      caffe::Timer post_time;
-      post_time.Start();
-      
-      Blob<float> *output_layer0 = net_->output_blobs()[2];
-      const float *output0 = output_layer0->cpu_data();
-      //cout << "output shape: " << output_layer0->shape(0) << " " << output_layer0->shape(1) << " " <<  output_layer0->shape(2) << " " <<  output_layer0->shape(3) <<  " " <<  output_layer0->shape(4) << endl;
-
-      Blob<float> *output_layer1 = net_->output_blobs()[0];
-      const float *output1 = output_layer1->cpu_data();
-      //cout << "371 shape: " << output_layer1->shape(0) << " " << output_layer1->shape(1) << " " <<  output_layer1->shape(2) << " " <<  output_layer1->shape(3) <<  " " <<  output_layer1->shape(4) << endl;
-
-      Blob<float> *output_layer2 = net_->output_blobs()[1];
-      const float *output2 = output_layer2->cpu_data();
-      //cout << "391 shape: " << output_layer2->shape(0) << " " << output_layer2->shape(1) << " " <<  output_layer2->shape(2) << " " <<  output_layer2->shape(3) <<  " " <<  output_layer2->shape(4) << endl;
-
-      std::vector<float *> cur_output_tensors;
-      cur_output_tensors.push_back(const_cast<float *>(output0));
-      cur_output_tensors.push_back(const_cast<float *>(output1));
-      cur_output_tensors.push_back(const_cast<float *>(output2));
-
-      std::vector<Boundingbox> bboxes = postProcess(cur_output_tensors, conf_thresh_, nms_thresh_);
-      transform(frame.rows, frame.cols, input_width_, input_height_, bboxes, true);
-
-      if(objects)
-      {
-        /* 
-          cvt bboxes to objects
-        */
-       cvtToVisualObject(bboxes,objects);  
-       AINFO << "object cout: " << bboxes.size() << " output cout: "<< objects->size();
-      }
-      post_time.Stop();
-      AINFO << "Post-processing: " << post_time.MilliSeconds() << " ms";
-    }
-    else
-    {
-      ret = false;
-    }
+        }
+    
 		return ret;
 	}
-
-  string JmcCaffeDetector::Name() const { return "JmcCaffeDetector"; }
 
 	bool JmcCaffeDetector::Multitask(const cv::Mat &frame, const CameraDetectorOptions &options,
 			 std::vector<std::shared_ptr<VisualObject>> *objects,
 			 cv::Mat *mask)
-	{
+    {
 		bool ret = true;
-    if(objects)
-    {
-      Detect(frame,options,objects);
-    }
-    else
-    {
-      AERROR << "'objects' is a null pointer.";
-      ret = false;
-    }
+        if(objects)
+        {
+            Detect(frame,options,objects);
+        }
+        else
+        {
+            AERROR << "'objects' is a null pointer.";
+            ret = false;
+        }
 		return ret;
 	}
 
@@ -192,284 +128,97 @@ namespace perception {
 		return ret;
 	}
 
-  bool JmcCaffeDetector::cvtToVisualObject(std::vector<Boundingbox> bboxes,std::vector<std::shared_ptr<VisualObject>> *objects)
-  {
-    bool ret = true;
-    if(objects)
+    void JmcCaffeDetector::RenderVisualObject(cv::Mat &image, std::vector<std::shared_ptr<VisualObject>> *objects)
     {
-      objects->clear();
-      if(bboxes.size() > 0)
-      {
-        int id = 0;
-        for(int i = 0; i < (int)bboxes.size(); i++)
+        for(auto obj:*objects)
         {
-          ObjectType type = cvtToJmcobj(bboxes[i].cid);
-          int max_cls = static_cast<int>(ObjectType::MAX_OBJECT_TYPE);
-          if(static_cast<int>(type) < max_cls)
-          {
-            ADEBUG << "cvt2vobj:" << id++;
-            std::shared_ptr<VisualObject> obj(new VisualObject);
-            obj->type = type;
-            obj->id = id++;
-            obj->type_probs.assign(static_cast<int>(ObjectType::MAX_OBJECT_TYPE),0.0f);
-            for (int k = 0; k < max_cls; ++k) 
+           int xmin = obj->upper_left.x();
+           int ymin = obj->upper_left.y();
+           int xmax = obj->lower_right.x();
+           int ymax = obj->lower_right.y();
+           int type = static_cast<int>(obj->type);
+           float score = obj->type_probs[type];
+           float alpha = obj->alpha;
+           float w = obj->width;
+           float h = obj->height;
+           float l = obj->length;
+           float cx = obj->center.x();
+           float cy = obj->center.y();
+           float cz = obj->center.z();
+           char text[64]={0};
+           if(xmin < 0){
+               xmin = 0;
+           }
+           if(ymin < 0){
+               ymin = 0;
+           }
+           if(xmax > image.cols){
+               xmax = image.cols - 1;
+           }
+           if(ymax > image.rows){
+               ymax = image.rows - 1;
+           }
+           //std::cout <<"alpha: " << alpha << std::endl;
+           //std::cout <<"w: " << w <<"h: " << h << "l: "<< l<< std::endl;
+           //std::cout <<"alpha: " << alpha << std::endl;
+           //sprintf(text,"type:%d_s:%.3f_a:%.2f_s(%.1fx%.1fx%.1f)_l(%.1fx%.1fx%.1f)",type,score,alpha,w,h,l,cx,cy,cz);
+           sprintf(text,"type:%d_s:%.3f",type,score);
+           //cv::rectangle(image, cv::Point(xmin, ymin), cv::Point(xmax, ymax), cv::Scalar(255, 200,0), 1);
+           //cv::putText(image, std::to_string(score), cv::Point(xmin, ymin), cv::FONT_HERSHEY_SIMPLEX, 0.5, cv::Scalar(0,204,255));
+           cv::putText(image, std::string(text), cv::Point(xmin, ymin), cv::FONT_HERSHEY_SIMPLEX, 0.5, cv::Scalar(0,200,255));
+            #if 0
+           cv::rectangle(image,cv::Point(obj->front_upper_left.x(), obj->front_upper_left.y())
+                         ,cv::Point(obj->front_lower_right.x(), obj->front_lower_right.y())
+                         , cv::Scalar(0, 0,255), 2);
+
+           cv::rectangle(image,cv::Point(obj->back_upper_left.x(), obj->back_upper_left.y())
+                         ,cv::Point(obj->back_lower_right.x(), obj->back_lower_right.y())
+                         , cv::Scalar(0, 0,255), 2);
+
+           cv::line(image,cv::Point(obj->front_upper_left.x(), obj->front_upper_left.y())
+                         ,cv::Point(obj->back_upper_left.x(), obj->back_upper_left.y())
+                         , cv::Scalar(0, 255,255), 1);
+
+           cv::line(image,cv::Point(obj->front_upper_left.x(), obj->front_lower_right.y())
+                         ,cv::Point(obj->back_upper_left.x(), obj->back_lower_right.y())
+                         , cv::Scalar(0, 255,255), 1);
+
+           cv::line(image,cv::Point(obj->front_lower_right.x(), obj->front_upper_left.y())
+                        ,cv::Point(obj->back_lower_right.x(), obj->back_upper_left.y())
+                        , cv::Scalar(0, 255,255), 1);
+
+           cv::line(image,cv::Point(obj->front_lower_right.x(), obj->front_lower_right.y())
+                        ,cv::Point(obj->back_lower_right.x(), obj->back_lower_right.y())
+                        , cv::Scalar(0, 255,255), 1);
+          #endif
+            #if ENABLE_3D_BBOX
+           for(int k = 0; k < 3; k++)
             {
-              obj->type_probs[k] = 0.0;
-              if(k == static_cast<int>(obj->type))
-              {
-                obj->type_probs[k] = bboxes[i].score;
-              }
-            }
-            obj->upper_left.x() = bboxes[i].xmin;
-            obj->upper_left.y() = bboxes[i].ymin;
-            obj->lower_right.x() = bboxes[i].xmax;
-            obj->lower_right.y() = bboxes[i].ymax;
-            objects->push_back(obj);
-          } 
+               cv::Point pf0(obj->pts8[4 * k],obj->pts8[4 * k + 1]);
+               cv::Point pf1(obj->pts8[4 * (k+1)],obj->pts8[4 * (k+1) + 1]);
+
+               cv::Point pr0(obj->pts8[4 * k + 2],obj->pts8[4 * k + 3]);
+               cv::Point pr1(obj->pts8[4 * (k+1) + 2],obj->pts8[4 * (k+1) + 3]);
+
+               cv::line(image,pf0,pf1,cv::Scalar(0, 0,255), 1);
+               cv::line(image,pr0,pr1,cv::Scalar(0, 255,255), 1);
+               cv::line(image,pf0,pr0,cv::Scalar(0, 255,0), 1);
+               cv::line(image,pf1,pr1,cv::Scalar(0, 255,0), 1);
+               if(k == 0)
+               {
+                   cv::Point pf2(obj->pts8[4 * (k+3)],obj->pts8[4 * (k+3) + 1]);
+                   cv::Point pr2(obj->pts8[4 * (k+3) + 2],obj->pts8[4 * (k+3) + 3]);
+                   cv::line(image,pf0,pf2,cv::Scalar(0, 0,255), 1);
+                   cv::line(image,pr0,pr2,cv::Scalar(0, 255,255), 1);
+
+                   //cv::line(image,pf2,pr2,cv::Scalar(0, 255,0), 1);
+               }
+
+           }
+            #else
+           cv::rectangle(image, cv::Point(xmin, ymin), cv::Point(xmax, ymax), cv::Scalar(255, 200,0), 1);
+           #endif
         }
-      }
     }
-    else
-    {
-      AERROR << "'objects' is a null pointer.";
-    }
-    return ret;
-  }
-
-  ObjectType JmcCaffeDetector::cvtToJmcobj(int cid)
-  {
-    #if 0
-      enum class ObjectType {
-      UNKNOWN = 0,
-      UNKNOWN_MOVABLE = 1,
-      UNKNOWN_UNMOVABLE = 2,
-      PEDESTRIAN = 3,
-      BICYCLE = 4,
-      CAR = 5,
-      TRUCK = 6,
-      BUS = 7,
-      MAX_OBJECT_TYPE = 8,
-      };
-    #endif
-    ObjectType type = ObjectType::MAX_OBJECT_TYPE;
-    if(cid == 0)
-    {
-      type = ObjectType::PEDESTRIAN;
-    }
-    else if(cid == 1 || cid == 3)
-    {
-      type = ObjectType::BICYCLE;
-    }
-    else if(cid == 4 || cid == 33)
-    {
-      type = ObjectType::MAX_OBJECT_TYPE;
-    }
-    else if(cid == 2)
-    {
-      type = ObjectType::CAR;
-    }
-    else if(cid == 5)
-    {
-      type = ObjectType::BUS;
-    }
-    else if(cid == 7)
-    {
-      type = ObjectType::TRUCK;
-    }
-    else if(cid >= 9 && cid <= 13)
-    {
-      type = ObjectType::UNKNOWN_UNMOVABLE;
-    }
-    else if(cid == 8 || (cid >= 14 && cid <= 23))
-    {
-      type = ObjectType::UNKNOWN_MOVABLE;
-    }
-    /*
-    else
-    {
-      type = ObjectType::UNKNOWN;
-    }
-    */
-    return type;
-  }
-
-  std::vector<Anchor> JmcCaffeDetector::initAnchors()
-  {
-    std::vector<Anchor> anchors;
-    Anchor anchor;
-    // 10,13, 16,30, 33,23, 30,61, 62,45, 59,119, 116,90,  156,198,  373,326
-    anchor.width = 10;
-    anchor.height = 13;
-    anchors.emplace_back(anchor);
-    anchor.width = 16;
-    anchor.height = 30;
-    anchors.emplace_back(anchor);
-    anchor.width = 32;
-    anchor.height = 23;
-    anchors.emplace_back(anchor);
-    anchor.width = 30;
-    anchor.height = 61;
-    anchors.emplace_back(anchor);
-    anchor.width = 62;
-    anchor.height = 45;
-    anchors.emplace_back(anchor);
-    anchor.width = 59;
-    anchor.height = 119;
-    anchors.emplace_back(anchor);
-    anchor.width = 116;
-    anchor.height = 90;
-    anchors.emplace_back(anchor);
-    anchor.width = 156;
-    anchor.height = 198;
-    anchors.emplace_back(anchor);
-    anchor.width = 373;
-    anchor.height = 326;
-    anchors.emplace_back(anchor);
-    return anchors;
-  }
-
-  void JmcCaffeDetector::transform(const int &ih, const int &iw, const int &oh, const int &ow, std::vector<Boundingbox> &bboxes,
-                bool is_padding) 
-  {
-      if(is_padding){
-          float scale = std::min(static_cast<float>(ow) / static_cast<float>(iw), static_cast<float>(oh) / static_cast<float>(ih));
-          int nh = static_cast<int>(scale * static_cast<float>(ih));
-          int nw = static_cast<int>(scale * static_cast<float>(iw));
-          int dh = (oh - nh) / 2;
-          int dw = (ow - nw) / 2;
-          for (auto &bbox : bboxes){
-              bbox.xmin = (bbox.xmin - dw) / scale;
-              bbox.ymin = (bbox.ymin - dh) / scale;
-              bbox.xmax = (bbox.xmax - dw) / scale;
-              bbox.ymax = (bbox.ymax - dh) / scale;
-          }
-      }else{
-          for (auto &bbox : bboxes){
-              bbox.xmin = bbox.xmin * iw / ow;
-              bbox.ymin = bbox.ymin * ih / oh;
-              bbox.xmax = bbox.xmax * iw / ow;
-              bbox.ymax = bbox.ymax * ih / oh;
-          }
-      }
-  }
-
-  cv::Mat JmcCaffeDetector::renderBoundingBox(cv::Mat image, const std::vector<Boundingbox> &bboxes)
-  {
-      for (auto it: bboxes){
-          float score = it.score;
-          cv::rectangle(image, cv::Point(it.xmin, it.ymin), cv::Point(it.xmax, it.ymax), cv::Scalar(255, 204,0), 3);
-          cv::putText(image, std::to_string(score), cv::Point(it.xmin, it.ymin), cv::FONT_HERSHEY_SIMPLEX, 0.5, cv::Scalar(0,204,255));
-      }
-      return image;
-  }
-
-  void JmcCaffeDetector::nms_cpu(std::vector<Boundingbox> &bboxes, float threshold) 
-  {
-      if (bboxes.empty()){
-          return ;
-      }
-      // 1.之前需要按照score排序
-      std::sort(bboxes.begin(), bboxes.end(), [&](Boundingbox b1, Boundingbox b2){return b1.score>b2.score;});
-      // 2.先求出所有bbox自己的大小
-      std::vector<float> area(bboxes.size());
-      for (int i = 0; i < (int)bboxes.size(); ++i){
-          area[i] = (bboxes[i].xmax - bboxes[i].xmin + 1) * (bboxes[i].ymax - bboxes[i].ymin + 1);
-      }
-      // 3.循环
-      for (int i = 0; i < (int)bboxes.size(); ++i)
-      {
-          for (int j = i + 1; j < (int)bboxes.size(); )
-          {
-              float left = std::max(bboxes[i].xmin, bboxes[j].xmin);
-              float right = std::min(bboxes[i].xmax, bboxes[j].xmax);
-              float top = std::max(bboxes[i].ymin, bboxes[j].ymin);
-              float bottom = std::min(bboxes[i].ymax, bboxes[j].ymax);
-              float width = std::max(right - left + 1, 0.f);
-              float height = std::max(bottom - top + 1, 0.f);
-              float u_area = height * width;
-              float iou = (u_area) / (area[i] + area[j] - u_area);
-              if (iou>=threshold){
-                  bboxes.erase(bboxes.begin()+j);
-                  area.erase(area.begin()+j);
-              }else{
-                  ++j;
-              }
-          }
-      }
-  }
-  
-  void JmcCaffeDetector::postProcessParall(const int height, const int width, int scale_idx, float postThres, 
-          float * origin_output, std::vector<int> Strides, std::vector<Anchor> Anchors, std::vector<Boundingbox> *bboxes)
-  {
-      Boundingbox bbox;
-      float cx, cy, w_b, h_b, score;
-      int cid;
-      const float *ptr = (float *)origin_output;
-      for(unsigned long a = 0; a < 3; ++a){
-          for(unsigned long h = 0; h < (unsigned long)height; ++h){
-              for(unsigned long w=0; w <(unsigned long)width; ++w){
-                  const float *cls_ptr =  ptr + 5;
-                  cid = argmax(cls_ptr, cls_ptr+num_class_);
-                  score = sigmoid(ptr[4]) * sigmoid(cls_ptr[cid]);
-                  if(score>=postThres){
-                      cx = (sigmoid(ptr[0]) * 2.f - 0.5f + static_cast<float>(w)) * static_cast<float>(Strides[scale_idx]);
-                      cy = (sigmoid(ptr[1]) * 2.f - 0.5f + static_cast<float>(h)) * static_cast<float>(Strides[scale_idx]);
-                      w_b = powf(sigmoid(ptr[2]) * 2.f, 2) * Anchors[scale_idx * 3 + a].width;
-                      h_b = powf(sigmoid(ptr[3]) * 2.f, 2) * Anchors[scale_idx * 3 + a].height;
-                      bbox.xmin = clip(cx - w_b / 2, 0.F, static_cast<float>(input_width_ - 1));
-                      bbox.ymin = clip(cy - h_b / 2, 0.f, static_cast<float>(input_height_ - 1));
-                      bbox.xmax = clip(cx + w_b / 2, 0.f, static_cast<float>(input_width_ - 1));
-                      bbox.ymax = clip(cy + h_b / 2, 0.f, static_cast<float>(input_height_ - 1));
-                      bbox.score = score;
-                      bbox.cid = cid;
-                      //std::cout<< "bbox.cid : " << bbox.cid << std::endl;
-                      bboxes->push_back(bbox);
-                  }
-                  ptr += 5 + num_class_;
-              }
-          }
-      }
-  }
-
-  std::vector<Boundingbox> JmcCaffeDetector::postProcess(std::vector<float *> origin_output, float postThres, float nmsThres) 
-  {
-      std::vector<Anchor> Anchors = initAnchors();
-      std::vector<Boundingbox> bboxes;
-      std::vector<int> Strides = std::vector<int> {8, 16, 32};
-      for (int scale_idx=0; scale_idx<3; ++scale_idx) {
-          const int stride = Strides[scale_idx];
-          const int width = (input_width_ + stride - 1) / stride;
-          const int height = (input_height_ + stride - 1) / stride;
-          //std::cout << "width : " << width << " " << "height : " << height << std::endl;
-          float * cur_output_tensor = origin_output[scale_idx];
-          postProcessParall(height, width, scale_idx, postThres, cur_output_tensor, Strides, Anchors, &bboxes);
-      }
-      AINFO << "bboxes size: " << bboxes.size();
-      nms_cpu(bboxes, nmsThres);
-      return bboxes;
-  }
-
-  cv::Mat JmcCaffeDetector::preprocess_img(const cv::Mat& img) 
-  {
-      int w, h, x, y;
-      float r_w = input_width_ / (img.cols*1.0); // 640/1280 = 0.5
-      float r_h = input_height_ / (img.rows*1.0); // 640/720 = 0.889
-      if (r_h > r_w) {
-          w = input_width_; // 640
-          h = r_w * img.rows; // 720 * 0.5 = 360
-          x = 0;
-          y = (input_height_ - h) / 2; // (640-360)/2 = 90
-      } else {
-          w = r_h * img.cols;
-          h = input_height_;
-          x = (input_width_ - w) / 2;
-          y = 0;
-      }
-      cv::Mat re(h, w, CV_8UC3); // 640*360*3
-      cv::resize(img, re, re.size(), 0, 0, cv::INTER_LINEAR);
-      cv::Mat out(input_height_, input_width_, CV_8UC3, cv::Scalar(128, 128, 128));
-      re.copyTo(out(cv::Rect(x, y, re.cols, re.rows)));
-      return out;
-  }
 }
 }

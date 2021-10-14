@@ -282,6 +282,7 @@ void PureController::ComputeErrors(
     if (vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE)
     {
       ADEBUG << "R,reverse heading_error and lateral_error" ;
+      alpha = common::math::NormalizeAngle(alpha + M_PI);
       heading_error = -heading_error ;
       lateral_error = -lateral_error ;
       alpha = -alpha;

@@ -168,6 +168,83 @@ bool Frame::PadRerouting() {
   return true;
 }
 
+//callback FindParking rerouting
+bool Frame::FindParkingRerouting() {
+  // if (FLAGS_use_navigation_mode) {
+  //   AERROR << "Rerouting not supported in navigation mode";
+  //   return false;
+  // }
+  if (local_view_.routing == nullptr) {
+    AERROR << "No previous routing available";
+    return false;
+  }
+  if (!hdmap_) {
+    AERROR << "Invalid HD Map.";
+    return false;
+  }
+  auto request = local_view_.routing->routing_request();
+  request.clear_header();
+
+  auto point = common::util::PointFactory::ToPointENU(vehicle_state_);
+  double s = 0.0;
+  double l = 0.0;
+  hdmap::LaneInfoConstPtr lane;
+  if (hdmap_->GetNearestLaneWithHeading(point, 5.0, vehicle_state_.heading(),
+                                        M_PI / 3.0, &lane, &s, &l) != 0) {
+    AERROR << "Failed to find nearest lane from map at position: "
+           << point.DebugString() << ", heading:" << vehicle_state_.heading();
+    return false;
+  }
+  request.clear_waypoint();
+  auto *start_point = request.add_waypoint();
+  start_point->set_id(lane->id().id());
+  start_point->set_s(s);
+  start_point->mutable_pose()->CopyFrom(point);
+
+  auto *end_point = request.add_waypoint();
+  common::PointENU summon_point;
+  int next_lanes_num = lane->lane().successor_id_size();
+  if (next_lanes_num != 0) {
+      auto next_lane_id = lane->lane().successor_id(0);
+      auto next_lane = hdmap_->GetLaneById(next_lane_id);
+      if(next_lane->total_length() < 20){
+        auto next_next_lane_id = next_lane->lane().successor_id(0);
+        auto next_next_lane = hdmap_->GetLaneById(next_next_lane_id);
+        auto next_next_point = next_next_lane->points().back();
+        summon_point.set_x(next_next_point.x());
+        summon_point.set_y(next_next_point.y());
+        end_point->set_id(next_next_lane->id().id());
+        end_point->set_s(next_next_lane->total_length());
+        end_point->mutable_pose()->CopyFrom(summon_point);
+      }else{
+        auto next_point = next_lane->points().back();
+        summon_point.set_x(next_point.x());
+        summon_point.set_y(next_point.y());
+        end_point->set_id(next_lane->id().id());
+        end_point->set_s(next_lane->total_length());
+        end_point->mutable_pose()->CopyFrom(summon_point);
+      }
+  }else{
+    ADEBUG << "not successor lane";
+    return false;
+  }
+
+  if (request.waypoint_size() <= 1) {
+    AERROR << "Failed to find future waypoints";
+    return false;
+  }
+
+  auto *rerouting = PlanningContext::Instance()
+                        ->mutable_planning_status()
+                        ->mutable_rerouting();
+  rerouting->set_need_rerouting(true);
+  *rerouting->mutable_routing_request() = request;
+
+  //monitor_logger_buffer_.INFO("Planning send Rerouting request");
+  return true;
+}
+
+
 bool Frame::Rerouting() {
   if (FLAGS_use_navigation_mode) {
     AERROR << "Rerouting not supported in navigation mode";

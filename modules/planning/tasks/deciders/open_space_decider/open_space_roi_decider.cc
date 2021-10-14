@@ -1613,7 +1613,7 @@ bool OpenSpaceRoiDecider::GetParkingSpot(Frame *const frame,
    Vec2d left_down;
    Vec2d right_down;
    Vec2d right_top;
-  if(frame->local_view().pad_msg->appmode() != 2){
+//  if(frame->local_view().pad_msg->appmode() != 2){
     left_top.set_x(frame->local_view().pad_msg->parkingspace_info().point_left_up().x());
     left_top.set_y(frame->local_view().pad_msg->parkingspace_info().point_left_up().y());
     left_down.set_x(frame->local_view().pad_msg->parkingspace_info().point_left_down().x());
@@ -1622,25 +1622,25 @@ bool OpenSpaceRoiDecider::GetParkingSpot(Frame *const frame,
     right_down.set_y(frame->local_view().pad_msg->parkingspace_info().point_right_down().y());
     right_top.set_x(frame->local_view().pad_msg->parkingspace_info().point_right_up().x());
     right_top.set_y(frame->local_view().pad_msg->parkingspace_info().point_right_up().y());
-  }else{
-    for(auto slot : frame->local_view().valid_slots->slotsum()){
-      if(target_parking_spot_id_ == slot.id_v().id()){
-        left_top.set_x(slot.polygon_v().point(0).x());
-        left_top.set_y(slot.polygon_v().point(0).y());
-        left_down.set_x(slot.polygon_v().point(1).x());
-        left_down.set_y(slot.polygon_v().point(1).y());
-        right_down.set_x(slot.polygon_v().point(2).x());
-        right_down.set_y(slot.polygon_v().point(2).y());
-        right_top.set_x(slot.polygon_v().point(3).x());
-        right_top.set_y(slot.polygon_v().point(3).y());
+//  }else{
+//    for(auto slot : frame->local_view().valid_slots->slotsum()){
+//      if(target_parking_spot_id_ == slot.id_v().id()){
+//        left_top.set_x(slot.polygon_v().point(0).x());
+//        left_top.set_y(slot.polygon_v().point(0).y());
+//        left_down.set_x(slot.polygon_v().point(1).x());
+//        left_down.set_y(slot.polygon_v().point(1).y());
+//        right_down.set_x(slot.polygon_v().point(2).x());
+//        right_down.set_y(slot.polygon_v().point(2).y());
+//        right_top.set_x(slot.polygon_v().point(3).x());
+//        right_top.set_y(slot.polygon_v().point(3).y());
         //left_top(slot.polygon_v().point(0).x(), slot.polygon_v().point(0).y());
         //left_down(slot.polygon_v().point(1).x(), slot.polygon_v().point(1).y());
         //right_down(slot.polygon_v().point(2).x(), slot.polygon_v().point(2).y());
         //right_top(slot.polygon_v().point(3).x(), slot.polygon_v().point(3).y());
-        break;
-      }
-    }
-  }
+//        break;
+//      }
+//    }
+//  }
 
 
   std::array<Vec2d, 4> parking_vertices{left_top, left_down, right_down,

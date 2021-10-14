@@ -88,22 +88,22 @@ bool Destination::CheckParkingSpotPreStop(
       Vec2d right_bottom_point;
 //      (frame->local_view().pad_msg->parkingspace_info().point_right_down().x(),
 //                 frame->local_view().pad_msg->parkingspace_info().point_right_up().y());
-      if(frame->local_view().pad_msg->appmode() != 2){
+//      if(frame->local_view().pad_msg->appmode() != 2){
         left_bottom_point.set_x(frame->local_view().pad_msg->parkingspace_info().point_left_up().x());
         left_bottom_point.set_y(frame->local_view().pad_msg->parkingspace_info().point_left_up().y());
         right_bottom_point.set_x(frame->local_view().pad_msg->parkingspace_info().point_right_up().x());
         right_bottom_point.set_y(frame->local_view().pad_msg->parkingspace_info().point_right_up().y());
-      }else{
-        for(auto slot : frame->local_view().valid_slots->slotsum()){
-          if(target_parking_spot_id_ == slot.id_v().id()){
-            left_bottom_point.set_x(slot.polygon_v().point(0).x());
-            left_bottom_point.set_y(slot.polygon_v().point(0).y());
-            right_bottom_point.set_x(slot.polygon_v().point(3).x());
-            right_bottom_point.set_y(slot.polygon_v().point(3).y());
-            break;
-      }
-    }
-  }
+//      }else{
+//        for(auto slot : frame->local_view().valid_slots->slotsum()){
+//          if(target_parking_spot_id_ == slot.id_v().id()){
+//            left_bottom_point.set_x(slot.polygon_v().point(0).x());
+//            left_bottom_point.set_y(slot.polygon_v().point(0).y());
+//            right_bottom_point.set_x(slot.polygon_v().point(3).x());
+//            right_bottom_point.set_y(slot.polygon_v().point(3).y());
+//            break;
+//      }
+//    }
+//  }
       // Vec2d left_bottom_point =
       //     target_parking_spot_ptr->polygon().points().at(1);
       // Vec2d right_bottom_point =
@@ -389,6 +389,12 @@ int Destination::MakeDecisions(Frame* frame,
  // if(frame->local_view().pad_msg->appmode() == control::SUMMON_INPARKING || frame->local_view().pad_msg->appmode() == control::SUMMON){
       const double adc_speed = common::VehicleStateProvider::instance()->linear_velocity();
       double distance = dest_sl.s() - adc_sl.start_s();
+      if(frame->local_view().pad_msg->appmode() == control::PARKING_NOID && distance < 20){
+        frame->set_find_parking_rerouting(true);
+        ADEBUG << "Find Parking Failed";
+        return 0;
+      }
+
 //      ADEBUG << "remain:" << distance << " " << adc_speed;
       if(adc_speed < 0.01 && distance < 6){
          if((frame->local_view().pad_msg->appmode() == control::SUMMON_INPARKING || 

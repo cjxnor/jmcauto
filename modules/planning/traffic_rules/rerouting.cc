@@ -137,11 +137,47 @@ bool Rerouting::PadRerouting(){
   return true;
 }
 
+bool Rerouting::FindParkingRerouting(){
+  auto* rerouting = PlanningContext::Instance()
+                        ->mutable_planning_status()
+                        ->mutable_rerouting();
+  if (rerouting == nullptr) {
+    AERROR << "rerouting is nullptr.";
+    return false;
+  }
+  double current_time = Clock::NowInSeconds();
+  if (rerouting->has_last_rerouting_time() &&
+      (current_time - rerouting->last_rerouting_time() <
+       config_.rerouting().cooldown_time())) {
+    ADEBUG << "Skip rerouting and wait for previous rerouting result";
+    return false;
+  }
+  if (!frame_->FindParkingRerouting()) {
+    AERROR << "Failed to send summon rerouting request";
+    return false;
+  }
+
+  // store last rerouting time.
+  rerouting->set_last_rerouting_time(current_time);
+  return true;
+}
+
+
 Status Rerouting::ApplyRule(Frame* const frame,
                             ReferenceLineInfo* const reference_line_info) {
   frame_ = frame;
   reference_line_info_ = reference_line_info;
 //callback
+  if(frame_->find_parking_rerouting()){
+    if(FindParkingRerouting()){
+      ADEBUG << "callback_rerouting success";
+//      frame->set_rerouting_status(true);
+    }else{
+      ADEBUG << "callback_rerouting fail ";
+    }
+    return Status::OK();
+  }
+
   if(frame_->pad_rerouting()){
     if(PadRerouting()){
       ADEBUG << "callback_rerouting success";
@@ -149,6 +185,7 @@ Status Rerouting::ApplyRule(Frame* const frame,
     }else{
       ADEBUG << "callback_rerouting fail ";
     }
+    return Status::OK();
   }
 
   if (!ChangeLaneFailRerouting()) {

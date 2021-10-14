@@ -343,7 +343,7 @@ Status LatController::ComputeControlCommand(
           cr_ = control_conf_->lat_controller_conf().cr();
           matrix_q_(0,0) = 0.0 ;
           matrix_q_(1,1) = 0.0 ;
-	  matrix_q_(2,2) = 0.0 ;
+	  matrix_q_(2,2) = 0.1 ;
 	  matrix_q_(3,3) = 0.0 ;
          feedforward_coeff = 1.075 ; 
           ADEBUG << "Q(0,0) " << matrix_q_(0, 0) ;

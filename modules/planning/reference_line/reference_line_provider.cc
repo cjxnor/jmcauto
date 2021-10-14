@@ -187,6 +187,12 @@ void ReferenceLineProvider::UpdateReferenceLine(
     }
   }
   // update history
+  //解决行车突然停车问题,可能会有一点安全隐患
+  if(reference_lines_.empty()){
+    ADEBUG << "reference_lines_ is empty, so not update";
+    return;
+  }
+
   reference_line_history_.push(reference_lines_);
   route_segments_history_.push(route_segments_);
   static constexpr int kMaxHistoryNum = 3;

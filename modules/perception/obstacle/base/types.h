@@ -19,7 +19,7 @@
 
 #include <string>
 
-#include "modules/perception/proto/perception_obstacle.pb.h"
+//#include "modules/perception/proto/perception_obstacle.pb.h"
 
 #include "modules/perception/common/pcl_types.h"
 

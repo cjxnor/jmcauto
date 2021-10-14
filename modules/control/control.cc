@@ -391,6 +391,10 @@ Status Control::CheckTimestamp()
   {
     AINFO << "Trajectory msg timestamp is normal!" ;
   }
+
+  double tte_radar_diff = current_timestamp - tte_radar_.header().timestamp_sec();
+  AINFO << "tte radar diff is: " << tte_radar_diff;
+
   return Status::OK();
 }
 

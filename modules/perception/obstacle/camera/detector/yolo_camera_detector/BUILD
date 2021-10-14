@@ -18,8 +18,11 @@ cc_library(
 
 cc_library(
     name = "jmc_caffe_detector",
-    srcs = ["jmc_caffe_detector.cc"],
-    hdrs = ["jmc_caffe_detector.h"],
+    srcs = ["jmc_caffe_detector.cc",
+            "jmc_object_detector.cc"],
+    hdrs = ["jmc_caffe_detector.h",
+            "jmc_object_detector.h",
+	    "jmc_objdet_3d.h"],
     deps = [
         ":util",
         "//modules/common:log",
