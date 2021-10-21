@@ -51,13 +51,15 @@ void PureController::ProcessLogs(const SimpleLateralDebug *debug,
   ADEBUG << "Process log" ;
    fprintf(steer_log_file_,
           "%.6f , %.6f , %.6f , %.6f , %.6f , " 
-         " %.6f , %.6f , %.6f ,%.6f ,\r\n",
+         " %.6f , %.6f , %.6f ,%.6f ,%.6f ,%.6f ,\r\n",
           debug->lateral_error() , debug->heading_error(),
           debug->x_error() , debug->y_error(),
           debug->steering_angle_cmd(), debug->steering_position(),
           debug->v_pre_point_distance(),
           debug->alpha(),
-          debug->steering_target_position_error());
+          debug->steering_target_position_error(),
+          debug->ref_heading(),
+          debug->heading());
 
   return ;
   //ADEBUG << "Steer_Control_Detail: " << log_str;
@@ -91,6 +93,8 @@ if (FLAGS_enable_csv_debug) {
               "v_pre_point_distance,"  //  车辆当前点（后轴中心坐标）与预瞄点的连线距离，用于纯跟踪算法计算前轮转角
               "alpha,"                            //  车辆当前点（后轴中心坐标）和预瞄点的连线的航向角与车辆航向角的差值，用于纯跟踪算法计算前轮转角
               "steering_target_position_error,"
+              "ref_heading,"
+              "heading,"
              "\r\n");
     fflush(steer_log_file_);
   }
