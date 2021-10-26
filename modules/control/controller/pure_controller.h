@@ -137,7 +137,7 @@ class PureController : public Controller {
 
   // for logging purpose
    FILE *steer_log_file_ = nullptr;
-
+  const planning::ADCTrajectory *trajectory_message_ = nullptr;
   const std::string name_;
   int preview_window_=0;
   double minimum_speed_protection_ = 0.01;
