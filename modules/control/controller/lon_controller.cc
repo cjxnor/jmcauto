@@ -78,6 +78,7 @@ LonController::LonController()
               "vehicle_y,"
               "vehicle_speed,"
               "vehicle_acceleration,"
+              "mean_filter_acceleration,"
               "is_full_stop,"
               "\r\n");
       fflush(speed_log_file_);
@@ -238,7 +239,20 @@ if (!trajectory_message_ -> decision().main_decision().has_parking() && !traject
       speed_controller_offset = speed_pid_controller_.Control(speed_controller_input_limited, ts)
   - VehicleStateProvider::instance()->linear_acceleration() * acc_k;
 }
+/*  double acc_k = 0.0;
+  if (!trajectory_message_ -> decision().main_decision().has_parking() &&  !trajectory_message_ -> decision().main_decision().has_summon()){
+    acc_k = 0.4;
+    speed_controller_offset = speed_pid_controller_.Control(speed_controller_input_limited, ts)
+  - lon_acc_filter_.Update(VehicleStateProvider::instance()->linear_acceleration() * acc_k);
 
+  AINFO << "The driving speed_controller_offset is: " << speed_controller_offset;
+  } else if (trajectory_message_ -> decision().main_decision().has_parking() && trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE){
+    acc_k = 0.4;
+    speed_controller_offset = speed_pid_controller_.Control(speed_controller_input_limited, ts)
+  + lon_acc_filter_.Update(VehicleStateProvider::instance()->linear_acceleration() * acc_k);
+  AINFO << "The parking speed_controller_offset is: " << speed_controller_offset;
+  }
+*/
   AINFO << "speed_controller_offset = "<< speed_controller_offset ;
 //   double speed_cmd = std::fabs( debug->speed_reference()); 
 double speed_cmd = 0.0;
@@ -340,7 +354,7 @@ if (FLAGS_enable_speed_station_preview){
   if (FLAGS_enable_csv_debug && speed_log_file_ != nullptr) {
     fprintf(speed_log_file_,
             "%.6f,%.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f,"
-            "%.6f, %.6f, %.6f, %.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f, %.6f, %d , \r\n",
+            "%.6f, %.6f, %.6f, %.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f, %.6f, %.6f, %d , \r\n",
 	          current_control_time ,
             debug->station_reference(), 
             debug->current_station(), 
@@ -367,6 +381,7 @@ if (FLAGS_enable_speed_station_preview){
             debug->vehicle_y(),
             debug->vehicle_speed(),
             debug->vehicle_acceleration(),
+            lon_acc_filter_.Update(VehicleStateProvider::instance()->linear_acceleration()),
             debug->is_full_stop());
   }
 
