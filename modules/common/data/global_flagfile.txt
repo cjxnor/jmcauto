@@ -330,3 +330,9 @@
 --map_dir=/jmcauto/modules/map/data/cidi_map_test
 
 --map_dir=/jmcauto/modules/map/data/jinzong_parking_7_6
+
+--map_dir=/jmcauto/modules/map/data/cidi_map_test
+
+--map_dir=/jmcauto/modules/map/data/demo
+
+--map_dir=/jmcauto/modules/map/data/jinzong_parking_7_6
