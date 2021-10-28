@@ -217,6 +217,9 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
         if(map_service_ -> CheckPointInParkingSpace(point, id, points)){
           //将状态发送给前端，绘制routing线
             response["status"] = 1;
+            end["x"] = (points[0].x() +  points[3].x()) / 2;
+            end["y"] = (points[0].y() +  points[3].y()) / 2;
+            response["end"] = end;
  //           response["parking_id"] = id;
             websocket_->SendData(conn, response.dump());
             pad.set_appmode(AppMode::PARKING);
