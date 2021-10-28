@@ -207,23 +207,27 @@ bool Frame::FindParkingRerouting() {
   if (next_lanes_num != 0) {
       auto next_lane_id = lane->lane().successor_id(0);
       auto next_lane = hdmap_->GetLaneById(next_lane_id);
-      if(next_lane->total_length() < 20){
-        auto next_next_lane_id = next_lane->lane().successor_id(0);
-        auto next_next_lane = hdmap_->GetLaneById(next_next_lane_id);
-        auto next_next_point = next_next_lane->points().back();
-        summon_point.set_x(next_next_point.x());
-        summon_point.set_y(next_next_point.y());
-        end_point->set_id(next_next_lane->id().id());
-        end_point->set_s(next_next_lane->total_length());
-        end_point->mutable_pose()->CopyFrom(summon_point);
-      }else{
+      while(next_lane->total_length() < 20){
+        next_lane_id = next_lane->lane().successor_id(0);
+        next_lane = hdmap_->GetLaneById(next_lane_id);
+      }
+      //if(next_lane->total_length() < 20){
+      //  auto next_next_lane_id = next_lane->lane().successor_id(0);
+      //  auto next_next_lane = hdmap_->GetLaneById(next_next_lane_id);
+      //  auto next_next_point = next_next_lane->points().back();
+      //  summon_point.set_x(next_next_point.x());
+      //  summon_point.set_y(next_next_point.y());
+      //  end_point->set_id(next_next_lane->id().id());
+      //  end_point->set_s(next_next_lane->total_length());
+      //  end_point->mutable_pose()->CopyFrom(summon_point);
+      //}else{
         auto next_point = next_lane->points().back();
         summon_point.set_x(next_point.x());
         summon_point.set_y(next_point.y());
         end_point->set_id(next_lane->id().id());
         end_point->set_s(next_lane->total_length());
         end_point->mutable_pose()->CopyFrom(summon_point);
-      }
+      //}
   }else{
     ADEBUG << "not successor lane";
     return false;

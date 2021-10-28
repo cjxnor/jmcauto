@@ -453,7 +453,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
 //    }
     if(local_view_.pad_msg->appmode() == control::SUMMON_INPARKING){
        frame_->set_pad_rerouting(true);
-       summoning_ = true;
+      // summoning_ = true;
     }
     ADEBUG << "new pad_msg";
   }
@@ -741,6 +741,11 @@ Status OnLanePlanning::Plan(
         last_publishable_trajectory_->Clear();
       }
       return Status(ErrorCode::PLANNING_ERROR, msg);
+    }
+
+    if((best_ref_info->trajectory_type() != ADCTrajectory::NORMAL) && local_view_.pad_msg->appmode() == control::SUMMON_INPARKING){
+      ADEBUG << "泊出等待正常轨迹生成"; 
+      summoning_ = true;
     }
 
     //行车轨迹正常,泊出部分完成

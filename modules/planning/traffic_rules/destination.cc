@@ -236,7 +236,7 @@ bool Destination::CheckADCStop(const Frame& frame) {
 
 bool Destination::CheckParkingValid(Frame *const frame)
 {
-//  return true;
+  return true;
 //  const auto &reference_line_info = frame.reference_line_info().front();
   if(frame->local_view().pad_msg->appmode() == 4){
 //    count_ = 0;
@@ -275,12 +275,14 @@ int Destination::MakeParkingDecisions(Frame* frame,
   //std::string target_parking_spot_id;
   bool is_new_target_parking_spot_id = false;
   auto* previous_frame = FrameHistory::Instance()->Latest();
+  target_parking_spot_num_ = frame->local_view().pad_msg->header().sequence_num();
   target_parking_spot_id_ = frame->local_view().parkingspace_id;
   *(frame->mutable_open_space_info()->mutable_target_parking_spot_id()) = target_parking_spot_id_;
   if(previous_frame == nullptr){
     is_new_target_parking_spot_id = true;
   }
-  else if(target_parking_spot_id_ != previous_frame->open_space_info().target_parking_spot_id()){
+  else if(target_parking_spot_num_ != previous_frame->local_view().pad_msg->header().sequence_num()){
+//  else if(target_parking_spot_id_ != previous_frame->open_space_info().target_parking_spot_id()){
     //target_parking_spot_id_ = target_parking_spot_id;
     is_new_target_parking_spot_id = true;
     //previous_frame->set_parking_destination(false);
