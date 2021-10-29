@@ -197,16 +197,14 @@ Status PureController::ComputeControlCommand(
     }
     //方法1：处理行车过程中，车辆到达终点时，方向盘抖动问题-----------------------------------------修改1：方向盘抖动问题
     if (vehicle_state->gear() == canbus::Chassis::GEAR_DRIVE){
-      int fixed_index = 0;
-      if (fixed_index = trajectory_message_->trajectory_point_size() - 500)     // fixed_index 待确定
+      if ((trajectory_message_->trajectory_point_size() - 80) <= 0)     //  判断开始抖动的点
       {
-        steering_angle = 0.05;                                                    //  固定的steering_angle 待确定
+        steering_angle = 0.05;                                           //  固定的steering_angle 待确定
       }
     }
     //方法2：处理行车过程中，车辆到达终点时，方向盘抖动问题(吴老师)
     // if (vehicle_state->gear() == canbus::Chassis::GEAR_DRIVE) {
-    //    int fixed_index = 0;
-    //    if (fixed_index = trajectory_message_->trajectory_point_size() - 500)     // fixed_index 待确定
+    //    if ((trajectory_message_->trajectory_point_size() - 500) <= 0)     
     //    {
     //        steering_angle = std::atan(2*wheelbase_ *(std::sin(debug->alpha()))/0.12) * steer_transmission_ratio_ * rad_to_deg ;                                                                                                      //  固定的steering_angle 待确定
     //    }
@@ -296,15 +294,12 @@ void PureController::ComputeErrors(
    // 增加预瞄点曲率自适应处理，设置一个曲率阈值，通过if语句来实现(吴老师)-----------------------修改2：预瞄点曲率自适应(泊车和行车待区分)
     if (preview_point.path_point().kappa()> 0.10)
     {
-        int preview_window_auto_ = 30;
+        int preview_window_auto_ = 50;
         preview_point = trajectory_analyzer.QueryPreviewPointByPosition(x, y, preview_window_auto_);
     }
-    else 
-    {
-        preview_point = trajectory_analyzer.QueryPreviewPointByPosition(x, y, preview_window_);
-    }
+
     double preview_point_theta = preview_point.path_point().theta() ;            // 预瞄点的航向角
-    if (vehicle_state->gear()==canbus::Chassis::GEAR_REVERSE)                           // 如果是倒车，目标点的航向需要+pi
+    if (vehicle_state->gear()==canbus::Chassis::GEAR_REVERSE)                    // 如果是倒车，目标点的航向需要+pi
     {
       preview_point_theta = common::math::NormalizeAngle(preview_point_theta + M_PI );
       match_theta = common::math::NormalizeAngle(match_theta + M_PI );
