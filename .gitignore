@@ -102,3 +102,6 @@ modules/drivers/gnss/conf/gnss_conf.pb.txt
 modules/localization/msf/params/gnss_params/ant_imu_leverarm.yaml
 modules/localization/msf/params/vehicle_params
 modules/tools/ota/vehicle_info.pb.txt
+
+#perception model
+modules/perception/obstacle/camera/detector/yolo_camera_detector/jmc_model
