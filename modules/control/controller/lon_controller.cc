@@ -235,9 +235,9 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
   ADEBUG << "speed_controller_input_limited: "<< speed_controller_input_limited;
   double speed_controller_offset = 0.0 ;
 if (!trajectory_message_ -> decision().main_decision().has_parking() && !trajectory_message_ -> decision().main_decision().has_summon()){
-        double acc_k = 0.4;
-      speed_controller_offset = speed_pid_controller_.Control(speed_controller_input_limited, ts)
-  - VehicleStateProvider::instance()->linear_acceleration() * acc_k;
+//        double acc_k = 0.4;
+      speed_controller_offset = speed_pid_controller_.Control(speed_controller_input_limited, ts);
+//  - VehicleStateProvider::instance()->linear_acceleration() * acc_k;
 }
 /*  double acc_k = 0.0;
   if (!trajectory_message_ -> decision().main_decision().has_parking() &&  !trajectory_message_ -> decision().main_decision().has_summon()){
@@ -304,7 +304,7 @@ if (FLAGS_enable_speed_station_preview){
     //speed_cmd = common::math::Clamp(speed_cmd,0.2,0.5);
      if(chassis->speed_mps() == 0)
     {
-      speed_cmd = common::math::Clamp(speed_cmd,0.15,3.0);
+      speed_cmd = common::math::Clamp(speed_cmd,0.1,3.0);
     }else
     {
        speed_cmd = common::math::Clamp(speed_cmd,0.1,0.5);
@@ -312,7 +312,7 @@ if (FLAGS_enable_speed_station_preview){
   } else if(trajectory_message_->gear() == canbus::Chassis::GEAR_DRIVE &&(!debug->is_full_stop())){
     if(chassis->speed_mps() == 0)
     {
-      speed_cmd = common::math::Clamp(speed_cmd,0.35,3.0);
+      speed_cmd = common::math::Clamp(speed_cmd,0.1,3.0);
     }else
     {
        speed_cmd = common::math::Clamp(speed_cmd,0.1,3.0);

@@ -217,13 +217,13 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
   if (warm_start_->Plan(init_x, init_y, init_phi, end_pose[0], end_pose[1],
                         end_pose[2], XYbounds, obstacles_vertices_vec, mode,
                         &result)) {
-    start_node_collision_ = false;
+//    start_node_collision_ = false;
     ADEBUG << "State warm start problem solved successfully!";
   } else {
     ADEBUG << "State warm start problem failed to solve";
-    if(warm_start_->IsStartNodeCollision()){
-      start_node_collision_ = true;
-    }
+//    if(warm_start_->IsStartNodeCollision()){
+//      start_node_collision_ = true;
+//    }
     return Status(ErrorCode::PLANNING_ERROR,
                   "State warm start problem failed to solve");
   }

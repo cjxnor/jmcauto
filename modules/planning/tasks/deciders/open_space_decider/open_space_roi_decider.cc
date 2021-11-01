@@ -59,7 +59,7 @@ Status OpenSpaceRoiDecider::Process(Frame *frame) {
   vehicle_state_ = frame->vehicle_state();
   obstacles_by_frame_ = frame->GetObstacleList();
   //START ADD
-  start_collision_ = frame->parking_start_collision();
+//  start_collision_ = frame->parking_start_collision();
 
   std::array<Vec2d, 4> spot_vertices;
   Path nearby_path;
@@ -871,9 +871,9 @@ void OpenSpaceRoiDecider::AddBoundaryKeyPoint(
   }
 
   //START ADD
-  if(is_left_curb && start_collision_){
-    current_road_width += 0.3;
-  }
+//  if(is_left_curb && start_collision_){
+//    current_road_width += 0.3;
+//  }
 
 //  double current_road_width =
 //      is_left_curb ? nearby_path.GetRoadLeftWidth(check_point_s)
@@ -1006,22 +1006,22 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
   right_down.SelfRotate(-origin_heading);
 
 //START ADD
-  if(start_collision_){
+//  if(start_collision_){
 //    left_top.set_x(left_top.x() - 0.3);
 //    left_down.set_x(left_down.x() - 0.3);
     double buff = 1.5;
     double offset = vehicle_state_.x() - origin_point.x();
-    if(offset >= 0){
+    if(offset <= 1){
       left_top.set_x(left_top.x() + offset - buff);
       left_down.set_x(left_down.x() + offset - buff);
-    }else{
+    }else if(offset >= 1.6){
       right_top.set_x(right_top.x() + offset + buff);
       right_down.set_x(right_down.x() + offset + buff);
     }
     left_down.set_y(left_down.y() - 0.2);
     right_down.set_y(right_down.y() - 0.2);
-    ADEBUG << "COLLISION:" << left_down.x() << " " << left_down.y();
-  }
+   // ADEBUG << "COLLISION:" << left_down.x() << " " << left_down.y();
+//  }
 
   const double center_line_s = (left_top_s + right_top_s) / 2.0;
   std::vector<Vec2d> left_lane_boundary;
