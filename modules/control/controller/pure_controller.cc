@@ -197,9 +197,9 @@ Status PureController::ComputeControlCommand(
     }
     //方法1：处理行车过程中，车辆到达终点时，方向盘抖动问题-----------------------------------------修改1：方向盘抖动问题
     if (vehicle_state->gear() == canbus::Chassis::GEAR_DRIVE){
-      if ((trajectory_message_->trajectory_point_size() -80) <=0)
+      if ((trajectory_message_->trajectory_point_size() - 80) <= 0)     //  判断开始抖动的点
       {
-        steering_angle = 0.05;                                                    //  固定的steering_angle 待确定
+        steering_angle = 0.05;                                           //  固定的steering_angle 待确定
       }
     }
     //方法2：处理行车过程中，车辆到达终点时，方向盘抖动问题(吴老师)
@@ -298,8 +298,9 @@ void PureController::ComputeErrors(
         int preview_window_auto_ = 50;
         preview_point = trajectory_analyzer.QueryPreviewPointByPosition(x, y, preview_window_auto_);
     }
+
     double preview_point_theta = preview_point.path_point().theta() ;            // 预瞄点的航向角
-    if (vehicle_state->gear()==canbus::Chassis::GEAR_REVERSE)                           // 如果是倒车，目标点的航向需要+pi
+    if (vehicle_state->gear()==canbus::Chassis::GEAR_REVERSE)                    // 如果是倒车，目标点的航向需要+pi
     {
       preview_point_theta = common::math::NormalizeAngle(preview_point_theta + M_PI );
       match_theta = common::math::NormalizeAngle(match_theta + M_PI );
