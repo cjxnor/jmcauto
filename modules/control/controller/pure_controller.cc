@@ -51,11 +51,7 @@ void PureController::ProcessLogs(const SimpleLateralDebug *debug,
   ADEBUG << "Process log" ;
    fprintf(steer_log_file_,
           "%.6f , %.6f , %.6f , %.6f , %.6f , " 
-<<<<<<< HEAD
          " %.6f , %.6f , %.6f ,%.6f ,%.6f ,%.6f ,%.6f ,\r\n",
-=======
-         " %.6f , %.6f , %.6f ,%.6f ,%.6f ,%.6f ,\r\n",
->>>>>>> 3b40d8236ce51f33216a7ffd1ac89250a425eafa
           debug->lateral_error() , debug->heading_error(),
           debug->x_error() , debug->y_error(),
           debug->steering_angle_cmd(), debug->steering_position(),
@@ -63,13 +59,9 @@ void PureController::ProcessLogs(const SimpleLateralDebug *debug,
           debug->alpha(),
           debug->steering_target_position_error(),
           debug->ref_heading(),
-<<<<<<< HEAD
           debug->heading(),
           debug->curvature());
 
-=======
-          debug->heading());
->>>>>>> 3b40d8236ce51f33216a7ffd1ac89250a425eafa
 
   return ;
   //ADEBUG << "Steer_Control_Detail: " << log_str;
@@ -103,14 +95,9 @@ if (FLAGS_enable_csv_debug) {
               "v_pre_point_distance,"  //  车辆当前点（后轴中心坐标）与预瞄点的连线距离，用于纯跟踪算法计算前轮转角
               "alpha,"                            //  车辆当前点（后轴中心坐标）和预瞄点的连线的航向角与车辆航向角的差值，用于纯跟踪算法计算前轮转角
               "steering_target_position_error,"
-<<<<<<< HEAD
               "ref_heading,"           //预瞄点的航向
               "heading,"               //车辆的行驶航向
               "curvature,"             //预瞄点的参考曲率
-=======
-              "ref_heading,"
-              "heading,"
->>>>>>> 3b40d8236ce51f33216a7ffd1ac89250a425eafa
              "\r\n");
     fflush(steer_log_file_);
   }
@@ -210,7 +197,7 @@ Status PureController::ComputeControlCommand(
     }
     //方法1：处理行车过程中，车辆到达终点时，方向盘抖动问题-----------------------------------------修改1：方向盘抖动问题
     if (vehicle_state->gear() == canbus::Chassis::GEAR_DRIVE){
-      if ((trajectory_message_->trajectory_point_size() -500) <=0)
+      if ((trajectory_message_->trajectory_point_size() -80) <=0)
       {
         steering_angle = 0.05;                                                    //  固定的steering_angle 待确定
       }
@@ -308,7 +295,7 @@ void PureController::ComputeErrors(
    // 增加预瞄点曲率自适应处理，设置一个曲率阈值，通过if语句来实现(吴老师)-----------------------修改2：预瞄点曲率自适应(泊车和行车待区分)
     if (preview_point.path_point().kappa()> 0.10)
     {
-        int preview_window_auto_ = 30;
+        int preview_window_auto_ = 50;
         preview_point = trajectory_analyzer.QueryPreviewPointByPosition(x, y, preview_window_auto_);
     }
     double preview_point_theta = preview_point.path_point().theta() ;            // 预瞄点的航向角
