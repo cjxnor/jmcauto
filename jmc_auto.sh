@@ -193,13 +193,15 @@ function release() {
   RELEASE_DIR="${HOME}/.cache/jmcauto_release"
   if [ -d "${RELEASE_DIR}" ]; then
     rm -rf "${RELEASE_DIR}"
+    rm -rf "${DIR}/release"
   fi
   JMCAUTO_RELEASE_DIR="${RELEASE_DIR}/jmcauto"
   mkdir -p "${JMCAUTO_RELEASE_DIR}"
   ln -fs ${JMCAUTO_RELEASE_DIR} ${DIR}/release
 
   # Find binaries and convert from //path:target to path/target
-  BINARIES=$(bazel query "kind(cc_binary, //...)" | sed 's/^\/\///' | sed 's/:/\//')
+  QUERIES=$(bazel query "kind(cc_binary, //modules/...)" | sed 's/^\/\///' | sed 's/:/\//')
+  BINARIES=$(echo ${QUERIES} |tr ' ' '\n' |grep -v '\.so')
   # Copy binaries to release dir.
   for BIN in ${BINARIES}; do
     SRC_PATH="bazel-bin/${BIN}"
@@ -209,6 +211,17 @@ function release() {
       cp "${SRC_PATH}" "${DST_PATH}"
     fi
   done
+
+#  LIBRARIES=$(echo ${QUERIES} |tr ' ' '\n' |grep '\.so')
+#  # Copy libraries to release dir.
+  LIB_DIR="${JMCAUTO_RELEASE_DIR}/lib"
+  mkdir "${LIB_DIR}"
+#  for LIB in ${LIBRARIES}; do
+#    SRC_PATH2="bazel-bin/${LIB}"
+#    if [ -e "${SRC_PATH2}" ]; then
+#      cp "${SRC_PATH2}" "${LIB_DIR}"
+#    fi
+#  done
 
   # modules data and conf
   CONFS=$(find modules/ -name "conf")
@@ -242,8 +255,6 @@ function release() {
   cp -r scripts ${JMCAUTO_RELEASE_DIR}
 
   # lib
-  LIB_DIR="${JMCAUTO_RELEASE_DIR}/lib"
-  mkdir "${LIB_DIR}"
   #if $USE_ESD_CAN; then
   #  warn_proprietary_sw
   #fi
