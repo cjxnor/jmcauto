@@ -189,6 +189,86 @@ function build_py_proto() {
   find py_proto/* -type d -exec touch "{}/__init__.py" \;
 }
 
+function release() {
+  RELEASE_DIR="${HOME}/.cache/jmcauto_release"
+  if [ -d "${RELEASE_DIR}" ]; then
+    rm -rf "${RELEASE_DIR}"
+  fi
+  JMCAUTO_RELEASE_DIR="${RELEASE_DIR}/jmcauto"
+  mkdir -p "${JMCAUTO_RELEASE_DIR}"
+  ln -fs ${JMCAUTO_RELEASE_DIR} ${DIR}/release
+
+  # Find binaries and convert from //path:target to path/target
+  BINARIES=$(bazel query "kind(cc_binary, //...)" | sed 's/^\/\///' | sed 's/:/\//')
+  # Copy binaries to release dir.
+  for BIN in ${BINARIES}; do
+    SRC_PATH="bazel-bin/${BIN}"
+    DST_PATH="${JMCAUTO_RELEASE_DIR}/${BIN}"
+    if [ -e "${SRC_PATH}" ]; then
+      mkdir -p "$(dirname "${DST_PATH}")"
+      cp "${SRC_PATH}" "${DST_PATH}"
+    fi
+  done
+
+  # modules data and conf
+  CONFS=$(find modules/ -name "conf")
+  DATAS=$(find modules/ -name "data")
+  OTHER=("modules/tools"
+         "modules/perception/model")
+  rm -rf test/*
+  for conf in $CONFS; do
+    mkdir -p $JMCAUTO_RELEASE_DIR/$conf
+    rsync -a $conf/* $JMCAUTO_RELEASE_DIR/$conf
+  done
+  for data in $DATAS; do
+    mkdir -p $JMCAUTO_RELEASE_DIR/$data
+    if [ $data != "modules/map/data" ]; then
+      rsync -a $data/* $JMCAUTO_RELEASE_DIR/$data
+    fi
+  done
+  # Other
+  for path in "${OTHER[@]}"; do
+    mkdir -p $JMCAUTO_RELEASE_DIR/$path
+    rsync -a $path/* $JMCAUTO_RELEASE_DIR/$path
+  done
+
+  # dreamview frontend
+  cp -a modules/dreamview/frontend $JMCAUTO_RELEASE_DIR/modules/dreamview
+
+  # remove all pyc file in modules/
+  find modules/ -name "*.pyc" | xargs -I {} rm {}
+
+  # scripts
+  cp -r scripts ${JMCAUTO_RELEASE_DIR}
+
+  # lib
+  LIB_DIR="${JMCAUTO_RELEASE_DIR}/lib"
+  mkdir "${LIB_DIR}"
+  #if $USE_ESD_CAN; then
+  #  warn_proprietary_sw
+  #fi
+  cp -r third_party/can_card_library/*/lib/* $LIB_DIR
+  cp -r bazel-genfiles/external $LIB_DIR
+  cp -r py_proto/modules $LIB_DIR
+  if [ -e modules/perception/cuda_util/cmake_build/libcuda_util.so ]; then
+    cp modules/perception/cuda_util/cmake_build/libcuda_util.so $LIB_DIR
+  fi
+
+  # doc
+  #cp -r docs "${JMCAUTO_RELEASE_DIR}"
+  #cp LICENSE "${JMCAUTO_RELEASE_DIR}"
+  #cp third_party/ACKNOWLEDGEMENT.txt "${JMCAUTO_RELEASE_DIR}"
+
+  # release info
+  META="${JMCAUTO_RELEASE_DIR}/meta.ini"
+  echo "git_commit: $(git rev-parse HEAD)" >> $META
+  #echo "car_type: LINCOLN.MKZ" >> $META
+  echo "arch: ${MACHINE_ARCH}" >> $META
+  echo "release" > ${JMCAUTO_RELEASE_DIR}/.USER_NAME
+  echo "--dreamview_module_name=dreamview" > ${JMCAUTO_RELEASE_DIR}/.DREAMVIEW.txt
+}
+
+
 function check() {
   bash $0 build && bash $0 "test" && bash $0 lint
 
@@ -425,6 +505,9 @@ function main() {
       ;;
     build_usbcam)
       build_usbcam
+      ;;
+    release)
+        release 1
       ;;
     doc)
       gen_doc
