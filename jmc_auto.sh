@@ -81,14 +81,14 @@ function generate_build_targets() {
           ISFAIL=1
         fi
         shift
-    else BUILD_TARGETS=`bazel query //...`
+    else BUILD_TARGETS=`bazel query //modules/...`
         if [ $? -ne 0 ]; then
           ISFAIL=1
         fi
     fi
   else
     info 'Skip building perception module!'
-    BUILD_TARGETS=`bazel query //... except //modules/perception/... except //modules/calibration/lidar_ex_checker/...`
+    BUILD_TARGETS=`bazel query //modules/... except //modules/perception/... except //modules/calibration/lidar_ex_checker/...`
     if [ $? -ne 0 ]; then
       ISTAIL=1
     fi
