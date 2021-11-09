@@ -1196,7 +1196,7 @@ bool PathBoundsDecider::GetBoundaryFromLanesAndADC(
                   adc_l_to_lane_center_ + ADC_speed_buffer) +
         GetBufferBetweenADCCenterAndEdge() + ADC_buffer;
     double curr_left_bound =
-        std::fmax(curr_left_bound_lane, curr_left_bound_adc) - offset_to_map;
+        std::fmax(curr_left_bound_lane, curr_left_bound_adc) - offset_to_map - 2;
 
     double curr_right_bound_lane =
         -curr_lane_right_width -
