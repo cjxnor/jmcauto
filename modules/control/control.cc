@@ -32,26 +32,34 @@ std::string Control::Name() const { return FLAGS_control_node_name; }
 
 Status Control::Init() 
 {
-//  cpu_set_t mask;
+/****************绑定CPU***************************  
+//cpu_set_t mask;
 //  CPU_ZERO(&mask);
 //  CPU_SET(6, &mask);
 //  sched_setaffinity(0, sizeof(cpu_set_t), &mask);
+/***************绑定CPU END***********************/
+
+/****************读取控制参数***************************/
   AINFO << "Control init, starting ...";
-  init_time_ = Clock::NowInSeconds();//当前时间，单位秒
+  init_time_ = Clock::NowInSeconds();//--------当前时间，单位秒
   CHECK(common::util::GetProtoFromFile(FLAGS_control_conf_file, &control_conf_))
-      << "Unable to load control conf file: " + FLAGS_control_conf_file;  //读控制配置文件lincoln.pb.txt
+      << "Unable to load control conf file: " + FLAGS_control_conf_file;  //----读控制配置文件lincoln.pb.txt
   ADEBUG << "Conf file: " << FLAGS_control_conf_file << " is loaded.";
-  AdapterManager::Init(FLAGS_control_adapter_config_filename);//读message消息类别，adapter.conf
-  common::monitor::MonitorLogBuffer buffer(&monitor_logger_); //
-  // set controller
+/****************读取控制参数END***************************/
+
+  AdapterManager::Init(FLAGS_control_adapter_config_filename);//---读message消息类别，adapter.conf
+  common::monitor::MonitorLogBuffer buffer(&monitor_logger_); //---创建MonitorLogBuffer类对象
+  
+  /********************注册控制器**********************/
   if (!controller_agent_.Init(&control_conf_).ok()) 
   {
     std::string error_msg = "Control init controller failed! Stopping...";
     buffer.ERROR(error_msg);
     AINFO << error_msg;
     return Status(ErrorCode::CONTROL_INIT_ERROR, error_msg);
-  }//注册控制器，目前只支持LON/LAN/MPC
-  // lock it in case for after sub, init_vehicle not ready, but msg trigger
+  }
+  /***********注册控制器 END *************************/
+
   CHECK(AdapterManager::GetLocalization())<< "Localization is not initialized.";
   CHECK(AdapterManager::GetChassis()) << "Chassis is not initialized.";
   CHECK(AdapterManager::GetPlanning()) << "Planning is not initialized.";
@@ -185,11 +193,9 @@ void Control::OnTimer(const ros::TimerEvent &)
     if (chassis_.speed_mps() == 0 && steering_angle_command_diff > 2)
     {
      ADEBUG << "First turning";
-       control_command.set_speed(0.3);
-      //control_command.set_pam_esp_stop_distance(0);
+       control_command.set_speed(0);
+      control_command.set_pam_esp_stop_distance(0);
     }
-    AINFO << "The send_speed is: " << control_command.speed();
-    AINFO << "The send_distance is: " << control_command.pam_esp_stop_distance();
     //last_chassis_steering_angle = control_command.steering_angle() ;
     SendCmd(&control_command);
 }
