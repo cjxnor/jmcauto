@@ -1213,7 +1213,9 @@ bool PathBoundsDecider::GetBoundaryFromLanesAndADC(
     ADEBUG << "At s = " << curr_s
            << ", left_lane_bound = " << curr_lane_left_width
            << ", right_lane_bound = " << curr_lane_right_width
-           << ", offset = " << offset_to_map;
+           << ", offset = " << offset_to_map
+           << "curr_left_bound" << curr_left_bound
+           << "curr_right_bound" << curr_right_bound;
    //NEW ADD
    //curr_left_bound = 2*curr_left_bound;
 

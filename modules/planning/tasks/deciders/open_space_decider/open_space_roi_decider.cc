@@ -1005,8 +1005,8 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
   right_down -= origin_point;
   right_down.SelfRotate(-origin_heading);
 
-//START ADD
-//  if(start_collision_){
+//解决压线不能泊出问题
+  if(frame->local_view().pad_msg->appmode() == 4){
 //    left_top.set_x(left_top.x() - 0.3);
 //    left_down.set_x(left_down.x() - 0.3);
     double buff = 1.5;
@@ -1021,7 +1021,7 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
     left_down.set_y(left_down.y() - 0.2);
     right_down.set_y(right_down.y() - 0.2);
    // ADEBUG << "COLLISION:" << left_down.x() << " " << left_down.y();
-//  }
+  }
 
   const double center_line_s = (left_top_s + right_top_s) / 2.0;
   std::vector<Vec2d> left_lane_boundary;
