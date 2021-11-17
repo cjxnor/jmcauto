@@ -81,14 +81,14 @@ function generate_build_targets() {
           ISFAIL=1
         fi
         shift
-    else BUILD_TARGETS=`bazel query //...`
+    else BUILD_TARGETS=`bazel query //modules/...`
         if [ $? -ne 0 ]; then
           ISFAIL=1
         fi
     fi
   else
     info 'Skip building perception module!'
-    BUILD_TARGETS=`bazel query //... except //modules/perception/... except //modules/calibration/lidar_ex_checker/...`
+    BUILD_TARGETS=`bazel query //modules/... except //modules/perception/... except //modules/calibration/lidar_ex_checker/...`
     if [ $? -ne 0 ]; then
       ISTAIL=1
     fi
@@ -188,6 +188,97 @@ function build_py_proto() {
 
   find py_proto/* -type d -exec touch "{}/__init__.py" \;
 }
+
+function release() {
+  RELEASE_DIR="${HOME}/.cache/jmcauto_release"
+  if [ -d "${RELEASE_DIR}" ]; then
+    rm -rf "${RELEASE_DIR}"
+    rm -rf "${DIR}/release"
+  fi
+  JMCAUTO_RELEASE_DIR="${RELEASE_DIR}/jmcauto"
+  mkdir -p "${JMCAUTO_RELEASE_DIR}"
+  ln -fs ${JMCAUTO_RELEASE_DIR} ${DIR}/release
+
+  # Find binaries and convert from //path:target to path/target
+  QUERIES=$(bazel query "kind(cc_binary, //modules/...)" | sed 's/^\/\///' | sed 's/:/\//')
+  BINARIES=$(echo ${QUERIES} |tr ' ' '\n' |grep -v '\.so')
+  # Copy binaries to release dir.
+  for BIN in ${BINARIES}; do
+    SRC_PATH="bazel-bin/${BIN}"
+    DST_PATH="${JMCAUTO_RELEASE_DIR}/${BIN}"
+    if [ -e "${SRC_PATH}" ]; then
+      mkdir -p "$(dirname "${DST_PATH}")"
+      cp "${SRC_PATH}" "${DST_PATH}"
+    fi
+  done
+
+#  LIBRARIES=$(echo ${QUERIES} |tr ' ' '\n' |grep '\.so')
+#  # Copy libraries to release dir.
+  LIB_DIR="${JMCAUTO_RELEASE_DIR}/lib"
+  mkdir "${LIB_DIR}"
+#  for LIB in ${LIBRARIES}; do
+#    SRC_PATH2="bazel-bin/${LIB}"
+#    if [ -e "${SRC_PATH2}" ]; then
+#      cp "${SRC_PATH2}" "${LIB_DIR}"
+#    fi
+#  done
+
+  # modules data and conf
+  CONFS=$(find modules/ -name "conf")
+  DATAS=$(find modules/ -name "data")
+  OTHER=("modules/tools"
+         "modules/perception/model")
+  rm -rf test/*
+  for conf in $CONFS; do
+    mkdir -p $JMCAUTO_RELEASE_DIR/$conf
+    rsync -a $conf/* $JMCAUTO_RELEASE_DIR/$conf
+  done
+  for data in $DATAS; do
+    mkdir -p $JMCAUTO_RELEASE_DIR/$data
+    if [ $data != "modules/map/data" ]; then
+      rsync -a $data/* $JMCAUTO_RELEASE_DIR/$data
+    fi
+  done
+  # Other
+  for path in "${OTHER[@]}"; do
+    mkdir -p $JMCAUTO_RELEASE_DIR/$path
+    rsync -a $path/* $JMCAUTO_RELEASE_DIR/$path
+  done
+
+  # dreamview frontend
+  cp -a modules/dreamview/frontend $JMCAUTO_RELEASE_DIR/modules/dreamview
+
+  # remove all pyc file in modules/
+  find modules/ -name "*.pyc" | xargs -I {} rm {}
+
+  # scripts
+  cp -r scripts ${JMCAUTO_RELEASE_DIR}
+
+  # lib
+  #if $USE_ESD_CAN; then
+  #  warn_proprietary_sw
+  #fi
+  cp -r third_party/can_card_library/*/lib/* $LIB_DIR
+  cp -r bazel-genfiles/external $LIB_DIR
+  cp -r py_proto/modules $LIB_DIR
+  if [ -e modules/perception/cuda_util/cmake_build/libcuda_util.so ]; then
+    cp modules/perception/cuda_util/cmake_build/libcuda_util.so $LIB_DIR
+  fi
+
+  # doc
+  #cp -r docs "${JMCAUTO_RELEASE_DIR}"
+  #cp LICENSE "${JMCAUTO_RELEASE_DIR}"
+  #cp third_party/ACKNOWLEDGEMENT.txt "${JMCAUTO_RELEASE_DIR}"
+
+  # release info
+  META="${JMCAUTO_RELEASE_DIR}/meta.ini"
+  echo "git_commit: $(git rev-parse HEAD)" >> $META
+  #echo "car_type: LINCOLN.MKZ" >> $META
+  echo "arch: ${MACHINE_ARCH}" >> $META
+  echo "release" > ${JMCAUTO_RELEASE_DIR}/.USER_NAME
+  echo "--dreamview_module_name=dreamview" > ${JMCAUTO_RELEASE_DIR}/.DREAMVIEW.txt
+}
+
 
 function check() {
   bash $0 build && bash $0 "test" && bash $0 lint

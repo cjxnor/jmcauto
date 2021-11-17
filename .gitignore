@@ -4,6 +4,7 @@ bazel-*
 *.pyc
 *genrule.log
 WORKSPACE
+release
 
 # temporary files
 *.swp

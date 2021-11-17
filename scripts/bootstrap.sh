@@ -24,7 +24,7 @@ source "${DIR}/jmc_auto_base.sh"
 
 function start() {
     # Setup supervisord.
-    if [ "$HOSTNAME" == "in_release_docker" ]; then
+    if [ "$USER" == "release" ]; then
         supervisord -c /jmcauto/modules/tools/supervisord/release.conf >& /tmp/supervisord.start.log
         echo "Started supervisord with release conf"
     else
