@@ -287,7 +287,8 @@ if (FLAGS_enable_speed_station_preview){
 
   //判断是否到达终点
   if (std::fabs(debug->speed_reference())<FLAGS_max_abs_speed_when_stopped &&
-      std::fabs(debug->preview_speed_reference()) <=FLAGS_max_abs_speed_when_stopped) 
+      std::fabs(debug->preview_speed_reference()) &&
+      std::fabs(debug->path_remain()) <=FLAGS_stop_path_remain) 
   { 
         speed_cmd = 0.0 ;
         debug->set_path_remain(0);
@@ -304,7 +305,7 @@ if (FLAGS_enable_speed_station_preview){
     //speed_cmd = common::math::Clamp(speed_cmd,0.2,0.5);
      if(chassis->speed_mps() == 0)
     {
-      speed_cmd = common::math::Clamp(speed_cmd,0.1,3.0);
+      speed_cmd = common::math::Clamp(speed_cmd,0.2,3.0);
     }else
     {
        speed_cmd = common::math::Clamp(speed_cmd,0.1,0.5);
@@ -312,7 +313,7 @@ if (FLAGS_enable_speed_station_preview){
   } else if(trajectory_message_->gear() == canbus::Chassis::GEAR_DRIVE &&(!debug->is_full_stop())){
     if(chassis->speed_mps() == 0)
     {
-      speed_cmd = common::math::Clamp(speed_cmd,0.1,3.0);
+      speed_cmd = common::math::Clamp(speed_cmd,0.2,3.0);
     }else
     {
        speed_cmd = common::math::Clamp(speed_cmd,0.1,3.0);

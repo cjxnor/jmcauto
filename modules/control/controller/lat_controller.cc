@@ -524,7 +524,7 @@ Status LatController::ComputeControlCommand(
     }
     //底盘转速500deg/s限制
     double steering_angle_cmd_diff = steering_angle - last_steering_angle_cmd ;
-    steering_angle_cmd_diff = common::math::Clamp(steering_angle_cmd_diff,-5.0,5.0);
+    steering_angle_cmd_diff = common::math::Clamp(steering_angle_cmd_diff,-3.0,3.0);
     steering_angle = last_steering_angle_cmd + steering_angle_cmd_diff ;
     cmd->set_steering_angle(steering_angle);
     preGear = planning_published_trajectory->gear() ;
