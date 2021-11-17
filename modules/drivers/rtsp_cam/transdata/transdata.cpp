@@ -218,9 +218,9 @@ void Transdata::AVFrame2Img(AVFrame *pFrame, cv::Mat& img)
 	sws_scale(swsContext, (const uint8_t * const*)pFrame->data,pFrame->linesize, 0, pFrame->height, bgr_buffer, linesize);
     memcpy(img.data,p_global_bgr_buffer,num_bytes);
 #endif
-    namedWindow("test", WINDOW_NORMAL);
-    imshow("test",img);
-    waitKey(1);
+    //namedWindow("test", WINDOW_NORMAL);
+    //imshow("test",img);
+    //waitKey(1);
 	//测试函数
     //imwrite("test.jpg",img);
     //释放buffer
