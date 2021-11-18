@@ -323,24 +323,8 @@
 
 --map_dir=/jmcauto/modules/map/data/jinzong_parking_7_6
 
---map_dir=/jmcauto/modules/map/data/demo
-
---map_dir=/jmcauto/modules/map/data/new_parking
-
---map_dir=/jmcauto/modules/map/data/jinzong_test
-
---map_dir=/jmcauto/modules/map/data/sunnyvale_loop_test
-
---map_dir=/jmcauto/modules/map/data/parking
-
---map_dir=/jmcauto/modules/map/data/parking_test
-
---use_navigation_mode=1
-
---use_navigation_mode=0
-
---map_dir=/jmcauto/modules/map/data/parking
-
---map_dir=/jmcauto/modules/map/data/jinzong_parking
-
 --map_dir=/jmcauto/modules/map/data/jinzong_parking_6_7
+
+--map_dir=/jmcauto/modules/map/data/jinzong_parking_7_6
+
+--map_dir=/jmcauto/modules/map/data/jinzong_parking_6_24
