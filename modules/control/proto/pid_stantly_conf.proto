@@ -11,5 +11,6 @@ message PidStantlyConf {
   optional double lookback = 3 ;//-----后退预瞄距离
   optional double kp = 4 ;//-----------前进stantly横向误差计算系数
   optional double ksoft = 5;//---------松弛系数
-  optional PidConf lateral_pid_conf = 6 ;//---后退横向误差PID
+  optional PidConf lateral_pid_conf = 6 ;//---前进横向误差PID
+  optional PidConf reverse_pid_conf = 7;
 }
