@@ -24,3 +24,4 @@
 删除暂时还没用到的MPC控制器以及没用到的函数
 *******
 LQR 控制器名称 calibration.pb.txt LAT_CONTROLLER
+--11/19 CONTROL V1.0.1 UPDATE
