@@ -476,7 +476,6 @@ void LonController::GetPathRemain(SimpleLongitudinalDebug *debug) {
   ADEBUG << "trajectory point size" << trajectory_message_->trajectory_point_size() ;
   ADEBUG << "last trajectory point station " << trajectory_message_->trajectory_point(stop_index).path_point().s() ;
   return ;
-}
-
+} 
 }  // namespace control
 }  // namespace jmc_auto
