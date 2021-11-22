@@ -117,7 +117,36 @@ cc_library(
         "//modules/localization/common:localization_common",
     ],
 )
-
+cc_library(                                                                                                                 
+    name = "mpc_controller",
+    srcs = [
+        "mpc_controller.cc",
+    ],
+    hdrs = [
+        "mpc_controller.h",
+    ],
+    copts = ['-DMODULE_NAME=\\"control\\"'],
+    deps = [
+        ":controller_interface",
+        "//modules/common:log",                                                                         
+        "//modules/common/configs:vehicle_config_helper",
+        "//modules/common/filters:digital_filter",
+        "//modules/common/filters:digital_filter_coefficients",
+        "//modules/common/filters:mean_filter",
+        "//modules/common/math:euler_angles_zxy",
+        "//modules/common/math:geometry",
+        "//modules/common/math:lqr",
+        "//modules/common/proto:common_proto",
+        "//modules/common/status",
+        "//modules/common/time",
+        "//modules/control/common:control_gflags",
+        "//modules/control/common:interpolation_1d",
+        "//modules/control/common:interpolation_2d",
+        "//modules/control/common:trajectory_analyzer",
+        "//modules/control/proto:control_proto",
+        "@eigen",
+    ],
+)
 cc_library(
     name = "controller",
     deps = [
@@ -127,6 +156,7 @@ cc_library(
         ":lon_controller",
         ":pid_stantly_controller",
         ":pure_controller",
+        ":mpc_controller", 
         "@eigen",
     ],
 )
@@ -145,6 +175,7 @@ cc_library(
         ":lon_controller",
         ":pid_stantly_controller",
         ":pure_controller",
+        ":mpc_controller", 
         "//modules/canbus/proto:canbus_proto",
         "//modules/common:log",
         "//modules/common/time",
