@@ -31,9 +31,17 @@ pid_stantly_conf{
     integrator_enable: false
     integrator_saturation_level: 0.3
     kp: 300
-    ki: 0.0
-    kd: 0.0
+    ki: 10
+    kd: 30
   }
+ reverse_pid_conf{
+    integrator_enable: false
+    integrator_saturation_level: 0.3
+    kp: 1200
+    ki: 10
+    kd: 30
+  }
+
 }
 lat_controller_conf {
   ts: 0.01
