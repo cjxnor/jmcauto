@@ -204,8 +204,7 @@ Status PureController::ComputeControlCommand(
     }
     //方法2：处理行车过程中，车辆到达终点时，方向盘抖动问题(吴老师)
     // if (vehicle_state->gear() == canbus::Chassis::GEAR_DRIVE) {
-    //    int fixed_index = 0;
-    //    if (fixed_index = trajectory_message_->trajectory_point_size() - 500)     // fixed_index 待确定
+    //    if ((trajectory_message_->trajectory_point_size() - 500) <= 0)     
     //    {
     //        steering_angle = std::atan(2*wheelbase_ *(std::sin(debug->alpha()))/0.12) * steer_transmission_ratio_ * rad_to_deg ;                                                                                                      //  固定的steering_angle 待确定
     //    }
