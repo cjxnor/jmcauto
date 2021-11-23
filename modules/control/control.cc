@@ -185,9 +185,11 @@ void Control::OnTimer(const ros::TimerEvent &)
     if (chassis_.speed_mps() == 0 && steering_angle_command_diff > 2)
     {
      ADEBUG << "First turning";
-       control_command.set_speed(0);
-      control_command.set_pam_esp_stop_distance(0);
+       control_command.set_speed(0.3);
+      //control_command.set_pam_esp_stop_distance(0);
     }
+    AINFO << "The send_speed is: " << control_command.speed();
+    AINFO << "The send_distance is: " << control_command.pam_esp_stop_distance();
     //last_chassis_steering_angle = control_command.steering_angle() ;
     SendCmd(&control_command);
 }
@@ -391,6 +393,10 @@ Status Control::CheckTimestamp()
   {
     AINFO << "Trajectory msg timestamp is normal!" ;
   }
+
+  double tte_radar_diff = current_timestamp - tte_radar_.header().timestamp_sec();
+  AINFO << "tte radar diff is: " << tte_radar_diff;
+
   return Status::OK();
 }
 

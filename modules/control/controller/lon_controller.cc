@@ -78,6 +78,7 @@ LonController::LonController()
               "vehicle_y,"
               "vehicle_speed,"
               "vehicle_acceleration,"
+              "mean_filter_acceleration,"
               "is_full_stop,"
               "\r\n");
       fflush(speed_log_file_);
@@ -234,11 +235,24 @@ if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
   ADEBUG << "speed_controller_input_limited: "<< speed_controller_input_limited;
   double speed_controller_offset = 0.0 ;
 if (!trajectory_message_ -> decision().main_decision().has_parking() && !trajectory_message_ -> decision().main_decision().has_summon()){
-        double acc_k = 0.4;
-      speed_controller_offset = speed_pid_controller_.Control(speed_controller_input_limited, ts)
-  - VehicleStateProvider::instance()->linear_acceleration() * acc_k;
+//        double acc_k = 0.4;
+      speed_controller_offset = speed_pid_controller_.Control(speed_controller_input_limited, ts);
+//  - VehicleStateProvider::instance()->linear_acceleration() * acc_k;
 }
+/*  double acc_k = 0.0;
+  if (!trajectory_message_ -> decision().main_decision().has_parking() &&  !trajectory_message_ -> decision().main_decision().has_summon()){
+    acc_k = 0.4;
+    speed_controller_offset = speed_pid_controller_.Control(speed_controller_input_limited, ts)
+  - lon_acc_filter_.Update(VehicleStateProvider::instance()->linear_acceleration() * acc_k);
 
+  AINFO << "The driving speed_controller_offset is: " << speed_controller_offset;
+  } else if (trajectory_message_ -> decision().main_decision().has_parking() && trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE){
+    acc_k = 0.4;
+    speed_controller_offset = speed_pid_controller_.Control(speed_controller_input_limited, ts)
+  + lon_acc_filter_.Update(VehicleStateProvider::instance()->linear_acceleration() * acc_k);
+  AINFO << "The parking speed_controller_offset is: " << speed_controller_offset;
+  }
+*/
   AINFO << "speed_controller_offset = "<< speed_controller_offset ;
 //   double speed_cmd = std::fabs( debug->speed_reference()); 
 double speed_cmd = 0.0;
@@ -273,7 +287,8 @@ if (FLAGS_enable_speed_station_preview){
 
   //判断是否到达终点
   if (std::fabs(debug->speed_reference())<FLAGS_max_abs_speed_when_stopped &&
-      std::fabs(debug->preview_speed_reference()) <=FLAGS_max_abs_speed_when_stopped) 
+      std::fabs(debug->preview_speed_reference()) &&
+      std::fabs(debug->path_remain()) <=FLAGS_stop_path_remain) 
   { 
         speed_cmd = 0.0 ;
         debug->set_path_remain(0);
@@ -290,7 +305,7 @@ if (FLAGS_enable_speed_station_preview){
     //speed_cmd = common::math::Clamp(speed_cmd,0.2,0.5);
      if(chassis->speed_mps() == 0)
     {
-      speed_cmd = common::math::Clamp(speed_cmd,0.15,3.0);
+      speed_cmd = common::math::Clamp(speed_cmd,0.2,3.0);
     }else
     {
        speed_cmd = common::math::Clamp(speed_cmd,0.1,0.5);
@@ -298,7 +313,7 @@ if (FLAGS_enable_speed_station_preview){
   } else if(trajectory_message_->gear() == canbus::Chassis::GEAR_DRIVE &&(!debug->is_full_stop())){
     if(chassis->speed_mps() == 0)
     {
-      speed_cmd = common::math::Clamp(speed_cmd,0.35,3.0);
+      speed_cmd = common::math::Clamp(speed_cmd,0.2,3.0);
     }else
     {
        speed_cmd = common::math::Clamp(speed_cmd,0.1,3.0);
@@ -340,7 +355,7 @@ if (FLAGS_enable_speed_station_preview){
   if (FLAGS_enable_csv_debug && speed_log_file_ != nullptr) {
     fprintf(speed_log_file_,
             "%.6f,%.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f,"
-            "%.6f, %.6f, %.6f, %.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f, %.6f, %d , \r\n",
+            "%.6f, %.6f, %.6f, %.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f, %.6f, %.6f, %d , \r\n",
 	          current_control_time ,
             debug->station_reference(), 
             debug->current_station(), 
@@ -367,6 +382,7 @@ if (FLAGS_enable_speed_station_preview){
             debug->vehicle_y(),
             debug->vehicle_speed(),
             debug->vehicle_acceleration(),
+            lon_acc_filter_.Update(VehicleStateProvider::instance()->linear_acceleration()),
             debug->is_full_stop());
   }
 

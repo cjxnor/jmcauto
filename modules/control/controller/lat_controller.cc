@@ -245,41 +245,9 @@ Status LatController::Init(const ControlConf *control_conf) {
   InitializeFilters(control_conf_);
   //PID初始化
   lateral_pid_controller_.Init(control_conf_->lat_controller_conf().lateral_pid_conf());
-//  auto &lat_controller_conf = control_conf->lat_controller_conf();
-//  LoadLatGainScheduler(lat_controller_conf);
-//  LoadSteerCalibrationTable(lat_controller_conf);
-//  steering_pid_controller_.Init(lat_controller_conf.steering_pid_conf()) ;
-//  AINFO << "LAT PID coeff " << lat_controller_conf.steering_pid_conf().kp() ;
   LogInitParameters();
   AINFO << "Lat init succeed!";
-//  use_dymethed = false ;
   return Status::OK();
-}
-
-
-void LatController::LoadLatGainScheduler(
-    const LatControllerConf &lat_controller_conf) {
-  const auto &lat_err_gain_scheduler =
-      lat_controller_conf.lat_err_gain_scheduler();
-  const auto &heading_err_gain_scheduler =
-      lat_controller_conf.heading_err_gain_scheduler();
-  AINFO << "Lateral control gain scheduler loaded";
-  Interpolation1D::DataType xy1, xy2;
-  for (const auto &scheduler : lat_err_gain_scheduler.scheduler()) {
-    xy1.push_back(std::make_pair(scheduler.speed(), scheduler.ratio()));
-  }
-  for (const auto &scheduler : heading_err_gain_scheduler.scheduler()) {
-    xy2.push_back(std::make_pair(scheduler.speed(), scheduler.ratio()));
-  }
-
-  lat_err_interpolation_.reset(new Interpolation1D);
-  CHECK(lat_err_interpolation_->Init(xy1))
-      << "Fail to load lateral error gain scheduler";
-
-  heading_err_interpolation_.reset(new Interpolation1D);
-  CHECK(heading_err_interpolation_->Init(xy2))
-      << "Fail to load heading error gain scheduler";
-  AINFO << "Load Lateral control gain scheduler succeed!";
 }
 
 
@@ -343,7 +311,7 @@ Status LatController::ComputeControlCommand(
           cr_ = control_conf_->lat_controller_conf().cr();
           matrix_q_(0,0) = 0.0 ;
           matrix_q_(1,1) = 0.0 ;
-	  matrix_q_(2,2) = 0.0 ;
+	  matrix_q_(2,2) = 0.1 ;
 	  matrix_q_(3,3) = 0.0 ;
          feedforward_coeff = 1.075 ; 
           ADEBUG << "Q(0,0) " << matrix_q_(0, 0) ;
@@ -386,16 +354,12 @@ Status LatController::ComputeControlCommand(
                                 * steer_transmission_ratio_ * rad_to_deg ;
         ADEBUG << "steering_angle_feedback " << steering_angle_feedback ;    
         steering_angle_feedforward = ComputeFeedForward(debug);
-
-        //TODO:横向误差PID补偿
-        double lateral_error_angle_compensate = 0.0 ;
-       // if (debug->is_parking_mode() && std::fabs(matrix_state_(0,0)) > 0.1 )
-       // {
-       //   lateral_error_angle_compensate = lateral_pid_controller_.Control(matrix_state_(0,0),ts_);
-       // }
-	ADEBUG << "feedforward_coeff " << feedforward_coeff << " , " << feedforward_coeff * steer_angle_feedforward ;  
-        steering_angle = steering_angle_feedback + feedforward_coeff * steering_angle_feedforward + lateral_error_angle_compensate ;
-       // TODO:判断切换档位次数
+	      ADEBUG << "feedforward_coeff " << feedforward_coeff << " , " << feedforward_coeff * steer_angle_feedforward ;  
+        steering_angle = steering_angle_feedback + feedforward_coeff * steering_angle_feedforward ;
+                
+        ComputeSteeringAngle(steering_angle) ;
+        preGear = planning_published_trajectory->gear() ;
+       /******************* TODO:判断切换档位次数******************************
        /*
         ADEBUG << "gear_change_num1 " << gear_change_num ;
         if (planning_published_trajectory->gear() != preGear)
@@ -413,15 +377,12 @@ Status LatController::ComputeControlCommand(
               ADEBUG << "first R" ;
            }
         }
-        */
-        ComputeSteeringAngle(steering_angle) ;
-        preGear = planning_published_trajectory->gear() ;
-        //cmd->set_steering_angle(steering_angle) ;
+        ****************************************************************end*/
     }else if(debug->is_summon_mode())
     {
       ADEBUG << "SUMMON MODE" ;
       //将轨迹点转化到质心
-//	preview_window_ = 60 ;
+      //preview_window_ = 60 ;
         trajectory_analyzer_.TrajectoryTransformToCOM(lr_);
         //Q矩阵
           //读取参数
@@ -524,9 +485,9 @@ Status LatController::ComputeControlCommand(
     }
     //底盘转速500deg/s限制
     double steering_angle_cmd_diff = steering_angle - last_steering_angle_cmd ;
-    steering_angle_cmd_diff = common::math::Clamp(steering_angle_cmd_diff,-5.0,5.0);
+    steering_angle_cmd_diff = common::math::Clamp(steering_angle_cmd_diff,-3.0,3.0);
     steering_angle = last_steering_angle_cmd + steering_angle_cmd_diff ;
-    cmd->set_steering_angle(steering_angle);
+    cmd->set_steering_angle(steering_angle); 
     preGear = planning_published_trajectory->gear() ;
     ADEBUG << "gear " << vehicle_state->gear() ;
     ADEBUG << "CAR speed" << vehicle_state->linear_velocity() ;
@@ -576,7 +537,7 @@ Status LatController::ComputeControlCommand(
 
 Status LatController::Reset() {
   //steering_pid_controller_.Reset();
-  lateral_pid_controller_.Reset();
+  // lateral_pid_controller_.Reset();
   return Status::OK();
 }
 //更新状态矩阵
@@ -754,21 +715,6 @@ void LatController::ComputeLateralErrors(
 
     return ;
    
-}
-
-//load steer_torque calibration
-void LatController::LoadSteerCalibrationTable(const LatControllerConf &lat_controller_conf){
-  const auto &steer_torque_table = lat_controller_conf.steer_calibration_table() ;
-  AINFO << "Steer_torque calibration table is loaded,the size of calibration is" 
-      << steer_torque_table.steer_calibration_size() ;
-  Interpolation1D::DataType xy ;
-  for (const auto &calibration : steer_torque_table.steer_calibration()){
-    xy.push_back(std::make_pair(calibration.angle(),
-                                  calibration.torque())) ;
-  }
-  steer_torque_interpolation_.reset(new Interpolation1D) ;
-  CHECK(steer_torque_interpolation_->Init(xy))<<"Fail to init steer_torque_interpolation"  ;
-   AINFO << "Load Lateral control steering-torque calibration succeed!";
 }
 
 void LatController::UpdateDrivingOrientation() {
