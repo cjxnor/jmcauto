@@ -145,7 +145,7 @@ namespace perception {
     bool JmcAvm::Run(cv::Mat &frame, long long timestamp, cv::Mat &dst)
     {
         bool ret = true;     
-        unsigned char* ptr = (unsigned char *)out.data;
+        unsigned char* ptr = (unsigned char *)out_.data;
         int w = frame.cols;
         int h = frame.rows;
         caffe::Timer det_time;
@@ -167,7 +167,7 @@ namespace perception {
                 ptr += 3;
             }
         }
-        dst = out;
+        dst = out_;
         det_time.Stop();
         //std::cout << "Avm cost: " << det_time.MilliSeconds() << " ms"<< std::endl;
         return ret;

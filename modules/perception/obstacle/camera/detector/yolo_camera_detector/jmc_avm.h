@@ -25,9 +25,9 @@
 #include "modules/perception/obstacle/camera/common/visual_object.h"
 #include "caffe/caffe.hpp"
 
-#include "LuaContext.h"
-#include "AdjustUtilities.h"
-#include "DefineCommon.h"
+#include "third_party/avm/include/LuaContext.h"
+#include "third_party/avm/include/AdjustUtilities.h"
+#include "third_party/avm/include/DefineCommon.h"
 
 namespace jmc_auto {
 namespace perception {
@@ -58,29 +58,23 @@ namespace perception {
         cam_offset_[(int)CamIndex::Left].y = 0.0;
 
         #else
+
         #endif
         output_width_ = (int)(avm_w_ / mm_per_pix_ + 0.5);
         output_height_ = (int)(avm_h_ / mm_per_pix_ + 0.5);
-        data_ = new float[3 * output_width_ * output_height_];
-        ltb_ = new float[output_width_ * output_height_];
         world_ = new Vector3f[output_width_ * output_height_];
         pixel_ = new Vector2f[output_width_ * output_height_];
         offset_ = new Vector2f[output_width_ * output_height_];
-        out = cv::Mat(cv::Size(output_width_,output_height_),CV_8UC3);
+        out_ = cv::Mat(cv::Size(output_width_,output_height_),CV_8UC3);
     }
 
     virtual ~JmcAvm()
     {
-        if(data_)
-        {
-            delete[] data_;
-            data_ = nullptr;
-        }
 
-        if(ltb_)
+        if(pixel_)
         {
-            delete[] ltb_;
-            ltb_ = nullptr;
+            delete[] pixel_;
+            pixel_ = nullptr;
         }
 
         if(world_)
@@ -132,7 +126,7 @@ namespace perception {
     float avm_h_{12000.0}; // mm
     float car_w_{2000.0}; // mm
     float car_h_{5200.0}; // mm
-    cv::Mat out;
+    cv::Mat out_;
 
   };
 }  // namespace perception
