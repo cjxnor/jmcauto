@@ -59,7 +59,7 @@ Status OpenSpaceRoiDecider::Process(Frame *frame) {
   vehicle_state_ = frame->vehicle_state();
   obstacles_by_frame_ = frame->GetObstacleList();
   //START ADD
-  start_collision_ = frame->parking_start_collision();
+//  start_collision_ = frame->parking_start_collision();
 
   std::array<Vec2d, 4> spot_vertices;
   Path nearby_path;
@@ -180,9 +180,12 @@ void OpenSpaceRoiDecider::SummonDirection(Frame *const frame, const std::array<c
     double rightsummon_s = 0.0;
     double rightsummon_l = 0.0;
     hdmap::LaneInfoConstPtr rightsummon_lane;
-    if (hdmap_->GetNearestLane(rightsummon_point, &rightsummon_lane, &rightsummon_s, &rightsummon_l) == 0) {
+    if (hdmap_->GetNearestLaneWithHeading(
+            rightsummon_point, 10.0, vehicle_state_.heading(), M_PI / 1.5, &rightsummon_lane,
+            &rightsummon_s, &rightsummon_l) == 0) {
+      std::cout << "111";
       if(rightsummon_lane->lane().turn() != 1){
-        ADEBUG << "parking in the turn lane";
+        ADEBUG << "parking in the turn lane" << rightsummon_lane->lane().id().id();
         summon_direction_ = rightsummon_s < 3 ? LEFT_SUMMON : RIGHT_SUMMON;
         return;
       }
@@ -207,17 +210,37 @@ void OpenSpaceRoiDecider::SummonDirection(Frame *const frame, const std::array<c
       }
     }else{
       ADEBUG << "summon get nearestlane failed";
+      return;
     }
     //右边没空间
-    auto left_laneid = rightsummon_lane->lane().left_neighbor_reverse_lane_id(0);
-    auto leftsummon_lane = hdmap_->GetLaneById(left_laneid);
-    double leftsummon_s = leftsummon_lane->total_length() - rightsummon_s;
+   double leftsummon_s = 0.0;
+    hdmap::LaneInfoConstPtr leftsummon_lane;
+    if(rightsummon_lane->lane().left_neighbor_reverse_lane_id_size() > 0){
+      auto left_laneid = rightsummon_lane->lane().left_neighbor_reverse_lane_id(0);
+      leftsummon_lane = hdmap_->GetLaneById(left_laneid);
+      leftsummon_s = leftsummon_lane->total_length() - rightsummon_s;
+    }else{
+      common::PointENU leftsummon_point;
+      double leftsummon_l = 0.0;
+      leftsummon_point.set_x((left_top.x() + right_top.x())/2);
+      leftsummon_point.set_y(((left_top.y() + right_top.y())/2) + 4.5);
+      int status = hdmap_->GetNearestLane(leftsummon_point, &leftsummon_lane, &leftsummon_s, &leftsummon_l);
+      if(status != 0){
+        ADEBUG << "left summon get nearestlane failed";
+        return;
+      }
+//      if(leftsummon_lane->lane().turn() != 1){
+//        ADEBUG << "parking in the turn lane: " << leftsummon_lane->lane().id().id();
+//        summon_direction_ = leftsummon_s < 3 ? RIGHT_SUMMON : LEFT_SUMMON;
+//        return;
+//      }
+    }
     if(leftsummon_s < 12){
-        int next_lanes_num = rightsummon_lane->lane().successor_id_size();
+        int next_lanes_num = leftsummon_lane->lane().predecessor_id_size();
         if(next_lanes_num != 0){
           bool No_turn = false;
           for(int i = 0; i < next_lanes_num; ++i){
-            auto next_lane_id = rightsummon_lane->lane().successor_id(i);
+            auto next_lane_id = leftsummon_lane->lane().predecessor_id(i);
             auto next_lane = hdmap_->GetLaneById(next_lane_id);
             if(next_lane->lane().turn() == 1){
               No_turn = true;
@@ -231,6 +254,29 @@ void OpenSpaceRoiDecider::SummonDirection(Frame *const frame, const std::array<c
           }
         }
     }
+
+//    auto left_laneid = rightsummon_lane->lane().left_neighbor_reverse_lane_id(0);
+//    auto leftsummon_lane = hdmap_->GetLaneById(left_laneid);
+//    double leftsummon_s = leftsummon_lane->total_length() - rightsummon_s;
+//    if(leftsummon_s < 12){
+//        int next_lanes_num = rightsummon_lane->lane().successor_id_size();
+//        if(next_lanes_num != 0){
+//          bool No_turn = false;
+//          for(int i = 0; i < next_lanes_num; ++i){
+//            auto next_lane_id = rightsummon_lane->lane().successor_id(i);
+//            auto next_lane = hdmap_->GetLaneById(next_lane_id);
+//            if(next_lane->lane().turn() == 1){
+//              No_turn = true;
+//              break;
+//            }
+//          }
+//          if(!No_turn){
+//            ADEBUG << "right not summon space choice left summon";
+//            summon_direction_ = LEFT_SUMMON;
+//            return;
+//          }
+//        }
+//    }
     
     common::PointENU summon_point;
     summon_point.set_x(frame->local_view().pad_msg->point().end().x());
@@ -825,9 +871,9 @@ void OpenSpaceRoiDecider::AddBoundaryKeyPoint(
   }
 
   //START ADD
-  if(is_left_curb && start_collision_){
-    current_road_width += 0.3;
-  }
+//  if(is_left_curb && start_collision_){
+//    current_road_width += 0.3;
+//  }
 
 //  double current_road_width =
 //      is_left_curb ? nearby_path.GetRoadLeftWidth(check_point_s)
@@ -959,13 +1005,22 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
   right_down -= origin_point;
   right_down.SelfRotate(-origin_heading);
 
-//START ADD
-  if(start_collision_){
-    left_top.set_x(left_top.x() - 0.3);
-    left_down.set_x(left_down.x() - 0.3);
+//解决压线不能泊出问题
+  if(frame->local_view().pad_msg->appmode() == 4){
+//    left_top.set_x(left_top.x() - 0.3);
+//    left_down.set_x(left_down.x() - 0.3);
+    double buff = 1.5;
+    double offset = vehicle_state_.x() - origin_point.x();
+    if(offset <= 1){
+      left_top.set_x(left_top.x() + offset - buff);
+      left_down.set_x(left_down.x() + offset - buff);
+    }else if(offset >= 1.6){
+      right_top.set_x(right_top.x() + offset + buff);
+      right_down.set_x(right_down.x() + offset + buff);
+    }
     left_down.set_y(left_down.y() - 0.2);
     right_down.set_y(right_down.y() - 0.2);
-    ADEBUG << "COLLISION:" << left_down.x() << " " << left_down.y();
+   // ADEBUG << "COLLISION:" << left_down.x() << " " << left_down.y();
   }
 
   const double center_line_s = (left_top_s + right_top_s) / 2.0;
@@ -1483,12 +1538,26 @@ bool OpenSpaceRoiDecider::GetParkingSpot(Frame *const frame,
 //          << "Getlane failed at OpenSpaceRoiDecider::GetParkingSpotFromMap()";
 //      return false;
 //    }
-      for (auto& ref_line_info : *frame->mutable_reference_line_info()){
-        Vec2d vehicle_point(vehicle_state_.x(), vehicle_state_.y());
-        for (const auto& segment : ref_line_info.Lanes()) {
-          if(segment.lane->IsOnLane(vehicle_point)){
-            nearest_lane = hdmap_->GetLaneById(segment.lane->id());
-            break;
+      if(frame->local_view().pad_msg->appmode() == 4){
+        common::PointENU summon_point;
+        summon_point.set_x((frame->local_view().pad_msg->parkingspace_info().point_left_up().x()
+                            + frame->local_view().pad_msg->parkingspace_info().point_right_up().x())/2);
+        summon_point.set_y((frame->local_view().pad_msg->parkingspace_info().point_left_up().y()
+                            + frame->local_view().pad_msg->parkingspace_info().point_right_up().y())/2);
+        double summon_s = 0.0;
+        double summon_l = 0.0;
+        int statu = HDMapUtil::BaseMap().GetNearestLane(summon_point, &nearest_lane, &summon_s, &summon_l);
+        if(statu != 0){
+          ADEBUG << "Summon Find Nearest Lane Failed";
+        }
+      }else{
+        for (auto& ref_line_info : *frame->mutable_reference_line_info()){
+          Vec2d vehicle_point(vehicle_state_.x(), vehicle_state_.y());
+          for (const auto& segment : ref_line_info.Lanes()) {
+            if(segment.lane->IsOnLane(vehicle_point)){
+              nearest_lane = hdmap_->GetLaneById(segment.lane->id());
+              break;
+            }
           }
         }
       }
@@ -1613,7 +1682,7 @@ bool OpenSpaceRoiDecider::GetParkingSpot(Frame *const frame,
    Vec2d left_down;
    Vec2d right_down;
    Vec2d right_top;
-  if(frame->local_view().pad_msg->appmode() != 2){
+//  if(frame->local_view().pad_msg->appmode() != 2){
     left_top.set_x(frame->local_view().pad_msg->parkingspace_info().point_left_up().x());
     left_top.set_y(frame->local_view().pad_msg->parkingspace_info().point_left_up().y());
     left_down.set_x(frame->local_view().pad_msg->parkingspace_info().point_left_down().x());
@@ -1622,25 +1691,25 @@ bool OpenSpaceRoiDecider::GetParkingSpot(Frame *const frame,
     right_down.set_y(frame->local_view().pad_msg->parkingspace_info().point_right_down().y());
     right_top.set_x(frame->local_view().pad_msg->parkingspace_info().point_right_up().x());
     right_top.set_y(frame->local_view().pad_msg->parkingspace_info().point_right_up().y());
-  }else{
-    for(auto slot : frame->local_view().valid_slots->slotsum()){
-      if(target_parking_spot_id_ == slot.id_v().id()){
-        left_top.set_x(slot.polygon_v().point(0).x());
-        left_top.set_y(slot.polygon_v().point(0).y());
-        left_down.set_x(slot.polygon_v().point(1).x());
-        left_down.set_y(slot.polygon_v().point(1).y());
-        right_down.set_x(slot.polygon_v().point(2).x());
-        right_down.set_y(slot.polygon_v().point(2).y());
-        right_top.set_x(slot.polygon_v().point(3).x());
-        right_top.set_y(slot.polygon_v().point(3).y());
+//  }else{
+//    for(auto slot : frame->local_view().valid_slots->slotsum()){
+//      if(target_parking_spot_id_ == slot.id_v().id()){
+//        left_top.set_x(slot.polygon_v().point(0).x());
+//        left_top.set_y(slot.polygon_v().point(0).y());
+//        left_down.set_x(slot.polygon_v().point(1).x());
+//        left_down.set_y(slot.polygon_v().point(1).y());
+//        right_down.set_x(slot.polygon_v().point(2).x());
+//        right_down.set_y(slot.polygon_v().point(2).y());
+//        right_top.set_x(slot.polygon_v().point(3).x());
+//        right_top.set_y(slot.polygon_v().point(3).y());
         //left_top(slot.polygon_v().point(0).x(), slot.polygon_v().point(0).y());
         //left_down(slot.polygon_v().point(1).x(), slot.polygon_v().point(1).y());
         //right_down(slot.polygon_v().point(2).x(), slot.polygon_v().point(2).y());
         //right_top(slot.polygon_v().point(3).x(), slot.polygon_v().point(3).y());
-        break;
-      }
-    }
-  }
+//        break;
+//      }
+//    }
+//  }
 
 
   std::array<Vec2d, 4> parking_vertices{left_top, left_down, right_down,

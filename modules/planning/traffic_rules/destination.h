@@ -53,6 +53,7 @@ class Destination : public TrafficRule {
   int MakeParkingDecisions(Frame* const frame,
                     ReferenceLineInfo* const reference_line_info);
   std::string target_parking_spot_id_;
+  int target_parking_spot_num_;
   //bool is_near_parking_ = false;
 //  int count_ = 0;
 };

@@ -697,9 +697,9 @@ bool HybridAStar::Plan(
   end_node_.reset(
       new Node3d({ex}, {ey}, {ephi}, XYbounds_, planner_open_space_config_));
   
-  start_node_collision_ = false;
+//  start_node_collision_ = false;
   if (!ValidityCheck(start_node_)) {
-    start_node_collision_ = true;
+//    start_node_collision_ = true;
     ADEBUG << "start_node in collision with obstacles";
     return false;
   }

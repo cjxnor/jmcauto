@@ -143,7 +143,7 @@ void Control::OnTimer(const ros::TimerEvent &)
      {
         control_command.set_steering_angle(chassis_.steering_percentage());
      }else{
-        control_command.set_steering_angle(last_chassis_steering_angle);  
+        control_command.set_steering_angle(last_steering_angle_command);  
      }
 
      control_command.set_pam_esp_stop_distance(100);
@@ -155,7 +155,7 @@ void Control::OnTimer(const ros::TimerEvent &)
        control_command.set_pam_esp_stop_distance(0) ;
      }
 
-     //last_chassis_steering_angle = control_command.steering_angle();
+     last_steering_angle_command = control_command.steering_angle();
      ++pause_num ;
      ADEBUG << "pause_num " << pause_num ;
   }
@@ -181,14 +181,16 @@ void Control::OnTimer(const ros::TimerEvent &)
       AINFO << "Reset estop to false" ;
     }
     //先打方向，再启动车辆
-    double steering_angle_command_diff = std::fabs(control_command.steering_angle() -last_chassis_steering_angle) ;
+    double steering_angle_command_diff = std::fabs(control_command.steering_angle() -chassis_.steering_percentage()) ;
     if (chassis_.speed_mps() == 0 && steering_angle_command_diff > 2)
     {
      ADEBUG << "First turning";
-       control_command.set_speed(0);
-      control_command.set_pam_esp_stop_distance(0);
+       control_command.set_speed(0.3);
+      //control_command.set_pam_esp_stop_distance(0);
     }
-    last_chassis_steering_angle = control_command.steering_angle() ;
+    AINFO << "The send_speed is: " << control_command.speed();
+    AINFO << "The send_distance is: " << control_command.pam_esp_stop_distance();
+    //last_chassis_steering_angle = control_command.steering_angle() ;
     SendCmd(&control_command);
 }
 
@@ -262,9 +264,9 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
    if(pause_num == 0){
     control_command->set_steering_angle(chassis_.steering_percentage());
     }else{
-      control_command->set_steering_angle(last_chassis_steering_angle);
+      control_command->set_steering_angle(last_steering_angle_command);
     }
-    last_chassis_steering_angle = control_command->steering_angle() ;
+    last_steering_angle_command = control_command->steering_angle() ;
     ++pause_num ;
     control_command->set_gear_location(chassis_.gear_location());
     }
@@ -391,6 +393,10 @@ Status Control::CheckTimestamp()
   {
     AINFO << "Trajectory msg timestamp is normal!" ;
   }
+
+  double tte_radar_diff = current_timestamp - tte_radar_.header().timestamp_sec();
+  AINFO << "tte radar diff is: " << tte_radar_diff;
+
   return Status::OK();
 }
 

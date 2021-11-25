@@ -221,7 +221,7 @@ class OpenSpaceRoiDecider : public Decider {
 
   common::VehicleState vehicle_state_;
   SummonType summon_direction_ = UNKNOW;
-  bool start_collision_ = false;
+//  bool start_collision_ = false;
 };
 
 }  // namespace planning

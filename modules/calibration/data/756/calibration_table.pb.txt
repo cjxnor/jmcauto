@@ -13,6 +13,14 @@ max_steering_percentage_allowed: 100
 minimum_speed_resolution: 0.005
 query_relative_time: 0.8
 minimum_speed_protection: 0.1
+pure_conf{
+  ts:0.01
+  lookahead: 1.5
+  lookback: 3.5
+  parking_preview_window: 105
+  summon_preview_window: 10
+  driving_preview_window: 75
+}
 pid_stantly_conf{
   ts:0.01
   lookahead: 2
@@ -232,7 +240,7 @@ lon_controller_conf {
   station_error_limit: 2.0
   preview_window: 20
   standstill_acceleration: -2.0
-  mean_filter_window_size : 1
+  mean_filter_window_size : 10
   station_pid_conf {
     integrator_enable: false
     integrator_saturation_level: 0.3

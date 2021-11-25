@@ -105,6 +105,22 @@ export default class RosWebSocketEndpoint {
                     console.log(typeof(message.parkingStatus));
 
 
+                    if (message.parkingStatus === "SUCCEED"
+                    && message.parkingStatus !== this.preStatus) {
+                        this.changeDrivingMode("COMPLETE_MANUAL");
+                        console.log("Willing to change to manual");
+                        alert("MISSION COMPLETED!");
+                    }
+                    else if (message.parkingStatus === "FAILED"
+                    && message.parkingStatus !== this.preStatus) {
+                        this.changeDrivingMode("COMPLETE_MANUAL");
+                        console.log("Willing to change to manual");
+                        alert("MISSION FAILED");
+                    }
+
+                    this.preStatus = message.parkingStatus;
+
+
                     const updateCoordination = (this.currentMode !== STORE.hmi.currentMode);
                     this.currentMode = STORE.hmi.currentMode;
                     if (STORE.hmi.inNavigationMode) {

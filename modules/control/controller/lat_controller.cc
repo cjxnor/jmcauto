@@ -343,7 +343,7 @@ Status LatController::ComputeControlCommand(
           cr_ = control_conf_->lat_controller_conf().cr();
           matrix_q_(0,0) = 0.0 ;
           matrix_q_(1,1) = 0.0 ;
-	  matrix_q_(2,2) = 0.0 ;
+	  matrix_q_(2,2) = 0.1 ;
 	  matrix_q_(3,3) = 0.0 ;
          feedforward_coeff = 1.075 ; 
           ADEBUG << "Q(0,0) " << matrix_q_(0, 0) ;
@@ -524,7 +524,7 @@ Status LatController::ComputeControlCommand(
     }
     //底盘转速500deg/s限制
     double steering_angle_cmd_diff = steering_angle - last_steering_angle_cmd ;
-    steering_angle_cmd_diff = common::math::Clamp(steering_angle_cmd_diff,-5.0,5.0);
+    steering_angle_cmd_diff = common::math::Clamp(steering_angle_cmd_diff,-3.0,3.0);
     steering_angle = last_steering_angle_cmd + steering_angle_cmd_diff ;
     cmd->set_steering_angle(steering_angle);
     preGear = planning_published_trajectory->gear() ;
