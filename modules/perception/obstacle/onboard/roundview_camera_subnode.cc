@@ -29,7 +29,7 @@ bool RoundviewCameraSubnode::InitInternal() {
 
   InitModules();
 
-  AdapterManager::AddImageFrontCallback(&RoundviewCameraSubnode::ImgCallback,
+  AdapterManager::AddImageRoundviewCallback(&RoundviewCameraSubnode::ImgCallback,
                                         this);
   
   ADEBUG<< "ROUNDVIEW_CAMMERA INIT SUCC.";
@@ -152,8 +152,6 @@ void RoundviewCameraSubnode::ImgCallback(const sensor_msgs::Image &message) {
   ADEBUG << "get " << "camera" << " to "
          << "world" << " trans: " << camera_to_world_;
 
-converter_->Convert(&objects);
-PERF_BLOCK_END("CameraProcessSubnode_converter_");
 for (const auto &obj : objects){
       //obj on the right,heading left
       if(obj->center.x()>1){
@@ -269,21 +267,6 @@ bool RoundviewCameraSubnode::MatToMessage(const cv::Mat& img,
                            img.rows, img.cols,
                            static_cast<unsigned int>(img.step), img.data);
     return true;
-  } else if (img.type() == CV_32FC1) {
-    cv::Mat uc_img(img.rows, img.cols, CV_8UC1);
-    uc_img.setTo(cv::Scalar(0));
-    for (int h = 0; h < uc_img.rows; ++h) {
-      for (int w = 0; w < uc_img.cols; ++w) {
-        if (img.at<float>(h, w) >= ln_msk_threshold_) {
-          uc_img.at<unsigned char>(h, w) = 1;
-        }
-      }
-    }
-
-    sensor_msgs::fillImage(*msg, sensor_msgs::image_encodings::MONO8,
-                           uc_img.rows, uc_img.cols,
-                           static_cast<unsigned int>(uc_img.step), uc_img.data);
-    return true;
   } else {
     AERROR << "invalid input Mat type: " << img.type();
     return false;
@@ -377,13 +360,6 @@ void RoundviewCameraSubnode::PublishPerceptionPbObj(
   for (const auto &obj : sensor_objects->objects) {
     PerceptionObstacle *obstacle = obstacles.add_perception_obstacle();
     obj->Serialize(obstacle);
-  }
-
-  // Relative speed of objects + latest ego car speed in X
-  for (auto obstacle : obstacles.perception_obstacle()) {
-    obstacle.mutable_velocity()->set_x(obstacle.velocity().x() +
-                                       chassis_.speed_mps());
-    ADEBUG << "obstacle_type:" << obstacle.type();
   }
 
   AdapterManager::PublishPerceptionObstacles(obstacles);

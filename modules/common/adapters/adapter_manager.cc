@@ -178,6 +178,9 @@ void AdapterManager::Init(const AdapterManagerConfig &configs) {
       case AdapterConfig::IMAGE_LONG:
         EnableImageLong(FLAGS_image_long_topic, config);
         break;
+      case AdapterConfig::IMAGE_ROUNDVIEW:
+        EnableImageRoundview(FLAGS_image_roundview_topic, config);
+        break;
       case AdapterConfig::DRIVE_EVENT:
         EnableDriveEvent(FLAGS_drive_event_topic, config);
         break;
