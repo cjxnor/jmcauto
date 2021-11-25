@@ -288,7 +288,7 @@ Status LatController::ComputeControlCommand(
     const canbus::Chassis *chassis,
     const planning::ADCTrajectory *planning_published_trajectory,
     ControlCommand *cmd) {
-    
+    trajectory_message_ = planning_published_trajectory;
     auto vehicle_state = VehicleStateProvider::instance() ;
     chassis_ = chassis;
     trajectory_analyzer_ =
@@ -302,6 +302,7 @@ Status LatController::ComputeControlCommand(
     ADEBUG << "summon mode" << debug->is_summon_mode();
     double steering_angle_feedback = 0.0 ;
     double steering_angle_feedforward = 0.0 ;
+  
     matrix_r_(0,0) = 1 ;
     if (debug->is_parking_mode())
     {
@@ -314,15 +315,30 @@ Status LatController::ComputeControlCommand(
       preview_window_ = control_conf_->lat_controller_conf().driving_preview_window() ;
     }
     
-    if (planning_published_trajectory->decision().main_decision().has_parking())
+    if (debug->is_parking_mode())
     {
         ADEBUG << "Parking mode" ;
+             
+          path_remain = GetPathRemain();
+          ADEBUG << "path_remain_num " << path_remain_num ;
+          if(vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE 
+                &&std::fabs(path_remain) < 5.0 && path_remain_num ==0)
+          {
+            preview_window_ = 300 ;
+            ADEBUG << "First part, " << path_remain ;
+          }
+          else
+          {
+            path_remain_num = 1 ;
+          }
+        ADEBUG << "preview_window " << preview_window_ ;
+        
         //将轨迹点转化到质心
         trajectory_analyzer_.TrajectoryTransformToCOM(lr_);
         //R
-	matrix_r_(0,0) = 0.5 ;
+	      matrix_r_(0,0) = 0.5 ;
           //读取参数
-	double feedforward_coeff = 1 ;
+	      double feedforward_coeff = 1 ;
         if(vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE)
         {
           cf_ = -control_conf_->lat_controller_conf().cf();
@@ -337,6 +353,7 @@ Status LatController::ComputeControlCommand(
           matrix_a_coeff_(0,2) = 1.0 ;
         }else
         {
+          path_remain_num = 0 ;
           matrix_a_(0,1) = 1.0 ;
           matrix_a_coeff_(0,2) = 0.0 ;
           preview_window_ = 155 ;
@@ -423,6 +440,7 @@ Status LatController::ComputeControlCommand(
       ADEBUG << "SUMMON MODE" ;
       //将轨迹点转化到质心
 //	preview_window_ = 60 ;
+        path_remain_num = 0 ;
         trajectory_analyzer_.TrajectoryTransformToCOM(lr_);
         //Q矩阵
           //读取参数
@@ -481,6 +499,7 @@ Status LatController::ComputeControlCommand(
         ADEBUG << "Driving Mode" ;
         //重置泊车第一端轨迹状态
         //gear_change_num = 0 ;
+        path_remain_num = 0 ;
         debug->set_is_parking_mode(false) ;
         debug->set_is_summon_mode(false);
         //轨迹不转化到质心
@@ -524,6 +543,7 @@ Status LatController::ComputeControlCommand(
 
     }
     //底盘转速500deg/s限制
+    ADEBUG << "last_steering_angle_cmd " << last_steering_angle_cmd ;
     double steering_angle_cmd_diff = steering_angle - last_steering_angle_cmd ;
     steering_angle_cmd_diff = common::math::Clamp(steering_angle_cmd_diff,-2.5,2.5);
     steering_angle = last_steering_angle_cmd + steering_angle_cmd_diff ;
@@ -882,6 +902,16 @@ void LatController::ComputeLateralErrorsUsePretime(const double x,const double y
 
     return ;
 
+}
+
+double LatController::GetPathRemain() {
+  int stop_index = trajectory_message_->trajectory_point_size() - 1; //---------------轨迹最后一个点下标;
+  
+  double path_remain_ = trajectory_message_->trajectory_point(stop_index).path_point().s();
+  ADEBUG << "stop index " << stop_index ;
+  ADEBUG << "trajectory point size" << trajectory_message_->trajectory_point_size() ;
+  ADEBUG << "last trajectory point station " << trajectory_message_->trajectory_point(stop_index).path_point().s() ;
+  return path_remain_;
 }
 
 }  // namespace control
