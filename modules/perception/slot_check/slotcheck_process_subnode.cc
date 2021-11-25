@@ -61,10 +61,6 @@ namespace jmc_auto
       ADEBUG << " GetChassis";
       CHECK(AdapterManager::GetChassis()) << "chassis is not initialized.";
       AdapterManager::AddChassisCallback(&SlotCheckProcessSubnode::OnChassis, this);
-
-      ADEBUG << " GetPad";
-      CHECK(AdapterManager::GetPad()) << "padmsg is not initialized.";
-      AdapterManager::AddPadCallback(&SlotCheckProcessSubnode::OnPad, this);
       inited_ = true;
 
       return true;
@@ -86,15 +82,6 @@ namespace jmc_auto
       quaternion = localization.pose().orientation();
       ADEBUG << "start  Localization";
     }
-
-  void SlotCheckProcessSubnode::OnPad(const jmc_auto::control::PadMessage &pad_msg){
-    if(pad_msg.appmode() == jmc_auto::control::PARKING || pad_msg.appmode() == jmc_auto::control::PARKING_NOID){
-     q1.clear();
-     ADEBUG << "slots  is clear";
-    }
-    ADEBUG << "PAD START";
-// local_view_.pad_msg_ = std::make_shared<control::PadMessage>(pad_msg);
-  }
 
     void SlotCheckProcessSubnode::OnTteContiRadar(const jmc_auto::drivers::TteContiRadar &tte)
     {

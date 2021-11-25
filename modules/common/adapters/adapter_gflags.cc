@@ -99,6 +99,8 @@ DEFINE_string(image_short_topic, "/jmc_auto/sensor/camera/traffic/image_short",
               "short camera image topic name");
 DEFINE_string(image_long_topic, "/jmc_auto/sensor/camera/traffic/image_long",
               "long camera image topic name");
+DEFINE_string(image_roundview_topic, "/jmc_auto/sensor/camera/roundview",
+              "roundview camera image topic name");
 DEFINE_string(gnss_rtk_obs_topic, "/jmc_auto/sensor/gnss/rtk_obs",
               "Gnss rtk observation topic name");
 DEFINE_string(gnss_rtk_eph_topic, "/jmc_auto/sensor/gnss/rtk_eph",

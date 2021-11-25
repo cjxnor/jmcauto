@@ -36,7 +36,6 @@
 #include "modules/perception/onboard/subnode.h"
 #include "modules/map/hdmap/hdmap_common.h"
 #include "modules/perception/proto/slotcheck_Info.pb.h"
-#include "modules/control/proto/pad_msg.pb.h"
 
 namespace jmc_auto {
 namespace perception {
@@ -57,8 +56,6 @@ class SlotCheckProcessSubnode : public Subnode
 
  void OnTteContiRadar(const jmc_auto::drivers::TteContiRadar &tte);
  void OnLocalization(const jmc_auto::localization::LocalizationEstimate &localization);
- void OnPad(const jmc_auto::control::PadMessage &pad_msg);
-
 
  bool B=true; // Reset B and C while it is the initial time and update conditions are fulfilled. 
  bool GetSlot(double steerangle,const jmc_auto::drivers::TteContiRadar &tte);//加入tte内debug信息说明, 
