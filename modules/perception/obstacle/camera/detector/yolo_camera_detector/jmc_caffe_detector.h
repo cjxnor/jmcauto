@@ -49,6 +49,7 @@ class JmcCaffeDetector : public BaseCameraDetector {
   {
     #if ENABLE_3D_BBOX
     detect_inst_ = std::make_shared<jmc_auto::perception::JmcObjdet3D>();
+    ADEBUG << "USE_3D";
     #else
     detect_inst_ = std::make_shared<jmc_auto::perception::JmcObjectDetector>();
     #endif

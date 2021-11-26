@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  *****************************************************************************/
-#define JMC_DET_SOLO_TEST 1 // 0: jmcauto 1: solo test
+#define JMC_DET_SOLO_TEST 0 // 0: jmcauto 1: solo test
 
 #include "modules/perception/obstacle/camera/detector/yolo_camera_detector/jmc_object_detector.h"
 
@@ -30,8 +30,8 @@ namespace perception {
     //static std::string weight_file = "./jmc_model/jmc_v0.0.2.caffemodel";
     //static std::string prototxt_path = "./jmc_model/jmc_v0.0.5_kt.prototxt";
     //static std::string weight_file = "./jmc_model/jmc_v0.0.5_kt.caffemodel";
-    static std::string prototxt_path = "./jmc_model/jmc_v0.0.4.prototxt";
-    static std::string weight_file = "./jmc_model/jmc_v0.0.4.caffemodel";
+    static std::string prototxt_path = "modules/perception/obstacle/camera/detector/yolo_camera_detector/jmc_model/jmc_v0.0.3.prototxt";
+    static std::string weight_file = "modules/perception/obstacle/camera/detector/yolo_camera_detector/jmc_model/jmc_v0.0.3.caffemodel";
     #else
     static std::string prototxt_path = "modules/perception/obstacle/camera/detector/yolo_camera_detector/jmc_model/jmc_v0.0.3.prototxt";
     static std::string weight_file = "modules/perception/obstacle/camera/detector/yolo_camera_detector/jmc_model/jmc_v0.0.3.caffemodel";

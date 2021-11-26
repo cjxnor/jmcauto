@@ -40,18 +40,18 @@ namespace perception {
     //static std::string prototxt_path = "./jmc_model/jmc_v1.0.0_210828.prototxt";
     //static std::string weight_file = "./jmc_model/jmc_v1.0.0_210828.caffemodel";
 
-    static std::string prototxt_path = "./jmc_model/jmc_v1.0.0_210830.prototxt";
-    static std::string weight_file = "./jmc_model/jmc_v1.0.0_210830.caffemodel";
+    static std::string prototxt_path = "modules/perception/obstacle/camera/detector/yolo_camera_detector/jmc_model/jmc_v1.0.0_210830.prototxt";
+    static std::string weight_file = "modules/perception/obstacle/camera/detector/yolo_camera_detector/jmc_model/jmc_v1.0.0_210830.caffemodel";
 
     #elif (Y3D_TYPE == 2)
     //static std::string prototxt_path = "./jmc_model/jmc_v1.5.0-210823.prototxt";
     //static std::string weight_file = "./jmc_model/jmc_v1.5.0-210823.caffemodel";
-    static std::string prototxt_path = "./jmc_model/jmc_v1.5.0-210824.prototxt";
-    static std::string weight_file = "./jmc_model/jmc_v1.5.0-210824.caffemodel";
+    static std::string prototxt_path = "modules/perception/obstacle/camera/detector/yolo_camera_detector/jmc_model/jmc_v1.5.0-210824.prototxt";
+    static std::string weight_file = "modules/perception/obstacle/camera/detector/yolo_camera_detector/jmc_model/jmc_v1.5.0-210824.caffemodel";
 
     #elif (Y3D_TYPE == 1)
-    static std::string prototxt_path = "./jmc_model/jmc_v0.0.9_kt.prototxt";
-    static std::string weight_file = "./jmc_model/jmc_v0.0.9_kt.caffemodel";
+    static std::string prototxt_path = "modules/perception/obstacle/camera/detector/yolo_camera_detector/jmc_model/jmc_v0.0.9_kt.prototxt";
+    static std::string weight_file = "modules/perception/obstacle/camera/detector/yolo_camera_detector/jmc_model/jmc_v0.0.9_kt.caffemodel";
     #endif
 
     typedef struct _t_Bbox3dPts
