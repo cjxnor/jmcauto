@@ -138,6 +138,7 @@ namespace perception {
            int ymax = obj->lower_right.y();
            int type = static_cast<int>(obj->type);
            float score = obj->type_probs[type];
+           #if 0
            float alpha = obj->alpha;
            float w = obj->width;
            float h = obj->height;
@@ -145,6 +146,7 @@ namespace perception {
            float cx = obj->center.x();
            float cy = obj->center.y();
            float cz = obj->center.z();
+           #endif
            char text[64]={0};
            if(xmin < 0){
                xmin = 0;

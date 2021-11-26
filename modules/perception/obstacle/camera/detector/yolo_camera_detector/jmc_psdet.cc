@@ -490,9 +490,9 @@ namespace perception {
             cv::line(frame,cv::Point(psinfo.p0x,psinfo.p0y),cv::Point(psinfo.p1x,psinfo.p1y),
                        CV_RGB(255,0,0),3,CV_AA,0);
             cv::line(frame,cv::Point(psinfo.p0x,psinfo.p0y),cv::Point(psinfo.p2x,psinfo.p2y),
-                       CV_RGB(255,0,0),3,CV_AA,0);
+                       CV_RGB(0,255,0),3,CV_AA,0);
             cv::line(frame,cv::Point(psinfo.p3x,psinfo.p3y),cv::Point(psinfo.p1x,psinfo.p1y),
-                       CV_RGB(255,0,0),3,CV_AA,0);
+                       CV_RGB(0,0,255),3,CV_AA,0);
         }
     }
 

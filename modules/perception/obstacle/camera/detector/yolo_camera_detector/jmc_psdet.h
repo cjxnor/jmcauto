@@ -21,24 +21,24 @@
 #include <memory>
 #include <string>
 #include <vector>
-
-#include "modules/perception/obstacle/camera/common/visual_object.h"
-
+//#include <opencv2/highgui/highgui.hpp>
 #include "caffe/caffe.hpp"
+
 namespace jmc_auto {
 namespace perception {
 
     typedef struct JmcPsinfo{
         long long time_stamp;
         int type;
-        float p0x;
-        float p0y;
-        float p1x;
-        float p1y;
-        float p2x;
-        float p2y;
-        float p3x;
-        float p3y;
+        float score;
+        float p0x; // right_up x
+        float p0y; // right_up y
+        float p1x; // left_up x
+        float p1y; // left_up y
+        float p2x; // right_down x
+        float p2y; // right_down y
+        float p3x; // left_down x
+        float p3y; // left_down y
     }tJmcPsinfo;
 
     typedef struct JmcMkPoint
