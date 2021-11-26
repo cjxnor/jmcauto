@@ -41,7 +41,7 @@
 
 namespace jmc_auto {
 namespace perception {
-#define ENABLE_3D_BBOX 1
+#define ENABLE_3D_BBOX 0
 
 class JmcCaffeDetector : public BaseCameraDetector {
   public:
