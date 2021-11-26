@@ -17,9 +17,9 @@ pure_conf{
   ts:0.01
   lookahead: 1.5
   lookback: 3.5
-  parking_preview_window: 120
+  parking_preview_window: 95
   summon_preview_window: 10
-  driving_preview_window: 10
+  driving_preview_window: 75
 }
 pid_stantly_conf{
   ts:0.01
@@ -31,17 +31,9 @@ pid_stantly_conf{
     integrator_enable: false
     integrator_saturation_level: 0.3
     kp: 300
-    ki: 10
-    kd: 30
+    ki: 0.0
+    kd: 0.0
   }
- reverse_pid_conf{
-    integrator_enable: false
-    integrator_saturation_level: 0.3
-    kp: 1200
-    ki: 10
-    kd: 30
-  }
-
 }
 lat_controller_conf {
   ts: 0.01
@@ -248,7 +240,7 @@ lon_controller_conf {
   station_error_limit: 2.0
   preview_window: 20
   standstill_acceleration: -2.0
-  mean_filter_window_size : 1
+  mean_filter_window_size : 10
   station_pid_conf {
     integrator_enable: false
     integrator_saturation_level: 0.3
