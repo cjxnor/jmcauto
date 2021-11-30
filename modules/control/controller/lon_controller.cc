@@ -136,6 +136,15 @@ void LonController::SetDigitalFilterPitchAngle(
 }
 */
 
+/*
+void LonController::SetDigitalFilter(double ts, double cutoff_freq, common::DigitalFilter *digital_filter) {
+  std::vector<double> denominators;
+  std::vector<double> numerators;
+  common::LpfCoefficients(ts, cutoff_freq, &denominators, &numerators);
+  digital_filter->set_coefficients(denominators, numerators);
+}
+*/
+
 //用到的APA接口不再需要通过插值表求取油门值
 /*
 void LonController::LoadControlCalibrationTable(
@@ -411,13 +420,6 @@ void LonController::ComputeLongitudinalErrors( const TrajectoryAnalyzer *traject
   debug->set_vehicle_y(VehicleStateProvider::instance()->y());
   debug->set_vehicle_speed(VehicleStateProvider::instance()->linear_velocity());
   debug->set_vehicle_acceleration(VehicleStateProvider::instance()->linear_acceleration());
-}
-
-void LonController::SetDigitalFilter(double ts, double cutoff_freq, common::DigitalFilter *digital_filter) {
-  std::vector<double> denominators;
-  std::vector<double> numerators;
-  common::LpfCoefficients(ts, cutoff_freq, &denominators, &numerators);
-  digital_filter->set_coefficients(denominators, numerators);
 }
 
 void LonController::GetPathRemain(SimpleLongitudinalDebug *debug) {
