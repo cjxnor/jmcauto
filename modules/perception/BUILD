@@ -30,6 +30,7 @@ cc_library(
         "//modules/perception/traffic_light/onboard",
         "@com_google_protobuf//:protobuf",
         "@ros//:ros_common",
+        "//modules/perception/slot_check:slot_check_lib",
     ],
 )
 

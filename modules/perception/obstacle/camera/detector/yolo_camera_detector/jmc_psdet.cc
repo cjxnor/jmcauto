@@ -13,10 +13,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  *****************************************************************************/
-#define JMC_DET_SOLO_TEST 1 // 0: jmcauto 1: solo test
+#define JMC_DET_SOLO_TEST 0 // 0: jmcauto 1: solo test
 
 #include "modules/perception/obstacle/camera/detector/yolo_camera_detector/jmc_psdet.h"
-
+#include "modules/common/util/file.h"
 #include <cmath>
 #include <unordered_map>
 #include <utility>
@@ -60,7 +60,9 @@ namespace perception {
 
         net_.reset(new caffe::Net<float>(prototxt_file_path_, caffe::TEST));
         CHECK((net_ != nullptr));
+        ADEBUG<<"START_COPY";
         net_->CopyTrainedLayersFrom(weight_file_path_);
+        ADEBUG<<"COPY_COMPELET";
         input_layer_ = net_->input_blobs()[0];
 
         return ret;

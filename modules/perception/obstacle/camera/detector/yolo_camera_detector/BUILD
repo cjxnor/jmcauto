@@ -74,6 +74,7 @@ cc_library(
         "//modules/perception/proto:yolo_camera_detector_config_lib_proto",
         "@caffe//:lib",
         "@eigen",
+        "//third_party/avm",
     ],
 )
 
