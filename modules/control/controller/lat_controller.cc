@@ -324,7 +324,7 @@ Status LatController::ComputeControlCommand(
           if(vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE 
                 &&std::fabs(path_remain) < 5.0 && path_remain_num ==0)
           {
-            preview_window_ = 300 ;
+            preview_window_ = 155 ;
             ADEBUG << "First part, " << path_remain ;
           }
           else
@@ -348,7 +348,7 @@ Status LatController::ComputeControlCommand(
              matrix_q_(i,i) = control_conf_->lat_controller_conf().reverse_matrix_q(i) ;
              ADEBUG << "Q(" << i << ") " << matrix_q_(i, i) ;
           }
-	  feedforward_coeff = 0.872118;
+	  feedforward_coeff = 0.88;
           matrix_a_(0,1) = 0.0 ;
           matrix_a_coeff_(0,2) = 1.0 ;
         }else
@@ -545,7 +545,14 @@ Status LatController::ComputeControlCommand(
     //底盘转速500deg/s限制
     ADEBUG << "last_steering_angle_cmd " << last_steering_angle_cmd ;
     double steering_angle_cmd_diff = steering_angle - last_steering_angle_cmd ;
-    steering_angle_cmd_diff = common::math::Clamp(steering_angle_cmd_diff,-2.5,2.5);
+    if(debug->is_parking_mode())
+    {
+   	 steering_angle_cmd_diff = common::math::Clamp(steering_angle_cmd_diff,-4.5,4.5);
+    } else 
+    {
+    	steering_angle_cmd_diff = common::math::Clamp(steering_angle_cmd_diff,-2.5,2.5);
+    }
+    
     steering_angle = last_steering_angle_cmd + steering_angle_cmd_diff ;
     cmd->set_steering_angle(steering_angle);
     preGear = planning_published_trajectory->gear() ;

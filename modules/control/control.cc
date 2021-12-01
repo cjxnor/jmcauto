@@ -185,7 +185,7 @@ void Control::OnTimer(const ros::TimerEvent &)
     if (chassis_.speed_mps() == 0 && steering_angle_command_diff > 1)
     {
      ADEBUG << "First turning";
-       control_command.set_speed(0.2);
+       control_command.set_speed(0.1);
       //control_command.set_pam_esp_stop_distance(0);
     }
     AINFO << "The send_speed is: " << control_command.speed();
