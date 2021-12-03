@@ -36,9 +36,11 @@
 #include "modules/perception/onboard/subnode.h"
 #include "modules/map/hdmap/hdmap_common.h"
 #include "modules/perception/proto/slotcheck_Info.pb.h"
+#include "modules/control/proto/pad_msg.pb.h"
 
 namespace jmc_auto {
 namespace perception {
+
 class SlotCheckProcessSubnode : public Subnode 
 {
  public:
@@ -48,51 +50,67 @@ class SlotCheckProcessSubnode : public Subnode
  jmc_auto::common::Status ProcEvents() override 
   {return jmc_auto::common::Status::OK();}
 
+ void OnPad(const jmc_auto::control::PadMessage &pad_msg);
+
  private:
- typedef std::pair<double, jmc_auto::localization::LocalizationEstimate>LocalizationPair;
- bool InitInternal() override;
- void OnChassis(const jmc_auto::canbus::Chassis &chassis);
- jmc_auto::canbus::Chassis chassis_; 
-
- void OnTteContiRadar(const jmc_auto::drivers::TteContiRadar &tte);
- void OnLocalization(const jmc_auto::localization::LocalizationEstimate &localization);
-
- bool B=true; // Reset B and C while it is the initial time and update conditions are fulfilled. 
- bool GetSlot(double steerangle,const jmc_auto::drivers::TteContiRadar &tte);//加入tte内debug信息说明, 
- void PublishValidSlot();
-
-//  MulvalidSlot mulvalidslot;
- jmc_auto::perception::ValidMapSlot slot;//在package jmc_auto::perception目录下，自动在proto内搜寻匹配的message名字
- std::vector<jmc_auto::perception::ValidMapSlot> q1;//将q1设置为Vector类型，而不是队列形式。
+ //typedef std::pair<double, jmc_auto::localization::LocalizationEstimate> LocalizationPair;
+ bool InitInternal(void) override;
+ void PublishValidSlot(void); 
+ void OnTimer(const ros::TimerEvent&);
+ bool CheckRrsObstacle(double rrs_distance);
+ double CalculateaAbDistance(const Eigen::Vector3d &point_a, const Eigen::Vector3d &point_b);
+ Eigen::Vector3d PointAPositionEstimate(double distance, bool obstacle_appear);
+ void SlotJudge(const std::vector<jmc_auto::hdmap::ParkingSpaceInfoConstPtr> &parking_spaces, const Eigen::Vector3d &point_a, const Eigen::Vector3d &point_b, const Eigen::Vector3d &point_c, const Eigen::Vector3d &point_d);
 
 
- bool inited_ = false;
- common::ErrorCode error_code_ = common::OK;
- 
- Eigen::Vector3d vehpose;
- jmc_auto::common::Quaternion quaternion;
- Eigen::Vector3d VehCoInvGeoCo(const jmc_auto::common::Quaternion &Quaternion, const Eigen::Vector3d &p, const Eigen::Vector3d &vehpose) 
-  {
-     Eigen::Quaternion<double> quaternion(Quaternion.qw(),Quaternion.qx(), Quaternion.qy(), Quaternion.qz());
-   //return quaternion.toRotationMatrix().inverse() * p + vehpose;
-     return quaternion.toRotationMatrix() * p + vehpose;
-  } //车辆坐标系点直接转换成大地坐标系的坐标
-
+ ros::Timer timer_;
  const jmc_auto::hdmap::HDMap *hdmap_ = nullptr; 
- jmc_auto::hdmap::ParkingSpaceInfoConstPtr parking_spaces;
+ jmc_auto::canbus::Chassis chassis_; 
+ jmc_auto::drivers::TteContiRadar tte_;
+ jmc_auto::localization::LocalizationEstimate localization_;
+// jmc_auto::common::Quaternion quaternion;
+ //jmc_auto::perception::ValidMapSlot slot_;   //在package jmc_auto::perception目录下，自动在proto内搜寻匹配的message名字
+ //jmc_auto::hdmap::ParkingSpaceInfoConstPtr parking_spaces;
+ common::ErrorCode error_code_ = common::OK;
+ std::unordered_map<std::string, jmc_auto::perception::ValidMapSlot> slots_;
+ //std::vector<jmc_auto::perception::ValidMapSlot> slots_;//将q1设置为Vector类型，而不是队列形式。
 
- int vpa_cout=0;//非地图车位的可泊车区域ID代号形式0_xx.
- double bm1_x=1.0; //以RRS传感器在车辆坐标系点作为初始可泊车区域的范围B点和C点起点。参考涉及RRS探测距离为5.5m。
- double bm1_y=-0.5; 
- double cm1_x=6.5;
- double cm1_y=-0.5;
- Eigen::Vector3d M1_0;
- Eigen::Vector3d M1_1;
- bool M = false; //true 说明存在M2有效地图车位压入vector数组内, 无需进行VPA存储。
- std::vector<std::string> OB_ID; //FRS检测障碍物落入地图车位ID合集
- double Pre_bm2_x=0;//记录前一帧右侧USS车位的B点车身坐标
- double Pre_bm2_y=0;
- Eigen::Vector3d BM22_0;//初始化B点大地坐标系
+ //const double PI = 3.1415926535897932;
+ bool Need_Check_ = false; // 是否需要检测车位
+ double last_distance_; // 上一帧障碍物距离
+ int obs_count_;
+ 
+// bool initialized_ = false;
+
+// Eigen::Vector3d vehicle_pose;
+
+  //车辆坐标系转换为大地坐标系
+ Eigen::Vector3d CoordinateTrans(const jmc_auto::common::Quaternion &quater, const Eigen::Vector3d &vec, const Eigen::Vector3d &vehicle_pose) 
+  {
+      Eigen::Quaternion<double> q(quater.qw(),quater.qx(), quater.qy(), quater.qz());
+    //return quaternion.toRotationMatrix().inverse() * p + vehpose;
+      return q.toRotationMatrix() * vec + vehicle_pose;
+  }
+
+  enum SlotCheckObstacleStatus {
+    HAS_OBS = 1,
+    NO_OBS = 2,
+    OBS_APPEAR = 3,
+    OBS_DISAPPEAR = 4,
+  };
+//  SlotCheckObstacleStatus obstacle_status_;
+
+//  bool has_obstacle_now_ = false;  //当前计算循环是否有障碍物
+  bool has_obstacle_last_ = false; //上一计算循环是否有障碍物
+
+  const double m1_b_x_rfu_ = 1.0;      //以RRS传感器在车辆坐标系点作为初始可泊车区域的范围B点和C点起点。参考涉及RRS探测距离为5.5m。
+  const double m1_b_y_rfu_ = -0.5; 
+  const double m1_c_x_rfu_ = 6.5;
+  const double m1_c_y_rfu_ = -0.5;
+  Eigen::Vector3d m1_pointB_enu_;
+  Eigen::Vector3d m1_pointC_enu_;
+  Eigen::Vector3d m1_pointA_enu_;
+  Eigen::Vector3d m1_pointD_enu_;
 };
 
 REGISTER_SUBNODE(SlotCheckProcessSubnode);

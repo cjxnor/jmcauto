@@ -4,12 +4,8 @@ package(default_visibility = ["//visibility:public"])
 
 cc_library(
     name = "slot_check_lib",
-    srcs = ["slotcheck_process_subnode.cc",
-            "slotdet_process_subnode.cc",
-            ],
-    hdrs = ["slotcheck_process_subnode.h",
-            "slotdet_process_subnode.h",
-            ],
+    srcs = ["slotcheck_process_subnode.cc",],
+    hdrs = ["slotcheck_process_subnode.h",],
     deps = [
         "//modules/common",
         "//modules/common:log",
@@ -23,10 +19,8 @@ cc_library(
         "//modules/perception/lib/base",
         "//modules/perception/onboard:onboard",
         "//modules/perception/proto:slotcheck_Info_proto",
+        "//modules/control/proto:control_proto",
         "@eigen",
-        "//modules/perception/obstacle/camera/common",
-        #"//third_party/avm",
-        "//modules/perception/obstacle/camera/detector/yolo_camera_detector:jmc_avm_ps_det",
     ],
 )
 

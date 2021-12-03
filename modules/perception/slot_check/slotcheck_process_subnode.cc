@@ -13,9 +13,8 @@
 * See the License for the specific language governing permissions and
 * limitations under the License.
 *****************************************************************************/
-//0915-变更点1: 修改原来VPA内四个角点坐标跳变, 先固化出上一帧的大地坐标系，就不会产生变化。
-//0915-变更点2: 滑窗距离设置缩短至4m, 保证M1车位及时输出。 
-//0915-变更点3: 去掉M1车位检索的转角要求, 已匹配入弯车位的识别。
+//SN7-Slotcheck
+//20211130-变更点1: 修改判断车位0,1,2,3四个角点在方框内的算法。
 
 #include "modules/perception/slot_check/slotcheck_process_subnode.h"
 
@@ -37,690 +36,478 @@ namespace jmc_auto
     using jmc_auto::common::adapter::AdapterManager;
     using std::string;
     using std::unordered_map;
+    using jmc_auto::perception::ValidMapSlot;
 
-    bool SlotCheckProcessSubnode::InitInternal()
+    bool SlotCheckProcessSubnode::InitInternal(void)
     {
       // std::cout.setf(ios::fixed,ios::floatfield);
       ADEBUG << "slot_check_init";
-      if (inited_)
-      {
-        return true;
-      }
-      ADEBUG << " Get hdmap";
+      // if (initialized_)
+      // {
+      //   return true;
+      // }
+
+      // ADEBUG << " Get hdmap";
       hdmap_ = jmc_auto::hdmap::HDMapUtil::BaseMapPtr();
       CHECK(hdmap_) << "Failed to load map file:" << jmc_auto::hdmap::BaseMapFile();
 
-      ADEBUG << " GetTteContiRadar";
-      CHECK(AdapterManager::GetTteContiRadar()) << "TTE Debug Information is not initialized.";
-      AdapterManager::AddTteContiRadarCallback(&SlotCheckProcessSubnode::OnTteContiRadar, this);
+      ADEBUG << " GetPad";
+      CHECK(AdapterManager::GetPad()) << "padmsg is not initialized.";
+      AdapterManager::AddPadCallback(&SlotCheckProcessSubnode::OnPad, this);
 
-      ADEBUG << " GetLocalization";
-      CHECK(AdapterManager::GetLocalization()) << "Localiztion is not initialized.";
-      AdapterManager::AddLocalizationCallback(&SlotCheckProcessSubnode::OnLocalization, this);
+      timer_ = AdapterManager::CreateTimer(ros::Duration(1.0 / 20.0), &SlotCheckProcessSubnode::OnTimer, this);
 
-      ADEBUG << " GetChassis";
-      CHECK(AdapterManager::GetChassis()) << "chassis is not initialized.";
-      AdapterManager::AddChassisCallback(&SlotCheckProcessSubnode::OnChassis, this);
-      inited_ = true;
+
+//      Start_Check_ = true;
+
+      ADEBUG << "slot_check_init ok";
 
       return true;
-      ADEBUG << "slot_check_init ok";
+      
     }
 
-    void SlotCheckProcessSubnode::OnChassis(const jmc_auto::canbus::Chassis &chassis)
-    {
-      chassis_ = chassis;
-      ADEBUG << "start  chassis";
+
+    void SlotCheckProcessSubnode::OnPad(const jmc_auto::control::PadMessage &pad_msg){
+      if(pad_msg.appmode() == jmc_auto::control::PARKING || pad_msg.appmode() == jmc_auto::control::PARKING_NOID){
+        slots_.clear();
+
+        //初始化大地坐标系下的B，C点坐标
+        jmc_auto::common::Quaternion quaternion = localization_.pose().orientation();
+        Eigen::Vector3d vehicle_pose(localization_.pose().position().x(), localization_.pose().position().y(), localization_.pose().position().z());
+        Eigen::Vector3d m1_pointB_rfu(m1_b_x_rfu_, m1_b_y_rfu_, 0); //cjx20211123 m1_b_x_rfu_ = 1.0; m1_b_y_rfu_ = -0.5;
+        m1_pointB_enu_ = CoordinateTrans(quaternion, m1_pointB_rfu, vehicle_pose);   //cjx20211123 Eigen::Vector3d m1_pointB_enu_; 将b点转化到大地坐标系中
+        Eigen::Vector3d m1_pointC_rfu(m1_c_x_rfu_, m1_c_y_rfu_, 0); //cjx20211124 m1_c_x_rfu_ = 6.5; m1_c_y_rfu_ = -0.5;
+        m1_pointC_enu_ = CoordinateTrans(quaternion, m1_pointC_rfu, vehicle_pose);
+        
+        Need_Check_ = true;
+        ADEBUG << "slots  is clear";
+      }else{
+        Need_Check_ = false;
+      }
     }
 
-    void SlotCheckProcessSubnode::OnLocalization(const jmc_auto::localization::LocalizationEstimate &localization)
+    void SlotCheckProcessSubnode::OnTimer(const ros::TimerEvent&)
     {
-      double timestamp = localization.header().timestamp_sec();
-      ADEBUG << "localization timestamp:" << GLOG_TIMESTAMP(timestamp);
-      ADEBUG << "localization message" << localization.ShortDebugString();
-      vehpose << (double)localization.pose().position().x(), (double)localization.pose().position().y(), (double)localization.pose().position().z();
-      quaternion = localization.pose().orientation();
-      ADEBUG << "start  Localization";
-    }
 
-    void SlotCheckProcessSubnode::OnTteContiRadar(const jmc_auto::drivers::TteContiRadar &tte)
-    {
+      //获取底盘，定位，TTE雷达信息
+      AdapterManager::Observe();
+
+      auto chassis_adapter = AdapterManager::GetChassis();  
+      if (chassis_adapter->Empty()){
+        AINFO<< "not chassis msg";
+        return;
+      }  
+      chassis_ = chassis_adapter->GetLatestObserved();
+
+      auto localization_adapter = AdapterManager::GetLocalization();
+      if (localization_adapter->Empty()){
+        AINFO<< "not localization msg";
+        return;
+      }
+      localization_ = localization_adapter->GetLatestObserved();
+
+      auto tte_adapter = AdapterManager::GetTteContiRadar();
+      if (tte_adapter->Empty()){
+        AINFO << "not tte msg";
+        return;
+      }
+      tte_ = tte_adapter->GetLatestObserved();
+
+      // if(!Need_Check_){
+      //   AINFO << "not parking mode, not need check parking";
+      //   return;
+      // }
+
+      jmc_auto::common::Quaternion quaternion = localization_.pose().orientation();
+      Eigen::Vector3d vehicle_pose(localization_.pose().position().x(), localization_.pose().position().y(), localization_.pose().position().z());
+      ADEBUG << "Vehicele position:" << localization_.pose().position().x() << " " << localization_.pose().position().y();
       //RRS sensor detect object distance- M1
-      tte.debug_apareardistanceinfo_457().aparrs_distance();
+      double m1_rrs_distance = tte_.debug_apareardistanceinfo_457().aparrs_distance();
+//      double m1_frs_distance = tte_.debug_apafrontdistanceinfo_458().apafrs_distance(); //cjx20211124 用在过滤算法中
 
       //USS Right Slot Debug Information - M2
-      tte.debug_rightusslot_ptab_467().rightusslot_pta_x();
-      tte.debug_rightusslot_ptab_467().rightusslot_pta_y();
-      tte.debug_rightusslot_ptab_467().rightusslot_ptb_x();
-      tte.debug_rightusslot_ptab_467().rightusslot_ptb_y();
+      // double m2_a_x = tte_.debug_rightusslot_ptab_467().rightusslot_pta_x();  //cjx20211124 雷达给出的车位坐标点（A点，B点）
+      // double m2_a_y = tte_.debug_rightusslot_ptab_467().rightusslot_pta_y();
+      // double m2_b_x = tte_.debug_rightusslot_ptab_467().rightusslot_ptb_x();
+      // double m2_b_y = tte_.debug_rightusslot_ptab_467().rightusslot_ptb_y();
 
-      //(VPL)Fusion Right Slot Debug Information -M3
-      tte.debug_rightvplslot_ptab_463().rightvplslot_pta_x();
-      tte.debug_rightvplslot_ptab_463().rightvplslot_pta_y();
-      tte.debug_rightvplslot_ptab_463().rightvplslot_ptb_x();
-      tte.debug_rightvplslot_ptab_463().rightvplslot_ptb_y();
-      tte.debug_rightvplslot_ptcd_464().rightvplslot_ptc_x();
-      tte.debug_rightvplslot_ptcd_464().rightvplslot_ptc_y();
-      tte.debug_rightvplslot_ptcd_464().rightvplslot_ptd_x();
-      tte.debug_rightvplslot_ptcd_464().rightvplslot_ptd_y();
+      // //(VPL)Fusion Right Slot Debug Information -M3
+      // double m3_a_x = tte_.debug_rightvplslot_ptab_463().rightvplslot_pta_x();
+      // double m3_a_y = tte_.debug_rightvplslot_ptab_463().rightvplslot_pta_y();
+      // double m3_b_x = tte_.debug_rightvplslot_ptab_463().rightvplslot_ptb_x();
+      // double m3_b_y = tte_.debug_rightvplslot_ptab_463().rightvplslot_ptb_y();
+      // double m3_c_x = tte_.debug_rightvplslot_ptcd_464().rightvplslot_ptc_x();
+      // double m3_c_y = tte_.debug_rightvplslot_ptcd_464().rightvplslot_ptc_y();
+      // double m3_d_x = tte_.debug_rightvplslot_ptcd_464().rightvplslot_ptd_x();
+      // double m3_d_y = tte_.debug_rightvplslot_ptcd_464().rightvplslot_ptd_y();
 
-      ADEBUG << "tte message" << tte.ShortDebugString();
-      GetSlot(chassis_.steering_percentage(), tte); //主功能函数内加入chassis转角、tte debug信息变量。
-      AINFO << "publish_tte_jhh steering_percentage" << chassis_.steering_percentage();
+      // if(need_refresh_pointB_pointC_)
+      // {
+      //   //初始化大地坐标系下的B，C点坐标
+      //   Eigen::Vector3d m1_pointB_rfu(m1_b_x_rfu_, m1_b_y_rfu_, 0); //cjx20211123 m1_b_x_rfu_ = 1.0; m1_b_y_rfu_ = -0.5;
+      //   m1_pointB_enu_ = CoordinateTrans(quaternion, m1_pointB_rfu, vehicle_pose);   //cjx20211123 Eigen::Vector3d m1_pointB_enu_; 将b点转化到大地坐标系中
+      //   Eigen::Vector3d m1_pointC_rfu(m1_c_x_rfu_, m1_c_y_rfu_, 0); //cjx20211124 m1_c_x_rfu_ = 6.5; m1_c_y_rfu_ = -0.5;
+      //   m1_pointC_enu_ = CoordinateTrans(quaternion, m1_pointC_rfu, vehicle_pose);
+
+      //   need_refresh_pointB_pointC_ = false;
+      // }
+
+      SlotCheckObstacleStatus obstacle_status;
+      
+      //M1
+      bool has_obstacle_now = CheckRrsObstacle(m1_rrs_distance); //判断当前有无障碍物
+      if(has_obstacle_now && !has_obstacle_last_)          //障碍物由无到有
+      {
+        obstacle_status = OBS_APPEAR;
+        obs_count_ = 1;
+      }else if (!has_obstacle_now && has_obstacle_last_)   //障碍物由有到无
+      {
+        obstacle_status = OBS_DISAPPEAR;
+      }else if (!has_obstacle_now && !has_obstacle_last_)  //无障碍物
+      {
+        obstacle_status = NO_OBS;
+      }else                                               //有障碍物    
+      {
+        obs_count_++;
+        obstacle_status = HAS_OBS;
+      }
+      has_obstacle_last_ = has_obstacle_now;
+
+
+      double parking_search_r = 5;
+      
+      switch (obstacle_status)
+      {
+      case SlotCheckObstacleStatus::OBS_APPEAR:
+      {
+        ADEBUG << "OBS_APPEAR";
+        Eigen::Vector3d point_a_estimate_rfu = PointAPositionEstimate(m1_rrs_distance, true); //获取A点估算坐标，车辆坐标系
+        m1_pointA_enu_ = CoordinateTrans(quaternion, point_a_estimate_rfu, vehicle_pose); //将A点坐标由车辆坐标系转到大地坐标系
+        // if(CalculateaAbDistance(point_a_estimate_enu, m1_pointB_enu_) >= 6.8)   //计算AB点的距离，并判断是否大于3米
+        // {
+        //   jmc_auto::common::PointENU search_point_enu;
+        //   search_point_enu.set_x(point_a_estimate_enu[0]);
+        //   search_point_enu.set_y(point_a_estimate_enu[1] - 1.5);
+        //   //search_point_enu.set_z(point_a_estimate_enu[2]);
+
+        //   std::vector<jmc_auto::hdmap::ParkingSpaceInfoConstPtr> search_parking_spaces;
+        //   if (hdmap_->GetParkingSpaces(search_point_enu, parking_search_r, &search_parking_spaces) == 0) //返回0表示搜索成功
+        //   {
+        //     ADEBUG << "M1 Get ParkingSpaces ok";
+        //     //确定大地坐标系下的D点估算坐标
+        Eigen::Vector3d m1_pointD_estimate_rfu(point_a_estimate_rfu[0] + 5.5, point_a_estimate_rfu[1], 0); 
+        m1_pointD_enu_ = CoordinateTrans(quaternion, m1_pointD_estimate_rfu, vehicle_pose);
+            
+        //     SlotJudge(search_parking_spaces, point_a_estimate_enu, m1_pointB_enu_, m1_pointC_enu_, m1_pointD_estimate_enu);
+
+        //     m1_pointB_enu_ = point_a_estimate_enu; //  更新B，C点坐标
+        //     m1_pointC_enu_ = m1_pointD_estimate_enu;
+        //   }else
+        //   {
+        //     ADEBUG << "No ParkingSpaces Searched!";
+        //   }
+        // }
+        break;
+      }
+
+      case SlotCheckObstacleStatus::OBS_DISAPPEAR:
+      {
+        if(obs_count_ > 5){
+          ADEBUG << "OBS_DISAPPEAR";
+          Eigen::Vector3d m1_pointB_estimate_rfu = PointAPositionEstimate(m1_rrs_distance, false);; //cjx20211123 m1_b_x_rfu_ = 1.0; m1_b_y_rfu_ = -0.5;
+          Eigen::Vector3d m1_pointC_estimate_rfu(m1_pointB_estimate_rfu[0] + 5.5, m1_pointB_estimate_rfu[1], 0); //m1_c_x_rfu_ = 6.5;  m1_c_y_rfu_ = -0.5;
+          m1_pointB_enu_ = CoordinateTrans(quaternion, m1_pointB_estimate_rfu, vehicle_pose);
+          m1_pointC_enu_ = CoordinateTrans(quaternion, m1_pointC_estimate_rfu, vehicle_pose);
+        }
+
+        //m1_pointB_enu_ = m1_pointB_estimate_enu; //  更新B，C点坐标
+        //m1_pointC_enu_ = m1_pointC_estimate_enu;
+        break;
+      }
+
+      case SlotCheckObstacleStatus::NO_OBS:
+      {
+        Eigen::Vector3d m1_pointA_rfu(m1_b_x_rfu_, m1_b_y_rfu_, 0); //cjx20211123 m1_b_x_rfu_ = 1.0; m1_b_y_rfu_ = -0.5;
+        Eigen::Vector3d m1_pointA_enu = CoordinateTrans(quaternion, m1_pointA_rfu, vehicle_pose);   //将A点转化到大地坐标系中
+        if(CalculateaAbDistance(m1_pointA_enu, m1_pointB_enu_) >= 9.0)  //AB距离大于3米，则设AB距离等于3米
+        {
+          Eigen::Vector3d m1_pointB_rfu(m1_b_x_rfu_, m1_b_y_rfu_ - 3.0, 0);  //B点在车辆坐标系下的坐标
+          Eigen::Vector3d m1_pointC_rfu(m1_b_x_rfu_ + 5.5, m1_b_y_rfu_ - 3.0, 0);  //B点在车辆坐标系下的坐标
+          m1_pointB_enu_ = CoordinateTrans(quaternion, m1_pointB_rfu, vehicle_pose);   //更新B点在大地坐标系中的坐标
+          m1_pointC_enu_ = CoordinateTrans(quaternion, m1_pointC_rfu, vehicle_pose);   //更新C点在大地坐标系中的坐标
+
+          jmc_auto::common::PointENU search_point;
+          search_point.set_x(m1_pointA_enu[0]);
+          search_point.set_y(m1_pointA_enu[1] - 1.5);
+          //search_point.set_z(m1_pointA_enu[2]);
+
+          std::vector<jmc_auto::hdmap::ParkingSpaceInfoConstPtr> search_parking_spaces;
+          if (0 == hdmap_->GetParkingSpaces(search_point, parking_search_r, &search_parking_spaces)) //返回0表示搜索成功
+          {
+            Eigen::Vector3d m1_pointD_rfu(m1_b_x_rfu_ + 5.5, m1_b_y_rfu_, 0);  //B点在车辆坐标系下的坐标
+            Eigen::Vector3d m1_pointD_enu = CoordinateTrans(quaternion, m1_pointD_rfu, vehicle_pose);
+            SlotJudge(search_parking_spaces, m1_pointA_enu, m1_pointB_enu_, m1_pointC_enu_, m1_pointD_enu);
+          }else
+          {
+            ADEBUG << "No ParkingSpaces Searched!";
+          }
+        }
+        break;
+      }
+      case SlotCheckObstacleStatus::HAS_OBS:
+      {
+        if(obs_count_ == 6){
+          ADEBUG << "OBS_HAS";
+          //Eigen::Vector3d point_a_estimate_rfu = PointAPositionEstimate(m1_rrs_distance, true); //获取A点估算坐标，车辆坐标系
+          //Eigen::Vector3d point_a_estimate_enu = CoordinateTrans(quaternion, point_a_estimate_rfu, vehicle_pose); //将A点坐标由车辆坐标系转到大地坐标系
+          if(CalculateaAbDistance(m1_pointA_enu_, m1_pointB_enu_) >= 6.8)   //计算AB点的距离，并判断是否大于3米
+          {
+            jmc_auto::common::PointENU search_point_enu;
+            search_point_enu.set_x(m1_pointA_enu_[0]);
+            search_point_enu.set_y(m1_pointA_enu_[1] - 1.5);
+            //search_point_enu.set_z(point_a_estimate_enu[2]);
+
+            std::vector<jmc_auto::hdmap::ParkingSpaceInfoConstPtr> search_parking_spaces;
+            if (hdmap_->GetParkingSpaces(search_point_enu, parking_search_r, &search_parking_spaces) == 0) //返回0表示搜索成功
+            {
+              ADEBUG << "M1 Get ParkingSpaces ok";
+              //确定大地坐标系下的D点估算坐标
+              //Eigen::Vector3d m1_pointD_estimate_rfu(point_a_estimate_rfu[0] + 5.5, point_a_estimate_rfu[1], 0); 
+              //Eigen::Vector3d m1_pointD_estimate_enu = CoordinateTrans(quaternion, m1_pointD_estimate_rfu, vehicle_pose);
+            
+              SlotJudge(search_parking_spaces, m1_pointA_enu_, m1_pointB_enu_, m1_pointC_enu_, m1_pointD_enu_);
+
+              m1_pointB_enu_ = m1_pointA_enu_; //  更新B，C点坐标
+              m1_pointC_enu_ = m1_pointD_enu_;
+            }else
+            {
+              ADEBUG << "No ParkingSpaces Searched!";
+            }
+          }
+        }
+        break;
+      }
+      default:
+        break;
+      } //switch(obstacle_status_)
+
+      //M2
+      // Eigen::Vector3d m2_point_b_rfu(m2_b_x - 1, m2_b_y, 0); //TTE ABCD match with map slot 0123 points. A-3, B-0, C-1, D-2
+      // Eigen::Vector3d m2_point_b_enu = CoordinateTrans(quaternion, m2_point_b_rfu, vehicle_pose);
+      // Eigen::Vector3d m2_point_a_rfu(m2_a_x - 1, m2_a_y, 0);
+      // Eigen::Vector3d m2_point_a_enu = CoordinateTrans(quaternion, m2_point_a_rfu, vehicle_pose);
+
+      // //根据TTE给出A，B点坐标点, 计算C，D点坐标
+      // Eigen::Vector3d m2_point_c_rfu(m2_b_x + 5.5, m2_b_y, 0);
+      // Eigen::Vector3d m2_point_c_enu = CoordinateTrans(quaternion, m2_point_c_rfu, vehicle_pose);
+      // Eigen::Vector3d m2_point_d_rfu(m2_a_x + 5.5, m2_a_y, 0);
+      // Eigen::Vector3d m2_point_d_enu = CoordinateTrans(quaternion, m2_point_d_rfu, vehicle_pose);
+
+      // //确定车位搜索点
+      // Eigen::Vector3d m2_search_point_rfu_temp(m2_a_x, m2_a_y - 1.5, 0);
+      // Eigen::Vector3d m2_search_point_enu_temp = CoordinateTrans(quaternion, m2_search_point_rfu_temp, vehicle_pose);
+
+      // if (m2_a_x + m2_a_y + m2_b_x + m2_b_y != 0) //当车位坐标点AB非0,意味着存在右侧超声波车位输出
+      // {
+      //   ADEBUG << "M2 trigger Sucessfully";
+      //   jmc_auto::common::PointENU search_point_enu;
+      //   search_point_enu.set_x(m2_search_point_enu_temp[0]);
+      //   search_point_enu.set_y(m2_search_point_enu_temp[1]);
+      //   //search_point_enu.set_z(m2_search_point_enu_temp[2]);
+      //   std::vector<jmc_auto::hdmap::ParkingSpaceInfoConstPtr> search_parking_spaces;
+      //   if (hdmap_->GetParkingSpaces(search_point_enu, parking_search_r, &search_parking_spaces) == 0) //搜寻到附近地图车位
+      //   {
+          
+      //     SlotJudge(search_parking_spaces, m2_point_a_enu, m2_point_b_enu, m2_point_c_enu, m2_point_d_enu);
+      //   }else
+      //   {
+      //     ADEBUG << "No ParkingSpaces Searched!";
+      //   }
+      // }
+
+      // //M3-采用融合车位信息来进行地图车位匹配
+      // //将A，B,C，D点由车辆坐标系转换为大地坐标系
+      // Eigen::Vector3d m3_point_b_rfu(m3_b_x - 1, m3_b_y, 0);
+      // Eigen::Vector3d m3_point_b_enu = CoordinateTrans(quaternion, m3_point_b_rfu, vehicle_pose);
+      // Eigen::Vector3d m3_point_a_rfu(m3_a_x - 1, m3_a_y, 0);
+      // Eigen::Vector3d m3_point_a_enu = CoordinateTrans(quaternion, m3_point_a_rfu, vehicle_pose);
+      // Eigen::Vector3d m3_point_c_rfu(m3_c_x, m3_c_y, 0);
+      // Eigen::Vector3d m3_point_c_enu = CoordinateTrans(quaternion, m3_point_c_rfu, vehicle_pose);
+      // Eigen::Vector3d m3_point_d_rfu(m3_d_x, m3_d_y, 0);
+      // Eigen::Vector3d m3_point_d_enu = CoordinateTrans(quaternion, m3_point_d_rfu, vehicle_pose);
+
+      // //确定车位搜索点
+      // Eigen::Vector3d m3_search_point_rfu_temp(m3_a_x, m3_a_y - 1.5, 0);
+      // Eigen::Vector3d m3_search_point_enu_temp = CoordinateTrans(quaternion, m3_search_point_rfu_temp, vehicle_pose);
+
+      // if (m3_a_x + m3_a_y + m3_b_x + m3_b_y + m3_c_x + m3_c_y + m3_d_x + m3_d_y != 0) // It means USS right slot detected by ultrasonic sensor.
+      // {
+      //   ADEBUG << "M3 trigger Sucessfully";
+      //   jmc_auto::common::PointENU search_point_enu;
+      //   search_point_enu.set_x(m3_search_point_enu_temp[0]);
+      //   search_point_enu.set_y(m3_search_point_enu_temp[1]);
+      //   //search_point_enu.set_z(m3_search_point_enu_temp[2]);
+      //   std::vector<jmc_auto::hdmap::ParkingSpaceInfoConstPtr> search_parking_spaces;
+      //   if (hdmap_->GetParkingSpaces(search_point_enu, parking_search_r, &search_parking_spaces) == 0)
+      //   {
+      //     SlotJudge(search_parking_spaces, m3_point_a_enu, m3_point_b_enu, m3_point_c_enu, m3_point_d_enu);
+      //   }else
+      //   {
+      //     ADEBUG << "No ParkingSpaces Searched!";
+      //   }
+      // }
+      last_distance_ = m1_rrs_distance;
       PublishValidSlot();
-      ADEBUG << "start  TteContiRadar and publish topic";
-      return;
-    }
+    } //void SlotCheckProcessSubnode::OnTimer(const ros::TimerEvent&)
 
-    bool SlotCheckProcessSubnode::GetSlot(double steerangle, const jmc_auto::drivers::TteContiRadar &tte)
+    //根据RRS的值rrs_distance判断有没有障碍物，返回值true:有障碍物，false:无障碍物
+    bool SlotCheckProcessSubnode::CheckRrsObstacle(double rrs_distance)
     {
-      //RRS sensor detect object distance- M1
-      double RRS_distance = tte.debug_apareardistanceinfo_457().aparrs_distance();
-      double FRS_distance = tte.debug_apafrontdistanceinfo_458().apafrs_distance();
-
-      //USS Right Slot Debug Information - M2
-      double am2_x = tte.debug_rightusslot_ptab_467().rightusslot_pta_x();
-      double am2_y = tte.debug_rightusslot_ptab_467().rightusslot_pta_y();
-      double bm2_x = tte.debug_rightusslot_ptab_467().rightusslot_ptb_x();
-      double bm2_y = tte.debug_rightusslot_ptab_467().rightusslot_ptb_y();
-
-      //(VPL)Fusion Right Slot Debug Information -M3
-      double am3_x = tte.debug_rightvplslot_ptab_463().rightvplslot_pta_x();
-      double am3_y = tte.debug_rightvplslot_ptab_463().rightvplslot_pta_y();
-      double bm3_x = tte.debug_rightvplslot_ptab_463().rightvplslot_ptb_x();
-      double bm3_y = tte.debug_rightvplslot_ptab_463().rightvplslot_ptb_y();
-      double cm3_x = tte.debug_rightvplslot_ptcd_464().rightvplslot_ptc_x();
-      double cm3_y = tte.debug_rightvplslot_ptcd_464().rightvplslot_ptc_y();
-      double dm3_x = tte.debug_rightvplslot_ptcd_464().rightvplslot_ptd_x();
-      double dm3_y = tte.debug_rightvplslot_ptcd_464().rightvplslot_ptd_y();
-
-      //M1- only using RRS sensor as input, which no obstacle means a valid parking space area.
-      if (B) //初始化M1内B点和C点大地坐标
+      if(rrs_distance < 32)
       {
-        Eigen::Vector3d bm1(bm1_x, bm1_y, 0);
-        M1_0 = VehCoInvGeoCo(quaternion, bm1, vehpose);
-        Eigen::Vector3d cm1(cm1_x, cm1_y, 0);
-        M1_1 = VehCoInvGeoCo(quaternion, cm1, vehpose);
-        B = false;
+        return true;
+      }else
+      {
+        return false;
       }
+    }
 
-      double am1_x = 1.0;
-      double am1_y = -0.5;
-      double dm1_x = am1_x + 5.5;
-      double dm1_y = am1_y;
+    //计算两个点在x,y平面内的距离，不开根号
+    double SlotCheckProcessSubnode::CalculateaAbDistance(const Eigen::Vector3d &point_a, const Eigen::Vector3d &point_b)
+    { 
+      double distance = (pow(point_a[0] - point_b[0], 2) + pow(point_a[1] - point_b[1], 2));
+      ADEBUG << "distance:" << distance;
+      return distance;
+    }
 
-      Eigen::Vector3d dm1(dm1_x, dm1_y, 0);
-      Eigen::Vector3d M1_2;
-      M1_2 = VehCoInvGeoCo(quaternion, dm1, vehpose);
-
-      Eigen::Vector3d am1(am1_x, am1_y, 0);
-      Eigen::Vector3d M1_3;
-      M1_3 = VehCoInvGeoCo(quaternion, am1, vehpose);
-
-      double AB_distance = sqrt((M1_0[0] - M1_3[0]) * (M1_0[0] - M1_3[0]) + (M1_0[1] - M1_3[1]) * (M1_0[1] - M1_3[1])); //Parking Space Area AB points distance
-      ADEBUG << "AB_distance " << AB_distance;
-
-      if (RRS_distance < 32)//变更点3-去掉转角限制
+    //障碍物出现或者消失时估算A点的位置，返回A点在车辆坐标系下的坐标，obstacle_appear = true表示障碍物出现时，false表示障碍物消失时
+    Eigen::Vector3d SlotCheckProcessSubnode::PointAPositionEstimate(double distance, bool obstacle_appear)
+    {
+      //double delta_y = std::sin(7.5 * M_PI / 180.0) * distance;
+      if(obstacle_appear)
       {
-        B = true; //重新计算B点和C点的大地坐标点
-        ADEBUG << "M1-Ostable detected or no straight driving";
-        if ((AB_distance > 3) && (AB_distance <= 5)) //无障碍物区域AB距离较小时,不采用滑窗机制来匹配地图车位。
-        {
-          ADEBUG << "M1-small trigger";
-          Eigen::Vector3d M1; //创建AB中间直线点作为地图车位搜寻点。
-          M1[0] = M1_0[0] + (M1_3[0] - M1_0[0]) / 2;
-          M1[1] = M1_0[1] + (M1_3[1] - M1_0[1]) / 2;
-          M1[2] = 0;
-
-          jmc_auto::common::PointENU mpoint;
-          mpoint.set_x(M1[0]);
-          mpoint.set_y(M1[1]);
-          mpoint.set_z(M1[2]);
-          int l = 5; //地图搜寻半径为5m
-
-          std::vector<jmc_auto::hdmap::ParkingSpaceInfoConstPtr> temp_parking_spaces;
-          if (hdmap_->GetParkingSpaces(mpoint, l, &temp_parking_spaces) == 0)
-          {
-            ADEBUG << "M1-small Get ParkingSpaces ok";
-            for (auto parking : temp_parking_spaces)
-            {
-              double x0 = parking->polygon().points()[0].x(); //提取地图车位0&3角点坐标
-              double y0 = parking->polygon().points()[0].y();
-              double x1 = parking->polygon().points()[1].x();
-              double y1 = parking->polygon().points()[1].y();
-              double x2 = parking->polygon().points()[2].x();
-              double y2 = parking->polygon().points()[2].y();
-              double x3 = parking->polygon().points()[3].x();
-              double y3 = parking->polygon().points()[3].y();
-
-              float k0_0, k0_1, k0_2, k0_3;
-              k0_0 = (y0 - M1_3[1]) * (M1_0[0] - M1_3[0]) - (x0 - M1_3[0]) * (M1_0[1] - M1_3[1]); //K0>0 means the point is in ab left side, otherwise right side. Point 0
-              k0_1 = (y0 - M1_0[1]) * (M1_1[0] - M1_0[0]) - (x0 - M1_0[0]) * (M1_1[1] - M1_0[1]);
-              k0_2 = (y0 - M1_1[1]) * (M1_2[0] - M1_1[0]) - (x0 - M1_1[0]) * (M1_2[1] - M1_1[1]);
-              k0_3 = (y0 - M1_2[1]) * (M1_3[0] - M1_2[0]) - (x0 - M1_2[0]) * (M1_3[1] - M1_2[1]); //K0~K3 only all value are more than 0, it is inside abcd parking space
-
-              float k3_0, k3_1, k3_2, k3_3;
-              k3_0 = (y3 - M1_3[1]) * (M1_0[0] - M1_3[0]) - (x3 - M1_3[0]) * (M1_0[1] - M1_3[1]); //K3>0 means the point is in ab left side, otherwise right side. Point 0
-              k3_1 = (y3 - M1_0[1]) * (M1_1[0] - M1_0[0]) - (x3 - M1_0[0]) * (M1_1[1] - M1_0[1]);
-              k3_2 = (y3 - M1_1[1]) * (M1_2[0] - M1_1[0]) - (x3 - M1_1[0]) * (M1_2[1] - M1_1[1]);
-              k3_3 = (y3 - M1_2[1]) * (M1_3[0] - M1_2[0]) - (x3 - M1_2[0]) * (M1_3[1] - M1_2[1]);
-
-              if (k0_0 >= 0 && k0_1 >= 0 && k0_2 >= 0 && k0_3 >= 0 && k3_0 >= 0 && k3_1 >= 0 && k3_2 >= 0 && k3_3 >= 0) // Means the map slot 0&3 point are inside parking space ABCD.
-              {
-                ADEBUG << "M1-small Point Inside Check OK";
-                slot.clear_polygon_v(); //清除slot内polygon添加元素值, 以便新的数值添加
-
-                slot.mutable_id_v()->set_id(parking->id().id());       //提取匹配地图车位到slot内
-                auto *point10 = slot.mutable_polygon_v()->add_point(); //将地图车位角点坐标重新压入到slot polygon内
-                point10->set_x(x0);
-                point10->set_y(y0);
-                auto *point11 = slot.mutable_polygon_v()->add_point();
-                point11->set_x(x1);
-                point11->set_y(y1);
-                auto *point12 = slot.mutable_polygon_v()->add_point();
-                point12->set_x(x2);
-                point12->set_y(y2);
-                auto *point13 = slot.mutable_polygon_v()->add_point();
-                point13->set_x(x3);
-                point13->set_y(y3);
-                slot.set_slottype(ValidMapSlot::VSLOT); //车位类型 0-vertical slot; 1-horizontal slot;2-oblique slot; 3- Valid Parking Area.
-
-                if (q1.size() == 0) //vector数组为0 需要size前面程序就进行压入设置
-                {
-                  q1.push_back(slot);
-                  ADEBUG << "M1-small Intilize push Ok";
-                  continue;
-                }
-
-                for (size_t i = 0; i < q1.size(); i++) //为防止存在检测出地图ID和原有q1内ID存在重复, 进行对比查看。
-                {
-                  if (q1[i].id_v().id() == parking->id().id())
-                  {
-                    break;
-                  }
-                  else if (i == q1.size() - 1)
-                  {
-                    ADEBUG << "M1-small push Ok";
-                    q1.push_back(slot);
-                    M = true; //true 说明存在有效地图车位压入vector数组内, 无需进行VPA存储。
-                    if (q1.size() > 10)
-                    {
-                      q1.erase(q1.begin());
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
+        double delta_y = std::sin(7.5 * M_PI / 180.0) * distance;
+        Eigen::Vector3d point_a_rfu(1.0, -0.5 + delta_y, 0);
+        ADEBUG << "delta_dis:" << delta_y;
+        return point_a_rfu;
+      }else
+      {
+        double delta_y = std::sin(7.5 * M_PI / 180.0) * last_distance_;
+        Eigen::Vector3d point_a_rfu(1.0, -0.5 - delta_y, 0);
+        ADEBUG << "delta_dis:" << delta_y;
+        return point_a_rfu;
       }
-      else if (RRS_distance > 32 && AB_distance > 3) //变更点3-去掉转角限制
+      //return point_a_rfu;
+  }
+
+    //判断哪些车位在vectors包含的矩形框中
+    void SlotCheckProcessSubnode::SlotJudge(const std::vector<jmc_auto::hdmap::ParkingSpaceInfoConstPtr> &parking_spaces, const Eigen::Vector3d &point_a, const Eigen::Vector3d &point_b, const Eigen::Vector3d &point_c, const Eigen::Vector3d &point_d)
+    {
+      for (auto parking : parking_spaces)
       {
-        ADEBUG << "M1-Big Sliding Window trigger";
-        if (AB_distance > 4) //变更点2- 缩短滑窗的距离判断,提升地图车位发出效率
+        //提取车位0,1,2,3角点坐标 
+        double x0 = parking->polygon().points()[0].x(); 
+        double y0 = parking->polygon().points()[0].y();
+        double x1 = parking->polygon().points()[1].x();
+        double y1 = parking->polygon().points()[1].y();
+        double x2 = parking->polygon().points()[2].x();
+        double y2 = parking->polygon().points()[2].y();
+        double x3 = parking->polygon().points()[3].x();
+        double y3 = parking->polygon().points()[3].y();
+
+        //构建车位0,1,2,3四个点
+        jmc_auto::common::math::Vec2d point_0(x0, y0);
+        // jmc_auto::common::math::Vec2d point_1(x1, y1);
+        // jmc_auto::common::math::Vec2d point_2(x2, y2);
+        jmc_auto::common::math::Vec2d point_3(x3, y3);
+        jmc_auto::common::math::Vec2d search_box_corner(point_b[0], point_b[1]);  //构建搜索框
+        jmc_auto::common::math::Vec2d search_box_opposite_corner(point_d[0], point_d[1]);
+
+        jmc_auto::common::math::Box2d search_box = jmc_auto::common::math::Box2d::CreateAABox(search_box_corner, search_box_opposite_corner);
+        bool is_point_0_in = search_box.IsPointIn(point_0);
+        // bool is_point_1_in = search_box.IsPointIn(point_1);
+        // bool is_point_2_in = search_box.IsPointIn(point_2);
+        bool is_point_3_in = search_box.IsPointIn(point_3);
+        
+        ADEBUG << "B-x:" << point_b[0] << " A-x:" << point_a[0] << " D-xy:" << point_d[0] << " " << point_d[1];
+        ADEBUG << "parking0-x:" << x0 << " parking3-x:" << x3; 
+
+        if(is_point_0_in && is_point_3_in)
         {
-          double bm11_x = am1_x; //设置距离实时更新的AD的B1、C1点车辆坐标
-          double bm11_y = am1_y - 5;
-          double cm11_x = dm1_x;
-          double cm11_y = dm1_y - 5;
+          ADEBUG << "M1-small Point Inside Check OK";
+          ValidMapSlot slot;
+          //slot_.clear_polygon_v(); //清除slot内polygon添加元素值, 以便新的数值添加
 
-          Eigen::Vector3d M11_0;
-          Eigen::Vector3d M11_1;
-          Eigen::Vector3d bm11(bm11_x, bm11_y, 0); //创建B1、C1点大地坐标系至M11备注
-          M11_0 = VehCoInvGeoCo(quaternion, bm11, vehpose);
+          slot.mutable_id_v()->set_id(parking->id().id());       //提取匹配地图车位到slot内
+          ADEBUG << "id:" << parking->id().id();
+          auto *point0 = slot.mutable_polygon_v()->add_point(); //将地图车位角点坐标重新压入到slot polygon内
+          point0->set_x(x0);
+          point0->set_y(y0);
+          auto *point1 = slot.mutable_polygon_v()->add_point();
+          point1->set_x(x1);
+          point1->set_y(y1);
+          auto *point2 = slot.mutable_polygon_v()->add_point();
+          point2->set_x(x2);
+          point2->set_y(y2);
+          auto *point3 = slot.mutable_polygon_v()->add_point();
+          point3->set_x(x3);
+          point3->set_y(y3);
+          slot.set_slottype(ValidMapSlot::VSLOT); //车位类型 0-vertical slot; 1-horizontal slot;2-oblique slot; 3- Valid Parking Area.
 
-          Eigen::Vector3d cm11(cm11_x, cm11_y, 0);
-          M11_1 = VehCoInvGeoCo(quaternion, cm11, vehpose);
-
-          Eigen::Vector3d M11; //创建A、B1中间直线点作为地图车位搜寻点
-          M11[0] = M11_0[0] + (M1_3[0] - M11_0[0]) / 2;
-          M11[1] = M11_0[1] + (M1_3[1] - M11_0[1]) / 2;
-          M11[2] = 0;
-
-          jmc_auto::common::PointENU mpoint;
-          mpoint.set_x(M11[0]);
-          mpoint.set_y(M11[1]);
-          mpoint.set_z(M11[2]);
-          int l = 5;
-
-          ADEBUG << "M1-sliding window mpoint X " << M11[0] << "M1-sliding window Y" << M11[1];
-
-          std::vector<jmc_auto::hdmap::ParkingSpaceInfoConstPtr> temp_parking_spaces;
-          //ADEBUG << "M1  GetParkingSpaces"<<hdmap_->GetParkingSpaces(mpoint, l, &temp_parking_spaces);
-          ADEBUG << "M1-sliding window  Get ParkingSpaces";
-          if (hdmap_->GetParkingSpaces(mpoint, l, &temp_parking_spaces) == 0)
-          {
-            ADEBUG << "M1-sliding window  Get ParkingSpaces ok";
-            for (auto parking : temp_parking_spaces)
-            {
-              double x0 = parking->polygon().points()[0].x();
-              double y0 = parking->polygon().points()[0].y();
-              double x1 = parking->polygon().points()[1].x();
-              double y1 = parking->polygon().points()[1].y();
-              double x2 = parking->polygon().points()[2].x();
-              double y2 = parking->polygon().points()[2].y();
-              double x3 = parking->polygon().points()[3].x();
-              double y3 = parking->polygon().points()[3].y();
-
-              float k0_0, k0_1, k0_2, k0_3;
-              k0_0 = (y0 - M1_3[1]) * (M11_0[0] - M1_3[0]) - (x0 - M1_3[0]) * (M11_0[1] - M1_3[1]); //K0>0 means the point is in ab left side, otherwise right side. Point 0
-              k0_1 = (y0 - M11_0[1]) * (M11_1[0] - M11_0[0]) - (x0 - M11_0[0]) * (M11_1[1] - M11_0[1]);
-              k0_2 = (y0 - M11_1[1]) * (M1_2[0] - M11_1[0]) - (x0 - M11_1[0]) * (M1_2[1] - M11_1[1]);
-              k0_3 = (y0 - M1_2[1]) * (M1_3[0] - M1_2[0]) - (x0 - M1_2[0]) * (M1_3[1] - M1_2[1]); //K0~K3 only all value are more than 0, it is inside abcd parking space
-
-              float k3_0, k3_1, k3_2, k3_3;
-              k3_0 = (y3 - M1_3[1]) * (M11_0[0] - M1_3[0]) - (x3 - M1_3[0]) * (M11_0[1] - M1_3[1]); //K3>0 means the point is in ab left side, otherwise right side. Point 0
-              k3_1 = (y3 - M11_0[1]) * (M11_1[0] - M11_0[0]) - (x3 - M11_0[0]) * (M11_1[1] - M11_0[1]);
-              k3_2 = (y3 - M11_1[1]) * (M1_2[0] - M11_1[0]) - (x3 - M11_1[0]) * (M1_2[1] - M11_1[1]);
-              k3_3 = (y3 - M1_2[1]) * (M1_3[0] - M1_2[0]) - (x3 - M1_2[0]) * (M1_3[1] - M1_2[1]);
-
-              ADEBUG << "Get M1-sliding window Nearby Map Slot ID" << parking->id().id();
-              ADEBUG << "M1-sliding window k0_0 " << k0_0;
-              if (k0_0 >= 0 && k0_1 >= 0 && k0_2 >= 0 && k0_3 >= 0 && k3_0 >= 0 && k3_1 >= 0 && k3_2 >= 0 && k3_3 >= 0) // Means the map slot 0&3 point are inside parking space ABCD.
-              {
-                ADEBUG << "M1-sliding window Point Inside Check OK";
-                slot.clear_polygon_v();
-
-                slot.mutable_id_v()->set_id(parking->id().id());
-                auto *point10 = slot.mutable_polygon_v()->add_point();
-                point10->set_x(x0);
-                point10->set_y(y0);
-                auto *point11 = slot.mutable_polygon_v()->add_point();
-                point11->set_x(x1);
-                point11->set_y(y1);
-                auto *point12 = slot.mutable_polygon_v()->add_point();
-                point12->set_x(x2);
-                point12->set_y(y2);
-                auto *point13 = slot.mutable_polygon_v()->add_point();
-                point13->set_x(x3);
-                point13->set_y(y3);
-                slot.set_slottype(ValidMapSlot::VSLOT); // the type of Map slots is the vertical slot type. 0-vertical slot; 1-horizontal slot;2-oblique slot; 3- Valid Parking Area.
-
-                ADEBUG << "Get M1-sliding window  Valid Map Slot ID" << parking->id().id();
-                ADEBUG << "q1.size " << q1.size();
-
-                if (q1.size() == 0)
-                {
-                  q1.push_back(slot);
-                  ADEBUG << "M1-sliding window Intilize push Ok";
-                  continue;
-                }
-
-                for (size_t i = 0; i < q1.size(); i++)
-                {
-                  if (q1[i].id_v().id() == parking->id().id())
-                  {
-                    ADEBUG << "M1-sliding window  Repeat ID";
-                    break;
-                  }
-                  else if (i == q1.size() - 1)
-                  {
-                    ADEBUG << "M1-sliding window  Push Map ID OK";
-                    q1.push_back(slot);
-                    M = true; //true 说明存在有效地图车位压入vector数组内, 无需进行VPA存储。
-                    if (q1.size() > 10)
-                    {
-                      q1.erase(q1.begin());
-                      ADEBUG << "M1-sliding window Larger than 10";
-                    }
-                  }
-                }
-              }
+          if(slots_.find(parking->id().id()) == slots_.end()){
+            if(slots_.size() > 9){
+              slots_.erase(slots_.begin());
             }
+            slots_.emplace(parking->id().id(), slot);
           }
-        }
-      }
+          // if (slots.size() == 0) //vector数组为0 需要size前面程序就进行压入设置
+          // {
+          //   slots_.push_back(slot);
+          //   ADEBUG << "M1 Intilize push Ok";
+          //   continue;
+          // }
 
-      //M2-使用TTE输出超声波内车位信息来进行地图车位匹配 & 非地图车位-在障碍物的隔壁存在可泊车车位(解决地图车位和真实车位匹配误差问题)
 
-      double bm2_x0 = bm2_x - 1;             //缩短AB点靠近车身的距离, 提高地图匹配的鲁棒性
-      Eigen::Vector3d bm2(bm2_x0, bm2_y, 0); //TTE ABCD match with map slot 0123 points. A-3, B-0, C-1, D-2
-      Eigen::Vector3d M2_0;
-      M2_0 = VehCoInvGeoCo(quaternion, bm2, vehpose);
 
-      double am2_x0 = am2_x - 1;
-      Eigen::Vector3d am2(am2_x0, am2_y, 0);
-      Eigen::Vector3d M2_3;
-      M2_3 = VehCoInvGeoCo(quaternion, am2, vehpose);
-
-      double cm2_x = bm2_x + 5.5; //根据TTE给出AB点坐标点, 衍生换算CD坐标点.非地图车位也复用该CD点坐标点
-      double cm2_y = bm2_y;
-      double dm2_x = am2_x + 5.5;
-      double dm2_y = am2_y;
-
-      Eigen::Vector3d cm2(cm2_x, cm2_y, 0);
-      Eigen::Vector3d M2_1;
-      M2_1 = VehCoInvGeoCo(quaternion, cm2, vehpose);
-
-      Eigen::Vector3d dm2(dm2_x, dm2_y, 0);
-      Eigen::Vector3d M2_2;
-      M2_2 = VehCoInvGeoCo(quaternion, dm2, vehpose);
-
-      double AB_Distance = sqrt((M2_0[0] - M2_3[0]) * (M2_0[0] - M2_3[0]) + (M2_0[1] - M2_3[1]) * (M2_0[1] - M2_3[1]));
-
-      Eigen::Vector3d M2;
-      M2[0] = M2_0[0] + (M2_3[0] - M2_0[0]) / 2;
-      M2[1] = M2_0[1] + (M2_3[1] - M2_0[1]) / 2;
-      M2[2] = 0;
-
-      if (am2_x + am2_y + bm2_x + bm2_y != 0) //当车位坐标点AB非0,意味着存在右侧超声波车位输出
-      {
-        ADEBUG << "M2 trigger Sucessfully";
-        jmc_auto::common::PointENU mpoint;
-        mpoint.set_x(M2[0]);
-        mpoint.set_y(M2[1]);
-        mpoint.set_z(M2[2]);
-        int l = 5;
-        std::vector<jmc_auto::hdmap::ParkingSpaceInfoConstPtr> temp_parking_spaces;
-        if (hdmap_->GetParkingSpaces(mpoint, l, &temp_parking_spaces) == 0) //搜寻到附近地图车位
-        {
-          for (auto parking : temp_parking_spaces)
-          {
-            double x0 = parking->polygon().points()[0].x();
-            double y0 = parking->polygon().points()[0].y();
-            double x1 = parking->polygon().points()[1].x();
-            double y1 = parking->polygon().points()[1].y();
-            double x2 = parking->polygon().points()[2].x();
-            double y2 = parking->polygon().points()[2].y();
-            double x3 = parking->polygon().points()[3].x();
-            double y3 = parking->polygon().points()[3].y();
-
-            ADEBUG << "Get M2 Nearby Map Slot ID" << parking->id().id();
-
-            float k0_0, k0_1, k0_2, k0_3;
-            k0_0 = (y0 - M2_3[1]) * (M2_0[0] - M2_3[0]) - (x0 - M2_3[0]) * (M2_0[1] - M2_3[1]);
-            k0_1 = (y0 - M2_0[1]) * (M2_1[0] - M2_0[0]) - (x0 - M2_0[0]) * (M2_1[1] - M2_0[1]);
-            k0_2 = (y0 - M2_1[1]) * (M2_2[0] - M2_1[0]) - (x0 - M2_1[0]) * (M2_2[1] - M2_1[1]);
-            k0_3 = (y0 - M2_2[1]) * (M2_3[0] - M2_2[0]) - (x0 - M2_2[0]) * (M2_3[1] - M2_2[1]);
-
-            float k3_0, k3_1, k3_2, k3_3;
-            k3_0 = (y3 - M2_3[1]) * (M2_0[0] - M2_3[0]) - (x3 - M2_3[0]) * (M2_0[1] - M2_3[1]);
-            k3_1 = (y3 - M2_0[1]) * (M2_1[0] - M2_0[0]) - (x3 - M2_0[0]) * (M2_1[1] - M2_0[1]);
-            k3_2 = (y3 - M2_1[1]) * (M2_2[0] - M2_1[0]) - (x3 - M2_1[0]) * (M2_2[1] - M2_1[1]);
-            k3_3 = (y3 - M2_2[1]) * (M2_3[0] - M2_2[0]) - (x3 - M2_2[0]) * (M2_3[1] - M2_2[1]);
-
-            if (k0_0 >= 0 && k0_1 >= 0 && k0_2 >= 0 && k0_3 >= 0 && k3_0 >= 0 && k3_1 >= 0 && k3_2 >= 0 && k3_3 >= 0)
-            {
-              ADEBUG << "M2 Point Inside Check OK";
-              M = true; //说明M2匹配成功了地图车位
-              slot.clear_polygon_v();
-              slot.mutable_id_v()->set_id(parking->id().id());
-              auto *point20 = slot.mutable_polygon_v()->add_point();
-              point20->set_x(x0);
-              point20->set_y(y0);
-              auto *point21 = slot.mutable_polygon_v()->add_point();
-              point21->set_x(x1);
-              point21->set_y(y1);
-              auto *point22 = slot.mutable_polygon_v()->add_point();
-              point22->set_x(x2);
-              point22->set_y(y2);
-              auto *point23 = slot.mutable_polygon_v()->add_point();
-              point23->set_x(x3);
-              point23->set_y(y3);
-              slot.set_slottype(ValidMapSlot::VSLOT);
-
-              ADEBUG << "Get M2 Valid Map Slot ID" << parking->id().id();
-
-              if (q1.size() == 0)
-              {
-                q1.push_back(slot);
-                continue;
-              }
-              for (size_t i = 0; i < q1.size(); i++)
-              {
-                if (q1[i].id_v().id() == parking->id().id())
-                {
-                  ADEBUG << "M2- Repeat ID";
-                  break;
-                }
-                else if (i == q1.size() - 1)
-                {
-                  q1.push_back(slot);
-                  M = true;
-                  ADEBUG << "M2- Push Map ID OK";
-                  if (q1.size() > 10)
-                  {
-                    q1.erase(q1.begin());
-                    ADEBUG << "M2-Map-Larger than 10";
-                  }
-                }
-              }
-            }
-          }
-        }
-        /*Eigen::Vector3d bm22(bm2_x, bm2_y, 0); //计算非地图车位的坐标点, 以TTE原始输出AB点作为车位点,
-        Eigen::Vector3d M22_0;
-        M22_0 = VehCoInvGeoCo(quaternion, bm22, vehpose);
-
-        double D1 = abs(M22_0[0] - BM22_0[0]); //用于判断B点是否移动变化, 得出是否为重复车位。
-
-        Eigen::Vector3d am22(am2_x, am2_y, 0);
-        Eigen::Vector3d M22_3;
-        M22_3 = VehCoInvGeoCo(quaternion, am22, vehpose);
-
-        double AB_Distance_1 = sqrt((M22_0[0] - M22_3[0]) * (M22_0[0] - M22_3[0]) + (M22_0[1] - M22_3[1]) * (M22_0[1] - M22_3[1]));
-
-        if (M == false && D1 > 3 && AB_Distance_1 < 4.5) //M2超声波识别车位未能匹配地图车位,设置为VPA车位. 避免相同非地图车位重复输出。垂直车位
-        {
-          slot.clear_polygon_v();
-          slot.mutable_id_v()->set_id("USS Slot"); //非地图车位ID编号USS Slot
-          //vpa_cout++;
-          auto *point20 = slot.mutable_polygon_v()->add_point(); //将超声波识别ABCD点世界坐标放入到输出车位中
-          point20->set_x(M22_0[0]);
-          point20->set_y(M22_0[1]);
-          auto *point21 = slot.mutable_polygon_v()->add_point();
-          point21->set_x(M2_1[0]);
-          point21->set_y(M2_1[1]);
-          auto *point22 = slot.mutable_polygon_v()->add_point();
-          point22->set_x(M2_2[0]);
-          point22->set_y(M2_2[1]);
-          auto *point23 = slot.mutable_polygon_v()->add_point();
-          point23->set_x(M22_3[0]);
-          point23->set_y(M22_3[1]);
-          slot.set_slottype(ValidMapSlot::VPA);
-          q1.push_back(slot);
-          ADEBUG << "M2 VPA OK";
-          if (q1.size() > 10)
-          {
-            q1.erase(q1.begin());
-            ADEBUG << "M2-VPA-Larger than 10";
-          }
-        }*/
-      }
-      /*Pre_bm2_x = bm2_x; //存储上一帧B点的USS车身坐标的
-      Pre_bm2_y = bm2_y;
-      Eigen::Vector3d BM22(Pre_bm2_x, Pre_bm2_y, 0); //变更点1: 计算出上一帧的B点世界坐标点
-      Eigen::Vector3d BM22_0;
-      BM22_0 = VehCoInvGeoCo(quaternion, BM22, vehpose);*/
-
-      //M3-采用TTE输出TTE融合车位信息来进行地图车位匹配
-
-      double bm3_x0 = bm3_x - 1; //同M2类似思考
-      Eigen::Vector3d bm3(bm3_x0, bm3_y, 0);
-      Eigen::Vector3d M3_0;
-      M3_0 = VehCoInvGeoCo(quaternion, bm3, vehpose);
-
-      double am3_x0 = am3_x - 1;
-      Eigen::Vector3d am3(am3_x0, am3_y, 0);
-      Eigen::Vector3d M3_3;
-      M3_3 = VehCoInvGeoCo(quaternion, am3, vehpose);
-
-      Eigen::Vector3d cm3(cm3_x, cm3_y, 0);
-      Eigen::Vector3d M3_1;
-      M3_1 = VehCoInvGeoCo(quaternion, cm3, vehpose);
-
-      Eigen::Vector3d dm3(dm3_x, dm3_y, 0);
-      Eigen::Vector3d M3_2;
-      M3_2 = VehCoInvGeoCo(quaternion, dm3, vehpose);
-
-      double AB_DIstance = sqrt((M3_0[0] - M3_3[0]) * (M3_0[0] - M3_3[0]) + (M3_0[1] - M3_3[1]) * (M3_0[1] - M3_3[1])); //Parking Space Area AB points distance
-
-      Eigen::Vector3d M3;
-      M3[0] = M3_0[0] + (M3_3[0] - M3_0[0]) / 2;
-      M3[1] = M3_0(2) + (M3_3[1] - M3_0[1]) / 2;
-      M3[2] = 0;
-
-      if (am3_x + am3_y + bm3_x + bm3_y + cm3_x + cm3_y + dm3_x + dm3_y != 0) // It means USS right slot detected by ultrasonic sensor.
-      {
-        ADEBUG << "M3 trigger Sucessfully";
-        jmc_auto::common::PointENU mpoint;
-        mpoint.set_x(M3[0]);
-        mpoint.set_y(M3[1]);
-        mpoint.set_z(M3[2]);
-        std::vector<jmc_auto::hdmap::ParkingSpaceInfoConstPtr> temp_parking_spaces;
-        int l = 5;
-        if (hdmap_->GetParkingSpaces(mpoint, l, &temp_parking_spaces) == 0)
-        {
-          for (auto parking : temp_parking_spaces)
-          {
-            double x0 = parking->polygon().points()[0].x(); //Extract the 0&3 point from the nearby map slot.
-            double y0 = parking->polygon().points()[0].y();
-            double x1 = parking->polygon().points()[1].x();
-            double y1 = parking->polygon().points()[1].y();
-            double x2 = parking->polygon().points()[2].x();
-            double y2 = parking->polygon().points()[2].y();
-            double x3 = parking->polygon().points()[3].x();
-            double y3 = parking->polygon().points()[3].y();
-
-            ADEBUG << "Get M3 Nearby Map Slot ID" << parking->id().id();
-
-            float k0_0, k0_1, k0_2, k0_3;
-            k0_0 = (y0 - M3_3[1]) * (M3_0[0] - M3_3[0]) - (x0 - M3_3[0]) * (M3_0[1] - M3_3[1]); //K0>0 means the point is in ab left side, otherwise right side. Point 0
-            k0_1 = (y0 - M3_0[1]) * (M3_1[0] - M3_0[0]) - (x0 - M3_0[0]) * (M3_1[1] - M3_0[1]);
-            k0_2 = (y0 - M3_1[1]) * (M3_2[0] - M3_1[0]) - (x0 - M3_1[0]) * (M3_2[1] - M3_1[1]);
-            k0_3 = (y0 - M3_2[1]) * (M3_3[0] - M3_2[0]) - (x0 - M3_2[0]) * (M3_3[1] - M3_2[1]); //K0~K3 only all value are more than 0, it is inside abcd parking space
-
-            float k3_0, k3_1, k3_2, k3_3;
-            k3_0 = (y3 - M3_3[1]) * (M3_0[0] - M3_3[0]) - (x3 - M3_3[0]) * (M3_0[1] - M3_3[1]);
-            k3_1 = (y3 - M3_0[1]) * (M3_1[0] - M3_0[0]) - (x3 - M3_0[0]) * (M3_1[1] - M3_0[1]);
-            k3_2 = (y3 - M3_1[1]) * (M3_2[0] - M3_1[0]) - (x3 - M3_1[0]) * (M3_2[1] - M3_1[1]);
-            k3_3 = (y3 - M3_2[1]) * (M3_3[0] - M3_2[0]) - (x3 - M3_2[0]) * (M3_3[1] - M3_2[1]);
-
-            if (k0_0 >= 0 && k0_1 >= 0 && k0_2 >= 0 && k0_3 && k3_0 >= 0 && k3_1 >= 0 && k3_2 >= 0 && k3_3 >= 0) // Means the map slot 0&3 point inside parking space ABCD.
-            {
-              ADEBUG << "M3 Point Inside Check OK";
-              slot.clear_polygon_v();
-
-              slot.mutable_id_v()->set_id(parking->id().id()); //Extract valid map slot ID into slot check SW module.
-              auto *point30 = slot.mutable_polygon_v()->add_point();
-              point30->set_x(x0);
-              point30->set_y(y0);
-              auto *point31 = slot.mutable_polygon_v()->add_point();
-              point31->set_x(x1);
-              point31->set_y(y1);
-              auto *point32 = slot.mutable_polygon_v()->add_point();
-              point32->set_x(x2);
-              point32->set_y(y2);
-              auto *point33 = slot.mutable_polygon_v()->add_point();
-              point33->set_x(x3);
-              point33->set_y(y3);
-              slot.set_slottype(ValidMapSlot::VSLOT);
-              ADEBUG << "Get M3 Valid Map Slot ID" << parking->id().id();
-
-              if (q1.size() == 0)
-              {
-                q1.push_back(slot);
-                continue;
-              }
-              for (size_t i = 0; i < q1.size(); i++)
-              {
-                if (q1[i].id_v().id() == parking->id().id())
-                {
-                  break;
-                }
-                else if (i == q1.size() - 1)
-                {
-                  q1.push_back(slot);
-                  M = true;
-                  ADEBUG << "M3- Push Map ID OK";
-                  if (q1.size() > 10)
-                  {
-                    q1.erase(q1.begin());
-                    ADEBUG << "M3-Map-Larger than 10";
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-
-      //F1-车位有效性过滤算法- 加入FRS来剔除RRS未检测到障碍物的车位
-      if (FRS_distance < 32 && abs(steerangle) < 90) //FRS探测到障碍物
-      {
-        double frs_y = 3.26; //设置FRS在车身位置作为障碍物车身坐标参考
-        double frs_x = 1.0;
-        double ob_x = frs_x + FRS_distance; //设置障碍物的车身坐标, 考虑到TTE信息迟滞和计算耗时等, 以水平来得出障碍物坐标
-        double ob_y = frs_y;
-
-        Eigen::Vector3d ob(ob_x, ob_y, 0);
-        Eigen::Vector3d OB;
-        OB = VehCoInvGeoCo(quaternion, ob, vehpose); //将障碍物简化为一个点
-
-        jmc_auto::common::PointENU mpoint;
-        mpoint.set_x(frs_x);
-        mpoint.set_y(frs_y);
-        mpoint.set_z(0);
-        std::vector<jmc_auto::hdmap::ParkingSpaceInfoConstPtr> temp_parking_spaces;
-        int l = 3; //以FRS作为车位搜寻点, 考虑FRS先探测到车位内障碍物, 可适当缩减搜寻半径
-        if (hdmap_->GetParkingSpaces(mpoint, l, &temp_parking_spaces) == 0)
-        {
-          for (auto parking : temp_parking_spaces)
-          {
-            double x0 = parking->polygon().points()[0].x(); //提取附近地图车位四个角点坐标
-            double y0 = parking->polygon().points()[0].y();
-            double x1 = parking->polygon().points()[1].x();
-            double y1 = parking->polygon().points()[1].y();
-            double x2 = parking->polygon().points()[2].x();
-            double y2 = parking->polygon().points()[2].y();
-            double x3 = parking->polygon().points()[3].x();
-            double y3 = parking->polygon().points()[3].y();
-
-            float k0_0, k0_1, k0_2, k0_3;
-            k0_0 = (ob_y - y3) * (x0 - x3) - (ob_x - x3) * (y0 - y3); //判断障碍物点是否有在地图车位内
-            k0_1 = (ob_y - y0) * (x1 - x0) - (ob_x - x0) * (y1 - y0);
-            k0_2 = (ob_y - y1) * (x2 - x1) - (ob_x - x1) * (y2 - y1);
-            k0_3 = (ob_y - y2) * (x3 - x2) - (ob_x - x2) * (y3 - y2);
-
-            if (k0_0 > 0 && k0_1 > 0 && k0_2 > 0 && k0_3 > 0) //障碍物点落在该地图车位内
-            {
-              ADEBUG << "F1- obstacle inside map slot";
-              OB_ID.push_back(parking->id().id()); //单独存储FRS识别存在障碍物的地图车位
-              if (OB_ID.size() > 10)
-              {
-                OB_ID.erase(OB_ID.begin());
-                ADEBUG << "F1-Map-Larger than 10";
-              }
-            }
-          }
-        }
-        for (size_t i = 0; i < q1.size(); i++) //存储RRS有效车位和存储FRS的障碍物车位进行ID比对
-        {
-          for (size_t j = 0; j < OB_ID.size(); j++)
-          {
-            if (q1[i].id_v().id() == OB_ID[j])
-            {
-              q1.erase(q1.begin() + i); //如存在相同的ID, 则删除该RRS有效车位ID
-              break;
-            }
-          }
+          // for (size_t i = 0; i < slots_.size(); i++) //为防止存在检测出地图ID和原有q1内ID存在重复, 进行对比查看。
+          // {
+          //   if (slots_[i].id_v().id() == parking->id())  //parking->id().id()
+          //   {
+          //     break;
+          //   }
+          //   else if (i == slots_.size() - 1)
+          //   {
+          //     ADEBUG << "M1 push Ok";
+          //     slots_.push_back(slot);
+          //       //M = true; //true 说明存在有效地图车位压入vector数组内, 无需进行VPA存储。
+          //     if (slots_.size() > 10)
+          //     {
+          //       slots_.erase(slots_.begin());
+          //     }
+          //   }
+          // }
         }
       }
     }
 
-    void SlotCheckProcessSubnode::PublishValidSlot()
+    void SlotCheckProcessSubnode::PublishValidSlot(void)
     {
       MulvalidSlot mulvalidslot;
-      ADEBUG << "public q1.size  " << q1.size();
+      ADEBUG << "public q1.size  " << slots_.size();
 
-      for (size_t i = 0; i < q1.size(); i++)
-      {
+      // for (size_t i = 0; i < slots_.size(); i++)
+      // {
+      //   auto *a = mulvalidslot.add_slotsum();
+      //   a->CopyFrom(slots_[i].second);
+      // }
+
+      for(auto& slot : slots_){
         auto *a = mulvalidslot.add_slotsum();
-        a->CopyFrom(q1[i]);
+        a->CopyFrom(slot.second);
       }
 
-      ADEBUG << "q1>0";
-
+      ADEBUG << "B-x:" << m1_pointB_enu_[0] << " B-y:" << m1_pointB_enu_[1];
+      ADEBUG << "C-x:" << m1_pointC_enu_[0] << " C-y:" << m1_pointC_enu_[1];
       ADEBUG << "PublishValidSlot";
       AdapterManager::FillValidSlotHeader("ValidSlot", &mulvalidslot);
       AdapterManager::PublishValidSlot(mulvalidslot);
