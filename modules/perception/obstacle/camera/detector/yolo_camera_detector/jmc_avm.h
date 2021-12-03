@@ -21,6 +21,7 @@
 #include <memory>
 #include <string>
 #include <vector>
+#include "Eigen/Core"
 //#include <opencv/cxcore.hpp>
 #include "modules/perception/obstacle/camera/common/visual_object.h"
 #include "caffe/caffe.hpp"
@@ -34,10 +35,10 @@ namespace perception {
 
     enum class CamIndex{
         Front = 0,
-        Right,
-        Rear,
-        Left,
-        Max,
+        Right = 1,
+        Rear =  2,
+        Left = 3,
+        Max = 4,
     };
 
     class JmcAvm{
@@ -95,6 +96,8 @@ namespace perception {
     bool Init();
     
     bool Run(cv::Mat &frame, long long timestamp, cv::Mat &dst);
+
+    void img2ground(const Eigen::Vector2f& cameraPixel,Eigen::Vector3f& ground_position);
 
     private:
     void GenPixelCor();

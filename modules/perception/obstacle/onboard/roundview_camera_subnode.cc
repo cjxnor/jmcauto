@@ -6,6 +6,7 @@
 #include "modules/common/log.h"
 #include "modules/perception/common/perception_gflags.h"
 #include "modules/perception/obstacle/onboard/hdmap_input.h"
+#include "modules/perception/obstacle/camera/detector/yolo_camera_detector/jmc_avm.h"
 
 namespace jmc_auto {
 namespace perception {
@@ -76,6 +77,10 @@ bool RoundviewCameraSubnode::InitModules() {
   transformer_->Init();
   transformer_->SetExtrinsics(camera_to_car_);
 
+
+  avm_inst_.reset(new jmc_auto::perception::JmcAvm());
+  avm_inst_->Init();
+
   return true;
 }
 
@@ -119,7 +124,7 @@ void RoundviewCameraSubnode::ImgCallback(const sensor_msgs::Image &message) {
   mask = mask*2;
   
   PERF_BLOCK_END("RoundviewCameraSubnode_detector_");
-
+  
   //20210416 add - Get car to world trans
   const double query_time = message.header.stamp.toSec();
   ros::Time query_stamp(query_time);
@@ -153,6 +158,10 @@ void RoundviewCameraSubnode::ImgCallback(const sensor_msgs::Image &message) {
          << "world" << " trans: " << camera_to_world_;
 
 for (const auto &obj : objects){
+      Eigen::Vector2f mid_point;
+      mid_point.x() = obj->lower_right.x()-obj->upper_left.x();
+      mid_point.y() = obj->lower_right.y();
+      avm_inst_->img2ground(mid_point,obj->center);
       //obj on the right,heading left
       if(obj->center.x()>1){
         obj->direction = Eigen::Vector3f(-1.0, 0.0, 0.0);

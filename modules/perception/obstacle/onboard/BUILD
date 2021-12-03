@@ -158,6 +158,7 @@ cc_library(
         "@eigen",
         "@opencv2//:core",
         "@ros//:ros_common",
+        "//modules/perception/obstacle/camera/detector/yolo_camera_detector:jmc_avm_ps_det",
     ],
 )
 

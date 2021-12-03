@@ -172,5 +172,42 @@ namespace perception {
         //std::cout << "Avm cost: " << det_time.MilliSeconds() << " ms"<< std::endl;
         return ret;
     }
+
+
+    void JmcAvm::img2ground(const Eigen::Vector2f& cameraPixel,Eigen::Vector3f& ground_position){
+        float img_height = 1080;
+        float img_width = 1920;
+        int cam_index;
+        Vector2f img_pix;
+        Vector3f ground_tmp_;
+        if (cameraPixel.x() < (img_width/2)){
+            if(cameraPixel.y() < (img_height/2)){
+                cam_index = (int)CamIndex::Left;
+                img_pix.x = cameraPixel.x();
+                img_pix.y = cameraPixel.y();
+            }
+            else{
+                cam_index = (int)CamIndex::Front;
+                img_pix.x = cameraPixel.x();
+                img_pix.y = cameraPixel.y() - img_height/2;
+            }
+        }
+        else{
+            if(cameraPixel.y() < (img_height/2)){
+                cam_index = (int)CamIndex::Right;
+                img_pix.x = cameraPixel.x() - img_width/2;
+                img_pix.y = cameraPixel.y();
+            }
+            else{
+                cam_index = (int)CamIndex::Rear;
+                img_pix.x = cameraPixel.x() - img_width/2;
+                img_pix.y = cameraPixel.y() - img_height/2;
+            }
+        }
+        ground_tmp_ = AdjustUtilities::GetPosition(&cam_inter[cam_index],&cam_ext[cam_index],img_pix,0);
+        ground_position.x() = ground_tmp_.x;
+        ground_position.y() = ground_tmp_.y;
+        ground_position.z() = ground_tmp_.z;
+    }
 }
 }

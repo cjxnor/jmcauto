@@ -38,6 +38,7 @@
 #include "modules/perception/onboard/subnode_helper.h"
 #include "modules/perception/proto/perception_obstacle.pb.h"
 #include "modules/perception/traffic_light/util/color_space.h"
+#include "modules/perception/obstacle/camera/detector/yolo_camera_detector/jmc_avm.h"
 
 namespace jmc_auto {
 namespace perception {
@@ -101,6 +102,7 @@ class RoundviewCameraSubnode : public Subnode {
   // Modules
   std::unique_ptr<BaseCameraDetector> detector_;
   std::unique_ptr<BaseCameraTransformer> transformer_;
+  std::unique_ptr<jmc_auto::perception::JmcAvm> avm_inst_;
 };
 
 REGISTER_SUBNODE(RoundviewCameraSubnode);
