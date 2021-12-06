@@ -224,7 +224,11 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
             jmc_auto::common::EngageAdvice::READY_TO_ENGAGE);
       }
   }
-   CheckRadarDistance() ;
+  double Radar_speed = 0.0;
+   CheckRadarDistance(Radar_speed);
+   if (!Radar_speed){
+      control_command -> set_speed(Radar_speed);
+   }
   // check estop,if planning set estop, then no control process triggered
   estop_ = FLAGS_enable_persistent_estop ?
     estop_ || trajectory_.estop().is_estop() : trajectory_.estop().is_estop();
@@ -411,7 +415,7 @@ void Control::SendCmd(ControlCommand *control_command) {
 
 void Control::Stop() {}
 
-void Control::CheckRadarDistance(){
+void Control::CheckRadarDistance(double Radar_speed){
     if (!(tte_radar_.has_debug_apareardistanceinfo_457()||tte_radar_.has_debug_apafrontdistanceinfo_458())){
       ADEBUG << "No tte_radar data!!!";
       return ;
@@ -419,8 +423,16 @@ void Control::CheckRadarDistance(){
     if (trajectory_.decision().main_decision().has_parking()){
       ADEBUG << "PARKING MODE" ;
           if(chassis_.gear_location()==canbus::Chassis::GEAR_REVERSE){
-                if(tte_radar_.debug_apareardistanceinfo_457().aparrm_distance()<= FLAGS_safe_distance_level_1||
-                      tte_radar_.debug_apareardistanceinfo_457().aparlm_distance() <= FLAGS_safe_distance_level_1 ||
+            if (tte_radar_.debug_apareardistanceinfo_457().aparrm_distance()<= 150 
+            ||tte_radar_.debug_apareardistanceinfo_457().aparlm_distance() <= 150 
+            ||tte_radar_.debug_apareardistanceinfo_457().aparr_distance() <= 150 
+            ||tte_radar_.debug_apareardistanceinfo_457().aparl_distance() <= 150){
+              Radar_speed = 0.5;
+              ADEBUG << "slow down from tte radar,parking reverse" ;   
+              PrintfRadarDistance();
+            }
+                if(tte_radar_.debug_apareardistanceinfo_457().aparrm_distance()<= FLAGS_safe_distance_level_2||
+                      tte_radar_.debug_apareardistanceinfo_457().aparlm_distance() <= FLAGS_safe_distance_level_2 ||
                       tte_radar_.debug_apareardistanceinfo_457().aparr_distance() <= FLAGS_safe_distance_level_1 ||
                       tte_radar_.debug_apareardistanceinfo_457().aparl_distance() <= FLAGS_safe_distance_level_1 ||
                       tte_radar_.debug_apareardistanceinfo_457().aparls_distance()*100 <= FLAGS_safe_distance_level_0 ||
