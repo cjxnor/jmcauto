@@ -235,9 +235,9 @@ function release() {
   done
   for data in $DATAS; do
     mkdir -p $JMCAUTO_RELEASE_DIR/$data
-    if [ $data != "modules/map/data" ]; then
+#    if [ $data != "modules/map/data" ]; then
       rsync -a $data/* $JMCAUTO_RELEASE_DIR/$data
-    fi
+#    fi
   done
   # Other
   for path in "${OTHER[@]}"; do
