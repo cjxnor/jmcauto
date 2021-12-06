@@ -15,6 +15,7 @@
  *****************************************************************************/
 
 #include "modules/perception/obstacle/camera/detector/yolo_camera_detector/jmc_avm.h"
+#include "modules/common/log.h"
 
 #include <cmath>
 #include <unordered_map>
@@ -25,9 +26,9 @@
 namespace jmc_auto {
 namespace perception {
 
-    static std::string lens_file = "./config/lens.lua";
-    static std::string calib_file = "./config/calibinfo.lua";
-    static std::string sensor_file = "./config/sensor.lua";
+    static std::string lens_file = "modules/perception/data/params/lens.lua";
+    static std::string calib_file = "modules/perception/data/params/calibinfo.lua";
+    static std::string sensor_file = "modules/perception/data/params/sensor.lua";
 
     bool JmcAvm::SetConfigFilePath(const std::string &lens_file, const std::string &sensor_file,
                                           const std::string &calib_file, bool is_user)
@@ -204,10 +205,13 @@ namespace perception {
                 img_pix.y = cameraPixel.y() - img_height/2;
             }
         }
+        ADEBUG <<"CAMERA_INDEX:" <<cam_index <<";pix.x:" <<img_pix.x <<";pix.y:" <<img_pix.y;
         ground_tmp_ = AdjustUtilities::GetPosition(&cam_inter[cam_index],&cam_ext[cam_index],img_pix,0);
+        //ADEBUG <<"INERNAL_EXT:"<< cam_inter[cam_index] <<";EXTERN_EXT:" << cam_ext[cam_index];
         ground_position.x() = ground_tmp_.x;
         ground_position.y() = ground_tmp_.y;
         ground_position.z() = ground_tmp_.z;
+        ADEBUG <<"OUTPUT_POSITION:" << ground_tmp_.x <<"/"<<ground_tmp_.y<<"/"<<ground_tmp_.z;
     }
 }
 }
