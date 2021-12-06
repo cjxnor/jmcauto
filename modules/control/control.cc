@@ -224,7 +224,11 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
             jmc_auto::common::EngageAdvice::READY_TO_ENGAGE);
       }
   }
-
+  double Radar_speed = 0.0;
+  CheckRadarDistance(Radar_speed);
+  if (!Radar_speed){
+    control_command -> set_speed(Radar_speed);
+  }
   // check estop,if planning set estop, then no control process triggered
   estop_ = FLAGS_enable_persistent_estop ?
     estop_ || trajectory_.estop().is_estop() : trajectory_.estop().is_estop();

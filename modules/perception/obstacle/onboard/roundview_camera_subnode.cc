@@ -67,6 +67,9 @@ bool RoundviewCameraSubnode::InitCalibration() {
 bool RoundviewCameraSubnode::InitModules() {
   RegisterFactoryJmcCaffeDetector();
   RegisterFactoryFlatCameraTransformer();
+  RegisterFactoryJmcCameraTracker();
+  RegisterFactoryCascadedCameraTracker();
+  RegisterFactoryObjectCameraFilter();
 
   detector_.reset(
       BaseCameraDetectorRegisterer::GetInstanceByName("JmcCaffeDetector"));
@@ -76,6 +79,13 @@ bool RoundviewCameraSubnode::InitModules() {
       "FlatCameraTransformer"));
   transformer_->Init();
   transformer_->SetExtrinsics(camera_to_car_);
+
+  tracker_.reset(
+      BaseCameraTrackerRegisterer::GetInstanceByName("CascadedCameraTracker"));
+  tracker_->Init();
+  filter_.reset(
+      BaseCameraFilterRegisterer::GetInstanceByName("ObjectCameraFilter"));
+  filter_->Init();
 
 
   avm_inst_.reset(new jmc_auto::perception::JmcAvm());
@@ -162,6 +172,14 @@ for (const auto &obj : objects){
       mid_point.x() = obj->lower_right.x()-obj->upper_left.x();
       mid_point.y() = obj->lower_right.y();
       avm_inst_->img2ground(mid_point,obj->center);
+      obj->center.y() = obj->center.x()/10;
+      obj->center.x() = obj->center.z()/10;
+      
+      obj->length = 5;
+      obj->width = 1.5;
+      obj->height = 1.5;
+      obj->center.z() = obj->height/2;
+
       //obj on the right,heading left
       if(obj->center.x()>1){
         obj->direction = Eigen::Vector3f(-1.0, 0.0, 0.0);
@@ -197,6 +215,12 @@ for (const auto &obj : objects){
     transformer_->Transform(&objects);
     PERF_BLOCK_END("CameraProcessSubnode_transformer_");
 
+    tracker_->Associate(img, timestamp, &objects);
+    PERF_BLOCK_END("CameraProcessSubnode_tracker_");
+
+    filter_->Filter(timestamp, &objects);
+    PERF_BLOCK_END("CameraProcessSubnode_filter_");
+
     out_objs->timestamp = timestamp;
     VisualObjToSensorObj(objects, &out_objs);
 
@@ -217,6 +241,7 @@ for (const auto &obj : objects){
     y_min = objects[i]-> upper_left.y();
     x_max = objects[i]-> lower_right.x();
     y_max = objects[i]-> lower_right.y();
+    //ADEBUG<<"ZZZ:"<<objects[i]->center.z();
     cv::rectangle(result_vis,cvPoint(x_min,y_min),cvPoint(x_max,y_max),cv::Scalar(0,255,255),1,1,0);
     cv::putText(result_vis,GetObjectName(objects[i]->type),cvPoint(x_min,y_min),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
     cv::putText(result_vis,std::to_string(objects[i]-> id),cvPoint(x_min,y_min),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
