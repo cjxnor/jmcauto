@@ -62,6 +62,7 @@ function check_in_docker() {
 }
 
 function set_lib_path() {
+  export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:${JMC_AUTO_ROOT_DIR}/third_party/avm/lib
   if [ "$RELEASE_DOCKER" == 1 ];then
     source /jmcauto/ros/setup.bash
     export QT_X11_NO_MITSHM=1

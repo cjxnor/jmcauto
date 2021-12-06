@@ -354,7 +354,7 @@ namespace jmc_auto
              << control_command.header().sequence_num() << ", Time_of_delay:"
              << current_timestamp - control_command.header().timestamp_sec();
 
-      if (!IS_Remote_MODE && (vehicle_controller_->chassis().driving_mode() == Chassis::COMPLETE_AUTO_DRIVE||vehicle_controller_->chassis().driving_mode() == Chassis::COMPLETE_MANUAL||vehicle_controller_->chassis().driving_mode() == Chassis::AUTO_SPEED_ONLY))
+      //if (!IS_Remote_MODE && (vehicle_controller_->chassis().driving_mode() == Chassis::COMPLETE_AUTO_DRIVE||vehicle_controller_->chassis().driving_mode() == Chassis::COMPLETE_MANUAL||vehicle_controller_->chassis().driving_mode() == Chassis::AUTO_SPEED_ONLY))
       {
         if (vehicle_controller_->Update(control_command) != ErrorCode::OK)
         {

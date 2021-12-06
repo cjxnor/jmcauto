@@ -305,7 +305,7 @@ if (FLAGS_enable_speed_station_preview){
     //speed_cmd = common::math::Clamp(speed_cmd,0.2,0.5);
      if(chassis->speed_mps() == 0)
     {
-      speed_cmd = common::math::Clamp(speed_cmd,0.2,3.0);
+      speed_cmd = common::math::Clamp(speed_cmd,0.15,0.2);
     }else
     {
        speed_cmd = common::math::Clamp(speed_cmd,0.1,0.5);
@@ -313,10 +313,10 @@ if (FLAGS_enable_speed_station_preview){
   } else if(trajectory_message_->gear() == canbus::Chassis::GEAR_DRIVE &&(!debug->is_full_stop())){
     if(chassis->speed_mps() == 0)
     {
-      speed_cmd = common::math::Clamp(speed_cmd,0.2,3.0);
+      speed_cmd = common::math::Clamp(speed_cmd,0.15,0.5);
     }else
     {
-       speed_cmd = common::math::Clamp(speed_cmd,0.1,3.0);
+       speed_cmd = common::math::Clamp(speed_cmd,0.1,2.5);
     }
 
   }
