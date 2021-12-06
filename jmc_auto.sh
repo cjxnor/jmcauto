@@ -441,6 +441,7 @@ function print_usage() {
   ${BLUE}build_no_perception [dbg|opt]${NONE}: run build build skip building perception module, useful when some perception dependencies are not satisified, e.g., CUDA, CUDNN, LIDAR, etc.
   ${BLUE}build_prof${NONE}: build for gprof support.
   ${BLUE}buildify${NONE}: fix style of BUILD files
+  ${BLUE}release${NONE}: pack build file into release folder.
   ${BLUE}clean${NONE}: run Bazel clean
   ${BLUE}doc${NONE}: generate doxygen document
   ${BLUE}usage${NONE}: print this menu

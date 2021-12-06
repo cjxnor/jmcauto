@@ -469,7 +469,7 @@ function _jmc_auto() {
   local prev=${COMP_WORDS[COMP_CWORD-1]};
 
   if [[ ${prev} == *"jmc_auto.sh" ]] ; then
-    COMPREPLY=( $(compgen -W "build build_gpu build_opt_gpu build_velodyne build_usbcam clean help" -- ${cur}) )
+    COMPREPLY=( $(compgen -W "build build_gpu build_opt_gpu build_velodyne build_usbcam release clean help" -- ${cur}) )
     return 0
   fi
 
@@ -499,6 +499,9 @@ function _jmc_auto() {
       COMPREPLY=()
       ;;
     build_usbcam)
+      COMPREPLY=()
+      ;;
+    release)
       COMPREPLY=()
       ;;
     clean)
