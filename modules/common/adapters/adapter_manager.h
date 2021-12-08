@@ -252,6 +252,7 @@ class AdapterManager {
   REGISTER_ADAPTER(Monitor);
   REGISTER_ADAPTER(Pad);
   REGISTER_ADAPTER(PerceptionObstacles);
+  REGISTER_ADAPTER(PerceptionRoundviewObstacles);
   REGISTER_ADAPTER(Planning);
   REGISTER_ADAPTER(PointCloud);
 

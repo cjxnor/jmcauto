@@ -85,6 +85,7 @@ using LocalizationAdapter = Adapter<jmc_auto::localization::LocalizationEstimate
 using MonitorAdapter = Adapter<jmc_auto::common::monitor::MonitorMessage>;
 using PadAdapter = Adapter<control::PadMessage>;
 using PerceptionObstaclesAdapter = Adapter<perception::PerceptionObstacles>;
+using PerceptionRoundviewObstaclesAdapter = Adapter<perception::PerceptionObstacles>;
 using PlanningAdapter = Adapter<planning::ADCTrajectory>;
 using PointCloudAdapter = Adapter<::sensor_msgs::PointCloud2>;
 using VLP16PointCloudAdapter = Adapter<::sensor_msgs::PointCloud2>;
