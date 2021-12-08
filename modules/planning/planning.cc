@@ -335,7 +335,7 @@ void Planning::CheckParkingSpace(){
        double distance = ((slot.polygon_v().point(0).x() - localization_.pose().position().x())*(slot.polygon_v().point(0).x() - localization_.pose().position().x()))
                        + ((slot.polygon_v().point(0).y() - localization_.pose().position().y())*(slot.polygon_v().point(0).y() - localization_.pose().position().y()));
        ADEBUG << "PARKINGNOID Distance:" << distance;
-       if(distance > 50){
+       if(distance > 100){
          parking_position_ = -1;
          break;
        }

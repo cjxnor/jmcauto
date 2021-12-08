@@ -302,7 +302,7 @@ Status LatController::ComputeControlCommand(
     ADEBUG << "summon mode" << debug->is_summon_mode();
     double steering_angle_feedback = 0.0 ;
     double steering_angle_feedforward = 0.0 ;
-    //matrix_r_(0,0) = 0.5 ;
+    matrix_r_(0,0) = 1.0 ;
     if (planning_published_trajectory->decision().main_decision().has_parking())
     {
       preview_window_ = control_conf_->lat_controller_conf().parking_preview_window() ;
@@ -317,11 +317,12 @@ Status LatController::ComputeControlCommand(
     if (planning_published_trajectory->decision().main_decision().has_parking())
     {
         ADEBUG << "Parking mode" ;
+        matrix_r_(0,0) = 0.1 ;
         //将轨迹点转化到质心
         trajectory_analyzer_.TrajectoryTransformToCOM(lr_);
         //Q矩阵
           //读取参数
-	double feedforward_coeff = 1 ;
+	double feedforward_coeff = 1.0;
         if(vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE)
         {
           cf_ = -control_conf_->lat_controller_conf().cf();
@@ -331,21 +332,22 @@ Status LatController::ComputeControlCommand(
              matrix_q_(i,i) = control_conf_->lat_controller_conf().reverse_matrix_q(i) ;
              ADEBUG << "Q(" << i << ") " << matrix_q_(i, i) ;
           }
-	  feedforward_coeff = 0.872118;
+	 // feedforward_coeff = 0.872118;
           matrix_a_(0,1) = 0.0 ;
           matrix_a_coeff_(0,2) = 1.0 ;
         }else
         {
+	 matrix_r_(0,0) = 0.1 ;
           matrix_a_(0,1) = 1.0 ;
           matrix_a_coeff_(0,2) = 0.0 ;
-          preview_window_ = 155 ;
+          preview_window_ = 1555 ;
           cf_ = control_conf_->lat_controller_conf().cf();
           cr_ = control_conf_->lat_controller_conf().cr();
           matrix_q_(0,0) = 0.0 ;
           matrix_q_(1,1) = 0.0 ;
-	  matrix_q_(2,2) = 0.1 ;
+	  matrix_q_(2,2) = 50.0 ;
 	  matrix_q_(3,3) = 0.0 ;
-         feedforward_coeff = 1.075 ; 
+        // feedforward_coeff = 1.0 ; 
           ADEBUG << "Q(0,0) " << matrix_q_(0, 0) ;
         }
       
@@ -395,7 +397,12 @@ Status LatController::ComputeControlCommand(
        // }
 	ADEBUG << "feedforward_coeff " << feedforward_coeff << " , " << feedforward_coeff * steer_angle_feedforward ;  
         steering_angle = steering_angle_feedback + feedforward_coeff * steering_angle_feedforward + lateral_error_angle_compensate ;
-       // TODO:判断切换档位次数
+//	if(vehicle_state->gear() == canbus::Chassis::GEAR_DRIVE)
+//	{
+	  // steering_angle = 482.0 ;
+//	}      
+
+ // TODO:判断切换档位次数
        /*
         ADEBUG << "gear_change_num1 " << gear_change_num ;
         if (planning_published_trajectory->gear() != preGear)
@@ -524,7 +531,13 @@ Status LatController::ComputeControlCommand(
     }
     //底盘转速500deg/s限制
     double steering_angle_cmd_diff = steering_angle - last_steering_angle_cmd ;
-    steering_angle_cmd_diff = common::math::Clamp(steering_angle_cmd_diff,-3.0,3.0);
+	if(debug->is_parking_mode())
+	{
+		steering_angle_cmd_diff = common::math::Clamp(steering_angle_cmd_diff,-5.0,5.0);
+	}else
+	{
+		steering_angle_cmd_diff = common::math::Clamp(steering_angle_cmd_diff,-3.0,3.0);
+	}
     steering_angle = last_steering_angle_cmd + steering_angle_cmd_diff ;
     cmd->set_steering_angle(steering_angle);
     preGear = planning_published_trajectory->gear() ;

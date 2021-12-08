@@ -1018,8 +1018,8 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
       right_top.set_x(right_top.x() + offset + buff);
       right_down.set_x(right_down.x() + offset + buff);
     }
-    left_down.set_y(left_down.y() - 0.2);
-    right_down.set_y(right_down.y() - 0.2);
+    left_down.set_y(left_down.y() - 1);
+    right_down.set_y(right_down.y() - 1);
    // ADEBUG << "COLLISION:" << left_down.x() << " " << left_down.y();
   }
 
