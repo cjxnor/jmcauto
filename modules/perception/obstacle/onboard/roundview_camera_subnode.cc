@@ -169,47 +169,37 @@ void RoundviewCameraSubnode::ImgCallback(const sensor_msgs::Image &message) {
 
 for (const auto &obj : objects){
       Eigen::Vector2f mid_point;
-      mid_point.x() = obj->lower_right.x()-obj->upper_left.x();
+      mid_point.x() = (obj->lower_right.x()+obj->upper_left.x())/2;
       mid_point.y() = obj->lower_right.y();
+    if (mid_point.x() > 960 && mid_point.y() < 540){
+      ADEBUG<<"INDEX:RIGHT";
       avm_inst_->img2ground(mid_point,obj->center);
-      obj->center.y() = obj->center.x()/10;
-      obj->center.x() = obj->center.z()/10;
-      
-      obj->length = 5;
+      obj->center.y() = obj->center.x()/1000;
+      obj->center.x() = obj->center.z()/1000;
+      if(obj->type == ObjectType::CAR){
+      obj->length = 4.8;
       obj->width = 1.5;
       obj->height = 1.5;
-      obj->center.z() = obj->height/2;
+      }
+      if(obj->type == ObjectType::PEDESTRIAN){
+      obj->length = 0.5;
+      obj->width = 0.5;
+      obj->height = 1.7;
+      }
+      obj->direction = Eigen::Vector3f(-1.0, 0.0, 0.0);
+      obj->theta = 3.1416;
+      obj->center.x() = obj->center.x()+(obj->length)/2/*+(0.05*obj->center.y())*/;
+      obj->center.y() = obj->center.y()+1.7;
+      obj->center.z() = obj->height/2;  
+    }
+    else{
+      obj->center.x() = 0;
+      obj->center.y() = 0;
+      obj->center.z() = 0;  
+    }
 
-      //obj on the right,heading left
-      if(obj->center.x()>1){
-        obj->direction = Eigen::Vector3f(-1.0, 0.0, 0.0);
-        obj->theta = 3.1416;
-        obj->length = obj->width;
-        obj->width = 1.5;
-        obj->center.x() = obj->center.x()-0.2/*+(0.05*obj->center.y())*/;
-        obj->center.y() = obj->center.y()+(obj->width)/2;
-        obj->center.z() = obj->height/2;
-      }
-      //obj on the left,heading right
-      if(obj->center.x()<-3){
-        obj->direction = Eigen::Vector3f(1.0, 0.0, 0.0);
-        obj->theta = 0;
-        obj->length = obj->width;
-        obj->width = 1.5;
-        obj->center.x() = obj->center.x()-0.2/*+(0.05*obj->center.y())*/;
-        obj->center.y() = obj->center.y()+(obj->width)/2;
-        obj->center.z() = obj->height/2;
-      }
-      //obj on the road,heading front
-      if(obj->center.x() >= -3 && obj->center.x() <= 1){
-        obj->direction = Eigen::Vector3f(0.0, 1.0, 0.0);
-        obj->theta = 1.5708;
-        obj->center.x() = obj->center.x()-0.2/*+(0.05*obj->center.y())*/;
-        obj->center.y() = obj->center.y()+(obj->length/2);
-        obj->center.z() = obj->height/2;
-      }
 }
-    //RemoveObj(objects);
+    RemoveObj(objects);
 
     transformer_->SetExtrinsics(camera_to_world_);
     transformer_->Transform(&objects);
@@ -241,12 +231,9 @@ for (const auto &obj : objects){
     y_min = objects[i]-> upper_left.y();
     x_max = objects[i]-> lower_right.x();
     y_max = objects[i]-> lower_right.y();
-    //ADEBUG<<"ZZZ:"<<objects[i]->center.z();
     cv::rectangle(result_vis,cvPoint(x_min,y_min),cvPoint(x_max,y_max),cv::Scalar(0,255,255),1,1,0);
     cv::putText(result_vis,GetObjectName(objects[i]->type),cvPoint(x_min,y_min),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
     cv::putText(result_vis,std::to_string(objects[i]-> id),cvPoint(x_min,y_min),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
-    //cv::putText(result_vis,"y:"+std::to_string(converter_->get_real_distance_y(i)),cvPoint(x_min,y_min),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
-    //cv::putText(result_vis,"x:"+std::to_string(converter_->get_real_distance_x(i)),cvPoint(x_min,y_max),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
   }
   cv::string out_path;
   out_path = "test_result/result_vis_"+std::to_string(count)+".jpg";
@@ -263,8 +250,7 @@ void RoundviewCameraSubnode::RemoveObj(std::vector<std::shared_ptr<VisualObject>
   std::vector<std::shared_ptr<VisualObject>>::iterator obj;
   int i = 0;
   for(obj = objects.begin();obj != objects.end();){
-    if(objects[i] -> center.y() >= 20 || objects[i] -> center.x() >= 3.5 || objects[i] -> center.x() <= -4 
-    ||objects[i] -> width <= 0 || objects[i] -> length <= 0){
+    if(objects[i] -> center.y() == 0 && objects[i] -> center.x() == 0){
       obj = objects.erase(obj);
       ADEBUG << "Remove 1 object! Size of objects is"<<objects.size() ;
     }
@@ -339,6 +325,7 @@ void RoundviewCameraSubnode::VisualObjToSensorObj(
     obj->direction = vobj->direction.cast<double>();
     obj->theta = vobj->theta;
     obj->center = vobj->center.cast<double>();
+    ADEBUG<<"QQQ:"<<obj->center.z();
     obj->length = vobj->length;
     obj->width = vobj->width;
     obj->height = vobj->height;

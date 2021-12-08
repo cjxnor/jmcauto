@@ -181,7 +181,7 @@ namespace perception {
         int cam_index;
         Vector2f img_pix;
         Vector3f ground_tmp_;
-        if (cameraPixel.x() < (img_width/2)){
+        /*if (cameraPixel.x() < (img_width/2)){
             if(cameraPixel.y() < (img_height/2)){
                 cam_index = (int)CamIndex::Left;
                 img_pix.x = cameraPixel.x();
@@ -204,6 +204,11 @@ namespace perception {
                 img_pix.x = cameraPixel.x() - img_width/2;
                 img_pix.y = cameraPixel.y() - img_height/2;
             }
+        }*/
+        if (cameraPixel.x() > (img_width/2) && cameraPixel.y() < (img_height/2)){
+            cam_index = (int)CamIndex::Right;
+            img_pix.x = cameraPixel.x() - img_width/2;
+            img_pix.y = cameraPixel.y();
         }
         ADEBUG <<"CAMERA_INDEX:" <<cam_index <<";pix.x:" <<img_pix.x <<";pix.y:" <<img_pix.y;
         ground_tmp_ = AdjustUtilities::GetPosition(&cam_inter[cam_index],&cam_ext[cam_index],img_pix,0);

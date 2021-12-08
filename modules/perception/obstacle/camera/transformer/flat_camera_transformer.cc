@@ -51,7 +51,7 @@ bool FlatCameraTransformer::Transform(
     obj_ptr->center.x() = center_v.x() + camera2car_(0,3);
     obj_ptr->center.y() = center_v.y() + camera2car_(1,3);
     obj_ptr->center.z() = center_v.z() + camera2car_(2,3);
-    ADEBUG<<"XXX:"<<center_v.z()<<"YYY:"<<camera2car_(2,3)<<"X+Y:"<<obj_ptr->center.z();
+    //ADEBUG<<"XXX:"<<center_v.z()<<"YYY:"<<camera2car_(2,3)<<"X+Y:"<<obj_ptr->center.z();
     obj_ptr->direction = direction_v.head(3);
 
     obj_ptr->theta = atan2(direction_v[1], direction_v[0]);
