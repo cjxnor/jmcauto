@@ -29,7 +29,7 @@ int main(int argc, char ** argv)
     ros::NodeHandle n;
 
     image_transport::ImageTransport it(n);
-    image_transport::Publisher pub = it.advertise("camera/image", 1);
+    image_transport::Publisher pub = it.advertise("/jmcauto/sensor/camera/roundview", 1);
     ros::Rate loop_rate(30);
 
     int count = 0;
@@ -42,7 +42,8 @@ int main(int argc, char ** argv)
     }
     //std::thread t1(Reci_Deal);
     while(ros::ok())
-    {
+    {   
+        auto time = ros::Time::now();
         //接收图像并显示
         ready_flag=transdata.Transdata_Recdata();
 
@@ -56,6 +57,7 @@ int main(int argc, char ** argv)
 //	waitKey(10);
 	    ready_flag=-1;
             msg = cv_bridge::CvImage(std_msgs::Header(), "bgr8", transdata.image_test).toImageMsg();
+            msg->header.stamp = time;
             pub.publish(msg);
             //cout << " send image " << count << endl;
             count ++;
@@ -69,3 +71,4 @@ int main(int argc, char ** argv)
     //t1.join();
     return 0;
 }
+
