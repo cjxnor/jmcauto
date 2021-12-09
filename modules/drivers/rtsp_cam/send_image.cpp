@@ -29,7 +29,7 @@ int main(int argc, char ** argv)
     ros::NodeHandle n;
 
     image_transport::ImageTransport it(n);
-    image_transport::Publisher pub = it.advertise("/jmcauto/sensor/camera/roundview", 1);
+    image_transport::Publisher pub = it.advertise("/jmc_auto/sensor/camera/roundview", 1);
     ros::Rate loop_rate(30);
 
     int count = 0;

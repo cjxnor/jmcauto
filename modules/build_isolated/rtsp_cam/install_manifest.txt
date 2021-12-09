@@ -1,0 +1,10 @@
+/jmcauto/modules/_setup_util.py
+/jmcauto/modules/env.sh
+/jmcauto/modules/setup.bash
+/jmcauto/modules/setup.sh
+/jmcauto/modules/setup.zsh
+/jmcauto/modules/.rosinstall
+/jmcauto/modules/lib/pkgconfig/rtsp_cam.pc
+/jmcauto/modules/share/rtsp_cam/cmake/rtsp_camConfig.cmake
+/jmcauto/modules/share/rtsp_cam/cmake/rtsp_camConfig-version.cmake
+/jmcauto/modules/share/rtsp_cam/package.xml

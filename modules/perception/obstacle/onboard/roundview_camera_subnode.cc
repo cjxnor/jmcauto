@@ -171,13 +171,13 @@ for (const auto &obj : objects){
       Eigen::Vector2f mid_point;
       mid_point.x() = (obj->lower_right.x()+obj->upper_left.x())/2;
       mid_point.y() = obj->lower_right.y();
-    if (mid_point.x() > 1200 && mid_point.x() < 1680 && mid_point.y() < 540){
+    if (mid_point.x() > 1340 && mid_point.x() < 1540 && mid_point.y() < 540){
       ADEBUG<<"INDEX:RIGHT";
       avm_inst_->img2ground(mid_point,obj->center);
       obj->center.y() = obj->center.x()/1000;
       obj->center.x() = obj->center.z()/1000;
       if(obj->type == ObjectType::CAR){
-      obj->length = 4.8;
+      obj->length = 4.5;
       obj->width = 1.5;
       obj->height = 1.5;
       }
@@ -188,8 +188,8 @@ for (const auto &obj : objects){
       }
       obj->direction = Eigen::Vector3f(-1.0, 0.0, 0.0);
       obj->theta = 3.1416;
-      obj->center.x() = obj->center.x()+(obj->length)/2/*+(0.05*obj->center.y())*/;
-      obj->center.y() = obj->center.y()+2;
+      obj->center.x() = obj->center.x()+(obj->length)/2-1.2/*+(0.05*obj->center.y())*/;
+      obj->center.y() = obj->center.y()+1.3;
       obj->center.z() = obj->height/2;  
     }
     else{
@@ -250,7 +250,7 @@ void RoundviewCameraSubnode::RemoveObj(std::vector<std::shared_ptr<VisualObject>
   std::vector<std::shared_ptr<VisualObject>>::iterator obj;
   int i = 0;
   for(obj = objects.begin();obj != objects.end();){
-    if(objects[i] -> center.y() == 0 && objects[i] -> center.x() == 0 || objects[i] -> center.x() >= 6){
+    if(objects[i] -> center.x() == 0 || objects[i] -> center.x() >= 6){
       obj = objects.erase(obj);
       ADEBUG << "Remove 1 object! Size of objects is"<<objects.size() ;
     }
@@ -383,7 +383,7 @@ void RoundviewCameraSubnode::PublishPerceptionPbObj(
     obj->Serialize(obstacle);
   }
 
-  AdapterManager::PublishPerceptionRoundviewObstacles(obstacles);
+  AdapterManager::PublishPerceptionObstacles(obstacles);
   ADEBUG << "PublishPerceptionObstacles: " << obstacles.ShortDebugString();
   if(obstacles.perception_obstacle().size() > 0){
     ADEBUG << "Time Check";
