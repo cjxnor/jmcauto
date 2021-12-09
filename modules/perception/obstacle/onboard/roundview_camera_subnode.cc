@@ -383,7 +383,7 @@ void RoundviewCameraSubnode::PublishPerceptionPbObj(
     obj->Serialize(obstacle);
   }
 
-  AdapterManager::PublishPerceptionObstacles(obstacles);
+  AdapterManager::PublishPerceptionRoundviewObstacles(obstacles);
   ADEBUG << "PublishPerceptionObstacles: " << obstacles.ShortDebugString();
   if(obstacles.perception_obstacle().size() > 0){
     ADEBUG << "Time Check";
