@@ -140,8 +140,6 @@ class LatController : public Controller {
   void LoadSteerCalibrationTable(const LatControllerConf &lat_controller_conf) ;
   void CloseLogFile();
   void ComputeSteeringAngle(double & steering_angle_);
-  
-  double GetPathRemain();
   // vehicle parameter
   const ControlConf *control_conf_ = nullptr;
   common::VehicleParam vehicle_param_;
@@ -249,9 +247,7 @@ class LatController : public Controller {
   double last_steering_angle_cmd = 0.0 ;
   int gear_change_num = 0 ;
   canbus::Chassis::GearPosition preGear;
-  double path_remain = 0.0 ;
-  int path_remain_num = 0 ;
-  const planning::ADCTrajectory *trajectory_message_ = nullptr;
+
   //double init_vehicle_heading_ = 0.0;
 };
 
