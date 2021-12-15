@@ -391,7 +391,7 @@ namespace jmc_auto
     Eigen::Vector3d SlotCheckProcessSubnode::PointAPositionEstimate(double distance, bool obstacle_appear)
     {
       //double delta_y = std::sin(7.5 * M_PI / 180.0) * distance;
-      double buff = 0.2;
+      double buff = 0.1;
       if(obstacle_appear)
       {
         double delta_y = std::sin(7.5 * M_PI / 180.0) * distance;
