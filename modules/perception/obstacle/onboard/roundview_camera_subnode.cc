@@ -250,7 +250,7 @@ void RoundviewCameraSubnode::RemoveObj(std::vector<std::shared_ptr<VisualObject>
   std::vector<std::shared_ptr<VisualObject>>::iterator obj;
   int i = 0;
   for(obj = objects.begin();obj != objects.end();){
-    if(objects[i] -> center.x() == 0 || objects[i] -> center.x() >= 6){
+    if(objects[i] -> center.x() == 0 || objects[i] -> center.x() >= 8){
       obj = objects.erase(obj);
       ADEBUG << "Remove 1 object! Size of objects is"<<objects.size() ;
     }

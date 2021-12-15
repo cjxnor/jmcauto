@@ -628,6 +628,20 @@ void OpenSpaceRoiDecider::GetRoadBoundary(
     end_s = center_line_s + 15;
   }
 
+//NEW ADD  解决寻找车位模式不能泊入问题
+  if(frame->local_view().pad_msg->appmode() == 2){
+    common::math::Vec2d vehicle_point(vehicle_state_.x(), vehicle_state_.y());
+    double vehicle_s = 0.0;
+    double vehicle_l = 0.0;
+    ADEBUG << "NOID mode end_s adjust";
+    if (!(nearby_path.GetProjection(vehicle_point, &vehicle_s, &vehicle_l))){
+      AERROR << "fail to get parking spot points' projections on reference line";
+    }else{
+      end_s = vehicle_s + 4.5;
+    }
+  }
+
+
   hdmap::MapPathPoint start_point = nearby_path.GetSmoothPoint(start_s);
   double last_check_point_heading = start_point.heading();
   double index = 0.0;

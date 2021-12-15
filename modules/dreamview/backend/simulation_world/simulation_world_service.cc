@@ -298,6 +298,7 @@ void SimulationWorldService::Update() {
     AdapterManager::GetGps()->ClearData();
     AdapterManager::GetLocalization()->ClearData();
     AdapterManager::GetPerceptionObstacles()->ClearData();
+    AdapterManager::GetPerceptionRoundviewObstacles()->ClearData();
     AdapterManager::GetPlanning()->ClearData();
     AdapterManager::GetPrediction()->ClearData();
     AdapterManager::GetRoutingResponse()->ClearData();
@@ -326,6 +327,8 @@ void SimulationWorldService::Update() {
   world_.clear_object();
   UpdateWithLatestObserved("PerceptionObstacles",
                            AdapterManager::GetPerceptionObstacles());
+  UpdateWithLatestObserved("PerceptionRoundviewObstacles",
+                           AdapterManager::GetPerceptionRoundviewObstacles());
   UpdateWithLatestObserved("PerceptionTrafficLight",
                            AdapterManager::GetTrafficLightDetection(), false);
   UpdateWithLatestObserved("PredictionObstacles",

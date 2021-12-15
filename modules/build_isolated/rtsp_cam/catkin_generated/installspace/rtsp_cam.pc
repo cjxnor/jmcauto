@@ -1,8 +1,0 @@
-prefix=/jmcauto/modules
-
-Name: rtsp_cam
-Description: Description of rtsp_cam
-Version: 0.0.0
-Cflags: 
-Libs: -L/jmcauto/modules/lib -lrtsp_cam
-Requires: 

@@ -326,11 +326,11 @@ Status Control::CheckInput() {
   {
     if (std::fabs(trajectory_point.v()) < control_conf_.minimum_speed_resolution())
     {
-      AINFO << "Trajectory_point v : " << trajectory_point.v() ;
-      AINFO << "Control_conf minimum speed resolution" << control_conf_.minimum_speed_resolution() ;
+      ADEBUG << "Trajectory_point v : " << trajectory_point.v() ;
+      ADEBUG << "Control_conf minimum speed resolution" << control_conf_.minimum_speed_resolution() ;
       trajectory_point.set_v(0.0);
       trajectory_point.set_a(0.0);
-      AINFO << "There are trajectroy points with velocity zero!";
+      ADEBUG << "There are trajectroy points with velocity zero!";
     }
    }
 }

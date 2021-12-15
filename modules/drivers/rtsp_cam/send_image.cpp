@@ -37,9 +37,11 @@ int main(int argc, char ** argv)
 
     if(transdata.Transdata_init() < 0)
     {
-        cout <<"init error !" << endl;
+        //cout <<"init error !" << endl;
+	ROS_ERROR("transdata init error.\n");
         return -1;
     }
+    cout << "start rtsp_cam." << endl;
     //std::thread t1(Reci_Deal);
     while(ros::ok())
     {   

@@ -8,7 +8,7 @@ max_planning_delay_threshold: 8
 action: STOP
 soft_estop_brake_acceleration: -1.0
 active_controllers: LON_CONTROLLER
-active_controllers: PURE_CONTROLLER
+active_controllers: LAT_CONTROLLER
 max_steering_percentage_allowed: 100
 minimum_speed_resolution: 0.005
 query_relative_time: 0.8
@@ -38,7 +38,7 @@ pid_stantly_conf{
 lat_controller_conf {
   ts: 0.01
   preview_window: 10
-  parking_preview_window: 155
+  parking_preview_window: 150
   summon_preview_window: 10
   driving_preview_window: 20
   cf: 155493.663
@@ -52,10 +52,10 @@ lat_controller_conf {
   matrix_q: 0.0
   matrix_q: 0.8
   matrix_q: 0.0
-  reverse_matrix_q: 0.195
+  reverse_matrix_q: 0.4
   reverse_matrix_q: 0.0
-  reverse_matrix_q: 2.109
-  reverse_matrix_q: 2.2
+  reverse_matrix_q: 2.74
+  reverse_matrix_q: 2.5
   cutoff_freq: 10
   mean_filter_window_size: 15
   max_iteration:3000

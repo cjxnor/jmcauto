@@ -1,2 +1,0 @@
-.
--DCMAKE_BUILD_TYPE=Release --no-warn-unused-cli -G Unix Makefiles -DCATKIN_DEVEL_PREFIX=/jmcauto/modules/devel_isolated -DCMAKE_INSTALL_PREFIX=/jmcauto/modules

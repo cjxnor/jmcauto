@@ -35,7 +35,7 @@
 #include "modules/drivers/proto/tte_conti_radar.pb.h"
 #include "modules/perception/onboard/subnode.h"
 #include "modules/map/hdmap/hdmap_common.h"
-#include "modules/perception/proto/slotcheck_Info.pb.h"
+#include "modules/perception/proto/perception_obstacle.pb.h"
 #include "modules/control/proto/pad_msg.pb.h"
 
 namespace jmc_auto {
@@ -51,6 +51,7 @@ class SlotCheckProcessSubnode : public Subnode
   {return jmc_auto::common::Status::OK();}
 
  void OnPad(const jmc_auto::control::PadMessage &pad_msg);
+ void SearchUnvalidParkingSpace();
 
  private:
  //typedef std::pair<double, jmc_auto::localization::LocalizationEstimate> LocalizationPair;
@@ -68,17 +69,19 @@ class SlotCheckProcessSubnode : public Subnode
  jmc_auto::canbus::Chassis chassis_; 
  jmc_auto::drivers::TteContiRadar tte_;
  jmc_auto::localization::LocalizationEstimate localization_;
+ jmc_auto::perception::PerceptionObstacles perception_obstacles_;
 // jmc_auto::common::Quaternion quaternion;
  //jmc_auto::perception::ValidMapSlot slot_;   //在package jmc_auto::perception目录下，自动在proto内搜寻匹配的message名字
  //jmc_auto::hdmap::ParkingSpaceInfoConstPtr parking_spaces;
  common::ErrorCode error_code_ = common::OK;
- std::unordered_map<std::string, jmc_auto::perception::ValidMapSlot> slots_;
+ std::unordered_map<std::string, jmc_auto::perception::ValidMapSlot> slots_;//有效车位
+ std::vector<std::string> unvalid_slots_;//无效车位
  //std::vector<jmc_auto::perception::ValidMapSlot> slots_;//将q1设置为Vector类型，而不是队列形式。
 
  //const double PI = 3.1415926535897932;
  bool Need_Check_ = false; // 是否需要检测车位
  double last_distance_; // 上一帧障碍物距离
- int obs_count_;
+ int obs_count_;  //超声波障碍物检测次数
  
 // bool initialized_ = false;
 

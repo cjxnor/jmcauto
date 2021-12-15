@@ -23,6 +23,7 @@ cc_library(
         "//modules/perception/lib/base",
         "//modules/perception/onboard:onboard",
         "//modules/perception/proto:slotcheck_Info_proto",
+        "//modules/perception/proto:perception_proto",
         "//modules/control/proto:control_proto",
         "@eigen",
         "//modules/perception/obstacle/camera/common",
