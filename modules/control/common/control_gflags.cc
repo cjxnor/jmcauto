@@ -103,8 +103,8 @@ DEFINE_double(reverse_pure_distance , 1.4 ,"The distance of pure pursuit preview
 DEFINE_bool(enable_lateral_preview, false,"wether use preview A matrix and X matrix");
 
 DEFINE_double(safe_distance_level_0 , 30.0,"left or right fls or frs no important distance");
-DEFINE_double(safe_distance_level_1 , 80.0 ,"important safe distance fl or fr");
-DEFINE_double(safe_distance_level_2 , 100.0 , "very important distance flm or frm");
+DEFINE_double(safe_distance_level_1 , 50.0 ,"important safe distance fl or fr");
+DEFINE_double(safe_distance_level_2 , 90.0 , "very important distance flm or frm");
 
 DEFINE_double(safe_distance_level_3 , 120.0,"left or right rls or rrs not important distance");
 DEFINE_double(safe_distance_level_4 , 150.0 ,"important safe distance rl or rr");
