@@ -86,6 +86,7 @@ function set_lib_path() {
   export LD_LIBRARY_PATH=/usr/local/jmc_auto/boost/lib:$LD_LIBRARY_PATH
   export LD_LIBRARY_PATH=/usr/local/jmc_auto/jsoncpp/lib:$LD_LIBRARY_PATH
   export LD_LIBRARY_PATH=/usr/local/jmc_auto/undistort/lib:$LD_LIBRARY_PATH
+  export LD_LIBRARY_PATH=/usr/local/ffmpeg/lib:$LD_LIBRARY_PATH
   #export LD_LIBRARY_PATH=/usr/local/jmc_auto/paddlepaddle_dep/mkldnn/lib/:$LD_LIBRARY_PATH
   export LD_LIBRARY_PATH=/usr/local/lib:$LD_LIBRARY_PATH
 
