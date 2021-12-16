@@ -399,7 +399,7 @@ Status LatController::ComputeControlCommand(
         steering_angle = steering_angle_feedback + feedforward_coeff * steering_angle_feedforward + lateral_error_angle_compensate ;
 //	if(vehicle_state->gear() == canbus::Chassis::GEAR_DRIVE)
 //	{
-//	   steering_angle = 482.0 ;
+	  // steering_angle = 482.0 ;
 //	}      
 
  // TODO:判断切换档位次数
