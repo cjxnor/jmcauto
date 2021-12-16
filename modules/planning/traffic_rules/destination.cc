@@ -169,7 +169,7 @@ bool Destination::SetParkingSpotStopFence(
       // distance by config to set stop fence
       stop_line_s = 
 //target_s + stop_distance_to_target;
-          adc_front_edge_s + 0.01;
+          adc_front_edge_s + 1;
       if (std::abs(vehicle_state.linear_velocity()) <
           static_linear_velocity_epsilon) {
         stop_line_s = target_s + stop_distance_to_target;
