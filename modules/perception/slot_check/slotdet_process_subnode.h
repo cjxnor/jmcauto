@@ -73,7 +73,8 @@ namespace jmc_auto
       bool inited_ = false;
       std::shared_ptr<jmc_auto::perception::JmcAvm> avm_inst_{nullptr};
       std::shared_ptr<jmc_auto::perception::JmcPsDetector> psdet_inst_{nullptr};    
-    };
+      int count = 0;   
+      };
 
     REGISTER_SUBNODE(SlotDetProcessSubnode);
   } // namespace perception
