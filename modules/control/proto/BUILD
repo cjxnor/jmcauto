@@ -22,6 +22,7 @@ proto_library(
         "leadlag_conf.proto",
         "pid_stantly_conf.proto",
         "pure_conf.proto",
+        "mpc_controller_conf.proto",
     ],
     deps = [
         "//modules/canbus/proto:canbus_proto_lib",
