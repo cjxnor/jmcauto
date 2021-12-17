@@ -226,7 +226,7 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
   }
   double Radar_speed = 0.0;
    CheckRadarDistance(Radar_speed);
-   if (Radar_speed){
+   if (!Radar_speed){
       control_command -> set_speed(Radar_speed);
    }
   // check estop,if planning set estop, then no control process triggered
@@ -415,7 +415,7 @@ void Control::SendCmd(ControlCommand *control_command) {
 
 void Control::Stop() {}
 
-void Control::CheckRadarDistance(double & Radar_speed){
+void Control::CheckRadarDistance(double Radar_speed){
     if (!(tte_radar_.has_debug_apareardistanceinfo_457()||tte_radar_.has_debug_apafrontdistanceinfo_458())){
       ADEBUG << "No tte_radar data!!!";
       return ;
