@@ -332,7 +332,7 @@ Status LatController::ComputeControlCommand(
              matrix_q_(i,i) = control_conf_->lat_controller_conf().reverse_matrix_q(i) ;
              ADEBUG << "Q(" << i << ") " << matrix_q_(i, i) ;
           }
-	 // feedforward_coeff = 0.872118;
+	 // feedforward_coeff = 0.9;//0.872118
           matrix_a_(0,1) = 0.0 ;
           matrix_a_coeff_(0,2) = 1.0 ;
         }else
@@ -388,13 +388,13 @@ Status LatController::ComputeControlCommand(
                                 * steer_transmission_ratio_ * rad_to_deg ;
         ADEBUG << "steering_angle_feedback " << steering_angle_feedback ;    
         steering_angle_feedforward = ComputeFeedForward(debug);
-
+	
         //TODO:横向误差PID补偿
         double lateral_error_angle_compensate = 0.0 ;
-       // if (debug->is_parking_mode() && std::fabs(matrix_state_(0,0)) > 0.1 )
-       // {
-       //   lateral_error_angle_compensate = lateral_pid_controller_.Control(matrix_state_(0,0),ts_);
-       // }
+        if (debug->curvature()>0 )
+        {
+          feedforward_coeff = 0.9 ;
+        }
 	ADEBUG << "feedforward_coeff " << feedforward_coeff << " , " << feedforward_coeff * steer_angle_feedforward ;  
         steering_angle = steering_angle_feedback + feedforward_coeff * steering_angle_feedforward + lateral_error_angle_compensate ;
 //	if(vehicle_state->gear() == canbus::Chassis::GEAR_DRIVE)

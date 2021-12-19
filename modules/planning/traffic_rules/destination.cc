@@ -158,18 +158,35 @@ bool Destination::SetParkingSpotStopFence(
   // if(std::fabs(target_vehicle_offset) > 20){
   //   return false;
   // }
+  double buff = 1;
   if (target_vehicle_offset > stop_distance_to_target) {
-    stop_line_s = target_s + stop_distance_to_target;
+    if(frame->local_view().pad_msg->appmode() == 2){
+      ADEBUG << "STOP 1";
+      stop_line_s = target_s + stop_distance_to_target + buff;
+    }else{
+      stop_line_s = target_s + stop_distance_to_target;
+    }
   } else if (std::abs(target_vehicle_offset) < stop_distance_to_target + 0.5) {
-    stop_line_s = target_s + stop_distance_to_target;
+    if(frame->local_view().pad_msg->appmode() == 2){
+      ADEBUG << "STOP 2";
+      stop_line_s = target_s + stop_distance_to_target + buff;
+    }else{
+      stop_line_s = target_s + stop_distance_to_target;
+    }
     //stop_line_s = adc_front_edge_s;
   } else if (target_vehicle_offset < -stop_distance_to_target) {
     if (!frame->open_space_info().pre_stop_rightaway_flag()) {
       // TODO(Jinyun) Use constant comfortable deacceleration rather than
       // distance by config to set stop fence
-      stop_line_s = 
+      if(frame->local_view().pad_msg->appmode() == 2){
+        ADEBUG << "STOP 3";
+        stop_line_s = target_s + stop_distance_to_target + buff;
+      }else{
+        stop_line_s = adc_front_edge_s + 0.1;
+      }
+//      stop_line_s = 
 //target_s + stop_distance_to_target;
-          adc_front_edge_s + 1;
+//          adc_front_edge_s + 1;
       if (std::abs(vehicle_state.linear_velocity()) <
           static_linear_velocity_epsilon) {
         stop_line_s = target_s + stop_distance_to_target;
