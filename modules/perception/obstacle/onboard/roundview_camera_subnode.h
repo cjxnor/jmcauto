@@ -26,11 +26,17 @@
 #include "modules/perception/obstacle/base/object.h"
 #include "modules/perception/obstacle/base/types.h"
 #include "modules/perception/obstacle/camera/converter/geometry_camera_converter.h"
+//#include "modules/perception/obstacle/camera/detector/yolo_camera_detector/yolo_camera_detector.h"
 #include "modules/perception/obstacle/camera/detector/yolo_camera_detector/jmc_caffe_detector.h"
 #include "modules/perception/obstacle/camera/dummy/dummy_algorithms.h"
+#include "modules/perception/obstacle/camera/filter/object_camera_filter.h"
 #include "modules/perception/obstacle/camera/interface/base_camera_converter.h"
 #include "modules/perception/obstacle/camera/interface/base_camera_detector.h"
+#include "modules/perception/obstacle/camera/interface/base_camera_filter.h"
+#include "modules/perception/obstacle/camera/interface/base_camera_tracker.h"
 #include "modules/perception/obstacle/camera/interface/base_camera_transformer.h"
+#include "modules/perception/obstacle/camera/tracker/cascaded_camera_tracker.h"
+#include "modules/perception/obstacle/camera/tracker/jmc_camera_tracker.h"
 #include "modules/perception/obstacle/camera/transformer/flat_camera_transformer.h"
 #include "modules/perception/obstacle/onboard/camera_shared_data.h"
 #include "modules/perception/obstacle/onboard/object_shared_data.h"
@@ -38,6 +44,7 @@
 #include "modules/perception/onboard/subnode_helper.h"
 #include "modules/perception/proto/perception_obstacle.pb.h"
 #include "modules/perception/traffic_light/util/color_space.h"
+#include "modules/perception/obstacle/camera/detector/yolo_camera_detector/jmc_avm.h"
 
 namespace jmc_auto {
 namespace perception {
@@ -101,6 +108,9 @@ class RoundviewCameraSubnode : public Subnode {
   // Modules
   std::unique_ptr<BaseCameraDetector> detector_;
   std::unique_ptr<BaseCameraTransformer> transformer_;
+  std::unique_ptr<jmc_auto::perception::JmcAvm> avm_inst_;
+  std::unique_ptr<BaseCameraTracker> tracker_;
+  std::unique_ptr<BaseCameraFilter> filter_;
 };
 
 REGISTER_SUBNODE(RoundviewCameraSubnode);

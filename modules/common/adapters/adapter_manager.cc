@@ -92,6 +92,9 @@ void AdapterManager::Init(const AdapterManagerConfig &configs) {
       case AdapterConfig::PERCEPTION_OBSTACLES:
         EnablePerceptionObstacles(FLAGS_perception_obstacle_topic, config);
         break;
+      case AdapterConfig::PERCEPTION_ROUNDVIEW_OBSTACLES:
+        EnablePerceptionRoundviewObstacles(FLAGS_perception_roundview_obstacle_topic, config);
+        break;
       case AdapterConfig::PERCEPTION_LANE_MASK:
         EnablePerceptionLaneMask(FLAGS_perception_lane_mask_segmentation_topic,
                                  config);

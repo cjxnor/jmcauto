@@ -62,6 +62,8 @@ void Dreamview::CheckAdapters() {
       << "PredictionAdapter is not initialized.";
   CHECK(AdapterManager::GetPerceptionObstacles())
       << "PerceptionObstaclesAdapter is not initialized.";
+  CHECK(AdapterManager::GetPerceptionRoundviewObstacles())
+      << "PerceptionRoundviewObstaclesAdapter is not initialized.";
   CHECK(AdapterManager::GetTrafficLightDetection())
       << "TrafficLightDetectionAdapter is not initialized.";
   CHECK(AdapterManager::GetRoutingRequest())

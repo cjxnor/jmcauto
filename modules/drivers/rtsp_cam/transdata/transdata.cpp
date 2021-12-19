@@ -1,4 +1,5 @@
 #include "transdata.h"
+#include "ros/ros.h"
 Transdata::Transdata(){}
 Transdata::~Transdata(){}
 
@@ -27,12 +28,16 @@ int Transdata::Transdata_Recdata()
         // H.264 Filter
         if(av_bsf_send_packet(bsf_ctx, &pkt) < 0)
         {
-            cout << " bsg_send_packet is error! " << endl;
+            //cout << " bsg_send_packet is error! " << endl;
+	    ROS_ERROR("bsf_send_packet is error.\n");
+	    av_packet_unref(&pkt);
             return -1;
         }
         if(av_bsf_receive_packet(bsf_ctx, &pkt) < 0)
         {
-            cout << " bsg_receive_packet is error! " << endl;
+            //cout << " bsg_receive_packet is error! " << endl;
+	    av_packet_unref(&pkt);
+	    ROS_ERROR("bsf_recevie_packet is error.\n");
             return -1;
         }
         //printf("Write Video Packet. size:%d\tpts:%ld\n", pkt.size, pkt.pts);
@@ -42,6 +47,7 @@ int Transdata::Transdata_Recdata()
             ret = avcodec_send_packet(pCodecCtx, &pkt);
             if (ret < 0 || ret == AVERROR(EAGAIN) || ret == AVERROR_EOF) 
 	    	{
+		av_packet_unref(&pkt);
                 std::cout << "avcodec_send_packet: " << ret << std::endl;
                 return -1;
             }
@@ -66,10 +72,10 @@ int Transdata::Transdata_Recdata()
 
 int Transdata::Transdata_init() {
     AVDictionary *format_opts = NULL;
-    av_dict_set(&format_opts, "stimeout", std::to_string( 5* 1000000).c_str(), 0); //设置链接超时时间（us）
+    av_dict_set(&format_opts, "stimeout", std::to_string( 5* 2000000).c_str(), 0); //设置链接超时时间（us）
     av_dict_set(&format_opts, "rtsp_transport",  "tcp", 0); //设置推流的方式，默认udp。
     //Register
-    //av_register_all();
+    av_register_all();
     //Network
     avformat_network_init();
     //Input

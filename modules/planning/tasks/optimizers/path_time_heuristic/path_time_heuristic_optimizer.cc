@@ -43,7 +43,7 @@ bool PathTimeHeuristicOptimizer::SearchPathTimeGraph(
     SpeedData* speed_data) const {
   GriddedPathTimeGraph st_graph(
       reference_line_info_->st_graph_data(), dp_st_speed_config_,
-      reference_line_info_->path_decision()->obstacles().Items(), init_point_);
+      reference_line_info_->path_decision()->obstacles().Items(), init_point_, reference_line_info_->ReachedDestination());
 
   if (!st_graph.Search(speed_data).ok()) {
     AERROR << "failed to search graph with dynamic programming.";

@@ -42,7 +42,7 @@ LonController::LonController() : name_(ControlConf_ControllerType_Name(ControlCo
     time_t rawtime;
     char name_buffer[80];
     std::time(&rawtime);
-    strftime(name_buffer, 80, "speed_log__%F_%H%M%S.csv", localtime(&rawtime));
+    strftime(name_buffer, 80, "control_csv/speed_log__%F_%H%M%S.csv", localtime(&rawtime));
     speed_log_file_ = fopen(name_buffer, "w");
     if (speed_log_file_ == nullptr) {
       AERROR << "Fail to open file:" << name_buffer;

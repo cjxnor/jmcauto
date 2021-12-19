@@ -37,12 +37,15 @@ int main(int argc, char ** argv)
 
     if(transdata.Transdata_init() < 0)
     {
-        cout <<"init error !" << endl;
+        //cout <<"init error !" << endl;
+	ROS_ERROR("transdata init error.\n");
         return -1;
     }
+    cout << "start rtsp_cam." << endl;
     //std::thread t1(Reci_Deal);
     while(ros::ok())
-    {
+    {   
+        auto time = ros::Time::now();
         //接收图像并显示
         ready_flag=transdata.Transdata_Recdata();
 
@@ -56,6 +59,7 @@ int main(int argc, char ** argv)
 //	waitKey(10);
 	    ready_flag=-1;
             msg = cv_bridge::CvImage(std_msgs::Header(), "bgr8", transdata.image_test).toImageMsg();
+            msg->header.stamp = time;
             pub.publish(msg);
             //cout << " send image " << count << endl;
             count ++;
@@ -69,3 +73,4 @@ int main(int argc, char ** argv)
     //t1.join();
     return 0;
 }
+

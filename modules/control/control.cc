@@ -470,7 +470,9 @@ void Control::CheckRadarDistance(double & Radar_speed){
             tte_radar_.debug_apafrontdistanceinfo_458().apafr_distance() <= FLAGS_safe_distance_level_2 ||
             tte_radar_.debug_apafrontdistanceinfo_458().apafl_distance() <= FLAGS_safe_distance_level_2 ||
             tte_radar_.debug_apafrontdistanceinfo_458().apafls_distance()*100 <= FLAGS_safe_distance_level_0 ||
-            tte_radar_.debug_apafrontdistanceinfo_458().apafrs_distance()*100 <= FLAGS_safe_distance_level_0){
+            tte_radar_.debug_apafrontdistanceinfo_458().apafrs_distance()*100 <= FLAGS_safe_distance_level_0 ||
+            tte_radar_.debug_apareardistanceinfo_457().aparls_distance()*100 <= FLAGS_safe_distance_level_0 ||
+            tte_radar_.debug_apareardistanceinfo_457().aparrs_distance()*100 <= FLAGS_safe_distance_level_0){
               estop_ = true ;    
               ADEBUG << "Estop from tte radar,drive." ;   
             //s is m ,no s is cm

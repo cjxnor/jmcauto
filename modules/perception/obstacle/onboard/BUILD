@@ -152,12 +152,16 @@ cc_library(
         "//modules/perception/obstacle/camera/converter",
         "//modules/perception/obstacle/camera/detector/yolo_camera_detector:jmc_caffe_detector",
         "//modules/perception/obstacle/camera/dummy",
+        "//modules/perception/obstacle/camera/filter",
+        "//modules/perception/obstacle/camera/tracker",
+        "//modules/perception/obstacle/camera/tracker:jmc_camera_tracker",
         "//modules/perception/obstacle/camera/transformer",
         "//modules/perception/onboard",
         "//modules/perception/traffic_light/util",
         "@eigen",
         "@opencv2//:core",
         "@ros//:ros_common",
+        "//modules/perception/obstacle/camera/detector/yolo_camera_detector:jmc_avm_ps_det",
     ],
 )
 

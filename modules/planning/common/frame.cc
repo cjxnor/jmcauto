@@ -208,6 +208,9 @@ bool Frame::FindParkingRerouting() {
       auto next_lane_id = lane->lane().successor_id(0);
       auto next_lane = hdmap_->GetLaneById(next_lane_id);
       while(next_lane->total_length() < 20){
+        //解决出core问题
+        next_lanes_num = next_lane->lane().successor_id_size();
+        if(next_lanes_num == 0) break;
         next_lane_id = next_lane->lane().successor_id(0);
         next_lane = hdmap_->GetLaneById(next_lane_id);
       }

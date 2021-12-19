@@ -169,7 +169,7 @@ bool Destination::SetParkingSpotStopFence(
       // distance by config to set stop fence
       stop_line_s = 
 //target_s + stop_distance_to_target;
-          adc_front_edge_s + 0.01;
+          adc_front_edge_s + 1;
       if (std::abs(vehicle_state.linear_velocity()) <
           static_linear_velocity_epsilon) {
         stop_line_s = target_s + stop_distance_to_target;
@@ -237,7 +237,7 @@ bool Destination::CheckADCStop(const Frame& frame) {
 
 bool Destination::CheckParkingValid(Frame *const frame)
 {
-  return true;
+//  return true;
 //  const auto &reference_line_info = frame.reference_line_info().front();
   if(frame->local_view().pad_msg->appmode() == 4){
 //    count_ = 0;

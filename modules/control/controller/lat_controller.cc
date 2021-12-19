@@ -54,7 +54,7 @@ LatController::LatController() : name_("LQR-based Lateral Controller") {
   time_t raw_time;
   char name_buffer[80];
   std::time(&raw_time);
-  strftime(name_buffer, 80, "steer_log_%F_%H%M%S.csv",
+  strftime(name_buffer, 80, "control_csv/steer_log_%F_%H%M%S.csv",
            localtime(&raw_time));
   steer_log_file_ = fopen(name_buffer,"w");
   if (steer_log_file_ == nullptr)

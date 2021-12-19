@@ -27,7 +27,7 @@ bool FlatCameraTransformer::Transform(
 
   // Center in Camera Space and Derived Center in Ego Car Space
   std::vector<std::pair<Eigen::Vector3f, Eigen::Vector3f>> centers;
-
+  Eigen::Vector3f camera_yaw;
   for (auto obj_ptr : *objects) {
     // Get flat 2D distance in meter
     float d = obj_ptr->distance;
@@ -39,7 +39,7 @@ bool FlatCameraTransformer::Transform(
     Eigen::Vector3f direction = obj_ptr->direction;
     Eigen::Vector4f center_v(center.x(), center.y(), center.z(), 0.0f);
     Eigen::Vector4f direction_v(direction.x(), direction.y(), direction.z(), 0.0f);
-
+    //ADEBUG<<"ZZZ:"<<center_v.z();
     center_v = camera2car_ * center_v;
     direction_v = camera2car_ * direction_v;
 
@@ -51,18 +51,9 @@ bool FlatCameraTransformer::Transform(
     obj_ptr->center.x() = center_v.x() + camera2car_(0,3);
     obj_ptr->center.y() = center_v.y() + camera2car_(1,3);
     obj_ptr->center.z() = center_v.z() + camera2car_(2,3);
+    //ADEBUG<<"XXX:"<<center_v.z()<<"YYY:"<<camera2car_(2,3)<<"X+Y:"<<obj_ptr->center.z();
     obj_ptr->direction = direction_v.head(3);
 
-    // Orientation
-    // Camera space
-    //float theta = obj_ptr->theta;
-    //Eigen::Vector4f dir(cos(theta), 0.0f, -sin(theta), 0.0f);
-    //Eigen::Vector4f dir(cos(theta), sin(theta), 0.0f, 0.0f);
-    //Eigen::Vector4f dir(0.0f, 1.0f, 0.0f, 0.0f);
-
-    // Ego car space
-    //dir = camera2car_ * dir;
-    //obj_ptr->direction = dir.head(3);
     obj_ptr->theta = atan2(direction_v[1], direction_v[0]);
 
     /*if (HaveHighConfidence(obj_ptr)) {

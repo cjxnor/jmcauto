@@ -46,7 +46,7 @@ class GriddedPathTimeGraph {
   GriddedPathTimeGraph(const StGraphData& st_graph_data,
                        const DpStSpeedConfig& dp_config,
                        const std::vector<const Obstacle*>& obstacles,
-                       const common::TrajectoryPoint& init_point);
+                       const common::TrajectoryPoint& init_point, bool reacheddestination);
 
   common::Status Search(SpeedData* const speed_data);
 
@@ -118,6 +118,7 @@ class GriddedPathTimeGraph {
 
   double max_acceleration_ = 0.0;
   double max_deceleration_ = 0.0;
+  bool reached_destination_ = false;
 
   // cost_table_[t][s]
   // row: s, col: t --- NOTICE: Please do NOT change.

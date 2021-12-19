@@ -39,6 +39,7 @@ DECLARE_string(pointcloud_fusion_topic);
 DECLARE_string(vlp16_pointcloud_topic);
 DECLARE_string(prediction_topic);
 DECLARE_string(perception_obstacle_topic);
+DECLARE_string(perception_roundview_obstacle_topic);
 DECLARE_string(drive_event_topic);
 DECLARE_string(traffic_light_detection_topic);
 DECLARE_string(perception_lane_mask_segmentation_topic);

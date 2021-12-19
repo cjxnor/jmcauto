@@ -70,14 +70,15 @@ bool CheckOverlapOnDpStGraph(const std::vector<const STBoundary*>& boundaries,
 GriddedPathTimeGraph::GriddedPathTimeGraph(
     const StGraphData& st_graph_data, const DpStSpeedConfig& dp_config,
     const std::vector<const Obstacle*>& obstacles,
-    const common::TrajectoryPoint& init_point)
+    const common::TrajectoryPoint& init_point, bool reacheddestination)
     : st_graph_data_(st_graph_data),
       gridded_path_time_graph_config_(dp_config),
       obstacles_(obstacles),
       init_point_(init_point),
       dp_st_cost_(dp_config, st_graph_data_.total_time_by_conf(),
                   st_graph_data_.path_length(), obstacles,
-                  st_graph_data_.st_drivable_boundary(), init_point_) {
+                  st_graph_data_.st_drivable_boundary(), init_point_),
+                 reached_destination_(reacheddestination) {
   total_length_t_ = st_graph_data_.total_time_by_conf();
   unit_t_ = gridded_path_time_graph_config_.unit_t();
   total_length_s_ = st_graph_data_.path_length();
@@ -96,6 +97,21 @@ GriddedPathTimeGraph::GriddedPathTimeGraph(
 
 Status GriddedPathTimeGraph::Search(SpeedData* const speed_data) {
   static constexpr double kBounadryEpsilon = 1e-2;
+
+  if(reached_destination_){
+//  if(false){
+      dimension_t_ = static_cast<uint32_t>(std::ceil(
+                         total_length_t_ / static_cast<double>(unit_t_))) +
+                     1;
+      std::vector<SpeedPoint> speed_profile;
+      double t = 0.0;
+      for (uint32_t i = 0; i < dimension_t_; ++i, t += unit_t_) {
+        speed_profile.push_back(PointFactory::ToSpeedPoint(0, t));
+      }
+      *speed_data = SpeedData(speed_profile);
+      return Status::OK();
+  }
+
   for (const auto& boundary : st_graph_data_.st_boundaries()) {
     // KeepClear obstacles not considered in Dp St decision
     if (boundary->boundary_type() == STBoundary::BoundaryType::KEEP_CLEAR) {
