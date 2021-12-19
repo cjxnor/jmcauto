@@ -1,8 +1,10 @@
 import React from "react";
 import { inject, observer } from "mobx-react";
 import classNames from "classnames";
+//import Meters from "store";
 
 import WS from "store/websocket";
+
 
 class CommandGroup extends React.Component {
     render() {
@@ -72,8 +74,15 @@ export default class QuickStarter extends React.Component {
 
         this.auto = {
             "Start Auto": () => {
-                WS.changeDrivingMode("COMPLETE_AUTO_DRIVE");
-                this.speechSynthesis('Start Auto');
+//             console.log(world.autoDrivingCar.disengageTypegear);
+  //              if (world.autoDrivingCar.disengageTypegear !== "GEAR_REVERS"){
+  //                  alert("Please put gear to R!");
+  //              } else{
+  //                  WS.changeDrivingMode("COMPLETE_AUTO_DRIVE");
+  //                  this.speechSynthesis('Start Auto');
+  //              }
+            WS.changeDrivingMode("COMPLETE_AUTO_DRIVE");
+            this.speechSynthesis('Start Auto');
             },
         };
 
