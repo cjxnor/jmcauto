@@ -335,7 +335,7 @@ void Planning::CheckParkingSpace(){
        double distance = ((slot.polygon_v().point(0).x() - localization_.pose().position().x())*(slot.polygon_v().point(0).x() - localization_.pose().position().x()))
                        + ((slot.polygon_v().point(0).y() - localization_.pose().position().y())*(slot.polygon_v().point(0).y() - localization_.pose().position().y()));
        ADEBUG << "PARKINGNOID Distance:" << distance;
-       if(distance > 100){
+       if(distance > 60){
          parking_position_ = -1;
          break;
        }
@@ -382,7 +382,7 @@ void Planning::CheckParkingSpace(){
       double distance = ((Slot.polygon_v().point(0).x() - localization_.pose().position().x())*(Slot.polygon_v().point(0).x() - localization_.pose().position().x()))
                         + ((Slot.polygon_v().point(0).y() - localization_.pose().position().y())*(Slot.polygon_v().point(0).y() - localization_.pose().position().y()));
       ADEBUG << "PARKING Distance:" << distance;
-      if(distance < 60){
+      if(distance <= 60){
         //滤除弯道车位
         const hdmap::HDMap* hdmap = hdmap::HDMapUtil::BaseMapPtr();
         char *data_ptr;
@@ -399,11 +399,11 @@ void Planning::CheckParkingSpace(){
         hdmap::Id id;
         id.set_id(road_id[1]);
         auto target_parking_road_ptr = hdmap->GetRoadById(id);
-        if(target_parking_road_ptr != nullptr && target_parking_road_ptr->sections()[0].lane_id_size() == 1){
-          ADEBUG << "The Parking on the turn lane";
-          local_view_.parkingspace_id = "";
-          return;
-        }
+       // if(target_parking_road_ptr != nullptr && target_parking_road_ptr->sections()[0].lane_id_size() == 1){
+       //   ADEBUG << "The Parking on the turn lane";
+       //   local_view_.parkingspace_id = "";
+       //   return;
+       // }
         ADEBUG << "NOID Parking Id: " << Slot.id_v().id();
         local_view_.parkingspace_id = Slot.id_v().id();
         parking_position_ = Slot.polygon_v().point(0).x();

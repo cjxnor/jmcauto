@@ -548,8 +548,8 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
 //         ADEBUG << p.DebugString();
 //         }
 
-      const uint32_t num = frame_->SequenceNum();
-      FrameHistory::Instance()->Add(num, std::move(frame_));
+        const uint32_t num = frame_->SequenceNum();
+        FrameHistory::Instance()->Add(num, std::move(frame_));
       ADEBUG << "Mode Change";
       return;
     }
