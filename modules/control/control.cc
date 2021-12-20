@@ -138,6 +138,8 @@ void Control::OnTimer(const ros::TimerEvent &)
      ADEBUG << "To Pause" ;
      status = CheckInput();
      control_command.set_speed(chassis_.speed_mps()-0.2);
+     control_command.set_pam_esp_stop_distance(100) ;
+
      if (control_command.speed() < 0)
      {
        control_command.set_speed(0) ;
@@ -259,13 +261,13 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
     AINFO << estop_reason_ ;
     }
     control_command->set_speed(chassis_.speed_mps()-0.2);
-    control_command.set_pam_esp_stop_distance(100);
-     if (control_command.speed() < 0)
+    control_command->set_pam_esp_stop_distance(100);
+     if (control_command->speed() < 0)
      {
-       control_command.set_speed(0) ;
-       control_command.set_pam_esp_stop_distance(0) ;
-     }
-     control_command.set_gear_location(chassis_.gear_location());
+       control_command->set_speed(0) ;
+       control_command->set_pam_esp_stop_distance(0) ;
+	     }
+   control_command->set_gear_location(chassis_.gear_location());
     ADEBUG << "ESTOP pause num " << pause_num ;
    if(pause_num == 0){
     control_command->set_steering_angle(chassis_.steering_percentage());
