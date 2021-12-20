@@ -313,7 +313,12 @@ Status LonController::ComputeControlCommand(
   //APA接口接收目标速度指令单位为km/h，目标距离指令为cm
   //发送目标速度和目标距离的指令在control.cc文件
   cmd->set_speed(speed_cmd * 3.6);
-  cmd->set_pam_esp_stop_distance( std::fabs(debug->path_remain()) * 100 );
+  double pam_distance_diff = std::fabs(debug->path_remain()) * 100 -last_pam_distance ;
+  pam_distance_diff = common::math::Clamp(pam_distance_diff,-100.0,100.0) ;
+  double pam_distance = last_pam_distance + pam_distance_diff ;
+  cmd->set_pam_esp_stop_distance(pam_distance);
+  ADEBUG << "pam_distance_diff" << pam_distance_diff ;
+  last_pam_distance = cmd->pam_esp_stop_distance() ;
   AINFO << "PPPPlanning speed is :" << debug->speed_reference();
   AINFO << "speed command is :" << speed_cmd;
   AINFO << "Distance command" << cmd->pam_esp_stop_distance();

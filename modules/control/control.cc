@@ -131,33 +131,30 @@ void Control::OnTimer(const ros::TimerEvent &)
   Status status ;
   if(!pause_status)
   {
-    pause_num = 0 ;
+    //pause_num = 0 ;
     pause_status = false ;
     status = ProduceControlCommand(&control_command);
   } else{
      ADEBUG << "To Pause" ;
      status = CheckInput();
      control_command.set_speed(chassis_.speed_mps()-0.2);
-
+     if (control_command.speed() < 0)
+     {
+       control_command.set_speed(0) ;
+       control_command.set_pam_esp_stop_distance(0) ;
+     }
+     control_command.set_pam_esp_stop_distance(control_command.pam_esp_stop_distance()/2);
+     control_command.set_gear_location(chassis_.gear_location());
+     ADEBUG << "pause_num " << pause_num ;
      if(pause_num == 0)
      {
         control_command.set_steering_angle(chassis_.steering_percentage());
      }else{
         control_command.set_steering_angle(last_steering_angle_command);  
      }
-
-     control_command.set_pam_esp_stop_distance(100);
-     control_command.set_gear_location(chassis_.gear_location());
-
-     if (control_command.speed() < 0)
-     {
-       control_command.set_speed(0) ;
-       control_command.set_pam_esp_stop_distance(0) ;
-     }
-
      last_steering_angle_command = control_command.steering_angle();
      ++pause_num ;
-     ADEBUG << "pause_num " << pause_num ;
+    
   }
     AERROR_IF(!status.ok()) << "Failed to produce control command:"
                           << status.error_message();
@@ -186,10 +183,11 @@ void Control::OnTimer(const ros::TimerEvent &)
     {
      ADEBUG << "First turning";
        control_command.set_speed(0.1);
-      //control_command.set_pam_esp_stop_distance(0);
+      control_command.set_pam_esp_stop_distance(100);
     }
     AINFO << "The send_speed is: " << control_command.speed();
     AINFO << "The send_distance is: " << control_command.pam_esp_stop_distance();
+    AINFO << "The send_ is: " << control_command.steering_angle();
     //last_chassis_steering_angle = control_command.steering_angle() ;
     SendCmd(&control_command);
 }
@@ -224,11 +222,9 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
             jmc_auto::common::EngageAdvice::READY_TO_ENGAGE);
       }
   }
-  double Radar_speed = 0.0;
+
+   double Radar_speed = 0.0;
    CheckRadarDistance(Radar_speed);
-   if (Radar_speed){
-      control_command -> set_speed(Radar_speed);
-   }
   // check estop,if planning set estop, then no control process triggered
   estop_ = FLAGS_enable_persistent_estop ?
     estop_ || trajectory_.estop().is_estop() : trajectory_.estop().is_estop();
@@ -263,8 +259,15 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
     estop_reason_ = "estop from planning";
     AINFO << estop_reason_ ;
     }
-    control_command->set_speed(0);
-    control_command->set_pam_esp_stop_distance(0);
+    control_command->set_speed(chassis_.speed_mps()-0.2);
+     if (control_command.speed() < 0)
+     {
+       control_command.set_speed(0) ;
+       control_command.set_pam_esp_stop_distance(0) ;
+     }
+     control_command.set_pam_esp_stop_distance(control_command.pam_esp_stop_distance()/2);
+     control_command.set_gear_location(chassis_.gear_location());
+    ADEBUG << "ESTOP pause num " << pause_num ;
    if(pause_num == 0){
     control_command->set_steering_angle(chassis_.steering_percentage());
     }else{
@@ -427,7 +430,7 @@ void Control::CheckRadarDistance(double & Radar_speed){
             ||tte_radar_.debug_apareardistanceinfo_457().aparlm_distance() <= 150 
             ||tte_radar_.debug_apareardistanceinfo_457().aparr_distance() <= 150 
             ||tte_radar_.debug_apareardistanceinfo_457().aparl_distance() <= 150){
-              Radar_speed = 0.5;
+              Radar_speed = 0.25;
               ADEBUG << "slow down from tte radar,parking reverse" ;   
               PrintfRadarDistance();
             }
