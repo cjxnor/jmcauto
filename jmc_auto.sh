@@ -522,6 +522,9 @@ function main() {
       DEFINES="${DEFINES} --cxxopt=-DUSE_CAFFE_GPU"
       jmc_auto_build_opt $@
       ;;
+    release)
+        release 1
+      ;;
     build_fe)
       build_fe
       ;;
