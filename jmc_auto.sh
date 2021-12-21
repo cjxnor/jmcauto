@@ -18,6 +18,11 @@ function jmc_auto_check_system_config() {
 #    exit 0
 #  fi
 
+  # check global filee
+  if [ ! -e "/jmcauto/modules/common/data/global_flagfile.txt" ]; then
+    cp /jmcauto/modules/common/data/global_flagfile /jmcauto/modules/common/data/global_flagfile.txt
+  fi
+
 
   # check operating system
   OP_SYSTEM=$(uname -s)
