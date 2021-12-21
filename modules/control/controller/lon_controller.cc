@@ -42,7 +42,7 @@ LonController::LonController() : name_(ControlConf_ControllerType_Name(ControlCo
     time_t rawtime;
     char name_buffer[80];
     std::time(&rawtime);
-    strftime(name_buffer, 80, "control_csv/speed_log__%F_%H%M%S.csv", localtime(&rawtime));
+    strftime(name_buffer, 80, "speed_log__%F_%H%M%S.csv", localtime(&rawtime));
     speed_log_file_ = fopen(name_buffer, "w");
     if (speed_log_file_ == nullptr) {
       AERROR << "Fail to open file:" << name_buffer;
@@ -275,14 +275,14 @@ Status LonController::ComputeControlCommand(
   if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE && (!debug->is_full_stop())) {
     if(chassis->speed_mps() == 0)
       {
-        speed_cmd = common::math::Clamp(speed_cmd,0.1,3.0);
+        speed_cmd = common::math::Clamp(speed_cmd,0.3,3.0);
       } else {
         speed_cmd = common::math::Clamp(speed_cmd,0.1,3.0);
       }
   } else if(trajectory_message_->gear() == canbus::Chassis::GEAR_DRIVE &&(!debug->is_full_stop())){
     if(chassis->speed_mps() == 0)
       {
-        speed_cmd = common::math::Clamp(speed_cmd,0.1,3.0);
+        speed_cmd = common::math::Clamp(speed_cmd,0.35,3.0);
       } else {
         speed_cmd = common::math::Clamp(speed_cmd,0.1,3.0);
       }

@@ -226,7 +226,7 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
   }
   double Radar_speed = 0.0;
    CheckRadarDistance(Radar_speed);
-   if (Radar_speed){
+   if (!Radar_speed){
       control_command -> set_speed(Radar_speed);
    }
   // check estop,if planning set estop, then no control process triggered
@@ -415,7 +415,7 @@ void Control::SendCmd(ControlCommand *control_command) {
 
 void Control::Stop() {}
 
-void Control::CheckRadarDistance(double & Radar_speed){
+void Control::CheckRadarDistance(double Radar_speed){
     if (!(tte_radar_.has_debug_apareardistanceinfo_457()||tte_radar_.has_debug_apafrontdistanceinfo_458())){
       ADEBUG << "No tte_radar data!!!";
       return ;
@@ -470,9 +470,7 @@ void Control::CheckRadarDistance(double & Radar_speed){
             tte_radar_.debug_apafrontdistanceinfo_458().apafr_distance() <= FLAGS_safe_distance_level_2 ||
             tte_radar_.debug_apafrontdistanceinfo_458().apafl_distance() <= FLAGS_safe_distance_level_2 ||
             tte_radar_.debug_apafrontdistanceinfo_458().apafls_distance()*100 <= FLAGS_safe_distance_level_0 ||
-            tte_radar_.debug_apafrontdistanceinfo_458().apafrs_distance()*100 <= FLAGS_safe_distance_level_0 ||
-            tte_radar_.debug_apareardistanceinfo_457().aparls_distance()*100 <= FLAGS_safe_distance_level_0 ||
-            tte_radar_.debug_apareardistanceinfo_457().aparrs_distance()*100 <= FLAGS_safe_distance_level_0){
+            tte_radar_.debug_apafrontdistanceinfo_458().apafrs_distance()*100 <= FLAGS_safe_distance_level_0){
               estop_ = true ;    
               ADEBUG << "Estop from tte radar,drive." ;   
             //s is m ,no s is cm
