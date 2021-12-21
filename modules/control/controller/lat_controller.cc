@@ -391,10 +391,10 @@ Status LatController::ComputeControlCommand(
 	
         //TODO:横向误差PID补偿
         double lateral_error_angle_compensate = 0.0 ;
-        if (debug->curvature()>0 )
-        {
-          feedforward_coeff = 0.9 ;
-        }
+       // if (debug->curvature()>0 )
+       // {
+       //   feedforward_coeff = 0.9 ;
+       // }
 	ADEBUG << "feedforward_coeff " << feedforward_coeff << " , " << feedforward_coeff * steer_angle_feedforward ;  
         steering_angle = steering_angle_feedback + feedforward_coeff * steering_angle_feedforward + lateral_error_angle_compensate ;
 //	if(vehicle_state->gear() == canbus::Chassis::GEAR_DRIVE)
