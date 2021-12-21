@@ -108,4 +108,4 @@ modules/tools/ota/vehicle_info.pb.txt
 modules/perception/obstacle/camera/detector/yolo_camera_detector/jmc_model
 
 #global_file
-modules/common/data/global_flagfile.txt 
+modules/common/data/global_flagfile.txt
