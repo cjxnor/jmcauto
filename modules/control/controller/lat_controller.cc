@@ -337,7 +337,7 @@ Status LatController::ComputeControlCommand(
           matrix_a_coeff_(0,2) = 1.0 ;
         }else
         {
-	 matrix_r_(0,0) = 0.1 ;
+	        matrix_r_(0,0) = 0.1 ;
           matrix_a_(0,1) = 1.0 ;
           matrix_a_coeff_(0,2) = 0.0 ;
           preview_window_ = 2000;
@@ -345,9 +345,9 @@ Status LatController::ComputeControlCommand(
           cr_ = control_conf_->lat_controller_conf().cr();
           matrix_q_(0,0) = 0.0 ;
           matrix_q_(1,1) = 0.0 ;
-	  matrix_q_(2,2) = 25.0 ;
-	  matrix_q_(3,3) = 0.0 ;
-         feedforward_coeff = 0 ; 
+	        matrix_q_(2,2) = 25.0 ;
+	        matrix_q_(3,3) = 0.0 ;
+          feedforward_coeff = 0 ; 
           ADEBUG << "Q(0,0) " << matrix_q_(0, 0) ;
         }
       
@@ -388,60 +388,28 @@ Status LatController::ComputeControlCommand(
                                 * steer_transmission_ratio_ * rad_to_deg ;
         ADEBUG << "steering_angle_feedback " << steering_angle_feedback ;    
         steering_angle_feedforward = ComputeFeedForward(debug);
-	
-        //TODO:横向误差PID补偿
-        double lateral_error_angle_compensate = 0.0 ;
        // if (debug->curvature()>0 )
        // {
        //   feedforward_coeff = 0.9 ;
        // }
-	ADEBUG << "feedforward_coeff " << feedforward_coeff << " , " << feedforward_coeff * steer_angle_feedforward ;  
-        steering_angle = steering_angle_feedback + feedforward_coeff * steering_angle_feedforward + lateral_error_angle_compensate ;
-//	if(vehicle_state->gear() == canbus::Chassis::GEAR_DRIVE)
-//	{
-	  // steering_angle = 482.0 ;
-//	}      
-
- // TODO:判断切换档位次数
-       /*
-        ADEBUG << "gear_change_num1 " << gear_change_num ;
-        if (planning_published_trajectory->gear() != preGear)
-        {
-          ++gear_change_num ;
-          ADEBUG << "gear_change_num2" << gear_change_num ;
-        }
-        ADEBUG << "gear_change_num3 " << gear_change_num ;
-        
-        if(gear_change_num == 1 && vehicle_state->gear() ==canbus::Chassis::GEAR_REVERSE)
-        {
- 	        if(debug->curvature() < 0)
-           {
-	//            steering_angle =-482.0 ;
-              ADEBUG << "first R" ;
-           }
-        }
-        */
+	      ADEBUG << "feedforward_coeff " << feedforward_coeff << " , " << feedforward_coeff * steer_angle_feedforward ;  
+        steering_angle = steering_angle_feedback + feedforward_coeff * steering_angle_feedforward  ;
+    
         ComputeSteeringAngle(steering_angle) ;
         preGear = planning_published_trajectory->gear() ;
         //cmd->set_steering_angle(steering_angle) ;
     }else if(debug->is_summon_mode())
     {
-      ADEBUG << "SUMMON MODE" ;
-      //将轨迹点转化到质心
-//	preview_window_ = 60 ;
-//        trajectory_analyzer_.TrajectoryTransformToCOM(lr_);
-        //Q矩阵
-          //读取参数
-          matrix_a_(0,1) = 1.0 ;
-          matrix_a_coeff_(0,2) = 0.0 ;
-          cf_ = control_conf_->lat_controller_conf().cf();
-          cr_ = control_conf_->lat_controller_conf().cr();
-          matrix_q_(0,0) = 1.0 ;
-          matrix_q_(1,1) = 0.0 ;
-	        matrix_q_(2,2) = 2.0 ;
-	        matrix_q_(3,3) = 0.0 ;
-          ADEBUG << "Q(0,0) " << matrix_q_(0, 0) ;
-      
+        ADEBUG << "SUMMON MODE" ;
+        matrix_a_(0,1) = 1.0 ;
+        matrix_a_coeff_(0,2) = 0.0 ;
+        cf_ = control_conf_->lat_controller_conf().cf();
+        cr_ = control_conf_->lat_controller_conf().cr();
+        matrix_q_(0,0) = 1.0 ;
+        matrix_q_(1,1) = 0.0 ;
+	      matrix_q_(2,2) = 2.0 ;
+	      matrix_q_(3,3) = 0.0 ;
+        ADEBUG << "Q(0,0) " << matrix_q_(0, 0) ;
         //更新A
         matrix_a_(1, 2) = (cf_ + cr_) / mass_;
         matrix_a_(3, 2) = (lf_ * cf_ - lr_ * cr_) / iz_;
@@ -595,27 +563,13 @@ Status LatController::Reset() {
 //更新状态矩阵
 void LatController::UpdateState(SimpleLateralDebug *debug) {
   auto vehicle_state = VehicleStateProvider::instance();
-//  if ( debug->is_summon_mode())
-//  {
-//     const auto &com = vehicle_state->ComputeCOMPosition(lr_);
-//     vehicle_x = com.x() ;
-//     vehicle_y = com.y() ;
-//     ComputeLateralErrors(vehicle_x,vehicle_y,
-//                         driving_orientation,
-//                         vehicle_state->linear_velocity(),
-//                         vehicle_state->angular_velocity(),
-//                         vehicle_state->linear_acceleration(),
-//                         trajectory_analyzer_, debug);
-//  }else
-//  {
     ComputeLateralErrors(vehicle_state->x(),vehicle_state->y(),
                          driving_orientation,
                          vehicle_state->linear_velocity(),
                          vehicle_state->angular_velocity(),
                          vehicle_state->linear_acceleration(),
                          trajectory_analyzer_, debug);
-//  }
-  // Reverse heading error if vehicle is going in reverse
+
     if (vehicle_state->gear() ==
         canbus::Chassis::GEAR_REVERSE) {
      debug->set_heading_error(-debug->heading_error());
@@ -639,8 +593,9 @@ void LatController::UpdateMatrix() {
    double v = 0.0 ;
     if (VehicleStateProvider::instance()->gear() ==
       canbus::Chassis::GEAR_REVERSE) {
-    v = std::min(-VehicleStateProvider::instance()->linear_velocity(),
-                 -minimum_speed_protection_);
+    //v = std::min(-VehicleStateProvider::instance()->linear_velocity(),
+    //             -minimum_speed_protection_);
+    v = -0.5 ;   
     ADEBUG << "UpdateMatrix v= " << v ;
     matrix_a_(0, 2) = matrix_a_coeff_(0, 2) * v;
   } else {
@@ -669,16 +624,11 @@ void LatController::UpdateMatrixCompound() {
 
 double LatController::ComputeFeedForward(SimpleLateralDebug *debug) const {
   ADEBUG << "kappa_printf " << debug->curvature() ;
-  const double kv =
-      lr_ * mass_ / 2 / cf_ / wheelbase_ - lf_ * mass_ / 2 / cr_ / wheelbase_;
   double ref_curvature = debug->curvature() ;
   ref_curvature = common::math::Clamp(ref_curvature,-0.2,0.2); 
   // then change it from rad to %
-  const double v = VehicleStateProvider::instance()->linear_velocity();
+ // const double v = VehicleStateProvider::instance()->linear_velocity();
   double steer_angle_feedforwardterm = 0.0;
-  if (debug->is_parking_mode()||debug->is_summon_mode()) {
-    steer_angle_feedforwardterm =wheelbase_ * ref_curvature * rad_to_deg * steer_transmission_ratio_ ;
-  } else {
     steer_angle_feedforwardterm =wheelbase_ * ref_curvature * rad_to_deg * steer_transmission_ratio_ ;
     //(wheelbase_ * ref_curvature + kv * v * v * ref_curvature -
     //     matrix_k_(0, 2) *
@@ -686,7 +636,6 @@ double LatController::ComputeFeedForward(SimpleLateralDebug *debug) const {
     //          lf_ * mass_ * v * v * ref_curvature / 2 / cr_ / wheelbase_)) *
     //    rad_to_deg * steer_transmission_ratio_ ;
     
-  }
   ADEBUG << "steering_angle_feedforward " << steer_angle_feedforwardterm ;
   return steer_angle_feedforwardterm;
 }
