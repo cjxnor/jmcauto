@@ -232,7 +232,8 @@ function release() {
   CONFS=$(find modules/ -name "conf")
   DATAS=$(find modules/ -name "data")
   OTHER=("modules/tools"
-         "modules/perception/model")
+         "modules/perception/model"
+         "modules/perception/obstacle/camera/detector/yolo_camera_detector/jmc_model")
   rm -rf test/*
   for conf in $CONFS; do
     mkdir -p $JMCAUTO_RELEASE_DIR/$conf
@@ -264,6 +265,7 @@ function release() {
   #  warn_proprietary_sw
   #fi
   cp -r third_party/can_card_library/*/lib/* $LIB_DIR
+  cp -r third_party/avm/lib/* $LIB_DIR
   cp -r bazel-genfiles/external $LIB_DIR
   cp -r py_proto/modules $LIB_DIR
   if [ -e modules/perception/cuda_util/cmake_build/libcuda_util.so ]; then
