@@ -382,6 +382,7 @@ void Planning::CheckParkingSpace(){
       double distance = ((Slot.polygon_v().point(0).x() - localization_.pose().position().x())*(Slot.polygon_v().point(0).x() - localization_.pose().position().x()))
                         + ((Slot.polygon_v().point(0).y() - localization_.pose().position().y())*(Slot.polygon_v().point(0).y() - localization_.pose().position().y()));
       ADEBUG << "PARKING Distance:" << distance;
+      ADEBUG << "id:" << Slot.id_v().id();
       if(distance <= 60){
         //滤除弯道车位
         const hdmap::HDMap* hdmap = hdmap::HDMapUtil::BaseMapPtr();

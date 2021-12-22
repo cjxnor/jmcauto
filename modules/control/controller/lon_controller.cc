@@ -315,7 +315,10 @@ Status LonController::ComputeControlCommand(
   cmd->set_speed(speed_cmd * 3.6);
   /*新增距离限制，不允许距离突变**************/
   double pam_distance_diff = std::fabs(debug->path_remain()) * 100 -last_pam_distance ;
-  pam_distance_diff = common::math::Clamp(pam_distance_diff,-30.0,30.0) ;
+  pam_distance_diff = common::math::Clamp(pam_distance_diff,-150.0,150.0) ;
+/*  if( std::fabs(debug->path_remain()) < 70 && pam_distance_diff < 0 && last_pam_distance != 0){
+    pam_distance_diff = common::math::Clamp(pam_distance_diff, -8.0, 8.0);
+  }*/
   double pam_distance = last_pam_distance + pam_distance_diff ;
   /*距离突变限制end*************************/
   cmd->set_pam_esp_stop_distance(pam_distance);

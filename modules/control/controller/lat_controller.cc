@@ -317,7 +317,7 @@ Status LatController::ComputeControlCommand(
     if (planning_published_trajectory->decision().main_decision().has_parking())
     {
         ADEBUG << "Parking mode" ;
-        matrix_r_(0,0) = 0.1 ;
+        matrix_r_(0,0) = 0.05;
         //将轨迹点转化到质心
        // trajectory_analyzer_.TrajectoryTransformToCOM(lr_);
         //Q矩阵
