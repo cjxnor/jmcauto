@@ -271,14 +271,35 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
         obj->center.y() =obj->center.y()+(obj->length/2);
         obj->center.z() = obj->height/2;
       }
-      /*if(obj->upper_left.y()<490 && obj->type == PEDESTRIAN){
-        obj->center.y() = obj->center.y()- 0.035*(490-obj->upper_left.y());
-      }
-      if(obj->upper_left.y()<490 && obj->type == CAR){
-        obj->center.y() = obj->center.y()- 0.035*(490-obj->upper_left.y());
-      }*/
     
     }
+
+    int x_min = 0;
+    int y_min = 0;
+    int x_max = 0;
+    int y_max = 0;
+    for(size_t i = 0;i < objects.size();++i){
+      x_min = objects[i]-> upper_left.x();
+      y_min = objects[i]-> upper_left.y();
+      x_max = objects[i]-> lower_right.x();
+      y_max = objects[i]-> lower_right.y();
+      cv::rectangle(result_vis,cvPoint(x_min,y_min),cvPoint(x_max,y_max),cv::Scalar(0,255,255),1,1,0);
+      //cv::putText(result_vis,GetObjectName(objects[i]->type),cvPoint(x_min,y_min),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
+      //cv::putText(result_vis,std::to_string(objects[i]-> id),cvPoint(x_min,y_min),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
+      cv::putText(result_vis,"y:"+std::to_string(converter_->get_real_distance_y(i)),cvPoint(x_min,y_min),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
+      //cv::putText(result_vis,"x:"+std::to_string(converter_->get_real_distance_x(i)),cvPoint(x_min,y_max),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
+    }
+    if (result_vis.data != NULL){
+      //show the image
+	    ADEBUG << "start_image_show!";
+      cv::imshow("camera_obstacle_detector", result_vis);
+      // imshow之后必须有waitKey函数，否则显示窗内将一闪而过，不会驻留屏幕
+      cv::waitKey(1);
+    }
+    cv::string out_path;
+    out_path = "obtest/result_vis_"+std::to_string(count)+".jpg";
+    cv::imwrite(out_path,result_vis);
+
     RemoveObj(objects);
 
     transformer_->SetExtrinsics(camera_to_world_);
@@ -302,25 +323,7 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
   PERF_BLOCK_END("CameraProcessSubnode publish in DAG");
   ADEBUG << "camera process succ, there are " << (out_objs->objects).size()
          << " objects.";
-  //20210201 - Add Image Visualization
-  int x_min = 0;
-  int y_min = 0;
-  int x_max = 0;
-  int y_max = 0;
-  for(size_t i = 0;i < objects.size();++i){
-    x_min = objects[i]-> upper_left.x();
-    y_min = objects[i]-> upper_left.y();
-    x_max = objects[i]-> lower_right.x();
-    y_max = objects[i]-> lower_right.y();
-    cv::rectangle(result_vis,cvPoint(x_min,y_min),cvPoint(x_max,y_max),cv::Scalar(0,255,255),1,1,0);
-    //cv::putText(result_vis,GetObjectName(objects[i]->type),cvPoint(x_min,y_min),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
-    cv::putText(result_vis,std::to_string(objects[i]-> id),cvPoint(x_min,y_min),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
-    cv::putText(result_vis,"y:"+std::to_string(converter_->get_real_distance_y(i)),cvPoint(x_min,y_min),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
-    //cv::putText(result_vis,"x:"+std::to_string(converter_->get_real_distance_x(i)),cvPoint(x_min,y_max),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
-  }
-  cv::string out_path;
-  out_path = "test_result/result_vis_"+std::to_string(count)+".jpg";
-  cv::imwrite(out_path,result_vis);
+  
   //sensor_msgs::Image pub_msg;
   //MatToMessage(result_vis,&pub_msg);
   //AdapterManager::PublishImageShort(pub_msg);
