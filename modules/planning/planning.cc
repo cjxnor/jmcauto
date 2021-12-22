@@ -378,27 +378,29 @@ void Planning::CheckParkingSpace(){
 //    }
     if(parking_position_ < 0){
       auto size = valid_slots_.slotsum_size();
-      auto Slot = valid_slots_.slotsum(size - 1);
+      ADEBUG << "parking_space nums:" << size;
+      auto Slot = valid_slots_.slotsum(0);
       double distance = ((Slot.polygon_v().point(0).x() - localization_.pose().position().x())*(Slot.polygon_v().point(0).x() - localization_.pose().position().x()))
                         + ((Slot.polygon_v().point(0).y() - localization_.pose().position().y())*(Slot.polygon_v().point(0).y() - localization_.pose().position().y()));
       ADEBUG << "PARKING Distance:" << distance;
+      ADEBUG << "Id: " << Slot.id_v().id();
       if(distance <= 60){
         //滤除弯道车位
-        const hdmap::HDMap* hdmap = hdmap::HDMapUtil::BaseMapPtr();
-        char *data_ptr;
-        char *temp;
-        std::vector<std::string> road_id;
-        data_ptr = (char*)Slot.id_v().id().c_str();
-        const char * split = "_";
-        temp = strtok(data_ptr, split);
-        while (temp != NULL)
-        {
-          road_id.push_back(temp);
-          temp = strtok(NULL,split);
-        }
-        hdmap::Id id;
-        id.set_id(road_id[1]);
-        auto target_parking_road_ptr = hdmap->GetRoadById(id);
+       // const hdmap::HDMap* hdmap = hdmap::HDMapUtil::BaseMapPtr();
+       // char *data_ptr;
+       // char *temp;
+       // std::vector<std::string> road_id;
+       // data_ptr = (char*)Slot.id_v().id().c_str();
+       // const char * split = "_";
+       // temp = strtok(data_ptr, split);
+       // while (temp != NULL)
+       // {
+       //   road_id.push_back(temp);
+       //   temp = strtok(NULL,split);
+       //}
+       // hdmap::Id id;
+       // id.set_id(road_id[1]);
+       // auto target_parking_road_ptr = hdmap->GetRoadById(id);
        // if(target_parking_road_ptr != nullptr && target_parking_road_ptr->sections()[0].lane_id_size() == 1){
        //   ADEBUG << "The Parking on the turn lane";
        //   local_view_.parkingspace_id = "";

@@ -184,6 +184,10 @@ class Frame {
 
   void set_rerouting_status(bool type){ rerouting_status_ = type; }
 
+  const bool borrow_parking() const { return borrow_parking_; }
+
+  void set_borrow_parking(bool type){ borrow_parking_ = type; }
+
   const ParkingStatus parking_status() const { return parking_status_; }
 
   void set_parking_status(ParkingStatus type){ parking_status_ = type; }
@@ -220,6 +224,10 @@ class Frame {
   std::list<ReferenceLineInfo>* mutable_reference_line_infos() {
     return &reference_line_info_;
   }
+
+  void AddWayPoint(unsigned int index, const std::vector<std::string> &vec, routing::RoutingRequest &req);
+  bool IsSuccessorLaneInSequence(const hdmap::LaneInfoConstPtr &lane, const std::vector<std::string> &vec, unsigned int &next_lane_index);
+  void GetWayPointByStringId(std::string lane_id, routing::LaneWaypoint *way_point);
 
  private:
   common::Status InitFrameData();
@@ -265,6 +273,7 @@ class Frame {
   bool parking_out_ = false;
   bool rerouting_status_ = false;
   bool pad_rerouting_ = false;
+  bool borrow_parking_ = false; //借道泊入
 //  bool parking_start_collision_ = false;
   bool find_parking_rerouting_ = false;
   std::pair<int, bool> current_partitioned_;
