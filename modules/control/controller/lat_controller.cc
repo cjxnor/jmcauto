@@ -318,11 +318,9 @@ Status LatController::ComputeControlCommand(
     {
         ADEBUG << "Parking mode" ;
         matrix_r_(0,0) = 0.1 ;
-        //将轨迹点转化到质心
-       // trajectory_analyzer_.TrajectoryTransformToCOM(lr_);
+        double feedforward_coeff = 1.0;
         //Q矩阵
           //读取参数
-	double feedforward_coeff = 1.0;
         if(vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE)
         {
           cf_ = -control_conf_->lat_controller_conf().cf();
@@ -330,7 +328,6 @@ Status LatController::ComputeControlCommand(
           for (int i = 0; i < q_param_size ; i++)
           {
              matrix_q_(i,i) = control_conf_->lat_controller_conf().reverse_matrix_q(i) ;
-             ADEBUG << "Q(" << i << ") " << matrix_q_(i, i) ;
           }
 	 // feedforward_coeff = 0.872118;
           matrix_a_(0,1) = 0.0 ;
@@ -348,10 +345,21 @@ Status LatController::ComputeControlCommand(
 	  matrix_q_(2,2) = 25.0 ;
 	  matrix_q_(3,3) = 0.0 ;
          feedforward_coeff = 0 ; 
-          ADEBUG << "Q(0,0) " << matrix_q_(0, 0) ;
         }
       
-        //更新A
+       if(planning_published_trajectory->decision().main_decision().parking().status()==2)//一段  
+        {
+           feedforward_coeff = 1.0;
+           matrix_q_(0,0) = 0.9 ;
+           matrix_q_(2,2) = 1.81 ;
+           ADEBUG << "ONE PARKING TRAJECTORY";          
+        }
+     //更新A
+        for (int i = 0; i < q_param_size ; i++)
+        {
+             ADEBUG << "Q(" << i << ") " << matrix_q_(i, i) ;
+        }
+
         matrix_a_(1, 2) = (cf_ + cr_) / mass_;
         matrix_a_(3, 2) = (lf_ * cf_ - lr_ * cr_) / iz_;
         matrix_a_coeff_(1, 1) = -(cf_ + cr_) / mass_;
