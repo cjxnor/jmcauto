@@ -42,7 +42,7 @@ LonController::LonController() : name_(ControlConf_ControllerType_Name(ControlCo
     time_t rawtime;
     char name_buffer[80];
     std::time(&rawtime);
-    strftime(name_buffer, 80, "control_csv/speed_log__%F_%H%M%S.csv", localtime(&rawtime));
+    strftime(name_buffer, 80, "speed_log__%F_%H%M%S.csv", localtime(&rawtime));
     speed_log_file_ = fopen(name_buffer, "w");
     if (speed_log_file_ == nullptr) {
       AERROR << "Fail to open file:" << name_buffer;
@@ -275,16 +275,16 @@ Status LonController::ComputeControlCommand(
   if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE && (!debug->is_full_stop())) {
     if(chassis->speed_mps() == 0)
       {
-        speed_cmd = common::math::Clamp(speed_cmd,0.1,3.0);
+        speed_cmd = common::math::Clamp(speed_cmd,0.15,3.0);
       } else {
-        speed_cmd = common::math::Clamp(speed_cmd,0.1,3.0);
+        speed_cmd = common::math::Clamp(speed_cmd,0.15,3.0);
       }
   } else if(trajectory_message_->gear() == canbus::Chassis::GEAR_DRIVE &&(!debug->is_full_stop())){
     if(chassis->speed_mps() == 0)
       {
-        speed_cmd = common::math::Clamp(speed_cmd,0.1,3.0);
+        speed_cmd = common::math::Clamp(speed_cmd,0.15,3.0);
       } else {
-        speed_cmd = common::math::Clamp(speed_cmd,0.1,3.0);
+        speed_cmd = common::math::Clamp(speed_cmd,0.15,3.0);
       }
   }
 
@@ -313,17 +313,7 @@ Status LonController::ComputeControlCommand(
   //APA接口接收目标速度指令单位为km/h，目标距离指令为cm
   //发送目标速度和目标距离的指令在control.cc文件
   cmd->set_speed(speed_cmd * 3.6);
-  /*新增距离限制，不允许距离突变**************/
-  double pam_distance_diff = std::fabs(debug->path_remain()) * 100 -last_pam_distance ;
-  pam_distance_diff = common::math::Clamp(pam_distance_diff,-150.0,150.0) ;
-/*  if( std::fabs(debug->path_remain()) < 70 && pam_distance_diff < 0 && last_pam_distance != 0){
-    pam_distance_diff = common::math::Clamp(pam_distance_diff, -8.0, 8.0);
-  }*/
-  double pam_distance = last_pam_distance + pam_distance_diff ;
-  /*距离突变限制end*************************/
-  cmd->set_pam_esp_stop_distance(pam_distance);
-  ADEBUG << "pam_distance_diff" << pam_distance_diff ;
-  last_pam_distance = cmd->pam_esp_stop_distance() ;
+  cmd->set_pam_esp_stop_distance( std::fabs(debug->path_remain()) * 100 );
   AINFO << "PPPPlanning speed is :" << debug->speed_reference();
   AINFO << "speed command is :" << speed_cmd;
   AINFO << "Distance command" << cmd->pam_esp_stop_distance();

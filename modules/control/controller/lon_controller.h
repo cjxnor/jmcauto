@@ -137,7 +137,6 @@ class LonController : public Controller {
   const ControlConf *control_conf_ = nullptr;
   double previous_station_error = 0.0 ;
   double previous_speed_cmd = 0.0 ;
-  double last_pam_distance = 0.0 ;
   // vehicle parameter
   common::VehicleParam vehicle_param_;
 };
