@@ -42,7 +42,7 @@ LonController::LonController() : name_(ControlConf_ControllerType_Name(ControlCo
     time_t rawtime;
     char name_buffer[80];
     std::time(&rawtime);
-    strftime(name_buffer, 80, "speed_log__%F_%H%M%S.csv", localtime(&rawtime));
+    strftime(name_buffer, 80, "control_csv/speed_log__%F_%H%M%S.csv", localtime(&rawtime));
     speed_log_file_ = fopen(name_buffer, "w");
     if (speed_log_file_ == nullptr) {
       AERROR << "Fail to open file:" << name_buffer;
@@ -240,7 +240,7 @@ Status LonController::ComputeControlCommand(
   ADEBUG << "speed_controller_input: "<< speed_controller_input;
 
   if (!trajectory_message_ -> decision().main_decision().has_parking() && !trajectory_message_ -> decision().main_decision().has_summon()){
-    double acc_k = 0.4;
+    double acc_k = 0;  //SN-2-F软件版本参数为0.4
     speed_controller_offset = speed_pid_controller_.Control(speed_controller_input, ts) - VehicleStateProvider::instance()->linear_acceleration() * acc_k;
   }
   AINFO << "speed_controller_offset = "<< speed_controller_offset;
@@ -277,14 +277,14 @@ Status LonController::ComputeControlCommand(
       {
         speed_cmd = common::math::Clamp(speed_cmd,0.15,3.0);
       } else {
-        speed_cmd = common::math::Clamp(speed_cmd,0.15,3.0);
+        speed_cmd = common::math::Clamp(speed_cmd,0.1,3.0);
       }
   } else if(trajectory_message_->gear() == canbus::Chassis::GEAR_DRIVE &&(!debug->is_full_stop())){
     if(chassis->speed_mps() == 0)
       {
         speed_cmd = common::math::Clamp(speed_cmd,0.15,3.0);
       } else {
-        speed_cmd = common::math::Clamp(speed_cmd,0.15,3.0);
+        speed_cmd = common::math::Clamp(speed_cmd,0.1,3.0);
       }
   }
 
