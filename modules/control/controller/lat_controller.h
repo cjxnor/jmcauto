@@ -109,7 +109,7 @@ class LatController : public Controller {
   
   void UpdateState(SimpleLateralDebug *debug);
 
-  void UpdateMatrix();
+  void UpdateMatrix(SimpleLateralDebug *debug);
 
   void UpdateMatrixCompound();
 
