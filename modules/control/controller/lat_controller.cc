@@ -349,9 +349,10 @@ Status LatController::ComputeControlCommand(
       
        if(planning_published_trajectory->decision().main_decision().parking().status()==2)//一段  
         {
+           preview_window_ = 130 ;//越大月航向偏右
            feedforward_coeff = 1.0;
-           matrix_q_(0,0) = 0.9 ;
-           matrix_q_(2,2) = 1.81 ;
+           matrix_q_(0,0) = 0.5 ;//越大航向越偏左
+           matrix_q_(2,2) = 1.8;//越大越航向偏右
            ADEBUG << "ONE PARKING TRAJECTORY";          
         }
      //更新A
@@ -647,8 +648,9 @@ void LatController::UpdateMatrix() {
    double v = 0.0 ;
     if (VehicleStateProvider::instance()->gear() ==
       canbus::Chassis::GEAR_REVERSE) {
-    v = std::min(-VehicleStateProvider::instance()->linear_velocity(),
-                 -minimum_speed_protection_);
+  //  v = std::min(-VehicleStateProvider::instance()->linear_velocity(),
+  //               -minimum_speed_protection_);
+    v = -0.5 ;
     ADEBUG << "UpdateMatrix v= " << v ;
     matrix_a_(0, 2) = matrix_a_coeff_(0, 2) * v;
   } else {
