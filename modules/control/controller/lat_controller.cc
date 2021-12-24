@@ -54,7 +54,7 @@ LatController::LatController() : name_("LQR-based Lateral Controller") {
   time_t raw_time;
   char name_buffer[80];
   std::time(&raw_time);
-  strftime(name_buffer, 80, "steer_log_%F_%H%M%S.csv",
+  strftime(name_buffer, 80, "control_csv/steer_log_%F_%H%M%S.csv",
            localtime(&raw_time));
   steer_log_file_ = fopen(name_buffer,"w");
   if (steer_log_file_ == nullptr)
@@ -318,11 +318,9 @@ Status LatController::ComputeControlCommand(
     {
         ADEBUG << "Parking mode" ;
         matrix_r_(0,0) = 0.1 ;
-        //将轨迹点转化到质心
-       // trajectory_analyzer_.TrajectoryTransformToCOM(lr_);
+        double feedforward_coeff = 1.0;
         //Q矩阵
           //读取参数
-	double feedforward_coeff = 1.0;
         if(vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE)
         {
           cf_ = -control_conf_->lat_controller_conf().cf();
@@ -330,7 +328,6 @@ Status LatController::ComputeControlCommand(
           for (int i = 0; i < q_param_size ; i++)
           {
              matrix_q_(i,i) = control_conf_->lat_controller_conf().reverse_matrix_q(i) ;
-             ADEBUG << "Q(" << i << ") " << matrix_q_(i, i) ;
           }
 	 // feedforward_coeff = 0.872118;
           matrix_a_(0,1) = 0.0 ;
@@ -348,10 +345,22 @@ Status LatController::ComputeControlCommand(
 	  matrix_q_(2,2) = 25.0 ;
 	  matrix_q_(3,3) = 0.0 ;
          feedforward_coeff = 0 ; 
-          ADEBUG << "Q(0,0) " << matrix_q_(0, 0) ;
         }
       
-        //更新A
+       if(planning_published_trajectory->decision().main_decision().parking().status()==2)//一段  
+        {
+           preview_window_ = 133 ;//越大月航向偏右
+           feedforward_coeff = 1.0;
+           matrix_q_(0,0) = 0.4 ;//越大航向越偏左
+           matrix_q_(2,2) = 1.8128;//越大越航向偏右
+           ADEBUG << "ONE PARKING TRAJECTORY";          
+        }
+     //更新A
+        for (int i = 0; i < q_param_size ; i++)
+        {
+             ADEBUG << "Q(" << i << ") " << matrix_q_(i, i) ;
+        }
+
         matrix_a_(1, 2) = (cf_ + cr_) / mass_;
         matrix_a_(3, 2) = (lf_ * cf_ - lr_ * cr_) / iz_;
         matrix_a_coeff_(1, 1) = -(cf_ + cr_) / mass_;
@@ -371,13 +380,34 @@ Status LatController::ComputeControlCommand(
         ADEBUG << "x compute time " << (x_end_time - x_start_time) *1000 ;
 
         //更新A
-        UpdateMatrix();
+        UpdateMatrix(debug);
         //A离散
         UpdateMatrixCompound();
         //LQR求解
         double  lqr_start_time = Clock::NowInSeconds();
-        common::math::SolveLQRProblem(matrix_adc_,matrix_bdc_,matrix_q_,matrix_r_,
+        if(vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE)
+	{
+            if(planning_published_trajectory->decision().main_decision().parking().status() ==2)
+            {
+            	matrix_k_(0,0)= -0.583981;
+	        matrix_k_(0,1) = 0.059624;
+                matrix_k_(0,2) = 2.35107 ;
+                matrix_k_(0,3) = -0.419932;
+            }else{
+		 matrix_k_(0,0)= -0.682362;
+                matrix_k_(0,1) = 0.0596598;
+                matrix_k_(0,2) = 2.58896 ;
+                matrix_k_(0,3) = -0.419068;
+
+	    }
+          // common::math::SolveLQRProblem(matrix_adc_,matrix_bdc_,matrix_q_,matrix_r_,
+          //                            lqr_eps_,lqr_max_iteration_,&matrix_k_);
+	}else
+	{
+	    common::math::SolveLQRProblem(matrix_adc_,matrix_bdc_,matrix_q_,matrix_r_,
                                       lqr_eps_,lqr_max_iteration_,&matrix_k_);
+	}
+
         double lqr_end_time = Clock::NowInSeconds();
         ADEBUG << "lqr compute time " << (lqr_end_time - lqr_start_time) *1000 ;
         //计算方向盘转角
@@ -462,7 +492,7 @@ Status LatController::ComputeControlCommand(
 //        ADEBUG << "x compute time " << (x_end_time - x_start_time) *1000 ;
 
         //更新A
-        UpdateMatrix();
+        UpdateMatrix(debug);
         //A离散
         UpdateMatrixCompound();
         //LQR求解
@@ -512,7 +542,7 @@ Status LatController::ComputeControlCommand(
         //更新X
         UpdateState(debug);
         //更新A
-        UpdateMatrix();
+        UpdateMatrix(debug);
         //A离散
         UpdateMatrixCompound();
         //LQR求解
@@ -634,21 +664,25 @@ void LatController::UpdateState(SimpleLateralDebug *debug) {
     AINFO << "Update state X succeed!";
 }
 
-void LatController::UpdateMatrix() {
+void LatController::UpdateMatrix(SimpleLateralDebug *debug){
   // 倒车模式下，用运动模型替代动力学模型
    double v = 0.0 ;
-    if (VehicleStateProvider::instance()->gear() ==
-      canbus::Chassis::GEAR_REVERSE) {
-    v = std::min(-VehicleStateProvider::instance()->linear_velocity(),
-                 -minimum_speed_protection_);
-    ADEBUG << "UpdateMatrix v= " << v ;
+   if ( VehicleStateProvider::instance()->gear() == canbus::Chassis::GEAR_REVERSE) {
+    v = -0.5 ;
     matrix_a_(0, 2) = matrix_a_coeff_(0, 2) * v;
-  } else {
-    v = std::max(VehicleStateProvider::instance()->linear_velocity(),
-                 minimum_speed_protection_);
+  } else
+ {
+	if(debug->is_parking_mode())
+	{
+		v = 0.5 ;
+	}else
+	{
+		v = std::max(VehicleStateProvider::instance()->linear_velocity(), minimum_speed_protection_);
+	}
     matrix_a_(0, 2) = 0.0;
  //   v= minimum_speed_protection_ ;
   }
+ ADEBUG << "UpdateMatrix v= " << v ;
   matrix_a_(1, 1) = matrix_a_coeff_(1, 1) / v;
   matrix_a_(1, 3) = matrix_a_coeff_(1, 3) / v;
   matrix_a_(3, 1) = matrix_a_coeff_(3, 1) / v;
