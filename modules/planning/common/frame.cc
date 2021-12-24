@@ -251,7 +251,7 @@ bool Frame::FindParkingRerouting() {
   //monitor_logger_buffer_.INFO("Planning send Rerouting request");
   return true;
 */
-  bool is_square_circle = false;  //是否广场循环标志
+  bool is_square_circle = true;  //是否广场循环标志
   std::vector<std::string> lane_sequence = {"987", 
                   "39", "47", "963", "88", "50", "38", "35", "55", "89", "92", "60", "34", "31", "63", "93",      //1-5段 (15)
                   "96", "68", "30", "864", "71", "97", "94", "64", "32", "29", "67", "95", "98", "72", "865",     //6-10段 (30) 27对应"95" 

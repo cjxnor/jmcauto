@@ -436,6 +436,7 @@ void Planning::CheckParkingSpace(){
     }
   }else{
     local_view_.parkingspace_id = "";
+    parking_position_ = -1;
   //  NOID_parking_id_ = false;
   }
 

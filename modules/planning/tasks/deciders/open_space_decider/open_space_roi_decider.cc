@@ -1037,14 +1037,30 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
     else{
       double ego_length = vehicle_params_.length();
       double ego_width = vehicle_params_.width();
-      common::math::Vec2d ego_position(vehicle_state_.x(), vehicle_state_.y());
-      Box2d ego_box(ego_position, vehicle_state_.heading(), ego_length, ego_width);
+//      common::math::Vec2d ego_position(vehicle_state_.x(), vehicle_state_.y());
+//      Box2d ego_box(ego_position, vehicle_state_.heading(), ego_length, ego_width);
+      double shift_distance =
+         ego_length / 2.0 - vehicle_params_.back_edge_to_center();
+      Box2d ego_box(
+         {vehicle_state_.x() + shift_distance * std::cos(vehicle_state_.heading()), vehicle_state_.y() + shift_distance * std::sin(vehicle_state_.heading())}, vehicle_state_.heading(), ego_length, ego_width);
       //偏左压角
       if(origin_point.x() >= ego_box.min_x() && origin_point.x() <= ego_box.max_x()){
         ADEBUG << "left ego is collision with the parking line";
         double off_set = std::min(std::fabs(origin_point.x() - ego_box.max_x()), std::fabs(origin_point.x() - ego_box.min_x()));
         left_top.set_x(left_top.x() - off_set - 0.5);
         left_down.set_x(left_down.x() - off_set - 0.5);
+      }
+      else{
+        //偏右压角
+        common::math::Vec2d right_top_point(right_top.x(), right_top.y());
+        right_top_point.SelfRotate(origin_heading);
+        right_top_point += origin_point;
+        if(right_top_point.x() >= ego_box.min_x() && right_top_point.x() <= ego_box.max_x()){
+          ADEBUG << "left ego is collision with the parking line";
+          double off_set = std::min(std::fabs(right_top_point.x() - ego_box.max_x()), std::fabs(right_top_point.x() - ego_box.min_x()));
+          right_top.set_x(right_top.x() + off_set + 0.5);
+          right_down.set_x(right_down.x() + off_set + 0.5);
+        }
       }
     }
     left_down.set_y(left_down.y() - 1);
