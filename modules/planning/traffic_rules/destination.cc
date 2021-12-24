@@ -164,14 +164,14 @@ bool Destination::SetParkingSpotStopFence(
       ADEBUG << "STOP 1";
       stop_line_s = target_s + stop_distance_to_target + buff;
     }else{
-      stop_line_s = target_s + stop_distance_to_target;
+      stop_line_s = target_s + stop_distance_to_target + buff;
     }
-  } else if (std::abs(target_vehicle_offset) < stop_distance_to_target + 0.5) {
+  } else if (std::abs(target_vehicle_offset) < stop_distance_to_target + 1.5) {
     if(frame->local_view().pad_msg->appmode() == 2){
       ADEBUG << "STOP 2";
       stop_line_s = target_s + stop_distance_to_target + buff;
     }else{
-      stop_line_s = target_s + stop_distance_to_target;
+      stop_line_s = target_s + stop_distance_to_target + buff;
     }
     //stop_line_s = adc_front_edge_s;
   } else if (target_vehicle_offset < -stop_distance_to_target) {
@@ -260,12 +260,27 @@ bool Destination::CheckParkingValid(Frame *const frame)
 //    count_ = 0;
     return true;
   }
+
+//没有有效车位消息发出
+  if(frame->local_view().valid_slots == nullptr){
+    ADEBUG << "not valid slots msg";
+    frame->set_parking_status(planning::FAILED);
+    return false;
+  }
+
+
 //  auto* slots = frame->local_view().valid_slots->mutable_SlotSum();
+//  int count = 0;
   for(auto slot : frame->local_view().valid_slots->slotsum()){
-    if(target_parking_spot_id_ == slot.id_v().id()){
-      //count_ = 0;
-      return true;
-    }
+      //count++;
+      if(target_parking_spot_id_ == slot.id_v().id()){
+        if(target_parking_spot_id_ != frame->local_view().valid_slots->slotsum(0).id_v().id()){
+          ADEBUG << "BORROW PARKING";
+          frame->set_borrow_parking(true);
+        }
+        //count_ = 0;
+        return true;
+      }
   }
   AERROR << target_parking_spot_id_ << " is invalid";
 // << " count:" << count_;
@@ -329,6 +344,7 @@ int Destination::MakeParkingDecisions(Frame* frame,
   }else{
       frame->set_second_parking(previous_frame->second_parking());
       frame->set_parking_destination(true);
+      frame->set_borrow_parking(previous_frame->borrow_parking());
   }
   return 0;
 }
@@ -409,10 +425,17 @@ int Destination::MakeDecisions(Frame* frame,
  // if(frame->local_view().pad_msg->appmode() == control::SUMMON_INPARKING || frame->local_view().pad_msg->appmode() == control::SUMMON){
       const double adc_speed = common::VehicleStateProvider::instance()->linear_velocity();
       double distance = dest_sl.s() - adc_sl.start_s();
-      if(frame->local_view().pad_msg->appmode() == control::PARKING_NOID && distance < 20){
-        frame->set_find_parking_rerouting(true);
-        ADEBUG << "Find Parking Failed";
-        return 0;
+      if(frame->local_view().pad_msg->appmode() == control::PARKING_NOID && distance < 10){
+        double dis = std::pow(routing_end.pose().x() - frame->local_view().localization_estimate->pose().position().x(), 2)
+                     + std::pow(routing_end.pose().y() - frame->local_view().localization_estimate->pose().position().y(), 2);
+       if(dis < 200){
+          frame->set_find_parking_rerouting(true);
+          ADEBUG << "Find Parking Failed";
+          return 0;
+        }       
+       // frame->set_find_parking_rerouting(true);
+       // ADEBUG << "Find Parking Failed";
+       // return 0;
       }
 
 //      ADEBUG << "remain:" << distance << " " << adc_speed;
