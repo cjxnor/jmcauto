@@ -349,10 +349,10 @@ Status LatController::ComputeControlCommand(
       
        if(planning_published_trajectory->decision().main_decision().parking().status()==2)//一段  
         {
-           preview_window_ = 130 ;//越大月航向偏右
+           preview_window_ = 133 ;//越大月航向偏右
            feedforward_coeff = 1.0;
-           matrix_q_(0,0) = 0.5 ;//越大航向越偏左
-           matrix_q_(2,2) = 1.8;//越大越航向偏右
+           matrix_q_(0,0) = 0.4 ;//越大航向越偏左
+           matrix_q_(2,2) = 1.8128;//越大越航向偏右
            ADEBUG << "ONE PARKING TRAJECTORY";          
         }
      //更新A
@@ -380,13 +380,34 @@ Status LatController::ComputeControlCommand(
         ADEBUG << "x compute time " << (x_end_time - x_start_time) *1000 ;
 
         //更新A
-        UpdateMatrix();
+        UpdateMatrix(debug);
         //A离散
         UpdateMatrixCompound();
         //LQR求解
         double  lqr_start_time = Clock::NowInSeconds();
-        common::math::SolveLQRProblem(matrix_adc_,matrix_bdc_,matrix_q_,matrix_r_,
+        if(vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE)
+	{
+            if(planning_published_trajectory->decision().main_decision().parking().status() ==2)
+            {
+            	matrix_k_(0,0)= -0.583981;
+	        matrix_k_(0,1) = 0.059624;
+                matrix_k_(0,2) = 2.35107 ;
+                matrix_k_(0,3) = -0.419932;
+            }else{
+		 matrix_k_(0,0)= -0.682362;
+                matrix_k_(0,1) = 0.0596598;
+                matrix_k_(0,2) = 2.58896 ;
+                matrix_k_(0,3) = -0.419068;
+
+	    }
+          // common::math::SolveLQRProblem(matrix_adc_,matrix_bdc_,matrix_q_,matrix_r_,
+          //                            lqr_eps_,lqr_max_iteration_,&matrix_k_);
+	}else
+	{
+	    common::math::SolveLQRProblem(matrix_adc_,matrix_bdc_,matrix_q_,matrix_r_,
                                       lqr_eps_,lqr_max_iteration_,&matrix_k_);
+	}
+
         double lqr_end_time = Clock::NowInSeconds();
         ADEBUG << "lqr compute time " << (lqr_end_time - lqr_start_time) *1000 ;
         //计算方向盘转角
@@ -471,7 +492,7 @@ Status LatController::ComputeControlCommand(
 //        ADEBUG << "x compute time " << (x_end_time - x_start_time) *1000 ;
 
         //更新A
-        UpdateMatrix();
+        UpdateMatrix(debug);
         //A离散
         UpdateMatrixCompound();
         //LQR求解
@@ -521,7 +542,7 @@ Status LatController::ComputeControlCommand(
         //更新X
         UpdateState(debug);
         //更新A
-        UpdateMatrix();
+        UpdateMatrix(debug);
         //A离散
         UpdateMatrixCompound();
         //LQR求解
@@ -643,22 +664,25 @@ void LatController::UpdateState(SimpleLateralDebug *debug) {
     AINFO << "Update state X succeed!";
 }
 
-void LatController::UpdateMatrix() {
+void LatController::UpdateMatrix(SimpleLateralDebug *debug){
   // 倒车模式下，用运动模型替代动力学模型
    double v = 0.0 ;
-    if (VehicleStateProvider::instance()->gear() ==
-      canbus::Chassis::GEAR_REVERSE) {
-  //  v = std::min(-VehicleStateProvider::instance()->linear_velocity(),
-  //               -minimum_speed_protection_);
+   if ( VehicleStateProvider::instance()->gear() == canbus::Chassis::GEAR_REVERSE) {
     v = -0.5 ;
-    ADEBUG << "UpdateMatrix v= " << v ;
     matrix_a_(0, 2) = matrix_a_coeff_(0, 2) * v;
-  } else {
-    v = std::max(VehicleStateProvider::instance()->linear_velocity(),
-                 minimum_speed_protection_);
+  } else
+ {
+	if(debug->is_parking_mode())
+	{
+		v = 0.5 ;
+	}else
+	{
+		v = std::max(VehicleStateProvider::instance()->linear_velocity(), minimum_speed_protection_);
+	}
     matrix_a_(0, 2) = 0.0;
  //   v= minimum_speed_protection_ ;
   }
+ ADEBUG << "UpdateMatrix v= " << v ;
   matrix_a_(1, 1) = matrix_a_coeff_(1, 1) / v;
   matrix_a_(1, 3) = matrix_a_coeff_(1, 3) / v;
   matrix_a_(3, 1) = matrix_a_coeff_(3, 1) / v;
