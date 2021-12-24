@@ -1037,12 +1037,12 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
     else{
       double ego_length = vehicle_params_.length();
       double ego_width = vehicle_params_.width();
-//      common::math::Vec2d ego_position(vehicle_state_.x(), vehicle_state_.y());
-//      Box2d ego_box(ego_position, vehicle_state_.heading(), ego_length, ego_width);
       double shift_distance =
-         ego_length / 2.0 - vehicle_params_.back_edge_to_center();
+           ego_length / 2.0 - vehicle_params_.back_edge_to_center();
       Box2d ego_box(
          {vehicle_state_.x() + shift_distance * std::cos(vehicle_state_.heading()), vehicle_state_.y() + shift_distance * std::sin(vehicle_state_.heading())}, vehicle_state_.heading(), ego_length, ego_width);
+     // common::math::Vec2d ego_position(vehicle_state_.x(), vehicle_state_.y());
+     // Box2d ego_box(ego_position, vehicle_state_.heading(), ego_length, ego_width);
       //偏左压角
       if(origin_point.x() >= ego_box.min_x() && origin_point.x() <= ego_box.max_x()){
         ADEBUG << "left ego is collision with the parking line";

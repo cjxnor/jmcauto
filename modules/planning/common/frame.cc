@@ -251,7 +251,7 @@ bool Frame::FindParkingRerouting() {
   //monitor_logger_buffer_.INFO("Planning send Rerouting request");
   return true;
 */
-  bool is_square_circle = true;  //是否广场循环标志
+  bool is_square_circle = false;  //是否广场循环标志
   std::vector<std::string> lane_sequence = {"987", 
                   "39", "47", "963", "88", "50", "38", "35", "55", "89", "92", "60", "34", "31", "63", "93",      //1-5段 (15)
                   "96", "68", "30", "864", "71", "97", "94", "64", "32", "29", "67", "95", "98", "72", "865",     //6-10段 (30) 27对应"95" 
@@ -381,18 +381,20 @@ void Frame::AddWayPoint(unsigned int index, const std::vector<std::string> &vec,
 
 bool Frame::IsSuccessorLaneInSequence(const hdmap::LaneInfoConstPtr &lane, const std::vector<std::string> &vec, unsigned int &next_lane_index)
 {
+  ADEBUG << "lane id : " << lane->id().id() << " is not in sequence, start searching successor lane.";
   if(lane->lane().successor_id_size() > 0)  //后继lane数量大于0
   {
     auto next_lane_id = lane->lane().successor_id(0); //20211217  获取下一条lane的id
     auto next_lane = hdmap_->GetLaneById(next_lane_id);
 
     int count = 0;
-    while(count <5)
+    while(count < 5)
     {
       auto lane_iter = find(vec.begin(), vec.end(), next_lane_id.id());
       if(lane_iter != vec.end())
       {
         next_lane_index = lane_iter - vec.begin();
+        ADEBUG << "lane id : " << *lane_iter << " is in the sequence. " << "count = " << count;
         return true;
       }else
       {
@@ -401,11 +403,11 @@ bool Frame::IsSuccessorLaneInSequence(const hdmap::LaneInfoConstPtr &lane, const
       }
       count++;
     }
-
+    ADEBUG << "cannot search lane id in the sequence within count = " << count;
     return false;
-
   }else
   {
+    ADEBUG << "lane id : " << lane->id().id() << " has no successors.";
     return false;
   }
 }
