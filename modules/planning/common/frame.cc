@@ -119,7 +119,7 @@ bool Frame::PadRerouting() {
     return false;
   }
   if(lane->lane().turn() != 1){
-    return true;
+    return false;
   }
   request.clear_waypoint();
   auto *start_point = request.add_waypoint();
