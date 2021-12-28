@@ -240,7 +240,7 @@ Status LonController::ComputeControlCommand(
   ADEBUG << "speed_controller_input: "<< speed_controller_input;
 
   if (!trajectory_message_ -> decision().main_decision().has_parking() && !trajectory_message_ -> decision().main_decision().has_summon()){
-    double acc_k = 0;  //SN-2-F软件版本参数为0.4
+    double acc_k = 0.4;  //SN-2-F软件版本参数为0.4
     speed_controller_offset = speed_pid_controller_.Control(speed_controller_input, ts) - VehicleStateProvider::instance()->linear_acceleration() * acc_k;
   }
   AINFO << "speed_controller_offset = "<< speed_controller_offset;

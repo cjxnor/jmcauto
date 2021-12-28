@@ -97,11 +97,14 @@ namespace jmc_auto
 
       if(frame.data)
       {
+	
         avm_inst_->Run(frame,0,dst);
-
+	ADEBUG<<"avm_run_successed";
+	
         std::vector<jmc_auto::perception::tJmcPsinfo> psinfos;
         psdet_inst_->Detect(dst,0,psinfos);
         ADEBUG<<"psinfo size:"<<psinfos.size();
+	
 	if (dst.data != NULL){
         //show the image
 	ADEBUG << "start_image_show!";
