@@ -252,7 +252,7 @@ bool Destination::CheckADCStop(const Frame& frame) {
 }
 
 
-bool Destination::CheckParkingValid(Frame *const frame)
+bool Destination::CheckParkingValid(Frame *const frame, ReferenceLineInfo* const reference_line_info)
 {
 //  return true;
 //  const auto &reference_line_info = frame.reference_line_info().front();
@@ -275,8 +275,18 @@ bool Destination::CheckParkingValid(Frame *const frame)
       //count++;
       if(target_parking_spot_id_ == slot.id_v().id()){
         if(target_parking_spot_id_ != frame->local_view().valid_slots->slotsum(0).id_v().id()){
-          ADEBUG << "BORROW PARKING";
-          frame->set_borrow_parking(true);
+          const auto& reference_line = reference_line_info->reference_line();
+          common::SLPoint target_sl;
+          common::SLPoint near_sl;
+          Vec2d target_point(slot.polygon_v().point(0).x(), slot.polygon_v().point(0).y());
+          Vec2d near_point(frame->local_view().valid_slots->slotsum(0).polygon_v().point(0).x(), 
+                                           frame->local_view().valid_slots->slotsum(0).polygon_v().point(0).y());
+          reference_line.XYToSL(target_point, &target_sl);
+          reference_line.XYToSL(near_point, &near_sl);
+          if(target_sl.s() < near_sl.s()){
+            ADEBUG << "BORROW PARKING";
+            frame->set_borrow_parking(true);
+          }
         }
         //count_ = 0;
         return true;
@@ -334,7 +344,7 @@ int Destination::MakeParkingDecisions(Frame* frame,
       AERROR << "target parking spot found, but too far";
       return 0;
     }
-    if(CheckADCStop(*frame) && CheckParkingValid(frame)){
+    if(CheckADCStop(*frame) && CheckParkingValid(frame, reference_line_info)){
       //is_near_parking_ = true;
       frame->set_parking_destination(true);
     }else{

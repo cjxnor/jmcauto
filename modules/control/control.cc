@@ -2,7 +2,7 @@
  * Copyright 2017 The JmcAuto Authors. All Rights Reserved.
  *****************************************************************************/
 #include "modules/control/control.h"
-#define _GNU_SOURCE
+//#define _GNU_SOURCE
 #include <iomanip>
 #include <string>
 #include "ros/include/std_msgs/String.h"
@@ -260,13 +260,14 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
     estop_reason_ = "estop from planning";
     AINFO << estop_reason_ ;
     }
-    control_command->set_speed(chassis_.speed_mps()-0.2);
-    control_command->set_pam_esp_stop_distance(100);
-     if (control_command->speed() < 0)
-     {
-       control_command->set_speed(0) ;
-       control_command->set_pam_esp_stop_distance(0) ;
-	     }
+   // control_command->set_speed(chassis_.speed_mps()-0.2);
+    control_command->set_speed(0);
+    control_command->set_pam_esp_stop_distance(0);
+//     if (control_command->speed() <= 0)
+//     {
+//       control_command->set_speed(0) ;
+//       control_command->set_pam_esp_stop_distance(0) ;
+//	     }
    control_command->set_gear_location(chassis_.gear_location());
     ADEBUG << "ESTOP pause num " << pause_num ;
    if(pause_num == 0){
@@ -431,7 +432,7 @@ void Control::CheckRadarDistance(double & Radar_speed){
             ||tte_radar_.debug_apareardistanceinfo_457().aparlm_distance() <= 150 
             ||tte_radar_.debug_apareardistanceinfo_457().aparr_distance() <= 150 
             ||tte_radar_.debug_apareardistanceinfo_457().aparl_distance() <= 150){
-              Radar_speed = 0.25;
+              //Radar_speed = 0.25;
               ADEBUG << "slow down from tte radar,parking reverse" ;   
               PrintfRadarDistance();
             }
