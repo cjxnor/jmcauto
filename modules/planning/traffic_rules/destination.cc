@@ -426,9 +426,16 @@ int Destination::MakeDecisions(Frame* frame,
       const double adc_speed = common::VehicleStateProvider::instance()->linear_velocity();
       double distance = dest_sl.s() - adc_sl.start_s();
       if(frame->local_view().pad_msg->appmode() == control::PARKING_NOID && distance < 10){
-        frame->set_find_parking_rerouting(true);
-        ADEBUG << "Find Parking Failed";
-        return 0;
+        double dis = std::pow(routing_end.pose().x() - frame->local_view().localization_estimate->pose().position().x(), 2)
+                     + std::pow(routing_end.pose().y() - frame->local_view().localization_estimate->pose().position().y(), 2);
+       if(dis < 200){
+          frame->set_find_parking_rerouting(true);
+          ADEBUG << "Find Parking Failed";
+          return 0;
+        }       
+       // frame->set_find_parking_rerouting(true);
+       // ADEBUG << "Find Parking Failed";
+       // return 0;
       }
 
 //      ADEBUG << "remain:" << distance << " " << adc_speed;

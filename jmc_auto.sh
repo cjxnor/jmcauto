@@ -281,6 +281,7 @@ function release() {
   META="${JMCAUTO_RELEASE_DIR}/meta.ini"
   echo "git_commit: $(git rev-parse HEAD)" >> $META
   #echo "car_type: LINCOLN.MKZ" >> $META
+  echo "version: $(git describe --tags `git rev-list --tags --max-count=1`)" >> $META
   echo "arch: ${MACHINE_ARCH}" >> $META
   echo "release" > ${JMCAUTO_RELEASE_DIR}/.USER_NAME
   echo "--dreamview_module_name=dreamview" > ${JMCAUTO_RELEASE_DIR}/.DREAMVIEW.txt
