@@ -1,7 +1,7 @@
 import React from "react";
 import { inject, observer } from "mobx-react";
 import classNames from "classnames";
-//import Meters from "store";
+//import Meters from "store/meters";
 
 import WS from "store/websocket";
 
@@ -33,7 +33,7 @@ class CommandGroup extends React.Component {
 export default class QuickStarter extends React.Component {
     constructor(props) {
         super(props);
-
+        const { meters } = this.props;
         // this.utterance = window.speechSynthesis ? new SpeechSynthesisUtterance() : null;
 
         this.rtKRecord = {
@@ -67,6 +67,7 @@ export default class QuickStarter extends React.Component {
 
         this.reset = {
             "Reset All": () => {
+ //               console.log(meters.gearLocation);
                 WS.executeModeCommand("stop");
                 this.speechSynthesis('Reset All');
             },
@@ -74,7 +75,7 @@ export default class QuickStarter extends React.Component {
 
         this.auto = {
             "Start Auto": () => {
-//             console.log(world.autoDrivingCar.disengageTypegear);
+  //               console.log(meters.gearLocation);
   //              if (world.autoDrivingCar.disengageTypegear !== "GEAR_REVERS"){
   //                  alert("Please put gear to R!");
   //              } else{

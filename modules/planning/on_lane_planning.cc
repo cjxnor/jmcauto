@@ -608,7 +608,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
     ptr_trajectory_pb->set_parking_status(frame_->parking_status());
     ADEBUG << "SEND STATUS:" << ptr_trajectory_pb->parking_status() << " " << frame_->parking_status();
   }else if(parking_status_send_count_ > 0){
-    frame_->set_parking_destination(false);
+    //frame_->set_parking_destination(false);
     ptr_trajectory_pb->set_parking_status(frame_->parking_status());
     parking_status_send_count_--;
   }
@@ -724,6 +724,7 @@ Status OnLanePlanning::Plan(
     // enable start auto from open_space planner.
     if (VehicleStateProvider::instance()->vehicle_state().driving_mode() !=
         Chassis::DrivingMode::Chassis_DrivingMode_COMPLETE_AUTO_DRIVE) {
+      frame_->set_parking_destination(false);
       engage_advice->set_advice(EngageAdvice::READY_TO_ENGAGE);
       engage_advice->set_reason(
           "Ready to engage when staring with OPEN_SPACE_PLANNER");
