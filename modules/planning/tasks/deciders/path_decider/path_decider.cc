@@ -234,7 +234,11 @@ bool PathDecider::MakeStaticObstacleDecision(
       double dis = obstacle->PerceptionSLBoundary().start_s() - adc_sl.end_s();
       //double overlap_distance = obstacle->PerceptionSLBoundary().end_s() - obstacle->PerceptionSLBoundary().start_s();
       ADEBUG << "dis:" << dis << " obs_sl:" << obstacle->PerceptionSLBoundary().start_l() << " adc_sl:" << adc_sl.start_l(); 
-     if(dis <= 6 && dis >= 0){
+     if(dis <= 9 && dis >= -0.5){
+        if(obstacle_type_name == "PEDESTRIAN" && dis > 6){
+          ADEBUG << "PEDESTRIAN too far";
+          continue;
+        }
         if(!(obstacle->PerceptionSLBoundary().start_l() > adc_sl.end_l() || 
             obstacle->PerceptionSLBoundary().end_l() < adc_sl.start_l())){
         ObjectDecisionType object_decision;
@@ -243,7 +247,7 @@ bool PathDecider::MakeStaticObstacleDecision(
         object_stop.set_distance_s(-dis);
 
         const double stop_ref_s = adc_sl.end_s() + 0.01;
-//        obstacle->PerceptionSLBoundary().start_s() - dis + 0.01;
+//        obstacle->PerceptionSLBoundary().start_s() - 4;
         const auto stop_ref_point =
         reference_line_info_->reference_line().GetReferencePoint(stop_ref_s);
         object_stop.mutable_stop_point()->set_x(stop_ref_point.x());
