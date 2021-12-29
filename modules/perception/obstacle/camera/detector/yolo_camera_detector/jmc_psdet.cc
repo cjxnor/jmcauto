@@ -29,8 +29,8 @@ namespace perception {
     static std::string prototxt_path = "./jmc_model/dmpr_1.1_512_512_211109.prototxt";
     static std::string weight_file = "./jmc_model/dmpr_1.1_512_512_211109.caffemodel";
     #else
-    static std::string prototxt_path = "modules/perception/obstacle/camera/detector/yolo_camera_detector/jmc_model/dmpr_20211214_2.0_512_512.prototxt";
-    static std::string weight_file = "modules/perception/obstacle/camera/detector/yolo_camera_detector/jmc_model/dmpr_20211214_2.0_512_512.caffemodel";
+    static std::string prototxt_path = "modules/perception/obstacle/camera/detector/yolo_camera_detector/jmc_model/dmpr.prototxt";
+    static std::string weight_file = "modules/perception/obstacle/camera/detector/yolo_camera_detector/jmc_model/dmpr.caffemodel";
     #endif
 
     bool JmcPsDetector::SetConfigFilePath(const std::string &prototxt_file, const std::string &weight_file, bool is_user)
