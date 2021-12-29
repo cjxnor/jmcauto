@@ -356,11 +356,6 @@ Status LatController::ComputeControlCommand(
            ADEBUG << "ONE PARKING TRAJECTORY";          
         }
      //更新A
-        for (int i = 0; i < q_param_size ; i++)
-        {
-             ADEBUG << "Q(" << i << ") " << matrix_q_(i, i) ;
-        }
-
         matrix_a_(1, 2) = (cf_ + cr_) / mass_;
         matrix_a_(3, 2) = (lf_ * cf_ - lr_ * cr_) / iz_;
         matrix_a_coeff_(1, 1) = -(cf_ + cr_) / mass_;
@@ -391,8 +386,9 @@ Status LatController::ComputeControlCommand(
             {
             	matrix_k_(0,0)= -0.583981;
 	        matrix_k_(0,1) = 0.059624;
-                matrix_k_(0,2) = 2.35107 ;
+                matrix_k_(0,2) = 2.37107 ;//2.35107
                 matrix_k_(0,3) = -0.419932;
+		feedforward_coeff = debug->curvature()>0?0.95:1.0 ;
             }else{
 		 matrix_k_(0,0)= -0.682362;
                 matrix_k_(0,1) = 0.0596598;
@@ -412,8 +408,6 @@ Status LatController::ComputeControlCommand(
         ADEBUG << "lqr compute time " << (lqr_end_time - lqr_start_time) *1000 ;
         //计算方向盘转角
         //前轮弧度 -> 方向盘弧度 -> 方向盘角度
-        ADEBUG << "matrix_k_ " << matrix_k_(0,0) << "," << matrix_k_(0,1) << "," << matrix_k_(0,2) << "," << matrix_k_(0,3);
-        ADEBUG << "matrix_state_ " << matrix_state_(0,0) << " " << matrix_state_(1,0) << " " << matrix_state_(2,0) << " " << matrix_state_(3,0);
         steering_angle_feedback = -(matrix_k_ * matrix_state_)(0,0) 
                                 * steer_transmission_ratio_ * rad_to_deg ;
         ADEBUG << "steering_angle_feedback " << steering_angle_feedback ;    
@@ -425,7 +419,7 @@ Status LatController::ComputeControlCommand(
        // {
        //   lateral_error_angle_compensate = lateral_pid_controller_.Control(matrix_state_(0,0),ts_);
        // }
-	ADEBUG << "feedforward_coeff " << feedforward_coeff << " , " << feedforward_coeff * steer_angle_feedforward ;  
+	ADEBUG << "feedforward_coeff " << feedforward_coeff ;  
         steering_angle = steering_angle_feedback + feedforward_coeff * steering_angle_feedforward + lateral_error_angle_compensate ;
 //	if(vehicle_state->gear() == canbus::Chassis::GEAR_DRIVE)
 //	{
@@ -486,11 +480,7 @@ Status LatController::ComputeControlCommand(
         //更新航向，倒车时要+pi
         UpdateDrivingOrientation();
         //更新X
-//        double  x_start_time = Clock::NowInSeconds();
         UpdateState(debug);
-        double x_end_time = Clock::NowInSeconds();
-//        ADEBUG << "x compute time " << (x_end_time - x_start_time) *1000 ;
-
         //更新A
         UpdateMatrix(debug);
         //A离散
@@ -560,6 +550,13 @@ Status LatController::ComputeControlCommand(
 
     }
     //底盘转速500deg/s限制
+     for (int i = 0; i < q_param_size ; i++)
+        {
+             ADEBUG << "Q(" << i << ") " << matrix_q_(i, i) ;
+        }
+    ADEBUG << "matrix_k_ " << matrix_k_(0,0) << "," << matrix_k_(0,1) << "," << matrix_k_(0,2) << "," << matrix_k_(0,3);
+    ADEBUG << "matrix_state_ " << matrix_state_(0,0) << " " << matrix_state_(1,0) << " " << matrix_state_(2,0) << " " << matrix_state_(3,0);
+
     double steering_angle_cmd_diff = steering_angle - last_steering_angle_cmd ;
 	if(debug->is_parking_mode())
 	{
@@ -672,12 +669,13 @@ void LatController::UpdateMatrix(SimpleLateralDebug *debug){
     matrix_a_(0, 2) = matrix_a_coeff_(0, 2) * v;
   } else
  {
-	if(debug->is_parking_mode())
+	if(debug->is_parking_mode() || debug->is_summon_mode())
 	{
 		v = 0.5 ;
 	}else
 	{
-		v = std::max(VehicleStateProvider::instance()->linear_velocity(), minimum_speed_protection_);
+		//v = std::max(VehicleStateProvider::instance()->linear_velocity(), minimum_speed_protection_);
+                v = 1.0 ;
 	}
     matrix_a_(0, 2) = 0.0;
  //   v= minimum_speed_protection_ ;

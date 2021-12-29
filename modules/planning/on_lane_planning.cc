@@ -608,6 +608,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
     ptr_trajectory_pb->set_parking_status(frame_->parking_status());
     ADEBUG << "SEND STATUS:" << ptr_trajectory_pb->parking_status() << " " << frame_->parking_status();
   }else if(parking_status_send_count_ > 0){
+    frame_->set_parking_destination(false);
     ptr_trajectory_pb->set_parking_status(frame_->parking_status());
     parking_status_send_count_--;
   }
