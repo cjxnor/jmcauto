@@ -33,7 +33,7 @@ class CommandGroup extends React.Component {
 export default class QuickStarter extends React.Component {
     constructor(props) {
         super(props);
-        const { meters } = this.props;
+//        const { meters } = this.props;
         // this.utterance = window.speechSynthesis ? new SpeechSynthesisUtterance() : null;
 
         this.rtKRecord = {
