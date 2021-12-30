@@ -337,14 +337,14 @@ Status LatController::ComputeControlCommand(
 	 matrix_r_(0,0) = 0.1 ;
           matrix_a_(0,1) = 1.0 ;
           matrix_a_coeff_(0,2) = 0.0 ;
-          preview_window_ = 2000;
+          preview_window_ = 150;
           cf_ = control_conf_->lat_controller_conf().cf();
           cr_ = control_conf_->lat_controller_conf().cr();
-          matrix_q_(0,0) = 0.0 ;
+          matrix_q_(0,0) = 0.5 ;
           matrix_q_(1,1) = 0.0 ;
-	  matrix_q_(2,2) = 25.0 ;
+	  matrix_q_(2,2) = 2.5 ;
 	  matrix_q_(3,3) = 0.0 ;
-         feedforward_coeff = 0 ; 
+         feedforward_coeff = 1.0; 
         }
       
        if(planning_published_trajectory->decision().main_decision().parking().status()==2)//一段  
@@ -705,17 +705,22 @@ double LatController::ComputeFeedForward(SimpleLateralDebug *debug) {
 //      lr_ * mass_ / 2 / cf_ / wheelbase_ - lf_ * mass_ / 2 / cr_ / wheelbase_;
   double ref_curvature = debug->curvature() ;
   ref_curvature = common::math::Clamp(ref_curvature,-0.2,0.2); 
-  double kappa_diff = ref_curvature - last_kappa ;
-  kappa_diff = common::math::Clamp(kappa_diff,-0.01,0.01);
-  ref_curvature = last_kappa + kappa_diff ;
-  last_kappa = ref_curvature ;
-  ADEBUG <<"kappa limited" << ref_curvature ;
+//  double kappa_diff = ref_curvature - last_kappa ;
+//  kappa_diff = common::math::Clamp(kappa_diff,-0.01,0.01);
+//  ref_curvature = last_kappa + kappa_diff ;
+//  last_kappa = ref_curvature ;
+//  ADEBUG <<"kappa limited" << ref_curvature ;
   // then change it from rad to %
   const double v = VehicleStateProvider::instance()->linear_velocity();
   double steer_angle_feedforwardterm = 0.0;
   if (debug->is_parking_mode()||debug->is_summon_mode()) {
     steer_angle_feedforwardterm =wheelbase_ * ref_curvature * rad_to_deg * steer_transmission_ratio_ ;
   } else {
+    double kappa_diff = ref_curvature - last_kappa ;
+    kappa_diff = common::math::Clamp(kappa_diff,-0.005,0.005);
+    ref_curvature = last_kappa + kappa_diff ;
+    last_kappa = ref_curvature ;
+    ADEBUG <<"kappa limited" << ref_curvature ;
     steer_angle_feedforwardterm =wheelbase_ * ref_curvature * rad_to_deg * steer_transmission_ratio_ ;
     //(wheelbase_ * ref_curvature + kv * v * v * ref_curvature -
     //     matrix_k_(0, 2) *
