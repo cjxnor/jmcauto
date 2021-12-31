@@ -293,14 +293,14 @@ Status LonController::ComputeControlCommand(
       {
         speed_cmd = common::math::Clamp(speed_cmd,0.15,3.0);
       } else {
-        speed_cmd = common::math::Clamp(speed_cmd,0.1,3.0);
+        speed_cmd = common::math::Clamp(speed_cmd,0.15,3.0);
       }
   } else if(trajectory_message_->gear() == canbus::Chassis::GEAR_DRIVE &&(!debug->is_full_stop())){
     if(chassis->speed_mps() == 0)
       {
         speed_cmd = common::math::Clamp(speed_cmd,0.15,3.0);
       } else {
-        speed_cmd = common::math::Clamp(speed_cmd,0.1,3.0);
+        speed_cmd = common::math::Clamp(speed_cmd,0.15,3.0);
       }
   }
 
