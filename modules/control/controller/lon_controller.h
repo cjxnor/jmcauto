@@ -140,6 +140,7 @@ class LonController : public Controller {
   // vehicle parameter
   double previous_stop_distance = 0.0 ;
   common::VehicleParam vehicle_param_;
+  int start_driving_num = 0;
 };
 }  // namespace control
 }  // namespace jmc_auto
