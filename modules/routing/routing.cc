@@ -82,6 +82,7 @@ RoutingRequest Routing::FillLaneInfoIfMissing(
     hdmap::LaneInfoConstPtr lane;
     // FIXME(all): select one reasonable lane candidate for point=>lane
     // is one to many relationship.
+/*
     if (hdmap_->GetNearestLane(point, &lane, &s, &l) != 0) {
 	    ADEBUG << "getnearestlane error.";
       AERROR << "Failed to find nearest lane from map at position: "
@@ -90,7 +91,32 @@ RoutingRequest Routing::FillLaneInfoIfMissing(
     }    auto waypoint_info = fixed_request.mutable_waypoint(i);
     waypoint_info->set_id(lane->id().id());
     waypoint_info->set_s(s);
-  }
+*/
+    AdapterManager::Observe();
+    auto localization_adapter = AdapterManager::GetLocalization();
+    if (localization_adapter->Empty()){
+      AINFO<< "routing : no localization msg";
+      return routing_request;
+    }
+    const auto localization_estimate = localization_adapter->GetLatestObserved();
+    auto vehicle_heading = localization_estimate.pose().heading();  //cjx20220105 获取车辆朝向信息
+    ADEBUG << "Routing::FillLaneInfoIfMissing() : Vehicle State Heading : " << vehicle_heading;
+    if (hdmap_->GetNearestLaneWithHeading(point, 5.0, vehicle_heading, M_PI / 3.0, &lane, &s, &l) != 0) {  //cjx20211228
+	    ADEBUG << "getnearestlane error.";
+      AERROR << "Failed to find nearest lane from map at position: "
+             << point.DebugString() << " ,heading :" << vehicle_heading;
+      return routing_request;
+    }    
+    auto start_point_img_enu = lane->GetSmoothPoint(s);   //cjx20211228 新增
+
+    auto waypoint_info = fixed_request.mutable_waypoint(i);
+    waypoint_info->mutable_pose()->CopyFrom(start_point_img_enu); //cjx20211228 新增
+    waypoint_info->set_id(lane->id().id());
+    waypoint_info->set_s(s);
+    ADEBUG << "actual start point : {" << point.x() << " ," << point.y() << "}, "
+          << "imagination start point : {" << start_point_img_enu.x() << " ," << start_point_img_enu.y() << "}";
+
+ }
   AINFO << "Fixed routing request:" << fixed_request.DebugString();
   return fixed_request;
 }
