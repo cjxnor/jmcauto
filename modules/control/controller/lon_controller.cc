@@ -293,15 +293,28 @@ Status LonController::ComputeControlCommand(
       {
         speed_cmd = common::math::Clamp(speed_cmd,0.15,3.0);
       } else {
-        speed_cmd = common::math::Clamp(speed_cmd,0.1,3.0);
+        speed_cmd = common::math::Clamp(speed_cmd,0.15,3.0);
       }
-  } else if(trajectory_message_->gear() == canbus::Chassis::GEAR_DRIVE &&(!debug->is_full_stop())){
-    if(chassis->speed_mps() == 0)
+  }   
+  if(trajectory_message_->gear() == canbus::Chassis::GEAR_DRIVE &&(!debug->is_full_stop())){
+    //直行起步后，100帧内，速度指令都保持0.15m/s
+    if (chassis_->speed_mps() != 0){
+      start_driving_num ++;
+      if (start_driving_num < 100){
+        speed_cmd = 0.15;
+      }
+    }
+    speed_cmd = common::math::Clamp(speed_cmd,0.15,3.0);
+/*    if(chassis->speed_mps() == 0)
       {
         speed_cmd = common::math::Clamp(speed_cmd,0.15,3.0);
       } else {
-        speed_cmd = common::math::Clamp(speed_cmd,0.1,3.0);
+        speed_cmd = common::math::Clamp(speed_cmd,0.15,3.0);
       }
+*/
+  } else {
+  //若is_full_stop()为true，或者挡位非D挡，清空start_driving_num的计数
+    start_driving_num = 0;
   }
 
 //档位控制，只有停车状态或者空档状态下才能换档
