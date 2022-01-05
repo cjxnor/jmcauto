@@ -74,6 +74,7 @@ int Transdata::Transdata_init() {
     AVDictionary *format_opts = NULL;
     av_dict_set(&format_opts, "stimeout", std::to_string( 5* 2000000).c_str(), 0); //设置链接超时时间（us）
     av_dict_set(&format_opts, "rtsp_transport",  "tcp", 0); //设置推流的方式，默认udp。
+    av_dict_set(&format_opts, "buffer_size", "10000000",0);
     //Register
     av_register_all();
     //Network
