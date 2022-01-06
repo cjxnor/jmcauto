@@ -89,7 +89,7 @@ void Control::OnPad(const PadMessage &pad)
   AINFO << "Received Pad Msg:" << pad.DebugString();
   // AERROR_IF(!pad_msg_.has_action()) << "pad message check failed!";
   // do something according to pad message
-  if (pad_msg_.action() == DrivingAction::RESET) 
+  if (pad_msg_.has_action()&&pad_msg_.action() == DrivingAction::RESET) 
   {
     AINFO << "Control received RESET action!";
     estop_ = true;
@@ -97,7 +97,11 @@ void Control::OnPad(const PadMessage &pad)
     pause_num = 0 ;
     pause_status = false ;
     received_reset= true ;
+  }else
+  {
+    received_reset = false ;
   }
+  
     if (pad_msg_.action() == DrivingAction::START)
   {
     AINFO << "Control received START action!";
