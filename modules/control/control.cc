@@ -98,6 +98,16 @@ void Control::OnPad(const PadMessage &pad)
     pause_status = false ;
     received_reset= true ;
   }
+    if (pad_msg_.action() == DrivingAction::START)
+  {
+    AINFO << "Control received START action!";
+   // estop_ = true;
+   // estop_reason_.clear();
+   // pause_num = 0 ;
+   // pause_status = false ;
+    received_reset= false;
+  }
+ 
   if (pad_msg_.has_motion() && pad_msg_.motion()==DrivingMotion::PAUSE)
   {
     ADEBUG << "PAUSE FROM DREAMVIEW" ;
@@ -199,12 +209,12 @@ void Control::OnTimer(const ros::TimerEvent &)
       {
         if (chassis_.steering_percentage() >10)
         {
-          control_command.set_steering_angle(chassis_.steering_percentage() - 5) ;
+          control_command.set_steering_angle(chassis_.steering_percentage() - 10) ;
           pad_received_ = true ;
           received_reset = true ;
         }else if(chassis_.steering_percentage() < -10)
         {
-           control_command.set_steering_angle(chassis_.steering_percentage() + 5) ;
+           control_command.set_steering_angle(chassis_.steering_percentage() + 10) ;
            pad_received_ = true ;
            received_reset = true ;
         }else
@@ -218,6 +228,7 @@ void Control::OnTimer(const ros::TimerEvent &)
       {
         control_command.mutable_pad_msg()->CopyFrom(pad_msg_);
         pad_received_ = false ;
+        received_reset = false ;
       }
     }//pad
     time_diff_ms = (end_timestamp - start_timestamp) * 1000;
@@ -236,7 +247,7 @@ void Control::OnTimer(const ros::TimerEvent &)
     if (chassis_.speed_mps() == 0 && steering_angle_command_diff > 1)
     {
      ADEBUG << "First turning";
-       control_command.set_speed(0.54);
+       control_command.set_speed(0.25*3.6);
 //      control_command.set_pam_esp_stop_distance(100);
     }
     AINFO << "The send_speed is: " << control_command.speed();
