@@ -298,7 +298,7 @@ Status LonController::ComputeControlCommand(
   }   
   if(trajectory_message_->gear() == canbus::Chassis::GEAR_DRIVE &&(!debug->is_full_stop())){
     //直行起步后，100帧内，速度指令都保持0.15m/s
-    if (chassis_->speed_mps() != 0){
+//    if (chassis_->speed_mps() != 0){
       start_driving_num ++;
       if (start_driving_num < 100){
         speed_cmd = 0.15;
