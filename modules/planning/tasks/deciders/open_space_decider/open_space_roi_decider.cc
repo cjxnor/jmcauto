@@ -667,8 +667,8 @@ void OpenSpaceRoiDecider::GetRoadBoundary(
     // Check if the current center-lane checking-point is start point || end
     // point || or point with larger curvature. If yes, mark it as an anchor
     // point.
-    bool is_anchor_point = check_point_s == start_s || check_point_s == end_s ||
-                           is_center_lane_heading_change;
+    bool is_anchor_point = check_point_s == start_s || check_point_s == end_s;
+// ||                           is_center_lane_heading_change;
     // Add key points to the left-half boundary
     AddBoundaryKeyPoint(nearby_path, check_point_s, start_s, end_s,
                         is_anchor_point, true, center_lane_boundary_left,
