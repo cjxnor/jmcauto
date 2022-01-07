@@ -107,23 +107,45 @@ RoutingRequest Routing::FillLaneInfoIfMissing(
       {	
         int lane_index = 0;
         double min_heading_diff = std::numeric_limits<double>::infinity();
-        for(unsigned int i = 0; i < lanes.size(); ++i)
+        for(unsigned int i_lanes_count = 0; i_lanes_count < lanes.size(); ++i_lanes_count)
         {
        		double ss = 0.0;
 		double ll = 0.0;
-		lanes[i]->GetProjection({point.x(), point.y()}, &ss, &ll);
-		bool is_onlane = lanes[i]->IsOnLane({point.x(), point.y()});
-		double lane_heading = lanes[i]->Heading(ss + 2);
-		double min_heading_diff_temp = 0.0;
-		ADEBUG << "candidata lane " << i << " id : " << lanes[i]->id().id() << " s = " << ss << ", l =  " << ll << " total length : " << lanes[i]->total_length() << " heading : " << lane_heading 
-		<< " isOnlane : " << is_onlane << " vehicle heading : " << vehicle_heading;
-		if((min_heading_diff_temp = std::fabs(lane_heading - vehicle_heading)) < min_heading_diff)
+		lanes[i_lanes_count]->GetProjection({point.x(), point.y()}, &ss, &ll);
+		bool is_onlane = lanes[i_lanes_count]->IsOnLane({point.x(), point.y()});
+		double lane_heading_avg = 0.0;//lanes[i]->Heading(ss + 2);
+		if(!is_onlane)
 		{
-	  	min_heading_diff = min_heading_diff_temp;
-		  lane_index = i;
+			ADEBUG << "vehicle not on this lane id : " << lanes[i_lanes_count]->id().id();
+			continue;
+		}		
+
+		double s_segment = std::floor((lanes[i_lanes_count]->total_length()) / 5.0);
+		for(int i_lane_segment = 1; i_lane_segment < 5; ++i_lane_segment)
+		{	
+			lane_heading_avg += lanes[i_lanes_count]->Heading(s_segment * i_lane_segment);
+		}
+		lane_heading_avg /= 4.0;
+		
+		double min_heading_diff_temp = 0.0;
+		ADEBUG << "candidata lane " << i << " id : " << lanes[i_lanes_count]->id().id() << " s = " << ss << ", l =  " << ll << " total length : " << lanes[i_lanes_count]->total_length() << " heading_avg : " << lane_heading_avg 
+		<< " isOnlane : " << is_onlane << " vehicle heading : " << vehicle_heading;
+		if((min_heading_diff_temp = std::fabs(lane_heading_avg - vehicle_heading)) < min_heading_diff)
+		{
+	  	  min_heading_diff = min_heading_diff_temp;
+		  lane_index = i_lanes_count;
+		  if(ss >= lanes[i_lanes_count]->total_length())
+		  {
+			ADEBUG << "ss larger than total_length : ss = " << ss << ", total_length : " << lanes[i_lanes_count]->total_length();
+			ss = lanes[i_lanes_count]->total_length();
+		  }else if(ss <= 0)
+		  {
+			ADEBUG << "ss less than zero : ss = " << ss;
+			ss = 0;	
+		  }
 		  s = ss;
 		  l = ll;
-		  ADEBUG << "find minheadingdiff : lane " << i << " minheadingdiff : " << min_heading_diff;
+		  ADEBUG << "find minheadingdiff : lane " << i_lanes_count << " minheadingdiff : " << min_heading_diff;
 		}
         }
 
