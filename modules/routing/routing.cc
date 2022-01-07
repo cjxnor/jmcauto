@@ -80,6 +80,7 @@ RoutingRequest Routing::FillLaneInfoIfMissing(
     double s = 0.0;
     double l = 0.0;
     hdmap::LaneInfoConstPtr lane;
+    std::vector<hdmap::LaneInfoConstPtr> lanes;
     // FIXME(all): select one reasonable lane candidate for point=>lane
     // is one to many relationship.
     if(0 == i)
@@ -93,23 +94,65 @@ RoutingRequest Routing::FillLaneInfoIfMissing(
 	}	
 	const auto localization_estimate = localization_adapter->GetLatestObserved();
 	auto vehicle_heading = localization_estimate.pose().heading();
-	ADEBUG << "Routing : FillLaneInfoIfMissing() : Vehicle State Heading : " << vehicle_heading;
+	ADEBUG << "routing : start point : FillLaneInfoIfMissing() : Vehicle State Heading : " << vehicle_heading;
 
-       if (hdmap_->GetNearestLaneWithHeading(point, 5.0, vehicle_heading, M_PI / 3.0, &lane, &s, &l) != 0) {
-         ADEBUG << "get nearest lane error.";
-         AERROR << "Failed to find nearest lane from map at position: "
+       if (hdmap_->GetLanesWithHeading(point, 5.0, vehicle_heading, M_PI / 3.0, &lanes) != 0) {
+         ADEBUG << "get lane with heading error.";
+         AERROR << "Failed to find lane with heading from map at position: "
                 << point.DebugString() << " ,heading : " << vehicle_heading;
        return routing_request;
        }
 	
-      auto start_point_img_enu = lane->GetSmoothPoint(s);
-    
-      auto waypoint_info = fixed_request.mutable_waypoint(i);
-      waypoint_info->mutable_pose()->CopyFrom(start_point_img_enu);
-      waypoint_info->set_id(lane->id().id());
-      waypoint_info->set_s(s);
-      ADEBUG << "actual start point : {" << point.x() << " ," << point.y() << "}, "
-             << "imagination start point : {" << start_point_img_enu.x()  << " ," << start_point_img_enu.y() << "}";
+      if(lanes.size() > 1)
+      {	
+        int lane_index = 0;
+        double min_heading_diff = std::numeric_limits<double>::infinity();
+        for(unsigned int i = 0; i < lanes.size(); ++i)
+        {
+       		double ss = 0.0;
+		double ll = 0.0;
+		lanes[i]->GetProjection({point.x(), point.y()}, &ss, &ll);
+		bool is_onlane = lanes[i]->IsOnLane({point.x(), point.y()});
+		double lane_heading = lanes[i]->Heading(ss + 2);
+		double min_heading_diff_temp = 0.0;
+		ADEBUG << "candidata lane " << i << " id : " << lanes[i]->id().id() << " s = " << ss << ", l =  " << ll << " total length : " << lanes[i]->total_length() << " heading : " << lane_heading 
+		<< " isOnlane : " << is_onlane << " vehicle heading : " << vehicle_heading;
+		if((min_heading_diff_temp = std::fabs(lane_heading - vehicle_heading)) < min_heading_diff)
+		{
+	  	min_heading_diff = min_heading_diff_temp;
+		  lane_index = i;
+		  s = ss;
+		  l = ll;
+		  ADEBUG << "find minheadingdiff : lane " << i << " minheadingdiff : " << min_heading_diff;
+		}
+        }
+
+        auto start_point_img_enu = lanes[lane_index]->GetSmoothPoint(s);
+        auto waypoint_info = fixed_request.mutable_waypoint(i);
+        waypoint_info->mutable_pose()->CopyFrom(start_point_img_enu);
+        waypoint_info->set_id(lanes[lane_index]->id().id());
+        waypoint_info->set_s(s);
+        ADEBUG << "actual start point : " << point.DebugString() << ", "
+               << "imagination start point : " << start_point_img_enu.DebugString();
+        ADEBUG << "routing : start point : " << point.DebugString() << ", lane id : " << lanes[lane_index]->id().id() << ", s = " << s << ", l = " << l;
+      }else{
+	if(hdmap_->GetNearestLaneWithHeading(point, 5.0, vehicle_heading, M_PI / 3.0, &lane, &s, &l) != 0)
+	{
+		
+         	ADEBUG << "get nearest lane with heading error.";
+         	AERROR << "Failed to find nearest lane heading from map at position: "
+                	<< point.DebugString() << " ,heading : " << vehicle_heading;
+	}
+			     
+        auto start_point_img_enu = lane->GetSmoothPoint(s);
+        auto waypoint_info = fixed_request.mutable_waypoint(i);
+        waypoint_info->mutable_pose()->CopyFrom(start_point_img_enu);
+        waypoint_info->set_id(lane->id().id());
+        waypoint_info->set_s(s);
+        ADEBUG << "actual start point : " << point.DebugString() << ", "
+               << "imagination start point : " << start_point_img_enu.DebugString();
+        ADEBUG << "routing : start point : " << point.DebugString() << ", lane id : " << lane->id().id() << ", s = " << s << ", l = " << l;
+      }
     }else
     {	
        if (hdmap_->GetNearestLane(point, &lane, &s, &l) != 0) {
@@ -121,7 +164,7 @@ RoutingRequest Routing::FillLaneInfoIfMissing(
        auto waypoint_info = fixed_request.mutable_waypoint(i);
        waypoint_info->set_id(lane->id().id());
        waypoint_info->set_s(s);
-       ADEBUG << "routing : else points : {" << point.x() << " ," << point.y() << "}";
+       ADEBUG << "routing : else points " << i << " : {" << point.x() << " ," << point.y() << "}";
     }
 }
   AINFO << "Fixed routing request:" << fixed_request.DebugString();

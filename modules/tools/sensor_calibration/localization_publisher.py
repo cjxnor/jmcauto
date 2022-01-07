@@ -43,8 +43,8 @@ class LocalizationPublisher(object):
   	#jinzong_test
 	#self.position_x = 389140.40
         #self.position_y = 3155633.75 
-        self.position_x = 389283.40
-        self.position_y = 3155635.75
+        self.position_x = 389097.0
+        self.position_y = 3155575.0
         #guangchang
     #    self.position_x = 389039.0
     #    self.position_x = 389059.998278886
@@ -101,7 +101,7 @@ class LocalizationPublisher(object):
         localization.pose.linear_acceleration_vrf.x = 0
         localization.pose.linear_acceleration_vrf.y = 0
         localization.pose.linear_acceleration_vrf.z = 0
-        localization.pose.heading= 0.039569967
+        localization.pose.heading= -0.4
         #localization.pose.heading=1.61036634
         #localization.pose.heading= 4.72
         #localization.pose.heading=3.18
