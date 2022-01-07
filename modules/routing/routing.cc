@@ -89,13 +89,13 @@ RoutingRequest Routing::FillLaneInfoIfMissing(
 	if(localization_adapter->Empty())
 	{	
 		AINFO << "routing : no localization msg";
-		return routing_requst;
+		return routing_request;
 	}	
 	const auto localization_estimate = localization_adapter->GetLatestObserved();
 	auto vehicle_heading = localization_estimate.pose().heading();
 	ADEBUG << "Routing : FillLaneInfoIfMissing() : Vehicle State Heading : " << vehicle_heading;
 
-       if (hdmap_->GetNearestLaneWithHeading(point, 5.0, vehicle_state.heading(), M_PI / 3.0, &lane, &s, &l) != 0) {
+       if (hdmap_->GetNearestLaneWithHeading(point, 5.0, vehicle_heading, M_PI / 3.0, &lane, &s, &l) != 0) {
          ADEBUG << "get nearest lane error.";
          AERROR << "Failed to find nearest lane from map at position: "
                 << point.DebugString() << " ,heading : " << vehicle_heading;
