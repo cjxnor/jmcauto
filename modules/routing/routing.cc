@@ -107,7 +107,7 @@ RoutingRequest Routing::FillLaneInfoIfMissing(
       {	
         int lane_index = 0;
         double min_heading_diff = std::numeric_limits<double>::infinity();
-        for(unsigned int i_lanes_count = 0; i_lanes_count < lanes.size(); ++i_lanes_count)
+        for(std::vector<hdmap::LaneInfoConstPtr>::size_type i_lanes_count = 0; i_lanes_count < lanes.size(); ++i_lanes_count)	//std::vector<hdmap::LaneInfoConstPtr>::size_typ
         {
        		double ss = 0.0;
 		double ll = 0.0;
