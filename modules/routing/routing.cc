@@ -107,6 +107,7 @@ RoutingRequest Routing::FillLaneInfoIfMissing(
       {	
         int lane_index = 0;
         double min_heading_diff = std::numeric_limits<double>::infinity();
+	ADEBUG << "lanes size : " << lanes.size();
         for(std::vector<hdmap::LaneInfoConstPtr>::size_type i_lanes_count = 0; i_lanes_count < lanes.size(); ++i_lanes_count)	//std::vector<hdmap::LaneInfoConstPtr>::size_typ
         {
        		double ss = 0.0;
@@ -116,7 +117,7 @@ RoutingRequest Routing::FillLaneInfoIfMissing(
 		double lane_heading_avg = 0.0;//lanes[i]->Heading(ss + 2);
 		if(!is_onlane)
 		{
-			ADEBUG << "vehicle not on this lane id : " << lanes[i_lanes_count]->id().id();
+			ADEBUG << "vehicle not on this lane " << i_lanes_count << " id : " << lanes[i_lanes_count]->id().id();
 			continue;
 		}		
 
@@ -128,8 +129,7 @@ RoutingRequest Routing::FillLaneInfoIfMissing(
 		lane_heading_avg /= 4.0;
 		
 		double min_heading_diff_temp = 0.0;
-		ADEBUG << "candidata lane " << i << " id : " << lanes[i_lanes_count]->id().id() << " s = " << ss << ", l =  " << ll << " total length : " << lanes[i_lanes_count]->total_length() << " heading_avg : " << lane_heading_avg 
-		<< " isOnlane : " << is_onlane << " vehicle heading : " << vehicle_heading;
+		ADEBUG << "candidata lane " << i_lanes_count << " id : " << lanes[i_lanes_count]->id().id() << " ss = " << ss << ", ll =  " << ll << " total length : " << lanes[i_lanes_count]->total_length() << " heading_avg : " << lane_heading_avg 	<< " isOnlane : " << is_onlane << " vehicle heading : " << vehicle_heading;
 		if((min_heading_diff_temp = std::fabs(lane_heading_avg - vehicle_heading)) < min_heading_diff)
 		{
 	  	  min_heading_diff = min_heading_diff_temp;
@@ -138,14 +138,14 @@ RoutingRequest Routing::FillLaneInfoIfMissing(
 		  {
 			ADEBUG << "ss larger than total_length : ss = " << ss << ", total_length : " << lanes[i_lanes_count]->total_length();
 			ss = lanes[i_lanes_count]->total_length();
-		  }else if(ss <= 0)
+		  }else if(ss < 0)
 		  {
 			ADEBUG << "ss less than zero : ss = " << ss;
 			ss = 0;	
 		  }
 		  s = ss;
 		  l = ll;
-		  ADEBUG << "find minheadingdiff : lane " << i_lanes_count << " minheadingdiff : " << min_heading_diff;
+		  ADEBUG << "find minheadingdiff : lane " << i_lanes_count << " minheadingdiff : " << min_heading_diff << " lane id : " << lanes[i_lanes_count]->id().id();
 		}
         }
 
@@ -158,6 +158,7 @@ RoutingRequest Routing::FillLaneInfoIfMissing(
                << "imagination start point : " << start_point_img_enu.DebugString();
         ADEBUG << "routing : start point : " << point.DebugString() << ", lane id : " << lanes[lane_index]->id().id() << ", s = " << s << ", l = " << l;
       }else{
+	ADEBUG << "lanes size = 1";
 	if(hdmap_->GetNearestLaneWithHeading(point, 5.0, vehicle_heading, M_PI / 3.0, &lane, &s, &l) != 0)
 	{
 		
