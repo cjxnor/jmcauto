@@ -19,6 +19,7 @@
 
 #include <memory>
 #include <string>
+#include <vector>
 
 #include "modules/routing/proto/routing.pb.h"
 #include "modules/routing/proto/routing_config.pb.h"
