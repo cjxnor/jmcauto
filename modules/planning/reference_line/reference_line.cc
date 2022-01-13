@@ -140,11 +140,11 @@ ReferencePoint ReferenceLine::GetNearestReferencePoint(
   return reference_points_[min_index];
 }
 
-bool ReferenceLine::Segment(const common::math::Vec2d& point,
+bool ReferenceLine::Segment(const common::math::Vec2d& point, //在on_lane_planning.cc中被调用，point使用{vehicle_state.x(),vehicle_state.y()}赋值
                             const double look_backward,
                             const double look_forward) {
   common::SLPoint sl;
-  if (!XYToSL(point, &sl)) {
+  if (!XYToSL(point, &sl)) {  //将大地坐标系的点投影成SL坐标系
     AERROR << "Failed to project point: " << point.DebugString();
     return false;
   }

@@ -89,9 +89,9 @@ bool Destination::CheckParkingSpotPreStop(
 //      (frame->local_view().pad_msg->parkingspace_info().point_right_down().x(),
 //                 frame->local_view().pad_msg->parkingspace_info().point_right_up().y());
 //      if(frame->local_view().pad_msg->appmode() != 2){
-        left_bottom_point.set_x(frame->local_view().pad_msg->parkingspace_info().point_left_up().x());
+        left_bottom_point.set_x(frame->local_view().pad_msg->parkingspace_info().point_left_up().x());//车位的左上点？
         left_bottom_point.set_y(frame->local_view().pad_msg->parkingspace_info().point_left_up().y());
-        right_bottom_point.set_x(frame->local_view().pad_msg->parkingspace_info().point_right_up().x());
+        right_bottom_point.set_x(frame->local_view().pad_msg->parkingspace_info().point_right_up().x());//车位的右上点？
         right_bottom_point.set_y(frame->local_view().pad_msg->parkingspace_info().point_right_up().y());
 //      }else{
 //        for(auto slot : frame->local_view().valid_slots->slotsum()){
@@ -160,7 +160,7 @@ bool Destination::SetParkingSpotStopFence(
   // }
   double buff = 1;
   if (target_vehicle_offset > stop_distance_to_target) {
-    if(frame->local_view().pad_msg->appmode() == 2){
+    if(frame->local_view().pad_msg->appmode() == 2){  //parking noid
       ADEBUG << "STOP 1";
       stop_line_s = target_s + stop_distance_to_target + buff;
     }else{

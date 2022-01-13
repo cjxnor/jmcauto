@@ -101,9 +101,9 @@ bool ReferenceLineProvider::UpdateRoutingResponse(
 
 std::vector<routing::LaneWaypoint>
 ReferenceLineProvider::FutureRouteWaypoints() {
-  if (!FLAGS_use_navigation_mode) {
+  if (!FLAGS_use_navigation_mode) {   //use_navigation_mode = false
     std::lock_guard<std::mutex> lock(pnc_map_mutex_);
-    return pnc_map_->FutureRouteWaypoints();
+    return pnc_map_->FutureRouteWaypoints();  //返回的是未来将要经过的waypoint
   }
 
   // return an empty routing::LaneWaypoint vector in Navigation mode.
@@ -202,15 +202,15 @@ void ReferenceLineProvider::UpdateReferenceLine(
   }
 }
 
-void ReferenceLineProvider::GenerateThread() {
-  while (!is_stop_) {
+void ReferenceLineProvider::GenerateThread() {  //新线程
+  while (!is_stop_) {   //初始值：false 
     static constexpr int32_t kSleepTime = 100;  // milliseconds
     std::this_thread::yield();
     std::this_thread::sleep_for(
-        std::chrono::duration<double, std::milli>(kSleepTime));
+        std::chrono::duration<double, std::milli>(kSleepTime));//该线程100ms运行一次
     //cyber::SleepFor(std::chrono::milliseconds(kSleepTime));
     const double start_time = Clock::NowInSeconds();
-    if (!has_routing_) {
+    if (!has_routing_) {    //has_routing_在UpdateRoutingResponse中被赋值，UpdateRoutingResponse在on_lane_planning.cc的IsDifferentRouting()为true时被调用
       AERROR << "Routing is not ready.";
       continue;
     }
@@ -221,7 +221,7 @@ void ReferenceLineProvider::GenerateThread() {
       AERROR << "Fail to get reference line";
       continue;
     }
-    UpdateReferenceLine(reference_lines, segments);
+    UpdateReferenceLine(reference_lines, segments); //更新reference line provider的私有变量
     const double end_time = Clock::NowInSeconds();
     std::lock_guard<std::mutex> lock(reference_lines_mutex_);
     last_calculation_time_ = end_time - start_time;
@@ -553,13 +553,13 @@ bool ReferenceLineProvider::CreateRouteSegments(
     std::list<hdmap::RouteSegments> *segments) {
   {
     std::lock_guard<std::mutex> lock(pnc_map_mutex_);
-    if (!pnc_map_->GetRouteSegments(vehicle_state, segments)) {
+    if (!pnc_map_->GetRouteSegments(vehicle_state, segments)) { //RouteSegments继承自vector<LaneSegment>
       AERROR << "Failed to extract segments from routing";
       return false;
     }
   }
 
-  if (FLAGS_prioritize_change_lane) {
+  if (FLAGS_prioritize_change_lane) { //false
     PrioritzeChangeLane(segments);
   }
   return !segments->empty();
@@ -567,7 +567,7 @@ bool ReferenceLineProvider::CreateRouteSegments(
 
 bool ReferenceLineProvider::CreateReferenceLine(
     std::list<ReferenceLine> *reference_lines,
-    std::list<hdmap::RouteSegments> *segments) {
+    std::list<hdmap::RouteSegments> *segments) {  //RouteSegments 继承自 vector<LaneSegment>
   CHECK_NOTNULL(reference_lines);
   CHECK_NOTNULL(segments);
 
@@ -586,7 +586,7 @@ bool ReferenceLineProvider::CreateReferenceLine(
   {
     // Update routing in pnc_map
     std::lock_guard<std::mutex> lock(pnc_map_mutex_);
-    if (pnc_map_->IsNewRouting(routing)) {
+    if (pnc_map_->IsNewRouting(routing)) {  //判断上一时刻的routing和当前routing是否不同
       is_new_routing = true;
       ADEBUG << "routing is NEW";
       if (!pnc_map_->UpdateRoutingResponse(routing)) {
@@ -604,7 +604,7 @@ bool ReferenceLineProvider::CreateReferenceLine(
     AERROR << "Failed to create reference line from routing";
     return false;
   }
-  if (is_new_routing || !FLAGS_enable_reference_line_stitching) {
+  if (is_new_routing || !FLAGS_enable_reference_line_stitching) { //enable_reference_line_stitching = true
     for (auto iter = segments->begin(); iter != segments->end();) {
       reference_lines->emplace_back();
       if (!SmoothRouteSegment(*iter, &reference_lines->back())) {
@@ -799,7 +799,7 @@ bool ReferenceLineProvider::IsReferenceLineSmoothValid(
 AnchorPoint ReferenceLineProvider::GetAnchorPoint(
     const ReferenceLine &reference_line, double s) const {
   AnchorPoint anchor;
-  anchor.longitudinal_bound = smoother_config_.longitudinal_boundary_bound();
+  anchor.longitudinal_bound = smoother_config_.longitudinal_boundary_bound(); //2.0
   auto ref_point = reference_line.GetReferencePoint(s);
   if (ref_point.lane_waypoints().empty()) {
     anchor.path_point = ref_point.ToPathPoint(s);
@@ -875,12 +875,12 @@ void ReferenceLineProvider::GetAnchorPoints(
     const ReferenceLine &reference_line,
     std::vector<AnchorPoint> *anchor_points) const {
   CHECK_NOTNULL(anchor_points);
-  const double interval = smoother_config_.max_constraint_interval();
+  const double interval = smoother_config_.max_constraint_interval(); //5.0
   int num_of_anchors =
       std::max(2, static_cast<int>(reference_line.Length() / interval + 0.5));
   std::vector<double> anchor_s;
-  common::util::uniform_slice(0.0, reference_line.Length(), num_of_anchors - 1,
-                              &anchor_s);
+  common::util::uniform_slice(0.0, reference_line.Length(), num_of_anchors - 1,//将reference line平均分成num - 1份
+                              &anchor_s);   //anchor_s记录从0.0到Length()的坐标
   for (const double s : anchor_s) {
     AnchorPoint anchor = GetAnchorPoint(reference_line, s);
     anchor_points->emplace_back(anchor);
@@ -896,7 +896,7 @@ void ReferenceLineProvider::GetAnchorPoints(
 bool ReferenceLineProvider::SmoothRouteSegment(const RouteSegments &segments,
                                                ReferenceLine *reference_line) {
   hdmap::Path path(segments);
-  return SmoothReferenceLine(ReferenceLine(path), reference_line);
+  return SmoothReferenceLine(ReferenceLine(path), reference_line);//根据原始reference line生成平滑后的reference line
 }
 
 bool ReferenceLineProvider::SmoothPrefixedReferenceLine(

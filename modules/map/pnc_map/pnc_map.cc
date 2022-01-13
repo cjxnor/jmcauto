@@ -92,10 +92,10 @@ PncMap::PncMap(const HDMap *hdmap) : hdmap_(hdmap) {}
 const hdmap::HDMap *PncMap::hdmap() const { return hdmap_; }
 
 double PncMap::LookForwardDistance(double velocity) {
-  auto forward_distance = velocity * FLAGS_look_forward_time_sec;
+  auto forward_distance = velocity * FLAGS_look_forward_time_sec;   //FLAGS_look_forward_time_sec = 8.0
 
-  return forward_distance > FLAGS_look_forward_short_distance
-             ? FLAGS_look_forward_long_distance
+  return forward_distance > FLAGS_look_forward_short_distance //look_forward_short_distance = 70
+             ? FLAGS_look_forward_long_distance   //look_forward_long_distance = 70
              : FLAGS_look_forward_short_distance;
 }
 
@@ -155,8 +155,8 @@ void PncMap::UpdateNextRoutingWaypointIndex(int cur_index) {
 }
 
 std::vector<routing::LaneWaypoint> PncMap::FutureRouteWaypoints() const {
-  const auto &waypoints = routing_.routing_request().waypoint();
-  return std::vector<routing::LaneWaypoint>(
+  const auto &waypoints = routing_.routing_request().waypoint();  //repeated LaneWaypoint
+  return std::vector<routing::LaneWaypoint>(    //返回的是未来将要经过的waypoint
       waypoints.begin() + next_routing_waypoint_index_, waypoints.end());
 }
 
@@ -243,11 +243,11 @@ bool PncMap::IsNewRouting(const routing::RoutingResponse &prev,
   return !common::util::IsProtoEqual(prev, routing);
 }
 
-bool PncMap::UpdateRoutingResponse(const routing::RoutingResponse &routing) {
+bool PncMap::UpdateRoutingResponse(const routing::RoutingResponse &routing) {//在reference_line_provider.cc中被调用
   range_lane_ids_.clear();
   route_indices_.clear();
   all_lane_ids_.clear();
-  for (int road_index = 0; road_index < routing.road_size(); ++road_index) {
+  for (int road_index = 0; road_index < routing.road_size(); ++road_index) {//road--passage--segment
     const auto &road_segment = routing.road(road_index);
     for (int passage_index = 0; passage_index < road_segment.passage_size();
          ++passage_index) {
@@ -257,7 +257,7 @@ bool PncMap::UpdateRoutingResponse(const routing::RoutingResponse &routing) {
         all_lane_ids_.insert(passage.segment(lane_index).id());
         route_indices_.emplace_back();
         route_indices_.back().segment =
-            ToLaneSegment(passage.segment(lane_index));
+            ToLaneSegment(passage.segment(lane_index));   //segnent --> LaneSegment
         if (route_indices_.back().segment.lane == nullptr) {
           AERROR << "Fail to get lane segment from passage.";
           return false;
@@ -450,9 +450,9 @@ std::vector<int> PncMap::GetNeighborPassages(const routing::RoadSegment &road,
 
 bool PncMap::GetRouteSegments(const VehicleState &vehicle_state,
                               std::list<RouteSegments> *const route_segments) {
-  double look_forward_distance =
+  double look_forward_distance =                //70
       LookForwardDistance(vehicle_state.linear_velocity());
-  double look_backward_distance = FLAGS_look_backward_distance;
+  double look_backward_distance = FLAGS_look_backward_distance; //  10
   return GetRouteSegments(vehicle_state, look_backward_distance,
                           look_forward_distance, route_segments);
 }
@@ -473,7 +473,7 @@ bool PncMap::GetRouteSegments(const VehicleState &vehicle_state,
     return false;
   }
   const auto &route_index = route_indices_[adc_route_index_].index;
-  const int road_index = route_index[0];
+  const int road_index = route_index[0];  //应该是获取车辆当前所在road index
   const int passage_index = route_index[1];
   const auto &road = routing_.road(road_index);
   // raw filter to find all neighboring passages

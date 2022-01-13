@@ -1,4 +1,4 @@
-#滤除车后障碍物
+#滤除车后障碍物   Rule 1
 config: {
   rule_id: BACKSIDE_VEHICLE
   enabled: true
@@ -7,7 +7,7 @@ config: {
   }
 }
 
-#人行道决策
+#人行道决策   Rule 2
 config: {
   rule_id: CROSSWALK
   enabled: false  
@@ -23,7 +23,7 @@ config: {
   }
 }
 
-#终点决策
+#终点决策   Rule 3
 config: {
   rule_id: DESTINATION
   enabled: true
@@ -32,7 +32,7 @@ config: {
   }
 }
 
-#不能停车区域决策
+#不能停车区域决策   Rule 4
 config: {
   rule_id: KEEP_CLEAR
   enabled: false
@@ -44,7 +44,7 @@ config: {
   }
 }
 
-#reference line 终点决策
+#reference line 终点决策    Rule 5
 config: {
   rule_id: REFERENCE_LINE_END
   enabled: true
@@ -54,7 +54,7 @@ config: {
   }
 }
 
-#rerouting决策
+#rerouting决策    Rule 6
 config: {
   rule_id: REROUTING
   enabled: true
@@ -64,6 +64,7 @@ config: {
   }
 }
 
+#   Rule 7
 config: {
   rule_id: STOP_SIGN
   enabled: false
@@ -72,6 +73,7 @@ config: {
   }
 }
 
+#   Rule 8
 config: {
   rule_id: TRAFFIC_LIGHT
   enabled: false
@@ -81,6 +83,7 @@ config: {
   }
 }
 
+#   Rule 9
 config: {
   rule_id: YIELD_SIGN
   enabled: false

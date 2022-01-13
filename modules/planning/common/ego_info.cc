@@ -46,9 +46,9 @@ void EgoInfo::CalculateEgoBox(const common::VehicleState& vehicle_state) {
   const auto& param = ego_vehicle_config_.vehicle_param();
   ADEBUG << "param: " << param.DebugString();
 
-  Vec2d vec_to_center(
-      (param.front_edge_to_center() - param.back_edge_to_center()) / 2.0,
-      (param.left_edge_to_center() - param.right_edge_to_center()) / 2.0);
+  Vec2d vec_to_center(    //应该是车辆中心相对于后轴中心的坐标
+      (param.front_edge_to_center() - param.back_edge_to_center()) / 2.0, //3.886 - 0.9
+      (param.left_edge_to_center() - param.right_edge_to_center()) / 2.0);//0.965 - 0.965
 
   Vec2d position(vehicle_state.x(), vehicle_state.y());
   Vec2d center(position + vec_to_center.rotate(vehicle_state.heading()));

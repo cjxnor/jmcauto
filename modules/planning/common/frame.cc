@@ -678,7 +678,7 @@ const Obstacle *Frame::CreateStaticVirtualObstacle(const std::string &id,
 Status Frame::Init(
     const std::list<ReferenceLine> &reference_lines,
     const std::list<hdmap::RouteSegments> &segments,
-    const std::vector<routing::LaneWaypoint> &future_route_waypoints) {
+    const std::vector<routing::LaneWaypoint> &future_route_waypoints) {//这个参数是未来将要经过的waypoint
   // TODO(QiL): refactor this to avoid redundant nullptr checks in scenarios.
   auto status = InitFrameData();
   if (!status.ok()) {
@@ -708,7 +708,7 @@ Status Frame::InitFrameData() {
   ADEBUG << "Enabled align prediction time ? : " << std::boolalpha
          << FLAGS_align_prediction_time;
 
-  if (FLAGS_align_prediction_time) {
+  if (FLAGS_align_prediction_time) {  //align_prediction_time = false
     auto prediction = *(local_view_.prediction_obstacles);
     AlignPredictionTime(vehicle_state_.timestamp(), &prediction);
     local_view_.prediction_obstacles->CopyFrom(prediction);

@@ -130,8 +130,8 @@ Status OnLanePlanning::Init(const PlanningConfig& config) {
 Status OnLanePlanning::InitFrame(const uint32_t sequence_num,
                                  const TrajectoryPoint& planning_start_point,
                                  const VehicleState& vehicle_state) {
-  frame_.reset(new Frame(sequence_num, local_view_, planning_start_point,
-                         vehicle_state, reference_line_provider_.get()));
+  frame_.reset(new Frame(sequence_num, local_view_, planning_start_point, //unique_ptr<Frame> frame_
+                         vehicle_state, reference_line_provider_.get())); //unique_ptr<ReferenceLineProvider> reference_line_provider_
 
   if (frame_ == nullptr) {
     return Status(ErrorCode::PLANNING_ERROR, "Fail to init frame: nullptr.");
@@ -152,7 +152,7 @@ Status OnLanePlanning::InitFrame(const uint32_t sequence_num,
 //    ADEBUG << "ref is empty";
 //  }
   auto forward_limit =
-      hdmap::PncMap::LookForwardDistance(vehicle_state.linear_velocity());
+      hdmap::PncMap::LookForwardDistance(vehicle_state.linear_velocity());  //70m
 
   for (auto& ref_line : reference_lines) {
     if (!ref_line.Segment(Vec2d(vehicle_state.x(), vehicle_state.y()),
@@ -170,7 +170,7 @@ Status OnLanePlanning::InitFrame(const uint32_t sequence_num,
   }
 
   auto status = frame_->Init(reference_lines, segments,
-                             reference_line_provider_->FutureRouteWaypoints());
+                             reference_line_provider_->FutureRouteWaypoints()); //这个参数是未来将要经过的waypoint
   if (!status.ok()) {
     AERROR << "failed to init frame:" << status.ToString();
     return status;
@@ -315,12 +315,13 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
 //  ADEBUG << "apa:" << local_view_.tte_radar->debug_apafrontdistanceinfo_458().apafrs_distance() * 100;
   bool newrouting = false;
   if (util::IsDifferentRouting(last_routing_, *local_view_.routing)) {
+//    ADEBUG << "last_routing_:" << last_routing_.ShortDebugString();
     last_routing_ = *local_view_.routing;
-    ADEBUG << "last_routing_:" << last_routing_.ShortDebugString();
+    ADEBUG << "routing is different, now routing : " << last_routing_.ShortDebugString();
     History::Instance()->Clear();
     PlanningContext::Instance()->mutable_planning_status()->Clear();
     reference_line_provider_->UpdateRoutingResponse(*local_view_.routing);  //让ReferenceLineProvider::GenerateThread()跑起来
-    planner_->Init(config_);
+    planner_->Init(config_);    //PublicRoadPlanner()::Init()
     //if(local_view_.pad_msg->appmode() != control::SUMMON_INPARKING){
     //    frame_->set_parking_destination(false);
     //  }
@@ -354,7 +355,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
   // planning is triggered by prediction data, but we can still use an estimated
   // cycle time for stitching
   const double planning_cycle_time =
-      1.0 / static_cast<double>(FLAGS_planning_loop_rate);
+      1.0 / static_cast<double>(FLAGS_planning_loop_rate);  //planning_loop_rate = 20
 
   std::string replan_reason;
   std::vector<TrajectoryPoint> stitching_trajectory =
@@ -363,8 +364,8 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
           FLAGS_trajectory_stitching_preserved_length, true,
           last_publishable_trajectory_.get(), &replan_reason);
 
-  EgoInfo::Instance()->Update(stitching_trajectory.back(), vehicle_state);
-  const uint32_t frame_num = static_cast<uint32_t>(seq_num_++);
+  EgoInfo::Instance()->Update(stitching_trajectory.back(), vehicle_state);//创建当前车辆Box2d
+  const uint32_t frame_num = static_cast<uint32_t>(seq_num_++); //seq_num_初始值为0,应该是planning每执行一次seq_num加一
   status = InitFrame(frame_num, stitching_trajectory.back(), vehicle_state);
 
   auto* previous_frame = FrameHistory::Instance()->Latest();
@@ -374,7 +375,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
         frame_->obstacles());
   }
 
-  if (FLAGS_enable_record_debug) {
+  if (FLAGS_enable_record_debug) {//enable_record_debug = false
     frame_->RecordInputDebug(ptr_trajectory_pb->mutable_debug());
   }
   ptr_trajectory_pb->mutable_latency_stats()->set_init_frame_time_ms(
@@ -399,7 +400,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
 
 
 
-  if (!status.ok()) {
+  if (!status.ok()) { //InitFrame 不成功
     AERROR << status.ToString();
     if(need_referenceline){
       ptr_trajectory_pb->CopyFrom(previous_frame->current_frame_planned_trajectory());
@@ -410,7 +411,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
       FrameHistory::Instance()->Add(n, std::move(frame_));
       return; 
     }
-    if (FLAGS_publish_estop) {
+    if (FLAGS_publish_estop) {//publish_estop = false
       // "estop" signal check in function "Control::ProduceControlCommand()"
       // estop_ = estop_ || local_view_.trajectory.estop().is_estop();
       // we should add more information to ensure the estop being triggered.
@@ -508,7 +509,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
 
   for (auto& ref_line_info : *frame_->mutable_reference_line_info()) {
     TrafficDecider traffic_decider;
-    traffic_decider.Init(traffic_rule_configs_);
+    traffic_decider.Init(traffic_rule_configs_);  //"modules/planning/conf/traffic_rule_config.pb.txt"，注册一系列traffic decider
     auto traffic_status = traffic_decider.Execute(frame_.get(), &ref_line_info);
     if (!traffic_status.ok() || !ref_line_info.IsDrivable()) {
       ref_line_info.SetDrivable(false);
