@@ -52,7 +52,7 @@ using jmc_auto::hdmap::PathOverlap;
 bool ScenarioManager::Init() {
   RegisterScenarios();
   default_scenario_type_ = ScenarioConfig::LANE_FOLLOW;
-  current_scenario_ = CreateScenario(default_scenario_type_);
+  current_scenario_ = CreateScenario(default_scenario_type_);//返回LaneFollowScenario，或ValetParkingScenario
   return true;
 }
 
@@ -121,14 +121,14 @@ std::unique_ptr<Scenario> ScenarioManager::CreateScenario(
   }
 
   if (ptr != nullptr) {
-    ptr->Init();
+    ptr->Init();//LaneFollowScenario::Init()或ValetParkingScenario::Init()
   }
   return ptr;
 }
 
 void ScenarioManager::RegisterScenarios() {
   // lane_follow
-  ACHECK(Scenario::LoadConfig(FLAGS_scenario_lane_follow_config_file,
+  ACHECK(Scenario::LoadConfig(FLAGS_scenario_lane_follow_config_file,//"modules/planning/conf/scenario/lane_follow_config.pb.txt"
                               &config_map_[ScenarioConfig::LANE_FOLLOW]));
 
   // // bare_intersection

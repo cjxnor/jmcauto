@@ -59,9 +59,9 @@ jmc_auto::common::util::Factory<
 std::unordered_map<TaskConfig::TaskType, TaskConfig, std::hash<int>>
     TaskFactory::default_task_configs_;
 
-void TaskFactory::Init(const PlanningConfig& config) {
-  task_factory_.Register(TaskConfig::LANE_CHANGE_DECIDER,
-                         [](const TaskConfig& config) -> Task* {
+void TaskFactory::Init(const PlanningConfig& config) {//config 来自PlanningBase::Init() "modules/planning/conf/planning_config.pb.txt"
+  task_factory_.Register(TaskConfig::LANE_CHANGE_DECIDER,     //message TaskConfig
+                         [](const TaskConfig& config) -> Task* {  //message PlanningConfig 是 TaskConfig 的父类
                            return new LaneChangeDecider(config);
                          });
   task_factory_.Register(TaskConfig::PATH_LANE_BORROW_DECIDER,

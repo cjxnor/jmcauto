@@ -32,7 +32,7 @@ PlanningBase::~PlanningBase() {}
 
 Status PlanningBase::Init(const PlanningConfig& config) {
   PlanningContext::Instance()->Instance()->Init();
-  TaskFactory::Init(config);
+  TaskFactory::Init(config);  //在Factory中注册deciders和optimizers
   return Status::OK();
 }
 

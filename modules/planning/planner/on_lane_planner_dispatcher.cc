@@ -25,7 +25,7 @@ namespace planning {
 std::unique_ptr<Planner> OnLanePlannerDispatcher::DispatchPlanner() {
   PlanningConfig planning_config;
   bool res_load_config = jmc_auto::common::util::GetProtoFromFile(
-      FLAGS_planning_config_file, &planning_config);
+      FLAGS_planning_config_file, &planning_config);//"modules/planning/conf/planning_config.pb.txt"
   if (!res_load_config) {
     return nullptr;
   }

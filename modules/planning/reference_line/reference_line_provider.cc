@@ -64,9 +64,9 @@ ReferenceLineProvider::~ReferenceLineProvider() {
 }
 
 ReferenceLineProvider::ReferenceLineProvider(
-    const hdmap::HDMap *base_map,
+    const hdmap::HDMap *base_map,   //base_map = HDMapUtil::BaseMapPtr()
     const std::shared_ptr<relative_map::MapMsg> &relative_map) {
-  if (!FLAGS_use_navigation_mode) {
+  if (!FLAGS_use_navigation_mode) {   //false
     pnc_map_ = std::make_unique<hdmap::PncMap>(base_map);
     relative_map_ = nullptr;
   } else {
@@ -74,7 +74,7 @@ ReferenceLineProvider::ReferenceLineProvider(
     relative_map_ = relative_map;
   }
 
-  ACHECK(jmc_auto::common::util::GetProtoFromFile(FLAGS_smoother_config_filename,
+  ACHECK(jmc_auto::common::util::GetProtoFromFile(FLAGS_smoother_config_filename, //"modules/planning/conf/qp_spline_smoother_config.pb.txt"
                                          &smoother_config_))
       << "Failed to load smoother config file "
       << FLAGS_smoother_config_filename;
@@ -117,10 +117,10 @@ void ReferenceLineProvider::UpdateVehicleState(
 }
 
 bool ReferenceLineProvider::Start() {
-  if (FLAGS_use_navigation_mode) {
+  if (FLAGS_use_navigation_mode) {    //false
     return true;
   }
-  if (!is_initialized_) {
+  if (!is_initialized_) { //初始化smoother用，QpSplineReferenceLineSmoother
     AERROR << "ReferenceLineProvider has NOT been initiated.";
     return false;
   }

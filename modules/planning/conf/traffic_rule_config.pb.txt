@@ -1,3 +1,4 @@
+#滤除车后障碍物
 config: {
   rule_id: BACKSIDE_VEHICLE
   enabled: true
@@ -6,6 +7,7 @@ config: {
   }
 }
 
+#人行道决策
 config: {
   rule_id: CROSSWALK
   enabled: false  
@@ -21,6 +23,7 @@ config: {
   }
 }
 
+#终点决策
 config: {
   rule_id: DESTINATION
   enabled: true
@@ -29,6 +32,7 @@ config: {
   }
 }
 
+#不能停车区域决策
 config: {
   rule_id: KEEP_CLEAR
   enabled: false
@@ -40,6 +44,7 @@ config: {
   }
 }
 
+#reference line 终点决策
 config: {
   rule_id: REFERENCE_LINE_END
   enabled: true
@@ -49,6 +54,7 @@ config: {
   }
 }
 
+#rerouting决策
 config: {
   rule_id: REROUTING
   enabled: true

@@ -81,18 +81,18 @@ OnLanePlanning::~OnLanePlanning() {
 std::string OnLanePlanning::Name() const { return "on_lane_planning"; }
 
 Status OnLanePlanning::Init(const PlanningConfig& config) {
-  config_ = config;
+  config_ = config;     //cjx20220112 config 来自planning.cc  "modules/planning/conf/planning_config.pb.txt"
   if (!CheckPlanningConfig(config_)) {
     return Status(ErrorCode::PLANNING_ERROR,
                   "planning config error: " + config_.DebugString());
   }
 
-  PlanningBase::Init(config_);
+  PlanningBase::Init(config_);  //在Factory中注册deciders和optimizers
 
-  planner_dispatcher_->Init();
+  planner_dispatcher_->Init();  //OnLanePlannerDispatcher::Init(),在Factory中注册了PublicRoadPlanner()
 
   CHECK(jmc_auto::common::util::GetProtoFromFile(
-      FLAGS_traffic_rule_config_filename, &traffic_rule_configs_))
+      FLAGS_traffic_rule_config_filename, &traffic_rule_configs_))  //"modules/planning/conf/traffic_rule_config.pb.txt"
       << "Failed to load traffic rule config file "
       << FLAGS_traffic_rule_config_filename;
 
@@ -114,7 +114,7 @@ Status OnLanePlanning::Init(const PlanningConfig& config) {
   reference_line_provider_->Start();
 
   // dispatch planner
-  planner_ = planner_dispatcher_->DispatchPlanner();
+  planner_ = planner_dispatcher_->DispatchPlanner();//PublicRoadPlanner()
   if (!planner_) {
     return Status(
         ErrorCode::PLANNING_ERROR,
@@ -124,7 +124,7 @@ Status OnLanePlanning::Init(const PlanningConfig& config) {
 //  last_padmsg_.mutable_point()->mutable_end()->set_x(0);
 
   start_time_ = Clock::NowInSeconds();
-  return planner_->Init(config_);
+  return planner_->Init(config_);//PublicRoadPlanner()::Init()
 }
 
 Status OnLanePlanning::InitFrame(const uint32_t sequence_num,
@@ -183,8 +183,8 @@ void OnLanePlanning::GenerateStopTrajectory(ADCTrajectory* ptr_trajectory_pb) {
   ptr_trajectory_pb->clear_trajectory_point();
 
   const auto& vehicle_state = VehicleStateProvider::instance()->vehicle_state();
-  const double max_t = FLAGS_fallback_total_time;
-  const double unit_t = FLAGS_fallback_time_unit;
+  const double max_t = FLAGS_fallback_total_time;//3.0
+  const double unit_t = FLAGS_fallback_time_unit;//0.1
 
   TrajectoryPoint tp;
   auto* path_point = tp.mutable_path_point();
@@ -192,17 +192,17 @@ void OnLanePlanning::GenerateStopTrajectory(ADCTrajectory* ptr_trajectory_pb) {
   path_point->set_y(vehicle_state.y());
   path_point->set_theta(vehicle_state.heading());
   path_point->set_s(0.0);
-  tp.set_v(0.0);
-  tp.set_a(0.0);
+  tp.set_v(0.0);  //速度
+  tp.set_a(0.0);  //加速度
   for (double t = 0.0; t < max_t; t += unit_t) {
-    tp.set_relative_time(t);
+    tp.set_relative_time(t);  // relative time from beginning of the trajectory
     auto next_point = ptr_trajectory_pb->add_trajectory_point();
     next_point->CopyFrom(tp);
   }
 }
 
 void OnLanePlanning::RunOnce(const LocalView& local_view,
-                             ADCTrajectory* const ptr_trajectory_pb) {
+                             ADCTrajectory* const ptr_trajectory_pb) {  //在planning.cc中被调用
   // when rerouting, reference line might not be updated. In this case, planning
   // module maintains not-ready until be restarted.
   static bool failed_to_update_reference_line = false;
@@ -281,7 +281,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
   ADEBUG << "Get chassis:" << local_view_.chassis->DebugString();
 
   Status status = VehicleStateProvider::instance()->Update(
-      *local_view_.localization_estimate, *local_view_.chassis);
+      *local_view_.localization_estimate, *local_view_.chassis);  //根据定位和底盘信息更细车辆信息
 
   VehicleState vehicle_state =
       VehicleStateProvider::instance()->vehicle_state();
@@ -290,7 +290,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
       << "start_timestamp is behind vehicle_state_timestamp by "
       << start_timestamp - vehicle_state_timestamp << " secs";
 
-  if (!status.ok() || !util::IsVehicleStateValid(vehicle_state)) {
+  if (!status.ok() || !util::IsVehicleStateValid(vehicle_state)) {//根据判断车辆数据是不是NAN来判断
     std::string msg(
         "Update VehicleStateProvider failed "
         "or the vehicle state is out dated.");
@@ -303,7 +303,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
     // TODO(all): integrate reverse gear
     ptr_trajectory_pb->set_gear(canbus::Chassis::GEAR_DRIVE);
     FillPlanningPb(start_timestamp, ptr_trajectory_pb);
-    GenerateStopTrajectory(ptr_trajectory_pb);
+    GenerateStopTrajectory(ptr_trajectory_pb);  //产生停止轨迹
     return;
   }
 
@@ -319,7 +319,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
     ADEBUG << "last_routing_:" << last_routing_.ShortDebugString();
     History::Instance()->Clear();
     PlanningContext::Instance()->mutable_planning_status()->Clear();
-    reference_line_provider_->UpdateRoutingResponse(*local_view_.routing);
+    reference_line_provider_->UpdateRoutingResponse(*local_view_.routing);  //让ReferenceLineProvider::GenerateThread()跑起来
     planner_->Init(config_);
     //if(local_view_.pad_msg->appmode() != control::SUMMON_INPARKING){
     //    frame_->set_parking_destination(false);

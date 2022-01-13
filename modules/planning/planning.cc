@@ -70,20 +70,20 @@ Status Planning::Init() {
 //  CPU_SET(5, &mask);
 
 //  sched_setaffinity(0, sizeof(cpu_set_t), &mask);
-  if (FLAGS_use_navigation_mode) {
+  if (FLAGS_use_navigation_mode) {  //cjx20220112 false
     //planning_base_ = std::make_unique<NaviPlanning>();
   } else {
     planning_base_ = std::make_unique<OnLanePlanning>();
   }
 
-  CHECK(jmc_auto::common::util::GetProtoFromFile(FLAGS_planning_config_file,
+  CHECK(jmc_auto::common::util::GetProtoFromFile(FLAGS_planning_config_file,  //cjx20220112 "modules/planning/conf/planning_config.pb.txt"
                                                  &config_))
       << "failed to load planning config file " << FLAGS_planning_config_file;
   // CHECK(jmc_auto::common::util::GetProtoFromFile(FLAGS_planning_mode_config_file,
   //                                                &mode_config_))
   //     << "failed to load planning mode config file " << FLAGS_planning_mode_config_file;
 
-  planning_base_->Init(config_);
+  planning_base_->Init(config_);  //cjx20220112 OnLanePlanning
 
   //判断需要启动的模式
   // if(mode_config_.calldriving().enabled()){
@@ -140,7 +140,7 @@ Status Planning::Init() {
   // PlanningThreadPool::instance()->Init();
 
 //  if (!AdapterManager::Initialized()) {
-    AdapterManager::Init(FLAGS_planning_adapter_config_filename);
+    AdapterManager::Init(FLAGS_planning_adapter_config_filename); //cjx20220112 "modules/planning/conf/adapter.conf"
 //  }
   CHECK_ADAPTER(Localization);
   CHECK_ADAPTER(Chassis);
@@ -151,8 +151,8 @@ Status Planning::Init() {
   CHECK_ADAPTER(TteContiRadar);
   CHECK_ADAPTER(ValidSlot);
 
-  AdapterManager::AddRoutingResponseCallback(&Planning::RoutingCallback, this);
-  AdapterManager::AddPadCallback(&Planning::PadCallback, this);
+  AdapterManager::AddRoutingResponseCallback(&Planning::RoutingCallback, this); //routing完成后的回调函数
+  AdapterManager::AddPadCallback(&Planning::PadCallback, this);   //pad回调函数
 
   // if (FLAGS_use_navigation_mode) {
   //   relative_map_reader_ = node_->CreateReader<MapMsg>(
@@ -188,7 +188,7 @@ void Planning::PadCallback(const control::PadMessage &pad_msg){
 
 Status Planning::Start() {
   timer_ = AdapterManager::CreateTimer(
-      ros::Duration(1.0 / FLAGS_planning_loop_rate), &Planning::OnTimer, this);
+      ros::Duration(1.0 / FLAGS_planning_loop_rate), &Planning::OnTimer, this);//FLAGS_planning_loop_rate=20
   // The "reference_line_provider_" may not be created yet in navigation mode.
   // It is necessary to check its existence.
   // if (reference_line_provider_) {
@@ -209,7 +209,7 @@ void Planning::OnTimer(const ros::TimerEvent&) {
   //ACHECK(prediction_obstacles != nullptr);
 
   // check and process possible rerouting request
-  CheckRerouting();
+  CheckRerouting(); //根据标志位判断是否需要向routing模块发出rerouting请求
 
   //流动车位模式获取空闲车位信息
   // if(mode_config_.parking().flowparking().enabled()){
@@ -255,7 +255,7 @@ void Planning::OnTimer(const ros::TimerEvent&) {
   {
     std::lock_guard<std::mutex> lock(mutex_);
     if (!local_view_.routing ||
-        hdmap::PncMap::IsNewRouting(*local_view_.routing, routing_)) {
+        hdmap::PncMap::IsNewRouting(*local_view_.routing, routing_)) {//routing_在RoutingCallback中被赋值
       local_view_.routing = std::make_shared<routing::RoutingResponse>(routing_);
           //std::make_shared<routing::RoutingResponse>(routing_);
     }
@@ -294,12 +294,12 @@ void Planning::OnTimer(const ros::TimerEvent&) {
 //  ADEBUG << "COUNT:" << count_;
 //  if(count_ > 30){
 //  ADEBUG << "parking_id:" << parking_id_;
-  CheckParkingSpace();
+  CheckParkingSpace();  //
 //  parking_id_.set_id(local_view_.parkingspace_id);
 //  }
 
   ADCTrajectory adc_trajectory_pb;
-  planning_base_->RunOnce(local_view_, &adc_trajectory_pb);
+  planning_base_->RunOnce(local_view_, &adc_trajectory_pb);//OnLanePlanning::RunOnce()
   auto start_time = adc_trajectory_pb.header().timestamp_sec();
   AdapterManager::FillPlanningHeader(Name(), &adc_trajectory_pb);
 
@@ -321,17 +321,17 @@ void Planning::OnTimer(const ros::TimerEvent&) {
 }
 
 void Planning::CheckParkingSpace(){
-  if(pad_msg_.appmode() == control::PARKING || pad_msg_.appmode() == control::SUMMON_INPARKING){
-    local_view_.parkingspace_id = pad_msg_.parkingspace_info().id();
+  if(pad_msg_.appmode() == control::PARKING || pad_msg_.appmode() == control::SUMMON_INPARKING){//指定车位泊车或从车位中召唤
+    local_view_.parkingspace_id = pad_msg_.parkingspace_info().id();  //确定选中的车位id
     ADEBUG << "APPMODE: " << pad_msg_.appmode() << " parking_ID: " << pad_msg_.parkingspace_info().id();
     parking_position_ = -1;
 //    NOID_parking_id_ = false;
-  }
-  else if(pad_msg_.appmode() == control::PARKING_NOID && valid_slots_.slotsum_size() > 0){
+  }                                                     //perception::MulvalidSlot valid_slots_
+  else if(pad_msg_.appmode() == control::PARKING_NOID && valid_slots_.slotsum_size() > 0){//流动泊车且可用的车位数量大于0
 //    bool update_parking = true;
-   for(auto slot : valid_slots_.slotsum()){
+   for(auto slot : valid_slots_.slotsum()){ //slot的类型是：ValidMapSlot
 //     std::string parking_id = slot.id_v().id();
-     if(std::abs(parking_position_ - slot.polygon_v().point(0).x()) < 1){
+     if(std::abs(parking_position_ - slot.polygon_v().point(0).x()) < 1){//parking_position_初始值是-1，point(0)应该是left top点，与left top点的x差值在1范围内
        double distance = ((slot.polygon_v().point(0).x() - localization_.pose().position().x())*(slot.polygon_v().point(0).x() - localization_.pose().position().x()))
                        + ((slot.polygon_v().point(0).y() - localization_.pose().position().y())*(slot.polygon_v().point(0).y() - localization_.pose().position().y()));
        ADEBUG << "PARKINGNOID Distance:" << distance;
@@ -376,10 +376,10 @@ void Planning::CheckParkingSpace(){
 //        break;
 //      }
 //    }
-    if(parking_position_ < 0){
+    if(parking_position_ < 0){//parking_position初始值-1
       auto size = valid_slots_.slotsum_size();
       ADEBUG << "parking_space nums:" << size;
-      auto Slot = valid_slots_.slotsum(0);
+      auto Slot = valid_slots_.slotsum(0);//取第一个ValidMapSlot
       double distance = ((Slot.polygon_v().point(0).x() - localization_.pose().position().x())*(Slot.polygon_v().point(0).x() - localization_.pose().position().x()))
                         + ((Slot.polygon_v().point(0).y() - localization_.pose().position().y())*(Slot.polygon_v().point(0).y() - localization_.pose().position().y()));
       ADEBUG << "PARKING Distance:" << distance;
@@ -408,7 +408,7 @@ void Planning::CheckParkingSpace(){
        // }
         ADEBUG << "NOID Parking Id: " << Slot.id_v().id();
         local_view_.parkingspace_id = Slot.id_v().id();
-        parking_position_ = Slot.polygon_v().point(0).x();
+        parking_position_ = Slot.polygon_v().point(0).x();  //赋予left top点的x
        local_view_.pad_msg->mutable_parkingspace_info()->mutable_point_left_up()->set_x(Slot.polygon_v().point(0).x());
        local_view_.pad_msg->mutable_parkingspace_info()->mutable_point_left_up()->set_y(Slot.polygon_v().point(0).y());
        local_view_.pad_msg->mutable_parkingspace_info()->mutable_point_left_down()->set_x(Slot.polygon_v().point(1).x());
@@ -434,7 +434,7 @@ void Planning::CheckParkingSpace(){
 //      local_view_.pad_msg->mutable_parkingspace_info()->set_allocated_point_right_down(Slot.polygon_v().point(2));
 //      local_view_.pad_msg->mutable_parkingspace_info()->set_allocated_point_right_up(Slot.polygon_v().point(3));
     }
-  }else{
+  }else{  //在车道上召唤
     local_view_.parkingspace_id = "";
     parking_position_ = -1;
   //  NOID_parking_id_ = false;
@@ -481,7 +481,7 @@ void Planning::CheckRerouting() {
    auto* rerouting = PlanningContext::Instance()
                          ->mutable_planning_status()
                          ->mutable_rerouting();
-   if (!rerouting->need_rerouting()) {
+   if (!rerouting->need_rerouting()) {  //need_rerouting在frame.cc中被设置
      return;
    }
    AdapterManager::FillRoutingRequestHeader(Name(), rerouting->mutable_routing_request());

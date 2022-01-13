@@ -24,9 +24,9 @@ namespace planning {
 using jmc_auto::common::Status;
 using jmc_auto::common::TrajectoryPoint;
 
-Status PublicRoadPlanner::Init(const PlanningConfig& config) {
+Status PublicRoadPlanner::Init(const PlanningConfig& config) {//config 来自onlaneplanning.cc  "modules/planning/conf/planning_config.pb.txt"
   config_ = config;
-  scenario_manager_.Init();
+  scenario_manager_.Init();//ScenarioManager::Init(),注册场景：LANE_FOLLOW，VALET_PARKING，初始化LaneFollowScenario或ValetParkingScenario
   return Status::OK();
 }
 
