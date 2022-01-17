@@ -299,10 +299,18 @@ Status LonController::ComputeControlCommand(
   if(trajectory_message_->gear() == canbus::Chassis::GEAR_DRIVE &&(!debug->is_full_stop())){
     //直行起步后，100帧内，速度指令都保持0.15m/s
 //    if (chassis_->speed_mps() != 0){
-      start_driving_num ++;
-      if (start_driving_num < 2000){
-        speed_cmd = 0.25;
-        ADEBUG << "the start driving num is:" << start_driving_num;
+    if (chassis->gear_location() == canbus::Chassis::GEAR_DRIVE && 
+    chassis_ -> driving_mode() ==
+    jmc_auto::canbus::Chassis::COMPLETE_AUTO_DRIVE && 
+    !trajectory_message_ -> decision().main_decision().has_parking() && !trajectory_message_ -> decision().main_decision().has_summon() ){
+        start_driving_num ++;
+        //&& chassis_->speed_mps() < 0.5
+        if (start_driving_num < 500){
+          speed_cmd = 7/3.6;
+          ADEBUG << "the start driving num is:" << start_driving_num;
+        }
+      }else{
+        start_driving_num = 0;
       }
 //    }
     speed_cmd = common::math::Clamp(speed_cmd,0.15,3.0);
@@ -317,6 +325,7 @@ Status LonController::ComputeControlCommand(
   //若is_full_stop()为true，或者挡位非D挡，清空start_driving_num的计数
     start_driving_num = 0;
   }
+  ADEBUG << "the start driving num_out is:" << start_driving_num;
 
 //档位控制，只有停车状态或者空档状态下才能换档
   if (chassis->gear_location() != trajectory_message_->gear()){
