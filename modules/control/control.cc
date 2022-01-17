@@ -247,7 +247,13 @@ void Control::OnTimer(const ros::TimerEvent &)
     if (chassis_.speed_mps() == 0 && steering_angle_command_diff > 1)
     {
      ADEBUG << "First turning";
-     control_command.set_speed(7);
+      if (!trajectory_.decision().main_decision().has_parking() && 
+      !trajectory_.decision().main_decision().has_summon()){
+        control_command.set_speed(7);
+      } else{
+        control_command.set_speed(0.5);
+      }
+     
 //       control_command.set_speed(0.25*3.6);
 //      control_command.set_pam_esp_stop_distance(100);
     }
