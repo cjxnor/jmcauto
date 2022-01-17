@@ -99,13 +99,14 @@ double PncMap::LookForwardDistance(double velocity) {
              : FLAGS_look_forward_short_distance;
 }
 
-LaneWaypoint PncMap::ToLaneWaypoint(
+LaneWaypoint PncMap::ToLaneWaypoint(//将routing::LaneWayPoint转化为hdmap::LaneWayPoint
     const routing::LaneWaypoint &waypoint) const {
   auto lane = hdmap_->GetLaneById(hdmap::MakeMapId(waypoint.id()));
   CHECK(lane) << "invalid lane id: " << waypoint.id();
   return LaneWaypoint(lane, waypoint.s());
 }
 
+//将routing::LaneSegment转化为hdmap::LaneSegment
 LaneSegment PncMap::ToLaneSegment(const routing::LaneSegment &segment) const {
   auto lane = hdmap_->GetLaneById(hdmap::MakeMapId(segment.id()));
   CHECK(lane) << "invalid lane id: " << segment.id();
@@ -159,19 +160,23 @@ std::vector<routing::LaneWaypoint> PncMap::FutureRouteWaypoints() const {
   return std::vector<routing::LaneWaypoint>(    //返回的是未来将要经过的waypoint
       waypoints.begin() + next_routing_waypoint_index_, waypoints.end());
 }
-
-void PncMap::UpdateRoutingRange(int adc_index) {
+//保存了没有走过的所有id？
+void PncMap::UpdateRoutingRange(int adc_index) {//adc_index = -1
   // track routing range.
-  if (range_start_ > adc_index || range_end_ < adc_index) {
+  if (range_start_ > adc_index || range_end_ < adc_index) {//range_start = 0, range_end = 0
     range_lane_ids_.clear();
-    range_start_ = std::max(0, adc_index - 1);
+    range_start_ = std::max(0, adc_index - 1);//max(0, -2)
     range_end_ = range_start_;
   }
+                                              //range_start_        adc_index
+                                              //0,                   2
+                                              //1,                   3
+                                              //2,                   4
   while (range_start_ + 1 < adc_index) {
     range_lane_ids_.erase(route_indices_[range_start_].segment.lane->id().id());
     ++range_start_;
   }
-  while (range_end_ < static_cast<int>(route_indices_.size())) {
+  while (range_end_ < static_cast<int>(route_indices_.size())) {//0 <     把rout_indices_中所有不同的id都加入range_lane_ids_中
     const auto &lane_id = route_indices_[range_end_].segment.lane->id().id();
     if (range_lane_ids_.count(lane_id) == 0) {
       range_lane_ids_.insert(lane_id);
@@ -187,10 +192,10 @@ bool PncMap::UpdateVehicleState(const VehicleState &vehicle_state) {
     AERROR << "The routing is invalid when updatting vehicle state";
     return false;
   }
-  if (!adc_state_.has_x() ||
-      common::util::DistanceXY(adc_state_, vehicle_state) >
-          FLAGS_replan_lateral_distance_threshold +
-              FLAGS_replan_longitudinal_distance_threshold) {
+  if (!adc_state_.has_x() ||  //应该是adc_state_没赋值前进入
+      common::util::DistanceXY(adc_state_, vehicle_state) > //勾股定理求距离
+          FLAGS_replan_lateral_distance_threshold +   //replan_lateral_distance_threshold = 0.5
+              FLAGS_replan_longitudinal_distance_threshold) { //replan_longitudinal_distance_threshold = 2.0
     // position is reset, but not replan
     next_routing_waypoint_index_ = 0;
     adc_route_index_ = -1;
@@ -198,7 +203,7 @@ bool PncMap::UpdateVehicleState(const VehicleState &vehicle_state) {
   }
 
   adc_state_ = vehicle_state;
-  if (!GetNearestPointFromRouting(vehicle_state, &adc_waypoint_)) {
+  if (!GetNearestPointFromRouting(vehicle_state, &adc_waypoint_)) {//找出一条可以行驶的离车辆当前位置最近的Lane和对应的车辆投影
     AERROR << "Failed to get waypoint from routing with point: "
            << "(" << vehicle_state.x() << ", " << vehicle_state.y() << ", "
            << vehicle_state.z() << ")";
@@ -213,14 +218,14 @@ bool PncMap::UpdateVehicleState(const VehicleState &vehicle_state) {
 
   // track how many routing request waypoints the adc have passed.
   UpdateNextRoutingWaypointIndex(route_index);
-  adc_route_index_ = route_index;
-  UpdateRoutingRange(adc_route_index_);
+  adc_route_index_ = route_index;//车辆投影点所在LaneSegment在route_indices_中的索引
+  UpdateRoutingRange(adc_route_index_);//更新
 
   if (routing_waypoint_index_.empty()) {
     AERROR << "No routing waypoint index";
     return false;
   }
-
+  //next_routing_waypoint_index_ : 下一个最近查询点在routing_waypoint_index_中的索引
   int last_index = GetWaypointIndex(routing_waypoint_index_.back().waypoint);
   if (next_routing_waypoint_index_ == routing_waypoint_index_.size() - 1 ||
       (!stop_for_destination_ &&
@@ -243,10 +248,11 @@ bool PncMap::IsNewRouting(const routing::RoutingResponse &prev,
   return !common::util::IsProtoEqual(prev, routing);
 }
 
+//更新路由信息
 bool PncMap::UpdateRoutingResponse(const routing::RoutingResponse &routing) {//在reference_line_provider.cc中被调用
   range_lane_ids_.clear();
-  route_indices_.clear();
-  all_lane_ids_.clear();
+  route_indices_.clear();//RoutingResponse中所有LaneSegment及其对应的road,passage,segment编号
+  all_lane_ids_.clear();//RoutingResponse中所有Lane的id
   for (int road_index = 0; road_index < routing.road_size(); ++road_index) {//road--passage--segment
     const auto &road_segment = routing.road(road_index);
     for (int passage_index = 0; passage_index < road_segment.passage_size();
@@ -271,28 +277,28 @@ bool PncMap::UpdateRoutingResponse(const routing::RoutingResponse &routing) {//�
   range_end_ = 0;
   adc_route_index_ = -1;
   next_routing_waypoint_index_ = 0;
-  UpdateRoutingRange(adc_route_index_);
+  UpdateRoutingRange(adc_route_index_);//更新还未走过的Lane id
 
-  routing_waypoint_index_.clear();
+  routing_waypoint_index_.clear();//routing_waypoint_index_用于保存RequestResponse的waypoint信息（lane, s）
   int i = 0;
-  const auto &request_waypoints = routing.routing_request().waypoint();
+  const auto &request_waypoints = routing.routing_request().waypoint();//取出RequestResponse中的waypoint
   if (request_waypoints.empty()) {
     AERROR << "Invalid routing: no request waypoints";
     return false;
   }
   for (std::size_t j = 0; j < route_indices_.size(); ++j) {
     while (i < request_waypoints.size() &&
-           RouteSegments::WithinLaneSegment(route_indices_[j].segment,
+           RouteSegments::WithinLaneSegment(route_indices_[j].segment,//根据lane id 和 s 判读waypoint在哪一个LaneSegment中
                                             request_waypoints.Get(i))) {
       routing_waypoint_index_.emplace_back(
-          LaneWaypoint(route_indices_[j].segment.lane,
+          LaneWaypoint(route_indices_[j].segment.lane,//添加waypoint信息
                        request_waypoints.Get(i).s()),
           j);
       ++i;
     }
   }
   routing_ = routing;
-  adc_waypoint_ = LaneWaypoint();
+  adc_waypoint_ = LaneWaypoint();//LaneWaypoint()默认构造函数
   stop_for_destination_ = false;
   return true;
 }
@@ -354,7 +360,7 @@ int PncMap::NextWaypointIndex(int index) const {
 }
 
 int PncMap::GetWaypointIndex(const LaneWaypoint &waypoint) const {
-  int forward_index = SearchForwardWaypointIndex(adc_route_index_, waypoint);
+  int forward_index = SearchForwardWaypointIndex(adc_route_index_, waypoint);//判断waypoint在route_indices_中位置，并返回
   if (forward_index >= static_cast<int>(route_indices_.size())) {
     return SearchBackwardWaypointIndex(adc_route_index_, waypoint);
   } else {
@@ -540,7 +546,7 @@ bool PncMap::GetNearestPointFromRouting(const VehicleState &state,
   const double kHeadingBuffer = M_PI / 10;
   waypoint->lane = nullptr;
   std::vector<LaneInfoConstPtr> lanes;
-  auto point = common::util::MakePointENU(state.x(), state.y(), state.z());
+  auto point = common::util::MakePointENU(state.x(), state.y(), state.z());//当前车辆所在点
   const int status = hdmap_->GetLanesWithHeading(
       point, kMaxDistance, state.heading(), M_PI / 2.0 + kHeadingBuffer, &lanes);
   if (status < 0) {
@@ -552,12 +558,12 @@ bool PncMap::GetNearestPointFromRouting(const VehicleState &state,
            << " meters with heading " << state.heading();
     return false;
   }
-  std::vector<LaneInfoConstPtr> valid_lanes;
-  std::copy_if(lanes.begin(), lanes.end(), std::back_inserter(valid_lanes),
+  std::vector<LaneInfoConstPtr> valid_lanes;  //用于保存在point附近的且在range_lane_ids_中的Lane
+  std::copy_if(lanes.begin(), lanes.end(), std::back_inserter(valid_lanes), //将lanes中且存在于range_lane_ids_的Lane放入valid_lanes中
                [&](LaneInfoConstPtr ptr) {
                  return range_lane_ids_.count(ptr->lane().id().id()) > 0;
                });
-  if (valid_lanes.empty()) {
+  if (valid_lanes.empty()) {    //如果上一步处理完valid_lanes是空，则将range_lane_ids_换成all_lane_ids_再做一遍
     std::copy_if(lanes.begin(), lanes.end(), std::back_inserter(valid_lanes),
                  [&](LaneInfoConstPtr ptr) {
                    return all_lane_ids_.count(ptr->lane().id().id()) > 0;
@@ -566,24 +572,24 @@ bool PncMap::GetNearestPointFromRouting(const VehicleState &state,
 
   // get nearest_wayponints for current position
   double min_distance = std::numeric_limits<double>::infinity();
-  for (const auto &lane : valid_lanes) {
+  for (const auto &lane : valid_lanes) {//从valid_lanes中找一条离车辆当前位置最近的Lane
     if (range_lane_ids_.count(lane->id().id()) == 0) {
       continue;
     }
     {
       double s = 0.0;
       double l = 0.0;
-      if (!lane->GetProjection({point.x(), point.y()}, &s, &l)) {
+      if (!lane->GetProjection({point.x(), point.y()}, &s, &l)) {//将车辆所在点投影到lane上
         return false;
       }
       constexpr double kEpsilon = 0.5;
-      if (s > (lane->total_length() + kEpsilon) || (s + kEpsilon) < 0.0) {
+      if (s > (lane->total_length() + kEpsilon) || (s + kEpsilon) < 0.0) {  //满足该条件是否说明车辆的投影点不在Lane上
         continue;
       }
     }
     double distance = 0.0;
     common::PointENU map_point =
-        lane->GetNearestPoint({point.x(), point.y()}, &distance);
+        lane->GetNearestPoint({point.x(), point.y()}, &distance);//计算车辆所在点到Lane的最短距离的点
     if (distance < min_distance) {
       min_distance = distance;
       double s = 0.0;
@@ -593,7 +599,7 @@ bool PncMap::GetNearestPointFromRouting(const VehicleState &state,
                << map_point.DebugString();
         return false;
       }
-      waypoint->lane = lane;
+      waypoint->lane = lane;  //从valid_lanes中找到了一条离车辆最近的Lane
       waypoint->s = s;
     }
   }
