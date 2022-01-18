@@ -63,7 +63,6 @@ jmc_auto::common::Status Routing::Start() {
   return jmc_auto::common::Status::OK();
 }
 
-//测试 20220111
 RoutingRequest Routing::FillLaneInfoIfMissing(
     const RoutingRequest& routing_request) {
   RoutingRequest fixed_request(routing_request);
