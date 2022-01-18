@@ -203,7 +203,7 @@ bool PncMap::UpdateVehicleState(const VehicleState &vehicle_state) {
   }
 
   adc_state_ = vehicle_state;
-  if (!GetNearestPointFromRouting(vehicle_state, &adc_waypoint_)) {//找出一条可以行驶的离车辆当前位置最近的Lane和对应的车辆投影
+  if (!GetNearestPointFromRouting(vehicle_state, &adc_waypoint_)) {//根据车辆当前位置，在可行驶车道中找出一条车道，使得车辆到该车道距离最近，并给出车道上距离车辆最近的点
     AERROR << "Failed to get waypoint from routing with point: "
            << "(" << vehicle_state.x() << ", " << vehicle_state.y() << ", "
            << vehicle_state.z() << ")";
@@ -230,7 +230,7 @@ bool PncMap::UpdateVehicleState(const VehicleState &vehicle_state) {
   if (next_routing_waypoint_index_ == routing_waypoint_index_.size() - 1 ||
       (!stop_for_destination_ &&
        last_index == routing_waypoint_index_.back().index)) {
-    stop_for_destination_ = true;
+    stop_for_destination_ = true;   //到达目的地标志
   }
   return true;
 }

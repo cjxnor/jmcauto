@@ -63,7 +63,6 @@ jmc_auto::common::Status Routing::Start() {
   return jmc_auto::common::Status::OK();
 }
 
-//测试 20220111
 RoutingRequest Routing::FillLaneInfoIfMissing(
     const RoutingRequest& routing_request) {
   RoutingRequest fixed_request(routing_request);
@@ -84,14 +83,14 @@ RoutingRequest Routing::FillLaneInfoIfMissing(
     std::vector<hdmap::LaneInfoConstPtr> lanes;
     // FIXME(all): select one reasonable lane candidate for point=>lane
     // is one to many relationship.
-    if(0 == i)
+    if(0 == i)//起始点
     {
 	AdapterManager::Observe();
  	auto localization_adapter = AdapterManager::GetLocalization();
 	if(localization_adapter->Empty())
 	{	
 		AINFO << "routing : no localization msg";
-		return routing_request;
+		return fixed_request;
 	}	
 	const auto localization_estimate = localization_adapter->GetLatestObserved();
 	auto vehicle_heading = localization_estimate.pose().heading();
