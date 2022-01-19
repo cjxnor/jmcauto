@@ -229,7 +229,7 @@ void Routing::GetProperWaypoint(const std::vector<hdmap::LaneInfoConstPtr>& vali
       ADEBUG << "compare with distance, lane id : " << lane_small->id().id() << " distance : " << distance;
       if (distance < min_distance) {
         min_distance = distance;
-	ADEBUG << "min distance , lane id : " << lane_small->id().id() << " distance : " << distance;
+	      ADEBUG << "min distance , lane id : " << lane_small->id().id() << " distance : " << distance;
         double s = 0.0;
         double l = 0.0;
         if (!lane_small->GetProjection({map_point.x(), map_point.y()}, &s, &l)) {
