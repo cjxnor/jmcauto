@@ -225,6 +225,7 @@ bool PncMap::UpdateVehicleState(const VehicleState &vehicle_state) {
     return false;
   }
   int route_index = GetWaypointIndex(adc_waypoint_);
+  ADEBUG << "GetWaypointIndex = " << route_index;
   if (route_index < 0 ||
       route_index >= static_cast<int>(route_indices_.size())) {
     AERROR << "Could not find waypoint " << adc_waypoint_.DebugString();
@@ -353,7 +354,7 @@ bool PncMap::ValidateRouting(const RoutingResponse &routing) {
 
 int PncMap::SearchForwardWaypointIndex(int start,
                                        const LaneWaypoint &waypoint) const {
-  ADEBUG << "SearchForwardWaypointIndex : ";
+  ADEBUG << "SearchForwardWaypointIndex : start = " << start;
   int i = std::max(start, 0);
   while (
       i < static_cast<int>(route_indices_.size()) &&
@@ -365,7 +366,7 @@ int PncMap::SearchForwardWaypointIndex(int start,
 
 int PncMap::SearchBackwardWaypointIndex(int start,
                                         const LaneWaypoint &waypoint) const {
-  ADEBUG << "SearchBackwardWaypointIndex : ";
+  ADEBUG << "SearchBackwardWaypointIndex : start = " << start;
   int i = std::min(static_cast<int>(route_indices_.size() - 1), start);
   while (
       i >= 0 &&
@@ -389,7 +390,9 @@ int PncMap::NextWaypointIndex(int index) const {
 int PncMap::GetWaypointIndex(const LaneWaypoint &waypoint) const {
   ADEBUG << "GetWaypointIndex : ";
   int forward_index = SearchForwardWaypointIndex(adc_route_index_, waypoint);
+  ADEBUG << "forward_index = " << forward_index;
   if (forward_index >= static_cast<int>(route_indices_.size())) {
+    ADEBUG << "forward_index >= route_indices_.size() = " << static_cast<int>(route_indices_.size()) << " start backwardWaypointSearch";
     return SearchBackwardWaypointIndex(adc_route_index_, waypoint);
   } else {
     if (forward_index == adc_route_index_ ||
