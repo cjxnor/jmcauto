@@ -122,7 +122,7 @@ void PncMap::UpdateNextRoutingWaypointIndex(int cur_index) {
     next_routing_waypoint_index_ = routing_waypoint_index_.size() - 1;
     return;
   }
-  // search backwards when the car is driven backward on the route.
+  // search backwards when the car is driven backward on the route.车辆倒车，向后查找
   while (next_routing_waypoint_index_ != 0 &&
          next_routing_waypoint_index_ < routing_waypoint_index_.size() &&
          routing_waypoint_index_[next_routing_waypoint_index_].index >
@@ -137,7 +137,7 @@ void PncMap::UpdateNextRoutingWaypointIndex(int cur_index) {
              routing_waypoint_index_[next_routing_waypoint_index_].waypoint.s) {
     --next_routing_waypoint_index_;
   }
-  // search forwards
+  // search forwards  车辆前进，向前查找
   while (next_routing_waypoint_index_ < routing_waypoint_index_.size() &&
          routing_waypoint_index_[next_routing_waypoint_index_].index <
              cur_index) {
@@ -209,7 +209,7 @@ bool PncMap::UpdateVehicleState(const VehicleState &vehicle_state) {
            << vehicle_state.z() << ")";
     return false;
   }
-  int route_index = GetWaypointIndex(adc_waypoint_);
+  int route_index = GetWaypointIndex(adc_waypoint_);  //adc_waypoint_在route_indices_中的索引
   if (route_index < 0 ||
       route_index >= static_cast<int>(route_indices_.size())) {
     AERROR << "Could not find waypoint " << adc_waypoint_.DebugString();
@@ -217,7 +217,7 @@ bool PncMap::UpdateVehicleState(const VehicleState &vehicle_state) {
   }
 
   // track how many routing request waypoints the adc have passed.
-  UpdateNextRoutingWaypointIndex(route_index);
+  UpdateNextRoutingWaypointIndex(route_index);  //查询下一个waypoint在routing_waypoint_index_中的索引
   adc_route_index_ = route_index;//车辆投影点所在LaneSegment在route_indices_中的索引
   UpdateRoutingRange(adc_route_index_);//更新
 
@@ -359,6 +359,7 @@ int PncMap::NextWaypointIndex(int index) const {
   }
 }
 
+//根据adc_waypoint_的车道id和累积距离前向或后向的查询route_indices_
 int PncMap::GetWaypointIndex(const LaneWaypoint &waypoint) const {
   int forward_index = SearchForwardWaypointIndex(adc_route_index_, waypoint);//判断waypoint在route_indices_中位置，并返回
   if (forward_index >= static_cast<int>(route_indices_.size())) {
@@ -404,10 +405,10 @@ std::vector<int> PncMap::GetNeighborPassages(const routing::RoadSegment &road,
   std::vector<int> result;
   const auto &source_passage = road.passage(start_passage);
   result.emplace_back(start_passage);
-  if (source_passage.change_lane_type() == routing::FORWARD) {
+  if (source_passage.change_lane_type() == routing::FORWARD) {  //直行道，无法变道
     return result;
   }
-  if (source_passage.can_exit()) {  // no need to change lane
+  if (source_passage.can_exit()) {  // no need to change lane 当前passage已准备退出
     return result;
   }
   RouteSegments source_segments;
@@ -415,14 +416,14 @@ std::vector<int> PncMap::GetNeighborPassages(const routing::RoadSegment &road,
     AERROR << "failed to convert passage to segments";
     return result;
   }
-  if (next_routing_waypoint_index_ < routing_waypoint_index_.size() &&
+  if (next_routing_waypoint_index_ < routing_waypoint_index_.size() &&    //下一个必经waypoint在当前passage中
       source_segments.IsWaypointOnSegment(
           routing_waypoint_index_[next_routing_waypoint_index_].waypoint)) {
     ADEBUG << "need to pass next waypoint[" << next_routing_waypoint_index_
            << "] before change lane";
     return result;
   }
-  std::unordered_set<std::string> neighbor_lanes;
+  std::unordered_set<std::string> neighbor_lanes;   //车辆在左转或者右转车道上
   if (source_passage.change_lane_type() == routing::LEFT) {
     for (const auto &segment : source_segments) {
       for (const auto &left_id :
@@ -478,12 +479,12 @@ bool PncMap::GetRouteSegments(const VehicleState &vehicle_state,
     AERROR << "Invalid vehicle state in pnc_map, update vehicle state first";
     return false;
   }
-  const auto &route_index = route_indices_[adc_route_index_].index;
+  const auto &route_index = route_indices_[adc_route_index_].index; //route_index : array<int, 3>
   const int road_index = route_index[0];  //应该是获取车辆当前所在road index
   const int passage_index = route_index[1];
   const auto &road = routing_.road(road_index);
   // raw filter to find all neighboring passages
-  auto drive_passages = GetNeighborPassages(road, passage_index);
+  auto drive_passages = GetNeighborPassages(road, passage_index);//查询车辆相邻可驶入的passage
   for (const int index : drive_passages) {
     const auto &passage = road.passage(index);
     RouteSegments segments;
@@ -503,7 +504,7 @@ bool PncMap::GetRouteSegments(const VehicleState &vehicle_state,
              << nearest_point.ShortDebugString();
       continue;
     }
-    if (index != passage_index) {
+    if (index != passage_index) { //检查passage是否可驶入
       if (!segments.CanDriveFrom(adc_waypoint_)) {
         ADEBUG << "You cannot drive from current waypoint to passage: "
                << index;

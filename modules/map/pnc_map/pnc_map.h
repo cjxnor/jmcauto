@@ -192,11 +192,11 @@ class PncMap {
   // return the segment of an index
   int NextWaypointIndex(int index) const;
 
-  std::vector<WaypointIndex> routing_waypoint_index_;
+  std::vector<WaypointIndex> routing_waypoint_index_;   //存储RequestResponse的每个Waypoint信息
   /**
    * The next routing request waypoint index in routing_waypoint_index_
    */
-  std::size_t next_routing_waypoint_index_ = 0;
+  std::size_t next_routing_waypoint_index_ = 0;   //下一个waypoint在routing_waypoint_index_中的索引
 
   const hdmap::HDMap *hdmap_ = nullptr;
   bool is_same_routing_ = false;
@@ -208,11 +208,11 @@ class PncMap {
   /**
    * A three element index: {road_index, passage_index, lane_index}
    */
-  int adc_route_index_ = -1;
+  int adc_route_index_ = -1;    //车辆所在LaneSegment在route_indices_中的索引
   /**
    * The waypoint of the autonomous driving car
    */
-  LaneWaypoint adc_waypoint_;
+  LaneWaypoint adc_waypoint_;   //车辆在对应车道上的投影
 
   /**
    * @brief Indicates whether the adc should start consider destination.
