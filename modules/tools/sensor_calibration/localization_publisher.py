@@ -54,7 +54,7 @@ class LocalizationPublisher(object):
     #    self.position_x = 389273.55	#cjx test point5
     #    self.position_y = 3155583.16    #cjx test point5 
         self.position_x = 389265.8
-        self.position_y = 3155636.25   
+        self.position_y = 3155636.25
     #guangchang
     #    self.position_x = 389039.0
     #    self.position_x = 389059.998278886

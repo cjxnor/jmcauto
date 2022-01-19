@@ -106,23 +106,21 @@ RoutingRequest Routing::FillLaneInfoIfMissing(
 
       if(lanes.size() > 1)
       {	
-        hdmap::LaneWaypoint waypoint;
+        LaneWaypoint waypoint;
         GetProperWaypoint(lanes, point, vehicle_heading, &waypoint);
 
-        if(!(waypoint.lane))
+        if(!waypoint.has_id())
         {
           ADEBUG << "GetProperWaypoint : waypoint is null!";
           return routing_request;
         }
-      
-        auto start_point_img_enu = waypoint.lane->GetSmoothPoint(waypoint.s);
-        auto waypoint_info = fixed_request.mutable_waypoint(i);
-        waypoint_info->mutable_pose()->CopyFrom(start_point_img_enu);
-        waypoint_info->set_id(waypoint.lane->id().id());
-        waypoint_info->set_s(waypoint.s);
-        ADEBUG << "actual start point : " << point.DebugString() << ", "
-                << "imagination start point : " << start_point_img_enu.DebugString();
-        ADEBUG << "routing : start point : " << point.DebugString() << ", lane id : " << lanes[lane_index]->id().id() << ", s = " << s << ", l = " << l;
+        ADEBUG << "actual start point : " << point.DebugString();
+        
+	auto waypoint_info = fixed_request.mutable_waypoint(i);
+        waypoint_info->mutable_pose()->CopyFrom(waypoint.pose());
+        waypoint_info->set_id(waypoint.id());
+        waypoint_info->set_s(waypoint.s());
+        ADEBUG << "routing : start point : " << point.DebugString() << ", lane id : " << waypoint.id() << ", s = " << s << ", l = " << l;
       }else{
         ADEBUG << "lanes size = 1";
         if(hdmap_->GetNearestLaneWithHeading(point, 5.0, vehicle_heading, M_PI / 3.0, &lane, &s, &l) != 0)
@@ -164,10 +162,11 @@ RoutingRequest Routing::FillLaneInfoIfMissing(
 void Routing::GetProperWaypoint(const std::vector<hdmap::LaneInfoConstPtr>& valid_lanes, 
                                 const common::PointENU& vehicle_point, 
                                 const double vehicle_heading,
-                                hdmap::LaneWaypoint *waypoint)
+                                LaneWaypoint *waypoint)
 {
   std::vector<hdmap::LaneInfoConstPtr> lanes_heading_small;
   std::vector<hdmap::LaneInfoConstPtr> lanes_heading_big;
+  double s = 0.0;
   ADEBUG << "valid lanes size : " << valid_lanes.size();
   for(const auto& lane : valid_lanes)	//std::vector<hdmap::LaneInfoConstPtr>::size_typ
   {
@@ -178,7 +177,7 @@ void Routing::GetProperWaypoint(const std::vector<hdmap::LaneInfoConstPtr>& vali
     double lane_heading_avg = 0.0;//lanes[i]->Heading(ss + 2);
     if(!is_onlane)
     {
-      ADEBUG << "vehicle not on this lane " << i_lanes_count << " id : " << lane->id().id();
+      ADEBUG << "vehicle not on this lane " << " id : " << lane->id().id();
       continue;
     }
 
@@ -191,9 +190,10 @@ void Routing::GetProperWaypoint(const std::vector<hdmap::LaneInfoConstPtr>& vali
     ADEBUG << "lane id : " << lane->id().id() << " avg_heading = " << lane_heading_avg << " vehicle heading : " << vehicle_heading;
     
     double heading_diff = 0.0;
-    if(heading_diff = std::fabs(lane_heading_avg - vehicle_heading) <= M_PI / 6.0)
+    if((heading_diff = std::fabs(lane_heading_avg - vehicle_heading)) <= M_PI / 6.0)
     {
       lanes_heading_small.push_back(lane);
+      s = ss;
       ADEBUG << "lane id : " << lane->id().id() << " heading diff <= 30° : " << heading_diff;
     }else
     {
@@ -204,17 +204,19 @@ void Routing::GetProperWaypoint(const std::vector<hdmap::LaneInfoConstPtr>& vali
 
   if(1 == lanes_heading_small.size())
   {
-    waypoint->lane = lane;
-    waypoint->s = ss;
+    waypoint->set_id(lanes_heading_small[0]->id().id());
+    waypoint->set_s(s);
+    waypoint->mutable_pose()->CopyFrom(lanes_heading_small[0]->GetSmoothPoint(s));
   }else if(lanes_heading_small.size() > 1)
   {
+    ADEBUG << "lane_heading_small size() > 1, compare with min distance.";
     double min_distance = std::numeric_limits<double>::infinity();
     for (const auto &lane_small : lanes_heading_small) 
     {
       double s = 0.0;
       double l = 0.0;
       if (!lane_small->GetProjection({vehicle_point.x(), vehicle_point.y()}, &s, &l)) {
-        return false;
+        return;
       }
       constexpr double kEpsilon = 0.5;
       if (s > (lane_small->total_length() + kEpsilon) || (s + kEpsilon) < 0.0) {
@@ -224,27 +226,31 @@ void Routing::GetProperWaypoint(const std::vector<hdmap::LaneInfoConstPtr>& vali
       double distance = 0.0;
       common::PointENU map_point =
           lane_small->GetNearestPoint({vehicle_point.x(), vehicle_point.y()}, &distance);
+      ADEBUG << "compare with distance, lane id : " << lane_small->id().id() << " distance : " << distance;
       if (distance < min_distance) {
         min_distance = distance;
+	ADEBUG << "min distance , lane id : " << lane_small->id().id() << " distance : " << distance;
         double s = 0.0;
         double l = 0.0;
         if (!lane_small->GetProjection({map_point.x(), map_point.y()}, &s, &l)) {
           AERROR << "Failed to get projection for map_point "
                 << map_point.DebugString();
-          return false;
+          return;
         }
-        waypoint->lane = lane;
-        waypoint->s = s;
+        waypoint->set_id(lane_small->id().id());
+        waypoint->set_s(s);
+        waypoint->mutable_pose()->CopyFrom(lane_small->GetSmoothPoint(s));
       }
     }
   }else
   {
     AERROR << "no lane avg heading less than 30° with vehicle heading.";
   }
-
-  if(lanes_heading_big.size() >0)
+  
+  ADEBUG<< "imagination start point : " << waypoint->pose().DebugString();
+  if((0 == lanes_heading_small.size()) && (lanes_heading_big.size() > 0))
   {
-    ADEBUG << "find lane avg heading big than 30°";
+    ADEBUG << "all lanes avg heading are bigger than 30°!";
   }
 }
 
