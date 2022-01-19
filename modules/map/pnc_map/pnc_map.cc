@@ -617,7 +617,7 @@ bool PncMap::GetNearestPointFromRouting(const VehicleState &state,
     if (range_lane_ids_.count(lane->id().id()) == 0) {
       continue;
     }
-    {
+    
       double s = 0.0;
       double l = 0.0;
       if (!lane->GetProjection({point.x(), point.y()}, &s, &l)) {
@@ -627,9 +627,9 @@ bool PncMap::GetNearestPointFromRouting(const VehicleState &state,
       if (s > (lane->total_length() + kEpsilon) || (s + kEpsilon) < 0.0) {
         continue;
       }
-    }
+    
 
-    if((valid_lanes.size > 1) && (next_routing_waypoint_index_ <= 1)) //只针对起点
+    if((valid_lanes.size() > 1) && (next_routing_waypoint_index_ <= 1)) //只针对起点
     {
       is_start_point = true;
       ADEBUG << "valid lanes size : " << valid_lanes.size() << " next routing waypoint index : " 
@@ -699,7 +699,7 @@ bool PncMap::GetNearestPointFromRouting(const VehicleState &state,
     {
       double s = 0.0;
       double l = 0.0;
-      if(!lane_small->GetProjection(point, &s, &l));
+      if(!lane_small->GetProjection({point.x(), point.y()}, &s, &l));
       {
         ADEBUG << "lane_small.size() > 1 : fail to get projection.";
         return false;
@@ -713,7 +713,7 @@ bool PncMap::GetNearestPointFromRouting(const VehicleState &state,
 
       double distance = 0.0;
       common::PointENU map_point =
-          lane_small->GetNearestPoint(point, &distance);
+          lane_small->GetNearestPoint({point.x(), point.y()}, &distance);
       ADEBUG << "compare with distance, lane id : " << lane_small->id().id() << " distance : " << distance;
       if (distance < min_distance) {
         min_distance = distance;
@@ -723,11 +723,10 @@ bool PncMap::GetNearestPointFromRouting(const VehicleState &state,
         if (!lane_small->GetProjection({map_point.x(), map_point.y()}, &s, &l)) {
           AERROR << "Failed to get projection for map_point "
                 << map_point.DebugString();
-          return;
+          return false;
         }
-        waypoint->set_id(lane_small->id().id());
-        waypoint->set_s(s);
-        waypoint->mutable_pose()->CopyFrom(lane_small->GetSmoothPoint(s));
+        waypoint->lane = lane_small;
+        waypoint->s = s;
       }
     }
   }else
