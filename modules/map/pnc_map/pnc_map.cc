@@ -676,62 +676,60 @@ bool PncMap::GetNearestPointFromRouting(const VehicleState &state,
     }
   }
 
+  if(is_start_point)
+  {
+    if(1 == lanes_heading_small.size())
+    {
+      waypoint->lane = lanes_heading_small[0];
+      waypoint->s = ss;
+      ADEBUG << "lane heading small size = 1 lane id : " << lanes_heading_small[0]->id().id();
+    }else if(lanes_heading_small.size() > 1)
+    {
+      ADEBUG << "lane heading small size > 1 , compare with min distance.";
+      double min_distance = std::numeric_limits<double>::infinity();
+      for(const auto &lane_small : lanes_heading_small)
+      {
+        double s = 0.0;
+        double l = 0.0;
+        if(!lane_small->GetProjection({point.x(), point.y()}, &s, &l));
+        {
+          ADEBUG << "lane_small.size() > 1 : fail to get projection.";
+          return false;
+        }
+        constexpr double kEpsilon = 0.5;
+        if(s > (lane_small->total_length() + kEpsilon) || (s + kEpsilon) < 0.0)
+        {
+          ADEBUG << "lane_small.size() > 1 : lane length error.";
+          return false;
+        }
+
+        double distance = 0.0;
+        common::PointENU map_point =
+            lane_small->GetNearestPoint({point.x(), point.y()}, &distance);
+        ADEBUG << "compare with distance, lane id : " << lane_small->id().id() << " distance : " << distance;
+        if (distance < min_distance) {
+          min_distance = distance;
+          ADEBUG << "min distance , lane id : " << lane_small->id().id() << " distance : " << distance;
+          double s = 0.0;
+          double l = 0.0;
+          if (!lane_small->GetProjection({map_point.x(), map_point.y()}, &s, &l)) {
+            AERROR << "Failed to get projection for map_point "
+                  << map_point.DebugString();
+            return false;
+          }
+          waypoint->lane = lane_small;
+          waypoint->s = s;
+        }
+      }
+    }else
+    {
+      AERROR << "no lane avg heading less than 30° with vehicle heading.";
+    }
+  }
+
   if (waypoint->lane == nullptr) {
     AERROR << "failed to find nearest point " << point.ShortDebugString();
     return false;
-  }
-
-  if(!is_start_point)
-  {
-    return true;
-  }
-
-  if(1 == lanes_heading_small.size())
-  {
-    waypoint->lane = lanes_heading_small[0];
-    waypoint->s = ss;
-    ADEBUG << "lane heading small size = 1 lane id : " << lanes_heading_small[0]->id().id();
-  }else if(lanes_heading_small.size() > 1)
-  {
-    ADEBUG << "lane heading small size > 1 , compare with min distance.";
-    double min_distance = std::numeric_limits<double>::infinity();
-    for(const auto &lane_small : lanes_heading_small)
-    {
-      double s = 0.0;
-      double l = 0.0;
-      if(!lane_small->GetProjection({point.x(), point.y()}, &s, &l));
-      {
-        ADEBUG << "lane_small.size() > 1 : fail to get projection.";
-        return false;
-      }
-      constexpr double kEpsilon = 0.5;
-      if(s > (lane_small->total_length() + kEpsilon) || (s + kEpsilon) < 0.0)
-      {
-        ADEBUG << "lane_small.size() > 1 : lane length error.";
-        return false;
-      }
-
-      double distance = 0.0;
-      common::PointENU map_point =
-          lane_small->GetNearestPoint({point.x(), point.y()}, &distance);
-      ADEBUG << "compare with distance, lane id : " << lane_small->id().id() << " distance : " << distance;
-      if (distance < min_distance) {
-        min_distance = distance;
-	      ADEBUG << "min distance , lane id : " << lane_small->id().id() << " distance : " << distance;
-        double s = 0.0;
-        double l = 0.0;
-        if (!lane_small->GetProjection({map_point.x(), map_point.y()}, &s, &l)) {
-          AERROR << "Failed to get projection for map_point "
-                << map_point.DebugString();
-          return false;
-        }
-        waypoint->lane = lane_small;
-        waypoint->s = s;
-      }
-    }
-  }else
-  {
-    AERROR << "no lane avg heading less than 30° with vehicle heading.";
   }
 
   return true;
