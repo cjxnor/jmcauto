@@ -111,7 +111,7 @@ class LocalizationPublisher(object):
         localization.pose.linear_acceleration_vrf.x = 0
         localization.pose.linear_acceleration_vrf.y = 0
         localization.pose.linear_acceleration_vrf.z = 0
-        localization.pose.heading= -0.5		#cjx test 0.4 , -2.8
+        localization.pose.heading= -0.4		#cjx test 0.4 , -2.8
         #localization.pose.heading=1.61036634
         #localization.pose.heading= 4.72
         #localization.pose.heading=3.18
