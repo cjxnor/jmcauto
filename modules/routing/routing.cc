@@ -190,7 +190,7 @@ void Routing::GetProperWaypoint(const std::vector<hdmap::LaneInfoConstPtr>& vali
     ADEBUG << "lane id : " << lane->id().id() << " avg_heading = " << lane_heading_avg << " vehicle heading : " << vehicle_heading;
     
     double heading_diff = 0.0;
-    if((heading_diff = std::fabs(lane_heading_avg - vehicle_heading)) <= M_PI / 6.0)
+    if((heading_diff = std::fabs(lane_heading_avg - vehicle_heading)) <= ROUTING_HEADING_THRESHOLD)
     {
       lanes_heading_small.push_back(lane);
       s = ss;
