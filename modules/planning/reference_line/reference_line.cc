@@ -324,8 +324,8 @@ double ReferenceLine::FindMinDistancePoint(const ReferencePoint& p0,
                                            const ReferencePoint& p1,
                                            const double s1, const double x,
                                            const double y) {
-  auto func_dist_square = [&p0, &p1, &s0, &s1, &x, &y](const double s) {
-    auto p = Interpolate(p0, s0, p1, s1, s);
+  auto func_dist_square = [&p0, &p1, &s0, &s1, &x, &y](const double s) {//计算差值点p,到(x, y)点的距离平方
+    auto p = Interpolate(p0, s0, p1, s1, s);//线性差值函数，找到p点
     double dx = p.x() - x;
     double dy = p.y() - y;
     return dx * dx + dy * dy;
@@ -346,10 +346,10 @@ ReferencePoint ReferenceLine::GetReferencePoint(const double x,
     return dx * dx + dy * dy;
   };
 
-  double d_min = func_distance_square(reference_points_.front(), x, y);
+  double d_min = func_distance_square(reference_points_.front(), x, y); //第一个reference point和（x, y）点的距离
   size_t index_min = 0;
 
-  for (size_t i = 1; i < reference_points_.size(); ++i) {
+  for (size_t i = 1; i < reference_points_.size(); ++i) {   //找出一个与(x, y)点最近的reference point及其index
     double d_temp = func_distance_square(reference_points_[i], x, y);
     if (d_temp < d_min) {
       d_min = d_temp;
@@ -359,13 +359,13 @@ ReferencePoint ReferenceLine::GetReferencePoint(const double x,
 
   size_t index_start = index_min == 0 ? index_min : index_min - 1;
   size_t index_end =
-      index_min + 1 == reference_points_.size() ? index_min : index_min + 1;
+      index_min + 1 == reference_points_.size() ? index_min : index_min + 1;//优先级由高到低：+, ==, ?:
 
   if (index_start == index_end) {
     return reference_points_[index_start];
   }
 
-  double s0 = map_path_.accumulated_s()[index_start];
+  double s0 = map_path_.accumulated_s()[index_start]; //计算start点的s
   double s1 = map_path_.accumulated_s()[index_end];
 
   double s = ReferenceLine::FindMinDistancePoint(
@@ -420,7 +420,7 @@ ReferencePoint ReferenceLine::InterpolateWithMatchedIndex(
   return ReferencePoint(map_path_point, kappa, dkappa);
 }
 
-ReferencePoint ReferenceLine::Interpolate(const ReferencePoint& p0,
+ReferencePoint ReferenceLine::Interpolate(const ReferencePoint& p0,   //差值函数，s0 <= s <= s1，已知p0,s0，p1,s1，求s处的p
                                           const double s0,
                                           const ReferencePoint& p1,
                                           const double s1, const double s) {
@@ -430,10 +430,10 @@ ReferencePoint ReferenceLine::Interpolate(const ReferencePoint& p0,
   DCHECK_LE(s0 - 1.0e-6, s) << " s: " << s << " is less than s0 :" << s0;
   DCHECK_LE(s, s1 + 1.0e-6) << "s: " << s << " is larger than s1: " << s1;
 
-  const double x = common::math::lerp(p0.x(), s0, p1.x(), s1, s);
+  const double x = common::math::lerp(p0.x(), s0, p1.x(), s1, s);//lerp:线性差值函数
   const double y = common::math::lerp(p0.y(), s0, p1.y(), s1, s);
   const double heading =
-      common::math::slerp(p0.heading(), s0, p1.heading(), s1, s);
+      common::math::slerp(p0.heading(), s0, p1.heading(), s1, s);//slerp:角度线性差值函数
   const double kappa = common::math::lerp(p0.kappa(), s0, p1.kappa(), s1, s);
   const double dkappa = common::math::lerp(p0.dkappa(), s0, p1.dkappa(), s1, s);
   std::vector<hdmap::LaneWaypoint> waypoints;

@@ -32,7 +32,7 @@ std::string FindFirstExist(const std::string& dir, const std::string& files) {
       jmc_auto::common::util::StringTokenizer::Split(files, "|");
   for (const auto& filename : candidates) {
     const std::string file_path =
-        jmc_auto::common::util::StrCat(FLAGS_map_dir, "/", filename);
+        jmc_auto::common::util::StrCat(FLAGS_map_dir, "/", filename);//将两个字符串连接
     if (jmc_auto::common::util::PathExists(file_path)) {
       return file_path;
     }
@@ -74,12 +74,12 @@ std::string SimMapFile() {
 }
 
 std::string RoutingMapFile() {
-  if (FLAGS_use_navigation_mode) {
+  if (FLAGS_use_navigation_mode) {  //false
     AWARN << "routing_map file is not used when FLAGS_use_navigation_mode is "
              "true";
   }
-  return FindFirstExist(FLAGS_map_dir, FLAGS_routing_map_filename);
-}
+  return FindFirstExist(FLAGS_map_dir, FLAGS_routing_map_filename);//"modules/map/data/demo", "routing_map.bin|routing_map.txt"
+}                                                                   //返回 "modules/map/data/demo/routing_map.bin"或"modules/map/data/demo/routing_map.txt"
 
 std::unique_ptr<HDMap> CreateMap(const std::string& map_file_path) {
   std::unique_ptr<HDMap> hdmap(new HDMap());

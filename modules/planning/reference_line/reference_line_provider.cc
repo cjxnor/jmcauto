@@ -797,7 +797,7 @@ bool ReferenceLineProvider::IsReferenceLineSmoothValid(
 }
 
 AnchorPoint ReferenceLineProvider::GetAnchorPoint(
-    const ReferenceLine &reference_line, double s) const {
+    const ReferenceLine &reference_line, double s) const {  //s 是点在reference line上的累加距离，从0到length()
   AnchorPoint anchor;
   anchor.longitudinal_bound = smoother_config_.longitudinal_boundary_bound(); //2.0
   auto ref_point = reference_line.GetReferencePoint(s);
@@ -879,7 +879,7 @@ void ReferenceLineProvider::GetAnchorPoints(
   int num_of_anchors =
       std::max(2, static_cast<int>(reference_line.Length() / interval + 0.5));
   std::vector<double> anchor_s;
-  common::util::uniform_slice(0.0, reference_line.Length(), num_of_anchors - 1,//将reference line平均分成num - 1份
+  common::util::uniform_slice(0.0, reference_line.Length(), num_of_anchors - 1,//将reference line平均分成num - 1份，等间隔采样，每个点距离length/(num - 1)
                               &anchor_s);   //anchor_s记录从0.0到Length()的坐标
   for (const double s : anchor_s) {
     AnchorPoint anchor = GetAnchorPoint(reference_line, s);
