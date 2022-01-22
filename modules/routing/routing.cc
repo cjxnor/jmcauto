@@ -107,6 +107,7 @@ RoutingRequest Routing::FillLaneInfoIfMissing(
       if(lanes.size() > 1)
       {	
         LaneWaypoint waypoint;
+	ADEBUG << "start point, vailid lanes size : " << lanes.size();
         GetProperWaypoint(lanes, point, vehicle_heading, &waypoint);
 
         if(!waypoint.has_id())
@@ -140,8 +141,48 @@ RoutingRequest Routing::FillLaneInfoIfMissing(
                 << "imagination start point : " << start_point_img_enu.DebugString();
           ADEBUG << "routing : start point : " << point.DebugString() << ", lane id : " << lane->id().id() << ", s = " << s << ", l = " << l;
       }
-    }else
-    {	
+    }else if((routing_request.waypoint_size() - 1) == i){		//对终点的处理
+	ADEBUG << "destination point : waypoint index : " << i;
+	std::vector<hdmap::LaneInfoConstPtr> dest_lanes;
+	if(hdmap_->GetLanes(point, 1, &dest_lanes) != 0)
+	{
+		ADEBUG << "get destination lanes error.";
+		AERROR << "Failed to find lanes nearest destination:"
+			<< point.DebugString();
+		return fixed_request;
+	}
+	ADEBUG << "destination point : candidate lanes size : " << dest_lanes.size();
+	double min_total_distance = std::numeric_limits<double>::infinity();
+	for(const auto& lane : dest_lanes)
+	{
+		if(!lane->IsOnLane({point.x(), point.y()}))
+		{
+			ADEBUG << "destination candidate lane id : " << lane->id().id() << " ---------- is not on lane," << " vehicle point{" << point.x() << ", " << point.y() << "}.";
+			continue;
+		}else{
+			double dest_s = 0.0;
+			double dest_l = 0.0;
+			lane->GetProjection({point.x(), point.y()}, &dest_s, &dest_l);
+		
+			ADEBUG << "destination candidate lane id : " << lane->id().id() << " ----------";
+			RoutingRequest request_tmp(fixed_request);
+			auto waypoint_tmp = request_tmp.mutable_waypoint(i);
+			waypoint_tmp->set_id(lane->id().id());
+			waypoint_tmp->set_s(s);
+			double total_distance_tmp = navigator_ptr_->DistanceRouting(request_tmp);
+			ADEBUG << "lane id : " << lane->id().id() << " total distance : " << total_distance_tmp << " s = " << dest_s << ", l = " << dest_l;	
+			if(total_distance_tmp < min_total_distance)
+			{
+				min_total_distance = total_distance_tmp;
+				
+				auto waypoint_info = fixed_request.mutable_waypoint(i);
+				waypoint_info->set_id(lane->id().id());
+				waypoint_info->set_s(dest_s);
+				ADEBUG << "find min_total_distance : " << min_total_distance << " lane id : " << lane->id().id();
+			}	
+		}
+	}
+    }else{	
        if (hdmap_->GetNearestLane(point, &lane, &s, &l) != 0) {
          ADEBUG << "get nearest lane error.";
          AERROR << "Failed to find nearest lane from map at position: "
@@ -167,7 +208,6 @@ void Routing::GetProperWaypoint(const std::vector<hdmap::LaneInfoConstPtr>& vali
   std::vector<hdmap::LaneInfoConstPtr> lanes_heading_small;
   std::vector<hdmap::LaneInfoConstPtr> lanes_heading_big;
   double s = 0.0;
-  ADEBUG << "valid lanes size : " << valid_lanes.size();
   for(const auto& lane : valid_lanes)	//std::vector<hdmap::LaneInfoConstPtr>::size_typ
   {
     double ss = 0.0;
