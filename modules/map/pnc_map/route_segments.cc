@@ -269,11 +269,11 @@ bool RouteSegments::GetProjection(const common::math::Vec2d &point,
   double min_l = std::numeric_limits<double>::infinity();
   double accumulate_s = 0.0;
   bool has_projection = false;
-  for (auto iter = begin(); iter != end();
-       accumulate_s += (iter->end_s - iter->start_s), ++iter) {
+  for (auto iter = begin(); iter != end();  //RouteSegments继承自vector<LaneSegment>，begin()应该是RouteSegments自己的函数
+       accumulate_s += (iter->end_s - iter->start_s), ++iter) { //这是在计算RouteSegments的s总长
     double lane_s = 0.0;
     double lane_l = 0.0;
-    if (!iter->lane->GetProjection(point, &lane_s, &lane_l)) {
+    if (!iter->lane->GetProjection(point, &lane_s, &lane_l)) {//point到lane上的投影
       AERROR << "Failed to get projection from point " << point.DebugString()
              << " on lane " << iter->lane->id().id();
       return false;

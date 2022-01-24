@@ -303,7 +303,7 @@ ReferencePoint ReferenceLine::GetReferencePoint(const double s) const {
     return reference_points_.back();
   }
 
-  auto interpolate_index = map_path_.GetIndexFromS(s);
+  auto interpolate_index = map_path_.GetIndexFromS(s);  //返回InterpolateIndex类型{id, offset}
 
   size_t index = interpolate_index.id;
   size_t next_index = index + 1;
@@ -325,17 +325,17 @@ double ReferenceLine::FindMinDistancePoint(const ReferencePoint& p0,
                                            const double s1, const double x,
                                            const double y) {
   auto func_dist_square = [&p0, &p1, &s0, &s1, &x, &y](const double s) {//计算差值点p,到(x, y)点的距离平方
-    auto p = Interpolate(p0, s0, p1, s1, s);//线性差值函数，找到p点
+    auto p = Interpolate(p0, s0, p1, s1, s);//线性插值函数，返回s处的p点（ReferencePoint类型）
     double dx = p.x() - x;
     double dy = p.y() - y;
     return dx * dx + dy * dy;
   };
 
-  return ::boost::math::tools::brent_find_minima(func_dist_square, s0, s1, 8)
+  return ::boost::math::tools::brent_find_minima(func_dist_square, s0, s1, 8)//该函数返回s，s处的点距离(x, y)最近？
       .first;
 }
 
-ReferencePoint ReferenceLine::GetReferencePoint(const double x,
+ReferencePoint ReferenceLine::GetReferencePoint(const double x,   //输入(x, y)坐标，通过线性插值，返回插值后的ReferencePoint
                                                 const double y) const {
   CHECK_GE(reference_points_.size(), 0);
 
@@ -357,7 +357,7 @@ ReferencePoint ReferenceLine::GetReferencePoint(const double x,
     }
   }
 
-  size_t index_start = index_min == 0 ? index_min : index_min - 1;
+  size_t index_start = index_min == 0 ? index_min : index_min - 1;//确定start点的index
   size_t index_end =
       index_min + 1 == reference_points_.size() ? index_min : index_min + 1;//优先级由高到低：+, ==, ?:
 
@@ -368,11 +368,11 @@ ReferencePoint ReferenceLine::GetReferencePoint(const double x,
   double s0 = map_path_.accumulated_s()[index_start]; //计算start点的s
   double s1 = map_path_.accumulated_s()[index_end];
 
-  double s = ReferenceLine::FindMinDistancePoint(
+  double s = ReferenceLine::FindMinDistancePoint( //根据(x, y)坐标返回s，s处的点距离(x, y)最近？
       reference_points_[index_start], s0, reference_points_[index_end], s1, x,
       y);
 
-  return Interpolate(reference_points_[index_start], s0,
+  return Interpolate(reference_points_[index_start], s0,  //线性插值
                      reference_points_[index_end], s1, s);
 }
 

@@ -398,7 +398,7 @@ bool PncMap::PassageToSegments(routing::Passage passage,
   return !segments->empty();
 }
 
-std::vector<int> PncMap::GetNeighborPassages(const routing::RoadSegment &road,
+std::vector<int> PncMap::GetNeighborPassages(const routing::RoadSegment &road,  //查询车辆当前位置下，附近的passage
                                              int start_passage) const {
   CHECK_GE(start_passage, 0);
   CHECK_LE(start_passage, road.passage_size());
@@ -468,7 +468,7 @@ bool PncMap::GetRouteSegments(const VehicleState &vehicle_state,
                               const double backward_length,
                               const double forward_length,
                               std::list<RouteSegments> *const route_segments) {
-  if (!UpdateVehicleState(vehicle_state)) {
+  if (!UpdateVehicleState(vehicle_state)) {//更新车辆状态，确定车辆在route_indices_中的位置
     AERROR << "Failed to update vehicle state in pnc_map";
     return false;
   }
@@ -499,7 +499,7 @@ bool PncMap::GetRouteSegments(const VehicleState &vehicle_state,
     }
     common::SLPoint sl;
     LaneWaypoint segment_waypoint;
-    if (!segments.GetProjection(nearest_point, &sl, &segment_waypoint)) {
+    if (!segments.GetProjection(nearest_point, &sl, &segment_waypoint)) {//将当前车辆坐标投影到passage
       ADEBUG << "Failed to get projection from point: "
              << nearest_point.ShortDebugString();
       continue;

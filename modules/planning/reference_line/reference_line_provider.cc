@@ -800,13 +800,13 @@ AnchorPoint ReferenceLineProvider::GetAnchorPoint(
     const ReferenceLine &reference_line, double s) const {  //s 是点在reference line上的累加距离，从0到length()
   AnchorPoint anchor;
   anchor.longitudinal_bound = smoother_config_.longitudinal_boundary_bound(); //2.0
-  auto ref_point = reference_line.GetReferencePoint(s);
+  auto ref_point = reference_line.GetReferencePoint(s); //返回ReferencePoint类型
   if (ref_point.lane_waypoints().empty()) {
     anchor.path_point = ref_point.ToPathPoint(s);
-    anchor.lateral_bound = smoother_config_.max_lateral_boundary_bound();
+    anchor.lateral_bound = smoother_config_.max_lateral_boundary_bound(); //0.5
     return anchor;
   }
-
+  //轨迹点坐标矫正，当道路较宽时，车辆不能一直在中间行驶，要靠右行驶
   const double adc_width =
       VehicleConfigHelper::GetConfig().vehicle_param().width();
   const Vec2d left_vec =
