@@ -498,7 +498,7 @@ bool PncMap::GetRouteSegments(const VehicleState &vehicle_state,
                           look_forward_distance, route_segments);
 }
 
-bool PncMap::GetRouteSegments(const VehicleState &vehicle_state,
+bool PncMap::GetRouteSegments(const VehicleState &vehicle_state,  //在ReferenceLineProvider中被调用
                               const double backward_length,
                               const double forward_length,
                               std::list<RouteSegments> *const route_segments) {
@@ -540,7 +540,7 @@ bool PncMap::GetRouteSegments(const VehicleState &vehicle_state,
       continue;
     }
     if (index != passage_index) {
-      if (!segments.CanDriveFrom(adc_waypoint_)) {
+      if (!segments.CanDriveFrom(adc_waypoint_)) {  //检查passage是否可驶入
         ADEBUG << "You cannot drive from current waypoint to passage: "
                << index;
         continue;
@@ -548,7 +548,7 @@ bool PncMap::GetRouteSegments(const VehicleState &vehicle_state,
     }
     route_segments->emplace_back();
     const auto last_waypoint = segments.LastWaypoint();
-    if (!ExtendSegments(segments, sl.s() - backward_length,
+    if (!ExtendSegments(segments, sl.s() - backward_length, //sl.s()是投影点在passage段起点的累计距离，非整个Road的累计距离
                         sl.s() + forward_length, &route_segments->back())) {
       AERROR << "Failed to extend segments with s=" << sl.s()
              << ", backward: " << backward_length
@@ -558,7 +558,7 @@ bool PncMap::GetRouteSegments(const VehicleState &vehicle_state,
     if (route_segments->back().IsWaypointOnSegment(last_waypoint)) {
       route_segments->back().SetRouteEndWaypoint(last_waypoint);
     }
-    route_segments->back().SetCanExit(passage.can_exit());
+    route_segments->back().SetCanExit(passage.can_exit());    //设置RouteSegment的属性
     route_segments->back().SetNextAction(passage.change_lane_type());
     std::string route_segment_id =
         std::to_string(road_index) + "_" + std::to_string(index);
@@ -798,7 +798,7 @@ bool PncMap::ExtendSegments(const RouteSegments &segments, double start_s,
   }
   const double kRouteEpsilon = 1e-3;
   // Extend the trajectory towards the start of the trajectory.
-  if (start_s < 0) {
+  if (start_s < 0) {  //当后向查询起始点小于0，说明要用到这条lane的前置lane
     const auto &first_segment = *segments.begin();
     auto lane = first_segment.lane;
     double s = first_segment.start_s;
@@ -822,6 +822,7 @@ bool PncMap::ExtendSegments(const RouteSegments &segments, double start_s,
                                extended_lane_segments.rbegin(),
                                extended_lane_segments.rend());
   }
+  //下面是正常passage中LaneSegment的截取，根据start_s和end_s
   double router_s = 0;
   for (const auto &lane_segment : segments) {
     const double adjusted_start_s = std::max(
