@@ -167,8 +167,8 @@ if [ ! -e ${USER_FILE} ]; then
     read user_name
     echo "$user_name" > $USER_FILE
     echo "--dreamview_module_name=dreamview_$user_name" > $DV_FILE
-    info "请输入端口号,用以区分DV网址(7000~8888,检查是否和其他人有冲突):"
-    read dv_ports
+    dv_ports=`expr $(id -u) + 7889`
+    info "为您分配的DV端口号为:$dv_ports,请牢记"
     echo "--server_ports=$dv_ports" >> $DV_FILE
     JMC_AUTO_VOLUME=$(cat $USER_FILE)
     docker_stop
