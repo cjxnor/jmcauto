@@ -690,19 +690,19 @@ bool PncMap::GetNearestPointFromRouting(const VehicleState &state,
       double min_distance = std::numeric_limits<double>::infinity();
       for(const auto &lane_small : lanes_heading_small)
       {
-        double s = 0.0;
-        double l = 0.0;
-        if(!lane_small->GetProjection({point.x(), point.y()}, &s, &l));
-        {
-          ADEBUG << "lane_small.size() > 1 : fail to get projection.";
-          return false;
-        }
-        constexpr double kEpsilon = 0.5;
-        if(s > (lane_small->total_length() + kEpsilon) || (s + kEpsilon) < 0.0)
-        {
-          ADEBUG << "lane_small.size() > 1 : lane length error.";
-          return false;
-        }
+//        double s = 0.0;
+//        double l = 0.0;
+//        if(!lane_small->GetProjection({point.x(), point.y()}, &s, &l));
+//        {
+//          ADEBUG << "lane_small.size() > 1 : fail to get projection.";
+//          return false;
+//        }
+//        constexpr double kEpsilon = 0.5;
+//        if(s > (lane_small->total_length() + kEpsilon) || (s + kEpsilon) < 0.0)
+//        {
+//          ADEBUG << "lane_small.size() > 1 : lane length error.";
+//          return false;
+//`        }
 
         double distance = 0.0;
         common::PointENU map_point =
