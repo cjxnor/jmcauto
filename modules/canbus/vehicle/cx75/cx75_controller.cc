@@ -1123,7 +1123,7 @@ namespace jmc_auto
                  else if (chassis_.eps_epspamsts() == 3)                 
                  {
                    AERROR << "eps erro";
-                   pam_0x270_270_->set_pam_cmdepssts(Pam_0x270_270::PAM_CMDEPSSTS_NO_REQUEST);
+                  //  pam_0x270_270_->set_pam_cmdepssts(Pam_0x270_270::PAM_CMDEPSSTS_NO_REQUEST);
 				           AERROR <<"chassis_.steering_percentage:"<<chassis_.steering_percentage();
                  }
 
