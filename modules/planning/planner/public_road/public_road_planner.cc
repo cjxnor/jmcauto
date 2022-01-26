@@ -34,7 +34,7 @@ Status PublicRoadPlanner::Plan(const TrajectoryPoint& planning_start_point,
                                Frame* frame,
                                ADCTrajectory* ptr_computed_trajectory) {
   scenario_manager_.Update(planning_start_point, *frame);
-  scenario_ = scenario_manager_.mutable_scenario();
+  scenario_ = scenario_manager_.mutable_scenario();//获取当前scenario，LaneFollowScenario或ValetParkingScenario
   auto result = scenario_->Process(planning_start_point, frame);
 
   if (FLAGS_enable_record_debug) {

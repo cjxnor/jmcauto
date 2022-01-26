@@ -67,7 +67,7 @@ Status OpenSpaceRoiDecider::Process(Frame *frame) {
   // obstacle and the vertices order are in counter-clockwise order
   std::vector<std::vector<common::math::Vec2d>> roi_boundary;
 
-  const auto &roi_type = config_.open_space_roi_decider_config().roi_type();
+  const auto &roi_type = config_.open_space_roi_decider_config().roi_type();//roi_type:PARKING
   if (roi_type == OpenSpaceRoiDeciderConfig::PARKING) {
     // const auto &routing_request =
     //     frame->local_view().routing->routing_request();
@@ -76,7 +76,7 @@ Status OpenSpaceRoiDecider::Process(Frame *frame) {
     //     routing_request.parking_info().has_parking_space_id()) {
     //   target_parking_spot_id_ =
     //       routing_request.parking_info().parking_space_id();
-    target_parking_spot_id_ = frame->local_view().parkingspace_id;
+    target_parking_spot_id_ = frame->local_view().parkingspace_id;  //车位id，在Planning::CheckParkingSpace()被赋值
     // } else {
     //   const std::string msg = "Failed to get parking space id from routing";
     //   AERROR << msg;
@@ -89,7 +89,7 @@ Status OpenSpaceRoiDecider::Process(Frame *frame) {
       return Status(ErrorCode::PLANNING_ERROR, msg);
     }
 
-    if(frame->local_view().pad_msg->appmode() == 4){
+    if(frame->local_view().pad_msg->appmode() == 4){  //SUMMON_INPARKING = 4;
 //      if(summon_direction_ == UNKNOW){
 //        ADEBUG << "JISUAN";
         SummonDirection(frame, spot_vertices);
@@ -1586,8 +1586,8 @@ bool OpenSpaceRoiDecider::GetParkingSpot(Frame *const frame,
     return false;
   }
 
-  const auto &previous_open_space_info = ptr_last_frame->open_space_info();
-  if (previous_open_space_info.target_parking_lane() != nullptr &&
+  const auto &previous_open_space_info = ptr_last_frame->open_space_info();//返回OpenSpaceInfo类
+  if (previous_open_space_info.target_parking_lane() != nullptr &&  //应该是避免重复计算？
       previous_open_space_info.target_parking_spot_id() ==
           frame->open_space_info().target_parking_spot_id()) {
     nearest_lane = previous_open_space_info.target_parking_lane();
@@ -1600,7 +1600,7 @@ bool OpenSpaceRoiDecider::GetParkingSpot(Frame *const frame,
 //          << "Getlane failed at OpenSpaceRoiDecider::GetParkingSpotFromMap()";
 //      return false;
 //    }
-      if(frame->local_view().pad_msg->appmode() == 4){
+      if(frame->local_view().pad_msg->appmode() == 4){  //SUMMON_INPARKING = 4;
         common::PointENU summon_point;
         summon_point.set_x((frame->local_view().pad_msg->parkingspace_info().point_left_up().x()
                             + frame->local_view().pad_msg->parkingspace_info().point_right_up().x())/2);

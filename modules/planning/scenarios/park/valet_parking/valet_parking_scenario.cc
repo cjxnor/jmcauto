@@ -76,7 +76,7 @@ std::unique_ptr<Stage> ValetParkingScenario::CreateStage(
   if (s_stage_factory_.Empty()) {
     RegisterStages();
   }
-  auto ptr = s_stage_factory_.CreateObjectOrNull(stage_config.stage_type(),
+  auto ptr = s_stage_factory_.CreateObjectOrNull(stage_config.stage_type(), //返回StageParking(config)
                                                  stage_config);
   if (ptr) {
     ptr->SetContext(&context_);

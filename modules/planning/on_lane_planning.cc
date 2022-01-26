@@ -704,7 +704,7 @@ Status OnLanePlanning::Plan(
     frame_->mutable_open_space_info()->sync_debug_instance();
   }
 
-  auto status = planner_->Plan(stitching_trajectory.back(), frame_.get(),
+  auto status = planner_->Plan(stitching_trajectory.back(), frame_.get(), //PublicRoadPlanner()::Plan()，传入的是planning_start_point
                                ptr_trajectory_pb);
 
   ptr_debug->mutable_planning_data()->set_front_clear_distance(

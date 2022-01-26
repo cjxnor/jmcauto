@@ -125,7 +125,7 @@ bool Stage::ExecuteTaskOnReferenceLine(
 bool Stage::ExecuteTaskOnOpenSpace(Frame* frame) {
   auto ret = common::Status::OK();
   for (auto* task : task_list_) {
-    ret = task->Execute(frame);
+    ret = task->Execute(frame);   //OPEN_SPACE_ROI_DECIDER，OPEN_SPACE_TRAJECTORY_PROVIDER，OPEN_SPACE_TRAJECTORY_PARTITION，OPEN_SPACE_FALLBACK_DECIDER
     if (!ret.ok()) {
       AERROR << "Failed to run tasks[" << task->Name()
              << "], Error message: " << ret.error_message();
