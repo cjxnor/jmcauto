@@ -464,7 +464,7 @@ bool PncMap::GetRouteSegments(const VehicleState &vehicle_state,
                           look_forward_distance, route_segments);
 }
 
-bool PncMap::GetRouteSegments(const VehicleState &vehicle_state,
+bool PncMap::GetRouteSegments(const VehicleState &vehicle_state,  //在reference_line_provider.cc中被调用
                               const double backward_length,
                               const double forward_length,
                               std::list<RouteSegments> *const route_segments) {
@@ -747,7 +747,7 @@ bool PncMap::ExtendSegments(const RouteSegments &segments, double start_s,
   return true;
 }
 
-void PncMap::AppendLaneToPoints(LaneInfoConstPtr lane, const double start_s,
+void PncMap::AppendLaneToPoints(LaneInfoConstPtr lane, const double start_s,  //将RouteSegments离散化为MapPathiPoint
                                 const double end_s,
                                 std::vector<MapPathPoint> *const points) {
   if (points == nullptr || start_s >= end_s) {
@@ -759,7 +759,7 @@ void PncMap::AppendLaneToPoints(LaneInfoConstPtr lane, const double start_s,
       points->emplace_back(lane->points()[i], lane->headings()[i],
                            LaneWaypoint(lane, accumulate_s));
     }
-    if (i < lane->segments().size()) {
+    if (i < lane->segments().size()) {//lane->segments()返回  vector<jmc_auto::common::math::LineSegment2d>
       const auto &segment = lane->segments()[i];
       const double next_accumulate_s = accumulate_s + segment.length();
       if (start_s > accumulate_s && start_s < next_accumulate_s) {
@@ -787,15 +787,15 @@ bool PncMap::CreatePathFromLaneSegments(const RouteSegments &segments,
   for (const auto &segment : segments) {
     AppendLaneToPoints(segment.lane, segment.start_s, segment.end_s, &points);
   }
-  RemoveDuplicates(&points);
+  RemoveDuplicates(&points);  //去除冗余点
 
   if (points.size() < 2) {
     AWARN << "Cannot create path from " << points.size()
           << " points. Expecting more than 2.";
     return false;
   }
-
-  *path = Path(points, segments, kTrajectoryApproximationMaxError);
+  //将MapPathPoint两两组合成一个个新的LaneSegment2d，函数在path.cc中
+  *path = Path(points, segments, kTrajectoryApproximationMaxError);//kTrajectoryApproximationMaxError = 2.0;
   return true;
 }
 

@@ -223,10 +223,10 @@ class LaneInfo {
 
  private:
   const Lane &lane_;
-  std::vector<jmc_auto::common::math::Vec2d> points_;
+  std::vector<jmc_auto::common::math::Vec2d> points_;//Lane内的若干采样点
   std::vector<jmc_auto::common::math::Vec2d> unit_directions_;
   std::vector<double> headings_;
-  std::vector<jmc_auto::common::math::LineSegment2d> segments_;
+  std::vector<jmc_auto::common::math::LineSegment2d> segments_; //车道Lane的结构存储拆分成若干LineSegment2d段
   std::vector<double> accumulated_s_;
   std::vector<std::string> overlap_ids_;
   std::vector<OverlapInfoConstPtr> overlaps_;

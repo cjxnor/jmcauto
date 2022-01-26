@@ -422,13 +422,13 @@ bool LaneInfo::GetProjection(const Vec2d &point, double *accumulate_s,
   RETURN_VAL_IF_NULL(accumulate_s, false);
   RETURN_VAL_IF_NULL(lateral, false);
 
-  if (segments_.empty()) {
+  if (segments_.empty()) {    //vector<jmc_auto::common::math::LineSegment2d> segments_
     return false;
   }
   double min_dist = std::numeric_limits<double>::infinity();
   int seg_num = segments_.size();
   int min_index = 0;
-  for (int i = 0; i < seg_num; ++i) {
+  for (int i = 0; i < seg_num; ++i) { //求出point到segments_最短的距离
     const double distance = segments_[i].DistanceSquareTo(point);
     if (distance < min_dist) {
       min_index = i;
@@ -437,8 +437,8 @@ bool LaneInfo::GetProjection(const Vec2d &point, double *accumulate_s,
   }
   min_dist = std::sqrt(min_dist);
   const auto &nearest_seg = segments_[min_index];
-  const auto prod = nearest_seg.ProductOntoUnit(point);
-  const auto proj = nearest_seg.ProjectOntoUnit(point);
+  const auto prod = nearest_seg.ProductOntoUnit(point); //求外积
+  const auto proj = nearest_seg.ProjectOntoUnit(point); //求point到nearest_seg的投影
   if (min_index == 0) {
     *accumulate_s = std::min(proj, nearest_seg.length());
     if (proj < 0) {

@@ -45,8 +45,8 @@ LineSegment2d::LineSegment2d(const Vec2d &start, const Vec2d &end)
     : start_(start), end_(end) {
   const double dx = end_.x() - start_.x();
   const double dy = end_.y() - start_.y();
-  length_ = hypot(dx, dy);
-  unit_direction_ =
+  length_ = hypot(dx, dy);  //返回平方开根号
+  unit_direction_ =   //计算此LineSegment的单位方向矢量
       (length_ <= kMathEpsilon ? Vec2d(0, 0)
                                : Vec2d(dx / length_, dy / length_));
   heading_ = unit_direction_.Angle();
