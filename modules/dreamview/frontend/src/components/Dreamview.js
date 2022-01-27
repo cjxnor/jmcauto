@@ -10,7 +10,8 @@ import SideBar from "components/SideBar";
 import VoiceCommand from "components/VoiceCommand";
 
 import HOTKEYS_CONFIG from "store/config/hotkeys.yml";
-import WS, {MAP_WS, POINT_CLOUD_WS} from "store/websocket";
+import WS, {MAP_WS} from "store/websocket";
+//import WS, {MAP_WS, POINT_CLOUD_WS} from "store/websocket";
 
 
 @inject("store") @observer
@@ -55,7 +56,7 @@ export default class Dreamview extends React.Component {
     componentDidMount() {
         WS.initialize();
         MAP_WS.initialize();
-        POINT_CLOUD_WS.initialize();
+//        POINT_CLOUD_WS.initialize();
         window.addEventListener("resize", this.updateDimension, false);
         window.addEventListener("keypress", this.handleKeyPress, false);
     }
