@@ -81,7 +81,7 @@ namespace jmc_auto
       //return quaternion.toRotationMatrix().inverse() * p + vehpose;
       return quaternion.toRotationMatrix() * p + vehpose;
       } //车辆坐标系点直接转换成大地坐标系的坐标
-
+      int count;
       bool inited_ = false;
       std::shared_ptr<jmc_auto::perception::JmcAvm> avm_inst_{nullptr};
       std::shared_ptr<jmc_auto::perception::JmcPsDetector> psdet_inst_{nullptr};
