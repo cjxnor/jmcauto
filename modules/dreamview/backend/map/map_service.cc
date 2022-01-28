@@ -451,7 +451,7 @@ bool MapService::ConstructParkingLaneWayPoint(
   auto* laneWayEndPoint = routing_request->add_waypoint();
   auto *pose_end = laneWayEndPoint->mutable_pose();
   if (flag_appmode == 1){
-      s = s + 10;
+      s = s + 12;
 //NEW ADD
       if(s >= lane -> total_length() && lane->lane().successor_id_size() != 0){
         LaneInfoConstPtr next_lane;
