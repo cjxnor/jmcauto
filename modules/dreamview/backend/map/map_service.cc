@@ -451,7 +451,7 @@ bool MapService::ConstructParkingLaneWayPoint(
   auto* laneWayEndPoint = routing_request->add_waypoint();
   auto *pose_end = laneWayEndPoint->mutable_pose();
   if (flag_appmode == 1){
-      s = s + 10;
+      s = s + 12;
 //NEW ADD
       if(s >= lane -> total_length() && lane->lane().successor_id_size() != 0){
         LaneInfoConstPtr next_lane;
@@ -462,6 +462,11 @@ bool MapService::ConstructParkingLaneWayPoint(
             break;
           }
         }
+
+      if(next_lane -> lane().turn() != 1 && next_lane->lane().successor_id_size() != 0){
+        auto next_l_lane_id = next_lane -> lane().successor_id(0);
+        next_lane = HDMap()->GetLaneById(next_l_lane_id);
+      }
       //if(s >= lane -> total_length()){
        // auto next_lane_id = lane -> lane().successor_id(0);
        // auto next_lane = HDMap()->GetLaneById(next_lane_id);

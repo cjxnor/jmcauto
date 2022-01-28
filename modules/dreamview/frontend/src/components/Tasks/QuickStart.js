@@ -39,29 +39,29 @@ export default class QuickStarter extends React.Component {
         this.rtKRecord = {
             "Start": () => {
                 WS.executeToolCommand("rtk_record_replay", "start_recorder");
-                this.speechSynthesis('Start RTK recorder');
+//                this.speechSynthesis('Start RTK recorder');
             },
             "Stop": () => {
                 WS.executeToolCommand("rtk_record_replay", "stop_recorder");
-                this.speechSynthesis('Stop RTK recorder');
+//                this.speechSynthesis('Stop RTK recorder');
             },
         };
 
         this.rtkReplay = {
             "Start": () => {
                 WS.executeToolCommand("rtk_record_replay", "start_player");
-                this.speechSynthesis('Start RTK replay');
+//                this.speechSynthesis('Start RTK replay');
             },
             "Stop": () => {
                 WS.executeToolCommand("rtk_record_replay", "stop_player");
-                this.speechSynthesis('Stop RTK replay');
+//                this.speechSynthesis('Stop RTK replay');
             },
         };
 
         this.setup = {
             "Setup": () => {
                 WS.executeModeCommand("start");
-                this.speechSynthesis('Setup');
+//                this.speechSynthesis('Setup');
             },
         };
 
@@ -69,7 +69,7 @@ export default class QuickStarter extends React.Component {
             "Reset All": () => {
  //               console.log(meters.gearLocation);
                 WS.executeModeCommand("stop");
-                this.speechSynthesis('Reset All');
+//                this.speechSynthesis('Reset All');
             },
         };
 
@@ -83,7 +83,7 @@ export default class QuickStarter extends React.Component {
   //                  this.speechSynthesis('Start Auto');
   //              }
             WS.changeDrivingMode("COMPLETE_AUTO_DRIVE");
-            this.speechSynthesis('Start Auto');
+//            this.speechSynthesis('Start Auto');
             },
         };
 
