@@ -52,8 +52,8 @@ double WrapAngle(const double angle) {
   return new_angle < 0 ? new_angle + M_PI * 2.0 : new_angle;
 }
 
-double NormalizeAngle(const double angle) {
-  double a = std::fmod(angle + M_PI, 2.0 * M_PI);
+double NormalizeAngle(const double angle) { //弧度角归一化，将弧度角归一化到-PI~PI范围内
+  double a = std::fmod(angle + M_PI, 2.0 * M_PI); //fmod(a,b)取余操作，返回a / b的余数，比%要好，%只能用于整形数，且第二个数不能为0，fmod可以对浮点型进行操作，第二个数是0时返回NaN
   if (a < 0.0) {
     a += (2.0 * M_PI);
   }
