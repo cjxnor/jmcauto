@@ -468,12 +468,28 @@ bool SimulationWorldUpdater::ConstructRoutingRequest(
     return false;
   }
 
-  if (!map_service_->ConstructLaneWayPoint(end["x"], end["y"],
-                                          routing_request->add_waypoint(), flag_appmode)) {
+  if(flag_appmode == 1){
+    if (!map_service_->ConstructParkingLaneWayPoint(end["x"], end["y"],
+                                            routing_request, flag_appmode)) {
+      AERROR << "Failed to prepare a parking routing request:"
+            << " cannot locate end point on map.";
+      return false;
+    }
+  }
+  else if (!map_service_->ConstructLaneWayPoint(end["x"], end["y"],
+                                          routing_request->add_waypoint(), 0)) {
     AERROR << "Failed to prepare a routing request:"
           << " cannot locate end point on map.";
     return false;
   }
+
+
+//  if (!map_service_->ConstructLaneWayPoint(end["x"], end["y"],
+//                                          routing_request->add_waypoint(), flag_appmode)) {
+//    AERROR << "Failed to prepare a routing request:"
+//          << " cannot locate end point on map.";
+//    return false;
+//  }
 
   AINFO << "Constructed RoutingRequest to be sent:\n"
         << routing_request->DebugString();

@@ -74,8 +74,8 @@ void Dreamview::CheckAdapters() {
       << "ImageFrontAdapter is not initialized.";
   CHECK(AdapterManager::GetImageShort())
       << "ImageShortAdapter is not initialized.";
-  CHECK(AdapterManager::GetPointCloud())
-      << "PointCloudAdapter is not initialized.";
+//  CHECK(AdapterManager::GetPointCloud())
+//      << "PointCloudAdapter is not initialized.";
   CHECK(AdapterManager::GetRelativeMap())
       << "RelativeMapAdapter is not initialized.";
 }
@@ -115,19 +115,19 @@ Status Dreamview::Init() {
   image_.reset(new ImageHandler());
   websocket_.reset(new WebSocketHandler("SimWorld"));
   map_ws_.reset(new WebSocketHandler("Map"));
-  point_cloud_ws_.reset(new WebSocketHandler("PointCloud"));
+//  point_cloud_ws_.reset(new WebSocketHandler("PointCloud"));
   map_service_.reset(new MapService());
   sim_control_.reset(new SimControl(map_service_.get()));
 
   sim_world_updater_.reset(new SimulationWorldUpdater(
       websocket_.get(), map_ws_.get(), sim_control_.get(), map_service_.get(),
       FLAGS_routing_from_file));
-  point_cloud_updater_.reset(new PointCloudUpdater(point_cloud_ws_.get()));
+//  point_cloud_updater_.reset(new PointCloudUpdater(point_cloud_ws_.get()));
   hmi_.reset(new HMI(websocket_.get(), map_service_.get()));
 
   server_->addWebSocketHandler("/websocket", *websocket_);
   server_->addWebSocketHandler("/map", *map_ws_);
-  server_->addWebSocketHandler("/pointcloud", *point_cloud_ws_);
+//  server_->addWebSocketHandler("/pointcloud", *point_cloud_ws_);
   server_->addHandler("/image", *image_);
 
   JmcAutoApp::SetCallbackThreadNumber(FLAGS_dreamview_worker_num);
@@ -137,14 +137,14 @@ Status Dreamview::Init() {
 
 Status Dreamview::Start() {
   sim_world_updater_->Start();
-  point_cloud_updater_->Start();
+//  point_cloud_updater_->Start();
   return Status::OK();
 }
 
 void Dreamview::Stop() {
   server_->close();
   sim_control_->Stop();
-  point_cloud_updater_->Stop();
+//  point_cloud_updater_->Stop();
 }
 
 }  // namespace dreamview

@@ -35,7 +35,6 @@
 #include "modules/drivers/proto/tte_conti_radar.pb.h"
 #include "modules/perception/onboard/subnode.h"
 #include "modules/map/hdmap/hdmap_common.h"
-#include "modules/perception/proto/slotcheck_Info.pb.h"
 
 #include "modules/perception/obstacle/camera/detector/yolo_camera_detector/jmc_avm.h"
 #include "modules/perception/obstacle/camera/detector/yolo_camera_detector/jmc_psdet.h"
@@ -68,13 +67,31 @@ namespace jmc_auto
 
       void OnAvmProcess(const sensor_msgs::Image &msg);
 
+      void OnLocalization(const jmc_auto::localization::LocalizationEstimate &localization);
+
       bool MessageToMat(const sensor_msgs::Image &msg, cv::Mat *img);
 
+      void PublishValidSlot();
+
+      Eigen::Vector3d vehpose;
+      jmc_auto::common::Quaternion quaternion;
+      Eigen::Vector3d VehCoInvGeoCo(const jmc_auto::common::Quaternion &Quaternion, const Eigen::Vector3d &p, const Eigen::Vector3d &vehpose) 
+      {
+      Eigen::Quaternion<double> quaternion(Quaternion.qw(),Quaternion.qx(), Quaternion.qy(), Quaternion.qz());
+      //return quaternion.toRotationMatrix().inverse() * p + vehpose;
+      return quaternion.toRotationMatrix() * p + vehpose;
+      } //车辆坐标系点直接转换成大地坐标系的坐标
+      int count;
       bool inited_ = false;
       std::shared_ptr<jmc_auto::perception::JmcAvm> avm_inst_{nullptr};
-      std::shared_ptr<jmc_auto::perception::JmcPsDetector> psdet_inst_{nullptr};    
-      int count = 0;   
-      };
+      std::shared_ptr<jmc_auto::perception::JmcPsDetector> psdet_inst_{nullptr};
+
+      const jmc_auto::hdmap::HDMap *hdmap_ = nullptr; 
+      jmc_auto::hdmap::ParkingSpaceInfoConstPtr parking_spaces;
+
+      std::vector<jmc_auto::perception::ValidMapSlot> valid_slots; 
+      jmc_auto::perception::ValidMapSlot slot;   
+    };
 
     REGISTER_SUBNODE(SlotDetProcessSubnode);
   } // namespace perception
