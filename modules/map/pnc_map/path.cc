@@ -338,7 +338,7 @@ Path::Path(const std::vector<MapPathPoint>& path_points,
   }
 }
 
-Path::Path(std::vector<MapPathPoint>&& path_points,
+Path::Path(std::vector<MapPathPoint>&& path_points,   //&&是右值引用？
            std::vector<LaneSegment>&& lane_segments,
            const double max_approximation_error)
     : path_points_(std::move(path_points)),
@@ -364,7 +364,7 @@ void Path::InitPoints() {
 
   accumulated_s_.clear();
   accumulated_s_.reserve(num_points_);
-  segments_.clear();
+  segments_.clear();      //std::vector<common::math::LineSegment2d> segments_;
   segments_.reserve(num_points_);
   unit_directions_.clear();
   unit_directions_.reserve(num_points_);
@@ -395,16 +395,16 @@ void Path::InitPoints() {
 }
 
 void Path::InitLaneSegments() {
-  if (lane_segments_.empty()) {
+  if (lane_segments_.empty()) {     //std::vector<LaneSegment> lane_segments_;
     for (int i = 0; i + 1 < num_points_; ++i) {
       LaneSegment lane_segment;
-      if (FindLaneSegment(path_points_[i], path_points_[i + 1],
+      if (FindLaneSegment(path_points_[i], path_points_[i + 1],   //查询首尾两个点是否在同一个段中
                           &lane_segment)) {
         lane_segments_.push_back(lane_segment);
       }
     }
   }
-  LaneSegment::Join(&lane_segments_);
+  LaneSegment::Join(&lane_segments_);     //相同车道的相邻段合并
   if (lane_segments_.empty()) {
     return;
   }
@@ -475,7 +475,7 @@ void Path::InitWidth() {
   CHECK_EQ(road_right_width_.size(), num_sample_points_);
 }
 
-void Path::InitPointIndex() {
+void Path::InitPointIndex() {     //计算每个采样点的上界MapPathPoint
   last_point_index_.clear();
   last_point_index_.reserve(num_sample_points_);
   double s = 0.0;
@@ -562,7 +562,7 @@ const PathOverlap* Path::NextLaneOverlap(double s) const {
   }
 }
 
-void Path::InitOverlaps() {
+void Path::InitOverlaps() {   //对RouteSegment产生的路径上的覆盖区域，如交叉口车道，停车区域，人行横道等加入到这条路径中
   GetAllOverlaps(std::bind(&LaneInfo::cross_lanes, _1), &lane_overlaps_);
   GetAllOverlaps(std::bind(&LaneInfo::signals, _1), &signal_overlaps_);
   GetAllOverlaps(std::bind(&LaneInfo::yield_signs, _1), &yield_sign_overlaps_);

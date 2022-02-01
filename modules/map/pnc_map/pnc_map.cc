@@ -763,13 +763,13 @@ void PncMap::AppendLaneToPoints(LaneInfoConstPtr lane, const double start_s,  //
       const auto &segment = lane->segments()[i];
       const double next_accumulate_s = accumulate_s + segment.length();
       if (start_s > accumulate_s && start_s < next_accumulate_s) {
-        points->emplace_back(
+        points->emplace_back(         //加入段起点
             segment.start() +
                 segment.unit_direction() * (start_s - accumulate_s),
             lane->headings()[i], LaneWaypoint(lane, start_s));
       }
       if (end_s > accumulate_s && end_s < next_accumulate_s) {
-        points->emplace_back(
+        points->emplace_back(       //加入段终点
             segment.start() + segment.unit_direction() * (end_s - accumulate_s),
             lane->headings()[i], LaneWaypoint(lane, end_s));
       }

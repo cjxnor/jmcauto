@@ -354,14 +354,14 @@ class Path {
  protected:
   int num_points_ = 0;
   int num_segments_ = 0;
-  std::vector<MapPathPoint> path_points_;
-  std::vector<LaneSegment> lane_segments_;
+  std::vector<MapPathPoint> path_points_;   //原始RouteSegments的MapPathPoint点数量
+  std::vector<LaneSegment> lane_segments_;  //MapPathPoint两两构成LineSegment2d，必须保证起点终点所属车道id一致，经过Join拼接重构RouteSegments
   std::vector<double> lane_accumulated_s_;
   std::vector<LaneSegment> lane_segments_to_next_point_;
-  std::vector<common::math::Vec2d> unit_directions_;
+  std::vector<common::math::Vec2d> unit_directions_;  //segments_中的每个LineSegment2d的方向，段终点-段起点
   double length_ = 0.0;
-  std::vector<double> accumulated_s_;
-  std::vector<common::math::LineSegment2d> segments_;
+  std::vector<double> accumulated_s_;       //每个MapPathPoint的累计距离
+  std::vector<common::math::LineSegment2d> segments_; //MapPathPoint两两构成一个LineSegment2d，离散化保存RouteSegments
   bool use_path_approximation_ = false;
   PathApproximation approximation_;
 
