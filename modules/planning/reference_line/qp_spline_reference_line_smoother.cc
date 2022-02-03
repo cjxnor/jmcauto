@@ -40,7 +40,7 @@ namespace planning {
 QpSplineReferenceLineSmoother::QpSplineReferenceLineSmoother(
     const ReferenceLineSmootherConfig& config)
     : ReferenceLineSmoother(config) {
-  if (FLAGS_use_osqp_optimizer_for_reference_line) {
+  if (FLAGS_use_osqp_optimizer_for_reference_line) {  //true
     spline_solver_.reset(
         new OsqpSpline2dSolver(t_knots_, config.qp_spline().spline_order()));
   } else {
@@ -61,7 +61,7 @@ bool QpSplineReferenceLineSmoother::Smooth(
     return false;
   }
 
-  spline_solver_->Reset(t_knots_, config_.qp_spline().spline_order());
+  spline_solver_->Reset(t_knots_, config_.qp_spline().spline_order());//new OsqpSpline2dSolver，spline_order: 5，5阶多项式
 
   if (!AddConstraint()) {
     AERROR << "Add constraint for spline smoother failed";
@@ -141,9 +141,9 @@ bool QpSplineReferenceLineSmoother::Sampling() {
                         anchor_points_.front().path_point.s();
   uint32_t num_spline =
       std::max(1u, static_cast<uint32_t>(
-                       length / config_.qp_spline().max_spline_length() + 0.5));
+                       length / config_.qp_spline().max_spline_length() + 0.5));//max_spline_length : 25.0
   for (std::uint32_t i = 0; i <= num_spline; ++i) {
-    t_knots_.push_back(i * 1.0);
+    t_knots_.push_back(i * 1.0);    //std::vector<double> t_knots_;
   }
   // normalize point xy
   ref_x_ = anchor_points_.front().path_point.x();
@@ -162,8 +162,10 @@ bool QpSplineReferenceLineSmoother::AddConstraint() {
     headings.push_back(path_point.theta());
     longitudinal_bound.push_back(point.longitudinal_bound);
     lateral_bound.push_back(point.lateral_bound);
-    xy_points.emplace_back(path_point.x() - ref_x_, path_point.y() - ref_y_);
+    //减去Path第一个点的世界坐标系坐标，坐标原点是Path的第一个点
+    xy_points.emplace_back(path_point.x() - ref_x_, path_point.y() - ref_y_);//ref_x_ = anchor_points_.front().path_point.x();
   }
+  //对anchor_points_的自变量s处理，本来s是从0到length_递增，将s从[0,length_]按比例映射到[0,num_spline]区间
   const double scale = (anchor_points_.back().path_point.s() -
                         anchor_points_.front().path_point.s()) /
                        (t_knots_.back() - t_knots_.front());
@@ -174,14 +176,14 @@ bool QpSplineReferenceLineSmoother::AddConstraint() {
 
   auto* spline_constraint = spline_solver_->mutable_constraint();
 
-  // all points (x, y) should not deviate anchor points by a bounding box
+  // all points (x, y) should not deviate anchor points by a bounding box 边界约束
   if (!spline_constraint->Add2dBoundary(evaluated_t, headings, xy_points,
                                         longitudinal_bound, lateral_bound)) {
     AERROR << "Add 2d boundary constraint failed.";
     return false;
   }
 
-  // the heading of the first point should be identical to the anchor point.
+  // the heading of the first point should be identical to the anchor point. 方向约束
 
   if (FLAGS_enable_reference_line_stitching &&
       !spline_constraint->AddPointAngleConstraint(evaluated_t.front(),
@@ -190,7 +192,7 @@ bool QpSplineReferenceLineSmoother::AddConstraint() {
     return false;
   }
 
-  // all spline should be connected smoothly to the second order derivative.
+  // all spline should be connected smoothly to the second order derivative. 各函数接壤处平滑约束
   if (!spline_constraint->AddSecondDerivativeSmoothConstraint()) {
     AERROR << "Add jointness constraint failed.";
     return false;
@@ -205,11 +207,11 @@ bool QpSplineReferenceLineSmoother::AddKernel() {
   // add spline kernel
   if (config_.qp_spline().second_derivative_weight() > 0.0) {
     kernel->AddSecondOrderDerivativeMatrix(
-        config_.qp_spline().second_derivative_weight());
+        config_.qp_spline().second_derivative_weight());  //二阶导数权重：200.0
   }
   if (config_.qp_spline().third_derivative_weight() > 0.0) {
     kernel->AddThirdOrderDerivativeMatrix(
-        config_.qp_spline().third_derivative_weight());
+        config_.qp_spline().third_derivative_weight());   //三阶导数权重：1000。0
   }
 
   kernel->AddRegularization(config_.qp_spline().regularization_weight());

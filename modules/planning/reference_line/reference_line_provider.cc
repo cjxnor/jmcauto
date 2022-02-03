@@ -623,7 +623,7 @@ bool ReferenceLineProvider::CreateReferenceLine(
     }
     is_reference_line_updated_ = true;
     return true;
-  } else {  // stitching reference line
+  } else {  // stitching reference line 允许参考线拼接
     for (auto iter = segments->begin(); iter != segments->end();) {
       reference_lines->emplace_back();
       if (!ExtendReferenceLine(vehicle_state, &(*iter),
@@ -810,16 +810,16 @@ AnchorPoint ReferenceLineProvider::GetAnchorPoint(
   const double adc_width =
       VehicleConfigHelper::GetConfig().vehicle_param().width();
   const Vec2d left_vec =
-      Vec2d::CreateUnitVec2d(ref_point.heading() + M_PI / 2.0);
+      Vec2d::CreateUnitVec2d(ref_point.heading() + M_PI / 2.0); //指向左侧？
   auto waypoint = ref_point.lane_waypoints().front();
-  double left_width = 0.0;
-  double right_width = 0.0;
+  double left_width = 0.0;    //车道距离左边界距离
+  double right_width = 0.0;    //车道距离右边界距离
   waypoint.lane->GetWidth(waypoint.s, &left_width, &right_width);
   const double kEpislon = 1e-8;
   double effective_width = 0.0;
 
   // shrink width by vehicle width, curb
-  double safe_lane_width = left_width + right_width;
+  double safe_lane_width = left_width + right_width;  //当前位置车道总宽度
   safe_lane_width -= adc_width;
   bool is_lane_width_safe = true;
 
@@ -832,7 +832,7 @@ AnchorPoint ReferenceLineProvider::GetAnchorPoint(
 
   double center_shift = 0.0;
   if (hdmap::RightBoundaryType(waypoint) == hdmap::LaneBoundaryType::CURB) {
-    safe_lane_width -= smoother_config_.curb_shift();
+    safe_lane_width -= smoother_config_.curb_shift();   //curb_shift : 0.2
     if (safe_lane_width < kEpislon) {
       ADEBUG << "lane width smaller than adc width and right curb shift";
       effective_width = kEpislon;
@@ -951,7 +951,7 @@ bool ReferenceLineProvider::SmoothReferenceLine(
   std::vector<AnchorPoint> anchor_points;
   GetAnchorPoints(raw_reference_line, &anchor_points);
   smoother_->SetAnchorPoints(anchor_points);
-  if (!smoother_->Smooth(raw_reference_line, reference_line)) {
+  if (!smoother_->Smooth(raw_reference_line, reference_line)) { //对离散轨迹点进行多项式拟合，QpSplineReferenceLineSmoother::Smooth(
     AERROR << "Failed to smooth reference line with anchor points";
     return false;
   }

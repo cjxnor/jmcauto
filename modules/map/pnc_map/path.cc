@@ -634,7 +634,7 @@ InterpolatedIndex Path::GetIndexFromS(double s) const {
   if (s >= length_) {
     return {num_points_ - 1, 0.0};
   }
-  const int sample_id = static_cast<int>(s / kSampleDistance);
+  const int sample_id = static_cast<int>(s / kSampleDistance);  //kSampleDistance = 0.25
   if (sample_id >= num_sample_points_) {
     return {num_points_ - 1, 0.0};
   }
