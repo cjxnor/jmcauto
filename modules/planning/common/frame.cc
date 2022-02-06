@@ -58,7 +58,7 @@ FrameHistory::FrameHistory()
 Frame::Frame(uint32_t sequence_num)
     : sequence_num_(sequence_num){}
 
-Frame::Frame(uint32_t sequence_num, const LocalView &local_view,
+Frame::Frame(uint32_t sequence_num, const LocalView &local_view,  //在OnLanePlanning::InitFrame()中被初始化
              const common::TrajectoryPoint &planning_start_point,
              const common::VehicleState &vehicle_state,
              ReferenceLineProvider *reference_line_provider)
@@ -92,7 +92,7 @@ void Frame::set_current_partitioned(int nums, bool type){
 }
 
 //callback rerouting
-bool Frame::PadRerouting() {
+bool Frame::PadRerouting() {  //在traffic_rules/rerouting.cc中被调用，确定routing的起点和终点，然后发送给routing
   // if (FLAGS_use_navigation_mode) {
   //   AERROR << "Rerouting not supported in navigation mode";
   //   return false;
@@ -545,7 +545,7 @@ bool Frame::CreateReferenceLineInfo(
     reference_line_info_.front().SetOffsetToOtherReferenceLine(offset);
     reference_line_info_.back().SetOffsetToOtherReferenceLine(-offset);
   }
-
+  //ReferenceLineInfo 初始化
   bool has_valid_reference_line = false;
   for (auto &ref_info : reference_line_info_) {
     if (!ref_info.Init(obstacles())) {
@@ -675,7 +675,7 @@ const Obstacle *Frame::CreateStaticVirtualObstacle(const std::string &id,
   return ptr;
 }
 
-Status Frame::Init(
+Status Frame::Init(       //在on_lane_planning.cc中的InitFrame()被调用
     const std::list<ReferenceLine> &reference_lines,
     const std::list<hdmap::RouteSegments> &segments,
     const std::vector<routing::LaneWaypoint> &future_route_waypoints) {//这个参数是未来将要经过的waypoint

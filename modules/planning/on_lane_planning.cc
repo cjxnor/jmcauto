@@ -361,7 +361,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
   std::vector<TrajectoryPoint> stitching_trajectory =
       TrajectoryStitcher::ComputeStitchingTrajectory(
           vehicle_state, start_timestamp, planning_cycle_time,
-          FLAGS_trajectory_stitching_preserved_length, true,
+          FLAGS_trajectory_stitching_preserved_length, true,  //trajectory_stitching_preserved_length = 20
           last_publishable_trajectory_.get(), &replan_reason);
 
   EgoInfo::Instance()->Update(stitching_trajectory.back(), vehicle_state);//创建当前车辆Box2d

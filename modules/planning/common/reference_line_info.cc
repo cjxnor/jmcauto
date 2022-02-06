@@ -50,7 +50,7 @@ using jmc_auto::common::util::PointFactory;
 std::unordered_map<std::string, bool>
     ReferenceLineInfo::junction_right_of_way_map_;
 
-ReferenceLineInfo::ReferenceLineInfo(const common::VehicleState& vehicle_state,
+ReferenceLineInfo::ReferenceLineInfo(const common::VehicleState& vehicle_state, //在Frame::CreateReferenceLineInfo()中被初始化？
                                      const TrajectoryPoint& adc_planning_point,
                                      const ReferenceLine& reference_line,
                                      const hdmap::RouteSegments& segments)
@@ -59,6 +59,7 @@ ReferenceLineInfo::ReferenceLineInfo(const common::VehicleState& vehicle_state,
       reference_line_(reference_line),
       lanes_(segments) {}
 
+//1、检查车辆是否在参考线上，2、检查车辆是否离参考线过远，3、将障碍物加入到ReferenceLineInfo类中
 bool ReferenceLineInfo::Init(const std::vector<const Obstacle*>& obstacles) {
   const auto& param = VehicleConfigHelper::GetConfig().vehicle_param();
   // stitching point
@@ -68,7 +69,7 @@ bool ReferenceLineInfo::Init(const std::vector<const Obstacle*>& obstacles) {
       (param.front_edge_to_center() - param.back_edge_to_center()) / 2.0,
       (param.left_edge_to_center() - param.right_edge_to_center()) / 2.0);
   Vec2d center(position + vec_to_center.rotate(path_point.theta()));
-  Box2d box(center, path_point.theta(), param.length(), param.width());
+  Box2d box(center, path_point.theta(), param.length(), param.width()); //box 和 vehicle_box 有什么区别？
   // realtime vehicle position
   Vec2d vehicle_position(vehicle_state_.x(), vehicle_state_.y());
   Vec2d vehicle_center(vehicle_position +
@@ -76,7 +77,7 @@ bool ReferenceLineInfo::Init(const std::vector<const Obstacle*>& obstacles) {
   Box2d vehicle_box(vehicle_center, vehicle_state_.heading(), param.length(),
                     param.width());
 
-  if (!reference_line_.GetSLBoundary(box, &adc_sl_boundary_)) {
+  if (!reference_line_.GetSLBoundary(box, &adc_sl_boundary_)) {   //是计算一个Box在reference line上的SL范围？
     AERROR << "Failed to get ADC boundary from box: " << box.DebugString();
     return false;
   }

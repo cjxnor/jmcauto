@@ -115,7 +115,7 @@ bool Rerouting::ChangeLaneFailRerouting() {
 bool Rerouting::PadRerouting(){
   auto* rerouting = PlanningContext::Instance()
                         ->mutable_planning_status()
-                        ->mutable_rerouting();
+                        ->mutable_rerouting();    //返回ReroutingStatus proto
   if (rerouting == nullptr) {
     AERROR << "rerouting is nullptr.";
     return false;
@@ -123,7 +123,7 @@ bool Rerouting::PadRerouting(){
   double current_time = Clock::NowInSeconds();
   if (rerouting->has_last_rerouting_time() &&
       (current_time - rerouting->last_rerouting_time() <
-       config_.rerouting().cooldown_time())) {
+       config_.rerouting().cooldown_time())) {      //cooldown_time: 1.0
     ADEBUG << "Skip rerouting and wait for previous rerouting result";
     return false;
   }
@@ -140,7 +140,7 @@ bool Rerouting::PadRerouting(){
 bool Rerouting::FindParkingRerouting(){
   auto* rerouting = PlanningContext::Instance()
                         ->mutable_planning_status()
-                        ->mutable_rerouting();
+                        ->mutable_rerouting();    //返回ReroutingStatus proto
   if (rerouting == nullptr) {
     AERROR << "rerouting is nullptr.";
     return false;
@@ -148,7 +148,7 @@ bool Rerouting::FindParkingRerouting(){
   double current_time = Clock::NowInSeconds();
   if (rerouting->has_last_rerouting_time() &&
       (current_time - rerouting->last_rerouting_time() <
-       config_.rerouting().cooldown_time())) {
+       config_.rerouting().cooldown_time())) {    //cooldown_time: 1.0
     ADEBUG << "Skip rerouting and wait for previous rerouting result";
     return false;
   }
@@ -168,7 +168,7 @@ Status Rerouting::ApplyRule(Frame* const frame,
   frame_ = frame;
   reference_line_info_ = reference_line_info;
 //callback
-  if(frame_->find_parking_rerouting()){
+  if(frame_->find_parking_rerouting()){   //在Destination::MakeDecisions()中被赋值
     if(FindParkingRerouting()){
       ADEBUG << "callback_rerouting success";
 //      frame->set_rerouting_status(true);
@@ -178,7 +178,7 @@ Status Rerouting::ApplyRule(Frame* const frame,
     return Status::OK();
   }
 
-  if(frame_->pad_rerouting()){
+  if(frame_->pad_rerouting()){  //在OnLanePlanning::RunOnce()中被赋值
     if(PadRerouting()){
       ADEBUG << "callback_rerouting success";
       frame->set_rerouting_status(true);

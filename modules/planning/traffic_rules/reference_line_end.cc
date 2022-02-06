@@ -46,15 +46,15 @@ Status ReferenceLineEnd::ApplyRule(
       reference_line.Length() - reference_line_info->AdcSlBoundary().end_s();
 //ADEBUG << "REMAIN_S:" << remain_s;
   if (remain_s >
-      config_.reference_line_end().min_reference_line_remain_length()) {
+      config_.reference_line_end().min_reference_line_remain_length()) {  //min_reference_line_remain_length: 50.0
     return Status::OK();
   }
 
   // create avirtual stop wall at the end of reference line to stop the adc
   std::string virtual_obstacle_id =
-      REF_LINE_END_VO_ID_PREFIX + reference_line_info->Lanes().Id();
+      REF_LINE_END_VO_ID_PREFIX + reference_line_info->Lanes().Id();  //"REF_END_" + id
   double obstacle_start_s =
-      reference_line.Length() - 2 * FLAGS_virtual_stop_wall_length;
+      reference_line.Length() - 2 * FLAGS_virtual_stop_wall_length; //virtual_stop_wall_length = 0.1
   auto* obstacle = frame->CreateStopObstacle(
       reference_line_info, virtual_obstacle_id, obstacle_start_s);
   if (!obstacle) {
@@ -70,7 +70,7 @@ Status ReferenceLineEnd::ApplyRule(
 
   // build stop decision
   const double stop_line_s =
-      obstacle_start_s - config_.reference_line_end().stop_distance();
+      obstacle_start_s - config_.reference_line_end().stop_distance();  //stop_distance: 0.5
   auto stop_point = reference_line.GetReferencePoint(stop_line_s);
 
   ObjectDecisionType stop;
@@ -84,7 +84,7 @@ Status ReferenceLineEnd::ApplyRule(
 
   auto* path_decision = reference_line_info->path_decision();
   path_decision->AddLongitudinalDecision(
-      TrafficRuleConfig::RuleId_Name(config_.rule_id()), stop_wall->Id(), stop);
+      TrafficRuleConfig::RuleId_Name(config_.rule_id()), stop_wall->Id(), stop);  //rule_id : REFERENCE_LINE_END
 
   return Status::OK();
 }

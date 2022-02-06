@@ -659,51 +659,51 @@ bool ReferenceLine::GetApproximateSLBoundary(
   return true;
 }
 
-bool ReferenceLine::GetSLBoundary(const common::math::Box2d& box,
+bool ReferenceLine::GetSLBoundary(const common::math::Box2d& box,   //在ReferenceLineInfo::Init()中被调用
                                   SLBoundary* const sl_boundary) const {
   double start_s(std::numeric_limits<double>::max());
   double end_s(std::numeric_limits<double>::lowest());
   double start_l(std::numeric_limits<double>::max());
   double end_l(std::numeric_limits<double>::lowest());
   std::vector<common::math::Vec2d> corners;
-  box.GetAllCorners(&corners);
+  box.GetAllCorners(&corners);  //box的四个角点坐标
 
   // The order must be counter-clockwise
   std::vector<SLPoint> sl_corners;
-  for (const auto& point : corners) {
+  for (const auto& point : corners) { //四个角点的顺序是怎样的？
     SLPoint sl_point;
     if (!XYToSL(point, &sl_point)) {
       AERROR << "Failed to get projection for point: " << point.DebugString()
              << " on reference line.";
       return false;
     }
-    sl_corners.push_back(std::move(sl_point));
+    sl_corners.push_back(std::move(sl_point));  //box四个角点的sl坐标
   }
 
-  for (size_t i = 0; i < corners.size(); ++i) {
-    auto index0 = i;
-    auto index1 = (i + 1) % corners.size();
+  for (size_t i = 0; i < corners.size(); ++i) {    //i = 0, 1, 2, 3
+    auto index0 = i;                          //index0 = 0, 1, 2, 3
+    auto index1 = (i + 1) % corners.size();   //index1 = 1, 2, 3, 0
     const auto& p0 = corners[index0];
     const auto& p1 = corners[index1];
 
-    const auto p_mid = (p0 + p1) * 0.5;
+    const auto p_mid = (p0 + p1) * 0.5;       //p_mid = 0-1的中点坐标，1-2的中点坐标... 
     SLPoint sl_point_mid;
-    if (!XYToSL(p_mid, &sl_point_mid)) {
+    if (!XYToSL(p_mid, &sl_point_mid)) {      //每个中点坐标转化为sl坐标
       AERROR << "Failed to get projection for point: " << p_mid.DebugString()
              << " on reference line.";
       return false;
     }
 
-    Vec2d v0(sl_corners[index1].s() - sl_corners[index0].s(),
+    Vec2d v0(sl_corners[index1].s() - sl_corners[index0].s(),   //??
              sl_corners[index1].l() - sl_corners[index0].l());
 
-    Vec2d v1(sl_point_mid.s() - sl_corners[index0].s(),
+    Vec2d v1(sl_point_mid.s() - sl_corners[index0].s(),         //??
              sl_point_mid.l() - sl_corners[index0].l());
 
     *sl_boundary->add_boundary_point() = sl_corners[index0];
 
     // sl_point is outside of polygon; add to the vertex list
-    if (v0.CrossProd(v1) < 0.0) {
+    if (v0.CrossProd(v1) < 0.0) {   //??
       *sl_boundary->add_boundary_point() = sl_point_mid;
     }
   }

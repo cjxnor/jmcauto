@@ -30,7 +30,7 @@ bool VehicleConfigHelper::is_init_ = false;
 
 VehicleConfigHelper::VehicleConfigHelper() {}
 
-void VehicleConfigHelper::Init() { Init(FLAGS_vehicle_config_path); }
+void VehicleConfigHelper::Init() { Init(FLAGS_vehicle_config_path); } //"modules/common/data/vehicle_config.pb.txt"
 
 void VehicleConfigHelper::Init(const std::string &config_file) {
   VehicleConfig params;

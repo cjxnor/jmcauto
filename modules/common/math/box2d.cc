@@ -85,7 +85,7 @@ void Box2d::InitCorners() {
   const double dx2 = sin_heading_ * half_width_;
   const double dy2 = -cos_heading_ * half_width_;
   corners_.clear();
-  corners_.emplace_back(center_.x() + dx1 + dx2, center_.y() + dy1 + dy2);
+  corners_.emplace_back(center_.x() + dx1 + dx2, center_.y() + dy1 + dy2);  //四个角点的顺序是怎样的？右上逆时针到右下？
   corners_.emplace_back(center_.x() + dx1 - dx2, center_.y() + dy1 - dy2);
   corners_.emplace_back(center_.x() - dx1 - dx2, center_.y() - dy1 - dy2);
   corners_.emplace_back(center_.x() - dx1 + dx2, center_.y() - dy1 + dy2);

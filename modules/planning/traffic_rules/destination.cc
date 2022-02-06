@@ -205,7 +205,7 @@ bool Destination::SetParkingSpotStopFence(
     }
   }
 
-  const std::string stop_wall_id = FLAGS_destination_obstacle_id;
+  const std::string stop_wall_id = FLAGS_destination_obstacle_id; //"DEST"
   std::vector<std::string> wait_for_obstacles;
   frame->mutable_open_space_info()->set_open_space_pre_stop_fence_s(
       stop_line_s);
@@ -231,7 +231,7 @@ bool Destination::CheckADCStop(const Frame& frame) {
   const double max_adc_stop_speed = common::VehicleConfigHelper::instance()
                                         ->GetConfig()
                                         .vehicle_param()
-                                        .max_abs_speed_when_stopped();
+                                        .max_abs_speed_when_stopped();  //max_abs_speed_when_stopped :0.0001
   if (adc_speed > max_adc_stop_speed) {
     ADEBUG << "ADC not stopped: speed[" << adc_speed << "]";
     return false;
@@ -271,7 +271,7 @@ bool Destination::CheckParkingValid(Frame *const frame, ReferenceLineInfo* const
 
 //  auto* slots = frame->local_view().valid_slots->mutable_SlotSum();
 //  int count = 0;
-  for(auto slot : frame->local_view().valid_slots->slotsum()){
+  for(auto slot : frame->local_view().valid_slots->slotsum()){  //遍历每一个可用车位
       //count++;
       if(target_parking_spot_id_ == slot.id_v().id()){
         if(target_parking_spot_id_ != frame->local_view().valid_slots->slotsum(0).id_v().id()){
@@ -284,7 +284,7 @@ bool Destination::CheckParkingValid(Frame *const frame, ReferenceLineInfo* const
           reference_line.XYToSL(target_point, &target_sl);
           reference_line.XYToSL(near_point, &near_sl);
           if(target_sl.s() < near_sl.s()){
-            ADEBUG << "BORROW PARKING";
+            ADEBUG << "BORROW PARKING";   //borrow parking，借道泊入cjxtodo??
             frame->set_borrow_parking(true);
           }
         }
@@ -311,7 +311,7 @@ int Destination::MakeParkingDecisions(Frame* frame,
   CHECK_NOTNULL(reference_line_info);
   
   if(frame->local_view().pad_msg->appmode() == control::SUMMON_INPARKING){
-    frame->set_parking_destination(true);
+    frame->set_parking_destination(true);     //??
     return 0;
   }  
 
@@ -352,7 +352,7 @@ int Destination::MakeParkingDecisions(Frame* frame,
     }
   //  *(frame->is_parking_destination()) = false;
   }else{
-      frame->set_second_parking(previous_frame->second_parking());
+      frame->set_second_parking(previous_frame->second_parking());  //second parking ?? cjxtodo
       frame->set_parking_destination(true);
       frame->set_borrow_parking(previous_frame->borrow_parking());
   }
@@ -380,20 +380,20 @@ int Destination::MakeDecisions(Frame* frame,
 
   common::SLPoint dest_sl;
   const auto& reference_line = reference_line_info->reference_line();
-  const auto& routing_end = *(routing->routing_request().waypoint().rbegin());
+  const auto& routing_end = *(routing->routing_request().waypoint().rbegin());  //routing request的最后一个waypoints
   reference_line.XYToSL(routing_end.pose(), &dest_sl);
-  const auto& adc_sl = reference_line_info->AdcSlBoundary();
+  const auto& adc_sl = reference_line_info->AdcSlBoundary();  //返回SLBoundary类型，返回的是当前车辆Box在reference line上的SL范围？
   const auto& dest =
-      PlanningContext::Instance()->mutable_planning_status()->destination();
+      PlanningContext::Instance()->mutable_planning_status()->destination();  //返回bool has_passed_destination
   if (adc_sl.start_s() > dest_sl.s() && !dest.has_passed_destination()) {
     ADEBUG << "Destination at back, but we have not reached destination yet";
     return 0;
   }
 
-  const std::string stop_wall_id = FLAGS_destination_obstacle_id;
+  const std::string stop_wall_id = FLAGS_destination_obstacle_id; //"DEST"
   const std::vector<std::string> wait_for_obstacle_ids;
 
-  if (FLAGS_enable_scenario_pull_over) {
+  if (FLAGS_enable_scenario_pull_over) {  //false
     const auto& pull_over_status =
         PlanningContext::Instance()->planning_status().pull_over();
     if (pull_over_status.has_position() &&
@@ -424,22 +424,22 @@ int Destination::MakeDecisions(Frame* frame,
 //      std::fmax(0.0, routing_end.s() - FLAGS_virtual_stop_wall_length -
 //                         config_.destination().stop_distance());
   const double dest_lane_s =
-      std::fmax(0.0, routing_end.s() - FLAGS_virtual_stop_wall_length);
-  util::BuildStopDecision(stop_wall_id, routing_end.id(), dest_lane_s,
-                          config_.destination().stop_distance(),
-                          StopReasonCode::STOP_REASON_DESTINATION,
+      std::fmax(0.0, routing_end.s() - FLAGS_virtual_stop_wall_length); //FLAGS_virtual_stop_wall_length = 0.1
+  util::BuildStopDecision(stop_wall_id, routing_end.id(), dest_lane_s,//BuildStopDecision在planning/common/util/common.cc中，stop_wall_id = "DEST"
+                          config_.destination().stop_distance(),    //stop_distance: 0.1
+                          StopReasonCode::STOP_REASON_DESTINATION,  //planning/proto/decision.proto
                           wait_for_obstacle_ids,
-                          TrafficRuleConfig::RuleId_Name(config_.rule_id()),
+                          TrafficRuleConfig::RuleId_Name(config_.rule_id()),  //rule_id: DESTINATION
                           frame, reference_line_info);
 
  // if(frame->local_view().pad_msg->appmode() == control::SUMMON_INPARKING || frame->local_view().pad_msg->appmode() == control::SUMMON){
       const double adc_speed = common::VehicleStateProvider::instance()->linear_velocity();
-      double distance = dest_sl.s() - adc_sl.start_s();
-      if(frame->local_view().pad_msg->appmode() == control::PARKING_NOID && distance < 10){
+      double distance = dest_sl.s() - adc_sl.start_s(); //目标waypoint的s到车辆当前s的差值？
+      if(frame->local_view().pad_msg->appmode() == control::PARKING_NOID && distance < 10){ //distance
         double dis = std::pow(routing_end.pose().x() - frame->local_view().localization_estimate->pose().position().x(), 2)
                      + std::pow(routing_end.pose().y() - frame->local_view().localization_estimate->pose().position().y(), 2);
        if(dis < 200){
-          frame->set_find_parking_rerouting(true);
+          frame->set_find_parking_rerouting(true);  //重新routing
           ADEBUG << "Find Parking Failed";
           return 0;
         }       
