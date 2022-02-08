@@ -47,11 +47,13 @@ using jmc_auto::common::PathPoint;
  // namespace
 void PureController::ProcessLogs(const SimpleLateralDebug *debug,
                                 const canbus::Chassis *chassis) {
+  double current_control_time = Clock::NowInSeconds();
   // StrCat supports 9 arguments at most.
   ADEBUG << "Process log" ;
    fprintf(steer_log_file_,
-          "%.6f , %.6f , %.6f , %.6f , %.6f , " 
-         " %.6f , %.6f , %.6f ,%.6f ,%.6f ,%.6f ,%.6f ,\r\n",
+          "%.6f , %.6f , %.6f , %.6f , %.6f ,%.6f , %.6f , %.6f , " 
+         " %.6f , %.6f , %.6f ,%.6f ,%.6f ,%.6f ,%.6f ,%.6f ,%.6f ,\r\n",
+          current_control_time ,
           debug->lateral_error() , debug->heading_error(),
           debug->x_error() , debug->y_error(),
           debug->steering_angle_cmd(), debug->steering_position(),
@@ -60,7 +62,11 @@ void PureController::ProcessLogs(const SimpleLateralDebug *debug,
           debug->steering_target_position_error(),
           debug->ref_heading(),
           debug->heading(),
-          debug->curvature());
+          debug->curvature(),
+          debug->heading_rate(),
+          debug->vx(),
+          debug->vy(),
+          debug->ay());
 
 
   return ;
@@ -86,6 +92,7 @@ if (FLAGS_enable_csv_debug) {
    // steer_log_file_ << std::fixed;
    // steer_log_file_ << std::setprecision(6);
     fprintf(steer_log_file_,
+              "timestramp,"
               "lateral_error,"              // 纯跟踪算法未用该值，但可输出，作为跟踪评价指标(计算匹配点与车辆当前位置的横向误差)
               "heading_error,"          // 纯跟踪算法未用该值，但可输出，作为跟踪评价指标，同上
               "x_error,"                        //  应该为匹配点与车辆当前位置(后轴中心)在笛卡尔坐标系下的x坐标差值
@@ -98,6 +105,10 @@ if (FLAGS_enable_csv_debug) {
               "ref_heading,"           //预瞄点的航向
               "heading,"               //车辆的行驶航向
               "curvature,"             //预瞄点的参考曲率
+              "heading_rate,"          //横摆角速度
+              "vx,"                    //纵向速度
+              "vy,"                    //侧向速度
+              "ay,"                    //侧向加速度
              "\r\n");
     fflush(steer_log_file_);
   }
@@ -190,18 +201,22 @@ Status PureController::ComputeControlCommand(
     // 纯跟踪算法：计算方向盘转角，作为最终的控制量(解决泊车泊反问题)
     if (vehicle_state->gear() == canbus::Chassis::GEAR_DRIVE)
     {
-      steering_angle = std::atan(2*wheelbase_ *(std::sin(debug->alpha()))/debug->v_pre_point_distance()) * steer_transmission_ratio_ * rad_to_deg ;
+      //steering_angle = std::atan(2*wheelbase_ *(std::sin(debug->alpha()))/debug->v_pre_point_distance()) * steer_transmission_ratio_ * rad_to_deg ;
+      steering_angle = std::atan((debug->curvature())*wheelbase_) * steer_transmission_ratio_ * rad_to_deg ;
     }else if(vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE)
     {
-      steering_angle = -std::atan(2*wheelbase_ *(std::sin(debug->alpha()))/debug->v_pre_point_distance()) * steer_transmission_ratio_ * rad_to_deg ;
+      //steering_angle = -std::atan(2*wheelbase_ *(std::sin(debug->alpha()))/debug->v_pre_point_distance()) * steer_transmission_ratio_ * rad_to_deg ;
+      steering_angle = -std::atan((debug->curvature())*wheelbase_) * steer_transmission_ratio_ * rad_to_deg ;
     }
+    /*
     //方法1：处理行车过程中，车辆到达终点时，方向盘抖动问题-----------------------------------------修改1：方向盘抖动问题
     if (vehicle_state->gear() == canbus::Chassis::GEAR_DRIVE){
-      if ((trajectory_message_->trajectory_point_size() - 80) <= 0)     //  判断开始抖动的点
+      if ((trajectory_message_->trajectory_point_size() - 120) <= 0)     //  判断开始抖动的点
       {
         steering_angle = 0.05;                                           //  固定的steering_angle 待确定
       }
     }
+    */
     //方法2：处理行车过程中，车辆到达终点时，方向盘抖动问题(吴老师)
     // if (vehicle_state->gear() == canbus::Chassis::GEAR_DRIVE) {
     //    if ((trajectory_message_->trajectory_point_size() - 500) <= 0)     
@@ -245,13 +260,13 @@ void PureController::UpdateErrors(SimpleLateralDebug *debug)
   if (debug->is_parking_mode() && vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE)
   {
     ADEBUG << "parking mode ,R" ;
-    ComputeErrors(vehicle_state->x(),vehicle_state->y(),
-                  driving_orientation,trajectory_analyzer_,debug);
+    ComputeErrors(vehicle_state->x(),vehicle_state->y(),vehicle_state->linear_velocity(),vehicle_state->angular_velocity(),
+                  vehicle_state->linear_acceleration(),driving_orientation,trajectory_analyzer_,debug);
   }else
   {
     ADEBUG << "UpdateErrors D" ;
-    ComputeErrors(vehicle_state->x(),vehicle_state->y(),
-                         driving_orientation, trajectory_analyzer_, debug);
+    ComputeErrors(vehicle_state->x(),vehicle_state->y(),vehicle_state->linear_velocity(),vehicle_state->angular_velocity(),
+                  vehicle_state->linear_acceleration(),driving_orientation, trajectory_analyzer_, debug);
   }
     ADEBUG << "UpdateErrors succeed!";
 }
@@ -270,10 +285,13 @@ void PureController::UpdateErrors(SimpleLateralDebug *debug)
   v_pre_point_distance -----车辆当前点（后轴中心坐标）与预瞄点的连线距离，用于纯跟踪算法计算前轮转角
 */
 void PureController::ComputeErrors(
-    const double x, const double y, const double theta, 
-    const TrajectoryAnalyzer &trajectory_analyzer,
-    SimpleLateralDebug *debug)
+    const double x, const double y,const double linear_v,const double angular_v,
+    const double linear_a, const double theta, const TrajectoryAnalyzer &trajectory_analyzer,SimpleLateralDebug *debug)
   {
+    double vx = 0.0;
+    double vy = 0.0;
+    double ay = 0.0;
+    double heading_rate = 0.0;
     auto vehicle_state = VehicleStateProvider::instance();
     if ((!debug->is_parking_mode())&&(!debug->is_summon_mode()))
     {
@@ -291,13 +309,14 @@ void PureController::ComputeErrors(
    // 2、根据匹配点，通过索引找预瞄点，输入的是后轴中心和预瞄窗口；
    // 该函数的实现就是先确定匹配点及索引，然后获取预瞄点的索引，即最终确定
     auto preview_point = trajectory_analyzer.QueryPreviewPointByPosition(x,y,preview_window_);
+   /*
    // 增加预瞄点曲率自适应处理，设置一个曲率阈值，通过if语句来实现(吴老师)-----------------------修改2：预瞄点曲率自适应(泊车和行车待区分)
     if (preview_point.path_point().kappa()> 0.10)
     {
         int preview_window_auto_ = 50;
         preview_point = trajectory_analyzer.QueryPreviewPointByPosition(x, y, preview_window_auto_);
     }
-
+    */
     double preview_point_theta = preview_point.path_point().theta() ;            // 预瞄点的航向角
     if (vehicle_state->gear()==canbus::Chassis::GEAR_REVERSE)                    // 如果是倒车，目标点的航向需要+pi
     {
@@ -333,6 +352,19 @@ void PureController::ComputeErrors(
                                            
     double v_pre_point_distance = std::sqrt(x_error*x_error + y_error*y_error) ;
     ADEBUG << "v_pre_point_distance " << v_pre_point_distance ;
+    if (vehicle_state->gear()==canbus::Chassis::GEAR_REVERSE)
+    {
+      debug->set_heading_rate(-angular_v) ;
+    }else
+    {
+      debug->set_heading_rate(angular_v);
+    }
+    vx = linear_v * std::cos(theta);
+    vy = linear_v * std::sin(theta);
+    ay = linear_a * std::sin(theta);
+    debug->set_vx(vx);
+    debug->set_vy(vy);
+    debug->set_ay(ay);
     debug->set_lateral_error(lateral_error);
     debug->set_heading_error(heading_error);
     debug->set_x_error(x_error);

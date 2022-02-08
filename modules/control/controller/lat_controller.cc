@@ -244,7 +244,7 @@ Status LatController::Init(const ControlConf *control_conf) {
   matrix_q_updated_ = matrix_q_;
   InitializeFilters(control_conf_);
   //PID初始化
-  lateral_pid_controller_.Init(control_conf_->lat_controller_conf().lateral_pid_conf());
+ // lateral_pid_controller_.Init(control_conf_->lat_controller_conf().lateral_pid_conf());
   LogInitParameters();
   AINFO << "Lat init succeed!";
   return Status::OK();
@@ -377,7 +377,8 @@ Status LatController::ComputeControlCommand(
               ADEBUG << "first R" ;
            }
         }
-        ****************************************************************end*/
+        ****************************************************************end
+        */
     }else if(debug->is_summon_mode())
     {
       ADEBUG << "SUMMON MODE" ;
