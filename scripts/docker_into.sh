@@ -169,13 +169,17 @@ if [ ! -e ${USER_FILE} ]; then
     echo "$user_name" > $USER_FILE
     echo "--dreamview_module_name=dreamview_$user_name" > $DV_FILE
     dv_ports=`expr $(id -u) + 7889`
-    info "为您分配的DV端口号为:$dv_ports,请牢记"
+    info "为您分配的DV端口号为:$dv_ports"
     echo "--server_ports=$dv_ports" >> $DV_FILE
     JMC_AUTO_VOLUME=$(cat $USER_FILE)
     docker_stop
 fi
 JMC_AUTO_VOLUME=$(cat $USER_FILE)
 DV_PORTS=$(sed -e '1d' -e 's/--server_ports\=//g' $DV_FILE)
+if [ -z ${DV_PORTS} ]; then
+    error "找不到分配的DV端口号,请删除<.USER_NAME>文件后重试"
+    exit
+fi
 ROS_PORTS=`expr ${DV_PORTS} + 2422`
 
 DOCKER_REPO=jmc/jmcauto
