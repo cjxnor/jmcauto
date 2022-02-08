@@ -293,9 +293,9 @@ Path::Path(std::vector<MapPathPoint>&& path_points)
 Path::Path(const std::vector<LaneSegment>& segments)
     : lane_segments_(segments) {
   for (const auto& segment : lane_segments_) {
-    const auto points = MapPathPoint::GetPointsFromLane(
+    const auto points = MapPathPoint::GetPointsFromLane(  //从LaneSegment中取出车道中心线的点
         segment.lane, segment.start_s, segment.end_s);
-    path_points_.insert(path_points_.end(), points.begin(), points.end());
+    path_points_.insert(path_points_.end(), points.begin(), points.end());//std::vector<MapPathPoint> path_points_
   }
   MapPathPoint::RemoveDuplicates(&path_points_);
   CHECK_GE(path_points_.size(), 2);

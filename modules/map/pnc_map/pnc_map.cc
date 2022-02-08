@@ -464,10 +464,11 @@ bool PncMap::GetRouteSegments(const VehicleState &vehicle_state,
                           look_forward_distance, route_segments);
 }
 
+//生成连接起来的可通行passage，为生成参考线做准备
 bool PncMap::GetRouteSegments(const VehicleState &vehicle_state,  //在reference_line_provider.cc中被调用
                               const double backward_length,
                               const double forward_length,
-                              std::list<RouteSegments> *const route_segments) {
+                              std::list<RouteSegments> *const route_segments) { //list<RouteSegments>的元素最多为2个
   if (!UpdateVehicleState(vehicle_state)) {//更新车辆状态，确定车辆在route_indices_中的位置
     AERROR << "Failed to update vehicle state in pnc_map";
     return false;

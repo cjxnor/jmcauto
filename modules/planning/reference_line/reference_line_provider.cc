@@ -607,7 +607,7 @@ bool ReferenceLineProvider::CreateReferenceLine(
   if (is_new_routing || !FLAGS_enable_reference_line_stitching) { //enable_reference_line_stitching = true
     for (auto iter = segments->begin(); iter != segments->end();) {
       reference_lines->emplace_back();
-      if (!SmoothRouteSegment(*iter, &reference_lines->back())) {
+      if (!SmoothRouteSegment(*iter, &reference_lines->back())) { //输入RouteSegments，输出ReferenceLine
         AERROR << "Failed to create reference line from route segments";
         reference_lines->pop_back();
         iter = segments->erase(iter);
