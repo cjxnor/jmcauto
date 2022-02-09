@@ -37,14 +37,12 @@ using jmc_auto::common::time::Clock;
 
 constexpr double GRA_ACC = 9.8;
 
-LonController::LonController()
-    : name_(ControlConf_ControllerType_Name(ControlConf::LON_CONTROLLER)) {
+LonController::LonController() : name_(ControlConf_ControllerType_Name(ControlConf::LON_CONTROLLER)) {
   if (FLAGS_enable_csv_debug) {
     time_t rawtime;
     char name_buffer[80];
     std::time(&rawtime);
-    strftime(name_buffer, 80, "speed_log__%F_%H%M%S.csv",
-             localtime(&rawtime));
+    strftime(name_buffer, 80, "control_csv/speed_log__%F_%H%M%S.csv", localtime(&rawtime));
     speed_log_file_ = fopen(name_buffer, "w");
     if (speed_log_file_ == nullptr) {
       AERROR << "Fail to open file:" << name_buffer;
@@ -52,35 +50,34 @@ LonController::LonController()
     }
     if (speed_log_file_ != nullptr) {
       fprintf(speed_log_file_,
-              "timestramp,"
-              "station_reference,"
-              "current_station,"
-              "station_error,"
-              "station_error_limited,"
-              "preview_station_error,"
-              "speed_reference,"
-              "speed_real,"
-              "speed_cmd,"
-              "speed_error,"
-              "speed_error_limited,"
-              "preview_speed_reference,"
-              "preview_speed_error,"
-              "preview_acceleration_reference,"
-              "match_acceleration_reference,"
-              "speed_offset,"
-              "speed_controller_offset,"
-              "path_remain,"
-              "match_x,"
-              "match_y,"
-              "match_speed,"
-              "match_acceleration,"
-              "vehicle_x,"
-              "vehicle_y,"
-              "vehicle_speed,"
-              "vehicle_acceleration,"
-              "mean_filter_acceleration,"
-              "is_full_stop,"
-              "\r\n");
+        "timestramp,"
+        "station_reference,"
+        "current_station,"
+        "station_error,"
+//       "station_error_limited,"
+//        "preview_station_error,"
+        "speed_reference,"
+        "speed_real,"
+        "speed_cmd,"
+        "speed_error,"
+        "speed_error_limited,"
+        "preview_speed_reference,"
+        "preview_speed_error,"
+        "preview_acceleration_reference,"
+        "match_acceleration_reference,"
+//        "speed_offset,"
+        "speed_controller_offset,"
+        "path_remain,"
+        "match_x,"
+        "match_y,"
+        "match_speed,"
+        "match_acceleration,"
+        "vehicle_x,"
+        "vehicle_y,"
+        "vehicle_speed,"
+        "vehicle_acceleration,"
+        "is_full_stop,"
+        "\r\n");
       fflush(speed_log_file_);
     }
     AINFO << name_ << " used.";
@@ -112,23 +109,23 @@ Status LonController::Init(const ControlConf *control_conf)
     return Status(ErrorCode::CONTROL_INIT_ERROR,
                   "Failed to load LonController conf");
   }
-  const LonControllerConf &lon_controller_conf =
-      control_conf_->lon_controller_conf();
+  const LonControllerConf &lon_controller_conf = control_conf_->lon_controller_conf();
 
-  station_pid_controller_.Init(lon_controller_conf.station_pid_conf());
+//  station_pid_controller_.Init(lon_controller_conf.station_pid_conf());
   speed_pid_controller_.Init(lon_controller_conf.low_speed_pid_conf());
+  vehicle_param_.CopyFrom(common::VehicleConfigHelper::instance()->GetConfig().vehicle_param());
 
-  vehicle_param_.CopyFrom(
-      common::VehicleConfigHelper::instance()->GetConfig().vehicle_param());
-
-  SetDigitalFilterPitchAngle(lon_controller_conf);
-  lon_acc_filter_ = common::MeanFilter(
-	lon_controller_conf.mean_filter_window_size()) ;
-  LoadControlCalibrationTable(lon_controller_conf);
+//暂未用到均值滤波器
+  //SetDigitalFilterPitchAngle(lon_controller_conf);
+  //lon_acc_filter_ = common::MeanFilter(
+	//lon_controller_conf.mean_filter_window_size()) ;
+  //LoadControlCalibrationTable(lon_controller_conf);
   controller_initialized_ = true;
   return Status::OK();
 }
 
+
+/*
 void LonController::SetDigitalFilterPitchAngle(
     const LonControllerConf &lon_controller_conf) 
 {
@@ -137,7 +134,19 @@ void LonController::SetDigitalFilterPitchAngle(
   double ts = lon_controller_conf.ts();
   SetDigitalFilter(ts, cutoff_freq, &digital_filter_pitch_angle_);
 }
+*/
 
+/*
+void LonController::SetDigitalFilter(double ts, double cutoff_freq, common::DigitalFilter *digital_filter) {
+  std::vector<double> denominators;
+  std::vector<double> numerators;
+  common::LpfCoefficients(ts, cutoff_freq, &denominators, &numerators);
+  digital_filter->set_coefficients(denominators, numerators);
+}
+*/
+
+//用到的APA接口不再需要通过插值表求取油门值
+/*
 void LonController::LoadControlCalibrationTable(
     const LonControllerConf &lon_controller_conf) 
 {
@@ -155,6 +164,7 @@ void LonController::LoadControlCalibrationTable(
   CHECK(control_interpolation_->Init(xyz))
       << "Fail to load control calibration table";
 }
+*/
 
 Status LonController::ComputeControlCommand(
     const localization::LocalizationEstimate *localization,
@@ -165,15 +175,10 @@ Status LonController::ComputeControlCommand(
   chassis_ = chassis;
   trajectory_message_ = planning_published_trajectory;
 
-
   if (trajectory_analyzer_ == nullptr || 
       trajectory_analyzer_->seq_num() != trajectory_message_->header().sequence_num()) {
     trajectory_analyzer_.reset(new TrajectoryAnalyzer(trajectory_message_));
   }
-
-//  for (int i = 0; i < trajectory_message_ -> trajectory_point_size(); i++) {
-//    AINFO << "the trajectory point is: " << trajectory_message_ -> trajectory_point(i).DebugString();
-//  }
 
   const LonControllerConf &lon_controller_conf = control_conf_->lon_controller_conf();
 
@@ -193,9 +198,16 @@ Status LonController::ComputeControlCommand(
 
   // 计算纵向误差
   ComputeLongitudinalErrors(trajectory_analyzer_.get(), preview_time, debug);
+  
+  double speed_controller_input = 0.0;
+  double speed_controller_offset = 0.0 ;
+  double speed_controller_input_limit = lon_controller_conf.speed_controller_input_limit();
+  double speed_cmd = 0.0;
 
-  double station_error_limit = lon_controller_conf.station_error_limit();
-  double station_error_limited = 0.0;
+//  使用TTE的APA接口，取消了位置控制器的使用
+//  double station_error_limit = lon_controller_conf.station_error_limit();
+//  double station_error_limited = 0.0;
+/*
   if (FLAGS_enable_speed_station_preview) {
     station_error_limited =
         common::math::Clamp(debug->preview_station_error(),
@@ -204,121 +216,92 @@ Status LonController::ComputeControlCommand(
     station_error_limited = common::math::Clamp(
         debug->station_error(), -station_error_limit, station_error_limit);
   }
-if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
-    station_pid_controller_.SetPID(lon_controller_conf.reverse_station_pid_conf());
-    speed_pid_controller_.SetPID(lon_controller_conf.reverse_speed_pid_conf());
-}
-  double speed_offset =
-      station_pid_controller_.Control(station_error_limited, ts);
-  ADEBUG << "Station PID speed_offset = " << speed_offset ;
-   double speed_controller_input = 0.0;
-   double speed_controller_input_limit =
-       lon_controller_conf.speed_controller_input_limit();
-   double speed_controller_input_limited = 0.0;
-   if(trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE){
+*/
+
+  if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE) {
+//      station_pid_controller_.SetPID(lon_controller_conf.reverse_station_pid_conf());
+      speed_pid_controller_.SetPID(lon_controller_conf.reverse_speed_pid_conf());
+  }
+//  double speed_offset = station_pid_controller_.Control(station_error_limited, ts);
+//  ADEBUG << "Station PID speed_offset = " << speed_offset ;
+
+/*
+  if(trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE){
      speed_offset = 0.0 ;
-}
-//   if (FLAGS_enable_speed_station_preview ) {
-//     speed_controller_input = speed_offset + debug->preview_speed_error();
-//   } else {
-//     speed_controller_input = speed_offset + debug->speed_error();
-//   }
-
-  if (FLAGS_enable_speed_station_preview ) {
-     speed_controller_input = debug->preview_speed_error();
-   } else {
-     speed_controller_input = debug->speed_error();
-   }
-   speed_controller_input_limited =
-       common::math::Clamp(speed_controller_input, -speed_controller_input_limit,
-                           speed_controller_input_limit);
-  ADEBUG << "speed_controller_input_limited: "<< speed_controller_input_limited;
-  double speed_controller_offset = 0.0 ;
-if (!trajectory_message_ -> decision().main_decision().has_parking() && !trajectory_message_ -> decision().main_decision().has_summon()){
-//        double acc_k = 0.4;
-      speed_controller_offset = speed_pid_controller_.Control(speed_controller_input_limited, ts);
-//  - VehicleStateProvider::instance()->linear_acceleration() * acc_k;
-}
-/*  double acc_k = 0.0;
-  if (!trajectory_message_ -> decision().main_decision().has_parking() &&  !trajectory_message_ -> decision().main_decision().has_summon()){
-    acc_k = 0.4;
-    speed_controller_offset = speed_pid_controller_.Control(speed_controller_input_limited, ts)
-  - lon_acc_filter_.Update(VehicleStateProvider::instance()->linear_acceleration() * acc_k);
-
-  AINFO << "The driving speed_controller_offset is: " << speed_controller_offset;
-  } else if (trajectory_message_ -> decision().main_decision().has_parking() && trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE){
-    acc_k = 0.4;
-    speed_controller_offset = speed_pid_controller_.Control(speed_controller_input_limited, ts)
-  + lon_acc_filter_.Update(VehicleStateProvider::instance()->linear_acceleration() * acc_k);
-  AINFO << "The parking speed_controller_offset is: " << speed_controller_offset;
   }
 */
-  AINFO << "speed_controller_offset = "<< speed_controller_offset ;
-//   double speed_cmd = std::fabs( debug->speed_reference()); 
-double speed_cmd = 0.0;
-if (FLAGS_enable_speed_station_preview){
-  speed_cmd = std::fabs(debug->preview_speed_reference() + speed_controller_offset);
-} else{
-  //speed_cmd = std::fabs( debug->speed_reference());
-  //speed_cmd = std::fabs(speed_offset + debug->speed_reference());
-  speed_cmd = std::fabs(speed_controller_offset + debug->speed_reference());
-}
+
+  if (FLAGS_enable_speed_station_preview ) {
+    speed_controller_input = debug->preview_speed_error();
+  } else {
+    speed_controller_input = debug->speed_error();
+  }
+  speed_controller_input = common::math::Clamp(speed_controller_input, -speed_controller_input_limit, speed_controller_input_limit);
+  ADEBUG << "speed_controller_input: "<< speed_controller_input;
+
+  if (!trajectory_message_ -> decision().main_decision().has_parking() && !trajectory_message_ -> decision().main_decision().has_summon()){
+    double acc_k = 0.4;  //SN-2-F软件版本参数为0.4
+    speed_controller_offset = speed_pid_controller_.Control(speed_controller_input, ts) - VehicleStateProvider::instance()->linear_acceleration() * acc_k;
+  }
+  AINFO << "speed_controller_offset = "<< speed_controller_offset;
+
+  if (FLAGS_enable_speed_station_preview){
+    speed_cmd = std::fabs(debug->preview_speed_reference() + speed_controller_offset);
+  } else{
+    speed_cmd = std::fabs( debug->speed_reference() + speed_controller_offset );
+  }
+
   debug->set_is_full_stop(false);
   GetPathRemain(debug);
   ADEBUG << "path remain " << debug->path_remain() ;
   ADEBUG << "preview speed "<< debug->preview_speed_reference();
   ADEBUG << "speed_reference " << debug->speed_reference();
 
-  //测试超规划线10cm停车
- // if(debug->path_remain() < 20){ 
- //   debug->set_path_remain(debug->path_remain() + 10);
- // }
-  //接近终点降速
-//  double path_remain_diff = std::fabs(debug->path_remain() - previous_path_remain);
-//  if(debug->path_remain() < 2.0 && chassis->gear_location() == canbus::Chassis::GEAR_DRIVE)
-//  {
-//    ADEBUG << "Near stop location" ;
-//    speed_cmd = previous_speed_cmd - 0.03 ;
-//    speed_cmd = std::max(speed_cmd , 0.15) ;
-//    if(std::fabs(debug->path_remain()) < FLAGS_stop_path_remain){
-//	    debug->set_is_full_stop(true) ;
-//    }
-// }
+  //行车刹车逻辑改变
+  //到1米时，不再用规划的距离和速度，将速度降为0.5m/s，距离每帧下降0.005
+  if(!trajectory_message_ -> decision().main_decision().has_parking() && !trajectory_message_ -> decision().main_decision().has_summon()){
+    if ( std::fabs(debug -> path_remain()) < 1){
+      speed_cmd = 0.5;
+      debug->set_path_remain(previous_stop_distance - 0.0037);
+      ADEBUG << "The maintain remain_path is: " << debug -> path_remain();
+    }
+    if( debug -> path_remain() < 0.05 ){
+      speed_cmd = 0;
+      debug->set_path_remain(0);
+      debug->set_is_full_stop(true);
+      ADEBUG << "5cm stop" << debug -> path_remain();
+    } 
+  }
 
   //判断是否到达终点
-  if (std::fabs(debug->speed_reference())<FLAGS_max_abs_speed_when_stopped &&
-      std::fabs(debug->preview_speed_reference()) &&
-      std::fabs(debug->path_remain()) <=FLAGS_stop_path_remain) 
+  //添加剩余路径判断
+  if (std::fabs(debug->speed_reference())<FLAGS_max_abs_speed_when_stopped 
+    && std::fabs(debug->preview_speed_reference() <= FLAGS_max_abs_speed_when_stopped) 
+    && std::fabs(debug -> path_remain()) < FLAGS_stop_path_remain)
   { 
-        speed_cmd = 0.0 ;
-        debug->set_path_remain(0);
-        AINFO << "Stop location reached";
-        debug->set_is_full_stop(true);
-  } else 
-  {
+    debug->set_path_remain(0);
+    speed_cmd = 0.0 ;
+    AINFO << "Stop location reached";
+    debug->set_is_full_stop(true);
+  } else {
     AINFO << "NOT reached Stop location" ;
-    debug->set_path_remain(std::fabs(debug->path_remain())*100);
-    debug->set_is_full_stop(false) ;
+    debug->set_is_full_stop(false);
   }
 
   if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE && (!debug->is_full_stop())) {
-    //speed_cmd = common::math::Clamp(speed_cmd,0.2,0.5);
-     if(chassis->speed_mps() == 0)
-    {
-      speed_cmd = common::math::Clamp(speed_cmd,0.2,3.0);
-    }else
-    {
-       speed_cmd = common::math::Clamp(speed_cmd,0.1,0.5);
-    }
+    if(chassis->speed_mps() == 0)
+      {
+        speed_cmd = common::math::Clamp(speed_cmd,0.15,3.0);
+      } else {
+        speed_cmd = common::math::Clamp(speed_cmd,0.1,3.0);
+      }
   } else if(trajectory_message_->gear() == canbus::Chassis::GEAR_DRIVE &&(!debug->is_full_stop())){
     if(chassis->speed_mps() == 0)
-    {
-      speed_cmd = common::math::Clamp(speed_cmd,0.2,3.0);
-    }else
-    {
-       speed_cmd = common::math::Clamp(speed_cmd,0.1,3.0);
-    }
-
+      {
+        speed_cmd = common::math::Clamp(speed_cmd,0.15,3.0);
+      } else {
+        speed_cmd = common::math::Clamp(speed_cmd,0.1,3.0);
+      }
   }
 
 //档位控制，只有停车状态或者空档状态下才能换档
@@ -327,65 +310,66 @@ if (FLAGS_enable_speed_station_preview){
     speed_cmd = 0; 
     debug->set_path_remain(0);
   }
-
   ADEBUG << "car speed"<<VehicleStateProvider::instance()->linear_velocity();
-  if (std::fabs(VehicleStateProvider::instance()->linear_velocity()) <=FLAGS_max_abs_speed_when_stopped ||
-      chassis->gear_location() == trajectory_message_->gear() ||
-      chassis->gear_location() == canbus::Chassis::GEAR_NEUTRAL) {
-      cmd->set_gear_location(trajectory_message_->gear());
-      ADEBUG <<"gear change";
+
+  if (std::fabs(VehicleStateProvider::instance()->linear_velocity()) <= FLAGS_max_abs_speed_when_stopped
+    || chassis->gear_location() == trajectory_message_->gear()
+    || chassis->gear_location() == canbus::Chassis::GEAR_NEUTRAL) {
+    cmd->set_gear_location(trajectory_message_->gear());
+    ADEBUG <<"gear change";
   } else {
     cmd->set_gear_location(chassis->gear_location());
-    ADEBUG << "keep gear" ;
+    ADEBUG << "keep gear";
   }
-  ADEBUG << "planning gear " << trajectory_message_->gear() ;
+  ADEBUG << "planning gear " << trajectory_message_->gear();
   ADEBUG << "chassis gear " << chassis->gear_location();
-  ADEBUG << "control gear " <<cmd->gear_location() ; 
-  previous_speed_cmd = speed_cmd ;
-  cmd->set_speed(speed_cmd*3.6);
-  cmd->set_pam_esp_stop_distance(std::fabs(debug->path_remain()));
-  AINFO << "PPPPlanning speed is :" << debug->speed_reference() ;
- // AINFO << "PPPPlanning acceleration is :" << debug->preview_acceleration_reference();
-  AINFO << "speed command is :" << speed_cmd ;
+  ADEBUG << "control gear " << cmd->gear_location(); 
+  //previous_speed_cmd = speed_cmd;
+  previous_stop_distance = debug->path_remain();
+
+  //APA接口接收目标速度指令单位为km/h，目标距离指令为cm
+  //发送目标速度和目标距离的指令在control.cc文件
+  cmd->set_speed(speed_cmd * 3.6);
+  cmd->set_pam_esp_stop_distance( std::fabs(debug->path_remain()) * 100 );
+  AINFO << "PPPPlanning speed is :" << debug->speed_reference();
+  AINFO << "speed command is :" << speed_cmd;
   AINFO << "Distance command" << cmd->pam_esp_stop_distance();
-  debug->set_speed_offset(speed_offset);
   debug->set_speed_real(chassis_->speed_mps());
+
 //output speedData
   double current_control_time = Clock::NowInSeconds();
   if (FLAGS_enable_csv_debug && speed_log_file_ != nullptr) {
     fprintf(speed_log_file_,
-            "%.6f,%.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f,"
-            "%.6f, %.6f, %.6f, %.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f, %.6f, %.6f, %d , \r\n",
-	          current_control_time ,
-            debug->station_reference(), 
-            debug->current_station(), 
-            debug->station_error(),
-            station_error_limited, 
-            debug->preview_station_error(),
-            debug->speed_reference(), 
-            debug->speed_real(), 
-            speed_cmd, 
-            debug->speed_error(),
-            speed_controller_input_limited, 
-            debug->preview_speed_reference(),
-            debug->preview_speed_error(),
-            debug->preview_acceleration_reference(), 
-            debug->match_acceleration_reference(),
-            speed_offset, 
-            speed_controller_offset,
-            debug -> path_remain(), 
-            debug->match_x(),
-            debug->match_y(),
-            debug->match_speed(),
-            debug->match_acceleration(),
-            debug->vehicle_x(),
-            debug->vehicle_y(),
-            debug->vehicle_speed(),
-            debug->vehicle_acceleration(),
-            lon_acc_filter_.Update(VehicleStateProvider::instance()->linear_acceleration()),
-            debug->is_full_stop());
+      "%.6f,%.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f,"
+      "%.6f, %.6f, %.6f, %.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%d , \r\n",
+      current_control_time,
+      debug->station_reference(), 
+      debug->current_station(), 
+      debug->station_error(),
+//      station_error_limited, 
+//      debug->preview_station_error(),
+      debug->speed_reference(), 
+      debug->speed_real(), 
+      speed_cmd, 
+      debug->speed_error(),
+      speed_controller_input, 
+      debug->preview_speed_reference(),
+      debug->preview_speed_error(),
+      debug->preview_acceleration_reference(), 
+      debug->match_acceleration_reference(),
+//      speed_offset, 
+      speed_controller_offset,
+      debug -> path_remain(), 
+      debug->match_x(),
+      debug->match_y(),
+      debug->match_speed(),
+      debug->match_acceleration(),
+      debug->vehicle_x(),
+      debug->vehicle_y(),
+      debug->vehicle_speed(),
+      debug->vehicle_acceleration(),
+      debug->is_full_stop());
   }
-
   return Status::OK();
 }
 
@@ -397,9 +381,7 @@ Status LonController::Reset() {
 
 std::string LonController::Name() const { return name_; }
 
-void LonController::ComputeLongitudinalErrors(
-    const TrajectoryAnalyzer *trajectory_analyzer, const double preview_time,
-    SimpleLongitudinalDebug *debug) {
+void LonController::ComputeLongitudinalErrors( const TrajectoryAnalyzer *trajectory_analyzer, const double preview_time, SimpleLongitudinalDebug *debug) {
   // the decomposed vehicle motion onto Frenet frame
   // s: longitudinal accumulated distance along reference trajectory
   // s_dot: longitudinal velocity along reference trajectory
@@ -427,12 +409,9 @@ void LonController::ComputeLongitudinalErrors(
 //  TrajectoryPoint reference_point =
 //      trajectory_analyzer->QueryNearestPointByAbsoluteTime(
 //          current_control_time);
-  TrajectoryPoint reference_point =trajectory_analyzer->QueryNearestPointByPosition(
-		 VehicleStateProvider::instance()->x(), VehicleStateProvider::instance()->y());
+  TrajectoryPoint reference_point =trajectory_analyzer->QueryNearestPointByPosition( VehicleStateProvider::instance()->x(), VehicleStateProvider::instance()->y());
   double preview_control_time = reference_point.relative_time()+preview_time;  
-  TrajectoryPoint preview_point =
-      trajectory_analyzer->QueryNearestPointByRelativeTime(
-          preview_control_time);
+  TrajectoryPoint preview_point = trajectory_analyzer->QueryNearestPointByRelativeTime(preview_control_time);
 
   ADEBUG << "matched point:" << matched_point.DebugString();
   ADEBUG << "reference point:" << reference_point.DebugString();
@@ -458,21 +437,11 @@ void LonController::ComputeLongitudinalErrors(
   debug->set_vehicle_y(VehicleStateProvider::instance()->y());
   debug->set_vehicle_speed(VehicleStateProvider::instance()->linear_velocity());
   debug->set_vehicle_acceleration(VehicleStateProvider::instance()->linear_acceleration());
-
-}
-
-void LonController::SetDigitalFilter(double ts, double cutoff_freq,
-                                     common::DigitalFilter *digital_filter) {
-  std::vector<double> denominators;
-  std::vector<double> numerators;
-  common::LpfCoefficients(ts, cutoff_freq, &denominators, &numerators);
-  digital_filter->set_coefficients(denominators, numerators);
 }
 
 void LonController::GetPathRemain(SimpleLongitudinalDebug *debug) {
   int stop_index = trajectory_message_->trajectory_point_size() - 1; //---------------轨迹最后一个点下标;
-  debug->set_path_remain(
-      trajectory_message_->trajectory_point(stop_index).path_point().s() - debug->current_station());
+  debug->set_path_remain( trajectory_message_->trajectory_point(stop_index).path_point().s() - debug->current_station());
   ADEBUG << "stop index " << stop_index ;
   ADEBUG << "trajectory point size" << trajectory_message_->trajectory_point_size() ;
   ADEBUG << "last trajectory point station " << trajectory_message_->trajectory_point(stop_index).path_point().s() ;

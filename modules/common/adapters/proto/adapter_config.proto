@@ -77,6 +77,8 @@ message AdapterConfig {
     ROS_IMU = 70;
     VALID_SLOT = 69;
     INS = 71;
+    IMAGE_ROUNDVIEW = 72;
+    PERCEPTION_ROUNDVIEW_OBSTACLES = 73;
   }
   enum Mode {
     RECEIVE_ONLY = 0;

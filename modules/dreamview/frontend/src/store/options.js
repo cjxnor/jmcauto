@@ -51,7 +51,7 @@ export default class Options {
         PARAMETERS.options.defaults.showObstaclesId;
     @observable showObstaclesInfo =
         PARAMETERS.options.defaults.showObstaclesInfo;
-    @observable showPointCloud = PARAMETERS.options.defaults.showPointCloud;
+//    @observable showPointCloud = PARAMETERS.options.defaults.showPointCloud;
     @observable showPositionGps = PARAMETERS.options.defaults.showPositionGps;
     @observable showPositionLocalization = PARAMETERS.options.defaults.showPositionLocalization;
     @observable showMapCrosswalk = PARAMETERS.options.defaults.showMapCrosswalk;
@@ -73,7 +73,7 @@ export default class Options {
         'planningQpOptimizer': true,
         'planningDpOptimizer': true,
         'planningReference': true,
-        'perceptionPointCloud': OFFLINE_PLAYBACK,
+//        'perceptionPointCloud': OFFLINE_PLAYBACK,
         'perceptionLaneMarker': OFFLINE_PLAYBACK,
     };
 

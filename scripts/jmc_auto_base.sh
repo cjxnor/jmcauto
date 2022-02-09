@@ -62,6 +62,7 @@ function check_in_docker() {
 }
 
 function set_lib_path() {
+  export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:${JMC_AUTO_ROOT_DIR}/third_party/avm/lib
   if [ "$RELEASE_DOCKER" == 1 ];then
     source /jmcauto/ros/setup.bash
     export QT_X11_NO_MITSHM=1
@@ -85,6 +86,7 @@ function set_lib_path() {
   export LD_LIBRARY_PATH=/usr/local/jmc_auto/boost/lib:$LD_LIBRARY_PATH
   export LD_LIBRARY_PATH=/usr/local/jmc_auto/jsoncpp/lib:$LD_LIBRARY_PATH
   export LD_LIBRARY_PATH=/usr/local/jmc_auto/undistort/lib:$LD_LIBRARY_PATH
+  export LD_LIBRARY_PATH=/usr/local/ffmpeg/lib:$LD_LIBRARY_PATH
   #export LD_LIBRARY_PATH=/usr/local/jmc_auto/paddlepaddle_dep/mkldnn/lib/:$LD_LIBRARY_PATH
   export LD_LIBRARY_PATH=/usr/local/lib:$LD_LIBRARY_PATH
 
@@ -469,7 +471,7 @@ function _jmc_auto() {
   local prev=${COMP_WORDS[COMP_CWORD-1]};
 
   if [[ ${prev} == *"jmc_auto.sh" ]] ; then
-    COMPREPLY=( $(compgen -W "build build_gpu build_opt_gpu build_velodyne build_usbcam clean help" -- ${cur}) )
+    COMPREPLY=( $(compgen -W "build build_gpu build_opt_gpu build_velodyne build_usbcam release clean help" -- ${cur}) )
     return 0
   fi
 
@@ -499,6 +501,9 @@ function _jmc_auto() {
       COMPREPLY=()
       ;;
     build_usbcam)
+      COMPREPLY=()
+      ;;
+    release)
       COMPREPLY=()
       ;;
     clean)

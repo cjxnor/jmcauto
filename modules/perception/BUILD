@@ -15,6 +15,7 @@ cc_library(
         "//modules/perception/common",
         "//modules/perception/lib/base",
         "//modules/perception/obstacle/onboard:camera_subnode",
+        "//modules/perception/obstacle/onboard:roundview_subnode",
         "//modules/perception/obstacle/onboard:cipv_subnode",
         "//modules/perception/obstacle/onboard:fusion_subnode",
         "//modules/perception/obstacle/onboard:lane_post_processing_subnode",
@@ -22,7 +23,6 @@ cc_library(
         "//modules/perception/obstacle/onboard:perception_obstacle_shared_data",
         "//modules/perception/obstacle/onboard:radar_subnode",
         "//modules/perception/obstacle/onboard:visualization_subnode",
-        "//modules/perception/slot_check:slot_check_lib",
         "//modules/perception/obstacle/onboard:ultrasonic_obstacle_subnode",
         "//modules/perception/onboard",
         "//modules/perception/proto:cnn_segmentation_config_lib_proto",
@@ -30,6 +30,7 @@ cc_library(
         "//modules/perception/traffic_light/onboard",
         "@com_google_protobuf//:protobuf",
         "@ros//:ros_common",
+        "//modules/perception/slot_check:slot_check_lib",
     ],
 )
 

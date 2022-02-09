@@ -96,88 +96,88 @@ Status PathBoundsDecider::Process(
                                          fallback_path_bound_pair);
   candidate_path_boundaries.back().set_label("fallback");
 
-  // If pull-over is requested, generate pull-over path boundary.
-  auto* pull_over_status = PlanningContext::Instance()
-                               ->mutable_planning_status()
-                               ->mutable_pull_over();
-  const bool plan_pull_over_path = pull_over_status->plan_pull_over_path();
-  if (plan_pull_over_path) {
-    PathBound pull_over_path_bound;
-    Status ret = GeneratePullOverPathBound(*frame, *reference_line_info,
-                                           &pull_over_path_bound);
-    if (!ret.ok()) {
-      AWARN << "Cannot generate a pullover path bound, do regular planning.";
-    } else {
-      ACHECK(!pull_over_path_bound.empty());
-      CHECK_LE(adc_frenet_l_, std::get<2>(pull_over_path_bound[0]));
-      CHECK_GE(adc_frenet_l_, std::get<1>(pull_over_path_bound[0]));
+//  // If pull-over is requested, generate pull-over path boundary.
+//  auto* pull_over_status = PlanningContext::Instance()
+//                               ->mutable_planning_status()
+//                               ->mutable_pull_over();
+//  const bool plan_pull_over_path = pull_over_status->plan_pull_over_path();
+//  if (plan_pull_over_path) {
+//    PathBound pull_over_path_bound;
+//    Status ret = GeneratePullOverPathBound(*frame, *reference_line_info,
+//                                           &pull_over_path_bound);
+//    if (!ret.ok()) {
+//      AWARN << "Cannot generate a pullover path bound, do regular planning.";
+//    } else {
+//      ACHECK(!pull_over_path_bound.empty());
+//      CHECK_LE(adc_frenet_l_, std::get<2>(pull_over_path_bound[0]));
+//      CHECK_GE(adc_frenet_l_, std::get<1>(pull_over_path_bound[0]));
 
-      // Update the fallback path boundary into the reference_line_info.
-      std::vector<std::pair<double, double>> pull_over_path_bound_pair;
-      for (size_t i = 0; i < pull_over_path_bound.size(); ++i) {
-        pull_over_path_bound_pair.emplace_back(
-            std::get<1>(pull_over_path_bound[i]),
-            std::get<2>(pull_over_path_bound[i]));
-      }
-      candidate_path_boundaries.emplace_back(
-          std::get<0>(pull_over_path_bound[0]), kPathBoundsDeciderResolution,
-          pull_over_path_bound_pair);
-      candidate_path_boundaries.back().set_label("regular/pullover");
+//      // Update the fallback path boundary into the reference_line_info.
+//      std::vector<std::pair<double, double>> pull_over_path_bound_pair;
+//      for (size_t i = 0; i < pull_over_path_bound.size(); ++i) {
+//        pull_over_path_bound_pair.emplace_back(
+//            std::get<1>(pull_over_path_bound[i]),
+//            std::get<2>(pull_over_path_bound[i]));
+//      }
+//      candidate_path_boundaries.emplace_back(
+//          std::get<0>(pull_over_path_bound[0]), kPathBoundsDeciderResolution,
+//          pull_over_path_bound_pair);
+//      candidate_path_boundaries.back().set_label("regular/pullover");
 
-      reference_line_info->SetCandidatePathBoundaries(
-          std::move(candidate_path_boundaries));
-      ADEBUG << "Completed pullover and fallback path boundaries generation.";
+//      reference_line_info->SetCandidatePathBoundaries(
+//          std::move(candidate_path_boundaries));
+//      ADEBUG << "Completed pullover and fallback path boundaries generation.";
 
       // set debug info in planning_data
-      auto* pull_over_debug = reference_line_info->mutable_debug()
-                                  ->mutable_planning_data()
-                                  ->mutable_pull_over();
-      pull_over_debug->mutable_position()->CopyFrom(
-          pull_over_status->position());
-      pull_over_debug->set_theta(pull_over_status->theta());
-      pull_over_debug->set_length_front(pull_over_status->length_front());
-      pull_over_debug->set_length_back(pull_over_status->length_back());
-      pull_over_debug->set_width_left(pull_over_status->width_left());
-      pull_over_debug->set_width_right(pull_over_status->width_right());
+//      auto* pull_over_debug = reference_line_info->mutable_debug()
+//                                  ->mutable_planning_data()
+//                                  ->mutable_pull_over();
+//      pull_over_debug->mutable_position()->CopyFrom(
+//          pull_over_status->position());
+//      pull_over_debug->set_theta(pull_over_status->theta());
+//      pull_over_debug->set_length_front(pull_over_status->length_front());
+//      pull_over_debug->set_length_back(pull_over_status->length_back());
+//      pull_over_debug->set_width_left(pull_over_status->width_left());
+//      pull_over_debug->set_width_right(pull_over_status->width_right());
 
-      return Status::OK();
-    }
-  }
+//      return Status::OK();
+//    }
+//  }
 
-  // If it's a lane-change reference-line, generate lane-change path boundary.
-  if (FLAGS_enable_smarter_lane_change &&
-      reference_line_info->IsChangeLanePath()) {
-    PathBound lanechange_path_bound;
-    Status ret = GenerateLaneChangePathBound(*reference_line_info,
-                                             &lanechange_path_bound);
-    if (!ret.ok()) {
-      ADEBUG << "Cannot generate a lane-change path bound.";
-      return Status(ErrorCode::PLANNING_ERROR, ret.error_message());
-    }
-    if (lanechange_path_bound.empty()) {
-      const std::string msg = "Failed to get a valid fallback path boundary";
-      AERROR << msg;
-      return Status(ErrorCode::PLANNING_ERROR, msg);
-    }
-    CHECK_LE(adc_frenet_l_, std::get<2>(lanechange_path_bound[0]));
-    CHECK_GE(adc_frenet_l_, std::get<1>(lanechange_path_bound[0]));
-    // Update the fallback path boundary into the reference_line_info.
-    std::vector<std::pair<double, double>> lanechange_path_bound_pair;
-    for (size_t i = 0; i < lanechange_path_bound.size(); ++i) {
-      lanechange_path_bound_pair.emplace_back(
-          std::get<1>(lanechange_path_bound[i]),
-          std::get<2>(lanechange_path_bound[i]));
-    }
-    candidate_path_boundaries.emplace_back(
-        std::get<0>(lanechange_path_bound[0]), kPathBoundsDeciderResolution,
-        lanechange_path_bound_pair);
-    candidate_path_boundaries.back().set_label("regular/lanechange");
-    RecordDebugInfo(lanechange_path_bound, "", reference_line_info);
-    reference_line_info->SetCandidatePathBoundaries(
-        std::move(candidate_path_boundaries));
-    ADEBUG << "Completed lanechange and fallback path boundaries generation.";
-    return Status::OK();
-  }
+//  // If it's a lane-change reference-line, generate lane-change path boundary.
+//  if (FLAGS_enable_smarter_lane_change &&
+//      reference_line_info->IsChangeLanePath()) {
+//    PathBound lanechange_path_bound;
+//    Status ret = GenerateLaneChangePathBound(*reference_line_info,
+//                                             &lanechange_path_bound);
+//    if (!ret.ok()) {
+//      ADEBUG << "Cannot generate a lane-change path bound.";
+//      return Status(ErrorCode::PLANNING_ERROR, ret.error_message());
+//    }
+//    if (lanechange_path_bound.empty()) {
+//      const std::string msg = "Failed to get a valid fallback path boundary";
+//      AERROR << msg;
+//      return Status(ErrorCode::PLANNING_ERROR, msg);
+//    }
+//    CHECK_LE(adc_frenet_l_, std::get<2>(lanechange_path_bound[0]));
+//    CHECK_GE(adc_frenet_l_, std::get<1>(lanechange_path_bound[0]));
+//    // Update the fallback path boundary into the reference_line_info.
+//    std::vector<std::pair<double, double>> lanechange_path_bound_pair;
+//    for (size_t i = 0; i < lanechange_path_bound.size(); ++i) {
+//      lanechange_path_bound_pair.emplace_back(
+//          std::get<1>(lanechange_path_bound[i]),
+//          std::get<2>(lanechange_path_bound[i]));
+//    }
+//    candidate_path_boundaries.emplace_back(
+//        std::get<0>(lanechange_path_bound[0]), kPathBoundsDeciderResolution,
+//        lanechange_path_bound_pair);
+//    candidate_path_boundaries.back().set_label("regular/lanechange");
+//    RecordDebugInfo(lanechange_path_bound, "", reference_line_info);
+//    reference_line_info->SetCandidatePathBoundaries(
+//        std::move(candidate_path_boundaries));
+//    ADEBUG << "Completed lanechange and fallback path boundaries generation.";
+//    return Status::OK();
+//  }
 
   // Generate regular path boundaries.
   std::vector<LaneBorrowInfo> lane_borrow_info_list;
@@ -199,50 +199,50 @@ Status PathBoundsDecider::Process(
   // Try every possible lane-borrow option:
   // PathBound regular_self_path_bound;
   // bool exist_self_path_bound = false;
-  for (const auto& lane_borrow_info : lane_borrow_info_list) {
-    PathBound regular_path_bound;
-    std::string blocking_obstacle_id = "";
-    std::string borrow_lane_type = "";
-    Status ret = GenerateRegularPathBound(
-        *reference_line_info, lane_borrow_info, &regular_path_bound,
-        &blocking_obstacle_id, &borrow_lane_type);
-    if (!ret.ok()) {
-      continue;
-    }
-    if (regular_path_bound.empty()) {
-      continue;
-    }
-    CHECK_LE(adc_frenet_l_, std::get<2>(regular_path_bound[0]));
-    CHECK_GE(adc_frenet_l_, std::get<1>(regular_path_bound[0]));
-    // Update the path boundary into the reference_line_info.
-    std::vector<std::pair<double, double>> regular_path_bound_pair;
-    for (size_t i = 0; i < regular_path_bound.size(); ++i) {
-      regular_path_bound_pair.emplace_back(std::get<1>(regular_path_bound[i]),
-                                           std::get<2>(regular_path_bound[i]));
-    }
-    candidate_path_boundaries.emplace_back(std::get<0>(regular_path_bound[0]),
-                                           kPathBoundsDeciderResolution,
-                                           regular_path_bound_pair);
-    std::string path_label = "";
-    switch (lane_borrow_info) {
-      case LaneBorrowInfo::LEFT_BORROW:
-        path_label = "left";
-        break;
-      case LaneBorrowInfo::RIGHT_BORROW:
-        path_label = "right";
-        break;
-      default:
-        path_label = "self";
-        // exist_self_path_bound = true;
-        // regular_self_path_bound = regular_path_bound;
-        break;
-    }
+//  for (const auto& lane_borrow_info : lane_borrow_info_list) {
+//    PathBound regular_path_bound;
+//    std::string blocking_obstacle_id = "";
+//    std::string borrow_lane_type = "";
+//    Status ret = GenerateRegularPathBound(
+//        *reference_line_info, lane_borrow_info, &regular_path_bound,
+//        &blocking_obstacle_id, &borrow_lane_type);
+//    if (!ret.ok()) {
+//      continue;
+//    }
+//    if (regular_path_bound.empty()) {
+//      continue;
+//    }
+//    CHECK_LE(adc_frenet_l_, std::get<2>(regular_path_bound[0]));
+//    CHECK_GE(adc_frenet_l_, std::get<1>(regular_path_bound[0]));
+//    // Update the path boundary into the reference_line_info.
+//    std::vector<std::pair<double, double>> regular_path_bound_pair;
+//    for (size_t i = 0; i < regular_path_bound.size(); ++i) {
+//      regular_path_bound_pair.emplace_back(std::get<1>(regular_path_bound[i]),
+//                                           std::get<2>(regular_path_bound[i]));
+//    }
+//    candidate_path_boundaries.emplace_back(std::get<0>(regular_path_bound[0]),
+//                                           kPathBoundsDeciderResolution,
+//                                           regular_path_bound_pair);
+//    std::string path_label = "";
+//    switch (lane_borrow_info) {
+//      case LaneBorrowInfo::LEFT_BORROW:
+//        path_label = "left";
+//        break;
+//      case LaneBorrowInfo::RIGHT_BORROW:
+//        path_label = "right";
+//        break;
+//      default:
+//        path_label = "self";
+//        // exist_self_path_bound = true;
+//        // regular_self_path_bound = regular_path_bound;
+//        break;
+//    }
     // RecordDebugInfo(regular_path_bound, "", reference_line_info);
-    candidate_path_boundaries.back().set_label(
-        absl::StrCat("regular/", path_label, "/", borrow_lane_type));
-    candidate_path_boundaries.back().set_blocking_obstacle_id(
-        blocking_obstacle_id);
-  }
+//    candidate_path_boundaries.back().set_label(
+//        absl::StrCat("regular/", path_label, "/", borrow_lane_type));
+//    candidate_path_boundaries.back().set_blocking_obstacle_id(
+//        blocking_obstacle_id);
+//  }
 
   // Remove redundant boundaries.
   // RemoveRedundantPathBoundaries(&candidate_path_boundaries);
@@ -1196,7 +1196,7 @@ bool PathBoundsDecider::GetBoundaryFromLanesAndADC(
                   adc_l_to_lane_center_ + ADC_speed_buffer) +
         GetBufferBetweenADCCenterAndEdge() + ADC_buffer;
     double curr_left_bound =
-        std::fmax(curr_left_bound_lane, curr_left_bound_adc) - offset_to_map;
+        std::fmax(curr_left_bound_lane, curr_left_bound_adc) - offset_to_map - 2;
 
     double curr_right_bound_lane =
         -curr_lane_right_width -

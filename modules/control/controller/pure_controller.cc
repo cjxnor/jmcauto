@@ -219,7 +219,8 @@ Status PureController::ComputeControlCommand(
     */
     //方法2：处理行车过程中，车辆到达终点时，方向盘抖动问题(吴老师)
     // if (vehicle_state->gear() == canbus::Chassis::GEAR_DRIVE) {
-    //    if ((trajectory_message_->trajectory_point_size() - 500) <= 0)     
+    //    int fixed_index = 0;
+    //    if (fixed_index = trajectory_message_->trajectory_point_size() - 500)     // fixed_index 待确定
     //    {
     //        steering_angle = std::atan(2*wheelbase_ *(std::sin(debug->alpha()))/0.12) * steer_transmission_ratio_ * rad_to_deg ;                                                                                                      //  固定的steering_angle 待确定
     //    }
@@ -311,12 +312,12 @@ void PureController::ComputeErrors(
     auto preview_point = trajectory_analyzer.QueryPreviewPointByPosition(x,y,preview_window_);
    /*
    // 增加预瞄点曲率自适应处理，设置一个曲率阈值，通过if语句来实现(吴老师)-----------------------修改2：预瞄点曲率自适应(泊车和行车待区分)
-    if (preview_point.path_point().kappa()> 0.10)
+/*    if (preview_point.path_point().kappa()> 0.10)
     {
         int preview_window_auto_ = 50;
         preview_point = trajectory_analyzer.QueryPreviewPointByPosition(x, y, preview_window_auto_);
     }
-    */
+*/
     double preview_point_theta = preview_point.path_point().theta() ;            // 预瞄点的航向角
     if (vehicle_state->gear()==canbus::Chassis::GEAR_REVERSE)                    // 如果是倒车，目标点的航向需要+pi
     {

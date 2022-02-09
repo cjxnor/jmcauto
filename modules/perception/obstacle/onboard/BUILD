@@ -133,6 +133,39 @@ cc_library(
 )
 
 cc_library(
+    name = "roundview_subnode",
+    srcs = [
+        "roundview_camera_subnode.cc",
+    ],
+    hdrs = [
+        "roundview_camera_subnode.h",
+        "object_shared_data.h",
+    ],
+    deps = [
+        ":hdmapinput",
+        ":perception_obstacle_shared_data",
+        "//modules/common:log",
+        "//modules/common/adapters:adapter_manager",
+        "//modules/common/time",
+        "//modules/perception/common",
+        "//modules/perception/lib/config_manager",
+        "//modules/perception/obstacle/camera/converter",
+        "//modules/perception/obstacle/camera/detector/yolo_camera_detector:jmc_caffe_detector",
+        "//modules/perception/obstacle/camera/dummy",
+        "//modules/perception/obstacle/camera/filter",
+        "//modules/perception/obstacle/camera/tracker",
+        "//modules/perception/obstacle/camera/tracker:jmc_camera_tracker",
+        "//modules/perception/obstacle/camera/transformer",
+        "//modules/perception/onboard",
+        "//modules/perception/traffic_light/util",
+        "@eigen",
+        "@opencv2//:core",
+        "@ros//:ros_common",
+        "//modules/perception/obstacle/camera/detector/yolo_camera_detector:jmc_avm_ps_det",
+    ],
+)
+
+cc_library(
     name = "fusion_subnode",
     srcs = [
         "async_fusion_subnode.cc",

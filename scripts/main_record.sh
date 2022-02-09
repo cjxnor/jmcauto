@@ -11,12 +11,12 @@ JMC_AUTO_ROOT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )/.." && pwd )"
 source ${JMC_AUTO_ROOT_DIR}/scripts/jmc_auto_base.sh
 
 #硬盘大小
-disk_size=2000
+disk_size=31
 disk_type=exfat
 disk_dir=/media/${USER}/mnt
 
 #需要启动的模块
-MODULES="canbus usb_cam" #...
+MODULES="canbus usb_cam localization control gnss" #...
 #硬盘最大存放容量
 MAX_PERCENT=95
 
