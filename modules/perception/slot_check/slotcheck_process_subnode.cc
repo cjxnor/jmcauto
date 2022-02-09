@@ -445,7 +445,7 @@ namespace jmc_auto
           for(auto& parking : search_parking_spaces){
             auto id = std::find(unvalid_slots_.begin(), unvalid_slots_.end(), parking->id().id());
             if(id != unvalid_slots_.end()){
-              continue;
+              continue; //说明unvalid_slots_中有该车位
             }
             //ADEBUG << "TTE obstacle search parking id:" << parking->id().id();
             jmc_auto::common::math::Vec2d search_box_corner(parking->polygon().points()[0].x(), parking->polygon().points()[0].y());  //构建搜索框
@@ -456,7 +456,7 @@ namespace jmc_auto
                 unvalid_slots_.erase(unvalid_slots_.begin());
               }
               ADEBUG << "TTE obstacle search unvalid parking id:" << parking->id().id();
-              unvalid_slots_.push_back(parking->id().id());
+              unvalid_slots_.push_back(parking->id().id());   //说明障碍物在该车位内，把它加入不可用车位中
             }
           }
 
