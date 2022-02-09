@@ -991,20 +991,20 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
     Frame *const frame, const std::array<Vec2d, 4> &vertices,
     const hdmap::Path &nearby_path,
     std::vector<std::vector<common::math::Vec2d>> *const roi_parking_boundary) {
-  auto left_top = vertices[0];
+//  auto left_top = vertices[0];
 //  ADEBUG << "left_top: " << left_top.x() << ", " << left_top.y();
-  auto left_down = vertices[1];
+//  auto left_down = vertices[1];
 //  ADEBUG << "left_down: " << left_down.x() << ", " << left_down.y();
-  auto right_down = vertices[2];
+//  auto right_down = vertices[2];
 //  ADEBUG << "right_down: " << right_down.x() << ", " << left_down.y();
-  auto right_top = vertices[3];
+//  auto right_top = vertices[3];
 //  ADEBUG << "right_top: " << right_top.x() << ", " << right_top.y();
 
 //适配水平车位
-//  auto left_top = vertices[1];
-//  auto left_down = vertices[2];
-//  auto right_down = vertices[3];
-//  auto right_top = vertices[0];
+  auto left_top = vertices[1];
+  auto left_down = vertices[2];
+  auto right_down = vertices[3];
+  auto right_top = vertices[0];
 
 
   const auto &origin_point = frame->open_space_info().origin_point();
@@ -1088,8 +1088,12 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
     right_down.set_y(right_down.y() - 1);
    // ADEBUG << "COLLISION:" << left_down.x() << " " << left_down.y();
   }
-  //  left_down.set_y(left_down.y() - 1);
-  //  right_down.set_y(right_down.y() - 1);
+    double buff = 1;
+    left_down.set_x(left_down.x() + buff);
+    right_down.set_x(right_down.x() + buff);
+    left_top.set_x(left_top.x() + buff);
+    right_top.set_x(right_top.x() + buff);
+
 //  if(frame->local_view().pad_msg->appmode() == 4){
 ////    left_top.set_x(left_top.x() - 0.3);
 ////    left_down.set_x(left_down.x() - 0.3);
@@ -1147,8 +1151,9 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
     // if average_l is lower than zero, the parking spot is on the right
     // lane boundary and assume that the lane half width is average_l
     ADEBUG << "average_l is less than 0 in OpenSpaceROI";
-//    size_t point_size = right_lane_boundary.size();
-//    for (size_t i = 0; i < point_size; i++) {
+    size_t point_size = right_lane_boundary.size();
+    for (size_t i = 0; i < point_size; i++) {
+        right_lane_boundary[i].set_x(right_lane_boundary[i].x() + buff);
 //      right_lane_boundary[i].SelfRotate(origin_heading);
 //      right_lane_boundary[i] += origin_point;
 //      right_lane_boundary[i] -= center_lane_boundary_right[i];
@@ -1157,7 +1162,7 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
 //      right_lane_boundary[i] += center_lane_boundary_right[i];
 //      right_lane_boundary[i] -= origin_point;
 //      right_lane_boundary[i].SelfRotate(-origin_heading);
-//    }
+    }
 
     auto point_left_to_left_top_connor_s = std::lower_bound(
         center_lane_s_right.begin(), center_lane_s_right.end(), left_top_s);
@@ -1214,9 +1219,9 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
     roi_parking_boundary->push_back(right_parking_spot_segment);
 
     ADEBUG<< "left_top x:" << left_top.x() << " y:" << left_top.y();
-    ADEBUG<< "left_top x:" << left_down.x() << " y:" << left_down.y();
-    ADEBUG<< "left_top x:" << right_down.x() << " y:" << right_down.y();
-    ADEBUG<< "left_top x:" << right_top.x() << " y:" << right_top.y();
+    ADEBUG<< "left_down x:" << left_down.x() << " y:" << left_down.y();
+    ADEBUG<< "right_down x:" << right_down.x() << " y:" << right_down.y();
+    ADEBUG<< "right_top x:" << right_top.x() << " y:" << right_top.y();
 
 
     std::vector<Vec2d> right_stitching_segment{
@@ -1241,6 +1246,7 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
     for (size_t i = left_lane_boundary_last_index; i > 0; i--) {
       std::vector<Vec2d> segment{left_lane_boundary[i],
                                  left_lane_boundary[i - 1]};
+     // left_lane_boundary[i].set_x(left_lane_boundary[i].x() + 4);
       roi_parking_boundary->push_back(segment);
     }
 

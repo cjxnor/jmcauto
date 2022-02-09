@@ -158,7 +158,7 @@ bool Destination::SetParkingSpotStopFence(
   // if(std::fabs(target_vehicle_offset) > 20){
   //   return false;
   // }
-  double buff = 1;
+  double buff = -1;
   if (target_vehicle_offset > stop_distance_to_target) {
     if(frame->local_view().pad_msg->appmode() == 2){
       ADEBUG << "STOP 1";
@@ -254,7 +254,7 @@ bool Destination::CheckADCStop(const Frame& frame) {
 
 bool Destination::CheckParkingValid(Frame *const frame, ReferenceLineInfo* const reference_line_info)
 {
-//  return true;
+  return true;
 //  const auto &reference_line_info = frame.reference_line_info().front();
   if(frame->local_view().pad_msg->appmode() == 4){
 //    count_ = 0;
