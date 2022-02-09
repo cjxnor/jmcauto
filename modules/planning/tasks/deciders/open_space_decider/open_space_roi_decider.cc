@@ -59,7 +59,7 @@ Status OpenSpaceRoiDecider::Process(Frame *frame) {
   vehicle_state_ = frame->vehicle_state();
   obstacles_by_frame_ = frame->GetObstacleList();
   //START ADD
-  start_collision_ = frame->parking_start_collision();
+//  start_collision_ = frame->parking_start_collision();
 
   std::array<Vec2d, 4> spot_vertices;
   Path nearby_path;
@@ -180,9 +180,12 @@ void OpenSpaceRoiDecider::SummonDirection(Frame *const frame, const std::array<c
     double rightsummon_s = 0.0;
     double rightsummon_l = 0.0;
     hdmap::LaneInfoConstPtr rightsummon_lane;
-    if (hdmap_->GetNearestLane(rightsummon_point, &rightsummon_lane, &rightsummon_s, &rightsummon_l) == 0) {
+    if (hdmap_->GetNearestLaneWithHeading(
+            rightsummon_point, 10.0, vehicle_state_.heading(), M_PI / 1.5, &rightsummon_lane,
+            &rightsummon_s, &rightsummon_l) == 0) {
+      std::cout << "111";
       if(rightsummon_lane->lane().turn() != 1){
-        ADEBUG << "parking in the turn lane";
+        ADEBUG << "parking in the turn lane" << rightsummon_lane->lane().id().id();
         summon_direction_ = rightsummon_s < 3 ? LEFT_SUMMON : RIGHT_SUMMON;
         return;
       }
@@ -207,17 +210,37 @@ void OpenSpaceRoiDecider::SummonDirection(Frame *const frame, const std::array<c
       }
     }else{
       ADEBUG << "summon get nearestlane failed";
+      return;
     }
     //右边没空间
-    auto left_laneid = rightsummon_lane->lane().left_neighbor_reverse_lane_id(0);
-    auto leftsummon_lane = hdmap_->GetLaneById(left_laneid);
-    double leftsummon_s = leftsummon_lane->total_length() - rightsummon_s;
+   double leftsummon_s = 0.0;
+    hdmap::LaneInfoConstPtr leftsummon_lane;
+    if(rightsummon_lane->lane().left_neighbor_reverse_lane_id_size() > 0){
+      auto left_laneid = rightsummon_lane->lane().left_neighbor_reverse_lane_id(0);
+      leftsummon_lane = hdmap_->GetLaneById(left_laneid);
+      leftsummon_s = leftsummon_lane->total_length() - rightsummon_s;
+    }else{
+      common::PointENU leftsummon_point;
+      double leftsummon_l = 0.0;
+      leftsummon_point.set_x((left_top.x() + right_top.x())/2);
+      leftsummon_point.set_y(((left_top.y() + right_top.y())/2) + 4.5);
+      int status = hdmap_->GetNearestLane(leftsummon_point, &leftsummon_lane, &leftsummon_s, &leftsummon_l);
+      if(status != 0){
+        ADEBUG << "left summon get nearestlane failed";
+        return;
+      }
+//      if(leftsummon_lane->lane().turn() != 1){
+//        ADEBUG << "parking in the turn lane: " << leftsummon_lane->lane().id().id();
+//        summon_direction_ = leftsummon_s < 3 ? RIGHT_SUMMON : LEFT_SUMMON;
+//        return;
+//      }
+    }
     if(leftsummon_s < 12){
-        int next_lanes_num = rightsummon_lane->lane().successor_id_size();
+        int next_lanes_num = leftsummon_lane->lane().predecessor_id_size();
         if(next_lanes_num != 0){
           bool No_turn = false;
           for(int i = 0; i < next_lanes_num; ++i){
-            auto next_lane_id = rightsummon_lane->lane().successor_id(i);
+            auto next_lane_id = leftsummon_lane->lane().predecessor_id(i);
             auto next_lane = hdmap_->GetLaneById(next_lane_id);
             if(next_lane->lane().turn() == 1){
               No_turn = true;
@@ -231,6 +254,29 @@ void OpenSpaceRoiDecider::SummonDirection(Frame *const frame, const std::array<c
           }
         }
     }
+
+//    auto left_laneid = rightsummon_lane->lane().left_neighbor_reverse_lane_id(0);
+//    auto leftsummon_lane = hdmap_->GetLaneById(left_laneid);
+//    double leftsummon_s = leftsummon_lane->total_length() - rightsummon_s;
+//    if(leftsummon_s < 12){
+//        int next_lanes_num = rightsummon_lane->lane().successor_id_size();
+//        if(next_lanes_num != 0){
+//          bool No_turn = false;
+//          for(int i = 0; i < next_lanes_num; ++i){
+//            auto next_lane_id = rightsummon_lane->lane().successor_id(i);
+//            auto next_lane = hdmap_->GetLaneById(next_lane_id);
+//            if(next_lane->lane().turn() == 1){
+//              No_turn = true;
+//              break;
+//            }
+//          }
+//          if(!No_turn){
+//            ADEBUG << "right not summon space choice left summon";
+//            summon_direction_ = LEFT_SUMMON;
+//            return;
+//          }
+//        }
+//    }
     
     common::PointENU summon_point;
     summon_point.set_x(frame->local_view().pad_msg->point().end().x());
@@ -365,7 +411,8 @@ void OpenSpaceRoiDecider::SetParkingSpotEndPose(
   ADEBUG << "left_down.x():" << left_down.x() << " left_down.y():" << left_down.y();
   // TODO(Jinyun): adjust end pose setting for more parking spot configurations
   double parking_spot_heading = (left_down - left_top).Angle();
-  double end_x = (left_top.x() + right_top.x()) / 2.0 + 0.05;
+  double end_x = (left_top.x() + right_top.x()) / 2.0;
+//+ 0.05;
   double end_y = 0.0;
   
   auto *end_pose =
@@ -416,6 +463,7 @@ void OpenSpaceRoiDecider::SetParkingSpotEndPose(
 //NEW ADD
        ADEBUG << "end_Position 2";
        end_y = left_down.y() - vehicle_params_.back_edge_to_center() - parking_depth_buffer;
+       
 //(std::max(-top_to_down_distance / 4.0,
 //                                     vehicle_params_.back_edge_to_center()) +
 //                               parking_depth_buffer);
@@ -431,6 +479,7 @@ void OpenSpaceRoiDecider::SetParkingSpotEndPose(
     } else {
       ADEBUG << "end_position 4";
       end_y = left_down.y() + vehicle_params_.back_edge_to_center() + parking_depth_buffer;
+     // if(left_down.y() > -5.6) end_y = left_down.y() + 0.5;
 //      if(end_y < -4.2) end_y = -4.5;
 //NEW ADD
 //end_y = left_down.y() + (std::max(top_to_down_distance / 4.0,
@@ -441,6 +490,13 @@ void OpenSpaceRoiDecider::SetParkingSpotEndPose(
   
  // auto *end_pose =
  //     frame->mutable_open_space_info()->mutable_open_space_end_pose();
+//适配倾斜车位
+//  double off_x = std::cos(common::math::NormalizeAngle(parking_spot_heading + M_PI))*1.2;
+//  double off_y = std::sin(common::math::NormalizeAngle(parking_spot_heading + M_PI))*1.2;
+//  end_x = (left_down.x() + right_down.x()) / 2.0 + off_x + 0.2;
+//  end_y = (left_down.y() + right_down.y()) / 2.0 + off_y + 0.2;
+//  ADEBUG << "OFF X:" << off_x << " y:" << off_y;
+
   end_pose->push_back(end_x);
   end_pose->push_back(end_y);
   if (config_.open_space_roi_decider_config().parking_inwards()) {
@@ -582,6 +638,21 @@ void OpenSpaceRoiDecider::GetRoadBoundary(
     end_s = center_line_s + 15;
   }
 
+//NEW ADD  解决寻找车位模式不能泊入问题
+  if(frame->local_view().pad_msg->appmode() == 2){
+//    common::math::Vec2d vehicle_point(vehicle_state_.x(), vehicle_state_.y());
+//    double vehicle_s = 0.0;
+//    double vehicle_l = 0.0;
+//    ADEBUG << "NOID mode end_s adjust";
+//    if (!(nearby_path.GetProjection(vehicle_point, &vehicle_s, &vehicle_l))){
+//      AERROR << "fail to get parking spot points' projections on reference line";
+//    }else{
+    //  ADEBUG << "NOIDIS:" << center_line_s;
+      end_s = center_line_s + 12;
+//    }
+  }
+
+
   hdmap::MapPathPoint start_point = nearby_path.GetSmoothPoint(start_s);
   double last_check_point_heading = start_point.heading();
   double index = 0.0;
@@ -605,8 +676,8 @@ void OpenSpaceRoiDecider::GetRoadBoundary(
     // Check if the current center-lane checking-point is start point || end
     // point || or point with larger curvature. If yes, mark it as an anchor
     // point.
-    bool is_anchor_point = check_point_s == start_s || check_point_s == end_s ||
-                           is_center_lane_heading_change;
+    bool is_anchor_point = check_point_s == start_s || check_point_s == end_s;
+// ||                           is_center_lane_heading_change;
     // Add key points to the left-half boundary
     AddBoundaryKeyPoint(nearby_path, check_point_s, start_s, end_s,
                         is_anchor_point, true, center_lane_boundary_left,
@@ -631,14 +702,16 @@ void OpenSpaceRoiDecider::GetRoadBoundary(
   size_t left_point_size = left_lane_boundary->size();
   size_t right_point_size = right_lane_boundary->size();
   for (size_t i = 0; i < left_point_size; i++) {
-//    ADEBUG << "LEFT_WIDTH:" << left_lane_road_width->at(i);
+  //  ADEBUG << "LEFT_WIDTH:" << left_lane_road_width->at(i);
     left_lane_boundary->at(i) -= origin_point;
     left_lane_boundary->at(i).SelfRotate(-origin_heading);
+//    ADEBUG << "left bound x:" << left_lane_boundary->at(i).x() << " y:" << left_lane_boundary->at(i).y();
   }
   for (size_t i = 0; i < right_point_size; i++) {
 //    ADEBUG << "RIGHT_WIDTH:" << right_lane_road_width->at(i);
     right_lane_boundary->at(i) -= origin_point;
     right_lane_boundary->at(i).SelfRotate(-origin_heading);
+//    ADEBUG << "right bound x:" << right_lane_boundary->at(i).x() << " y:" << right_lane_boundary->at(i).y();
   }
 }
 
@@ -725,21 +798,21 @@ void OpenSpaceRoiDecider::GetRoadBoundaryFromMap(
 
   size_t left_point_size = left_lane_boundary->size();
   size_t right_point_size = right_lane_boundary->size();
-  ADEBUG << "right_road_boundary size: " << right_lane_boundary->size();
-  ADEBUG << "left_road_boundary size: " << left_lane_boundary->size();
+//  ADEBUG << "right_road_boundary size: " << right_lane_boundary->size();
+//  ADEBUG << "left_road_boundary size: " << left_lane_boundary->size();
   for (size_t i = 0; i < left_point_size; i++) {
     left_lane_boundary->at(i) -= origin_point;
     left_lane_boundary->at(i).SelfRotate(-origin_heading);
-    ADEBUG << "left_road_boundary: [" << std::setprecision(9)
-           << left_lane_boundary->at(i).x() << ", "
-           << left_lane_boundary->at(i).y() << "]";
+//    ADEBUG << "left_road_boundary: [" << std::setprecision(9)
+//           << left_lane_boundary->at(i).x() << ", "
+//           << left_lane_boundary->at(i).y() << "]";
   }
   for (size_t i = 0; i < right_point_size; i++) {
     right_lane_boundary->at(i) -= origin_point;
     right_lane_boundary->at(i).SelfRotate(-origin_heading);
-    ADEBUG << "right_road_boundary: [" << std::setprecision(9)
-           << right_lane_boundary->at(i).x() << ", "
-           << right_lane_boundary->at(i).y() << "]";
+//    ADEBUG << "right_road_boundary: [" << std::setprecision(9)
+//           << right_lane_boundary->at(i).x() << ", "
+//           << right_lane_boundary->at(i).y() << "]";
   }
   if (!left_lane_boundary->empty()) {
     sort(left_lane_boundary->begin(), left_lane_boundary->end(),
@@ -825,9 +898,9 @@ void OpenSpaceRoiDecider::AddBoundaryKeyPoint(
   }
 
   //START ADD
-  if(is_left_curb && start_collision_){
-    current_road_width += 0.3;
-  }
+//  if(is_left_curb && start_collision_){
+//    current_road_width += 0.3;
+//  }
 
 //  double current_road_width =
 //      is_left_curb ? nearby_path.GetRoadLeftWidth(check_point_s)
@@ -895,9 +968,9 @@ void OpenSpaceRoiDecider::AddBoundaryKeyPoint(
   // If the delta angle between the previous curb segment and the next curb
   // segment is large (near a curb corner), then add current curb_lane_point
   // as a key point.
-  if (std::abs(current_curb_point_delta_theta) >
-      config_.open_space_roi_decider_config()
-          .curb_heading_tangent_change_upper_limit()) {
+  //if (std::abs(current_curb_point_delta_theta) >
+  //    config_.open_space_roi_decider_config()
+  //        .curb_heading_tangent_change_upper_limit()) {
     double point_vec_cos =
         is_left_curb ? std::cos(current_check_point_heading + M_PI / 2.0)
                      : std::cos(current_check_point_heading - M_PI / 2.0);
@@ -911,7 +984,7 @@ void OpenSpaceRoiDecider::AddBoundaryKeyPoint(
     curb_lane_boundary->push_back(curb_lane_point);
     center_lane_s->push_back(check_point_s);
     road_width->push_back(current_road_width);
-  }
+ // }
 }
 
 bool OpenSpaceRoiDecider::GetParkingBoundary(
@@ -919,13 +992,20 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
     const hdmap::Path &nearby_path,
     std::vector<std::vector<common::math::Vec2d>> *const roi_parking_boundary) {
   auto left_top = vertices[0];
-  ADEBUG << "left_top: " << left_top.x() << ", " << left_top.y();
+//  ADEBUG << "left_top: " << left_top.x() << ", " << left_top.y();
   auto left_down = vertices[1];
-  ADEBUG << "left_down: " << left_down.x() << ", " << left_down.y();
+//  ADEBUG << "left_down: " << left_down.x() << ", " << left_down.y();
   auto right_down = vertices[2];
-  ADEBUG << "right_down: " << right_down.x() << ", " << left_down.y();
+//  ADEBUG << "right_down: " << right_down.x() << ", " << left_down.y();
   auto right_top = vertices[3];
-  ADEBUG << "right_top: " << right_top.x() << ", " << right_top.y();
+//  ADEBUG << "right_top: " << right_top.x() << ", " << right_top.y();
+
+//适配水平车位
+//  auto left_top = vertices[1];
+//  auto left_down = vertices[2];
+//  auto right_down = vertices[3];
+//  auto right_top = vertices[0];
+
 
   const auto &origin_point = frame->open_space_info().origin_point();
   ADEBUG << "origin_point: " << origin_point.x() << ", " << origin_point.y();
@@ -959,14 +1039,73 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
   right_down -= origin_point;
   right_down.SelfRotate(-origin_heading);
 
-//START ADD
-  if(start_collision_){
-    left_top.set_x(left_top.x() - 0.3);
-    left_down.set_x(left_down.x() - 0.3);
-    left_down.set_y(left_down.y() - 0.2);
-    right_down.set_y(right_down.y() - 0.2);
-    ADEBUG << "COLLISION:" << left_down.x() << " " << left_down.y();
+  //left_top.set_x(left_top.x() - 2);
+  //left_down.set_x(left_down.x() - 2);
+
+//解决压线不能泊出问题
+  if(frame->local_view().pad_msg->appmode() == 4 || frame->borrow_parking()){
+//    left_top.set_x(left_top.x() - 0.3);
+//    left_down.set_x(left_down.x() - 0.3);
+    double buff = 1.5;
+    double offset = std::fabs(vehicle_state_.x() - origin_point.x());
+    if(offset <= 1){
+      left_top.set_x(left_top.x() + offset - buff);
+      left_down.set_x(left_down.x() + offset - buff);
+    }else if(offset >= 1.6){
+      right_top.set_x(right_top.x() + offset + buff);
+      right_down.set_x(right_down.x() + offset + buff);
+    }
+    else{
+      double ego_length = vehicle_params_.length();
+      double ego_width = vehicle_params_.width();
+      double shift_distance =
+           ego_length / 2.0 - vehicle_params_.back_edge_to_center();
+      Box2d ego_box(
+         {vehicle_state_.x() + shift_distance * std::cos(vehicle_state_.heading()), vehicle_state_.y() + shift_distance * std::sin(vehicle_state_.heading())}, vehicle_state_.heading(), ego_length, ego_width);
+     // common::math::Vec2d ego_position(vehicle_state_.x(), vehicle_state_.y());
+     // Box2d ego_box(ego_position, vehicle_state_.heading(), ego_length, ego_width);
+      //偏左压角
+      if(origin_point.x() >= ego_box.min_x() && origin_point.x() <= ego_box.max_x()){
+        ADEBUG << "left ego is collision with the parking line";
+        double off_set = std::min(std::fabs(origin_point.x() - ego_box.max_x()), std::fabs(origin_point.x() - ego_box.min_x()));
+        left_top.set_x(left_top.x() - off_set - 0.5);
+        left_down.set_x(left_down.x() - off_set - 0.5);
+      }
+      else{
+        //偏右压角
+        common::math::Vec2d right_top_point(right_top.x(), right_top.y());
+        right_top_point.SelfRotate(origin_heading);
+        right_top_point += origin_point;
+        if(right_top_point.x() >= ego_box.min_x() && right_top_point.x() <= ego_box.max_x()){
+          ADEBUG << "left ego is collision with the parking line";
+          double off_set = std::min(std::fabs(right_top_point.x() - ego_box.max_x()), std::fabs(right_top_point.x() - ego_box.min_x()));
+          right_top.set_x(right_top.x() + off_set + 0.5);
+          right_down.set_x(right_down.x() + off_set + 0.5);
+        }
+      }
+    }
+    left_down.set_y(left_down.y() - 1);
+    right_down.set_y(right_down.y() - 1);
+   // ADEBUG << "COLLISION:" << left_down.x() << " " << left_down.y();
   }
+  //  left_down.set_y(left_down.y() - 1);
+  //  right_down.set_y(right_down.y() - 1);
+//  if(frame->local_view().pad_msg->appmode() == 4){
+////    left_top.set_x(left_top.x() - 0.3);
+////    left_down.set_x(left_down.x() - 0.3);
+  //  double buff = 1.5;
+  //  double offset = vehicle_state_.x() - origin_point.x();
+  //  if(offset <= 1){
+  //    left_top.set_x(left_top.x() + offset - buff);
+  //    left_down.set_x(left_down.x() + offset - buff);
+  //  }else if(offset >= 1.6){
+  //    right_top.set_x(right_top.x() + offset + buff);
+  //    right_down.set_x(right_down.x() + offset + buff);
+  //  }
+  //  left_down.set_y(left_down.y() - 1);
+  //  right_down.set_y(right_down.y() - 1);
+   // ADEBUG << "COLLISION:" << left_down.x() << " " << left_down.y();
+  //}
 
   const double center_line_s = (left_top_s + right_top_s) / 2.0;
   std::vector<Vec2d> left_lane_boundary;
@@ -1008,17 +1147,17 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
     // if average_l is lower than zero, the parking spot is on the right
     // lane boundary and assume that the lane half width is average_l
     ADEBUG << "average_l is less than 0 in OpenSpaceROI";
-    size_t point_size = right_lane_boundary.size();
-    for (size_t i = 0; i < point_size; i++) {
-      right_lane_boundary[i].SelfRotate(origin_heading);
-      right_lane_boundary[i] += origin_point;
-      right_lane_boundary[i] -= center_lane_boundary_right[i];
-      right_lane_boundary[i] /= right_lane_road_width[i];
-      right_lane_boundary[i] *= (-average_l);
-      right_lane_boundary[i] += center_lane_boundary_right[i];
-      right_lane_boundary[i] -= origin_point;
-      right_lane_boundary[i].SelfRotate(-origin_heading);
-    }
+//    size_t point_size = right_lane_boundary.size();
+//    for (size_t i = 0; i < point_size; i++) {
+//      right_lane_boundary[i].SelfRotate(origin_heading);
+//      right_lane_boundary[i] += origin_point;
+//      right_lane_boundary[i] -= center_lane_boundary_right[i];
+//      right_lane_boundary[i] /= right_lane_road_width[i];
+//      right_lane_boundary[i] *= (-average_l);
+//      right_lane_boundary[i] += center_lane_boundary_right[i];
+//      right_lane_boundary[i] -= origin_point;
+//      right_lane_boundary[i].SelfRotate(-origin_heading);
+//    }
 
     auto point_left_to_left_top_connor_s = std::lower_bound(
         center_lane_s_right.begin(), center_lane_s_right.end(), left_top_s);
@@ -1060,6 +1199,7 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
       std::vector<Vec2d> segment{right_lane_boundary[i],
                                  right_lane_boundary[i + 1]};
       roi_parking_boundary->push_back(segment);
+      ADEBUG << "right_segment x:" << right_lane_boundary[i].x() << " y:" << right_lane_boundary[i].y();
     }
 
     std::vector<Vec2d> left_stitching_segment{
@@ -1073,6 +1213,12 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
     roi_parking_boundary->push_back(down_parking_spot_segment);
     roi_parking_boundary->push_back(right_parking_spot_segment);
 
+    ADEBUG<< "left_top x:" << left_top.x() << " y:" << left_top.y();
+    ADEBUG<< "left_top x:" << left_down.x() << " y:" << left_down.y();
+    ADEBUG<< "left_top x:" << right_down.x() << " y:" << right_down.y();
+    ADEBUG<< "left_top x:" << right_top.x() << " y:" << right_top.y();
+
+
     std::vector<Vec2d> right_stitching_segment{
         right_top, right_lane_boundary[point_right_to_right_top_connor_index]};
     roi_parking_boundary->push_back(right_stitching_segment);
@@ -1083,6 +1229,7 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
       std::vector<Vec2d> segment{right_lane_boundary[i],
                                  right_lane_boundary[i + 1]};
       roi_parking_boundary->push_back(segment);
+      ADEBUG << "right_segment x:" << right_lane_boundary[i].x() << " y:" << right_lane_boundary[i].y();
     }
 
     size_t left_lane_boundary_last_index = left_lane_boundary.size() - 1;
@@ -1111,8 +1258,8 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
       left_lane_boundary[i] += center_lane_boundary_left[i];
       left_lane_boundary[i] -= origin_point;
       left_lane_boundary[i].SelfRotate(-origin_heading);
-      ADEBUG << "left_lane_boundary[" << i << "]: " << left_lane_boundary[i].x()
-             << ", " << left_lane_boundary[i].y();
+ //     ADEBUG << "left_lane_boundary[" << i << "]: " << left_lane_boundary[i].x()
+ //            << ", " << left_lane_boundary[i].y();
     }
 
     auto point_right_to_right_top_connor_s = std::lower_bound(
@@ -1483,12 +1630,26 @@ bool OpenSpaceRoiDecider::GetParkingSpot(Frame *const frame,
 //          << "Getlane failed at OpenSpaceRoiDecider::GetParkingSpotFromMap()";
 //      return false;
 //    }
-      for (auto& ref_line_info : *frame->mutable_reference_line_info()){
-        Vec2d vehicle_point(vehicle_state_.x(), vehicle_state_.y());
-        for (const auto& segment : ref_line_info.Lanes()) {
-          if(segment.lane->IsOnLane(vehicle_point)){
-            nearest_lane = hdmap_->GetLaneById(segment.lane->id());
-            break;
+      if(frame->local_view().pad_msg->appmode() == 4){
+        common::PointENU summon_point;
+        summon_point.set_x((frame->local_view().pad_msg->parkingspace_info().point_left_up().x()
+                            + frame->local_view().pad_msg->parkingspace_info().point_right_up().x())/2);
+        summon_point.set_y((frame->local_view().pad_msg->parkingspace_info().point_left_up().y()
+                            + frame->local_view().pad_msg->parkingspace_info().point_right_up().y())/2);
+        double summon_s = 0.0;
+        double summon_l = 0.0;
+        int statu = HDMapUtil::BaseMap().GetNearestLane(summon_point, &nearest_lane, &summon_s, &summon_l);
+        if(statu != 0){
+          ADEBUG << "Summon Find Nearest Lane Failed";
+        }
+      }else{
+        for (auto& ref_line_info : *frame->mutable_reference_line_info()){
+          Vec2d vehicle_point(vehicle_state_.x(), vehicle_state_.y());
+          for (const auto& segment : ref_line_info.Lanes()) {
+            if(segment.lane->IsOnLane(vehicle_point)){
+              nearest_lane = hdmap_->GetLaneById(segment.lane->id());
+              break;
+            }
           }
         }
       }
@@ -1613,7 +1774,7 @@ bool OpenSpaceRoiDecider::GetParkingSpot(Frame *const frame,
    Vec2d left_down;
    Vec2d right_down;
    Vec2d right_top;
-  if(frame->local_view().pad_msg->appmode() != 2){
+//  if(frame->local_view().pad_msg->appmode() != 2){
     left_top.set_x(frame->local_view().pad_msg->parkingspace_info().point_left_up().x());
     left_top.set_y(frame->local_view().pad_msg->parkingspace_info().point_left_up().y());
     left_down.set_x(frame->local_view().pad_msg->parkingspace_info().point_left_down().x());
@@ -1622,25 +1783,25 @@ bool OpenSpaceRoiDecider::GetParkingSpot(Frame *const frame,
     right_down.set_y(frame->local_view().pad_msg->parkingspace_info().point_right_down().y());
     right_top.set_x(frame->local_view().pad_msg->parkingspace_info().point_right_up().x());
     right_top.set_y(frame->local_view().pad_msg->parkingspace_info().point_right_up().y());
-  }else{
-    for(auto slot : frame->local_view().valid_slots->slotsum()){
-      if(target_parking_spot_id_ == slot.id_v().id()){
-        left_top.set_x(slot.polygon_v().point(0).x());
-        left_top.set_y(slot.polygon_v().point(0).y());
-        left_down.set_x(slot.polygon_v().point(1).x());
-        left_down.set_y(slot.polygon_v().point(1).y());
-        right_down.set_x(slot.polygon_v().point(2).x());
-        right_down.set_y(slot.polygon_v().point(2).y());
-        right_top.set_x(slot.polygon_v().point(3).x());
-        right_top.set_y(slot.polygon_v().point(3).y());
+//  }else{
+//    for(auto slot : frame->local_view().valid_slots->slotsum()){
+//      if(target_parking_spot_id_ == slot.id_v().id()){
+//        left_top.set_x(slot.polygon_v().point(0).x());
+//        left_top.set_y(slot.polygon_v().point(0).y());
+//        left_down.set_x(slot.polygon_v().point(1).x());
+//        left_down.set_y(slot.polygon_v().point(1).y());
+//        right_down.set_x(slot.polygon_v().point(2).x());
+//        right_down.set_y(slot.polygon_v().point(2).y());
+//        right_top.set_x(slot.polygon_v().point(3).x());
+//        right_top.set_y(slot.polygon_v().point(3).y());
         //left_top(slot.polygon_v().point(0).x(), slot.polygon_v().point(0).y());
         //left_down(slot.polygon_v().point(1).x(), slot.polygon_v().point(1).y());
         //right_down(slot.polygon_v().point(2).x(), slot.polygon_v().point(2).y());
         //right_top(slot.polygon_v().point(3).x(), slot.polygon_v().point(3).y());
-        break;
-      }
-    }
-  }
+//        break;
+//      }
+//    }
+//  }
 
 
   std::array<Vec2d, 4> parking_vertices{left_top, left_down, right_down,

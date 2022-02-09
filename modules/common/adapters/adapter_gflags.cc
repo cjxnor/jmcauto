@@ -52,6 +52,8 @@ DEFINE_string(vlp16_pointcloud_topic,
 DEFINE_string(prediction_topic, "/jmc_auto/prediction", "prediction topic name");
 DEFINE_string(perception_obstacle_topic, "/jmc_auto/perception/obstacles",
               "perception obstacle topic name");
+DEFINE_string(perception_roundview_obstacle_topic,"/jmc_auto/perception/roundview_obstacles",
+              "perception roundview obstacle topic name");
 DEFINE_string(drive_event_topic, "/jmc_auto/drive_event",
               "drive event topic name");
 DEFINE_string(traffic_light_detection_topic, "/jmc_auto/perception/traffic_light",
@@ -99,6 +101,8 @@ DEFINE_string(image_short_topic, "/jmc_auto/sensor/camera/traffic/image_short",
               "short camera image topic name");
 DEFINE_string(image_long_topic, "/jmc_auto/sensor/camera/traffic/image_long",
               "long camera image topic name");
+DEFINE_string(image_roundview_topic, "/jmc_auto/sensor/camera/roundview",
+              "roundview camera image topic name");
 DEFINE_string(gnss_rtk_obs_topic, "/jmc_auto/sensor/gnss/rtk_obs",
               "Gnss rtk observation topic name");
 DEFINE_string(gnss_rtk_eph_topic, "/jmc_auto/sensor/gnss/rtk_eph",

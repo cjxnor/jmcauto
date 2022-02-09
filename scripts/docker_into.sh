@@ -22,14 +22,19 @@ function local_volumes() {
              -v /etc/localtime:/etc/localtime:ro \
              -v /usr/src:/usr/src \
              -v /lib/modules:/lib/modules"
+    #if [ "${JMC_AUTO_VOLUME}" == "release" ]; then
+    #    volumes="-v $HOME/.cache/jmcauto_release/jmcauto:/jmcauto ${volumes}"
+    #else
+    #    volumes="-v $JMC_AUTO_ROOT_DIR:/jmcauto ${volumes}"
+    #fi
     if [ -e /home/gpu_jmc ]; then
         volumes="${volumes} -v /home/gpu_jmc:/home/gpu_jmc"
     fi
     if [ -e $HOME/$JMC_AUTO_VOLUME ]; then
         volumes="${volumes} -v $HOME/$JMC_AUTO_VOLUME:${DOCKER_HOME}/$JMC_AUTO_VOLUME"
     fi
-    if [ -e /data/home/$JMC_AUTO_VOLUME ]; then
-        volumes="${volumes} -v /data/home/$JMC_AUTO_VOLUME:${DOCKER_HOME}/$JMC_AUTO_VOLUME"
+    if [ -e ${HOME}/public/$JMC_AUTO_VOLUME ]; then
+        volumes="${volumes} -v ${HOME}/public/$JMC_AUTO_VOLUME:${DOCKER_HOME}/public/$JMC_AUTO_VOLUME"
     fi
     if [ -e $HOME/.Xauthority ]; then
         volumes="${volumes} -v $HOME/.Xauthority:${DOCKER_HOME}/.Xauthority \
@@ -57,8 +62,8 @@ function docker_start(){
     GRP=$(id -g -n)
     GRP_ID=$(id -g)
     LOCAL_HOST=`hostname`
-    DOCKER_HOME="/home/$JMC_AUTO_VOLUME"
-    if [ "$USER" == "root" ];then
+    DOCKER_HOME="$( cd "${HOME}/.." && pwd )/$JMC_AUTO_VOLUME"
+    if [ "$USER" == "root" ]; then
         DOCKER_HOME="/root"
     fi
     if [ ! -d "$HOME/.cache" ];then
@@ -88,6 +93,8 @@ function docker_start(){
         -e DOCKER_GRP=$JMC_AUTO_VOLUME \
         -e DOCKER_GRP_ID=$GRP_ID \
         -e DOCKER_IMG=${DOCKER_REPO}:latest \
+        -e DOCKER_HOME=${DOCKER_HOME} \
+        -e DOCKER_DV_PORTS=${DV_PORTS} \
         $(local_volumes) \
         --net host \
         -w /jmcauto \
@@ -122,7 +129,7 @@ function docker_into(){
     xhost +local:root 1>/dev/null 2>&1
     docker exec \
     	-u $JMC_AUTO_VOLUME \
-	-e DISPLAY=$display \
+	    -e DISPLAY=$display \
     	-it ${JMC_AUTO_VOLUME} \
     	/bin/bash
 #    if [ $? -ne 0 ];then
@@ -154,15 +161,20 @@ function docker_stop(){
 }
 
 USER_FILE="${JMC_AUTO_ROOT_DIR}/.USER_NAME"
+DV_FILE="${JMC_AUTO_ROOT_DIR}/.DREAMVIEW.txt"
 if [ ! -e ${USER_FILE} ]; then
     info "请输入用户名,用以区分docker镜像:"
     read user_name
     echo "$user_name" > $USER_FILE
-    echo "--dreamview_module_name=dreamview_$user_name" > ${JMC_AUTO_ROOT_DIR}/.DREAMVIEW.txt
+    echo "--dreamview_module_name=dreamview_$user_name" > $DV_FILE
+    dv_ports=`expr $(id -u) + 7889`
+    info "为您分配的DV端口号为:$dv_ports,请牢记"
+    echo "--server_ports=$dv_ports" >> $DV_FILE
     JMC_AUTO_VOLUME=$(cat $USER_FILE)
     docker_stop
 fi
 JMC_AUTO_VOLUME=$(cat $USER_FILE)
+DV_PORTS=$(sed -e '1d' -e 's/--server_ports\=//g' $DV_FILE)
 
 DOCKER_REPO=jmc/jmcauto
 ARCH=$(uname -m)

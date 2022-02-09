@@ -72,7 +72,8 @@ export default class Meters {
 
             if (world.autoDrivingCar.steeringPercentage !== undefined &&
                 !isNaN(world.autoDrivingCar.steeringPercentage)) {
-                this.steeringPercentage = Math.round(world.autoDrivingCar.steeringPercentage);
+                this.steeringPercentage = Math.round(world.autoDrivingCar.steeringPercentage
+                     / 482 * 100);
             }
 
             if (world.autoDrivingCar.steeringAngle !== undefined &&
@@ -85,7 +86,7 @@ export default class Meters {
                 this.drivingMode = toDrivingMode(world.autoDrivingCar.disengageType);
                 this.isAutoMode = isAutoMode(world.autoDrivingCar.disengageType);
             }
-            if (world.autoDrivingCar.disengageTypegear !== undefined) {//11111111111111111
+            if (world.autoDrivingCar.disengageTypegear !== undefined) {
                 this.gearLocation = toDrivingModegear(world.autoDrivingCar.disengageTypegear);
             }
             if (world.autoDrivingCar.currentSignal !== undefined) {

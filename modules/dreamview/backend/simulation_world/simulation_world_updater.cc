@@ -217,6 +217,9 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
         if(map_service_ -> CheckPointInParkingSpace(point, id, points)){
           //将状态发送给前端，绘制routing线
             response["status"] = 1;
+            end["x"] = (points[0].x() +  points[3].x()) / 2;
+            end["y"] = (points[0].y() +  points[3].y()) / 2;
+            response["end"] = end;
  //           response["parking_id"] = id;
             websocket_->SendData(conn, response.dump());
             pad.set_appmode(AppMode::PARKING);
@@ -465,12 +468,28 @@ bool SimulationWorldUpdater::ConstructRoutingRequest(
     return false;
   }
 
-  if (!map_service_->ConstructLaneWayPoint(end["x"], end["y"],
-                                          routing_request->add_waypoint(), flag_appmode)) {
+  if(flag_appmode == 1){
+    if (!map_service_->ConstructParkingLaneWayPoint(end["x"], end["y"],
+                                            routing_request, flag_appmode)) {
+      AERROR << "Failed to prepare a parking routing request:"
+            << " cannot locate end point on map.";
+      return false;
+    }
+  }
+  else if (!map_service_->ConstructLaneWayPoint(end["x"], end["y"],
+                                          routing_request->add_waypoint(), 0)) {
     AERROR << "Failed to prepare a routing request:"
           << " cannot locate end point on map.";
     return false;
   }
+
+
+//  if (!map_service_->ConstructLaneWayPoint(end["x"], end["y"],
+//                                          routing_request->add_waypoint(), flag_appmode)) {
+//    AERROR << "Failed to prepare a routing request:"
+//          << " cannot locate end point on map.";
+//    return false;
+//  }
 
   AINFO << "Constructed RoutingRequest to be sent:\n"
         << routing_request->DebugString();

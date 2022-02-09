@@ -41,8 +41,6 @@
 #include "modules/canbus/vehicle/cx75/protocol/ipm_leftline_0x278_278.h"
 #include "modules/canbus/vehicle/cx75/protocol/ipm_rightline_0x490_490.h"
 
-#include "modules/canbus/vehicle/cx75/protocol/debug_extended_mode_736.h"
-#include "modules/canbus/vehicle/cx75/protocol/debug_parkingtype_533.h"
 #include "sensor_msgs/Imu.h"
 
 
@@ -143,8 +141,7 @@ class Cx75Controller final : public VehicleController {
   Ipm0x245245* ipm_0x245_245_ = nullptr;
   Ipmleftline0x278278* ipm_leftline_0x278_278_ = nullptr;
   Ipmrightline0x490490* ipm_rightline_0x490_490_ = nullptr;
-  Debugextendedmode736* debug_extended_mode_736_ = nullptr;
-  Debugparkingtype533* debug_parkingtype_533_ = nullptr;
+
 
 
   Chassis chassis_;

@@ -17,9 +17,9 @@ pure_conf{
   ts:0.01
   lookahead: 1.5
   lookback: 3.5
-  parking_preview_window: 120
+  parking_preview_window: 95
   summon_preview_window: 10
-  driving_preview_window: 10
+  driving_preview_window: 75
 }
 pid_stantly_conf{
   ts:0.01
@@ -31,24 +31,16 @@ pid_stantly_conf{
     integrator_enable: false
     integrator_saturation_level: 0.3
     kp: 300
-    ki: 10
-    kd: 30
+    ki: 0.0
+    kd: 0.0
   }
- reverse_pid_conf{
-    integrator_enable: false
-    integrator_saturation_level: 0.3
-    kp: 1200
-    ki: 10
-    kd: 30
-  }
-
 }
 lat_controller_conf {
   ts: 0.01
   preview_window: 10
-  parking_preview_window: 155
+  parking_preview_window: 150
   summon_preview_window: 10
-  driving_preview_window: 20
+  driving_preview_window: 30
   cf: 155493.663
   cr: 155493.663
   mass_fl: 510
@@ -56,14 +48,14 @@ lat_controller_conf {
   mass_rl: 410
   mass_rr: 410
   eps: 0.01
-  matrix_q: 0.4
+  matrix_q: 0.6
   matrix_q: 0.0
-  matrix_q: 0.8
-  matrix_q: 0.0
-  reverse_matrix_q: 0.195
+  matrix_q: 1.2
+  matrix_q: 1.0
+  reverse_matrix_q: 0.4
   reverse_matrix_q: 0.0
-  reverse_matrix_q: 2.109
-  reverse_matrix_q: 2.2
+  reverse_matrix_q: 2.805
+  reverse_matrix_q: 2.5
   cutoff_freq: 10
   mean_filter_window_size: 15
   max_iteration:3000
@@ -248,7 +240,7 @@ lon_controller_conf {
   station_error_limit: 2.0
   preview_window: 20
   standstill_acceleration: -2.0
-  mean_filter_window_size : 1
+  mean_filter_window_size : 10
   station_pid_conf {
     integrator_enable: false
     integrator_saturation_level: 0.3

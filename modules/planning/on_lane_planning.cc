@@ -380,6 +380,25 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
   ptr_trajectory_pb->mutable_latency_stats()->set_init_frame_time_ms(
       Clock::NowInSeconds() - start_timestamp);
 
+//callback change current status
+//  auto* previous_frame = FrameHistory::Instance()->Latest();
+  if(local_view_.pad_msg->appmode() != control::NORMAL && previous_frame != nullptr){
+    if(previous_frame->pad_rerouting()){
+      frame_->set_pad_rerouting(true);
+    }
+    if(previous_frame->parking_out()){
+      frame_->set_parking_out(true);
+    }
+//    if(previous_frame->parking_start_collision()){
+//      frame_->set_parking_start_collision(true);
+//    }
+    //frame_->set_parking_callback(previous_frame->parking_callback());
+    //frame_->set_callback_rerouting(previous_frame->callback_rerouting());
+    newrouting = previous_frame->rerouting_status();
+  }
+
+
+
   if (!status.ok()) {
     AERROR << status.ToString();
     if(need_referenceline){
@@ -387,6 +406,8 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
       FillPlanningPb(start_timestamp, ptr_trajectory_pb);
       frame_->set_current_frame_planned_trajectory(*ptr_trajectory_pb);
       ADEBUG << "Not Referenceinfo so using last traj";
+      const uint32_t n = frame_->SequenceNum();
+      FrameHistory::Instance()->Add(n, std::move(frame_));
       return; 
     }
     if (FLAGS_publish_estop) {
@@ -417,21 +438,21 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
   }
 
 //callback change current status
-//  auto* previous_frame = FrameHistory::Instance()->Latest();
-  if(local_view_.pad_msg->appmode() != control::NORMAL && previous_frame != nullptr){
-    if(previous_frame->pad_rerouting()){
-      frame_->set_pad_rerouting(true);
-    }
-    if(previous_frame->parking_out()){
-      frame_->set_parking_out(true);
-    }
-    if(previous_frame->parking_start_collision()){
-      frame_->set_parking_start_collision(true);
-    }
-    //frame_->set_parking_callback(previous_frame->parking_callback());
-    //frame_->set_callback_rerouting(previous_frame->callback_rerouting());
-    newrouting = previous_frame->rerouting_status();
-  }
+////  auto* previous_frame = FrameHistory::Instance()->Latest();
+//  if(local_view_.pad_msg->appmode() != control::NORMAL && previous_frame != nullptr){
+//    if(previous_frame->pad_rerouting()){
+//      frame_->set_pad_rerouting(true);
+//    }
+//    if(previous_frame->parking_out()){
+//      frame_->set_parking_out(true);
+//    }
+////    if(previous_frame->parking_start_collision()){
+////      frame_->set_parking_start_collision(true);
+////    }
+//    //frame_->set_parking_callback(previous_frame->parking_callback());
+//    //frame_->set_callback_rerouting(previous_frame->callback_rerouting());
+//    newrouting = previous_frame->rerouting_status();
+//  }
   //ADEBUG << "local_view_.pad_msg->point().end().x():" << local_view_.pad_msg->point().end().x() << " "<< local_view_.pad_msg->point().end().y();
   if(util::IsDifferentPadMessage(*local_view_.pad_msg, last_padmsg_)){
     last_padmsg_ = *local_view_.pad_msg;
@@ -518,7 +539,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
   if (!status.ok()) {
     //解决泊出卡顿
 //    if(local_view_.pad_msg->appmode() == control::SUMMON_INPARKING && frame_->parking_out()){
-    if(summoning_){
+    if(summoning_ && previous_frame != nullptr){
       ptr_trajectory_pb->CopyFrom(previous_frame->current_frame_planned_trajectory());
       FillPlanningPb(start_timestamp, ptr_trajectory_pb);
       frame_->set_current_frame_planned_trajectory(*ptr_trajectory_pb);
@@ -527,8 +548,8 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
 //         ADEBUG << p.DebugString();
 //         }
 
-  //      const uint32_t num = frame_->SequenceNum();
-  //      FrameHistory::Instance()->Add(num, std::move(frame_));
+        const uint32_t num = frame_->SequenceNum();
+        FrameHistory::Instance()->Add(num, std::move(frame_));
       ADEBUG << "Mode Change";
       return;
     }
@@ -587,6 +608,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
     ptr_trajectory_pb->set_parking_status(frame_->parking_status());
     ADEBUG << "SEND STATUS:" << ptr_trajectory_pb->parking_status() << " " << frame_->parking_status();
   }else if(parking_status_send_count_ > 0){
+    //frame_->set_parking_destination(false);
     ptr_trajectory_pb->set_parking_status(frame_->parking_status());
     parking_status_send_count_--;
   }
@@ -702,6 +724,7 @@ Status OnLanePlanning::Plan(
     // enable start auto from open_space planner.
     if (VehicleStateProvider::instance()->vehicle_state().driving_mode() !=
         Chassis::DrivingMode::Chassis_DrivingMode_COMPLETE_AUTO_DRIVE) {
+      frame_->set_parking_destination(false);
       engage_advice->set_advice(EngageAdvice::READY_TO_ENGAGE);
       engage_advice->set_reason(
           "Ready to engage when staring with OPEN_SPACE_PLANNER");
@@ -710,10 +733,17 @@ Status OnLanePlanning::Plan(
       engage_advice->set_reason("Keep engage while in parking");
     }
     // TODO(QiL): refine the export decision in open space info
-    ptr_trajectory_pb->mutable_decision()
-        ->mutable_main_decision()
-        ->mutable_parking()
-        ->set_status(MainParking::IN_PARKING);
+    if(frame_->borrow_parking()){
+            ptr_trajectory_pb->mutable_decision()
+          ->mutable_main_decision()
+          ->mutable_parking()
+          ->set_status(MainParking::ONE_PARKING);
+    }else{
+      ptr_trajectory_pb->mutable_decision()
+          ->mutable_main_decision()
+          ->mutable_parking()
+          ->set_status(MainParking::IN_PARKING);
+    }
 
     if(local_view_.pad_msg->appmode() == control::SUMMON_INPARKING){
       ptr_trajectory_pb->mutable_decision()
@@ -731,6 +761,10 @@ Status OnLanePlanning::Plan(
       ExportOpenSpaceChart(ptr_trajectory_pb->debug(), *ptr_trajectory_pb,
                            ptr_debug);
     }
+//    if(status != Status::OK() && local_view_.pad_msg->appmode() == control::SUMMON_INPARKING){
+//      const uint32_t num = frame_->SequenceNum();
+//      FrameHistory::Instance()->Add(num, std::move(frame_));
+//    }
   } else {
     const auto* best_ref_info = frame_->FindDriveReferenceLineInfo();
     const auto* target_ref_info = frame_->FindTargetReferenceLineInfo();
@@ -742,6 +776,11 @@ Status OnLanePlanning::Plan(
       }
       return Status(ErrorCode::PLANNING_ERROR, msg);
     }
+
+    //if((best_ref_info->trajectory_type() != ADCTrajectory::NORMAL) && local_view_.pad_msg->appmode() == control::SUMMON_INPARKING){
+    //  ADEBUG << "泊出等待正常轨迹生成"; 
+    //  summoning_ = true;
+   //` }
 
     //行车轨迹正常,泊出部分完成
     if(summoning_ && (best_ref_info->trajectory_type() == ADCTrajectory::NORMAL)){

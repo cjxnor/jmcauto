@@ -134,6 +134,38 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
      Eigen::MatrixXd n_warm_u;
      Eigen::MatrixXd dual_l_result_d;
      Eigen::MatrixXd dual_n_result_d;
+
+    //计算离车最近的点
+//    common::math::Vec2d init_point(trajectory_stitching_point.path_point().x(), trajectory_stitching_point.path_point().y());
+//    ADEBUG << "trajectory_stitching_point.x():" << trajectory_stitching_point.path_point().x() << " trajectory_stitching_point.y:" << trajectory_stitching_point.path_point().y();
+//    double dist_sqr_min = std::numeric_limits<double>::max();
+//    size_t index_min = 0;
+//    auto&  current_trajectories = partition_trajectories_[current_indix];
+//    for (size_t i = 0; i < current_trajectories.x.size(); ++i) {
+//      const common::math::Vec2d curr_point(current_trajectories.x[i],
+//                                         current_trajectories.y[i]);
+//      const double dist_sqr = curr_point.DistanceSquareTo(init_point);
+//      if (dist_sqr < dist_sqr_min + 0.01) {
+//        dist_sqr_min = dist_sqr;
+//        index_min = i;
+//      }
+//    }
+//    current_trajectories.x.erase(current_trajectories.x.begin(), current_trajectories.x.begin() + index_min);
+//    current_trajectories.y.erase(current_trajectories.y.begin(), current_trajectories.y.begin() + index_min);
+//    current_trajectories.phi.erase(current_trajectories.phi.begin(), current_trajectories.phi.begin() + index_min);
+//    current_trajectories.v.erase(current_trajectories.v.begin(), current_trajectories.v.begin() + index_min);
+//    current_trajectories.a.erase(current_trajectories.a.begin(), current_trajectories.a.begin() + index_min);
+//    current_trajectories.steer.erase(current_trajectories.steer.begin(), current_trajectories.steer.begin() + index_min);
+//    current_trajectories.accumulated_s.erase(current_trajectories.accumulated_s.begin(), current_trajectories.accumulated_s.begin() + index_min);
+//    current_trajectories.x[0] = trajectory_stitching_point.path_point().x();
+//    current_trajectories.y[0] = trajectory_stitching_point.path_point().y();
+//    current_trajectories.phi[0] = trajectory_stitching_point.path_point().theta();
+//    current_trajectories.v[0] = trajectory_stitching_point.v();
+//    current_trajectories.a[0] = trajectory_stitching_point.a();
+//    current_trajectories.steer[0] = trajectory_stitching_point.steer();
+//    current_trajectories.accumulated_s[0] = 0;
+
+
      LoadHybridAstarResultInEigen(&partition_trajectories_[current_indix], &xW, &uW);
 
 //     const double init_steer = trajectory_stitching_point.steer();
@@ -217,13 +249,13 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
   if (warm_start_->Plan(init_x, init_y, init_phi, end_pose[0], end_pose[1],
                         end_pose[2], XYbounds, obstacles_vertices_vec, mode,
                         &result)) {
-    start_node_collision_ = false;
+//    start_node_collision_ = false;
     ADEBUG << "State warm start problem solved successfully!";
   } else {
     ADEBUG << "State warm start problem failed to solve";
-    if(warm_start_->IsStartNodeCollision()){
-      start_node_collision_ = true;
-    }
+//    if(warm_start_->IsStartNodeCollision()){
+//      start_node_collision_ = true;
+//    }
     return Status(ErrorCode::PLANNING_ERROR,
                   "State warm start problem failed to solve");
   }

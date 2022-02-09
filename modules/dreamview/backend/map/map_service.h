@@ -94,6 +94,9 @@ class MapService {
   // Reload map from current FLAGS_map_dir.
   bool ReloadMap(bool force_reload);
 
+  bool ConstructParkingLaneWayPoint(const double x, const double y,
+                             jmc_auto::routing::RoutingRequest *routing_request, const short int flag_appmode) const;
+
   size_t CalculateMapHash(const MapElementIds &ids) const;
 
  private:

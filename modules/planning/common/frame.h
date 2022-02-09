@@ -123,6 +123,8 @@ class Frame {
   
   bool PadRerouting();
 
+  bool FindParkingRerouting();
+
   const common::VehicleState &vehicle_state() const;
 
   static void AlignPredictionTime(
@@ -182,13 +184,21 @@ class Frame {
 
   void set_rerouting_status(bool type){ rerouting_status_ = type; }
 
+  const bool borrow_parking() const { return borrow_parking_; }
+
+  void set_borrow_parking(bool type){ borrow_parking_ = type; }
+
   const ParkingStatus parking_status() const { return parking_status_; }
 
   void set_parking_status(ParkingStatus type){ parking_status_ = type; }
 
-  const bool parking_start_collision() const { return parking_start_collision_; }
+//  const bool parking_start_collision() const { return parking_start_collision_; }
 
-  void set_parking_start_collision(bool type){ parking_start_collision_ = type; }
+//  void set_parking_start_collision(bool type){ parking_start_collision_ = type; }
+
+  const bool find_parking_rerouting() const { return find_parking_rerouting_; }
+
+  void set_find_parking_rerouting(bool type){ find_parking_rerouting_ = type; }
 
   /**
    * @brief Adjust reference line priority according to actual road conditions
@@ -214,6 +224,10 @@ class Frame {
   std::list<ReferenceLineInfo>* mutable_reference_line_infos() {
     return &reference_line_info_;
   }
+
+  void AddWayPoint(unsigned int index, const std::vector<std::string> &vec, routing::RoutingRequest &req);
+  bool IsSuccessorLaneInSequence(const hdmap::LaneInfoConstPtr &lane, const std::vector<std::string> &vec, unsigned int &next_lane_index);
+  void AddWayPointByStringId(std::string lane_id, routing::LaneWaypoint *way_point);
 
  private:
   common::Status InitFrameData();
@@ -259,7 +273,9 @@ class Frame {
   bool parking_out_ = false;
   bool rerouting_status_ = false;
   bool pad_rerouting_ = false;
-  bool parking_start_collision_ = false;
+  bool borrow_parking_ = false; //借道泊入
+//  bool parking_start_collision_ = false;
+  bool find_parking_rerouting_ = false;
   std::pair<int, bool> current_partitioned_;
   ParkingStatus parking_status_;
   

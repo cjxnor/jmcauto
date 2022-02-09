@@ -24,7 +24,7 @@ source "${DIR}/jmc_auto_base.sh"
 
 function start() {
     # Setup supervisord.
-    if [ "$HOSTNAME" == "in_release_docker" ]; then
+    if [ "$USER" == "release" ]; then
         supervisord -c /jmcauto/modules/tools/supervisord/release.conf >& /tmp/supervisord.start.log
         echo "Started supervisord with release conf"
     else
@@ -42,7 +42,7 @@ function start() {
     supervisorctl start dreamview
     supervisorctl status dreamview | grep RUNNING > /dev/null
     if [ $? -eq 0 ]; then
-        echo "Dreamview is running at http://localhost:8889"
+        echo "Dreamview is running at http://localhost:${DOCKER_DV_PORTS}"
     fi
 }
 

@@ -24,6 +24,7 @@
 #include "modules/perception/obstacle/base/object.h"
 #include "modules/perception/obstacle/onboard/async_fusion_subnode.h"
 #include "modules/perception/obstacle/onboard/camera_process_subnode.h"
+#include "modules/perception/obstacle/onboard/roundview_camera_subnode.h"
 #include "modules/perception/obstacle/onboard/camera_shared_data.h"
 #include "modules/perception/obstacle/onboard/cipv_subnode.h"
 #include "modules/perception/obstacle/onboard/fusion_shared_data.h"
@@ -38,6 +39,7 @@
 #include "modules/perception/obstacle/onboard/ultrasonic_obstacle_subnode.h"
 #include "modules/perception/traffic_light/onboard/tl_preprocessor_subnode.h"
 #include "modules/perception/traffic_light/onboard/tl_proc_subnode.h"
+#include "modules/perception/slot_check/slotdet_process_subnode.h"
 #include "modules/perception/slot_check/slotcheck_process_subnode.h"
 
 namespace jmc_auto {
@@ -82,15 +84,16 @@ void Perception::RegistAllOnboardClass() {
   RegisterFactoryLidar16ProcessSubnode();
   RegisterFactoryRadarProcessSubnode();
   RegisterFactoryCameraProcessSubnode();
+  RegisterFactoryRoundviewCameraSubnode();
 //  RegisterFactoryCIPVSubnode();
 //  RegisterFactoryLanePostProcessingSubnode();
   RegisterFactoryAsyncFusionSubnode();
   RegisterFactoryFusionSubnode();
   RegisterFactoryMotionService();
   RegisterFactoryUltrasonicObstacleSubnode();
-  lowcostvisualizer::RegisterFactoryVisualizationSubnode();
-
+  RegisterFactorySlotDetProcessSubnode();
   RegisterFactorySlotCheckProcessSubnode();
+  lowcostvisualizer::RegisterFactoryVisualizationSubnode();
 //  traffic_light::RegisterFactoryTLPreprocessorSubnode();
 //  traffic_light::RegisterFactoryTLProcSubnode();
 }

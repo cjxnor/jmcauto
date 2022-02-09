@@ -301,6 +301,9 @@ Status OpenSpaceTrajectoryProvider::Process() {
       LoadResult(trajectory_data);
       return status;
     } else {
+//      if(open_space_trajectory_optimizer_->IsStartNodeCollison()){
+//        frame_->set_parking_start_collision(true);
+//      }
       LoadResult(trajectory_data);
       return status;
     }
@@ -332,9 +335,9 @@ void OpenSpaceTrajectoryProvider::GenerateTrajectoryThread() {
           std::lock_guard<std::mutex> lock(open_space_mutex_);
           trajectory_skipped_.store(true);
         } else {
-          if(open_space_trajectory_optimizer_->IsStartNodeCollison()){
-            frame_->set_parking_start_collision(true);
-          }
+//          if(open_space_trajectory_optimizer_->IsStartNodeCollison()){
+//            frame_->set_parking_start_collision(true);
+//          }
           std::lock_guard<std::mutex> lock(open_space_mutex_);
           trajectory_error_.store(true);
         }

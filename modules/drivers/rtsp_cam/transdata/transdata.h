@@ -1,0 +1,51 @@
+#ifndef VERSION1_0_TRANSDATA_H
+#define VERSION1_0_TRANSDATA_H
+
+#include <iostream>
+#include <thread>
+#include <mutex>
+extern "C"
+{
+#include <libavcodec/avcodec.h>
+#include <libavformat/avformat.h>
+#include <libswscale/swscale.h>
+#include <libavutil/pixdesc.h>
+#include <libavutil/hwcontext.h>
+#include <libavutil/opt.h>
+#include <libavutil/avassert.h>
+#include <libavutil/imgutils.h>
+};
+#include "opencv2/core/core.hpp"
+#include <opencv2/opencv.hpp>
+
+using namespace std;
+using namespace cv;
+
+class Transdata
+{
+public:
+    Transdata();
+    ~Transdata();
+    void AVFrame2Img(AVFrame *pFrame, cv::Mat& img);
+    void Yuv420p2Rgb32(const uchar *yuvBuffer_in, const uchar *rgbBuffer_out, int width, int height);
+    AVFormatContext *ifmt_ctx = NULL;
+    AVPacket pkt;
+    AVFrame *pframe = NULL;
+    int ret, i;
+    int videoindex=-1;
+    AVCodecContext  *pCodecCtx;
+    AVCodec         *pCodec;
+    const AVBitStreamFilter *buffersrc  =  NULL;
+    AVBSFContext *bsf_ctx;
+    AVCodecParameters *codecpar = NULL;
+    //const char *in_filename = "rtsp://10.89.130.240/1080.264";
+    const char *in_filename = "rtsp://192.168.10.92:554/live";
+    const char *out_filename_v = "test1.h264";				//Output file URL
+
+    cv::Mat image_test;
+    mutex   mImage_buf;
+    int Transdata_init();
+    int Transdata_Recdata();
+    int Transdata_free();
+};
+#endif //VERSION1_0_TRANSDATA_H

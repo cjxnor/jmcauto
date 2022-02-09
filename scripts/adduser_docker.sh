@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
-
 addgroup --gid "$DOCKER_GRP_ID" "$DOCKER_GRP"
-adduser --disabled-password --force-badname --gecos '' "$DOCKER_USER" \
+adduser --home "${DOCKER_HOME}" --shell "/bin/bash" --no-create-home \
+    --disabled-password --force-badname --gecos '' "$DOCKER_USER" \
     --uid "$DOCKER_USER_ID" --gid "$DOCKER_GRP_ID" 2>/dev/null
 usermod -aG sudo "$DOCKER_USER"
 echo '%sudo ALL=(ALL) NOPASSWD:ALL' >> /etc/sudoers
-cp -r /etc/skel/. /home/${DOCKER_USER}/
-sed -i 's/u@\\h/u@in_docker/' /home/${DOCKER_USER}/.bashrc
-echo 'if [ -e "/jmcauto/scripts/jmc_auto_base.sh" ]; then source /jmcauto/scripts/jmc_auto_base.sh; fi' >> "/home/${DOCKER_USER}/.bashrc"
-echo "ulimit -c unlimited" >> /home/${DOCKER_USER}/.bashrc
-echo "ok \"Hooorrrrray!\"" >> /home/${DOCKER_USER}/.bashrc
-echo "ok \"You are in docker now!\"" >> /home/${DOCKER_USER}/.bashrc
+cp -r /etc/skel/. ${DOCKER_HOME}/
+sed -i 's/u@\\h/u@in_docker/' ${DOCKER_HOME}/.bashrc
+echo 'if [ -e "/jmcauto/scripts/jmc_auto_base.sh" ]; then source /jmcauto/scripts/jmc_auto_base.sh; fi' >> "${DOCKER_HOME}/.bashrc"
+echo "ulimit -c unlimited" >> ${DOCKER_HOME}/.bashrc
+echo "ok \"Hooorrrrray!\"" >> ${DOCKER_HOME}/.bashrc
+echo "ok \"You are in docker now!\"" >> ${DOCKER_HOME}/.bashrc
 
-chown -R ${DOCKER_USER}:${DOCKER_GRP} "/home/${DOCKER_USER}"
+chown ${DOCKER_USER}:${DOCKER_GRP} "${DOCKER_HOME}"
 
 # setup GPS device
 if [ -e /dev/novatel0 ]; then

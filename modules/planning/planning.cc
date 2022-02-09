@@ -327,10 +327,40 @@ void Planning::CheckParkingSpace(){
   if(pad_msg_.appmode() == control::PARKING || pad_msg_.appmode() == control::SUMMON_INPARKING){
     local_view_.parkingspace_id = pad_msg_.parkingspace_info().id();
     ADEBUG << "APPMODE: " << pad_msg_.appmode() << " parking_ID: " << pad_msg_.parkingspace_info().id();
-    NOID_parking_id_ = false;
+    parking_position_ = -1;
+//    NOID_parking_id_ = false;
   }
   else if(pad_msg_.appmode() == control::PARKING_NOID && valid_slots_.slotsum_size() > 0){
-    bool update_parking = true;
+//    bool update_parking = true;
+   for(auto slot : valid_slots_.slotsum()){
+//     std::string parking_id = slot.id_v().id();
+     if(std::abs(parking_position_ - slot.polygon_v().point(0).x()) < 1){
+       double distance = ((slot.polygon_v().point(0).x() - localization_.pose().position().x())*(slot.polygon_v().point(0).x() - localization_.pose().position().x()))
+                       + ((slot.polygon_v().point(0).y() - localization_.pose().position().y())*(slot.polygon_v().point(0).y() - localization_.pose().position().y()));
+       ADEBUG << "PARKINGNOID Distance:" << distance;
+       if(distance > 60){
+         parking_position_ = -1;
+         break;
+       }
+      //  update_parking = false;
+      //  break;
+       local_view_.parkingspace_id = slot.id_v().id();
+       local_view_.pad_msg->mutable_parkingspace_info()->mutable_point_left_up()->set_x(slot.polygon_v().point(0).x());
+       local_view_.pad_msg->mutable_parkingspace_info()->mutable_point_left_up()->set_y(slot.polygon_v().point(0).y());
+       local_view_.pad_msg->mutable_parkingspace_info()->mutable_point_left_down()->set_x(slot.polygon_v().point(1).x());
+       local_view_.pad_msg->mutable_parkingspace_info()->mutable_point_left_down()->set_y(slot.polygon_v().point(1).y());
+       local_view_.pad_msg->mutable_parkingspace_info()->mutable_point_right_down()->set_x(slot.polygon_v().point(2).x());
+       local_view_.pad_msg->mutable_parkingspace_info()->mutable_point_right_down()->set_y(slot.polygon_v().point(2).y());
+       local_view_.pad_msg->mutable_parkingspace_info()->mutable_point_right_up()->set_x(slot.polygon_v().point(3).x());
+       local_view_.pad_msg->mutable_parkingspace_info()->mutable_point_right_up()->set_y(slot.polygon_v().point(3).y());
+      // local_view_.pad_msg->mutable_parkingspace_info()->mutable_point_left_up()->set_x(slot.polygon_v().point(0).x());
+      // local_view_.pad_msg->mutable_parkingspace_info()->set_allocated_point_left_up(slot.polygon_v().point(0));
+      // local_view_.pad_msg->mutable_parkingspace_info()->set_allocated_point_left_down(slot.polygon_v().point(1));
+      // local_view_.pad_msg->mutable_parkingspace_info()->set_allocated_point_right_down(slot.polygon_v().point(2));
+      // local_view_.pad_msg->mutable_parkingspace_info()->set_allocated_point_right_up(slot.polygon_v().point(3));
+       break;
+     }
+   }
 //    for(auto slot : valid_slots_.slotsum()){
     //  std::string parking_id = slot.id_v().id();
 //      if(parking_id_.id() == slot.id_v().id()){
@@ -349,37 +379,52 @@ void Planning::CheckParkingSpace(){
 //        break;
 //      }
 //    }
-    if(!NOID_parking_id_){
+    if(parking_position_ < 0){
       auto size = valid_slots_.slotsum_size();
-      auto Slot = valid_slots_.slotsum(size - 1);
+      ADEBUG << "parking_space nums:" << size;
+      auto Slot = valid_slots_.slotsum(0);
       double distance = ((Slot.polygon_v().point(0).x() - localization_.pose().position().x())*(Slot.polygon_v().point(0).x() - localization_.pose().position().x()))
                         + ((Slot.polygon_v().point(0).y() - localization_.pose().position().y())*(Slot.polygon_v().point(0).y() - localization_.pose().position().y()));
       ADEBUG << "PARKING Distance:" << distance;
-      if(distance < 40){
+      ADEBUG << "Id: " << Slot.id_v().id();
+      if(distance <= 60){
         //滤除弯道车位
-        const hdmap::HDMap* hdmap = hdmap::HDMapUtil::BaseMapPtr();
-        char *data_ptr;
-        char *temp;
-        std::vector<std::string> road_id;
-        data_ptr = (char*)Slot.id_v().id().c_str();
-        const char * split = "_";
-        temp = strtok(data_ptr, split);
-        while (temp != NULL)
-        {
-          road_id.push_back(temp);
-          temp = strtok(NULL,split);
-        }
-        hdmap::Id id;
-        id.set_id(road_id[1]);
-        auto target_parking_road_ptr = hdmap->GetRoadById(id);
-        if(target_parking_road_ptr != nullptr && target_parking_road_ptr->sections()[0].lane_id_size() == 1){
-          ADEBUG << "The Parking on the turn lane";
-          local_view_.parkingspace_id = "";
-          return;
-        }
+       // const hdmap::HDMap* hdmap = hdmap::HDMapUtil::BaseMapPtr();
+       // char *data_ptr;
+       // char *temp;
+       // std::vector<std::string> road_id;
+       // data_ptr = (char*)Slot.id_v().id().c_str();
+       // const char * split = "_";
+       // temp = strtok(data_ptr, split);
+       // while (temp != NULL)
+       // {
+       //   road_id.push_back(temp);
+       //   temp = strtok(NULL,split);
+       //}
+       // hdmap::Id id;
+       // id.set_id(road_id[1]);
+       // auto target_parking_road_ptr = hdmap->GetRoadById(id);
+       // if(target_parking_road_ptr != nullptr && target_parking_road_ptr->sections()[0].lane_id_size() == 1){
+       //   ADEBUG << "The Parking on the turn lane";
+       //   local_view_.parkingspace_id = "";
+       //   return;
+       // }
         ADEBUG << "NOID Parking Id: " << Slot.id_v().id();
         local_view_.parkingspace_id = Slot.id_v().id();
-        NOID_parking_id_ = true;
+        parking_position_ = Slot.polygon_v().point(0).x();
+       local_view_.pad_msg->mutable_parkingspace_info()->mutable_point_left_up()->set_x(Slot.polygon_v().point(0).x());
+       local_view_.pad_msg->mutable_parkingspace_info()->mutable_point_left_up()->set_y(Slot.polygon_v().point(0).y());
+       local_view_.pad_msg->mutable_parkingspace_info()->mutable_point_left_down()->set_x(Slot.polygon_v().point(1).x());
+       local_view_.pad_msg->mutable_parkingspace_info()->mutable_point_left_down()->set_y(Slot.polygon_v().point(1).y());
+       local_view_.pad_msg->mutable_parkingspace_info()->mutable_point_right_down()->set_x(Slot.polygon_v().point(2).x());
+       local_view_.pad_msg->mutable_parkingspace_info()->mutable_point_right_down()->set_y(Slot.polygon_v().point(2).y());
+       local_view_.pad_msg->mutable_parkingspace_info()->mutable_point_right_up()->set_x(Slot.polygon_v().point(3).x());
+       local_view_.pad_msg->mutable_parkingspace_info()->mutable_point_right_up()->set_y(Slot.polygon_v().point(3).y());
+
+       // local_view_.pad_msg->mutable_parkingspace_info()->set_allocated_point_left_up(Slot.polygon_v().point(0));
+       // local_view_.pad_msg->mutable_parkingspace_info()->set_allocated_point_left_down(Slot.polygon_v().point(1));
+       // local_view_.pad_msg->mutable_parkingspace_info()->set_allocated_point_right_down(Slot.polygon_v().point(2));
+       // local_view_.pad_msg->mutable_parkingspace_info()->set_allocated_point_right_up(Slot.polygon_v().point(3));
       }
 //      else{
 //        NOID_parking_id_ = false;
@@ -394,6 +439,7 @@ void Planning::CheckParkingSpace(){
     }
   }else{
     local_view_.parkingspace_id = "";
+    parking_position_ = -1;
   //  NOID_parking_id_ = false;
   }
 

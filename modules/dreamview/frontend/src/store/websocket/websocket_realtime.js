@@ -77,16 +77,17 @@ export default class RosWebSocketEndpoint {
                     break;
                 case "SimWorldUpdate":
                     this.checkMessage(message);
-                    console.log("the now status is: ");
-                    console.log(message.parkingStatus);
-                    console.log("ggggg");
+                    //console.log("转向角百分比：",  message.autoDrivingCar.steeringPercentage);
+                   // console.log("the now status is: ");
+                   // console.log(message.parkingStatus);
+                   // console.log("ggggg");
 
                     if (message.parkingStatus === "SUCCEED"
                     && message.parkingStatus !== this.preStatus) {
-                        console.log("message.parkingStatus !== preStatus is: ");
-                        console.log(!message.parkingStatus === this.preStatus);
-                        console.log(typeof(this.preStatus));
-                        console.log(typeof(message.parkingStatus));
+                     //   console.log("message.parkingStatus !== preStatus is: ");
+                      //  console.log(!message.parkingStatus === this.preStatus);
+                       // console.log(typeof(this.preStatus));
+                       // console.log(typeof(message.parkingStatus));
                         this.changeDrivingMode("COMPLETE_MANUAL");
                         console.log("Willing to change to manual");
                         alert("MISSION COMPLETED!");
@@ -99,10 +100,26 @@ export default class RosWebSocketEndpoint {
                     }
 
                     this.preStatus = message.parkingStatus;
-                    console.log("the preStatus is: ");
-                    console.log(this.preStatus);
-                    console.log(typeof(this.preStatus));
-                    console.log(typeof(message.parkingStatus));
+                   // console.log("the preStatus is: ");
+                   // console.log(this.preStatus);
+                   // console.log(typeof(this.preStatus));
+                   // console.log(typeof(message.parkingStatus));
+
+
+                    if (message.parkingStatus === "SUCCEED"
+                    && message.parkingStatus !== this.preStatus) {
+                        this.changeDrivingMode("COMPLETE_MANUAL");
+                        console.log("Willing to change to manual");
+                        alert("MISSION COMPLETED!");
+                    }
+                    else if (message.parkingStatus === "FAILED"
+                    && message.parkingStatus !== this.preStatus) {
+                        this.changeDrivingMode("COMPLETE_MANUAL");
+                        console.log("Willing to change to manual");
+                        alert("MISSION FAILED");
+                    }
+
+                    this.preStatus = message.parkingStatus;
 
 
                     const updateCoordination = (this.currentMode !== STORE.hmi.currentMode);

@@ -40,6 +40,7 @@ class Rerouting : public TrafficRule {
  private:
   bool ChangeLaneFailRerouting();
   bool PadRerouting();
+  bool FindParkingRerouting();
 
   ReferenceLineInfo* reference_line_info_ = nullptr;
   Frame* frame_ = nullptr;

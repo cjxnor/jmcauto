@@ -40,6 +40,21 @@ git pull #拉取远程服务器上的更新，有冲突的文件部分需要手�
 git add <代码文件夹> <或者文件> ... #多个文件夹或文件之间以空格分开
 git commit -a #添加注释和版本号
 ```
+### git pull原理
+
+`git pull`这个命令其实相当于`git fetch + git merge`，先获取服务器上的数据，然后将数据合并
+
+#### git fetch
+
+从远程服务器拉取最新内容，将保存在git仓库中的origin/<分支名>中
+
+#### git merge
+
+在merge的时候，git会比对同一个文件的base版本、合并用版本和被合并版本，相对于base版本有改动的文件会保留，如果合并版本和被合并版本都比较与base版本有改动，就需要手动解决冲突，git会在文件中将冲突行标注出来。
+
+- base版本并非基于时间戳查找，而是寻找合并版本与被合并版本的公共源头版本
+- git rebase变基命令：将当前分支的新提交放在被变基的分支的提交之后，并创建新提交来替代之前的提交，好处是可以保持分支的线性，坏处是用得不当会影响其他人员的提交
+
 ## 切换分支或者某分支中的文件
 
 - 若要切换到某分支，在保证`git status`中当前分支为干净的分支时，直接输入`git checkout <分支名/commit代号>`切换分支
@@ -70,6 +85,36 @@ git commit -a #添加注释和版本号
 git push --set-upstream origin <分支名> #请勿push master分支
 #执行一次上方指令后,以后再上传代码不需要输入--set-upstream
 #远程拉取下来的分支可直接git push
+```
+
+## 删除历史提交的文件
+
+谨慎操作，最好联系管理员执行下列步骤
+
+- 删除文件：`git log --pretty=oneline --branches -- <文件名>`
+
+- 删除文件的历史记录：`git filter-branch --force --index-filter 'git rm -rf --cached --ignore-unmatch <文件名>' --prune-empty --tag-name-filter cat -- --all`
+
+- 清楚缓存：
+
+  ```shell
+  rm -rf .git/refs/original/
+  git reflog expire --expire=now --all
+  git gc --prune=now
+  git gc --aggressive --prune=now
+  git push origin master
+  ```
+
+- 清楚远程仓库缓存：`git remote prune origin`
+
+### 删除之后的操作：
+
+需在每一个对应的Git仓库下执行下列操作以强制覆盖本地提交：
+
+```shell
+#保证当前分支状态为干净的分支，有未提交的修改请手动备份到其他目录
+git pull -f
+git reset --hard origin/<对应的分支名>
 ```
 
 # 工控机及环境配置步骤见[漫游指南](./漫游指南.md)

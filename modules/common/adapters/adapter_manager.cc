@@ -92,6 +92,9 @@ void AdapterManager::Init(const AdapterManagerConfig &configs) {
       case AdapterConfig::PERCEPTION_OBSTACLES:
         EnablePerceptionObstacles(FLAGS_perception_obstacle_topic, config);
         break;
+      case AdapterConfig::PERCEPTION_ROUNDVIEW_OBSTACLES:
+        EnablePerceptionRoundviewObstacles(FLAGS_perception_roundview_obstacle_topic, config);
+        break;
       case AdapterConfig::PERCEPTION_LANE_MASK:
         EnablePerceptionLaneMask(FLAGS_perception_lane_mask_segmentation_topic,
                                  config);
@@ -177,6 +180,9 @@ void AdapterManager::Init(const AdapterManagerConfig &configs) {
         break;
       case AdapterConfig::IMAGE_LONG:
         EnableImageLong(FLAGS_image_long_topic, config);
+        break;
+      case AdapterConfig::IMAGE_ROUNDVIEW:
+        EnableImageRoundview(FLAGS_image_roundview_topic, config);
         break;
       case AdapterConfig::DRIVE_EVENT:
         EnableDriveEvent(FLAGS_drive_event_topic, config);

@@ -119,7 +119,7 @@ bool Frame::PadRerouting() {
     return false;
   }
   if(lane->lane().turn() != 1){
-    return true;
+    return false;
   }
   request.clear_waypoint();
   auto *start_point = request.add_waypoint();
@@ -167,6 +167,277 @@ bool Frame::PadRerouting() {
   //monitor_logger_buffer_.INFO("Planning send Rerouting request");
   return true;
 }
+
+//callback FindParking rerouting
+bool Frame::FindParkingRerouting() {
+  // if (FLAGS_use_navigation_mode) {
+  //   AERROR << "Rerouting not supported in navigation mode";
+  //   return false;
+  // }
+/*
+  if (local_view_.routing == nullptr) {
+    AERROR << "No previous routing available";
+    return false;
+  }
+  if (!hdmap_) {
+    AERROR << "Invalid HD Map.";
+    return false;
+  }
+  auto request = local_view_.routing->routing_request();
+  request.clear_header();
+
+  auto point = common::util::PointFactory::ToPointENU(vehicle_state_);
+  double s = 0.0;
+  double l = 0.0;
+  hdmap::LaneInfoConstPtr lane;
+  if (hdmap_->GetNearestLaneWithHeading(point, 5.0, vehicle_state_.heading(),
+                                        M_PI / 3.0, &lane, &s, &l) != 0) {
+    AERROR << "Failed to find nearest lane from map at position: "
+           << point.DebugString() << ", heading:" << vehicle_state_.heading();
+    return false;
+  }
+  request.clear_waypoint();
+  auto *start_point = request.add_waypoint();
+  start_point->set_id(lane->id().id());
+  start_point->set_s(s);
+  start_point->mutable_pose()->CopyFrom(point);
+
+  auto *end_point = request.add_waypoint();
+  common::PointENU summon_point;
+  int next_lanes_num = lane->lane().successor_id_size();
+  if (next_lanes_num != 0) {
+      auto next_lane_id = lane->lane().successor_id(0);
+      auto next_lane = hdmap_->GetLaneById(next_lane_id);
+      while(next_lane->total_length() < 20){
+        //解决出core问题
+        next_lanes_num = next_lane->lane().successor_id_size();
+        if(next_lanes_num == 0) break;
+        next_lane_id = next_lane->lane().successor_id(0);
+        next_lane = hdmap_->GetLaneById(next_lane_id);
+      }
+      //if(next_lane->total_length() < 20){
+      //  auto next_next_lane_id = next_lane->lane().successor_id(0);
+      //  auto next_next_lane = hdmap_->GetLaneById(next_next_lane_id);
+      //  auto next_next_point = next_next_lane->points().back();
+      //  summon_point.set_x(next_next_point.x());
+      //  summon_point.set_y(next_next_point.y());
+      //  end_point->set_id(next_next_lane->id().id());
+      //  end_point->set_s(next_next_lane->total_length());
+      //  end_point->mutable_pose()->CopyFrom(summon_point);
+      //}else{
+        auto next_point = next_lane->points().back();
+        summon_point.set_x(next_point.x());
+        summon_point.set_y(next_point.y());
+        end_point->set_id(next_lane->id().id());
+        end_point->set_s(next_lane->total_length());
+        end_point->mutable_pose()->CopyFrom(summon_point);
+      //}
+  }else{
+    ADEBUG << "not successor lane";
+    return false;
+  }
+
+  if (request.waypoint_size() <= 1) {
+    AERROR << "Failed to find future waypoints";
+    return false;
+  }
+
+  auto *rerouting = PlanningContext::Instance()
+                        ->mutable_planning_status()
+                        ->mutable_rerouting();
+  rerouting->set_need_rerouting(true);
+  *rerouting->mutable_routing_request() = request;
+
+  //monitor_logger_buffer_.INFO("Planning send Rerouting request");
+  return true;
+*/
+  bool is_square_circle = false;  //是否广场循环标志
+  std::vector<std::string> lane_sequence = {"987", 
+                  "39", "47", "963", "88", "50", "38", "35", "55", "89", "92", "60", "34", "31", "63", "93",      //1-5段 (15)
+                  "96", "68", "30", "864", "71", "97", "94", "64", "32", "29", "67", "95", "98", "72", "865",     //6-10段 (30) 27对应"95" 
+                  "33", "59", "91", "86", "48", "40", "37", "49", "87", "90", "56", "36",     //11-14段 (42)
+                  "39", "45", "88", "50", "38", "39",  "47", "963", "46", "40",                            //遍历右下角一小块车位 (50)
+                  "986"};   //共52个 (51)
+  
+//  std::vector<std::string> lane_sequence_square = {"987", "986"};//广场循环
+
+  if (local_view_.routing == nullptr) {
+    AERROR << "No previous routing available";
+    return false;
+  }
+  if (!hdmap_) {
+    AERROR << "Invalid HD Map.";
+    return false;
+  }
+  auto request = local_view_.routing->routing_request();
+  request.clear_header();
+
+  auto start_point_enu = common::util::PointFactory::ToPointENU(vehicle_state_);
+  double s = 0.0;
+  double l = 0.0;
+  hdmap::LaneInfoConstPtr start_lane;
+  if (hdmap_->GetNearestLaneWithHeading(start_point_enu, 5.0, vehicle_state_.heading(),   //20211214  以车子当前位置获取最近的lane，不能在车位里，只能在车道上搜索
+                                        M_PI / 3.0, &start_lane, &s, &l) != 0) {
+    AERROR << "Failed to find nearest lane from map at position: "
+           << start_point_enu.DebugString() << ", heading:" << vehicle_state_.heading();
+    return false;
+  }
+  request.clear_waypoint();
+
+  std::string start_lane_id = start_lane->id().id(); //  开始点的id
+
+  auto *start_way_point = request.add_waypoint();
+  start_way_point->set_id(start_lane_id);
+  start_way_point->set_s(s);
+  start_way_point->mutable_pose()->CopyFrom(start_point_enu);
+
+  auto start_lane_iter = find(lane_sequence.begin(), lane_sequence.end(), start_lane_id);
+  unsigned int next_lane_index = 0;
+  if(!is_square_circle) //全局遍历车位
+  {
+    if(start_lane_iter != lane_sequence.end())
+    {
+      AddWayPoint(start_lane_iter - lane_sequence.begin(), lane_sequence, request);
+      //让车辆回到起点
+//      auto *last_way_point = request.add_waypoint();
+//      last_way_point->set_id(start_lane_id);
+//      last_way_point->set_s(s);
+//      last_way_point->mutable_pose()->CopyFrom(start_point_enu);
+    }else if("988" == start_lane_id || "985" == start_lane_id)  //判断车辆是否在 988 或 985 lane上
+    { 
+      if("988" == start_lane_id)  //当车在“988”上时，下一个点应该在“985”上，不然车辆会就近走到领导停车场去
+      {
+        auto *next_way_point = request.add_waypoint();
+        AddWayPointByStringId("985", next_way_point);
+      }
+      AddWayPoint(1, lane_sequence, request);
+    }else if(IsSuccessorLaneInSequence(start_lane, lane_sequence, next_lane_index))  //判断车辆所在车道的后继车道是否在lane_sequence中
+    {
+      AddWayPoint(next_lane_index, lane_sequence, request);
+    }else
+    {
+      AERROR << "Car not on the searching lanes: " << start_lane_id;
+    }
+  }else //在广场搜索车位
+  {
+    if("987" == start_lane_id)
+    {
+      auto *next_way_square_point = request.add_waypoint();
+      AddWayPointByStringId("986", next_way_square_point);
+    }else if("986" == start_lane_id)
+    {
+      auto *next_way_square_point = request.add_waypoint();
+      AddWayPointByStringId("987", next_way_square_point);
+    }else if("988" == start_lane_id || "985" == start_lane_id){   //在“988”和“985”上时
+      if("988" == start_lane_id)  //当车在“988”上时，下一个点应该在“985”上，不然车辆会就近走到领导停车场去
+      {
+        auto *next_way_point = request.add_waypoint();
+        AddWayPointByStringId("985", next_way_point);
+      }
+      AddWayPoint(1, lane_sequence, request);
+    }else if(start_lane_iter != lane_sequence.end()){   //在Sequence里时
+      AddWayPoint(start_lane_iter - lane_sequence.begin(), lane_sequence, request);
+    }else
+    {
+      AERROR << "FindParkingRerouting(): Car not on the searching lanes: " << start_lane_id;
+    }
+  }
+
+  if (request.waypoint_size() <= 1) {
+    AERROR << "Failed to find future waypoints";
+    return false;
+  }
+
+  auto *rerouting = PlanningContext::Instance()
+                        ->mutable_planning_status()
+                        ->mutable_rerouting();
+  rerouting->set_need_rerouting(true);
+  *rerouting->mutable_routing_request() = request;
+
+  //monitor_logger_buffer_.INFO("Planning send Rerouting request");
+  return true;
+}
+
+void Frame::AddWayPoint(unsigned int index, const std::vector<std::string> &vec, routing::RoutingRequest &req)
+{
+  unsigned int sequence_mid = 27;
+  unsigned int sequence_max_index = vec.size() - 1;
+
+  //cjx20211221 分段给LaneWayPoint
+  if((index >= 0) && (index < sequence_mid))
+  {
+    for(auto iter = (vec.begin() + index); iter <= (vec.begin() + sequence_mid); ++iter)
+    {
+      auto *next_way_point = req.add_waypoint();
+      AddWayPointByStringId(*iter, next_way_point);
+    }
+  }else if((index >= sequence_mid) && (index < sequence_max_index))
+  {
+    for(auto iter = (vec.begin() + index); iter < vec.end(); ++iter)
+    {
+      auto *next_way_point = req.add_waypoint();
+      AddWayPointByStringId(*iter, next_way_point);
+    }
+  }else if(sequence_max_index == index)
+  {
+    for(auto iter = vec.begin(); iter <= (vec.begin() + sequence_mid); ++iter)
+    {
+      auto *next_way_point = req.add_waypoint();
+      AddWayPointByStringId(*iter, next_way_point);
+    }
+  }else
+  {
+    AERROR << "Lane Sequence index larger than 51 or negative: " << index;
+  }
+}
+
+bool Frame::IsSuccessorLaneInSequence(const hdmap::LaneInfoConstPtr &lane, const std::vector<std::string> &vec, unsigned int &next_lane_index)
+{
+  ADEBUG << "lane id : " << lane->id().id() << " is not in sequence, start searching successor lane.";
+  if(lane->lane().successor_id_size() > 0)  //后继lane数量大于0
+  {
+    auto next_lane_id = lane->lane().successor_id(0); //20211217  获取下一条lane的id
+    auto next_lane = hdmap_->GetLaneById(next_lane_id);
+
+    int count = 0;
+    while(count < 5)
+    {
+      auto lane_iter = find(vec.begin(), vec.end(), next_lane_id.id());
+      if(lane_iter != vec.end())
+      {
+        next_lane_index = lane_iter - vec.begin();
+        ADEBUG << "lane id : " << *lane_iter << " is in the sequence. " << "count = " << count;
+        return true;
+      }else
+      {
+        next_lane_id = next_lane->lane().successor_id(0);   //继续寻找后继lane
+        next_lane = hdmap_->GetLaneById(next_lane_id);
+      }
+      count++;
+    }
+    ADEBUG << "cannot search lane id in the sequence within count = " << count;
+    return false;
+  }else
+  {
+    ADEBUG << "lane id : " << lane->id().id() << " has no successors.";
+    return false;
+  }
+}
+
+void Frame::AddWayPointByStringId(std::string lane_id, routing::LaneWaypoint *way_point)
+{
+  common::PointENU next_lane_last_point_enu;
+  hdmap::Id next_lane_id;
+  next_lane_id.set_id(lane_id);
+  auto next_lane = hdmap_->GetLaneById(next_lane_id);
+  auto next_lane_last_point_2d = next_lane->points().back();
+  next_lane_last_point_enu.set_x(next_lane_last_point_2d.x());
+  next_lane_last_point_enu.set_y(next_lane_last_point_2d.y());
+  way_point->set_id(next_lane->id().id());
+  way_point->set_s(next_lane->total_length());
+  way_point->mutable_pose()->CopyFrom(next_lane_last_point_enu);
+}
+
 
 bool Frame::Rerouting() {
   if (FLAGS_use_navigation_mode) {

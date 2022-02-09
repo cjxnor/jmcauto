@@ -298,6 +298,7 @@ void SimulationWorldService::Update() {
     AdapterManager::GetGps()->ClearData();
     AdapterManager::GetLocalization()->ClearData();
     AdapterManager::GetPerceptionObstacles()->ClearData();
+    AdapterManager::GetPerceptionRoundviewObstacles()->ClearData();
     AdapterManager::GetPlanning()->ClearData();
     AdapterManager::GetPrediction()->ClearData();
     AdapterManager::GetRoutingResponse()->ClearData();
@@ -326,6 +327,8 @@ void SimulationWorldService::Update() {
   world_.clear_object();
   UpdateWithLatestObserved("PerceptionObstacles",
                            AdapterManager::GetPerceptionObstacles());
+  UpdateWithLatestObserved("PerceptionRoundviewObstacles",
+                           AdapterManager::GetPerceptionRoundviewObstacles());
   UpdateWithLatestObserved("PerceptionTrafficLight",
                            AdapterManager::GetTrafficLightDetection(), false);
   UpdateWithLatestObserved("PredictionObstacles",
@@ -487,9 +490,10 @@ void SimulationWorldService::UpdateSimulationWorld(const Chassis &chassis) {
 
   // In case of out-of-range percentages, reduces it to zero.
   double angle_percentage = chassis.steering_percentage();
-  if (angle_percentage > 100 || angle_percentage < -100) {
+  /*if (angle_percentage > 100 || angle_percentage < -100) {
     angle_percentage = 0;
   }
+  */
   auto_driving_car->set_steering_percentage(angle_percentage);
 
   double steering_angle =
@@ -645,11 +649,10 @@ void SimulationWorldService::UpdatePlanningTrajectory(
     world_.clear_parking_status();
   }
   if (world_.parking_status() == "SUCCEED" 
-  || world_.parking_status() == "FAILED" 
-  && preStatus != world_.parking_status()){
+  || world_.parking_status() == "FAILED"){
     if (preStatus_num == 5){
-          hmi_worker_ -> ChangeToDrivingMode(Chassis::COMPLETE_MANUAL);
-          AINFO << "backend to manual";
+      hmi_worker_ -> ChangeToDrivingMode(Chassis::COMPLETE_MANUAL);
+      AINFO << "backend to manual";
     }
   }
   preStatus = world_.parking_status();
@@ -658,7 +661,7 @@ void SimulationWorldService::UpdatePlanningTrajectory(
   }else {
     preStatus_num = 0;
   }
-  AINFO << "the ParkingStatus is: " << world_.parking_status();
+//  AINFO << "the ParkingStatus is: " << world_.parking_status();
 }
 
 
