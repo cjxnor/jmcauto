@@ -810,7 +810,9 @@ void ScenarioManager::ScenarioDispatch(const common::TrajectoryPoint& ego_point,
     // check current_scenario (not switchable)
     switch (current_scenario_->scenario_type()) {
       case ScenarioConfig::LANE_FOLLOW:
-        if(frame.is_parking_destination()){       //到达终点后切换到泊车场景
+        if(frame.is_parking_destination()){ //到达终点后切换到泊车场景
+                                            //set_parking_destination(false)在on_lane_planning.cc和destination.cc中设置，
+                                            //set_parking_destination(true)在destination.cc中设置
           scenario_type = ScenarioConfig::VALET_PARKING;
         }
         break;

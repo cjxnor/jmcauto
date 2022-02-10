@@ -311,7 +311,7 @@ int Destination::MakeParkingDecisions(Frame* frame,
   CHECK_NOTNULL(reference_line_info);
   
   if(frame->local_view().pad_msg->appmode() == control::SUMMON_INPARKING){
-    frame->set_parking_destination(true);     //??
+    frame->set_parking_destination(true);     //是SUMMON_INPARKING模式则设置为true，不然会退出VALET_PARKING场景
     return 0;
   }  
 

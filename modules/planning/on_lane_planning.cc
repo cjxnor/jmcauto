@@ -463,7 +463,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
        // frame_->set_parking_out(true);
      // }
    // }else 
-    if(frame_->parking_out() && local_view_.pad_msg->appmode() != control::SUMMON){
+    if(frame_->parking_out() && local_view_.pad_msg->appmode() != control::SUMMON){//appmode:NORMAL, PARKING, PARKING_NOID, SUMMON_INPARKING
       frame_->set_parking_out(false);
       if(frame_->is_parking_destination()){
         frame_->set_parking_destination(false);
