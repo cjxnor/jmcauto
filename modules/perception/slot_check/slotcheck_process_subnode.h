@@ -37,6 +37,10 @@
 #include "modules/map/hdmap/hdmap_common.h"
 #include "modules/perception/proto/perception_obstacle.pb.h"
 #include "modules/control/proto/pad_msg.pb.h"
+#include "modules/common/configs/proto/vehicle_config.pb.h"
+#include "modules/common/configs/vehicle_config_helper.h"
+#include "modules/common/math/vec2d.h"
+#include "modules/common/math/line_segment2d.h"
 
 namespace jmc_auto {
 namespace perception {

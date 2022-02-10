@@ -304,6 +304,18 @@ namespace jmc_auto
         break;
       } //switch(obstacle_status_)
 
+      //20220210 环视会给出可用车位vector，当车辆行驶到某个可用车位正前方时，此时该车位四个角点坐标的精度最高，记下该车位的信息，并判断该车位内有无障碍物
+      MulvalidSlot perception_slots;  
+      unsigned int right_side_slot_index;
+	if(ChooseRightSideSlot(perception_slots, &right_side_slot_index))
+	{
+		auto iter = std::find(unvalid_slots_.begin(), unvalid_slots_.end(), perception_slots.slotsum(right_side_slot_index).id_v().id());
+		if(iter == unvalid_slots_.end())	//车位id不在不可用车位里
+		{
+			
+		}			
+	}
+
       //M2
       // Eigen::Vector3d m2_point_b_rfu(m2_b_x - 1, m2_b_y, 0); //TTE ABCD match with map slot 0123 points. A-3, B-0, C-1, D-2
       // Eigen::Vector3d m2_point_b_enu = CoordinateTrans(quaternion, m2_point_b_rfu, vehicle_pose);
@@ -564,6 +576,40 @@ namespace jmc_auto
         }
       }
     }
+
+	//从环视给出的车位vector中，选出一个在车辆正右方的车位，该车位的坐标精度最高
+	bool ChooseRightSideSlot(const MulvalidSlot& mulvalidslot, unsigned int* choosen_index)
+	{
+		if(mulvalidslot.slotsum_size() < 1)
+		{
+			ADEBUG << "perception slots num < 1";
+			return false;
+		}
+		auto vehicle_params = jmc_auto::common::VehicleConfigHelper::GetConfig().vehicle_param();
+		double distance_to_center = vehicle_params.length() / 2.0 - vehicle_params.back_edge_to_center();	
+		common::math::Vec2d vehicle_center_point(localization_.pose().position().x() + distance_to_center * std::cos(localization_.pose().heading()), 
+						         localization_.pose().position().y() + distance_to_center * std::sin(localization_.pose().heading()));
+		unsigned int index = 0;
+		for(auto slot : mulvalidslot.slotsum())
+		{
+			//构建从车位角点0指向角点3的线段
+			common::math::Vec2d point0(slot.polygon_v().point(0).x(), slot.polygon_v().point(0).y());
+			common::math::Vec2d point3(slot.polygon_v().point(3).x(), slot.polygon_v().point(3).y());
+			common::math::Vec2d point_center = (point0 + point3) / 2.0;		
+			common::math::LineSegment2d slot_linesegment(point0, point3);
+			common::math::LineSegment2d center_to_center_linesegment(vehicle_center_point, point_center);
+			
+			//间接求出两个线段的夹角，当该值小于0.3时，可以认为车辆在车位的正前方
+			double segment_angle = std::fabs(slot_linesegment.unit_direction().InnerProd(center_to_center_linesegment.unit_direction()));
+			if(segment_angle < 0.3) 
+			{
+				*choosen_index = index;	
+				return true;
+			}
+			++index;
+		}
+		return false;
+	}
 
     void SlotCheckProcessSubnode::PublishValidSlot(void)
     {
