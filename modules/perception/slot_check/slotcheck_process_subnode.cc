@@ -244,10 +244,10 @@ namespace jmc_auto
         Eigen::Vector3d m1_pointA_enu = CoordinateTrans(quaternion, m1_pointA_rfu, vehicle_pose);   //将A点转化到大地坐标系中
         if(CalculateaAbDistance(m1_pointA_enu, m1_pointB_enu_) >= 9.0)  //AB距离大于3米，则设AB距离等于3米
         {
-          Eigen::Vector3d m1_pointB_rfu(m1_b_x_rfu_, m1_b_y_rfu_ - 3.0, 0);  //B点在车辆坐标系下的坐标
-          Eigen::Vector3d m1_pointC_rfu(m1_b_x_rfu_ + 5.5, m1_b_y_rfu_ - 3.0, 0);  //B点在车辆坐标系下的坐标
-          m1_pointB_enu_ = CoordinateTrans(quaternion, m1_pointB_rfu, vehicle_pose);   //更新B点在大地坐标系中的坐标
-          m1_pointC_enu_ = CoordinateTrans(quaternion, m1_pointC_rfu, vehicle_pose);   //更新C点在大地坐标系中的坐标
+//          Eigen::Vector3d m1_pointB_rfu(m1_b_x_rfu_, m1_b_y_rfu_ - 3.0, 0);  //B点在车辆坐标系下的坐标
+//          Eigen::Vector3d m1_pointC_rfu(m1_b_x_rfu_ + 5.5, m1_b_y_rfu_ - 3.0, 0);  //B点在车辆坐标系下的坐标
+//          m1_pointB_enu_ = CoordinateTrans(quaternion, m1_pointB_rfu, vehicle_pose);   //更新B点在大地坐标系中的坐标
+//          m1_pointC_enu_ = CoordinateTrans(quaternion, m1_pointC_rfu, vehicle_pose);   //更新C点在大地坐标系中的坐标
 
           jmc_auto::common::PointENU search_point;
           search_point.set_x(m1_pointA_enu[0]);
@@ -307,13 +307,86 @@ namespace jmc_auto
       //20220210 环视会给出可用车位vector，当车辆行驶到某个可用车位正前方时，此时该车位四个角点坐标的精度最高，记下该车位的信息，并判断该车位内有无障碍物
       MulvalidSlot perception_slots;  
       unsigned int right_side_slot_index;
-	if(ChooseRightSideSlot(perception_slots, &right_side_slot_index))
+	if(!is_findrightsideslot_ && FindRightSideSlot(perception_slots, &right_side_slot_index))
 	{
-		auto iter = std::find(unvalid_slots_.begin(), unvalid_slots_.end(), perception_slots.slotsum(right_side_slot_index).id_v().id());
+		//保存待检测的车位信息
+		slot_to_check_ = perception_slots.slotsum(right_side_slot_index);
+		
+		auto iter = std::find(unvalid_slots_.begin(), unvalid_slots_.end(), slot_to_check_.id_v().id());
 		if(iter == unvalid_slots_.end())	//车位id不在不可用车位里
+		{ 
+			is_findrightsideslot_ = true;
+		}else
 		{
-			
-		}			
+			is_findrightsideslot_ = false;
+		}
+	}
+	if(is_findrightsideslot_)
+	{
+		double point_0_x = slot_to_check_.polygon_v().point(0).x();
+		double point_0_y = slot_to_check_.polygon_v().point(0).y();
+		double point_3_x = slot_to_check_.polygon_v().point(3).x();
+		double point_3_y = slot_to_check_.polygon_v().point(3).y();
+		common::math::Vec2d point0_vec(point_0_x, point_0_y);
+		common::math::Vec2d point3_vec(point_3_x, point_3_y);
+
+		Eigen::Vector3d point_a_rfu(m1_b_x_rfu_, m1_b_y_rfu_, 0);
+		Eigen::Vector3d point_a_enu = CoordinateTrans(quaternion, point_a_rfu, vehicle_pose);
+		double point_a_enu_x = point_a_enu.x();
+		double point_a_enu_y = point_a_enu.y();
+		common::math::Vec2d point_a_vec(point_a_enu_x, point_a_enu_y);
+		
+		common::math::LineSegment2d slot_linesegment(point0_vec, point3_vec);
+		double proj = slot_linesegment.ProjectOntoUnit(point_a_vec);
+
+		common::math::Box2d slot_box(slot_linesegment, 5.0);
+		double point_b_x = m1_pointB_enu_.x();
+		double point_b_y = m1_pointB_enu_.y();
+		common::math::Vec2d point_b_vec(point_b_x, point_b_y);
+
+		if((proj > 0) && (proj < 3))
+		{
+			if(slot_box.IsPointIn(point_b_vec))	//说明车位内有障碍物
+			{
+				if(unvalid_slots_.size() > 10)
+				{
+					unvalid_slots_.erase(unvalid_slots_.begin());
+				}
+				ADEBUG << "slot is unvalid id : " << slot_to_check_.id_v().id();
+				unvalid_slots_.push_back(slot_to_check_.id_v().id());
+			}
+		}else if(proj >= 3)
+		{
+			if(!slot_box.IsPointIn(point_b_vec))
+			{
+				double point_1_x = slot_to_check_.polygon_v().point(1).x();				
+				double point_1_y = slot_to_check_.polygon_v().point(1).y();
+				double point_2_x = slot_to_check_.polygon_v().point(2).x();				
+				double point_2_y = slot_to_check_.polygon_v().point(2).y();
+				ValidMapSlot slot;
+				slot.mutable_id_v()->set_id(slot_to_check_.id_v().id());
+				auto *point0 = slot.mutable_polygon_v()->add_point();
+				point0->set_x(point_0_x);
+				point0->set_y(point_0_y);
+				auto *point1 = slot.mutable_polygon_v()->add_point();
+				point1->set_x(point_1_x);
+				point1->set_y(point_1_y);
+				auto *point2 = slot.mutable_polygon_v()->add_point();
+				point2->set_x(point_2_x);
+				point2->set_y(point_2_y);
+				auto *point3 = slot.mutable_polygon_v()->add_point();
+				point3->set_x(point_3_x);
+				point3->set_y(point_3_y);
+				slot.set_slottype(ValidMapSlot::VSLOT);
+
+				if(slots_.size() > 10)
+				{
+					slots_.erase(slots_.begin());
+				}
+				slots_.emplace(slot_to_check_.id_v().id(), slot);
+			}
+			is_findrightsideslot_ = false;
+		}else{}
 	}
 
       //M2
@@ -578,7 +651,7 @@ namespace jmc_auto
     }
 
 	//从环视给出的车位vector中，选出一个在车辆正右方的车位，该车位的坐标精度最高
-	bool ChooseRightSideSlot(const MulvalidSlot& mulvalidslot, unsigned int* choosen_index)
+	bool FindRightSideSlot(const MulvalidSlot& mulvalidslot, unsigned int* choosen_index)
 	{
 		if(mulvalidslot.slotsum_size() < 1)
 		{
