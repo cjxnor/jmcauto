@@ -89,14 +89,29 @@ void Control::OnPad(const PadMessage &pad)
   AINFO << "Received Pad Msg:" << pad.DebugString();
   // AERROR_IF(!pad_msg_.has_action()) << "pad message check failed!";
   // do something according to pad message
-  if (pad_msg_.action() == DrivingAction::RESET) 
+  if (pad_msg_.has_action()&&pad_msg_.action() == DrivingAction::RESET) 
   {
     AINFO << "Control received RESET action!";
     estop_ = true;
     estop_reason_.clear();
     pause_num = 0 ;
     pause_status = false ;
+    received_reset= true ;
+  }else
+  {
+    received_reset = false ;
   }
+  
+    if (pad_msg_.action() == DrivingAction::START)
+  {
+    AINFO << "Control received START action!";
+   // estop_ = true;
+   // estop_reason_.clear();
+   // pause_num = 0 ;
+   // pause_status = false ;
+    received_reset= false;
+  }
+ 
   if (pad_msg_.has_motion() && pad_msg_.motion()==DrivingMotion::PAUSE)
   {
     ADEBUG << "PAUSE FROM DREAMVIEW" ;
@@ -129,14 +144,48 @@ void Control::OnTimer(const ros::TimerEvent &)
   double end_timestamp =0.0 ;
   double time_diff_ms = 0.0 ;
   Status status ;
+  /**************step1 ：检查输入*****************************************/
+  status = CheckInput();
+  if (!status.ok()) {
+    AERROR_EVERY(10) << "Control input data failed: "
+                      << status.error_message();//ERROR消息发布频率100hz
+    control_command.mutable_engage_advice()->set_advice(
+        jmc_auto::common::EngageAdvice::DISALLOW_ENGAGE);
+    control_command.mutable_engage_advice()->set_reason(
+        status.error_message()); 
+    estop_ = true;
+    estop_reason_ = status.error_message();
+  }else{
+     status = CheckTimestamp();
+     if (!status.ok()){
+        AERROR << "Input messages timeout";
+        estop_ = true;
+        if (chassis_.driving_mode() !=
+            jmc_auto::canbus::Chassis::COMPLETE_AUTO_DRIVE){
+               control_command.mutable_engage_advice()->set_advice(
+               jmc_auto::common::EngageAdvice::DISALLOW_ENGAGE);
+            control_command.mutable_engage_advice()->set_reason(
+               status.error_message());
+            AINFO << "chassis_.driving_mode() != jmc_auto::canbus::Chassis::COMPLETE_AUTO_DRIVE";
+        }
+      }else{
+         estop_ = false ;
+         control_command.mutable_engage_advice()->set_advice(
+            jmc_auto::common::EngageAdvice::READY_TO_ENGAGE);
+      }
+  }
+  //---------------------检查输入完毕----------------------------------//
+  //-----step2 : 判断是否为暂停模式
   if(!pause_status)
   {
-    //pause_num = 0 ;
+    //-------------非暂停模式，计算控制指令
     pause_status = false ;
     status = ProduceControlCommand(&control_command);
+    AERROR_IF(!status.ok()) << "Failed to produce control command:"
+                          << status.error_message();
   } else{
      ADEBUG << "To Pause" ;
-     status = CheckInput();
+     //-----------暂停模式，停车，不计算控制指令
      control_command.set_speed(chassis_.speed_mps()-0.2);
      control_command.set_pam_esp_stop_distance(100) ;
 
@@ -155,17 +204,36 @@ void Control::OnTimer(const ros::TimerEvent &)
      }
      last_steering_angle_command = control_command.steering_angle();
      ++pause_num ;
-    
   }
-    AERROR_IF(!status.ok()) << "Failed to produce control command:"
-                          << status.error_message();
-
     end_timestamp = Clock::NowInSeconds();
-   //received Pad Message
+   
+   //TODO: --------step3：是否收到pad消息以及到终点方向盘自动回正功能
     if (pad_received_) {
-      control_command.mutable_pad_msg()->CopyFrom(pad_msg_);
-     // control_command.set_steering_angle(chassis_.steering_percentage());
-      pad_received_ = false;
+      if (received_reset)
+      {
+        if (chassis_.steering_percentage() >10)
+        {
+          control_command.set_steering_angle(chassis_.steering_percentage() - 10) ;
+          pad_received_ = true ;
+          received_reset = true ;
+        }else if(chassis_.steering_percentage() < -10)
+        {
+           control_command.set_steering_angle(chassis_.steering_percentage() + 10) ;
+           pad_received_ = true ;
+           received_reset = true ;
+        }else
+        {
+          pad_msg_.set_action(DrivingAction::RESET);
+          control_command.mutable_pad_msg()->CopyFrom(pad_msg_);
+          pad_received_ = false ;
+          received_reset = false ;
+        }
+      }else
+      {
+        control_command.mutable_pad_msg()->CopyFrom(pad_msg_);
+        pad_received_ = false ;
+        received_reset = false ;
+      }
     }//pad
     time_diff_ms = (end_timestamp - start_timestamp) * 1000;
     control_command.mutable_latency_stats()->set_total_time_ms(time_diff_ms);
@@ -183,7 +251,7 @@ void Control::OnTimer(const ros::TimerEvent &)
     if (chassis_.speed_mps() == 0 && steering_angle_command_diff > 1)
     {
      ADEBUG << "First turning";
-       control_command.set_speed(0.54);
+       control_command.set_speed(0.25*3.6);
 //      control_command.set_pam_esp_stop_distance(100);
     }
     AINFO << "The send_speed is: " << control_command.speed();
@@ -194,36 +262,7 @@ void Control::OnTimer(const ros::TimerEvent &)
 }
 
 Status Control::ProduceControlCommand(ControlCommand *control_command) {
-  Status status = CheckInput();
-  if (!status.ok()) {
-    AERROR_EVERY(10) << "Control input data failed: "
-                      << status.error_message();//ERROR消息发布频率100hz
-    control_command->mutable_engage_advice()->set_advice(
-        jmc_auto::common::EngageAdvice::DISALLOW_ENGAGE);
-    control_command->mutable_engage_advice()->set_reason(
-        status.error_message()); 
-    estop_ = true;
-    estop_reason_ = status.error_message();
-  }else{
-     status = CheckTimestamp();
-     if (!status.ok()){
-        AERROR << "Input messages timeout";
-        estop_ = true;
-        if (chassis_.driving_mode() !=
-            jmc_auto::canbus::Chassis::COMPLETE_AUTO_DRIVE){
-               control_command->mutable_engage_advice()->set_advice(
-               jmc_auto::common::EngageAdvice::DISALLOW_ENGAGE);
-            control_command->mutable_engage_advice()->set_reason(
-               status.error_message());
-            AINFO << "chassis_.driving_mode() != jmc_auto::canbus::Chassis::COMPLETE_AUTO_DRIVE";
-        }
-      }else{
-         estop_ = false ;
-         control_command->mutable_engage_advice()->set_advice(
-            jmc_auto::common::EngageAdvice::READY_TO_ENGAGE);
-      }
-  }
-
+   Status status ;
    double Radar_speed = 0.0;
    CheckRadarDistance(Radar_speed);
   // check estop,if planning set estop, then no control process triggered
@@ -233,6 +272,7 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
   if (!estop_) {
     //estop_ = false
      pause_num = 0 ;
+     //如果当前是MANUAL,
     if (chassis_.driving_mode() == Chassis::COMPLETE_MANUAL) {
       controller_agent_.Reset();//
       AINFO_EVERY(10) << "Reset Controllers in Manual Mode";//手动模式下重置控制器
@@ -263,11 +303,7 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
    // control_command->set_speed(chassis_.speed_mps()-0.2);
     control_command->set_speed(0);
     control_command->set_pam_esp_stop_distance(0);
-//     if (control_command->speed() <= 0)
-//     {
-//       control_command->set_speed(0) ;
-//       control_command->set_pam_esp_stop_distance(0) ;
-//	     }
+
    control_command->set_gear_location(chassis_.gear_location());
     ADEBUG << "ESTOP pause num " << pause_num ;
    if(pause_num == 0){
@@ -279,7 +315,7 @@ Status Control::ProduceControlCommand(ControlCommand *control_command) {
     ++pause_num ;
     control_command->set_gear_location(chassis_.gear_location());
     }
-  // check signal
+  // check 转向信号等
     if (trajectory_.decision().has_vehicle_signal()){
        control_command->mutable_signal()->CopyFrom(
          trajectory_.decision().vehicle_signal());

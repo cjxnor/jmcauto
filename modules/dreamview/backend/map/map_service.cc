@@ -404,6 +404,87 @@ bool MapService::GetPoseWithRegardToLane(const double x, const double y,
 }
 */
 
+bool MapService::ConstructParkingLaneWayPoint(
+    const double x, const double y, jmc_auto::routing::RoutingRequest *routing_request, const short int flag_appmode) const {
+  double s, l;
+  LaneInfoConstPtr lane;
+  PointENU summon_point;
+  //summon_point.set_x(x);
+  //summon_point.set_y(y);
+  ADEBUG << "Routing x:" << x << " y:" << y;
+  //std::vector<ParkingSpaceInfoConstPtr> parking_spaces;
+  //auto statu = SimMap()->GetParkingSpaces(summon_point, 0.1, &parking_spaces);
+ // if(statu != 0){
+ //   ADEBUG << "Find parking failed";
+ //   return false;
+ // }
+ // double parking_cx = (parking_spaces[0]->polygon().points()[0].x() + parking_spaces[0]->polygon().points()[3].x())/2;
+ // double parking_cy = (parking_spaces[0]->polygon().points()[0].y() + parking_spaces[0]->polygon().points()[3].y())/2;
+  auto* laneWayPoint = routing_request->add_waypoint();
+  if (!GetNearestLane(x, y, &lane, &s, &l)) {
+      return false;
+  }
+  if(lane->lane().turn() != 1){
+    ADEBUG << "Find No_turn lane";
+    std::vector<hdmap::LaneInfoConstPtr> lanes;
+    summon_point.set_x(x);
+    summon_point.set_y(y);
+    if(HDMap()->GetLanes(summon_point, 3, &lanes) == 0){
+      for(const auto lane_ptr : lanes){
+        if(lane_ptr->lane().turn() == 1){
+          ADEBUG << "has no_turn lane";
+          lane = lane_ptr;
+        //  jmc_auto::common::math::Vec2d point(x, y);
+          if(!lane->GetProjection({x, y}, &s, &l)){
+             AERROR << "projection failed";
+          }
+          break;
+        }
+      }
+    }
+  }
+  laneWayPoint->set_id(lane->id().id());
+  auto *pose = laneWayPoint->mutable_pose();
+  laneWayPoint->set_s(s);
+  pose->set_x(x);
+  pose->set_y(y);
+  auto* laneWayEndPoint = routing_request->add_waypoint();
+  auto *pose_end = laneWayEndPoint->mutable_pose();
+  if (flag_appmode == 1){
+      s = s + 12;
+//NEW ADD
+      if(s >= lane -> total_length() && lane->lane().successor_id_size() != 0){
+        LaneInfoConstPtr next_lane;
+        for (int i = 0; i < lane->lane().successor_id_size(); ++i){
+          auto next_i_lane_id = lane -> lane().successor_id(i);
+          next_lane = HDMap()->GetLaneById(next_i_lane_id);
+          if(next_lane -> lane().turn() == 1){
+            break;
+          }
+        }
+
+      if(next_lane -> lane().turn() != 1 && next_lane->lane().successor_id_size() != 0){
+        auto next_l_lane_id = next_lane -> lane().successor_id(0);
+        next_lane = HDMap()->GetLaneById(next_l_lane_id);
+      }
+      //if(s >= lane -> total_length()){
+       // auto next_lane_id = lane -> lane().successor_id(0);
+       // auto next_lane = HDMap()->GetLaneById(next_lane_id);
+        summon_point = next_lane->GetSmoothPoint(5);
+        AINFO << "NEXT LANE PARKING";
+        laneWayEndPoint->set_id(next_lane->id().id());
+
+      }else{
+        summon_point = lane -> GetSmoothPoint(s);
+        laneWayEndPoint->set_id(lane->id().id());
+      }
+      laneWayEndPoint->set_s(s);
+      pose_end -> CopyFrom(summon_point);
+  }
+  AINFO << "the flag_appmode is: " << flag_appmode;
+  return true;
+}
+
 bool MapService::ConstructLaneWayPoint(
     const double x, const double y, routing::LaneWaypoint *laneWayPoint, const short int flag_appmode) const {
   double s, l;
