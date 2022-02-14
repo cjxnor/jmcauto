@@ -307,26 +307,23 @@ namespace jmc_auto
       //20220210 环视会给出可用车位vector，当车辆行驶到某个可用车位正前方时，此时该车位四个角点坐标的精度最高，记下该车位的信息，并判断该车位内有无障碍物
       MulvalidSlot perception_slots;  
       unsigned int right_side_slot_index;
-	if(!is_findrightsideslot_ && FindRightSideSlot(perception_slots, &right_side_slot_index))
+	if(FindRightSideSlot(perception_slots, &right_side_slot_index))
 	{
-		//保存待检测的车位信息
-		slot_to_check_ = perception_slots.slotsum(right_side_slot_index);
-		
-		auto iter = std::find(unvalid_slots_.begin(), unvalid_slots_.end(), slot_to_check_.id_v().id());
-		if(iter == unvalid_slots_.end())	//车位id不在不可用车位里
+		auto slot_to_check_id = perception_slots.slotsum(right_side_slot_index).id_v().id(); 
+		auto iter = std::find(unvalid_slots_.begin(), unvalid_slots_.end(), slot_to_check_id);
+		if((iter == unvalid_slots_.end()) && (slots_to_check_.find(slot_to_check_id) == slots_to_check_.end()))	//车位id不在不可用车位里且不在待检测的序列中
 		{ 
-			is_findrightsideslot_ = true;
-		}else
-		{
-			is_findrightsideslot_ = false;
+			//保存待检测的车位信息
+			slots_to_check_.emplace(slot_to_check_id, perception_slots.slotsum(right_side_slot_index));
 		}
 	}
-	if(is_findrightsideslot_)
+	if(slots_to_check_.size() > 0)
 	{
-		double point_0_x = slot_to_check_.polygon_v().point(0).x();
-		double point_0_y = slot_to_check_.polygon_v().point(0).y();
-		double point_3_x = slot_to_check_.polygon_v().point(3).x();
-		double point_3_y = slot_to_check_.polygon_v().point(3).y();
+		auto slot_to_check = slots_to_check_.begin()->second;
+		double point_0_x = slot_to_check.polygon_v().point(0).x();
+		double point_0_y = slot_to_check.polygon_v().point(0).y();
+		double point_3_x = slot_to_check.polygon_v().point(3).x();
+		double point_3_y = slot_to_check.polygon_v().point(3).y();
 		common::math::Vec2d point0_vec(point_0_x, point_0_y);
 		common::math::Vec2d point3_vec(point_3_x, point_3_y);
 
@@ -344,7 +341,8 @@ namespace jmc_auto
 		double point_b_y = m1_pointB_enu_.y();
 		common::math::Vec2d point_b_vec(point_b_x, point_b_y);
 
-		if((proj > 0) && (proj < 3))
+		double slot_len = slot_linesegment.length();
+		if((proj > 0) && (proj < slot_len + 0.3))
 		{
 			if(slot_box.IsPointIn(point_b_vec))	//说明车位内有障碍物
 			{
@@ -352,19 +350,21 @@ namespace jmc_auto
 				{
 					unvalid_slots_.erase(unvalid_slots_.begin());
 				}
-				ADEBUG << "slot is unvalid id : " << slot_to_check_.id_v().id();
-				unvalid_slots_.push_back(slot_to_check_.id_v().id());
+				ADEBUG << "slot is unvalid id : " << slot_to_check.id_v().id();
+				unvalid_slots_.push_back(slot_to_check.id_v().id());
+
+				slots_to_check_.erase(slot_to_check.id_v().id());
 			}
-		}else if(proj >= 3)
+		}else if(proj >= slot_len + 0.3)
 		{
 			if(!slot_box.IsPointIn(point_b_vec))
 			{
-				double point_1_x = slot_to_check_.polygon_v().point(1).x();				
-				double point_1_y = slot_to_check_.polygon_v().point(1).y();
-				double point_2_x = slot_to_check_.polygon_v().point(2).x();				
-				double point_2_y = slot_to_check_.polygon_v().point(2).y();
+				double point_1_x = slot_to_check.polygon_v().point(1).x();				
+				double point_1_y = slot_to_check.polygon_v().point(1).y();
+				double point_2_x = slot_to_check.polygon_v().point(2).x();				
+				double point_2_y = slot_to_check.polygon_v().point(2).y();
 				ValidMapSlot slot;
-				slot.mutable_id_v()->set_id(slot_to_check_.id_v().id());
+				slot.mutable_id_v()->set_id(slot_to_check.id_v().id());
 				auto *point0 = slot.mutable_polygon_v()->add_point();
 				point0->set_x(point_0_x);
 				point0->set_y(point_0_y);
@@ -383,9 +383,10 @@ namespace jmc_auto
 				{
 					slots_.erase(slots_.begin());
 				}
-				slots_.emplace(slot_to_check_.id_v().id(), slot);
+				slots_.emplace(slot_to_check.id_v().id(), slot);
+
+				slots_to_check_.erase(slot_to_check.id_v().id());
 			}
-			is_findrightsideslot_ = false;
 		}else{}
 	}
 

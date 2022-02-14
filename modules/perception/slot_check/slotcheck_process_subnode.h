@@ -75,7 +75,7 @@ class SlotCheckProcessSubnode : public Subnode
  jmc_auto::localization::LocalizationEstimate localization_;
  jmc_auto::perception::PerceptionObstacles perception_obstacles_;
 // jmc_auto::common::Quaternion quaternion;
- jmc_auto::perception::ValidMapSlot slot_to_check_;   //待检测障碍物的车位
+ std::unordered_map<std::string, jmc_auto::perception::ValidMapSlot> slots_to_check_;   //待检测障碍物的车位
  //jmc_auto::hdmap::ParkingSpaceInfoConstPtr parking_spaces;
  common::ErrorCode error_code_ = common::OK;
  std::unordered_map<std::string, jmc_auto::perception::ValidMapSlot> slots_;//有效车位
@@ -109,7 +109,6 @@ class SlotCheckProcessSubnode : public Subnode
 
 //  bool has_obstacle_now_ = false;  //当前计算循环是否有障碍物
   bool has_obstacle_last_ = false; //上一计算循环是否有障碍物
-  bool is_findrightsideslot_ = false;	//车辆是否到了车位的正前方
 
   const double m1_b_x_rfu_ = 1.0;      //以RRS传感器在车辆坐标系点作为初始可泊车区域的范围B点和C点起点。参考涉及RRS探测距离为5.5m。
   const double m1_b_y_rfu_ = -0.5; 
@@ -119,7 +118,6 @@ class SlotCheckProcessSubnode : public Subnode
   Eigen::Vector3d m1_pointC_enu_;
   Eigen::Vector3d m1_pointA_enu_;
   Eigen::Vector3d m1_pointD_enu_;
-  Eigen::Vector3d check_start_point_enu_;	//车位障碍物检测开始点坐标
 };
 
 REGISTER_SUBNODE(SlotCheckProcessSubnode);
