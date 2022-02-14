@@ -94,6 +94,7 @@ function docker_start(){
         -e DOCKER_GRP_ID=$GRP_ID \
         -e DOCKER_IMG=${DOCKER_REPO}:latest \
         -e DOCKER_HOME=${DOCKER_HOME} \
+        -e DOCKER_DV_PORTS=${DV_PORTS} \
         $(local_volumes) \
         --net host \
         -w /jmcauto \
@@ -160,15 +161,20 @@ function docker_stop(){
 }
 
 USER_FILE="${JMC_AUTO_ROOT_DIR}/.USER_NAME"
+DV_FILE="${JMC_AUTO_ROOT_DIR}/.DREAMVIEW.txt"
 if [ ! -e ${USER_FILE} ]; then
     info "请输入用户名,用以区分docker镜像:"
     read user_name
     echo "$user_name" > $USER_FILE
-    echo "--dreamview_module_name=dreamview_$user_name" > ${JMC_AUTO_ROOT_DIR}/.DREAMVIEW.txt
+    echo "--dreamview_module_name=dreamview_$user_name" > $DV_FILE
+    dv_ports=`expr $(id -u) + 7889`
+    info "为您分配的DV端口号为:$dv_ports,请牢记"
+    echo "--server_ports=$dv_ports" >> $DV_FILE
     JMC_AUTO_VOLUME=$(cat $USER_FILE)
     docker_stop
 fi
 JMC_AUTO_VOLUME=$(cat $USER_FILE)
+DV_PORTS=$(sed -e '1d' -e 's/--server_ports\=//g' $DV_FILE)
 
 DOCKER_REPO=jmc/jmcauto
 ARCH=$(uname -m)
