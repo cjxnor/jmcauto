@@ -45,6 +45,7 @@ namespace jmc_auto
       {
         return true;
       }
+      count =0;
       #if 1
       //ADEBUG << " Get hdmap";
       //hdmap_ = jmc_auto::hdmap::HDMapUtil::BaseMapPtr();
@@ -280,6 +281,18 @@ namespace jmc_auto
         cv::waitKey(0);
 
       }
+
+	if (dst.data != NULL){
+        //show the image
+        ADEBUG << "start_image_show!";
+        cv::imshow("slot_detector", dst);
+        // imshow之后必须有waitKey函数，否则显示窗内将一闪而过，不会驻留屏幕
+        cv::waitKey(1);
+        }
+        cv::string out_path;
+        out_path = "pstest/result_vis_"+std::to_string(count)+".jpg";
+        cv::imwrite(out_path,dst);
+        count++;
       #endif
     }
 
