@@ -30,6 +30,8 @@
 #include "modules/map/hdmap/hdmap_util.h"
 #include "modules/routing/core/navigator.h"
 
+#define ROUTING_HEADING_THRESHOLD	(M_PI / 6.0)
+
 namespace jmc_auto {
 namespace routing {
 
@@ -70,7 +72,11 @@ class Routing : public jmc_auto::common::JmcAutoApp {
 
   RoutingRequest FillLaneInfoIfMissing(const RoutingRequest &routing_request);
 
- private:
+  void GetProperWaypoint(const std::vector<hdmap::LaneInfoConstPtr>& valid_lanes,
+                                const common::PointENU& vehicle_point,
+                                const double vehicle_heading,
+                                LaneWaypoint *waypoint);
+
   std::unique_ptr<Navigator> navigator_ptr_;
   jmc_auto::common::monitor::MonitorLogger monitor_logger_;
 

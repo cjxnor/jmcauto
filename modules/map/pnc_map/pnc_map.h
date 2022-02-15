@@ -40,6 +40,7 @@
 #include "modules/map/pnc_map/path.h"
 #include "modules/map/pnc_map/route_segments.h"
 
+#define PNC_MAP_HEADING_THRESHOLD	(M_PI / 6.0)	//应该与routing.h中的ROUTING_HEADING_THRESHOLD保持一致
 
 DECLARE_double(look_backward_distance);
 DECLARE_double(look_forward_short_distance);

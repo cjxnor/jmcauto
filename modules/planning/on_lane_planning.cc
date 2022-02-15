@@ -154,6 +154,8 @@ Status OnLanePlanning::InitFrame(const uint32_t sequence_num,
   auto forward_limit =
       hdmap::PncMap::LookForwardDistance(vehicle_state.linear_velocity());  //70m
 
+      hdmap::PncMap::LookForwardDistance(vehicle_state.linear_velocity());
+  ADEBUG << "LookForwardDistance : " << forward_limit;
   for (auto& ref_line : reference_lines) {
     if (!ref_line.Segment(Vec2d(vehicle_state.x(), vehicle_state.y()),
                           FLAGS_look_backward_distance, forward_limit)) {
