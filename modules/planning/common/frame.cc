@@ -251,7 +251,7 @@ bool Frame::FindParkingRerouting() {
   //monitor_logger_buffer_.INFO("Planning send Rerouting request");
   return true;
 */
-  bool is_square_circle = false;  //是否广场循环标志
+//  bool is_square_circle = false;  //是否广场循环标志
   /*
   std::vector<std::string> lane_sequence = {"987", 
                   "39", "47", "963", "88", "50", "38", "35", "55", "89", "92", "60", "34", "31", "63", "93",      //1-5段 (15)
@@ -261,11 +261,12 @@ bool Frame::FindParkingRerouting() {
                   "986"};   //共52个 (51)
   */  
   std::vector<std::vector<std::string>> lane_sequence = 
-			{{"987", "39", "47", "963", "88", "50", "38", "35", "55", "89", "92", "60", "34", "31", "63", "93", "96", "68", "30", "864", "71", "97"}, 
+			{{"986", "987"},
+			{"39", "47", "963", "88", "50", "38", "35", "55", "89", "92", "60", "34", "31", "63", "93", "96", "68", "30", "864", "71", "97"}, 
 			{"94", "64", "32", "29", "67"}, 
-			{"95", "98", "72", "865", "33", "59", "91", "90", "56", "36", "37", "49", "87", "86", "48", "40", "986"}}; 
+			{"95", "98", "72", "865", "33", "59", "91", "90", "56", "36", "37", "49", "87", "86", "48", "40"}}; 
   std::vector<std::vector<std::string>> lane_sequence_segment = {{"988", "985", "39"}, {"46", "40"}, {"45", "86"}};  
-  std::vector<std::vector<std::string>> lane_sequence_square = {"987", "986"};
+  std::vector<std::vector<std::string>> lane_sequence_square = {{"987", "986"}};
 
   if (local_view_.routing == nullptr) {
     AERROR << "No previous routing available";
@@ -302,23 +303,38 @@ bool Frame::FindParkingRerouting() {
 //  unsigned int next_lane_index = 0;
   unsigned int vec_index = 0;
   unsigned int index = 0;
-  if(!is_square_circle) //全局遍历车位
+/*
+  if(!FLAGS_enable_square_circle) //全局遍历车位
   {
+*/
 	if(SearchInVector(lane_sequence, start_lane_id, &vec_index, &index))
 	{
-		if(index == (lane_sequence[vec_index].size() - 1))
+		if(FLAGS_enable_square_circle && (0 == vec_index))
 		{
-			if(vec_index == (lane_sequence.size() - 1))
-			{
-				AddWayPoint(0, lane_sequence[0], request);
+			if(index == (lane_sequence[vec_index].size() - 1))
+			{	
+        auto *nextwaypoint = request.add_waypoint();
+        AddWayPointByStringId(lane_sequence[vec_index][0], nextwaypoint);
 			}else
 			{
-				AddWayPoint(0, lane_sequence[vec_index + 1], request);
+				AddWayPoint(1, lane_sequence[vec_index], request);
 			}
 		}else
-		{
-			AddWayPoint(index, lane_sequence[vec_index], request);
-		}	
+    {
+		  if(index == (lane_sequence[vec_index].size() - 1))
+		  {
+			  if(vec_index == (lane_sequence.size() - 1))
+			  {
+				  AddWayPoint(0, lane_sequence[0], request);
+			  }else
+			  {
+				  AddWayPoint(0, lane_sequence[vec_index + 1], request);
+			  }
+		  }else
+		  {
+			  AddWayPoint(index, lane_sequence[vec_index], request);
+		  }	
+    }
 	}else if(SearchInVector(lane_sequence_segment, start_lane_id, &vec_index, &index))
 	{
 			AddWayPoint(index, lane_sequence_segment[vec_index], request);
@@ -326,9 +342,10 @@ bool Frame::FindParkingRerouting() {
 	{
 		ADEBUG << "start lane not found! lane id : " << start_lane_id;
 	}
+  /*
   }else //在广场搜索车位
   {
-	/*
+
 	if(SearchInVector(lane_sequence_square, start_lane_id, vec_index, index))
 	{
 		
@@ -358,9 +375,9 @@ bool Frame::FindParkingRerouting() {
     {
       AERROR << "FindParkingRerouting(): Car not on the searching lanes: " << start_lane_id;
     }
-*/
-  }
 
+  }
+*/
   if (request.waypoint_size() <= 1) {
     AERROR << "Failed to find future waypoints";
     return false;

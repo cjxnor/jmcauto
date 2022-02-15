@@ -326,6 +326,9 @@ DEFINE_double(allowed_lane_change_failure_time, 2.0,
 DEFINE_bool(enable_smarter_lane_change, false,
             "enable smarter lane change with longer preparation distance.");
 
+DEFINE_bool(enable_square_circle, true,
+            "if true vehicle will go around square.");
+
 // QpSt optimizer
 DEFINE_double(slowdown_profile_deceleration, -4.0,
               "The deceleration to generate slowdown profile. unit: m/s^2.");
