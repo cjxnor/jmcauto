@@ -251,15 +251,22 @@ bool Frame::FindParkingRerouting() {
   //monitor_logger_buffer_.INFO("Planning send Rerouting request");
   return true;
 */
-  bool is_square_circle = false;  //是否广场循环标志
+//  bool is_square_circle = false;  //是否广场循环标志
+  /*
   std::vector<std::string> lane_sequence = {"987", 
                   "39", "47", "963", "88", "50", "38", "35", "55", "89", "92", "60", "34", "31", "63", "93",      //1-5段 (15)
                   "96", "68", "30", "864", "71", "97", "94", "64", "32", "29", "67", "95", "98", "72", "865",     //6-10段 (30) 27对应"95" 
                   "33", "59", "91", "86", "48", "40", "37", "49", "87", "90", "56", "36",     //11-14段 (42)
                   "39", "45", "88", "50", "38", "39",  "47", "963", "46", "40",                            //遍历右下角一小块车位 (50)
                   "986"};   //共52个 (51)
-  
-//  std::vector<std::string> lane_sequence_square = {"987", "986"};//广场循环
+  */  
+  std::vector<std::vector<std::string>> lane_sequence = 
+			{{"986", "987"},
+			{"39", "47", "963", "88", "50", "38", "35", "55", "89", "92", "60", "34", "31", "63", "93", "96", "68", "30", "864", "71", "97"}, 
+			{"94", "64", "32", "29", "67"}, 
+			{"95", "98", "72", "865", "33", "59", "91", "90", "56", "36", "37", "49", "87", "86", "48", "40"}}; 
+  std::vector<std::vector<std::string>> lane_sequence_segment = {{"988", "985", "39"}, {"46", "40"}, {"45", "86"}};  
+  std::vector<std::vector<std::string>> lane_sequence_square = {{"987", "986"}};
 
   if (local_view_.routing == nullptr) {
     AERROR << "No previous routing available";
@@ -285,41 +292,68 @@ bool Frame::FindParkingRerouting() {
   request.clear_waypoint();
 
   std::string start_lane_id = start_lane->id().id(); //  开始点的id
-
+ 
   auto *start_way_point = request.add_waypoint();
   start_way_point->set_id(start_lane_id);
   start_way_point->set_s(s);
   start_way_point->mutable_pose()->CopyFrom(start_point_enu);
-
+ /*
   auto start_lane_iter = find(lane_sequence.begin(), lane_sequence.end(), start_lane_id);
-  unsigned int next_lane_index = 0;
-  if(!is_square_circle) //全局遍历车位
+ */ 
+//  unsigned int next_lane_index = 0;
+  unsigned int vec_index = 0;
+  unsigned int index = 0;
+/*
+  if(!FLAGS_enable_square_circle) //全局遍历车位
   {
-    if(start_lane_iter != lane_sequence.end())
+*/
+	if(SearchInVector(lane_sequence, start_lane_id, &vec_index, &index))
+	{
+		if(FLAGS_enable_square_circle && (0 == vec_index))
+		{
+			if(index == (lane_sequence[vec_index].size() - 1))
+			{	
+        auto *nextwaypoint = request.add_waypoint();
+        AddWayPointByStringId(lane_sequence[vec_index][0], nextwaypoint);
+			}else
+			{
+				AddWayPoint(1, lane_sequence[vec_index], request);
+			}
+		}else
     {
-      AddWayPoint(start_lane_iter - lane_sequence.begin(), lane_sequence, request);
-      //让车辆回到起点
-//      auto *last_way_point = request.add_waypoint();
-//      last_way_point->set_id(start_lane_id);
-//      last_way_point->set_s(s);
-//      last_way_point->mutable_pose()->CopyFrom(start_point_enu);
-    }else if("988" == start_lane_id || "985" == start_lane_id)  //判断车辆是否在 988 或 985 lane上
-    { 
-      if("988" == start_lane_id)  //当车在“988”上时，下一个点应该在“985”上，不然车辆会就近走到领导停车场去
-      {
-        auto *next_way_point = request.add_waypoint();
-        AddWayPointByStringId("985", next_way_point);
-      }
-      AddWayPoint(1, lane_sequence, request);
-    }else if(IsSuccessorLaneInSequence(start_lane, lane_sequence, next_lane_index))  //判断车辆所在车道的后继车道是否在lane_sequence中
-    {
-      AddWayPoint(next_lane_index, lane_sequence, request);
-    }else
-    {
-      AERROR << "Car not on the searching lanes: " << start_lane_id;
+		  if(index == (lane_sequence[vec_index].size() - 1))
+		  {
+			  if(vec_index == (lane_sequence.size() - 1))
+			  {
+				  AddWayPoint(0, lane_sequence[0], request);
+			  }else
+			  {
+				  AddWayPoint(0, lane_sequence[vec_index + 1], request);
+			  }
+		  }else
+		  {
+			  AddWayPoint(index, lane_sequence[vec_index], request);
+		  }	
     }
+	}else if(SearchInVector(lane_sequence_segment, start_lane_id, &vec_index, &index))
+	{
+			AddWayPoint(index, lane_sequence_segment[vec_index], request);
+	}else
+	{
+		ADEBUG << "start lane not found! lane id : " << start_lane_id;
+	}
+  /*
   }else //在广场搜索车位
   {
+
+	if(SearchInVector(lane_sequence_square, start_lane_id, vec_index, index))
+	{
+		
+	}else if()
+	{
+		
+	}
+
     if("987" == start_lane_id)
     {
       auto *next_way_square_point = request.add_waypoint();
@@ -341,8 +375,9 @@ bool Frame::FindParkingRerouting() {
     {
       AERROR << "FindParkingRerouting(): Car not on the searching lanes: " << start_lane_id;
     }
-  }
 
+  }
+*/
   if (request.waypoint_size() <= 1) {
     AERROR << "Failed to find future waypoints";
     return false;
@@ -358,29 +393,27 @@ bool Frame::FindParkingRerouting() {
   return true;
 }
 
+bool Frame::SearchInVector(const std::vector<std::vector<std::string>>& vec, std::string& str, unsigned int *vec_index, unsigned int *index)
+{
+	for(unsigned int i = 0; i < vec.size(); ++i)
+	{
+		auto it = find(vec[i].begin(), vec[i].end(), str);
+		if(it != vec[i].end())
+		{
+			*vec_index = i;
+			*index = it - vec[i].begin();
+			return true;
+		}
+	}
+	return false;
+}
+
 void Frame::AddWayPoint(unsigned int index, const std::vector<std::string> &vec, routing::RoutingRequest &req)
 {
-  unsigned int sequence_mid = 27;
-  unsigned int sequence_max_index = vec.size() - 1;
-
-  //cjx20211221 分段给LaneWayPoint
-  if((index >= 0) && (index < sequence_mid))
-  {
-    for(auto iter = (vec.begin() + index); iter <= (vec.begin() + sequence_mid); ++iter)
-    {
-      auto *next_way_point = req.add_waypoint();
-      AddWayPointByStringId(*iter, next_way_point);
-    }
-  }else if((index >= sequence_mid) && (index < sequence_max_index))
+  //cjx20220129 去掉分段
+  if((index >= 0) && (index <= vec.size() - 1))
   {
     for(auto iter = (vec.begin() + index); iter < vec.end(); ++iter)
-    {
-      auto *next_way_point = req.add_waypoint();
-      AddWayPointByStringId(*iter, next_way_point);
-    }
-  }else if(sequence_max_index == index)
-  {
-    for(auto iter = vec.begin(); iter <= (vec.begin() + sequence_mid); ++iter)
     {
       auto *next_way_point = req.add_waypoint();
       AddWayPointByStringId(*iter, next_way_point);

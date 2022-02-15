@@ -95,6 +95,7 @@ function docker_start(){
         -e DOCKER_IMG=${DOCKER_REPO}:latest \
         -e DOCKER_HOME=${DOCKER_HOME} \
         -e DOCKER_DV_PORTS=${DV_PORTS} \
+        -e ROS_MASTER_URI=${ROS_PORTS} \
         $(local_volumes) \
         --net host \
         -w /jmcauto \
@@ -175,6 +176,7 @@ if [ ! -e ${USER_FILE} ]; then
 fi
 JMC_AUTO_VOLUME=$(cat $USER_FILE)
 DV_PORTS=$(sed -e '1d' -e 's/--server_ports\=//g' $DV_FILE)
+ROS_PORTS=`expr ${DV_PORTS} + 2422`
 
 DOCKER_REPO=jmc/jmcauto
 ARCH=$(uname -m)

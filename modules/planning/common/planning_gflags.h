@@ -78,6 +78,8 @@ DECLARE_double(change_lane_min_length);
 DECLARE_bool(publish_estop);
 DECLARE_bool(enable_trajectory_stitcher);
 
+DECLARE_bool(enable_square_circle);
+
 // parameters for trajectory stitching and reinit planning starting point.
 DECLARE_double(replan_lateral_distance_threshold);
 DECLARE_double(replan_longitudinal_distance_threshold);
