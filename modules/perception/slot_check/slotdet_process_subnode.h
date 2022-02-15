@@ -51,6 +51,17 @@ namespace jmc_auto
 {
   namespace perception
   {
+
+    typedef struct slotPoint{
+        std::string soltId;
+        jmc_auto::perception::ValidMapSlot_slotype slotType;
+        Eigen::Vector3d p0; // left_up 
+        Eigen::Vector3d p1; // left_down
+        Eigen::Vector3d p2; // right_down
+        Eigen::Vector3d p3; // right_up
+    }tslotPoint;
+
+
     class SlotDetProcessSubnode : public Subnode
     {
     public:
@@ -73,10 +84,15 @@ namespace jmc_auto
 
       void PublishValidSlot();
 
+      //用来存储未匹配上地图库位id的库位信息
+      std::vector<jmc_auto::perception::tslotPoint> store_slotPointInfos;
+      int idcount = 0;
+
       Eigen::Vector3d vehpose;
       jmc_auto::common::Quaternion quaternion;
       Eigen::Vector3d VehCoInvGeoCo(const jmc_auto::common::Quaternion &Quaternion, const Eigen::Vector3d &p, const Eigen::Vector3d &vehpose) 
       {
+      //四元数：w+xi+yj+zk,表示3D方向和旋转
       Eigen::Quaternion<double> quaternion(Quaternion.qw(),Quaternion.qx(), Quaternion.qy(), Quaternion.qz());
       //return quaternion.toRotationMatrix().inverse() * p + vehpose;
       return quaternion.toRotationMatrix() * p + vehpose;

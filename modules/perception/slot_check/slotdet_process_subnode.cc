@@ -108,6 +108,177 @@ namespace jmc_auto
         std::vector<jmc_auto::perception::tJmcPsinfo> psinfos;
         psdet_inst_->Detect(dst,0,psinfos);
         ADEBUG<<"psinfo size:"<<psinfos.size();
+
+        std::vector<jmc_auto::perception::tslotPoint> slotPointInfos;
+        // slotPointInfos.clear();
+        const int slotNumId=10;//一次最多推送10个库位
+        for (int i=0; i<psinfos.size(); i++)
+        {
+          //图像像素大小为1200*1200,实际尺寸为12米*12米
+          //图像坐标转换成车辆坐标（x,y）=>(x-6,6-y);
+          //车辆坐标系中前进方向为Y方向，右方为X方向，单位为米，中心点为原点
+          tslotPoint slotPointInfo;
+          // slotPointInfo.clear();//??????
+          bool pair_bool=false;//是否成功匹配库位
+
+          Eigen::Vector3d p0(psinfos[i].p0x/100-6, 6-psinfos[i].p0y/100, 0);
+          Eigen::Vector3d p1(psinfos[i].p1x/100-6, 6-psinfos[i].p1y/100, 0);
+          Eigen::Vector3d p2(psinfos[i].p2x/100-6, 6-psinfos[i].p2y/100, 0);
+          Eigen::Vector3d p3(psinfos[i].p3x/100-6, 6-psinfos[i].p3y/100, 0);
+
+          Eigen::Vector3d world_space_p0=VehCoInvGeoCo(quaternion, p0,vehpose);
+          Eigen::Vector3d world_space_p1=VehCoInvGeoCo(quaternion, p1,vehpose);
+          Eigen::Vector3d world_space_p2=VehCoInvGeoCo(quaternion, p2,vehpose);
+          Eigen::Vector3d world_space_p3=VehCoInvGeoCo(quaternion, p3,vehpose);
+
+          slotPointInfo.p0 = world_space_p1;
+          slotPointInfo.p1 = world_space_p3;
+          slotPointInfo.p2 = world_space_p2;
+          slotPointInfo.p3 = world_space_p0;//p0-p3排序按左上，左下，右下，右上
+
+
+          //过滤车辆左侧车位
+          if(psinfos[i].p1x>600)
+          {
+            //以单个库位中心点搜索地图车位
+            jmc_auto::common::PointENU mpoint;
+            float mpointX=(world_space_p0[0]+world_space_p1[0]+world_space_p2[0]+world_space_p3[0])/4;
+            float mpointY=(world_space_p0[1]+world_space_p1[1]+world_space_p2[1]+world_space_p3[1])/4;
+            mpoint.set_x(mpointX);
+            mpoint.set_y(mpointY);
+            mpoint.set_z(0);
+            int l = 5; //地图搜寻半径为5m
+            std::vector<jmc_auto::hdmap::ParkingSpaceInfoConstPtr> temp_parking_spaces;
+            if (hdmap_->GetParkingSpaces(mpoint, l, &temp_parking_spaces) == 0)
+            {
+              ADEBUG << "Get ParkingSpaces ok";
+              for (auto parking : temp_parking_spaces)
+              {
+                //假设点0-3分别对应点ABCD，排序为逆时针，点O的坐标为（mpointX,mpointY）
+                //当同时满足以下条件时，说明O点在四边形ABCD内部
+                //向量AB x 向量AO < 0
+                //向量BC x 向量BO < 0
+                //向量CD x 向量CO < 0
+                //向量DA x 向量DO < 0
+                //原理：当O点在凸多边形内部时，O点一定在向量AB、BC、CD、DA的左侧
+                double x0 = parking->polygon().points()[0].x(); //提取地图车位角点坐标,0-3分别对应左上，左下，右下，右上
+                double y0 = parking->polygon().points()[0].y();
+                double x1 = parking->polygon().points()[1].x();
+                double y1 = parking->polygon().points()[1].y();
+                double x2 = parking->polygon().points()[2].x();
+                double y2 = parking->polygon().points()[2].y();
+                double x3 = parking->polygon().points()[3].x();
+                double y3 = parking->polygon().points()[3].y();
+
+                float a, b, c, d;
+                a=(x1-x0)*(mpointY-y0)-(y1-y0)*(mpointX-x0);
+                b=(x2-x1)*(mpointY-y1)-(y2-y1)*(mpointX-x1);
+                c=(x3-x2)*(mpointY-y2)-(y3-y2)*(mpointX-x2);
+                d=(x0-x3)*(mpointY-y3)-(y0-y3)*(mpointX-x3);
+
+                if (a<0.00001 && b<0.00001 && c<0.00001 && d<0.00001) // Means the map slot 0&3 point are inside parking space.
+                {
+                  ADEBUG << "Det Point Inside Check OK！";
+                  pair_bool = true; //说明成功匹配地图车位
+                  slotPointInfo.soltId = parking->id().id();//添加车位ID
+                  slotPointInfo.slotType = ValidMapSlot::VSLOT;//添加车位类型
+                  break;
+                }
+              }
+            }
+            if (pair_bool==false)//没有匹配到地图库位
+            {
+              ADEBUG << "Det Point Inside Check lose！";
+              if (store_slotPointInfos.size()==0) //store_slotPointInfos为空，create一个id再存储
+              {
+                slotPointInfo.soltId = "0_"+ std::to_string(idcount);//添加车位ID
+                slotPointInfo.slotType = ValidMapSlot::VPA;//添加车位类型
+                store_slotPointInfos.push_back(slotPointInfo);//存储
+                idcount++;
+              }
+              else
+              {
+                for (int j=0; j<store_slotPointInfos.size();j++)
+                {
+                  double x0 = store_slotPointInfos[j].p0[0]; //提取地图库位角点坐标,0-3分别对应左上，左下，右下，右上
+                  double y0 = store_slotPointInfos[j].p0[1];
+                  double x1 = store_slotPointInfos[j].p1[0];
+                  double y1 = store_slotPointInfos[j].p1[1];
+                  double x2 = store_slotPointInfos[j].p2[0];
+                  double y2 = store_slotPointInfos[j].p2[1];
+                  double x3 = store_slotPointInfos[j].p3[0];
+                  double y3 = store_slotPointInfos[j].p3[1];
+
+                  float a1, b1, c1, d1;
+                  a1=(x1-x0)*(mpointY-y0)-(y1-y0)*(mpointX-x0);
+                  b1=(x2-x1)*(mpointY-y1)-(y2-y1)*(mpointX-x1);
+                  c1=(x3-x2)*(mpointY-y2)-(y3-y2)*(mpointX-x2);
+                  d1=(x0-x3)*(mpointY-y3)-(y0-y3)*(mpointX-x3);
+
+                  if (a1<0.00001 && b1<0.00001 && c1<0.00001 && d1<0.00001) // Means the map slot 0&3 point are inside parking space.
+                  {
+                    ADEBUG << "Det Point Inside store slot Check OK！";
+                    pair_bool = true; //说明成功匹配存储的库位
+                    slotPointInfo.soltId = store_slotPointInfos[j].soltId;//添加库位ID
+                    slotPointInfo.slotType = store_slotPointInfos[j].slotType;//添加库位类型
+                    break;
+                  }
+                }
+                if (pair_bool==false)
+                {
+                  slotPointInfo.soltId = "0_"+ std::to_string(idcount);//添加库位ID
+                  slotPointInfo.slotType = ValidMapSlot::VPA;//添加库位类型
+                  store_slotPointInfos.push_back(slotPointInfo);//存储
+                  idcount++;
+                }
+              }
+            }           
+            
+            //判断id是否在slotPointInfos内
+            for(int k=(slotPointInfos.size()-1);k>=0;k--)
+            {
+              if (slotPointInfos[k].soltId==slotPointInfo.soltId)
+              {
+                slotPointInfos.erase(slotPointInfos.begin()+k);//删除已有的id坐标
+              }
+            }
+            //加进vector
+            slotPointInfos.push_back(slotPointInfo);
+          }
+        }
+
+        //留slotNumId个id，从前往后删除
+        if (slotPointInfos.size()>slotNumId)
+        {
+          slotPointInfos.erase(slotPointInfos.begin(),slotPointInfos.begin()+slotPointInfos.size()-slotNumId);
+        }
+
+        //将slotPointInfos转成ValidMapSlot类的数据
+        for (int i=(slotPointInfos.size()-1); i>=0;i--)
+        {
+          slot.clear_polygon_v(); //清除slot内polygon添加元素值, 以便新的数值添加
+
+          slot.mutable_id_v()->set_id(slotPointInfos[i].soltId);       //提取匹配地图车位到slot内
+          auto *point0 = slot.mutable_polygon_v()->add_point(); //将地图车位角点坐标重新压入到slot polygon内
+          point0->set_x(slotPointInfos[i].p0[0]);
+          point0->set_y(slotPointInfos[i].p0[1]);
+          auto *point1 = slot.mutable_polygon_v()->add_point();
+          point1->set_x(slotPointInfos[i].p1[0]);
+          point1->set_y(slotPointInfos[i].p1[1]);
+          auto *point2 = slot.mutable_polygon_v()->add_point();
+          point2->set_x(slotPointInfos[i].p2[0]);
+          point2->set_y(slotPointInfos[i].p2[1]);
+          auto *point3 = slot.mutable_polygon_v()->add_point();
+          point3->set_x(slotPointInfos[i].p3[0]);
+          point3->set_y(slotPointInfos[i].p3[1]);
+          slot.set_slottype(slotPointInfos[i].slotType); //车位类型 0-vertical slot; 1-horizontal slot;2-oblique slot; 3- Valid Parking Area.
+          valid_slots.push_back(slot);
+        }        
+        PublishValidSlot();
+
+        cv::imshow("dst",dst);
+        cv::waitKey(0);
+
       }
       #endif
     }
