@@ -420,12 +420,14 @@ void OpenSpaceRoiDecider::SetParkingSpotEndPose(
 
 //NEW ADD callback
   if(frame->local_view().pad_msg->appmode() == 4){
-    end_x = -10;
-    end_y = 3.5;
-    if(summon_direction_ == RIGHT_SUMMON){
-      end_x = 11;
-      end_y = 3;
-    }
+     end_x = -3;
+     end_y = 5;
+   // end_x = -10;
+   // end_y = 3.5;
+   // if(summon_direction_ == RIGHT_SUMMON){
+   //   end_x = 11;
+   //   end_y = 3;
+   // }
     ADEBUG << "summon endpose";
   //  auto xy_boundary = frame->open_space_info().ROI_xy_boundary();
   //  if (end_x < xy_boundary[0] || end_x > xy_boundary[1] ||
@@ -435,7 +437,9 @@ void OpenSpaceRoiDecider::SetParkingSpotEndPose(
   //  }else{
       end_pose->push_back(end_x);
       end_pose->push_back(end_y);
-      end_pose->push_back(summon_direction_ == RIGHT_SUMMON ? common::math::NormalizeAngle(parking_spot_heading + M_PI_2) : common::math::NormalizeAngle(parking_spot_heading - M_PI_2));
+     // end_pose->push_back(summon_direction_ == RIGHT_SUMMON ? common::math::NormalizeAngle(parking_spot_heading + M_PI_2) : common::math::NormalizeAngle(parking_spot_heading - M_PI_2));
+      end_pose->push_back(
+        common::math::NormalizeAngle(parking_spot_heading + M_PI));
       end_pose->push_back(0.0);
   //    ADEBUG << " First heading:" << end_pose->at(2);
   //    ADEBUG << "parking_spot_heading:" << parking_spot_heading;
