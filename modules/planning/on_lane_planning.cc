@@ -153,7 +153,7 @@ Status OnLanePlanning::InitFrame(const uint32_t sequence_num,
 //  }
   auto forward_limit =
       hdmap::PncMap::LookForwardDistance(vehicle_state.linear_velocity());
-
+  ADEBUG << "LookForwardDistance : " << forward_limit;
   for (auto& ref_line : reference_lines) {
     if (!ref_line.Segment(Vec2d(vehicle_state.x(), vehicle_state.y()),
                           FLAGS_look_backward_distance, forward_limit)) {
@@ -316,7 +316,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
   bool newrouting = false;
   if (util::IsDifferentRouting(last_routing_, *local_view_.routing)) {
     last_routing_ = *local_view_.routing;
-    ADEBUG << "last_routing_:" << last_routing_.ShortDebugString();
+    ADEBUG << "routing is differrent, now routing :" << last_routing_.ShortDebugString();
     History::Instance()->Clear();
     PlanningContext::Instance()->mutable_planning_status()->Clear();
     reference_line_provider_->UpdateRoutingResponse(*local_view_.routing);
@@ -608,6 +608,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
     ptr_trajectory_pb->set_parking_status(frame_->parking_status());
     ADEBUG << "SEND STATUS:" << ptr_trajectory_pb->parking_status() << " " << frame_->parking_status();
   }else if(parking_status_send_count_ > 0){
+    //frame_->set_parking_destination(false);
     ptr_trajectory_pb->set_parking_status(frame_->parking_status());
     parking_status_send_count_--;
   }
@@ -723,6 +724,7 @@ Status OnLanePlanning::Plan(
     // enable start auto from open_space planner.
     if (VehicleStateProvider::instance()->vehicle_state().driving_mode() !=
         Chassis::DrivingMode::Chassis_DrivingMode_COMPLETE_AUTO_DRIVE) {
+      frame_->set_parking_destination(false);
       engage_advice->set_advice(EngageAdvice::READY_TO_ENGAGE);
       engage_advice->set_reason(
           "Ready to engage when staring with OPEN_SPACE_PLANNER");
@@ -731,10 +733,17 @@ Status OnLanePlanning::Plan(
       engage_advice->set_reason("Keep engage while in parking");
     }
     // TODO(QiL): refine the export decision in open space info
-    ptr_trajectory_pb->mutable_decision()
-        ->mutable_main_decision()
-        ->mutable_parking()
-        ->set_status(MainParking::IN_PARKING);
+    if(frame_->borrow_parking()){
+            ptr_trajectory_pb->mutable_decision()
+          ->mutable_main_decision()
+          ->mutable_parking()
+          ->set_status(MainParking::ONE_PARKING);
+    }else{
+      ptr_trajectory_pb->mutable_decision()
+          ->mutable_main_decision()
+          ->mutable_parking()
+          ->set_status(MainParking::IN_PARKING);
+    }
 
     if(local_view_.pad_msg->appmode() == control::SUMMON_INPARKING){
       ptr_trajectory_pb->mutable_decision()

@@ -77,6 +77,7 @@ export default class RosWebSocketEndpoint {
                     break;
                 case "SimWorldUpdate":
                     this.checkMessage(message);
+                    //console.log("转向角百分比：",  message.autoDrivingCar.steeringPercentage);
                    // console.log("the now status is: ");
                    // console.log(message.parkingStatus);
                    // console.log("ggggg");

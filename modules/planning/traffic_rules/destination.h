@@ -45,7 +45,7 @@ class Destination : public TrafficRule {
   bool SetParkingSpotStopFence(const double target_s, Frame* const frame,
                                ReferenceLineInfo* const reference_line_info);
   bool CheckADCStop(const Frame& frame);
-  bool CheckParkingValid(Frame *const frame);
+  bool CheckParkingValid(Frame *const frame, ReferenceLineInfo* const reference_line_info);
 
  private:
   int MakeDecisions(Frame* const frame,

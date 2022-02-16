@@ -227,9 +227,9 @@ std::vector<TrajectoryPoint> TrajectoryStitcher::ComputeStitchingTrajectory(
   ADEBUG << "Time matched index:\t" << time_matched_index;
 
   auto matched_index = std::min(time_matched_index, position_matched_index);
-  if(vehicle_state.linear_velocity() <= 0.01){  
-      matched_index = position_matched_index;
-  }
+//  if(vehicle_state.linear_velocity() <= 0.01){  
+//      matched_index = time_matched_index;
+//  }
   std::vector<TrajectoryPoint> stitching_trajectory(
       prev_trajectory->begin() +
           std::max(0, static_cast<int>(matched_index - preserved_points_num)),
