@@ -37,8 +37,6 @@
 #include "modules/map/hdmap/hdmap_common.h"
 #include "modules/perception/proto/perception_obstacle.pb.h"
 #include "modules/control/proto/pad_msg.pb.h"
-#include "modules/common/configs/proto/vehicle_config.pb.h"
-#include "modules/common/configs/vehicle_config_helper.h"
 #include "modules/common/math/vec2d.h"
 #include "modules/common/math/line_segment2d.h"
 
@@ -66,7 +64,7 @@ class SlotCheckProcessSubnode : public Subnode
  double CalculateaAbDistance(const Eigen::Vector3d &point_a, const Eigen::Vector3d &point_b);
  Eigen::Vector3d PointAPositionEstimate(double distance, bool obstacle_appear);
  void SlotJudge(const std::vector<jmc_auto::hdmap::ParkingSpaceInfoConstPtr> &parking_spaces, const Eigen::Vector3d &point_a, const Eigen::Vector3d &point_b, const Eigen::Vector3d &point_c, const Eigen::Vector3d &point_d);
- bool FindRightSideSlot(const MulvalidSlot& mulvalidslot, unsigned int* choosen_index);
+ bool FindRightSideSlot(const jmc_auto::perception::MulvalidSlot& mulvalidslot, unsigned int* choosen_index);
 
  ros::Timer timer_;
  const jmc_auto::hdmap::HDMap *hdmap_ = nullptr; 

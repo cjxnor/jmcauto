@@ -305,7 +305,7 @@ namespace jmc_auto
       } //switch(obstacle_status_)
 
       //20220210 环视会给出可用车位vector，当车辆行驶到某个可用车位正前方时，此时该车位四个角点坐标的精度最高，记下该车位的信息，并判断该车位内有无障碍物
-      MulvalidSlot perception_slots;  
+      jmc_auto::perception::MulvalidSlot perception_slots;  
       unsigned int right_side_slot_index;
 	if(FindRightSideSlot(perception_slots, &right_side_slot_index))
 	{
@@ -652,15 +652,14 @@ namespace jmc_auto
     }
 
 	//从环视给出的车位vector中，选出一个在车辆正右方的车位，该车位的坐标精度最高
-	bool FindRightSideSlot(const MulvalidSlot& mulvalidslot, unsigned int* choosen_index)
+	bool SlotCheckProcessSubnode::FindRightSideSlot(const jmc_auto::perception::MulvalidSlot& mulvalidslot, unsigned int* choosen_index)
 	{
 		if(mulvalidslot.slotsum_size() < 1)
 		{
 			ADEBUG << "perception slots num < 1";
 			return false;
 		}
-		auto vehicle_params = jmc_auto::common::VehicleConfigHelper::GetConfig().vehicle_param();
-		double distance_to_center = vehicle_params.length() / 2.0 - vehicle_params.back_edge_to_center();	
+		double distance_to_center = 1.543;	
 		common::math::Vec2d vehicle_center_point(localization_.pose().position().x() + distance_to_center * std::cos(localization_.pose().heading()), 
 						         localization_.pose().position().y() + distance_to_center * std::sin(localization_.pose().heading()));
 		unsigned int index = 0;
