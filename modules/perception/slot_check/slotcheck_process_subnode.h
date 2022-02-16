@@ -37,6 +37,8 @@
 #include "modules/map/hdmap/hdmap_common.h"
 #include "modules/perception/proto/perception_obstacle.pb.h"
 #include "modules/control/proto/pad_msg.pb.h"
+#include "modules/common/math/vec2d.h"
+#include "modules/common/math/line_segment2d.h"
 
 namespace jmc_auto {
 namespace perception {
@@ -62,7 +64,7 @@ class SlotCheckProcessSubnode : public Subnode
  double CalculateaAbDistance(const Eigen::Vector3d &point_a, const Eigen::Vector3d &point_b);
  Eigen::Vector3d PointAPositionEstimate(double distance, bool obstacle_appear);
  void SlotJudge(const std::vector<jmc_auto::hdmap::ParkingSpaceInfoConstPtr> &parking_spaces, const Eigen::Vector3d &point_a, const Eigen::Vector3d &point_b, const Eigen::Vector3d &point_c, const Eigen::Vector3d &point_d);
-
+ bool FindRightSideSlot(const jmc_auto::perception::MulvalidSlot& mulvalidslot, unsigned int* choosen_index);
 
  ros::Timer timer_;
  const jmc_auto::hdmap::HDMap *hdmap_ = nullptr; 
@@ -71,7 +73,7 @@ class SlotCheckProcessSubnode : public Subnode
  jmc_auto::localization::LocalizationEstimate localization_;
  jmc_auto::perception::PerceptionObstacles perception_obstacles_;
 // jmc_auto::common::Quaternion quaternion;
- //jmc_auto::perception::ValidMapSlot slot_;   //在package jmc_auto::perception目录下，自动在proto内搜寻匹配的message名字
+ std::unordered_map<std::string, jmc_auto::perception::ValidMapSlot> slots_to_check_;   //待检测障碍物的车位
  //jmc_auto::hdmap::ParkingSpaceInfoConstPtr parking_spaces;
  common::ErrorCode error_code_ = common::OK;
  std::unordered_map<std::string, jmc_auto::perception::ValidMapSlot> slots_;//有效车位

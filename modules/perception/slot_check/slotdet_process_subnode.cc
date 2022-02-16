@@ -277,8 +277,8 @@ namespace jmc_auto
         }        
         PublishValidSlot();
 
-        cv::imshow("dst",dst);
-        cv::waitKey(0);
+        //cv::imshow("dst",dst);
+        //cv::waitKey(0);
 
       }
 
