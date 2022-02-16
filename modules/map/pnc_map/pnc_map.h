@@ -171,7 +171,7 @@ class PncMap {
   routing::RoutingResponse routing_;
   struct RouteIndex {
     LaneSegment segment;
-    std::array<int, 3> index;
+    std::array<int, 3> index;   //{road_index, passage_index, segment_index}
   };
   std::vector<RouteIndex> route_indices_;
   int range_start_ = 0;
@@ -193,7 +193,7 @@ class PncMap {
   // return the segment of an index
   int NextWaypointIndex(int index) const;
 
-  std::vector<WaypointIndex> routing_waypoint_index_;   //存储RequestResponse的每个Waypoint信息
+  std::vector<WaypointIndex> routing_waypoint_index_;   //存储RequestResponse的每个Waypoint信息{waypoint, waypoint在route_indices_中的索引}
   /**
    * The next routing request waypoint index in routing_waypoint_index_
    */

@@ -188,8 +188,8 @@ void PncMap::UpdateRoutingRange(int adc_index) {//adc_index = -1
                                               //0,                   2
                                               //1,                   3
                                               //2,                   4
-  while (range_start_ + 1 < adc_index) {
-    range_lane_ids_.erase(route_indices_[range_start_].segment.lane->id().id());
+  while (range_start_ + 1 < adc_index) {  //保证range_start - 1 = adc_index
+    range_lane_ids_.erase(route_indices_[range_start_].segment.lane->id().id());  //把在range_start_之前的segment（对应的id）都删除
     ++range_start_;
     ADEBUG << "range_start + 1 < adc_route_index_ : " << adc_index << " range_lane_ids_ erase id : " << route_indices_[range_start_].segment.lane->id().id() << " range_start_ : " << range_start_;
   }
