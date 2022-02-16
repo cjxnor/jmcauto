@@ -388,7 +388,11 @@ int PncMap::NextWaypointIndex(int index) const {
 }
 
 int PncMap::GetWaypointIndex(const LaneWaypoint &waypoint) const {
-  ADEBUG << "GetWaypointIndex : ";
+  ADEBUG << "GetWaypointIndex : adc_route_index_ = " << adc_route_index_;
+	for(auto& routeindex : route_indices_)
+	{
+		ADEBUG << "route_indices_ : lane id : " << routeindex.segment.lane->id().id() << " {" << routeindex.index[0] << ", " << routeindex.index[1] << ", " << routeindex.index[0] << "}";
+	}
   int forward_index = SearchForwardWaypointIndex(adc_route_index_, waypoint);
   ADEBUG << "forward_index = " << forward_index;
   if (forward_index >= static_cast<int>(route_indices_.size())) {
@@ -653,6 +657,7 @@ bool PncMap::GetNearestPointFromRouting(const VehicleState &state,
       }else
       {
         lanes_heading_big.push_back(lane);
+        ss = s;
         ADEBUG << "lane id : " << lane->id().id() << " heading diff > 30° : " << heading_diff;
       }
 
@@ -679,17 +684,19 @@ bool PncMap::GetNearestPointFromRouting(const VehicleState &state,
 
   if(is_start_point)
   {
-    if(1 == lanes_heading_small.size())
+    if(lanes_heading_small.size() > 0)
     {
-      waypoint->lane = lanes_heading_small[0];
-      waypoint->s = ss;
-      ADEBUG << "lane heading small size = 1 lane id : " << lanes_heading_small[0]->id().id();
-    }else if(lanes_heading_small.size() > 1)
-    {
-      ADEBUG << "lane heading small size > 1 , compare with min distance.";
-      double min_distance = std::numeric_limits<double>::infinity();
-      for(const auto &lane_small : lanes_heading_small)
+      if(1 == lanes_heading_small.size())
       {
+        waypoint->lane = lanes_heading_small[0];
+        waypoint->s = ss;
+        ADEBUG << "lane heading small size = 1 lane id : " << lanes_heading_small[0]->id().id();
+      }else if(lanes_heading_small.size() > 1)
+      {
+        ADEBUG << "lane heading small size > 1 , compare with min distance.";
+        double min_distance = std::numeric_limits<double>::infinity();
+        for(const auto &lane_small : lanes_heading_small)
+        {
 //        double s = 0.0;
 //        double l = 0.0;
 //        if(!lane_small->GetProjection({point.x(), point.y()}, &s, &l));
@@ -704,30 +711,39 @@ bool PncMap::GetNearestPointFromRouting(const VehicleState &state,
 //          return false;
 //`        }
 
-        double distance = 0.0;
-        common::PointENU map_point =
-            lane_small->GetNearestPoint({point.x(), point.y()}, &distance);
-        ADEBUG << "compare with distance, lane id : " << lane_small->id().id() << " distance : " << distance;
-        if (distance < min_distance) {
-          min_distance = distance;
-          ADEBUG << "min distance , lane id : " << lane_small->id().id() << " distance : " << distance;
-          double s = 0.0;
-          double l = 0.0;
-          if (!lane_small->GetProjection({map_point.x(), map_point.y()}, &s, &l)) {
-            AERROR << "Failed to get projection for map_point "
+          double distance = 0.0;
+          common::PointENU map_point =
+          lane_small->GetNearestPoint({point.x(), point.y()}, &distance);
+          ADEBUG << "compare with distance, lane id : " << lane_small->id().id() << " distance : " << distance;
+          if (distance < min_distance) {
+            min_distance = distance;
+            ADEBUG << "min distance , lane id : " << lane_small->id().id() << " distance : " << distance;
+            double s = 0.0;
+            double l = 0.0;
+            if (!lane_small->GetProjection({map_point.x(), map_point.y()}, &s, &l)) {
+              AERROR << "Failed to get projection for map_point "
                   << map_point.DebugString();
-            return false;
+              return false;
+            }
+            waypoint->lane = lane_small;
+            waypoint->s = s;
           }
-          waypoint->lane = lane_small;
-          waypoint->s = s;
         }
+      }else
+      {
+        AERROR << "no lane avg heading less than 30° with vehicle heading.";
       }
+    }else if(lanes_heading_big.size() > 0)
+    {
+      auto big_size = lanes_heading_big.size();
+      waypoint->lane = lanes_heading_big[big_size - 1];
+      waypoint->s = ss;
+      ADEBUG << "lane heading big size = " << big_size << " lane id : " << lanes_heading_big[big_size - 1]->id().id();
     }else
     {
-      AERROR << "no lane avg heading less than 30° with vehicle heading.";
+      AERROR << "no lane avg heading less or big than 30 with vehicle heading."; 
     }
-  }
-
+  }  
   if (waypoint->lane == nullptr) {
     AERROR << "failed to find nearest point " << point.ShortDebugString();
     return false;
