@@ -109,11 +109,11 @@ class LatController : public Controller {
   
   void UpdateState(SimpleLateralDebug *debug);
 
-  void UpdateMatrix();
+  void UpdateMatrix(SimpleLateralDebug *debug);
 
   void UpdateMatrixCompound();
 
-  double ComputeFeedForward(SimpleLateralDebug *debug) const;
+  double ComputeFeedForward(SimpleLateralDebug *debug);
   //根据预瞄点个数选择预瞄点
   void ComputeLateralErrors(const double x, const double y, const double theta,
                             const double linear_v, const double angular_v,
@@ -245,7 +245,8 @@ class LatController : public Controller {
   double steering_angle = 0.0 ;
   double steer_angle_feedforward = 0.0 ;
   double last_steering_angle_cmd = 0.0 ;
-  int gear_change_num = 0 ;
+  double last_kappa = 0.0 ;
+//  int gear_change_num = 0 ;
   canbus::Chassis::GearPosition preGear;
 
   //double init_vehicle_heading_ = 0.0;

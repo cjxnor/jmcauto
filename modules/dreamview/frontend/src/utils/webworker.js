@@ -9,10 +9,10 @@ const simWorldRoot = protobuf.Root.fromJSON(
 );
 const SimWorldMessage = simWorldRoot.lookupType("jmc_auto.dreamview.SimulationWorld");
 const mapMessage = simWorldRoot.lookupType("jmc_auto.hdmap.Map");
-const pointCloudRoot = protobuf.Root.fromJSON(
-    require("proto_bundle/point_cloud_proto_bundle.json")
-);
-const pointCloudMessage = pointCloudRoot.lookupType("jmc_auto.dreamview.PointCloud");
+//const pointCloudRoot = protobuf.Root.fromJSON(
+//    require("proto_bundle/point_cloud_proto_bundle.json")
+//);
+//const pointCloudMessage = pointCloudRoot.lookupType("jmc_auto.dreamview.PointCloud");
 //子线程给主线程发送消息
 self.addEventListener("message", event => {
     let message = null;
@@ -37,7 +37,7 @@ self.addEventListener("message", event => {
                 {enums: String});
             message.type = "MapData";
             break;
-        case "point_cloud":
+/*        case "point_cloud":
             if (typeof data === "string") {
                 message = JSON.parse(data);
             } else {
@@ -45,6 +45,7 @@ self.addEventListener("message", event => {
                     pointCloudMessage.decode(new Uint8Array(data)), {arrays: true});
             }
             break;
+*/
     }
 
     if (message) {

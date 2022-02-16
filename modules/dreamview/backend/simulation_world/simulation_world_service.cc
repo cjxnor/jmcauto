@@ -490,9 +490,10 @@ void SimulationWorldService::UpdateSimulationWorld(const Chassis &chassis) {
 
   // In case of out-of-range percentages, reduces it to zero.
   double angle_percentage = chassis.steering_percentage();
-  if (angle_percentage > 100 || angle_percentage < -100) {
+  /*if (angle_percentage > 100 || angle_percentage < -100) {
     angle_percentage = 0;
   }
+  */
   auto_driving_car->set_steering_percentage(angle_percentage);
 
   double steering_angle =
@@ -660,7 +661,7 @@ void SimulationWorldService::UpdatePlanningTrajectory(
   }else {
     preStatus_num = 0;
   }
-  AINFO << "the ParkingStatus is: " << world_.parking_status();
+//  AINFO << "the ParkingStatus is: " << world_.parking_status();
 }
 
 

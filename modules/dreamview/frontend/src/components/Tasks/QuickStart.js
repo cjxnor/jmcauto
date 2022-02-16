@@ -1,7 +1,7 @@
 import React from "react";
 import { inject, observer } from "mobx-react";
 import classNames from "classnames";
-//import Meters from "store";
+//import Meters from "store/meters";
 
 import WS from "store/websocket";
 
@@ -33,48 +33,49 @@ class CommandGroup extends React.Component {
 export default class QuickStarter extends React.Component {
     constructor(props) {
         super(props);
-
+//        const { meters } = this.props;
         // this.utterance = window.speechSynthesis ? new SpeechSynthesisUtterance() : null;
 
         this.rtKRecord = {
             "Start": () => {
                 WS.executeToolCommand("rtk_record_replay", "start_recorder");
-                this.speechSynthesis('Start RTK recorder');
+//                this.speechSynthesis('Start RTK recorder');
             },
             "Stop": () => {
                 WS.executeToolCommand("rtk_record_replay", "stop_recorder");
-                this.speechSynthesis('Stop RTK recorder');
+//                this.speechSynthesis('Stop RTK recorder');
             },
         };
 
         this.rtkReplay = {
             "Start": () => {
                 WS.executeToolCommand("rtk_record_replay", "start_player");
-                this.speechSynthesis('Start RTK replay');
+//                this.speechSynthesis('Start RTK replay');
             },
             "Stop": () => {
                 WS.executeToolCommand("rtk_record_replay", "stop_player");
-                this.speechSynthesis('Stop RTK replay');
+//                this.speechSynthesis('Stop RTK replay');
             },
         };
 
         this.setup = {
             "Setup": () => {
                 WS.executeModeCommand("start");
-                this.speechSynthesis('Setup');
+//                this.speechSynthesis('Setup');
             },
         };
 
         this.reset = {
             "Reset All": () => {
+ //               console.log(meters.gearLocation);
                 WS.executeModeCommand("stop");
-                this.speechSynthesis('Reset All');
+//                this.speechSynthesis('Reset All');
             },
         };
 
         this.auto = {
             "Start Auto": () => {
-//             console.log(world.autoDrivingCar.disengageTypegear);
+  //               console.log(meters.gearLocation);
   //              if (world.autoDrivingCar.disengageTypegear !== "GEAR_REVERS"){
   //                  alert("Please put gear to R!");
   //              } else{
@@ -82,7 +83,7 @@ export default class QuickStarter extends React.Component {
   //                  this.speechSynthesis('Start Auto');
   //              }
             WS.changeDrivingMode("COMPLETE_AUTO_DRIVE");
-            this.speechSynthesis('Start Auto');
+//            this.speechSynthesis('Start Auto');
             },
         };
 

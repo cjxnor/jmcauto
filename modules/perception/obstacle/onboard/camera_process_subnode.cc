@@ -249,7 +249,7 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
         obj->theta = 3.1416;
         obj->length = obj->width;
         obj->width = 1.5;
-        obj->center.x() = obj->center.x()-0.2/*+(0.05*obj->center.y())*/;
+        obj->center.x() = obj->center.x()-0.25/*+(0.05*obj->center.y())*/;
         obj->center.y() = obj->center.y()+(obj->width)/2;
         obj->center.z() = obj->height/2;
       }
@@ -259,7 +259,7 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
         obj->theta = 0;
         obj->length = obj->width;
         obj->width = 1.5;
-        obj->center.x() = obj->center.x()-0.2/*+(0.05*obj->center.y())*/;
+        obj->center.x() = obj->center.x()+0.25/*+(0.05*obj->center.y())*/;
         obj->center.y() = obj->center.y()+(obj->width)/2;
         obj->center.z() = obj->height/2;
       }
@@ -267,7 +267,7 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
       if(obj->center.x() >= -3 && obj->center.x() <= 1){
         obj->direction = Eigen::Vector3f(0.0, 1.0, 0.0);
         obj->theta = 1.5708;
-        obj->center.x() = obj->center.x()-0.2/*+(0.05*obj->center.y())*/;
+        obj->center.x() = obj->center.x()/*+(0.05*obj->center.y())*/;
         obj->center.y() =obj->center.y()+(obj->length/2);
         obj->center.z() = obj->height/2;
       }
@@ -289,13 +289,13 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
       cv::putText(result_vis,"y:"+std::to_string(converter_->get_real_distance_y(i)),cvPoint(x_min,y_min),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
       //cv::putText(result_vis,"x:"+std::to_string(converter_->get_real_distance_x(i)),cvPoint(x_min,y_max),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
     }
-    if (result_vis.data != NULL){
+  /*  if (result_vis.data != NULL){
       //show the image
 	    ADEBUG << "start_image_show!";
       cv::imshow("camera_obstacle_detector", result_vis);
       // imshow之后必须有waitKey函数，否则显示窗内将一闪而过，不会驻留屏幕
       cv::waitKey(1);
-    }
+    }*/
     cv::string out_path;
     out_path = "obtest/result_vis_"+std::to_string(count)+".jpg";
     cv::imwrite(out_path,result_vis);
