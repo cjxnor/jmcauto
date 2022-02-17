@@ -93,14 +93,14 @@ if (FLAGS_enable_csv_debug) {
    // steer_log_file_ << std::setprecision(6);
     fprintf(steer_log_file_,
               "timestramp,"
-              "lateral_error,"              // 纯跟踪算法未用该值，但可输出，作为跟踪评价指标(计算匹配点与车辆当前位置的横向误差)
-              "heading_error,"          // 纯跟踪算法未用该值，但可输出，作为跟踪评价指标，同上
-              "x_error,"                        //  应该为匹配点与车辆当前位置(后轴中心)在笛卡尔坐标系下的x坐标差值
-              "y_error,"                        //  同上
-              "steering_angle_cmd,"//方向盘转角作为控制量，需要将前轮转角进行弧度制转换，并且乘以角传动比
+              "lateral_error,"         // 纯跟踪算法未用该值，但可输出，作为跟踪评价指标(计算匹配点与车辆当前位置的横向误差)
+              "heading_error,"         // 纯跟踪算法未用该值，但可输出，作为跟踪评价指标，同上
+              "x_error,"               //  应该为匹配点与车辆当前位置(后轴中心)在笛卡尔坐标系下的x坐标差值
+              "y_error,"               //  同上
+              "steering_angle_cmd,"    //方向盘转角作为控制量，需要将前轮转角进行弧度制转换，并且乘以角传动比
               "steering_position,"
               "v_pre_point_distance,"  //  车辆当前点（后轴中心坐标）与预瞄点的连线距离，用于纯跟踪算法计算前轮转角
-              "alpha,"                            //  车辆当前点（后轴中心坐标）和预瞄点的连线的航向角与车辆航向角的差值，用于纯跟踪算法计算前轮转角
+              "alpha,"                 //  车辆当前点（后轴中心坐标）和预瞄点的连线的航向角与车辆航向角的差值，用于纯跟踪算法计算前轮转角
               "steering_target_position_error,"
               "ref_heading,"           //预瞄点的航向
               "heading,"               //车辆的行驶航向
@@ -201,14 +201,14 @@ Status PureController::ComputeControlCommand(
     // 纯跟踪算法：计算方向盘转角，作为最终的控制量(解决泊车泊反问题)
     if (vehicle_state->gear() == canbus::Chassis::GEAR_DRIVE)
     {
-      //steering_angle = std::atan(2*wheelbase_ *(std::sin(debug->alpha()))/debug->v_pre_point_distance()) * steer_transmission_ratio_ * rad_to_deg ;
-      steering_angle = std::atan((debug->curvature())*wheelbase_) * steer_transmission_ratio_ * rad_to_deg ;
+      steering_angle = std::atan(2*wheelbase_ *(std::sin(debug->alpha()))/debug->v_pre_point_distance()) * steer_transmission_ratio_ * rad_to_deg ;
+      //steering_angle = std::atan((debug->curvature())*wheelbase_) * steer_transmission_ratio_ * rad_to_deg ;
     }else if(vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE)
     {
-      //steering_angle = -std::atan(2*wheelbase_ *(std::sin(debug->alpha()))/debug->v_pre_point_distance()) * steer_transmission_ratio_ * rad_to_deg ;
-      steering_angle = -std::atan((debug->curvature())*wheelbase_) * steer_transmission_ratio_ * rad_to_deg ;
+      steering_angle = -std::atan(2*wheelbase_ *(std::sin(debug->alpha()))/debug->v_pre_point_distance()) * steer_transmission_ratio_ * rad_to_deg ;
+      //steering_angle = -std::atan((debug->curvature())*wheelbase_) * steer_transmission_ratio_ * rad_to_deg ;
     }
-    /*
+
     //方法1：处理行车过程中，车辆到达终点时，方向盘抖动问题-----------------------------------------修改1：方向盘抖动问题
     if (vehicle_state->gear() == canbus::Chassis::GEAR_DRIVE){
       if ((trajectory_message_->trajectory_point_size() - 120) <= 0)     //  判断开始抖动的点
@@ -216,7 +216,7 @@ Status PureController::ComputeControlCommand(
         steering_angle = 0.05;                                           //  固定的steering_angle 待确定
       }
     }
-    */
+ 
     //方法2：处理行车过程中，车辆到达终点时，方向盘抖动问题(吴老师)
     // if (vehicle_state->gear() == canbus::Chassis::GEAR_DRIVE) {
     //    int fixed_index = 0;
@@ -311,13 +311,12 @@ void PureController::ComputeErrors(
    // 该函数的实现就是先确定匹配点及索引，然后获取预瞄点的索引，即最终确定
     auto preview_point = trajectory_analyzer.QueryPreviewPointByPosition(x,y,preview_window_);
    /*
-   // 增加预瞄点曲率自适应处理，设置一个曲率阈值，通过if语句来实现(吴老师)-----------------------修改2：预瞄点曲率自适应(泊车和行车待区分)
-/*    if (preview_point.path_point().kappa()> 0.10)
+   // 增加预瞄点曲率自适应处理，设置一个曲率阈值，通过if语句来实现(吴老师)-----------------------修改2：预瞄点曲率自适应(泊车和行车待区分)         if (preview_point.path_point().kappa()> 0.10)
     {
         int preview_window_auto_ = 50;
         preview_point = trajectory_analyzer.QueryPreviewPointByPosition(x, y, preview_window_auto_);
     }
-*/
+   */
     double preview_point_theta = preview_point.path_point().theta() ;            // 预瞄点的航向角
     if (vehicle_state->gear()==canbus::Chassis::GEAR_REVERSE)                    // 如果是倒车，目标点的航向需要+pi
     {
@@ -330,7 +329,7 @@ void PureController::ComputeErrors(
                               + (y-match_nearest_point.y())*std::cos(match_theta);
     //4.计算航向误差(计算车辆当前位置与匹配点的航向误差，作为跟踪的评价指标)
     heading_error = common::math::NormalizeAngle(theta-match_theta) ;
-    // 5、计算车辆当前点（后轴中心坐标）与预瞄点的连线的航向角
+    //5、计算车辆当前点（后轴中心坐标）与预瞄点的连线的航向角
     double pre_v_theta =  std::atan2((preview_point.path_point().y() - y),(preview_point.path_point().x() - x));
     double alpha = pre_v_theta - theta;
     //倒档下航向误差、横向误差、alpha相反
