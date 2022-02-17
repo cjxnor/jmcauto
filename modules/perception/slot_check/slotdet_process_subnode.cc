@@ -116,16 +116,17 @@ namespace jmc_auto
         for (int i=0; i<psinfos.size(); i++)
         {
           //图像像素大小为1200*1200,实际尺寸为12米*12米
-          //图像坐标转换成车辆坐标（x,y）=>(x-6,6-y);
+          //修正：以后轴中心为坐标原点，front_edge_to_center:3.886,back_edge_to_center:0.9
+          //图像坐标转换成车辆坐标（x,y）=>(x/100-6,7.493-y/100); 
           //车辆坐标系中前进方向为Y方向，右方为X方向，单位为米，中心点为原点
           tslotPoint slotPointInfo;
           // slotPointInfo.clear();//??????
           bool pair_bool=false;//是否成功匹配库位
 
-          Eigen::Vector3d p0(psinfos[i].p0x/100-6, 6-psinfos[i].p0y/100, 0);
-          Eigen::Vector3d p1(psinfos[i].p1x/100-6, 6-psinfos[i].p1y/100, 0);
-          Eigen::Vector3d p2(psinfos[i].p2x/100-6, 6-psinfos[i].p2y/100, 0);
-          Eigen::Vector3d p3(psinfos[i].p3x/100-6, 6-psinfos[i].p3y/100, 0);
+          Eigen::Vector3d p0(psinfos[i].p0x/100-6, 7.493-psinfos[i].p0y/100, 0);
+          Eigen::Vector3d p1(psinfos[i].p1x/100-6, 7.493-psinfos[i].p1y/100, 0);
+          Eigen::Vector3d p2(psinfos[i].p2x/100-6, 7.493-psinfos[i].p2y/100, 0);
+          Eigen::Vector3d p3(psinfos[i].p3x/100-6, 7.493-psinfos[i].p3y/100, 0);
 
           Eigen::Vector3d world_space_p0=VehCoInvGeoCo(quaternion, p0,vehpose);
           Eigen::Vector3d world_space_p1=VehCoInvGeoCo(quaternion, p1,vehpose);
@@ -137,9 +138,11 @@ namespace jmc_auto
           slotPointInfo.p2 = world_space_p2;
           slotPointInfo.p3 = world_space_p0;//p0-p3排序按左上，左下，右下，右上
 
+          ADEBUG<<"left_up world_space_p1[0]:"<<world_space_p1[0]<<"world_space_p0[1]:"<<world_space_p1[1];
+          ADEBUG<<"right_up world_space_p0[0]:"<<world_space_p0[0]<<"world_space_p0[1]:"<<world_space_p0[1];
 
           //过滤车辆左侧车位
-          if(psinfos[i].p1x>600)
+          if(psinfos[i].p0x>550)
           {
             //以单个库位中心点搜索地图车位
             jmc_auto::common::PointENU mpoint;
@@ -148,7 +151,9 @@ namespace jmc_auto
             mpoint.set_x(mpointX);
             mpoint.set_y(mpointY);
             mpoint.set_z(0);
-            int l = 5; //地图搜寻半径为5m
+            ADEBUG<<"mpointX:"<<mpointX;
+            ADEBUG<<"mpointY:"<<mpointY;
+            int l = 8; //地图搜寻半径为8m
             std::vector<jmc_auto::hdmap::ParkingSpaceInfoConstPtr> temp_parking_spaces;
             if (hdmap_->GetParkingSpaces(mpoint, l, &temp_parking_spaces) == 0)
             {
@@ -177,7 +182,10 @@ namespace jmc_auto
                 c=(x3-x2)*(mpointY-y2)-(y3-y2)*(mpointX-x2);
                 d=(x0-x3)*(mpointY-y3)-(y0-y3)*(mpointX-x3);
 
-                if (a<0.00001 && b<0.00001 && c<0.00001 && d<0.00001) // Means the map slot 0&3 point are inside parking space.
+                ADEBUG<<"x0:"<<x0<<"y0:"<<y0<<"x1:"<<x1<<"y1:"<<y1<<"map_id:"<<parking->id().id();
+                ADEBUG<<"a:"<<a<<"b:"<<b<<"c:"<<c<<"d:"<<d;
+
+                if (a<0.1 && b<0.1 && c<0.1 && d<0.1) // Means the map slot 0&3 point are inside parking space.
                 {
                   ADEBUG << "Det Point Inside Check OK！";
                   pair_bool = true; //说明成功匹配地图车位
@@ -216,7 +224,9 @@ namespace jmc_auto
                   c1=(x3-x2)*(mpointY-y2)-(y3-y2)*(mpointX-x2);
                   d1=(x0-x3)*(mpointY-y3)-(y0-y3)*(mpointX-x3);
 
-                  if (a1<0.00001 && b1<0.00001 && c1<0.00001 && d1<0.00001) // Means the map slot 0&3 point are inside parking space.
+                  ADEBUG<<"a1:"<<a1<<"b1:"<<b1<<"c1:"<<c1<<"d1:"<<d1;
+
+                  if (a1<0.1 && b1<0.1 && c1<0.1 && d1<0.1) // Means the map slot 0&3 point are inside parking space.
                   {
                     ADEBUG << "Det Point Inside store slot Check OK！";
                     pair_bool = true; //说明成功匹配存储的库位
@@ -227,7 +237,11 @@ namespace jmc_auto
                 }
                 if (pair_bool==false)
                 {
+                  ADEBUG << "Det Point slot can not pair！";
                   slotPointInfo.soltId = "0_"+ std::to_string(idcount);//添加库位ID
+
+                  ADEBUG<<"slotPointInfo.soltId:"<<slotPointInfo.soltId<<"idcount:"<<idcount;
+
                   slotPointInfo.slotType = ValidMapSlot::VPA;//添加库位类型
                   store_slotPointInfos.push_back(slotPointInfo);//存储
                   idcount++;
@@ -282,7 +296,7 @@ namespace jmc_auto
 
       }
 
-	if (dst.data != NULL){
+	    if (dst.data != NULL){
         //show the image
         ADEBUG << "start_image_show!";
         cv::imshow("slot_detector", dst);
