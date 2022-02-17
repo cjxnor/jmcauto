@@ -359,6 +359,7 @@ int PncMap::SearchForwardWaypointIndex(int start,
   while (
       i < static_cast<int>(route_indices_.size()) &&
       !RouteSegments::WithinLaneSegment(route_indices_[i].segment, waypoint)) {
+      ADEBUG << "waypoint s = " << waypoint.s << " lane segment id : " << route_indices_[i].segment.lane->id().id() <<" start s = " << route_indices_[i].segment.start_s << " end s = " << route_indices_[i].segment.end_s;
     ++i;
   }
   return i;
@@ -388,7 +389,7 @@ int PncMap::NextWaypointIndex(int index) const {
 }
 
 int PncMap::GetWaypointIndex(const LaneWaypoint &waypoint) const {
-  ADEBUG << "GetWaypointIndex : adc_route_index_ = " << adc_route_index_;
+//  ADEBUG << "GetWaypointIndex : adc_route_index_ = " << adc_route_index_;
 	for(auto& routeindex : route_indices_)
 	{
 		ADEBUG << "route_indices_ : lane id : " << routeindex.segment.lane->id().id() << " {" << routeindex.index[0] << ", " << routeindex.index[1] << ", " << routeindex.index[0] << "}";
@@ -582,7 +583,7 @@ bool PncMap::GetRouteSegments(const VehicleState &vehicle_state,
 
 bool PncMap::GetNearestPointFromRouting(const VehicleState &state,
                                         LaneWaypoint *waypoint) const {
-  ADEBUG << "GetNearestPointFromRouting : ";
+  ADEBUG << "GetNearestPointFromRouting : adc_route_index_ = " << adc_route_index_;
   const double kMaxDistance = 10.0;  // meters.
   const double kHeadingBuffer = M_PI / 10;
   waypoint->lane = nullptr;
@@ -632,8 +633,7 @@ bool PncMap::GetNearestPointFromRouting(const VehicleState &state,
         continue;
       }
     
-
-    if((valid_lanes.size() > 1) && (next_routing_waypoint_index_ <= 1)) //只针对起点
+    if((valid_lanes.size() > 1) && (adc_route_index_ < 1)) //只针对起点
     {
       is_start_point = true;
       ADEBUG << "valid lanes size : " << valid_lanes.size() << " next routing waypoint index : " 
