@@ -95,7 +95,7 @@ function docker_start(){
         -e DOCKER_IMG=${DOCKER_REPO}:latest \
         -e DOCKER_HOME=${DOCKER_HOME} \
         -e DOCKER_DV_PORTS=${DV_PORTS} \
-        -e ROS_MASTER_URI=http://localhost:${ROS_PORTS} \
+        -e ROS_DOMAIN_ID==${ROS_PORTS} \
         $(local_volumes) \
         --net host \
         -w /jmcauto \
@@ -180,7 +180,7 @@ if [ -z ${DV_PORTS} ]; then
     error "找不到分配的DV端口号,请删除<.USER_NAME>文件后重试"
     exit
 fi
-ROS_PORTS=`expr ${DV_PORTS} + 2422`
+ROS_PORTS=`expr ${DV_PORTS} + 5153288`
 
 DOCKER_REPO=jmc/jmcauto
 ARCH=$(uname -m)
