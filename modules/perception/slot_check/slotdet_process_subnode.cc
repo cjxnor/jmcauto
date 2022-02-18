@@ -102,6 +102,7 @@ namespace jmc_auto
       cv::Mat dst;
       cv::Mat frame;
       MessageToMat(msg, &frame);
+
       if(frame.data)
       {
         avm_inst_->Run(frame,0,dst);
@@ -111,8 +112,32 @@ namespace jmc_auto
         ADEBUG<<"psinfo size:"<<psinfos.size();
 
         std::vector<jmc_auto::perception::tslotPoint> slotPointInfos;
+        
+        double msg_timestamp = msg.header.stamp.toSec();
+
         // slotPointInfos.clear();
         const int slotNumId=10;//一次最多推送10个库位
+        
+        //找到和环视最接近的车辆定位时间戳
+        bool localizationTimeStamp_bool=false;
+        for(int i=0;i<(localizationTimeStampInfos.size()-1);i++)
+        {
+          if(localizationTimeStampInfos[i].locTimeStamp <= msg_timestamp && msg_timestamp<=localizationTimeStampInfos[i+1].locTimeStamp)
+          {
+            vehpose = localizationTimeStampInfos[i].locVehpose;
+            quaternion =localizationTimeStampInfos[i].locQuaternion;
+            localizationTimeStamp_bool=true;
+            ADEBUG<<"find the TimeStamp "<<i;
+          }
+        }
+
+        if (localizationTimeStamp_bool==false)
+        {
+          vehpose = localizationTimeStampInfos.back().locVehpose;
+          quaternion =localizationTimeStampInfos.back().locQuaternion;
+          ADEBUG<<"find the TimeStamp,the last.";
+        }
+
         for (int i=0; i<psinfos.size(); i++)
         {
           //图像像素大小为1200*1200,实际尺寸为12米*12米
@@ -153,20 +178,20 @@ namespace jmc_auto
             mpoint.set_z(0);
             ADEBUG<<"mpointX:"<<mpointX;
             ADEBUG<<"mpointY:"<<mpointY;
-            int l = 8; //地图搜寻半径为8m
+            int l = 4; //地图搜寻半径为4m
             std::vector<jmc_auto::hdmap::ParkingSpaceInfoConstPtr> temp_parking_spaces;
             if (hdmap_->GetParkingSpaces(mpoint, l, &temp_parking_spaces) == 0)
             {
               ADEBUG << "Get ParkingSpaces ok";
               for (auto parking : temp_parking_spaces)
               {
-                //假设点0-3分别对应点ABCD，排序为逆时针，点O的坐标为（mpointX,mpointY）
+                //假设点0-3分别对应点ABCD，排序为顺时针（地图坐标轴东为X方向，北为Y方向），点O的坐标为（mpointX,mpointY）
                 //当同时满足以下条件时，说明O点在四边形ABCD内部
-                //向量AB x 向量AO < 0
-                //向量BC x 向量BO < 0
-                //向量CD x 向量CO < 0
-                //向量DA x 向量DO < 0
-                //原理：当O点在凸多边形内部时，O点一定在向量AB、BC、CD、DA的左侧
+                //向量AB x 向量AO > 0
+                //向量BC x 向量BO > 0
+                //向量CD x 向量CO > 0
+                //向量DA x 向量DO > 0
+                //原理：当O点在凸多边形内部时，O点一定在向量AB、BC、CD、DA的右侧
                 double x0 = parking->polygon().points()[0].x(); //提取地图车位角点坐标,0-3分别对应左上，左下，右下，右上
                 double y0 = parking->polygon().points()[0].y();
                 double x1 = parking->polygon().points()[1].x();
@@ -185,7 +210,7 @@ namespace jmc_auto
                 ADEBUG<<"x0:"<<x0<<"y0:"<<y0<<"x1:"<<x1<<"y1:"<<y1<<"map_id:"<<parking->id().id();
                 ADEBUG<<"a:"<<a<<"b:"<<b<<"c:"<<c<<"d:"<<d;
 
-                if (a<0.1 && b<0.1 && c<0.1 && d<0.1) // Means the map slot 0&3 point are inside parking space.
+                if (a>0.001 && b>0.001 && c>0.001 && d>0.001) // Means the map slot 0&3 point are inside parking space.
                 {
                   ADEBUG << "Det Point Inside Check OK！";
                   pair_bool = true; //说明成功匹配地图车位
@@ -226,7 +251,7 @@ namespace jmc_auto
 
                   ADEBUG<<"a1:"<<a1<<"b1:"<<b1<<"c1:"<<c1<<"d1:"<<d1;
 
-                  if (a1<0.1 && b1<0.1 && c1<0.1 && d1<0.1) // Means the map slot 0&3 point are inside parking space.
+                  if (a1>0.001 && b1>0.001 && c1>0.001 && d1>0.001) // Means the map slot 0&3 point are inside parking space.
                   {
                     ADEBUG << "Det Point Inside store slot Check OK！";
                     pair_bool = true; //说明成功匹配存储的库位
@@ -269,7 +294,7 @@ namespace jmc_auto
         }
 
         //将slotPointInfos转成ValidMapSlot类的数据
-        for (int i=(slotPointInfos.size()-1); i>=0;i--)
+        for (int i=0; i<slotPointInfos.size();i++)
         {
           slot.clear_polygon_v(); //清除slot内polygon添加元素值, 以便新的数值添加
 
@@ -317,6 +342,17 @@ namespace jmc_auto
       ADEBUG << "localization message" << localization.ShortDebugString();
       vehpose << (double)localization.pose().position().x(), (double)localization.pose().position().y(), (double)localization.pose().position().z();
       quaternion = localization.pose().orientation();
+
+      if (localizationTimeStampInfos.size()>99)
+      {
+        localizationTimeStampInfos.erase(localizationTimeStampInfos.begin());
+      }
+
+      tlocalizationTimeStamp localizationTimeStampInfo;
+      localizationTimeStampInfo.locTimeStamp=timestamp;
+      localizationTimeStampInfo.locVehpose=vehpose;
+      localizationTimeStampInfo.locQuaternion=quaternion;
+      localizationTimeStampInfos.push_back(localizationTimeStampInfo);
       ADEBUG << "start  Localization";
     }
 

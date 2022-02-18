@@ -61,6 +61,12 @@ namespace jmc_auto
         Eigen::Vector3d p3; // right_up
     }tslotPoint;
 
+    typedef struct localizationTimeStamp{
+        double locTimeStamp;
+        Eigen::Vector3d locVehpose;
+        jmc_auto::common::Quaternion locQuaternion;
+    }tlocalizationTimeStamp;
+
 
     class SlotDetProcessSubnode : public Subnode
     {
@@ -87,6 +93,8 @@ namespace jmc_auto
       //用来存储未匹配上地图库位id的库位信息
       std::vector<jmc_auto::perception::tslotPoint> store_slotPointInfos;
       int idcount = 0;
+      //用来存储车辆定位信息和时间戳
+      std::vector<jmc_auto::perception::tlocalizationTimeStamp> localizationTimeStampInfos;
 
       Eigen::Vector3d vehpose;
       jmc_auto::common::Quaternion quaternion;
