@@ -628,7 +628,7 @@ bool PncMap::GetNearestPointFromRouting(const VehicleState &state,
       if (!lane->GetProjection({point.x(), point.y()}, &s, &l)) {
         return false;
       }
-      constexpr double kEpsilon = 0.5;
+      constexpr double kEpsilon = 0.2;
       if (s > (lane->total_length() + kEpsilon) || (s + kEpsilon) < 0.0) {
         continue;
       }
