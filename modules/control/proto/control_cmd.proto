@@ -171,9 +171,11 @@ message SimpleLateralDebug {
   optional double vx = 51 ;//纵向速度,用于轮胎侧偏刚度辨识
   optional double vy = 52 ;//侧向速度,用于轮胎侧偏刚度辨识
   optional double ay = 53 ;//侧向加速度,用于轮胎侧偏刚度辨识
+  optional double s_remain = 54;
+  optional double current_s = 55;
 }
 
-message SimpleMPCDebug {                                                                                                //1
+message SimpleMPCDebug {                                                                                                
   optional double lateral_error = 1;
   optional double ref_heading = 2;
   optional double heading = 3;

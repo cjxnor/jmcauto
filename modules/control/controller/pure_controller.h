@@ -115,6 +115,7 @@ class PureController : public Controller {
 
   void CloseLogFile();
   void ComputeSteeringAngle(double & steering_angle_);
+  void GetSRemain(SimpleLateralDebug *debug);
   // vehicle parameter
   const ControlConf *control_conf_ = nullptr;
   common::VehicleParam vehicle_param_;

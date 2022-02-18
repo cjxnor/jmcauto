@@ -66,7 +66,8 @@ void PureController::ProcessLogs(const SimpleLateralDebug *debug,
           debug->heading_rate(),
           debug->vx(),
           debug->vy(),
-          debug->ay());
+          debug->ay(),
+          debug->s_remain());
 
 
   return ;
@@ -109,6 +110,7 @@ if (FLAGS_enable_csv_debug) {
               "vx,"                    //纵向速度
               "vy,"                    //侧向速度
               "ay,"                    //侧向加速度
+              "s_remain,"
              "\r\n");
     fflush(steer_log_file_);
   }
@@ -208,7 +210,7 @@ Status PureController::ComputeControlCommand(
       steering_angle = -std::atan(2*wheelbase_ *(std::sin(debug->alpha()))/debug->v_pre_point_distance()) * steer_transmission_ratio_ * rad_to_deg ;
       //steering_angle = -std::atan((debug->curvature())*wheelbase_) * steer_transmission_ratio_ * rad_to_deg ;
     }
-
+/*
     //方法1：处理行车过程中，车辆到达终点时，方向盘抖动问题-----------------------------------------修改1：方向盘抖动问题
     if (vehicle_state->gear() == canbus::Chassis::GEAR_DRIVE){
       if ((trajectory_message_->trajectory_point_size() - 120) <= 0)     //  判断开始抖动的点
@@ -216,7 +218,7 @@ Status PureController::ComputeControlCommand(
         steering_angle = 0.05;                                           //  固定的steering_angle 待确定
       }
     }
- 
+*/ 
     //方法2：处理行车过程中，车辆到达终点时，方向盘抖动问题(吴老师)
     // if (vehicle_state->gear() == canbus::Chassis::GEAR_DRIVE) {
     //    int fixed_index = 0;
@@ -225,6 +227,14 @@ Status PureController::ComputeControlCommand(
     //        steering_angle = std::atan(2*wheelbase_ *(std::sin(debug->alpha()))/0.12) * steer_transmission_ratio_ * rad_to_deg ;                                                                                                      //  固定的steering_angle 待确定
     //    }
     //  }
+    GetSRemain(debug);                                         
+    ADEBUG << "s remain " << debug->s_remain() ;
+    //方法3：处理行车过程中，车辆到达终点时，方向盘抖动问题，计算纵向余留距离，再干预方向盘转角
+    if (vehicle_state->gear() == canbus::Chassis::GEAR_DRIVE){
+      if( debug -> s_remain() < 0.2 ){
+        steering_angle = 0.05;
+      }
+    }
     ComputeSteeringAngle(steering_angle) ;
     cmd->set_steering_angle(steering_angle) ;
     
@@ -293,6 +303,10 @@ void PureController::ComputeErrors(
     double vy = 0.0;
     double ay = 0.0;
     double heading_rate = 0.0;
+    double s_matched = 0.0;
+    double s_dot_matched = 0.0;
+    double d_matched = 0.0;
+    double d_dot_matched = 0.0; 
     auto vehicle_state = VehicleStateProvider::instance();
     if ((!debug->is_parking_mode())&&(!debug->is_summon_mode()))
     {
@@ -306,6 +320,12 @@ void PureController::ComputeErrors(
     */
    // 1、根据车辆当前点找匹配点
     auto match_nearest_point = trajectory_analyzer.QueryMatchedPathPoint(x,y);
+    trajectory_analyzer.ToTrajectoryFrame(                                          
+      vehicle_state->x(),
+      vehicle_state->y(),
+      vehicle_state->heading(),
+      vehicle_state->linear_velocity(), match_nearest_point,
+      &s_matched, &s_dot_matched, &d_matched, &d_dot_matched); 
     auto match_theta = match_nearest_point.theta();
    // 2、根据匹配点，通过索引找预瞄点，输入的是后轴中心和预瞄窗口；
    // 该函数的实现就是先确定匹配点及索引，然后获取预瞄点的索引，即最终确定
@@ -362,6 +382,7 @@ void PureController::ComputeErrors(
     vx = linear_v * std::cos(theta);
     vy = linear_v * std::sin(theta);
     ay = linear_a * std::sin(theta);
+    debug->set_current_s(s_matched);
     debug->set_vx(vx);
     debug->set_vy(vy);
     debug->set_ay(ay);
@@ -414,6 +435,16 @@ void PureController::ComputeSteeringAngle(double & steering_angle_)
    //限制角度防止底盘执行超调
    steering_angle = common::math::Clamp(steering_angle_,-482.0,482.0) ;
    return ;   
+}
+/********************************************函数8：计算当前轨迹距离终点余留的纵向距离s*********************************************/
+
+void PureController::GetSRemain(SimpleLateralDebug *debug) {
+  int stop_index = trajectory_message_->trajectory_point_size() - 1; //---------------轨迹最后一个点下标;
+  debug->set_s_remain( trajectory_message_->trajectory_point(stop_index).path_point().s() - debug->current_s());    
+  ADEBUG << "stop index " << stop_index ;
+  ADEBUG << "trajectory point size" << trajectory_message_->trajectory_point_size() ;
+  ADEBUG << "last trajectory point station " << trajectory_message_->trajectory_point(stop_index).path_point().s() ;
+  return ;
 }
 
 }  // namespace control
