@@ -187,8 +187,6 @@ void Planning::PadCallback(const control::PadMessage &pad_msg){
 }
 
 Status Planning::Start() {
- // oFile_.open("/jmcauto/data/core/trajectory.csv",ios::out|ios::trunc);
- // oFile_<<"time"<<","<<"x_zuobiao"<<","<<"y_zuobiao"<<","<<"theta"<<","<<"v"<<","<<"a"<<","<<"kappa"<<endl;
   timer_ = AdapterManager::CreateTimer(
       ros::Duration(1.0 / FLAGS_planning_loop_rate), &Planning::OnTimer, this);
   // The "reference_line_provider_" may not be created yet in navigation mode.
@@ -309,7 +307,6 @@ void Planning::OnTimer(const ros::TimerEvent&) {
   const double dt = start_time - adc_trajectory_pb.header().timestamp_sec();
   for (auto& p : *adc_trajectory_pb.mutable_trajectory_point()) {
     p.set_relative_time(p.relative_time() + dt);
-   // oFile_<<","<<p.path_point().x()<<","<<p.path_point().y()<<","<<p.path_point().theta()<<","<<p.v()<<","<<p.a()<<","<<p.path_point().kappa()<<endl;
    // if(p.path_point().kappa() > -0.03 && p.path_point().kappa() < 0){
    //   p.mutable_path_point()->set_kappa(p.path_point().kappa()*0.1);
 //      p.path_point().kappa() *= 0.1;

@@ -17,8 +17,7 @@
 #pragma once
 
 #include <memory>
-//#include <iostream>
-//#include <fstream>
+
 // #include "cyber/class_loader/class_loader.h"
 // #include "cyber/component/component.h"
 // #include "cyber/message/raw_message.h"
@@ -77,7 +76,6 @@ class Planning : public jmc_auto::common::JmcAutoApp {
 
  private:
  void OnTimer(const ros::TimerEvent&);
- //std::ofstream oFile_;
 //   std::shared_ptr<cyber::Reader<perception::TrafficLightDetection>>
 //       traffic_light_reader_;
 //   std::shared_ptr<cyber::Reader<routing::RoutingResponse>> routing_reader_;

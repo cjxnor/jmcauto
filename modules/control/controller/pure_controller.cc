@@ -80,7 +80,7 @@ if (FLAGS_enable_csv_debug) {
   time_t raw_time;
   char name_buffer[80];
   std::time(&raw_time);
-  strftime(name_buffer, 80, "steer_log_pure_%F_%H%M%S.csv",
+  strftime(name_buffer, 80, "control_csv/steer_log_pure_%F_%H%M%S.csv",
            localtime(&raw_time));
   steer_log_file_ = fopen(name_buffer,"w");
   if (steer_log_file_ == nullptr)
@@ -231,7 +231,7 @@ Status PureController::ComputeControlCommand(
     ADEBUG << "s remain " << debug->s_remain() ;
     //方法3：处理行车过程中，车辆到达终点时，方向盘抖动问题，计算纵向余留距离，再干预方向盘转角
     if (vehicle_state->gear() == canbus::Chassis::GEAR_DRIVE){
-      if( debug -> s_remain() < 0.2 ){
+      if( debug -> s_remain() < 1.4 ){
         steering_angle = 0.05;
       }
     }
