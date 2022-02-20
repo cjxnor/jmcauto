@@ -330,3 +330,5 @@
 --map_dir=/jmcauto/modules/map/data/jinzong_parking_6_24
 
 --map_dir=/jmcauto/modules/map/data/cidi_xiaolancahngqu_test20220207
+
+--map_dir=/jmcauto/modules/map/data/XNParkingV1.1
