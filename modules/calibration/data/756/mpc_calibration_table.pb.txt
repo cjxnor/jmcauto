@@ -1502,27 +1502,6 @@ mpc_controller_conf {
   standstill_acceleration: -3.0
   brake_deadzone: 15.5
   throttle_deadzone: 18.0
- steering_pid_conf {
-    integrator_enable: true
-    integrator_saturation_level: 0.3
-    kp: 0.2
-    ki: 0.001
-    kd: 0.0
-  }
-  heading_pid_conf{
-    integrator_enable: true
-    integrator_saturation_level: 0.3
-    kp: 2000
-    ki: 1000
-    kd: 300
-  }
-  lateral_pid_conf{
-    integrator_enable: true
-    integrator_saturation_level: 0.3
-    kp: 2500
-    ki: 500
-    kd: 100
-  }
   lat_err_gain_scheduler {
     scheduler {
       speed: 2.0
@@ -1566,110 +1545,6 @@ mpc_controller_conf {
       speed: 25.0
       ratio: 0.1
     }
-  }
-  reverse_leadlag_conf{
-    innerstate_saturation_level:3000
-    alpha:1.0
-    beta:1.0
-    tau:0.0
-  }
-  steer_calibration_table{
-    steer_calibration{
-      angle : -360 
-      torque : -3.0
-    }
-    steer_calibration{
-      angle : -340 
-      torque : -2.9
-    }
-    steer_calibration{
-      angle : -305 
-      torque : -2.8
-    }
-    steer_calibration{
-      angle : -280 
-      torque : -2.7
-    }
-     steer_calibration{
-      angle : -255 
-      torque : -2.5
-    }
-    steer_calibration{
-      angle : -240 
-      torque : -2.4
-    }
-    steer_calibration{
-      angle : -220 
-      torque : -2.2
-    }
-    steer_calibration{
-      angle : -200 
-      torque : -2.0
-    }
-    steer_calibration{
-      angle : -180 
-      torque : -1.8
-    }
-    steer_calibration{
-      angle : -160
-      torque : -1.6
-    }
-    steer_calibration{
-      angle : -140
-      torque : -1.5
-    }
-    steer_calibration{
-      angle : -120 
-      torque : -1.4
-    }
-    steer_calibration{
-      angle : -100
-      torque : -1.3
-    }
-    steer_calibration{
-      angle : -20
-      torque : -1.0
-    }
-    steer_calibration{
-      angle : 0
-      torque : -0.2
-    }
-    steer_calibration{
-      angle : 40
-      torque : 1.2
-    } 
-    steer_calibration{
-      angle : 60
-      torque : 1.5
-    }
-    steer_calibration{
-      angle : 80
-      torque : 1.8
-    } 
-    steer_calibration{
-      angle : 107
-      torque : 2.0
-    }
-    steer_calibration{
-      angle : 194
-      torque : 2.2
-    } 
-    steer_calibration{
-      angle : 300
-      torque : 2.6
-    }
-    steer_calibration{
-      angle : 320
-      torque : 2.7
-    } 
-    steer_calibration{
-      angle : 340
-      torque : 2.8
-    }
-    steer_calibration{
-      angle : 360
-      torque : 3.0
-    }               
   }
    calibration_table {
    calibration {
