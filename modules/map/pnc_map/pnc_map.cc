@@ -71,7 +71,7 @@ const double kDuplicatedPointsEpsilon = 1e-7;
 const double kTrajectoryApproximationMaxError = 2.0;
 
 void RemoveDuplicates(std::vector<MapPathPoint> *points) {
-  ADEBUG << "RemoveDuplicates : ";
+//  ADEBUG << "RemoveDuplicates : ";
   CHECK_NOTNULL(points);
   int count = 0;
   const double limit = kDuplicatedPointsEpsilon * kDuplicatedPointsEpsilon;
@@ -88,12 +88,12 @@ void RemoveDuplicates(std::vector<MapPathPoint> *points) {
 
 }  // namespace
 
-PncMap::PncMap(const HDMap *hdmap) : hdmap_(hdmap) {ADEBUG << "next_routing_waypoint_index : " << next_routing_waypoint_index_;}
+PncMap::PncMap(const HDMap *hdmap) : hdmap_(hdmap) {}
 
 const hdmap::HDMap *PncMap::hdmap() const { return hdmap_; }
 
 double PncMap::LookForwardDistance(double velocity) {
-  ADEBUG << "LookForwardDistance : ";
+//  ADEBUG << "LookForwardDistance : ";
   auto forward_distance = velocity * FLAGS_look_forward_time_sec;
 
   return forward_distance > FLAGS_look_forward_short_distance
@@ -103,29 +103,29 @@ double PncMap::LookForwardDistance(double velocity) {
 
 LaneWaypoint PncMap::ToLaneWaypoint(
     const routing::LaneWaypoint &waypoint) const {
-  ADEBUG << "ToLaneWaypoint : ";
+//  ADEBUG << "ToLaneWaypoint : ";
   auto lane = hdmap_->GetLaneById(hdmap::MakeMapId(waypoint.id()));
   CHECK(lane) << "invalid lane id: " << waypoint.id();
   return LaneWaypoint(lane, waypoint.s());
 }
 
 LaneSegment PncMap::ToLaneSegment(const routing::LaneSegment &segment) const {
-  ADEBUG << "ToLaneSegment : ";
+//  ADEBUG << "ToLaneSegment : ";
   auto lane = hdmap_->GetLaneById(hdmap::MakeMapId(segment.id()));
   CHECK(lane) << "invalid lane id: " << segment.id();
   return LaneSegment(lane, segment.start_s(), segment.end_s());
 }
 
 void PncMap::UpdateNextRoutingWaypointIndex(int cur_index) {
-  ADEBUG << "UpdateNextRoutingWaypointIndex : ";
+//  ADEBUG << "UpdateNextRoutingWaypointIndex : ";
   if (cur_index < 0) {
     next_routing_waypoint_index_ = 0;
-    ADEBUG << "next_routing_waypoint_index : " << next_routing_waypoint_index_;
+//    ADEBUG << "next_routing_waypoint_index : " << next_routing_waypoint_index_;
     return;
   }
   if (cur_index >= static_cast<int>(route_indices_.size())) {
     next_routing_waypoint_index_ = routing_waypoint_index_.size() - 1;
-    ADEBUG << "next_routing_waypoint_index : " << next_routing_waypoint_index_;
+//    ADEBUG << "next_routing_waypoint_index : " << next_routing_waypoint_index_;
     return;
   }
   // search backwards when the car is driven backward on the route.
@@ -134,7 +134,7 @@ void PncMap::UpdateNextRoutingWaypointIndex(int cur_index) {
          routing_waypoint_index_[next_routing_waypoint_index_].index >
              cur_index) {
     --next_routing_waypoint_index_;
-    ADEBUG << "next_routing_waypoint_index : " << next_routing_waypoint_index_;
+//    ADEBUG << "next_routing_waypoint_index : " << next_routing_waypoint_index_;
   }
   while (next_routing_waypoint_index_ != 0 &&
          next_routing_waypoint_index_ < routing_waypoint_index_.size() &&
@@ -143,14 +143,14 @@ void PncMap::UpdateNextRoutingWaypointIndex(int cur_index) {
          adc_waypoint_.s <
              routing_waypoint_index_[next_routing_waypoint_index_].waypoint.s) {
     --next_routing_waypoint_index_;
-    ADEBUG << "next_routing_waypoint_index : " << next_routing_waypoint_index_;
+//    ADEBUG << "next_routing_waypoint_index : " << next_routing_waypoint_index_;
   }
   // search forwards
   while (next_routing_waypoint_index_ < routing_waypoint_index_.size() &&
          routing_waypoint_index_[next_routing_waypoint_index_].index <
              cur_index) {
     ++next_routing_waypoint_index_;
-    ADEBUG << "next_routing_waypoint_index : " << next_routing_waypoint_index_;
+//    ADEBUG << "next_routing_waypoint_index : " << next_routing_waypoint_index_;
   }
   while (next_routing_waypoint_index_ < routing_waypoint_index_.size() &&
          cur_index ==
@@ -158,11 +158,11 @@ void PncMap::UpdateNextRoutingWaypointIndex(int cur_index) {
          adc_waypoint_.s >=
              routing_waypoint_index_[next_routing_waypoint_index_].waypoint.s) {
     ++next_routing_waypoint_index_;
-    ADEBUG << "next_routing_waypoint_index : " << next_routing_waypoint_index_;
+//    ADEBUG << "next_routing_waypoint_index : " << next_routing_waypoint_index_;
   }
   if (next_routing_waypoint_index_ >= routing_waypoint_index_.size()) {
     next_routing_waypoint_index_ = routing_waypoint_index_.size() - 1;
-    ADEBUG << "next_routing_waypoint_index : " << next_routing_waypoint_index_;
+//    ADEBUG << "next_routing_waypoint_index : " << next_routing_waypoint_index_;
   }
 }
 
@@ -175,7 +175,7 @@ std::vector<routing::LaneWaypoint> PncMap::FutureRouteWaypoints() const {
 
 void PncMap::UpdateRoutingRange(int adc_index) {
   // track routing range.
-  ADEBUG << "UpdateRoutingRange : ";
+//  ADEBUG << "UpdateRoutingRange : ";
   if (range_start_ > adc_index || range_end_ < adc_index) {
     range_lane_ids_.clear();
     range_start_ = std::max(0, adc_index - 1);
@@ -201,7 +201,7 @@ void PncMap::UpdateRoutingRange(int adc_index) {
 }
 
 bool PncMap::UpdateVehicleState(const VehicleState &vehicle_state) {
-  ADEBUG << "UpdateVehicleState : ";
+//  ADEBUG << "UpdateVehicleState : ";
   if (!ValidateRouting(routing_)) {
     AERROR << "The routing is invalid when updatting vehicle state";
     return false;
@@ -253,13 +253,13 @@ bool PncMap::UpdateVehicleState(const VehicleState &vehicle_state) {
 }
 
 bool PncMap::IsNewRouting(const routing::RoutingResponse &routing) const {
-  ADEBUG << "IsNewRouting1 : ";
+//  ADEBUG << "IsNewRouting1 : ";
   return IsNewRouting(routing_, routing);
 }
 
 bool PncMap::IsNewRouting(const routing::RoutingResponse &prev,
                           const routing::RoutingResponse &routing) {
-  ADEBUG << "IsNewRouting2 : ";
+//  ADEBUG << "IsNewRouting2 : ";
   if (!ValidateRouting(routing)) {
     ADEBUG << "The provided routing is invalid";
     return false;
@@ -268,7 +268,7 @@ bool PncMap::IsNewRouting(const routing::RoutingResponse &prev,
 }
 
 bool PncMap::UpdateRoutingResponse(const routing::RoutingResponse &routing) {
-  ADEBUG << "UpdateRoutingResponse : ";
+//  ADEBUG << "UpdateRoutingResponse : ";
   range_lane_ids_.clear();
   route_indices_.clear();
   all_lane_ids_.clear();
@@ -332,7 +332,7 @@ const routing::RoutingResponse &PncMap::routing_response() const {
 }
 
 bool PncMap::ValidateRouting(const RoutingResponse &routing) {
-  ADEBUG << "ValidateRouting : ";
+//  ADEBUG << "ValidateRouting : ";
   const int num_road = routing.road_size();
   if (num_road == 0) {
     AERROR << "Route is empty.";
@@ -354,11 +354,12 @@ bool PncMap::ValidateRouting(const RoutingResponse &routing) {
 
 int PncMap::SearchForwardWaypointIndex(int start,
                                        const LaneWaypoint &waypoint) const {
-  ADEBUG << "SearchForwardWaypointIndex : start = " << start;
+//  ADEBUG << "SearchForwardWaypointIndex : start = " << start;
   int i = std::max(start, 0);
   while (
       i < static_cast<int>(route_indices_.size()) &&
       !RouteSegments::WithinLaneSegment(route_indices_[i].segment, waypoint)) {
+      ADEBUG << "waypoint s = " << waypoint.s << " lane segment id : " << route_indices_[i].segment.lane->id().id() <<" start s = " << route_indices_[i].segment.start_s << " end s = " << route_indices_[i].segment.end_s;
     ++i;
   }
   return i;
@@ -366,7 +367,7 @@ int PncMap::SearchForwardWaypointIndex(int start,
 
 int PncMap::SearchBackwardWaypointIndex(int start,
                                         const LaneWaypoint &waypoint) const {
-  ADEBUG << "SearchBackwardWaypointIndex : start = " << start;
+//  ADEBUG << "SearchBackwardWaypointIndex : start = " << start;
   int i = std::min(static_cast<int>(route_indices_.size() - 1), start);
   while (
       i >= 0 &&
@@ -377,7 +378,7 @@ int PncMap::SearchBackwardWaypointIndex(int start,
 }
 
 int PncMap::NextWaypointIndex(int index) const {
-  ADEBUG << "NextWaypointIndex : ";
+//  ADEBUG << "NextWaypointIndex : ";
   if (index >= static_cast<int>(route_indices_.size() - 1)) {
     return route_indices_.size() - 1;
   } else if (index < 0) {
@@ -388,7 +389,11 @@ int PncMap::NextWaypointIndex(int index) const {
 }
 
 int PncMap::GetWaypointIndex(const LaneWaypoint &waypoint) const {
-  ADEBUG << "GetWaypointIndex : ";
+//  ADEBUG << "GetWaypointIndex : adc_route_index_ = " << adc_route_index_;
+	for(auto& routeindex : route_indices_)
+	{
+		ADEBUG << "route_indices_ : lane id : " << routeindex.segment.lane->id().id() << " {" << routeindex.index[0] << ", " << routeindex.index[1] << ", " << routeindex.index[0] << "}";
+	}
   int forward_index = SearchForwardWaypointIndex(adc_route_index_, waypoint);
   ADEBUG << "forward_index = " << forward_index;
   if (forward_index >= static_cast<int>(route_indices_.size())) {
@@ -415,7 +420,7 @@ int PncMap::GetWaypointIndex(const LaneWaypoint &waypoint) const {
 bool PncMap::PassageToSegments(routing::Passage passage,
                                RouteSegments *segments) const {
   CHECK_NOTNULL(segments);
-  ADEBUG << "PassageToSegments : ";
+//  ADEBUG << "PassageToSegments : ";
   segments->clear();
   for (const auto &lane : passage.segment()) {
     auto lane_ptr = hdmap_->GetLaneById(hdmap::MakeMapId(lane.id()));
@@ -431,7 +436,7 @@ bool PncMap::PassageToSegments(routing::Passage passage,
 
 std::vector<int> PncMap::GetNeighborPassages(const routing::RoadSegment &road,
                                              int start_passage) const {
-  ADEBUG << "GetNeighborPassages : ";
+//  ADEBUG << "GetNeighborPassages : ";
   CHECK_GE(start_passage, 0);
   CHECK_LE(start_passage, road.passage_size());
   std::vector<int> result;
@@ -490,7 +495,7 @@ std::vector<int> PncMap::GetNeighborPassages(const routing::RoadSegment &road,
 
 bool PncMap::GetRouteSegments(const VehicleState &vehicle_state,
                               std::list<RouteSegments> *const route_segments) {
-  ADEBUG << "GetRouteSegments1 : ";
+//  ADEBUG << "GetRouteSegments1 : ";
   double look_forward_distance =
       LookForwardDistance(vehicle_state.linear_velocity());
   double look_backward_distance = FLAGS_look_backward_distance;
@@ -502,7 +507,7 @@ bool PncMap::GetRouteSegments(const VehicleState &vehicle_state,  //在Reference
                               const double backward_length,
                               const double forward_length,
                               std::list<RouteSegments> *const route_segments) {
-  ADEBUG << "GetRouteSegments2 : ";
+//  ADEBUG << "GetRouteSegments2 : ";
   if (!UpdateVehicleState(vehicle_state)) {
     AERROR << "Failed to update vehicle state in pnc_map";
     return false;
@@ -578,7 +583,7 @@ bool PncMap::GetRouteSegments(const VehicleState &vehicle_state,  //在Reference
 
 bool PncMap::GetNearestPointFromRouting(const VehicleState &state,
                                         LaneWaypoint *waypoint) const {
-  ADEBUG << "GetNearestPointFromRouting : ";
+//  ADEBUG << "GetNearestPointFromRouting : adc_route_index_ = " << adc_route_index_;
   const double kMaxDistance = 10.0;  // meters.
   const double kHeadingBuffer = M_PI / 10;
   waypoint->lane = nullptr;
@@ -623,13 +628,12 @@ bool PncMap::GetNearestPointFromRouting(const VehicleState &state,
       if (!lane->GetProjection({point.x(), point.y()}, &s, &l)) {
         return false;
       }
-      constexpr double kEpsilon = 0.5;
+      constexpr double kEpsilon = 0.2;
       if (s > (lane->total_length() + kEpsilon) || (s + kEpsilon) < 0.0) {
         continue;
       }
     
-
-    if((valid_lanes.size() > 1) && (next_routing_waypoint_index_ <= 1)) //只针对起点
+    if((valid_lanes.size() > 1) && (adc_route_index_ < 1)) //只针对起点
     {
       is_start_point = true;
       ADEBUG << "valid lanes size : " << valid_lanes.size() << " next routing waypoint index : " 
@@ -653,6 +657,7 @@ bool PncMap::GetNearestPointFromRouting(const VehicleState &state,
       }else
       {
         lanes_heading_big.push_back(lane);
+        ss = s;
         ADEBUG << "lane id : " << lane->id().id() << " heading diff > 30° : " << heading_diff;
       }
 
@@ -679,17 +684,19 @@ bool PncMap::GetNearestPointFromRouting(const VehicleState &state,
 
   if(is_start_point)
   {
-    if(1 == lanes_heading_small.size())
+    if(lanes_heading_small.size() > 0)
     {
-      waypoint->lane = lanes_heading_small[0];
-      waypoint->s = ss;
-      ADEBUG << "lane heading small size = 1 lane id : " << lanes_heading_small[0]->id().id();
-    }else if(lanes_heading_small.size() > 1)
-    {
-      ADEBUG << "lane heading small size > 1 , compare with min distance.";
-      double min_distance = std::numeric_limits<double>::infinity();
-      for(const auto &lane_small : lanes_heading_small)
+      if(1 == lanes_heading_small.size())
       {
+        waypoint->lane = lanes_heading_small[0];
+        waypoint->s = ss;
+        ADEBUG << "lane heading small size = 1 lane id : " << lanes_heading_small[0]->id().id();
+      }else if(lanes_heading_small.size() > 1)
+      {
+        ADEBUG << "lane heading small size > 1 , compare with min distance.";
+        double min_distance = std::numeric_limits<double>::infinity();
+        for(const auto &lane_small : lanes_heading_small)
+        {
 //        double s = 0.0;
 //        double l = 0.0;
 //        if(!lane_small->GetProjection({point.x(), point.y()}, &s, &l));
@@ -704,30 +711,39 @@ bool PncMap::GetNearestPointFromRouting(const VehicleState &state,
 //          return false;
 //`        }
 
-        double distance = 0.0;
-        common::PointENU map_point =
-            lane_small->GetNearestPoint({point.x(), point.y()}, &distance);
-        ADEBUG << "compare with distance, lane id : " << lane_small->id().id() << " distance : " << distance;
-        if (distance < min_distance) {
-          min_distance = distance;
-          ADEBUG << "min distance , lane id : " << lane_small->id().id() << " distance : " << distance;
-          double s = 0.0;
-          double l = 0.0;
-          if (!lane_small->GetProjection({map_point.x(), map_point.y()}, &s, &l)) {
-            AERROR << "Failed to get projection for map_point "
+          double distance = 0.0;
+          common::PointENU map_point =
+          lane_small->GetNearestPoint({point.x(), point.y()}, &distance);
+          ADEBUG << "compare with distance, lane id : " << lane_small->id().id() << " distance : " << distance;
+          if (distance < min_distance) {
+            min_distance = distance;
+            ADEBUG << "min distance , lane id : " << lane_small->id().id() << " distance : " << distance;
+            double s = 0.0;
+            double l = 0.0;
+            if (!lane_small->GetProjection({map_point.x(), map_point.y()}, &s, &l)) {
+              AERROR << "Failed to get projection for map_point "
                   << map_point.DebugString();
-            return false;
+              return false;
+            }
+            waypoint->lane = lane_small;
+            waypoint->s = s;
           }
-          waypoint->lane = lane_small;
-          waypoint->s = s;
         }
+      }else
+      {
+        AERROR << "no lane avg heading less than 30° with vehicle heading.";
       }
+    }else if(lanes_heading_big.size() > 0)
+    {
+      auto big_size = lanes_heading_big.size();
+      waypoint->lane = lanes_heading_big[big_size - 1];
+      waypoint->s = ss;
+      ADEBUG << "lane heading big size = " << big_size << " lane id : " << lanes_heading_big[big_size - 1]->id().id();
     }else
     {
-      AERROR << "no lane avg heading less than 30° with vehicle heading.";
+      AERROR << "no lane avg heading less or big than 30 with vehicle heading."; 
     }
-  }
-
+  }  
   if (waypoint->lane == nullptr) {
     AERROR << "failed to find nearest point " << point.ShortDebugString();
     return false;
@@ -738,7 +754,7 @@ bool PncMap::GetNearestPointFromRouting(const VehicleState &state,
 }
 
 LaneInfoConstPtr PncMap::GetRouteSuccessor(LaneInfoConstPtr lane) const {
-  ADEBUG << "GetRouteSuccessor : ";
+//  ADEBUG << "GetRouteSuccessor : ";
   if (lane->lane().successor_id_size() == 0) {
     return nullptr;
   }
@@ -753,7 +769,7 @@ LaneInfoConstPtr PncMap::GetRouteSuccessor(LaneInfoConstPtr lane) const {
 }
 
 LaneInfoConstPtr PncMap::GetRoutePredecessor(LaneInfoConstPtr lane) const {
-  ADEBUG << "GetRoutePredecessor : ";
+//  ADEBUG << "GetRoutePredecessor : ";
   if (lane->lane().predecessor_id_size() == 0) {
     return nullptr;
   }
@@ -784,7 +800,7 @@ bool PncMap::ExtendSegments(const RouteSegments &segments,
 bool PncMap::ExtendSegments(const RouteSegments &segments, double start_s,
                             double end_s,
                             RouteSegments *const truncated_segments) const {
-  ADEBUG << "ExtendSegments : ";
+//  ADEBUG << "ExtendSegments : ";
   if (segments.empty()) {
     AERROR << "The input segments is empty";
     return false;
@@ -879,7 +895,7 @@ bool PncMap::ExtendSegments(const RouteSegments &segments, double start_s,
 void PncMap::AppendLaneToPoints(LaneInfoConstPtr lane, const double start_s,
                                 const double end_s,
                                 std::vector<MapPathPoint> *const points) {
-  ADEBUG << "AppendLaneToPoints : ";
+//  ADEBUG << "AppendLaneToPoints : ";
   if (points == nullptr || start_s >= end_s) {
     return;
   }
@@ -913,7 +929,7 @@ void PncMap::AppendLaneToPoints(LaneInfoConstPtr lane, const double start_s,
 
 bool PncMap::CreatePathFromLaneSegments(const RouteSegments &segments,
                                         Path *const path) {
-  ADEBUG << "CreatePathFromLanesSegments : ";
+//  ADEBUG << "CreatePathFromLanesSegments : ";
   std::vector<MapPathPoint> points;
   for (const auto &segment : segments) {
     AppendLaneToPoints(segment.lane, segment.start_s, segment.end_s, &points);
