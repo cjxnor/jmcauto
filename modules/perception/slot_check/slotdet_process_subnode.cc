@@ -28,6 +28,7 @@
 #include "modules/common/time/timer.h"
 #include "modules/perception/onboard/subnode_helper.h"
 #include "modules/perception/slot_check/slotdet_process_subnode.h"
+#include <ctime>
 
 namespace jmc_auto
 {
@@ -102,6 +103,9 @@ namespace jmc_auto
       cv::Mat dst;
       cv::Mat frame;
       MessageToMat(msg, &frame);
+
+      clock_t startTime,endTime,startTime1,endTime1;
+      startTime=clock();
 
       if(frame.data)
       {
@@ -180,6 +184,8 @@ namespace jmc_auto
             ADEBUG<<"mpointY:"<<mpointY;
             int l = 4; //地图搜寻半径为4m
             std::vector<jmc_auto::hdmap::ParkingSpaceInfoConstPtr> temp_parking_spaces;
+
+            startTime1=clock();
             if (hdmap_->GetParkingSpaces(mpoint, l, &temp_parking_spaces) == 0)
             {
               ADEBUG << "Get ParkingSpaces ok";
@@ -220,6 +226,9 @@ namespace jmc_auto
                 }
               }
             }
+            endTime1=clock();
+            ADEBUG<<"The run time of map slot is "<<(double)(endTime1-startTime1)/CLOCKS_PER_SEC<<" s.";
+
             if (pair_bool==false)//没有匹配到地图库位
             {
               ADEBUG << "Det Point Inside Check lose！";
@@ -320,6 +329,11 @@ namespace jmc_auto
         //cv::waitKey(0);
 
       }
+
+      endTime=clock();
+      ADEBUG<<"The run time is "<<(double)(endTime-startTime)/CLOCKS_PER_SEC<<" s.";
+
+
 
 	    if (dst.data != NULL){
         //show the image
