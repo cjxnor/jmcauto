@@ -568,7 +568,7 @@ namespace jmc_auto
     //20220128
     //根据环视给出的库位线信息（车位四个角点在大地坐标系下的坐标），判断（使用环视和超声波雷达判断）该库位内有无障碍物
     //SlotInformation 是环视传过来的库位线信息，包括车位ID，车位四个角点在大地坐标系下的坐标，车位类型等
-    bool CheckSlotObstales(perception::SlotInformation& slot_info)
+/*    bool CheckSlotObstales(perception::SlotInformation& slot_info)
     {
       double point0_x = slot_info.polygon_v().point[0].x();
       double point0_y = slot_info.polygon_v().point[0].y();
@@ -598,7 +598,7 @@ namespace jmc_auto
 
       
     }
-
+*/
     void SlotCheckProcessSubnode::PublishValidSlot(void)
     {
       MulvalidSlot mulvalidslot;
