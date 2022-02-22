@@ -616,7 +616,8 @@ bool PncMap::GetNearestPointFromRouting(const VehicleState &state,
   double min_distance = std::numeric_limits<double>::infinity();
   std::vector<hdmap::LaneInfoConstPtr> lanes_heading_small;
   std::vector<hdmap::LaneInfoConstPtr> lanes_heading_big;
-  double ss = 0.0;
+  double s_small = 0.0;
+  double s_big = 0.0;
   bool is_start_point = false;
   for (const auto &lane : valid_lanes) {
     if (range_lane_ids_.count(lane->id().id()) == 0) {
@@ -638,7 +639,12 @@ bool PncMap::GetNearestPointFromRouting(const VehicleState &state,
       is_start_point = true;
       ADEBUG << "valid lanes size : " << valid_lanes.size() << " next routing waypoint index : " 
               << next_routing_waypoint_index_ << " start avg heading and distance compare.";
-      double s_segment = std::floor(lane->total_length() / 5.0);
+      double cal_len = 8.0;
+      if(lane->total_length() < 8.0)
+      {
+        cal_len = lane->total_length();
+      }
+      double s_segment = std::floor(cal_len / 5.0);
       double lane_heading_avg = 0.0;
       for(int i = 1; i < 5; ++i)
       {
@@ -652,12 +658,12 @@ bool PncMap::GetNearestPointFromRouting(const VehicleState &state,
       if((heading_diff = std::fabs(lane_heading_avg - state.heading())) <= PNC_MAP_HEADING_THRESHOLD)
       {
         lanes_heading_small.push_back(lane);
-        ss = s;
+        s_small = s;
         ADEBUG << "lane id : " << lane->id().id() << " heading diff <= 30° : " << heading_diff;
       }else
       {
         lanes_heading_big.push_back(lane);
-        ss = s;
+        s_big = s;
         ADEBUG << "lane id : " << lane->id().id() << " heading diff > 30° : " << heading_diff;
       }
 
@@ -689,7 +695,7 @@ bool PncMap::GetNearestPointFromRouting(const VehicleState &state,
       if(1 == lanes_heading_small.size())
       {
         waypoint->lane = lanes_heading_small[0];
-        waypoint->s = ss;
+        waypoint->s = s_small;
         ADEBUG << "lane heading small size = 1 lane id : " << lanes_heading_small[0]->id().id();
       }else if(lanes_heading_small.size() > 1)
       {
@@ -737,7 +743,7 @@ bool PncMap::GetNearestPointFromRouting(const VehicleState &state,
     {
       auto big_size = lanes_heading_big.size();
       waypoint->lane = lanes_heading_big[big_size - 1];
-      waypoint->s = ss;
+      waypoint->s = s_big;
       ADEBUG << "lane heading big size = " << big_size << " lane id : " << lanes_heading_big[big_size - 1]->id().id();
     }else
     {
