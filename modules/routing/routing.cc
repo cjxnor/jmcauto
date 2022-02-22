@@ -221,7 +221,12 @@ void Routing::GetProperWaypoint(const std::vector<hdmap::LaneInfoConstPtr>& vali
       continue;
     }
 
-    double s_segment = std::floor((lane->total_length()) / 5.0);
+    double cal_len = 8.0;
+    if(lane->total_length() < 8.0)
+    {
+      cal_len = lane->total_length();
+    }
+    double s_segment = std::floor(cal_len / 5.0);
     for(int i = 1; i < 5; ++i)
     {	
       lane_heading_avg += lane->Heading(s_segment * i);

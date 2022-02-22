@@ -639,7 +639,12 @@ bool PncMap::GetNearestPointFromRouting(const VehicleState &state,
       is_start_point = true;
       ADEBUG << "valid lanes size : " << valid_lanes.size() << " next routing waypoint index : " 
               << next_routing_waypoint_index_ << " start avg heading and distance compare.";
-      double s_segment = std::floor(lane->total_length() / 5.0);
+      double cal_len = 8.0;
+      if(lane->total_length() < 8.0)
+      {
+        cal_len = lane->total_length();
+      }
+      double s_segment = std::floor(cal_len / 5.0);
       double lane_heading_avg = 0.0;
       for(int i = 1; i < 5; ++i)
       {
