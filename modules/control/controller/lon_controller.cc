@@ -259,19 +259,13 @@ Status LonController::ComputeControlCommand(
 
   //行车刹车逻辑改变
   //到1米时，不再用规划的距离和速度，将速度降为0.5m/s，距离每帧下降0.005
-  if(!trajectory_message_ -> decision().main_decision().has_parking() && 
-  !trajectory_message_ -> decision().main_decision().has_summon())
-  {
-    if ( std::fabs(debug -> path_remain()) < 0.6)
-    {
+  if(!trajectory_message_ -> decision().main_decision().has_parking() && !trajectory_message_ -> decision().main_decision().has_summon()){
+    if ( std::fabs(debug -> path_remain()) < 1){
       speed_cmd = 0.5;
-      if (!std::fabs(debug -> path_remain() - previous_stop_distance) > 0.3){
-        debug->set_path_remain(previous_stop_distance - 0.0037);
-        ADEBUG << "The maintain remain_path is: " << debug -> path_remain();
-      }
+      debug->set_path_remain(previous_stop_distance - 0.0037);
+      ADEBUG << "The maintain remain_path is: " << debug -> path_remain();
     }
-    if( debug -> path_remain() < 0.03 )
-    {
+    if( debug -> path_remain() < 0.05 ){
       speed_cmd = 0;
       debug->set_path_remain(0);
       debug->set_is_full_stop(true);
@@ -331,10 +325,7 @@ Status LonController::ComputeControlCommand(
   ADEBUG << "chassis gear " << chassis->gear_location();
   ADEBUG << "control gear " << cmd->gear_location(); 
   //previous_speed_cmd = speed_cmd;
-  if (!std::fabs(debug->path_remain()) > 0.6)
-  {
-    previous_stop_distance = debug->path_remain();
-  }
+  previous_stop_distance = debug->path_remain();
 
   //APA接口接收目标速度指令单位为km/h，目标距离指令为cm
   //发送目标速度和目标距离的指令在control.cc文件
