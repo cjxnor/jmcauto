@@ -19,7 +19,6 @@
 
 #include <memory>
 #include <string>
-#include <vector>
 
 #include "modules/routing/proto/routing.pb.h"
 #include "modules/routing/proto/routing_config.pb.h"
@@ -29,8 +28,6 @@
 #include "modules/common/status/status.h"
 #include "modules/map/hdmap/hdmap_util.h"
 #include "modules/routing/core/navigator.h"
-
-#define ROUTING_HEADING_THRESHOLD	(M_PI / 6.0)
 
 namespace jmc_auto {
 namespace routing {
@@ -72,10 +69,7 @@ class Routing : public jmc_auto::common::JmcAutoApp {
 
   RoutingRequest FillLaneInfoIfMissing(const RoutingRequest &routing_request);
 
-  std::vector<LaneWaypoint> GetProperWaypoints(const std::vector<hdmap::LaneInfoConstPtr>& valid_lanes,
-                                const common::PointENU& vehicle_point,
-                                const double vehicle_heading);
-
+ private:
   std::unique_ptr<Navigator> navigator_ptr_;
   jmc_auto::common::monitor::MonitorLogger monitor_logger_;
 

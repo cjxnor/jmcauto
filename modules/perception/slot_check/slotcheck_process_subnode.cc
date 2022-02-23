@@ -565,40 +565,6 @@ namespace jmc_auto
       }
     }
 
-    //20220128
-    //根据环视给出的库位线信息（车位四个角点在大地坐标系下的坐标），判断（使用环视和超声波雷达判断）该库位内有无障碍物
-    //SlotInformation 是环视传过来的库位线信息，包括车位ID，车位四个角点在大地坐标系下的坐标，车位类型等
-/*    bool CheckSlotObstales(perception::SlotInformation& slot_info)
-    {
-      double point0_x = slot_info.polygon_v().point[0].x();
-      double point0_y = slot_info.polygon_v().point[0].y();
-      double point1_x = slot_info.polygon_v().point[1].x();
-      double point1_y = slot_info.polygon_v().point[1].y();
-      double point2_x = slot_info.polygon_v().point[2].x();
-      double point2_y = slot_info.polygon_v().point[2].y();
-      double point3_x = slot_info.polygon_v().point[3].x();
-      double point3_y = slot_info.polygon_v().point[3].y();
-      std::vector<jmc_auto::common::math::Vec2d> slot_points = {{point0_x, point0_y}, {point1_x, point1_y}, {point2_x, point2_y}, {point3_x, point3_y}};
-
-      jmc_auto::common::math::Polygon2d slot_polygon(slot_points);
-
-      if(!perception_obstacles_.has_header()){
-      ADEBUG << "tte obstacles is NULL";
-      return;
-      }
-
-      for(const auto& obstacle : perception_obstacles_.perception_obstacle())
-      {
-        jmc_auto::common::math::Vec2d point(obstacle.position().x(), obstacle.position().y());
-        if(slot_polygon.IsPointIn(point))
-        {
-          return true;
-        }
-      }
-
-      
-    }
-*/
     void SlotCheckProcessSubnode::PublishValidSlot(void)
     {
       MulvalidSlot mulvalidslot;
