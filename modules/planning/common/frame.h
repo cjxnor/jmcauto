@@ -228,7 +228,6 @@ class Frame {
   void AddWayPoint(unsigned int index, const std::vector<std::string> &vec, routing::RoutingRequest &req);
   bool IsSuccessorLaneInSequence(const hdmap::LaneInfoConstPtr &lane, const std::vector<std::string> &vec, unsigned int &next_lane_index);
   void AddWayPointByStringId(std::string lane_id, routing::LaneWaypoint *way_point);
-  bool SearchInVector(const std::vector<std::vector<std::string>>& vec, std::string& str, unsigned int *vec_index, unsigned int *index);
 
  private:
   common::Status InitFrameData();
