@@ -420,6 +420,8 @@ void OpenSpaceRoiDecider::SetParkingSpotEndPose(
 
 //NEW ADD callback
   if(frame->local_view().pad_msg->appmode() == 4){
+   //  end_x = -3;
+   //  end_y = 5;
     end_x = -10;
     end_y = 3.5;
     if(summon_direction_ == RIGHT_SUMMON){
@@ -436,6 +438,8 @@ void OpenSpaceRoiDecider::SetParkingSpotEndPose(
       end_pose->push_back(end_x);
       end_pose->push_back(end_y);
       end_pose->push_back(summon_direction_ == RIGHT_SUMMON ? common::math::NormalizeAngle(parking_spot_heading + M_PI_2) : common::math::NormalizeAngle(parking_spot_heading - M_PI_2));
+      //end_pose->push_back(
+     //   common::math::NormalizeAngle(parking_spot_heading + M_PI));
       end_pose->push_back(0.0);
   //    ADEBUG << " First heading:" << end_pose->at(2);
   //    ADEBUG << "parking_spot_heading:" << parking_spot_heading;
@@ -676,15 +680,21 @@ void OpenSpaceRoiDecider::GetRoadBoundary(
     // Check if the current center-lane checking-point is start point || end
     // point || or point with larger curvature. If yes, mark it as an anchor
     // point.
-    bool is_anchor_point = check_point_s == start_s || check_point_s == end_s;
+   // bool is_anchor_point = check_point_s == start_s || check_point_s == end_s;
 // ||                           is_center_lane_heading_change;
+
+    // NEW ADD ONE PARKING
+    bool is_anchor_point = frame->borrow_parking() ? (check_point_s == start_s || check_point_s == end_s ||
+                                                     is_center_lane_heading_change) : 
+                                                     (check_point_s == start_s || check_point_s == end_s);
+
     // Add key points to the left-half boundary
-    AddBoundaryKeyPoint(nearby_path, check_point_s, start_s, end_s,
+    AddBoundaryKeyPoint(frame, nearby_path, check_point_s, start_s, end_s,
                         is_anchor_point, true, center_lane_boundary_left,
                         left_lane_boundary, center_lane_s_left,
                         left_lane_road_width);
     // Add key points to the right-half boundary
-    AddBoundaryKeyPoint(nearby_path, check_point_s, start_s, end_s,
+    AddBoundaryKeyPoint(frame, nearby_path, check_point_s, start_s, end_s,
                         is_anchor_point, false, center_lane_boundary_right,
                         right_lane_boundary, center_lane_s_right,
                         right_lane_road_width);
@@ -839,7 +849,7 @@ void OpenSpaceRoiDecider::GetRoadBoundaryFromMap(
 }
 
 void OpenSpaceRoiDecider::AddBoundaryKeyPoint(
-    const hdmap::Path &nearby_path, const double check_point_s,
+    Frame *const frame, const hdmap::Path &nearby_path, const double check_point_s,
     const double start_s, const double end_s, const bool is_anchor_point,
     const bool is_left_curb, std::vector<Vec2d> *center_lane_boundary,
     std::vector<Vec2d> *curb_lane_boundary, std::vector<double> *center_lane_s,
@@ -968,9 +978,9 @@ void OpenSpaceRoiDecider::AddBoundaryKeyPoint(
   // If the delta angle between the previous curb segment and the next curb
   // segment is large (near a curb corner), then add current curb_lane_point
   // as a key point.
-  //if (std::abs(current_curb_point_delta_theta) >
-  //    config_.open_space_roi_decider_config()
-  //        .curb_heading_tangent_change_upper_limit()) {
+  if (!frame->borrow_parking() || std::abs(current_curb_point_delta_theta) >
+      config_.open_space_roi_decider_config()
+          .curb_heading_tangent_change_upper_limit()) {
     double point_vec_cos =
         is_left_curb ? std::cos(current_check_point_heading + M_PI / 2.0)
                      : std::cos(current_check_point_heading - M_PI / 2.0);
@@ -984,7 +994,7 @@ void OpenSpaceRoiDecider::AddBoundaryKeyPoint(
     curb_lane_boundary->push_back(curb_lane_point);
     center_lane_s->push_back(check_point_s);
     road_width->push_back(current_road_width);
- // }
+  }
 }
 
 bool OpenSpaceRoiDecider::GetParkingBoundary(
@@ -1088,8 +1098,12 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
     right_down.set_y(right_down.y() - 1);
    // ADEBUG << "COLLISION:" << left_down.x() << " " << left_down.y();
   }
-  //  left_down.set_y(left_down.y() - 1);
-  //  right_down.set_y(right_down.y() - 1);
+  //  double buff = 1;
+  //  left_down.set_x(left_down.x() + buff);
+  //  right_down.set_x(right_down.x() + buff);
+  //  left_top.set_x(left_top.x() + buff);
+  //  right_top.set_x(right_top.x() + buff);
+
 //  if(frame->local_view().pad_msg->appmode() == 4){
 ////    left_top.set_x(left_top.x() - 0.3);
 ////    left_down.set_x(left_down.x() - 0.3);
@@ -1149,6 +1163,7 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
     ADEBUG << "average_l is less than 0 in OpenSpaceROI";
 //    size_t point_size = right_lane_boundary.size();
 //    for (size_t i = 0; i < point_size; i++) {
+//        right_lane_boundary[i].set_x(right_lane_boundary[i].x() + buff);
 //      right_lane_boundary[i].SelfRotate(origin_heading);
 //      right_lane_boundary[i] += origin_point;
 //      right_lane_boundary[i] -= center_lane_boundary_right[i];
@@ -1214,9 +1229,9 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
     roi_parking_boundary->push_back(right_parking_spot_segment);
 
     ADEBUG<< "left_top x:" << left_top.x() << " y:" << left_top.y();
-    ADEBUG<< "left_top x:" << left_down.x() << " y:" << left_down.y();
-    ADEBUG<< "left_top x:" << right_down.x() << " y:" << right_down.y();
-    ADEBUG<< "left_top x:" << right_top.x() << " y:" << right_top.y();
+    ADEBUG<< "left_down x:" << left_down.x() << " y:" << left_down.y();
+    ADEBUG<< "right_down x:" << right_down.x() << " y:" << right_down.y();
+    ADEBUG<< "right_top x:" << right_top.x() << " y:" << right_top.y();
 
 
     std::vector<Vec2d> right_stitching_segment{
@@ -1241,6 +1256,7 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
     for (size_t i = left_lane_boundary_last_index; i > 0; i--) {
       std::vector<Vec2d> segment{left_lane_boundary[i],
                                  left_lane_boundary[i - 1]};
+     // left_lane_boundary[i].set_x(left_lane_boundary[i].x() + 4);
       roi_parking_boundary->push_back(segment);
     }
 
