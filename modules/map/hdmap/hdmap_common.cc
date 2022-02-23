@@ -428,7 +428,7 @@ bool LaneInfo::GetProjection(const Vec2d &point, double *accumulate_s,
   double min_dist = std::numeric_limits<double>::infinity();
   int seg_num = segments_.size();
   int min_index = 0;
-  for (int i = 0; i < seg_num; ++i) { //求出point到segments_最短的距离
+  for (int i = 0; i < seg_num; ++i) { //求出point到segments_最短的距离，及对应的segment的index
     const double distance = segments_[i].DistanceSquareTo(point);
     if (distance < min_dist) {
       min_index = i;
@@ -437,7 +437,7 @@ bool LaneInfo::GetProjection(const Vec2d &point, double *accumulate_s,
   }
   min_dist = std::sqrt(min_dist);
   const auto &nearest_seg = segments_[min_index];
-  const auto prod = nearest_seg.ProductOntoUnit(point); //求外积
+  const auto prod = nearest_seg.ProductOntoUnit(point); //求外积，point在unit的左右两边计算出的值符号相反？
   const auto proj = nearest_seg.ProjectOntoUnit(point); //求point到nearest_seg的投影
   if (min_index == 0) {
     *accumulate_s = std::min(proj, nearest_seg.length());
