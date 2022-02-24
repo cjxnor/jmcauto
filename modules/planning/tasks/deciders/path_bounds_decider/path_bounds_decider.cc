@@ -1762,7 +1762,7 @@ double PathBoundsDecider::GetBufferBetweenADCCenterAndEdge() {
 
 bool PathBoundsDecider::UpdatePathBoundaryWithBuffer(
     size_t idx, double left_bound, double right_bound,
-    PathBound* const path_boundaries) {
+    PathBound* const path_boundaries) {   //PathBound : vector<tuple<s, lmin, lmax>>
   // Update the right bound (l_min):
   double new_l_min =
       std::fmax(std::get<1>((*path_boundaries)[idx]),
