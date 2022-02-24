@@ -189,7 +189,7 @@ RoutingRequest Routing::FillLaneInfoIfMissing(
 			      end_waypoint_tmp->set_s(s);
 			      double total_distance_tmp = navigator_ptr_->DistanceRouting(request_tmp);
 			      ADEBUG << "start lane id : " << start_wp.id()  << " end lane id : " << lane->id().id() << " total distance : " << total_distance_tmp << " s = " << dest_s << ", l = " << dest_l;	
-			      if(total_distance_tmp < min_total_distance)
+			      if((total_distance_tmp >= 0) && (total_distance_tmp < min_total_distance))
 		    	  {
 				      min_total_distance = total_distance_tmp;
 				
