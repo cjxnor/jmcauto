@@ -235,6 +235,7 @@ std::vector<LaneWaypoint> Routing::GetProperWaypoints(const std::vector<hdmap::L
     double ll = 0.0;
     lane->GetProjection({vehicle_point.x(), vehicle_point.y()}, &ss, &ll);
     bool is_onlane = lane->IsOnLane({vehicle_point.x(), vehicle_point.y()});
+    ADEBUG << "lane id : " << lane->id().id() << " s = " << ss << " l = " << ll << " total length : " << lane->total_length() << " is on lane : " << is_onlane;
     double lane_heading_avg = 0.0;//lanes[i]->Heading(ss + 2);
     if(!is_onlane)
     {
@@ -242,17 +243,24 @@ std::vector<LaneWaypoint> Routing::GetProperWaypoints(const std::vector<hdmap::L
       continue;
     }
 
-    double cal_len = 8.0;
-    if(lane->total_length() < 8.0)
+    double rest_len = lane->total_length() - ss;
+    if(rest_len <= 2.0)
     {
-      cal_len = lane->total_length();
+      lane_heading_avg = lane->Heading(ss);
+    }else
+    {
+      double cal_len = 8.0;
+      if(rest_len <= 8.0)
+      {
+        cal_len = rest_len;
+      }
+      double s_segment = std::floor(cal_len / 5.0);
+      for(int i = 1; i < 5; ++i)
+      {	
+        lane_heading_avg += lane->Heading(ss + s_segment * i);
+      }
+      lane_heading_avg /= 4.0;
     }
-    double s_segment = std::floor(cal_len / 5.0);
-    for(int i = 1; i < 5; ++i)
-    {	
-      lane_heading_avg += lane->Heading(s_segment * i);
-    }
-    lane_heading_avg /= 4.0;
     ADEBUG << "lane id : " << lane->id().id() << " avg_heading = " << lane_heading_avg << " vehicle heading : " << vehicle_heading;
     
     double heading_diff = 0.0;
