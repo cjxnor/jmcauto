@@ -89,7 +89,7 @@ class Subnode : public Thread {
   EventManager *event_manager_ = nullptr;
   SharedDataManager *shared_data_manager_ = nullptr;
 
-  std::vector<EventMeta> sub_meta_events_;
+  std::vector<EventMeta> sub_meta_events_;  //
   std::vector<EventMeta> pub_meta_events_;
 
  private:

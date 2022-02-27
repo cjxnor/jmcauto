@@ -183,11 +183,11 @@ bool FusionSubnode::InitOutputStream() {
 }
 
 Status FusionSubnode::ProcEvents() {
-  for (auto event_meta : sub_meta_events_) {
+  for (auto event_meta : sub_meta_events_) {  //sub_meta_events_是注册事件的元信息，包括事件id,name,to node,from node
     if (event_meta.event_id == lane_event_id_) continue;  // ignore lane event
 
     std::vector<Event> events;
-    if (!SubscribeEvents(event_meta, &events)) {
+    if (!SubscribeEvents(event_meta, &events)) {  //应该是获取某一个事件id的多个事件
       AERROR << "event meta id:" << event_meta.event_id << " "
              << event_meta.from_node << " " << event_meta.to_node;
       return Status(ErrorCode::PERCEPTION_ERROR, "Subscribe event fail.");
@@ -340,7 +340,7 @@ void FusionSubnode::PublishDataAndEvent(const double timestamp,
   }
 }
 
-bool FusionSubnode::SubscribeEvents(const EventMeta &event_meta,
+bool FusionSubnode::SubscribeEvents(const EventMeta &event_meta,  //应该是获取事件队列中某一个event id的事件，可能有多个id相同的事件在队列中
                                     std::vector<Event> *events) const {
   Event event;
   // no blocking
@@ -371,7 +371,7 @@ bool FusionSubnode::BuildSensorObjs(
       return false;
     }
     sensor_objects->sensor_id = GetSensorType(sensor_objects->sensor_type);
-    multi_sensor_objs->push_back(*sensor_objects);
+    multi_sensor_objs->push_back(*sensor_objects);  //把每一个event获得的sensor_objects加入到vector中
     ADEBUG << "get sensor objs:" << sensor_objects->ToString();
   }
   return true;

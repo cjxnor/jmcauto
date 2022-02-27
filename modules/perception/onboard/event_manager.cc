@@ -109,7 +109,7 @@ EventManager::EventQueue *EventManager::GetEventQueue(const EventID &event_id) {
   return iter->second.get();
 }
 
-bool EventManager::GetEventMeta(EventID event_id, EventMeta *event_meta) const {
+bool EventManager::GetEventMeta(EventID event_id, EventMeta *event_meta) const {  //EventMeta是事件的元信息，包括：事件id,name,to node,from node
   EventMetaMapConstIterator citer = event_meta_map_.find(event_id);
   if (citer == event_meta_map_.end()) {
     AWARN << "event not found in EventManager. id: " << event_id;

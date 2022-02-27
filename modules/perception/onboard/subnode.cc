@@ -29,9 +29,9 @@ using std::vector;
 using std::string;
 using std::ostringstream;
 
-bool Subnode::Init(const DAGConfig::Subnode &subnode_config,
-                   const vector<EventID> &sub_events,
-                   const vector<EventID> &pub_events,
+bool Subnode::Init(const DAGConfig::Subnode &subnode_config,  //在dag_streaming.cc DAGStreaming::InitSubnodes()中被调用，Subnode被初始化
+                   const vector<EventID> &sub_events,     //dag_streaming_lowcost.config中的to_node
+                   const vector<EventID> &pub_events,     //dag_streaming_lowcost.config中的from_node
                    EventManager *event_manager,
                    SharedDataManager *shared_data_manager) {
   name_ = subnode_config.name();
@@ -47,13 +47,13 @@ bool Subnode::Init(const DAGConfig::Subnode &subnode_config,
   shared_data_manager_ = shared_data_manager;
 
   // fill sub and pub meta events.
-  if (!event_manager_->GetEventMeta(sub_events, &sub_meta_events_)) {
+  if (!event_manager_->GetEventMeta(sub_events, &sub_meta_events_)) {//获取注册事件的元信息，包括事件id,name,to node,from node
     AERROR << "failed to get Sub EventMeta. node: <" << name_ << ", " << id_
            << ">";
     return false;
   }
 
-  if (!event_manager_->GetEventMeta(pub_events, &pub_meta_events_)) {
+  if (!event_manager_->GetEventMeta(pub_events, &pub_meta_events_)) {//获取发布事件的元信息，包括事件id,name,to node,from node
     AERROR << "failed to get Pub EventMeta. node: <" << id_ << ", " << name_
            << ">";
     return false;

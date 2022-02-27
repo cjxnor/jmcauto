@@ -130,7 +130,7 @@ bool DAGStreaming::InitSubnodes(const DAGConfig& dag_config) {
   for (auto& subnode_proto : subnode_config.subnodes()) {
     std::pair<map<SubnodeID, DAGConfig::Subnode>::iterator, bool>
         result = subnode_config_map.insert(
-            std::make_pair(subnode_proto.id(), subnode_proto));
+            std::make_pair(subnode_proto.id(), subnode_proto));   //subnode id : subnode
     if (!result.second) {
       AERROR << "duplicate SubnodeID: " << subnode_proto.id();
       return false;
@@ -149,8 +149,8 @@ bool DAGStreaming::InitSubnodes(const DAGConfig& dag_config) {
     }
 
     for (auto& event_proto : edge_proto.events()) {
-      subnode_pub_events_map[from].push_back(event_proto.id());
-      subnode_sub_events_map[to].push_back(event_proto.id());
+      subnode_pub_events_map[from].push_back(event_proto.id()); //from node id : event id
+      subnode_sub_events_map[to].push_back(event_proto.id());   //to node id : event id
     }
   }
 
@@ -168,7 +168,7 @@ bool DAGStreaming::InitSubnodes(const DAGConfig& dag_config) {
       return false;
     }
 
-    bool result = inst->Init(subnode_config, subnode_sub_events_map[subnode_id],
+    bool result = inst->Init(subnode_config, subnode_sub_events_map[subnode_id],  //subnode.h/Init()
                              subnode_pub_events_map[subnode_id],
                              &event_manager_, &shared_data_manager_);
     if (!result) {
