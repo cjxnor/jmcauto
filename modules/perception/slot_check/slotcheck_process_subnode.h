@@ -120,6 +120,8 @@ class SlotCheckProcessSubnode : public Subnode
   SlotSharedData *slot_shared_data_ = nullptr;
 
   EventID slot_event_id_;
+
+  std::shared_ptr<jmcauto::perception::MulvalidSlot> roundview_slots_;
 };
 
 REGISTER_SUBNODE(SlotCheckProcessSubnode);

@@ -70,6 +70,7 @@ namespace jmc_auto
       if(!InitOutputStream())
       {
         AERROR << "Failed to init output stream.";
+        return false;
       }
 
       ADEBUG << "slot_check_init ok";
@@ -696,7 +697,7 @@ namespace jmc_auto
 		return false;
 	}
 
-  bool SlotCheckProcessSubnode::GetShareData(const Event &event, std::shared_ptr<SlotSharedData> *datas)
+  bool SlotCheckProcessSubnode::GetSharedData(const Event &event, std::shared_ptr<MulvalidSlot> *slots)
   {
     double timestamp = event.timestamp;
     const std::string &device_id = event.reserve;
@@ -709,12 +710,12 @@ namespace jmc_auto
     bool get_data_succ = false;
     if(event.event_id == slot_event_id_ && slot_shared_data_ != nullptr)
     {
-      get_data_succ = slot_shared_data_->Get(data_key, datas);
-    }
-    if(!get_data_succ)
-    {
-      AERROR << "Failed to get shared data. event : " << event.to_string();
-      return false;
+      get_data_succ = slot_shared_data_->Get(data_key, slots);
+      if(!get_data_succ)
+      {
+        AERROR << "Failed to get shared data. event : " << event.to_string();
+        return false;
+      }
     }
     return true;
   }
@@ -752,12 +753,29 @@ namespace jmc_auto
       }
       if(events.empty())
       {
-        usleep(500);
         continue;
       }
-      Process(event_meta, events);
+      for(auto event : events)
+      {
+        
+        if(!GetSharedData(event, &roundview_slots_))
+        {
+          return Status(ErrorCode::PERCEPTION_ERROR, "failed to get shared data!");
+        }
+      }
     }
     return Status::OK();
+  }
+
+  bool SlotCheckProcessSubnode::SubscribeEvents(const EventMeta &event_meta, std::vector<Event> *events) const
+  {
+    Event event;
+    //non blocking
+    while(event_manager_->Subscribe(event_meta.event_id, &event, true))
+    {
+      events->push_back(event);
+    }
+    return true;
   }
 
     void SlotCheckProcessSubnode::PublishValidSlot(void)
