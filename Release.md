@@ -5,7 +5,7 @@ JIANGLING MOTORS CO.,LTD.-Autonomous Driving Advance Develop Section
 
 Release Note PC-1.0.0
 
-2022/1/28
+2022/2/28
 
 ## 更新
 
