@@ -14,7 +14,7 @@
 * limitations under the License.
 *****************************************************************************/
 //0915-变更点1: 修改原来VPA内四个角点坐标跳变, 先固化出上一帧的大地坐标系，就不会产生变化。
-//0915-变更点2: 滑窗距离设置缩短至4m, 保证M1车位及时输出。 
+//0915-变更点2: 滑窗距离设置缩短至4m, 保证M1车位及时输出。
 //0915-变更点3: 去掉M1车位检索的转角要求, 已匹配入弯车位的识别。
 
 #include <math.h>
@@ -81,7 +81,7 @@ namespace jmc_auto
       ADEBUG << "slot_det_init ok";
     }
 
-    bool SlotDetProcessSubnode::MessageToMat(const sensor_msgs::Image &msg, cv::Mat *img) 
+    bool SlotDetProcessSubnode::MessageToMat(const sensor_msgs::Image &msg, cv::Mat *img)
     {
       *img = cv::Mat(msg.height, msg.width, CV_8UC3);
       int pixel_num = msg.width * msg.height;
@@ -96,16 +96,19 @@ namespace jmc_auto
       }
       return true;
     }
-  
+
     void SlotDetProcessSubnode::OnAvmProcess(const sensor_msgs::Image& msg)
     {
       #if 1
+      PERF_FUNCTION("SlotdetProcessSubnode");
+      PERF_BLOCK_START();
+
       cv::Mat dst;
       cv::Mat frame;
       MessageToMat(msg, &frame);
 
-      clock_t startTime,endTime,startTime1,endTime1;
-      startTime=clock();
+      //clock_t startTime,endTime,startTime1,endTime1;
+      //startTime=clock();
 
       if(frame.data)
       {
@@ -116,14 +119,17 @@ namespace jmc_auto
         ADEBUG<<"psinfo size:"<<psinfos.size();
 
         std::vector<jmc_auto::perception::tslotPoint> slotPointInfos;
-        
+
         double msg_timestamp = msg.header.stamp.toSec();
 
         // slotPointInfos.clear();
         const int slotNumId=10;//一次最多推送10个库位
-        
+
         //找到和环视最接近的车辆定位时间戳
         bool localizationTimeStamp_bool=false;
+
+        PERF_BLOCK_END("Definition");
+
         for(int i=0;i<(localizationTimeStampInfos.size()-1);i++)
         {
           if(localizationTimeStampInfos[i].locTimeStamp <= msg_timestamp && msg_timestamp<=localizationTimeStampInfos[i+1].locTimeStamp)
@@ -132,6 +138,7 @@ namespace jmc_auto
             quaternion =localizationTimeStampInfos[i].locQuaternion;
             localizationTimeStamp_bool=true;
             ADEBUG<<"find the TimeStamp "<<i;
+            break;
           }
         }
 
@@ -141,12 +148,13 @@ namespace jmc_auto
           quaternion =localizationTimeStampInfos.back().locQuaternion;
           ADEBUG<<"find the TimeStamp,the last.";
         }
+        PERF_BLOCK_END("find the TimeStamp.");
 
         for (int i=0; i<psinfos.size(); i++)
         {
           //图像像素大小为1200*1200,实际尺寸为12米*12米
           //修正：以后轴中心为坐标原点，front_edge_to_center:3.886,back_edge_to_center:0.9
-          //图像坐标转换成车辆坐标（x,y）=>(x/100-6,7.493-y/100); 
+          //图像坐标转换成车辆坐标（x,y）=>(x/100-6,7.493-y/100);
           //车辆坐标系中前进方向为Y方向，右方为X方向，单位为米，中心点为原点
           tslotPoint slotPointInfo;
           // slotPointInfo.clear();//??????
@@ -185,11 +193,11 @@ namespace jmc_auto
             int l = 4; //地图搜寻半径为4m
             std::vector<jmc_auto::hdmap::ParkingSpaceInfoConstPtr> temp_parking_spaces;
 
-            startTime1=clock();
+            //startTime1=clock();
             if (hdmap_->GetParkingSpaces(mpoint, l, &temp_parking_spaces) == 0)
             {
               ADEBUG << "Get ParkingSpaces ok";
-              for (auto parking : temp_parking_spaces)
+              for (const auto &parking : temp_parking_spaces)
               {
                 //假设点0-3分别对应点ABCD，排序为顺时针（地图坐标轴东为X方向，北为Y方向），点O的坐标为（mpointX,mpointY）
                 //当同时满足以下条件时，说明O点在四边形ABCD内部
@@ -225,9 +233,10 @@ namespace jmc_auto
                   break;
                 }
               }
+              PERF_BLOCK_END("MapSlot");
             }
-            endTime1=clock();
-            ADEBUG<<"The run time of map slot is "<<(double)(endTime1-startTime1)/CLOCKS_PER_SEC<<" s.";
+            //endTime1=clock();
+            //ADEBUG<<"The run time of map slot is "<<(double)(endTime1-startTime1)/CLOCKS_PER_SEC<<" s.";
 
             if (pair_bool==false)//没有匹配到地图库位
             {
@@ -280,9 +289,10 @@ namespace jmc_auto
                   store_slotPointInfos.push_back(slotPointInfo);//存储
                   idcount++;
                 }
+                PERF_BLOCK_END("MapNotSlot");
               }
-            }           
-            
+            }
+
             //判断id是否在slotPointInfos内
             for(int k=(slotPointInfos.size()-1);k>=0;k--)
             {
@@ -322,7 +332,7 @@ namespace jmc_auto
           point3->set_y(slotPointInfos[i].p3[1]);
           slot.set_slottype(slotPointInfos[i].slotType); //车位类型 0-vertical slot; 1-horizontal slot;2-oblique slot; 3- Valid Parking Area.
           valid_slots.push_back(slot);
-        }        
+        }
         PublishValidSlot();
 
         //cv::imshow("dst",dst);
@@ -330,8 +340,9 @@ namespace jmc_auto
 
       }
 
-      endTime=clock();
-      ADEBUG<<"The run time is "<<(double)(endTime-startTime)/CLOCKS_PER_SEC<<" s.";
+      //endTime=clock();
+      //ADEBUG<<"The run time is "<<(double)(endTime-startTime)/CLOCKS_PER_SEC<<" s.";
+      PERF_BLOCK_END("OnAVMProcess End");
 
 
 
@@ -346,6 +357,7 @@ namespace jmc_auto
         out_path = "pstest/result_vis_"+std::to_string(count)+".jpg";
         cv::imwrite(out_path,dst);
         count++;
+        PERF_BLOCK_END("img output");
       #endif
     }
 
