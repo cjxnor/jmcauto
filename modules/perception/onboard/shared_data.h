@@ -47,9 +47,9 @@ class SharedData {
   DISALLOW_COPY_AND_ASSIGN(SharedData);
 };
 
-REGISTER_REGISTERER(SharedData);
+REGISTER_REGISTERER(SharedData);  //在registerer.h中被定义
 
-#define REGISTER_SHAREDDATA(name) REGISTER_CLASS(SharedData, name)
+#define REGISTER_SHAREDDATA(name) REGISTER_CLASS(SharedData, name)    //在registerer.h中被定义
 
 }  // namespace perception
 }  // namespace jmc_auto

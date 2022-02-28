@@ -128,6 +128,7 @@ bool GetRegisteredClasses(
 }  // namespace perception
 }  // namespace jmc_auto
 
+//shared_data.h中使用了该宏定义
 #define REGISTER_REGISTERER(base_class)                               \
   class base_class##Registerer {                                      \
     typedef perception::Any Any;                                      \

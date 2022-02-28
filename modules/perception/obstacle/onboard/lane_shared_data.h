@@ -36,7 +36,7 @@ class LaneSharedData : public CommonSharedData<LaneObjects> {
   DISALLOW_COPY_AND_ASSIGN(LaneSharedData);
 };
 
-REGISTER_SHAREDDATA(LaneSharedData);
+REGISTER_SHAREDDATA(LaneSharedData);    //在shared_data.h中被定义
 
 }  // namespace perception
 }  // namespace jmc_auto

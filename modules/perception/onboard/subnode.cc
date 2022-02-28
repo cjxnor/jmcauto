@@ -68,7 +68,7 @@ bool Subnode::Init(const DAGConfig::Subnode &subnode_config,  //在dag_streaming
   return true;
 }
 
-void Subnode::Run() {
+void Subnode::Run() {   //在Thread中被调用，最后应该是被线程的创建处被调用
   if (!inited_) {
     AERROR << "Subnode not inited, run failed. node: <" << id_ << ", " << name_
            << ">";

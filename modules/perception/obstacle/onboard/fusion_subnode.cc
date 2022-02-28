@@ -44,7 +44,7 @@ using jmc_auto::common::ErrorCode;
 using jmc_auto::common::Status;
 using jmc_auto::common::adapter::AdapterManager;
 
-bool FusionSubnode::InitInternal() {
+bool FusionSubnode::InitInternal() {    //在Subnode::Init()中被调用
   RegistAllAlgorithm();
 
   AdapterManager::Init(FLAGS_perception_adapter_config_filename);
@@ -182,8 +182,8 @@ bool FusionSubnode::InitOutputStream() {
   return true;
 }
 
-Status FusionSubnode::ProcEvents() {
-  for (auto event_meta : sub_meta_events_) {  //sub_meta_events_是注册事件的元信息，包括事件id,name,to node,from node
+Status FusionSubnode::ProcEvents() {  //在Subnode::Run()中被调用，循环执行，Subnode被stop时停止
+  for (auto event_meta : sub_meta_events_) {  //sub_meta_events_是注册事件的元信息，包括事件id,name,to node,from node，在Subnode::Init()中被赋值
     if (event_meta.event_id == lane_event_id_) continue;  // ignore lane event
 
     std::vector<Event> events;
@@ -344,7 +344,7 @@ bool FusionSubnode::SubscribeEvents(const EventMeta &event_meta,  //应该是获
                                     std::vector<Event> *events) const {
   Event event;
   // no blocking
-  while (event_manager_->Subscribe(event_meta.event_id, &event, true)) {
+  while (event_manager_->Subscribe(event_meta.event_id, &event, true)) {  //非阻塞获取事件
     events->push_back(event);
   }
   return true;
@@ -400,7 +400,7 @@ bool FusionSubnode::GetSharedData(const Event &event,
     if (lane_shared_data_ != nullptr && lane_event_id_ != -1) {
       Event lane_event;
       if (event_manager_->Subscribe(lane_event_id_, &lane_event, false)) {
-        get_data_succ = lane_shared_data_->Get(data_key, &lane_objects_);
+        get_data_succ = lane_shared_data_->Get(data_key, &lane_objects_); //Get方法在定义中已经加锁了，不用在外面再加锁，方法定义在common_shared_data.h中
         ADEBUG << "getting lane data successfully for data key " << data_key;
       }
     }
