@@ -28,6 +28,9 @@
 #include "modules/common/time/timer.h"
 #include "modules/perception/onboard/subnode_helper.h"
 #include "modules/perception/slot_check/slotdet_process_subnode.h"
+#include "modules/perception/slot_check/slot_shared_data.h"
+#include "modules/perception/onboard/subnode.h"
+#include "modules/perception/onboard/common_shared_data.h"
 #include <ctime>
 
 namespace jmc_auto
@@ -36,10 +39,24 @@ namespace jmc_auto
   {
     using jmc_auto::common::adapter::AdapterManager;
     using std::string;
-    using std::unordered_map;
-
+    // using std::unordered_map;
     bool SlotDetProcessSubnode::InitInternal()
     {
+      
+      std::unordered_map<std::string, std::string> fields;
+      SubnodeHelper::ParseReserveField(reserve_, &fields);
+      device_id_ = fields["device_id"];
+        // Shared Data
+      // slot_share_data_ = static_cast<SlotSharedData *>(
+      // shared_data_manager_->GetSharedData("SlotSharedData"));
+
+      slot_share_data_ = dynamic_cast<SlotSharedData *>(
+      shared_data_manager_->GetSharedData("SlotSharedData"));
+      if (slot_share_data_ == nullptr) {
+        AERROR << "failed to get shared data instance: SlotSharedData ";
+        return false;
+      }
+
       // std::cout.setf(ios::fixed,ios::floatfield);
       ADEBUG << "slot_det_init";
       if (inited_)
@@ -107,7 +124,7 @@ namespace jmc_auto
       clock_t startTime,endTime,startTime1,endTime1,startTime2,endTime2,startTime3,endTime3,startTime4,endTime4,startTime5,endTime5,startTime6,endTime6;
       
       startTime=clock();
-
+      
       if(frame.data)
       {
         avm_inst_->Run(frame,0,dst);
@@ -140,6 +157,7 @@ namespace jmc_auto
             quaternion =localizationTimeStampInfos[i].locQuaternion;
             localizationTimeStamp_bool=true;
             ADEBUG<<"find the TimeStamp "<<i;
+            break;
           }
         }
 
@@ -321,6 +339,7 @@ namespace jmc_auto
         }
 
         startTime6=clock();
+        SharedDataPtr<std::vector<jmc_auto::perception::ValidMapSlot>> valid_slots_ptr(new std::vector<jmc_auto::perception::ValidMapSlot>);
         //将slotPointInfos转成ValidMapSlot类的数据
         for (int i=0; i<slotPointInfos.size();i++)
         {
@@ -340,9 +359,11 @@ namespace jmc_auto
           point3->set_x(slotPointInfos[i].p3[0]);
           point3->set_y(slotPointInfos[i].p3[1]);
           slot.set_slottype(slotPointInfos[i].slotType); //车位类型 0-vertical slot; 1-horizontal slot;2-oblique slot; 3- Valid Parking Area.
-          valid_slots.push_back(slot);
-        }        
-        PublishValidSlot();
+          valid_slots_ptr->push_back(slot);
+        }       
+        
+        // PublishValidSlot();
+        PublishDataAndEvent(msg_timestamp, valid_slots_ptr);
         endTime6=clock();
         ADEBUG<<"(Time6)The run time of valid_slots is "<<(double)(endTime6-startTime6)/CLOCKS_PER_SEC<<" s.";
 
@@ -390,6 +411,23 @@ namespace jmc_auto
       localizationTimeStampInfos.push_back(localizationTimeStampInfo);
       ADEBUG << "start  Localization";
     }
+
+    void SlotDetProcessSubnode::PublishDataAndEvent(
+      const double timestamp, const SharedDataPtr<std::vector<jmc_auto::perception::ValidMapSlot>>& valid_slots_sharedData) 
+      {
+      CommonSharedDataKey key(timestamp, device_id_);
+      slot_share_data_->Add(key, valid_slots_sharedData);
+      //cam_shared_data_->Add(key, camera_item);
+
+      for (size_t idx = 0; idx < pub_meta_events_.size(); ++idx) {
+        const EventMeta &event_meta = pub_meta_events_[idx];
+        Event event;
+        event.event_id = event_meta.event_id;
+        event.timestamp = timestamp;
+        event.reserve = device_id_;
+        event_manager_->Publish(event);
+    }
+}
 
     void SlotDetProcessSubnode::PublishValidSlot()
     {

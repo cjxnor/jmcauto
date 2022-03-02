@@ -38,6 +38,8 @@
 
 #include "modules/perception/obstacle/camera/detector/yolo_camera_detector/jmc_avm.h"
 #include "modules/perception/obstacle/camera/detector/yolo_camera_detector/jmc_psdet.h"
+#include "modules/perception/slot_check/slot_shared_data.h"
+#include "modules/perception/onboard/subnode.h"
 
 #if 0
 #include <ros/ros.h>
@@ -89,6 +91,12 @@ namespace jmc_auto
       bool MessageToMat(const sensor_msgs::Image &msg, cv::Mat *img);
 
       void PublishValidSlot();
+      
+      void PublishDataAndEvent(const double timestamp,
+                          const SharedDataPtr<std::vector<jmc_auto::perception::ValidMapSlot>>& valid_slots_sharedData);
+      std::string device_id_;
+        // Shared Data
+      SlotSharedData *slot_share_data_ = nullptr;
 
       //用来存储未匹配上地图库位id的库位信息
       std::vector<jmc_auto::perception::tslotPoint> store_slotPointInfos;

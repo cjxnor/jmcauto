@@ -39,6 +39,7 @@
 #include "modules/control/proto/pad_msg.pb.h"
 #include "modules/common/math/vec2d.h"
 #include "modules/common/math/line_segment2d.h"
+#include "modules/perception/slot_check/slot_shared_data.h"
 
 namespace jmc_auto {
 namespace perception {
