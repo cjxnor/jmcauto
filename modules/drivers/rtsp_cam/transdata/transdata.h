@@ -14,36 +14,40 @@ extern "C"
 #include <libavutil/opt.h>
 #include <libavutil/avassert.h>
 #include <libavutil/imgutils.h>
+
 };
 #include "opencv2/core/core.hpp"
 #include <opencv2/opencv.hpp>
 
 using namespace std;
 using namespace cv;
+//enum AVPixelFormat get_hw_format(AVCodecContext *ctx,
+//                                        const enum AVPixelFormat *pix_fmts);
+
+//typedef enum AVPixelFormat (*get_format_fun)(struct AVCodecContext *, const enum AVPixelFormat *);
 
 class Transdata
 {
-public:
-    Transdata();
-    ~Transdata();
-    void AVFrame2Img(AVFrame *pFrame, cv::Mat& img);
-    void Yuv420p2Rgb32(const uchar *yuvBuffer_in, const uchar *rgbBuffer_out, int width, int height);
     AVFormatContext *ifmt_ctx = NULL;
     AVPacket pkt;
-    AVFrame *pframe = NULL;
-    int ret, i;
     int videoindex=-1;
     AVCodecContext  *pCodecCtx;
     AVCodec         *pCodec;
-    const AVBitStreamFilter *buffersrc  =  NULL;
-    AVBSFContext *bsf_ctx;
     AVCodecParameters *codecpar = NULL;
-    //const char *in_filename = "rtsp://10.89.130.240/1080.264";
+	static	enum AVPixelFormat hw_pix_fmt;
+	AVBufferRef *hw_device_ctx = NULL;
     const char *in_filename = "rtsp://192.168.10.92:554/live";
+    //const char *in_filename = "rtsp://192.168.1.105:554/1080.264";
     const char *out_filename_v = "test1.h264";				//Output file URL
-
-    cv::Mat image_test;
-    mutex   mImage_buf;
+	mutex   mImage_buf;
+	static	enum AVPixelFormat get_hw_format(AVCodecContext *ctx,
+                                        const enum AVPixelFormat *pix_fmts);
+	int hw_decoder_init(AVCodecContext *ctx, const enum AVHWDeviceType type);
+	int decode_write(AVCodecContext *avctx, AVPacket *packet);
+public:
+	cv::Mat image_test;
+    Transdata();
+    ~Transdata();
     int Transdata_init();
     int Transdata_Recdata();
     int Transdata_free();

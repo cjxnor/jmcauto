@@ -314,7 +314,7 @@ Status LatController::ComputeControlCommand(
       preview_window_ = control_conf_->lat_controller_conf().driving_preview_window() ;
     }
     
-    if (planning_published_trajectory->decision().main_decision().has_parking())
+    if (debug->is_parking_mode())
     {
         ADEBUG << "Parking mode" ;
         matrix_r_(0,0) = 0.1 ;
@@ -421,30 +421,7 @@ Status LatController::ComputeControlCommand(
        // }
 	ADEBUG << "feedforward_coeff " << feedforward_coeff ;  
         steering_angle = steering_angle_feedback + feedforward_coeff * steering_angle_feedforward + lateral_error_angle_compensate ;
-//	if(vehicle_state->gear() == canbus::Chassis::GEAR_DRIVE)
-//	{
-	  // steering_angle = 482.0 ;
-//	}      
 
- // TODO:判断切换档位次数
-       /*
-        ADEBUG << "gear_change_num1 " << gear_change_num ;
-        if (planning_published_trajectory->gear() != preGear)
-        {
-          ++gear_change_num ;
-          ADEBUG << "gear_change_num2" << gear_change_num ;
-        }
-        ADEBUG << "gear_change_num3 " << gear_change_num ;
-        
-        if(gear_change_num == 1 && vehicle_state->gear() ==canbus::Chassis::GEAR_REVERSE)
-        {
- 	        if(debug->curvature() < 0)
-           {
-	//            steering_angle =-482.0 ;
-              ADEBUG << "first R" ;
-           }
-        }
-        */
         ComputeSteeringAngle(steering_angle) ;
         preGear = planning_published_trajectory->gear() ;
         //cmd->set_steering_angle(steering_angle) ;
@@ -456,16 +433,29 @@ Status LatController::ComputeControlCommand(
 //        trajectory_analyzer_.TrajectoryTransformToCOM(lr_);
         //Q矩阵
           //读取参数
+      if(vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE)
+       {
+          cf_ = -control_conf_->lat_controller_conf().cf();
+          cr_ = -control_conf_->lat_controller_conf().cr();
+          for (int i = 0; i < q_param_size ; i++)
+          {
+             matrix_q_(i,i) = control_conf_->lat_controller_conf().reverse_matrix_q(i) ;
+          }
+          matrix_a_(0,1) = 0.0 ;
+          matrix_a_coeff_(0,2) = 1.0 ;
+          matrix_r_(0,0) = 0.1 ;
+        }else
+	{
           matrix_a_(0,1) = 1.0 ;
           matrix_a_coeff_(0,2) = 0.0 ;
           cf_ = control_conf_->lat_controller_conf().cf();
           cr_ = control_conf_->lat_controller_conf().cr();
           matrix_q_(0,0) = 1.0 ;
           matrix_q_(1,1) = 0.0 ;
-	        matrix_q_(2,2) = 2.0 ;
-	        matrix_q_(3,3) = 0.0 ;
+	  matrix_q_(2,2) = 2.0 ;
+	  matrix_q_(3,3) = 0.0 ;
           ADEBUG << "Q(0,0) " << matrix_q_(0, 0) ;
-      
+        }
         //更新A
         matrix_a_(1, 2) = (cf_ + cr_) / mass_;
         matrix_a_(3, 2) = (lf_ * cf_ - lr_ * cr_) / iz_;
