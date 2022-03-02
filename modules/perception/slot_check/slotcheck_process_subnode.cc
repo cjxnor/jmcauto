@@ -60,6 +60,19 @@ namespace jmc_auto
 
 
 //      Start_Check_ = true;
+      
+      CHECK(shared_data_manager_ != nullptr);
+      slot_shared_data_ = dynamic_cast<SlotSharedData *>(shared_data_manager_->GetSharedData("SlotSharedData"));
+      if(slot_shared_data_ == nullptr)
+      {
+        AWARN << "failed to get shared data instance : SlotSharedData.";
+      }
+      
+      if(!InitOutputStream())
+      {
+        AERROR << "Failed to init output stream.";
+        return false;
+      }
 
       ADEBUG << "slot_check_init ok";
 
@@ -684,6 +697,87 @@ namespace jmc_auto
 		}
 		return false;
 	}
+
+  bool SlotCheckProcessSubnode::GetSharedData(const Event &event, std::shared_ptr<MulvalidSlot> *slots)
+  {
+    double timestamp = event.timestamp;
+    const std::string &device_id = event.reserve;
+    std::string data_key;
+    if(!SubnodeHelper::ProduceSharedDataKey(timestamp, device_id, &data_key))
+    {
+      AERROR << "Failed to produce shared data key. EventID : " << event.event.id 
+              << " timestamp : " << timestamp << " device_id : " << device_id;
+    }
+    bool get_data_succ = false;
+    if(event.event_id == slot_event_id_ && slot_shared_data_ != nullptr)
+    {
+      get_data_succ = slot_shared_data_->Get(data_key, slots);
+      if(!get_data_succ)
+      {
+        AERROR << "Failed to get shared data. event : " << event.to_string();
+        return false;
+      }
+    }
+    return true;
+  }
+
+  bool SlotCheckProcessSubnode::InitOutputStream()
+  {
+    std::unordered_map<std::string, std::string> reserve_field_map;
+    if(!SubnodeHelper::ParseReserveField(reserve_, &reserve_field_map))
+    {
+      AERROR << "Failed to parse reserve string : " << reserve_;
+      return false;
+    }
+    auto slot_iter = reserve_field_map.find("slot_event_id");
+    if(slot_iter == reserve_field_map.end())
+    {
+      AWARN << "Failed to find slot_event_id : " << reserve_;
+      AINFO << "slot_event_id will be set -1";
+      slot_event_id_ = -1;
+    }else
+    {
+      slot_event_id_ = static_cast<EventID>(atoi((slot_iter->second).c_str()));
+    }
+    return true;
+  }
+
+  Status SlotCheckProcessSubnode::ProcEvents()
+  {
+    for(auto event_meta : sub_meta_events_)
+    {
+      std::vector<Event> events;
+      if(!SubsribeEvents(event_meta, &events))
+      {
+        AERROR << "event meta id : " event_meta.event_id << " from : " << event_meta.from_node << " to : " << event_meta.to_node;
+        return Status(ErrorCode::PERCEPTION_ERROR, "Subscribe event fail.");
+      }
+      if(events.empty())
+      {
+        continue;
+      }
+      for(auto event : events)
+      {
+        
+        if(!GetSharedData(event, &roundview_slots_))
+        {
+          return Status(ErrorCode::PERCEPTION_ERROR, "failed to get shared data!");
+        }
+      }
+    }
+    return Status::OK();
+  }
+
+  bool SlotCheckProcessSubnode::SubscribeEvents(const EventMeta &event_meta, std::vector<Event> *events) const
+  {
+    Event event;
+    //non blocking
+    while(event_manager_->Subscribe(event_meta.event_id, &event, true))
+    {
+      events->push_back(event);
+    }
+    return true;
+  }
 
     void SlotCheckProcessSubnode::PublishValidSlot(void)
     {

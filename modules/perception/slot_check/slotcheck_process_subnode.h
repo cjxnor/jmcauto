@@ -117,6 +117,12 @@ class SlotCheckProcessSubnode : public Subnode
   Eigen::Vector3d m1_pointC_enu_;
   Eigen::Vector3d m1_pointA_enu_;
   Eigen::Vector3d m1_pointD_enu_;
+
+  SlotSharedData *slot_shared_data_ = nullptr;
+
+  EventID slot_event_id_;
+
+  std::shared_ptr<jmcauto::perception::MulvalidSlot> roundview_slots_;
 };
 
 REGISTER_SUBNODE(SlotCheckProcessSubnode);
