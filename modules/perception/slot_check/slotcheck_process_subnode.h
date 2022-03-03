@@ -27,6 +27,7 @@
 #include "Eigen/Core"
 #include "Eigen/Geometry"
 
+#include "modules/perception/lib/base/mutex.h"
 #include "modules/common/adapters/adapter_manager.h"
 #include "modules/localization/proto/localization.pb.h"
 #include "modules/perception/proto/slotcheck_Info.pb.h"
@@ -50,15 +51,16 @@ class SlotCheckProcessSubnode : public Subnode
  SlotCheckProcessSubnode() = default;
  ~SlotCheckProcessSubnode() = default;
 
- jmc_auto::common::Status ProcEvents() override 
-  {return jmc_auto::common::Status::OK();}
+ jmc_auto::common::Status ProcEvents() override;
 
  void OnPad(const jmc_auto::control::PadMessage &pad_msg);
  void SearchUnvalidParkingSpace();
 
- private:
- //typedef std::pair<double, jmc_auto::localization::LocalizationEstimate> LocalizationPair;
+protected:
  bool InitInternal(void) override;
+ 
+private:
+ //typedef std::pair<double, jmc_auto::localization::LocalizationEstimate> LocalizationPair;
  void PublishValidSlot(void); 
  void OnTimer(const ros::TimerEvent&);
  bool CheckRrsObstacle(double rrs_distance);
@@ -66,6 +68,10 @@ class SlotCheckProcessSubnode : public Subnode
  Eigen::Vector3d PointAPositionEstimate(double distance, bool obstacle_appear);
  void SlotJudge(const std::vector<jmc_auto::hdmap::ParkingSpaceInfoConstPtr> &parking_spaces, const Eigen::Vector3d &point_a, const Eigen::Vector3d &point_b, const Eigen::Vector3d &point_c, const Eigen::Vector3d &point_d);
  bool FindRightSideSlot(const jmc_auto::perception::MulvalidSlot& mulvalidslot, unsigned int* choosen_index);
+ bool GetSharedData(const Event &event, std::shared_ptr<std::vector<perception::ValidMapSlot>> *slots);
+ bool InitOutputStream();
+ bool SubscribeEvents(const EventMeta &event_meta,
+                      std::vector<Event> *event) const;
 
  ros::Timer timer_;
  const jmc_auto::hdmap::HDMap *hdmap_ = nullptr; 
@@ -118,11 +124,13 @@ class SlotCheckProcessSubnode : public Subnode
   Eigen::Vector3d m1_pointA_enu_;
   Eigen::Vector3d m1_pointD_enu_;
 
+  Mutex slot_mutex_; 
+
   SlotSharedData *slot_shared_data_ = nullptr;
 
   EventID slot_event_id_;
 
-  std::shared_ptr<jmcauto::perception::MulvalidSlot> roundview_slots_;
+  std::shared_ptr<std::vector<jmc_auto::perception::ValidMapSlot>> roundview_slots_;
 };
 
 REGISTER_SUBNODE(SlotCheckProcessSubnode);

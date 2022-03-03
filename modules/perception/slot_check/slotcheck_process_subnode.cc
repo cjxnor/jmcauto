@@ -28,7 +28,8 @@
 #include "modules/common/time/time_util.h"
 #include "modules/common/time/timer.h"
 #include "modules/perception/onboard/subnode_helper.h"
-
+#include "modules/perception/onboard/shared_data_manager.h"
+#include "modules/perception/onboard/event_manager.h"
 
 namespace jmc_auto
 {
@@ -37,6 +38,8 @@ namespace jmc_auto
     using jmc_auto::common::adapter::AdapterManager;
     using std::string;
     using std::unordered_map;
+    using jmc_auto::common::ErrorCode;
+    using jmc_auto::common::Status;
     using jmc_auto::perception::ValidMapSlot;
 
     bool SlotCheckProcessSubnode::InitInternal(void)
@@ -319,13 +322,23 @@ namespace jmc_auto
       } //switch(obstacle_status_)
 
       //20220210 环视会给出可用车位vector，当车辆行驶到某个可用车位正前方时，此时该车位四个角点坐标的精度最高，记下该车位的信息，并判断该车位内有无障碍物
-      jmc_auto::perception::MulvalidSlot perception_slots;  
-      unsigned int right_side_slot_index;
-	if(FindRightSideSlot(perception_slots, &right_side_slot_index))
+	jmc_auto::perception::MulvalidSlot perception_slots;  
+	if(roundview_slots_->size() > 0)
+	{
+		MutexLock lock(&slot_mutex_);
+		for(auto& slot : *roundview_slots_)
+		{	
+			auto *s = perception_slots.add_slotsum();
+			s->CopyFrom(slot);
+		}
+	}
+	unsigned int right_side_slot_index;
+	if((perception_slots.slotsum_size() > 0) && FindRightSideSlot(perception_slots, &right_side_slot_index))
 	{
 		auto slot_to_check_id = perception_slots.slotsum(right_side_slot_index).id_v().id(); 
-		auto iter = std::find(unvalid_slots_.begin(), unvalid_slots_.end(), slot_to_check_id);
-		if((iter == unvalid_slots_.end()) && (slots_to_check_.find(slot_to_check_id) == slots_to_check_.end()))	//车位id不在不可用车位里且不在待检测的序列中
+		auto iter = std::find(unvalid_slots_.begin(), unvalid_slots_.end(), slot_to_check_id);	
+		//车位id不在不可用车位里且不在待检测的序列中且不在可用车位里
+		if((iter == unvalid_slots_.end()) && (slots_to_check_.find(slot_to_check_id) == slots_to_check_.end()) && (slots_.find(slot_to_check_id) == slots_.end()))
 		{ 
 			//保存待检测的车位信息
 			slots_to_check_.emplace(slot_to_check_id, perception_slots.slotsum(right_side_slot_index));
@@ -698,14 +711,14 @@ namespace jmc_auto
 		return false;
 	}
 
-  bool SlotCheckProcessSubnode::GetSharedData(const Event &event, std::shared_ptr<MulvalidSlot> *slots)
+  bool SlotCheckProcessSubnode::GetSharedData(const Event &event, std::shared_ptr<std::vector<ValidMapSlot>> *slots)
   {
     double timestamp = event.timestamp;
     const std::string &device_id = event.reserve;
     std::string data_key;
     if(!SubnodeHelper::ProduceSharedDataKey(timestamp, device_id, &data_key))
     {
-      AERROR << "Failed to produce shared data key. EventID : " << event.event.id 
+      AERROR << "Failed to produce shared data key. EventID : " << event.event_id 
               << " timestamp : " << timestamp << " device_id : " << device_id;
     }
     bool get_data_succ = false;
@@ -716,6 +729,14 @@ namespace jmc_auto
       {
         AERROR << "Failed to get shared data. event : " << event.to_string();
         return false;
+      }else
+      {
+        int count = 0;
+        for(auto& s : **slots)
+        {
+          ADEBUG << "get shared data size : " << (*slots)->size() << " no:" << count << " id : " <<  s.id_v().id();
+          ++count; 
+        }
       }
     }
     return true;
@@ -747,9 +768,9 @@ namespace jmc_auto
     for(auto event_meta : sub_meta_events_)
     {
       std::vector<Event> events;
-      if(!SubsribeEvents(event_meta, &events))
+      if(!SubscribeEvents(event_meta, &events))
       {
-        AERROR << "event meta id : " event_meta.event_id << " from : " << event_meta.from_node << " to : " << event_meta.to_node;
+        AERROR << "event meta id : " << event_meta.event_id << " from : " << event_meta.from_node << " to : " << event_meta.to_node;
         return Status(ErrorCode::PERCEPTION_ERROR, "Subscribe event fail.");
       }
       if(events.empty())
