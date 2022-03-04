@@ -249,8 +249,8 @@ std::vector<LaneWaypoint> Routing::GetProperWaypoints(const std::vector<hdmap::L
       lane_heading_avg = lane->Heading(ss);
     }else
     {
-      double cal_len = 8.0;
-      if(rest_len <= 8.0)
+      double cal_len = 10.0;
+      if(rest_len <= cal_len)
       {
         cal_len = rest_len;
       }
