@@ -285,6 +285,7 @@ function release() {
   echo "arch: ${MACHINE_ARCH}" >> $META
   echo "release" > ${JMCAUTO_RELEASE_DIR}/.USER_NAME
   echo "--dreamview_module_name=dreamview" > ${JMCAUTO_RELEASE_DIR}/.DREAMVIEW.txt
+  echo "--server_ports=8889" >> ${JMCAUTO_RELEASE_DIR}/.DREAMVIEW.txt
 }
 
 

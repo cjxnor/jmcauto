@@ -95,7 +95,7 @@ function docker_start(){
         -e DOCKER_IMG=${DOCKER_REPO}:latest \
         -e DOCKER_HOME=${DOCKER_HOME} \
         -e DOCKER_DV_PORTS=${DV_PORTS} \
-        -e ROS_DOMAIN_ID==${ROS_PORTS} \
+        -e ROS_DOMAIN_ID=${ROS_PORTS} \
         $(local_volumes) \
         --net host \
         -w /jmcauto \

@@ -38,34 +38,29 @@ int main(int argc, char ** argv)
     if(transdata.Transdata_init() < 0)
     {
         //cout <<"init error !" << endl;
-	ROS_ERROR("transdata init error.\n");
+		ROS_ERROR("transdata init error.\n");
         return -1;
     }
-    cout << "start rtsp_cam." << endl;
     //std::thread t1(Reci_Deal);
+	ROS_INFO("start rtsp decode.\n");
     while(ros::ok())
-    {   
-        auto time = ros::Time::now();
-        //接收图像并显示
+    {
+        //?�收图像并显示
+	auto time = ros::Time::now();
         ready_flag=transdata.Transdata_Recdata();
-
-        //需要使用互斥锁 因为要操作图像数据
 	#if	1
-        mImage_buf.lock();
+        //mImage_buf.lock();
         if(ready_flag==0&&(!transdata.image_test.empty()))
-	//if(!transdata.image_test.empty())
         {
-//	imshow("test",transdata.image_test);
-//	waitKey(10);
-	    ready_flag=-1;
+	    	ready_flag=-1;
             msg = cv_bridge::CvImage(std_msgs::Header(), "bgr8", transdata.image_test).toImageMsg();
-            msg->header.stamp = time;
+	    msg->header.stamp = time;
             pub.publish(msg);
             //cout << " send image " << count << endl;
             count ++;
             transdata.image_test.release();
         }
-        mImage_buf.unlock();
+        //mImage_buf.unlock();
 	#endif
         ros::spinOnce();
 	loop_rate.sleep();
@@ -73,4 +68,3 @@ int main(int argc, char ** argv)
     //t1.join();
     return 0;
 }
-
