@@ -55,7 +55,7 @@ TrajectoryPoint TrajectoryStitcher::ComputeTrajectoryPointFromVehicleState(
 }
 
 std::vector<TrajectoryPoint>
-TrajectoryStitcher::ComputeReinitStitchingTrajectory(
+TrajectoryStitcher::ComputeReinitStitchingTrajectory(   //返回当前车辆的状态作为TrajectorPoint
     const double planning_cycle_time, const VehicleState& vehicle_state) {
   TrajectoryPoint reinit_point;
   static constexpr double kEpsilon_v = 0.1;
@@ -116,7 +116,7 @@ void TrajectoryStitcher::TransformLastPublishedTrajectory(
 */
 std::vector<TrajectoryPoint> TrajectoryStitcher::ComputeStitchingTrajectory(
     const VehicleState& vehicle_state, const double current_timestamp,
-    const double planning_cycle_time, const size_t preserved_points_num,
+    const double planning_cycle_time, const size_t preserved_points_num,  //preserved_points_num : std::numeric_limits<uint32_t>::infinity()
     const bool replan_by_offset, const PublishableTrajectory* prev_trajectory,
     std::string* replan_reason) {
   if (!FLAGS_enable_trajectory_stitcher) {  //true
@@ -133,7 +133,7 @@ std::vector<TrajectoryPoint> TrajectoryStitcher::ComputeStitchingTrajectory(
     return ComputeReinitStitchingTrajectory(planning_cycle_time, vehicle_state);
   }
 
-  size_t prev_trajectory_size = prev_trajectory->NumOfPoints();
+  size_t prev_trajectory_size = prev_trajectory->NumOfPoints();   //PublishableTrajectory继承自vector<TrajectorPoint>的size()
 
   if (prev_trajectory_size == 0) {
     ADEBUG << "Projected trajectory at time [" << prev_trajectory->header_time()
@@ -147,7 +147,7 @@ std::vector<TrajectoryPoint> TrajectoryStitcher::ComputeStitchingTrajectory(
       current_timestamp - prev_trajectory->header_time();
 
   size_t time_matched_index =
-      prev_trajectory->QueryLowerBoundPoint(veh_rel_time);
+      prev_trajectory->QueryLowerBoundPoint(veh_rel_time);  //获取prev_trajectory中的TrajectoryPoint中的relative_time比veh_rel_time小的最大的iter与begin()的距离
 
   if (time_matched_index == 0 &&
       veh_rel_time < prev_trajectory->StartPoint().relative_time()) {
@@ -164,30 +164,30 @@ std::vector<TrajectoryPoint> TrajectoryStitcher::ComputeStitchingTrajectory(
     return ComputeReinitStitchingTrajectory(planning_cycle_time, vehicle_state);
   }
 
-  auto time_matched_point = prev_trajectory->TrajectoryPointAt(
-      static_cast<uint32_t>(time_matched_index));
+  auto time_matched_point = prev_trajectory->TrajectoryPointAt(     //时间匹配点
+      static_cast<uint32_t>(time_matched_index));   //返回prev_trajectory中第time_matched_index个TrajectoryPoint
 
   if (!time_matched_point.has_path_point()) {
     *replan_reason = "replan for previous trajectory missed path point";
     return ComputeReinitStitchingTrajectory(planning_cycle_time, vehicle_state);
   }
 
-  size_t position_matched_index = prev_trajectory->QueryNearestPointWithBuffer(
-      {vehicle_state.x(), vehicle_state.y()}, 1.0e-6);
+  size_t position_matched_index = prev_trajectory->QueryNearestPointWithBuffer(   //位置匹配点
+      {vehicle_state.x(), vehicle_state.y()}, 1.0e-6);  //求出与车辆当前位置最近的TrajectoryPoint的序号
 
   auto frenet_sd = ComputePositionProjection(
       vehicle_state.x(), vehicle_state.y(),
       prev_trajectory->TrajectoryPointAt(
           static_cast<uint32_t>(position_matched_index)));
 
-  if (replan_by_offset) {
+  if (replan_by_offset) {   //false
     auto lon_diff = time_matched_point.path_point().s() - frenet_sd.first;
     auto lat_diff = frenet_sd.second;
 
     ADEBUG << "Control lateral diff: " << lat_diff
            << ", longitudinal diff: " << lon_diff;
 
-    if (std::fabs(lat_diff) > FLAGS_replan_lateral_distance_threshold) {
+    if (std::fabs(lat_diff) > FLAGS_replan_lateral_distance_threshold) {  //replan_lateral_distance_threshold = 0.5
       std::string msg(
           "the distance between matched point and actual position is too "
           "large. Replan is triggered. lat_diff = " +
@@ -198,7 +198,7 @@ std::vector<TrajectoryPoint> TrajectoryStitcher::ComputeStitchingTrajectory(
                                               vehicle_state);
     }
 
-    if (std::fabs(lon_diff) > FLAGS_replan_longitudinal_distance_threshold) {
+    if (std::fabs(lon_diff) > FLAGS_replan_longitudinal_distance_threshold) { //replan_longitudinal_distance_threshold = 2.0
       std::string msg(
           "the distance between matched point and actual position is too "
           "large. Replan is triggered. lon_diff = " +
@@ -217,7 +217,7 @@ std::vector<TrajectoryPoint> TrajectoryStitcher::ComputeStitchingTrajectory(
 
 //NEW ADD
   auto position_matched_point = prev_trajectory->TrajectoryPointAt(
-      static_cast<uint32_t>(position_matched_index));
+      static_cast<uint32_t>(position_matched_index)); //距离车辆当前点最近的TrajectoryPoint
   double forward_rel_time = position_matched_point.relative_time() + 0.05;
 
   size_t forward_time_index =
@@ -251,13 +251,13 @@ std::vector<TrajectoryPoint> TrajectoryStitcher::ComputeStitchingTrajectory(
 }
 
 std::pair<double, double> TrajectoryStitcher::ComputePositionProjection(
-    const double x, const double y, const TrajectoryPoint& p) {
+    const double x, const double y, const TrajectoryPoint& p) {   //输入车辆当前点和与车辆最近的TrajectoryPoint
   Vec2d v(x - p.path_point().x(), y - p.path_point().y());
   Vec2d n(std::cos(p.path_point().theta()), std::sin(p.path_point().theta()));
 
   std::pair<double, double> frenet_sd;
-  frenet_sd.first = v.InnerProd(n) + p.path_point().s();
-  frenet_sd.second = v.CrossProd(n);
+  frenet_sd.first = v.InnerProd(n) + p.path_point().s();  //v在n上的投影 + p点的s
+  frenet_sd.second = v.CrossProd(n);    //叉乘的作用，判断v与n之间的夹角？计算纵向投影？
   return frenet_sd;
 }
 

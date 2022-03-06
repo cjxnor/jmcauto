@@ -53,11 +53,11 @@ double Vec2d::DistanceSquareTo(const Vec2d &other) const {
   return dx * dx + dy * dy;
 }
 
-double Vec2d::CrossProd(const Vec2d &other) const {
+double Vec2d::CrossProd(const Vec2d &other) const {   //叉乘的作用？
   return x_ * other.y() - y_ * other.x();
 }
 
-double Vec2d::InnerProd(const Vec2d &other) const {
+double Vec2d::InnerProd(const Vec2d &other) const { //向量a,向量b相互之间的投影的大小
   return x_ * other.x() + y_ * other.y();
 }
 

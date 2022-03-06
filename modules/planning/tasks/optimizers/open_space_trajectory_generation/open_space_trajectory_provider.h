@@ -97,8 +97,8 @@ class OpenSpaceTrajectoryProvider : public TrajectoryOptimizer {
   OpenSpaceTrajectoryThreadData thread_data_;
   //std::future<void> task_future_;
   std::unique_ptr<std::thread> thread_;
-  std::atomic<bool> is_generation_thread_stop_{false};
-  std::atomic<bool> trajectory_updated_{false};
+  std::atomic<bool> is_generation_thread_stop_{false};  //atomic类型描述的数据，不同的线程访问该数据不会引起数据竞争（data races）
+  std::atomic<bool> trajectory_updated_{false};         //atomic类型：修改数据store(),读取数据load()
   std::atomic<bool> data_ready_{false};
   std::atomic<bool> trajectory_error_{false};
   std::atomic<bool> trajectory_skipped_{false};

@@ -175,7 +175,7 @@ void ScenarioManager::RegisterScenarios() {
   //     &config_map_[ScenarioConfig::TRAFFIC_LIGHT_UNPROTECTED_RIGHT_TURN]));
 
   // valet parking
-  ACHECK(Scenario::LoadConfig(FLAGS_scenario_valet_parking_config_file,
+  ACHECK(Scenario::LoadConfig(FLAGS_scenario_valet_parking_config_file, //modules/planning/conf/scenario/valet_parking_config.pb.txt
                               &config_map_[ScenarioConfig::VALET_PARKING]));
 
   // // yield_sign

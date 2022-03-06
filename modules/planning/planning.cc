@@ -379,7 +379,8 @@ void Planning::CheckParkingSpace(){
     if(parking_position_ < 0){//parking_position初始值-1
       auto size = valid_slots_.slotsum_size();
       ADEBUG << "parking_space nums:" << size;
-      auto Slot = valid_slots_.slotsum(0);//取第一个ValidMapSlot
+      auto Slot = valid_slots_.slotsum(0);//取第一个ValidMapSlot，第一个是最旧的还是最新的？
+      //计算车辆位置与车位point0的距离（不开根号）
       double distance = ((Slot.polygon_v().point(0).x() - localization_.pose().position().x())*(Slot.polygon_v().point(0).x() - localization_.pose().position().x()))
                         + ((Slot.polygon_v().point(0).y() - localization_.pose().position().y())*(Slot.polygon_v().point(0).y() - localization_.pose().position().y()));
       ADEBUG << "PARKING Distance:" << distance;

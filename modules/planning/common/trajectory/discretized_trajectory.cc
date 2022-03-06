@@ -63,7 +63,7 @@ TrajectoryPoint DiscretizedTrajectory::Evaluate(
       *(it_lower - 1), *it_lower, relative_time);
 }
 
-size_t DiscretizedTrajectory::QueryLowerBoundPoint(const double relative_time,
+size_t DiscretizedTrajectory::QueryLowerBoundPoint(const double relative_time,  //返回小于relative_time对应的最大的iter与begin()的距离
                                                    const double epsilon) const {
   ACHECK(!empty());
 
@@ -100,10 +100,10 @@ size_t DiscretizedTrajectory::QueryNearestPointWithBuffer(
   double dist_sqr_min = std::numeric_limits<double>::max();
   size_t index_min = 0;
   for (size_t i = 0; i < size(); ++i) {
-    const common::math::Vec2d curr_point(data()[i].path_point().x(),
+    const common::math::Vec2d curr_point(data()[i].path_point().x(),  //第i个Trajectory的path_point构成的Vec2d
                                          data()[i].path_point().y());
 
-    const double dist_sqr = curr_point.DistanceSquareTo(position);
+    const double dist_sqr = curr_point.DistanceSquareTo(position);  //求出与车辆当前位置最近的path_point
     if (dist_sqr < dist_sqr_min + buffer) {
       dist_sqr_min = dist_sqr;
       index_min = i;
@@ -123,7 +123,7 @@ void DiscretizedTrajectory::AppendTrajectoryPoint(
 const TrajectoryPoint& DiscretizedTrajectory::TrajectoryPointAt(
     const size_t index) const {
   CHECK_LT(index, NumOfPoints());
-  return data()[index];
+  return data()[index];   //data()是vector的函数，返回指向第一个元素的指针
 }
 
 TrajectoryPoint DiscretizedTrajectory::StartPoint() const {
