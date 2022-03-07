@@ -20,6 +20,7 @@
 #include "modules/map/hdmap/hdmap_util.h"
 #include "modules/routing/common/routing_gflags.h"
 #include "modules/routing/core/navigator.h"
+#include "modules/common/proto/geometry.pb.h"
 
 namespace jmc_auto {
 namespace routing {
@@ -66,10 +67,11 @@ jmc_auto::common::Status Routing::Start() {
 RoutingRequest Routing::FillLaneInfoIfMissing(
     const RoutingRequest& routing_request) {
   RoutingRequest fixed_request(routing_request);
+  std::vector<LaneWaypoint> start_waypoints;
   for (int i = 0; i < routing_request.waypoint_size(); ++i) {
     const auto& lane_waypoint = routing_request.waypoint(i);
     if (lane_waypoint.has_id()) {
-	ADEBUG << "point has id.";
+	  ADEBUG << "point has id.";
       continue;
     }
     ADEBUG << "search point.";
@@ -80,6 +82,7 @@ RoutingRequest Routing::FillLaneInfoIfMissing(
     double s = 0.0;
     double l = 0.0;
     hdmap::LaneInfoConstPtr lane;
+    std::vector<hdmap::LaneInfoConstPtr> lanes;
     // FIXME(all): select one reasonable lane candidate for point=>lane
     // is one to many relationship.
     if(0 == i)
@@ -246,8 +249,8 @@ std::vector<LaneWaypoint> Routing::GetProperWaypoints(const std::vector<hdmap::L
       lane_heading_avg = lane->Heading(ss);
     }else
     {
-      double cal_len = 8.0;
-      if(rest_len <= 8.0)
+      double cal_len = 10.0;
+      if(rest_len <= cal_len)
       {
         cal_len = rest_len;
       }
