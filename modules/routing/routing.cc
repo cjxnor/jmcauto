@@ -153,7 +153,7 @@ RoutingRequest Routing::FillLaneInfoIfMissing(
     }else if((routing_request.waypoint_size() - 1) == i){		//对终点的处理
 	    ADEBUG << "destination point : waypoint index : " << i;
 	    std::vector<hdmap::LaneInfoConstPtr> dest_lanes;
-	    if(hdmap_->GetLanes(point, 1.5, &dest_lanes) != 0)
+	    if(hdmap_->GetLanes(point, 1.5, &dest_lanes) != 0)  //point是终点waypoint
 	    {
 		    ADEBUG << "get destination lanes error.";
 		    AERROR << "Failed to find lanes nearest destination:"
@@ -168,7 +168,7 @@ RoutingRequest Routing::FillLaneInfoIfMissing(
         //ADEBUG << "start waypoint id " << start_wp.id();
 	      for(const auto& lane : dest_lanes)
 	      {
-		      if(!lane->IsOnLane({point.x(), point.y()}))
+		      if(!lane->IsOnLane({point.x(), point.y()})) //滤除搜索到的无关的Lane
 		      {
 			      ADEBUG << "destination candidate lane id : " << lane->id().id() << " ---------- is not on lane," << " vehicle point{" << point.x() << ", " << point.y() << "}.";
 			      continue;
@@ -187,7 +187,7 @@ RoutingRequest Routing::FillLaneInfoIfMissing(
             
 			      auto end_waypoint_tmp = request_tmp.mutable_waypoint(i);
 			      end_waypoint_tmp->set_id(lane->id().id());
-			      end_waypoint_tmp->set_s(s);
+			      end_waypoint_tmp->set_s(dest_s);
 			      double total_distance_tmp = navigator_ptr_->DistanceRouting(request_tmp);
 			      ADEBUG << "start lane id : " << start_wp.id()  << " end lane id : " << lane->id().id() << " total distance : " << total_distance_tmp << " s = " << dest_s << ", l = " << dest_l;	
 			      if((total_distance_tmp >= 0) && (total_distance_tmp < min_total_distance))
