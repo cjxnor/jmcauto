@@ -331,7 +331,10 @@ namespace jmc_auto
 			auto *s = perception_slots.add_slotsum();
 			s->CopyFrom(slot);
 		}
-	}
+	}else
+  {
+    ADEBUG << "slotcheck : ----------roundview_slot size <= 0.";
+  }
 	unsigned int right_side_slot_index;
 	if((perception_slots.slotsum_size() > 0) && FindRightSideSlot(perception_slots, &right_side_slot_index))
 	{
@@ -343,7 +346,10 @@ namespace jmc_auto
 			//保存待检测的车位信息
 			slots_to_check_.emplace(slot_to_check_id, perception_slots.slotsum(right_side_slot_index));
 		}
-	}
+	}else
+  {
+    ADEBUG << "slotcheck : ----------findRightSideSlot not started. ";
+  }
 	if(slots_to_check_.size() > 0)
 	{
 		auto slot_to_check = slots_to_check_.begin()->second;
@@ -415,7 +421,10 @@ namespace jmc_auto
 				slots_to_check_.erase(slot_to_check.id_v().id());
 			}
 		}else{}
-	}
+	}else
+  {
+    ADEBUG << "slotcheck : ----------slot_to_check_ size <= 0.";
+  }
 
       //M2
       // Eigen::Vector3d m2_point_b_rfu(m2_b_x - 1, m2_b_y, 0); //TTE ABCD match with map slot 0123 points. A-3, B-0, C-1, D-2
@@ -729,7 +738,7 @@ namespace jmc_auto
       get_data_succ = slot_shared_data_->Get(data_key, slots);
       if(!get_data_succ)
       {
-        AERROR << "Failed to get shared data. event : " << event.to_string();
+        ADEBUG << "slotcheck : ----------Failed to get shared data. event : " << event.to_string();
         return false;
       }else
       {
@@ -740,6 +749,9 @@ namespace jmc_auto
           ++count; 
         }
       }
+    }else
+    {
+      ADEBUG << "slotcheck : ----------event id not matched!";
     }
     return true;
   }
@@ -786,6 +798,7 @@ namespace jmc_auto
         
         if(!GetSharedData(event, &roundview_slots_))
         {
+          ADEBUG << "slotcheck : ----------failed to get shared data.";
           return Status(ErrorCode::PERCEPTION_ERROR, "failed to get shared data!");
         }
       }
