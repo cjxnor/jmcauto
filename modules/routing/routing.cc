@@ -21,6 +21,7 @@
 #include "modules/routing/common/routing_gflags.h"
 #include "modules/routing/core/navigator.h"
 #include "modules/common/proto/geometry.pb.h"
+#include "modules/common/math/math_utils.h"
 
 namespace jmc_auto {
 namespace routing {
@@ -152,7 +153,7 @@ RoutingRequest Routing::FillLaneInfoIfMissing(
     }else if((routing_request.waypoint_size() - 1) == i){		//对终点的处理
 	    ADEBUG << "destination point : waypoint index : " << i;
 	    std::vector<hdmap::LaneInfoConstPtr> dest_lanes;
-	    if(hdmap_->GetLanes(point, 1, &dest_lanes) != 0)
+	    if(hdmap_->GetLanes(point, 1.5, &dest_lanes) != 0)
 	    {
 		    ADEBUG << "get destination lanes error.";
 		    AERROR << "Failed to find lanes nearest destination:"
@@ -161,10 +162,10 @@ RoutingRequest Routing::FillLaneInfoIfMissing(
 	    }
 	    ADEBUG << "destination point : candidate lanes size : " << dest_lanes.size();
 	    double min_total_distance = std::numeric_limits<double>::infinity();
-	    ADEBUG << "start waypoint size : " << start_waypoints.size();	
+	    //ADEBUG << "start waypoint size : " << start_waypoints.size();	
       for(const auto& start_wp : start_waypoints)//根据routing路线的长短来确定起始和终止waypoint
       {
-        ADEBUG << "start waypoint id " << start_wp.id();
+        //ADEBUG << "start waypoint id " << start_wp.id();
 	      for(const auto& lane : dest_lanes)
 	      {
 		      if(!lane->IsOnLane({point.x(), point.y()}))
@@ -176,7 +177,7 @@ RoutingRequest Routing::FillLaneInfoIfMissing(
 			      double dest_l = 0.0;
 			      lane->GetProjection({point.x(), point.y()}, &dest_s, &dest_l);
 		
-			      ADEBUG << "destination candidate lane id : " << lane->id().id() << " ----------";
+			     // ADEBUG << "destination candidate lane id : " << lane->id().id() << " ----------";
 			      RoutingRequest request_tmp(fixed_request);
             
             auto start_waypoint_tmp = request_tmp.mutable_waypoint(0);
@@ -239,7 +240,7 @@ std::vector<LaneWaypoint> Routing::GetProperWaypoints(const std::vector<hdmap::L
     double lane_heading_avg = 0.0;//lanes[i]->Heading(ss + 2);
     if(!is_onlane)
     {
-      ADEBUG << "vehicle not on this lane " << " id : " << lane->id().id();
+     // ADEBUG << "vehicle not on this lane " << " id : " << lane->id().id();
       continue;
     }
 
@@ -261,26 +262,33 @@ std::vector<LaneWaypoint> Routing::GetProperWaypoints(const std::vector<hdmap::L
       }
       lane_heading_avg /= 4.0;
     }
-    ADEBUG << "lane id : " << lane->id().id() << " avg_heading = " << lane_heading_avg << " vehicle heading : " << vehicle_heading;
-    
+    //ADEBUG << "lane id : " << lane->id().id() << " avg_heading = " << lane_heading_avg << " vehicle heading : " << vehicle_heading;
+    double distance = lane->DistanceTo({vehicle_point.x(), vehicle_point.y()});    
     double heading_diff = 0.0;
-    if((heading_diff = std::fabs(lane_heading_avg - vehicle_heading)) <= ROUTING_HEADING_THRESHOLD)
+    if((heading_diff = std::fabs(common::math::NormalizeAngle(lane_heading_avg - vehicle_heading))) <= ROUTING_HEADING_THRESHOLD)
     {
+      ADEBUG << "lane id : " << lane->id().id() << " avg_heading = " << lane_heading_avg << " vehicle heading : " << vehicle_heading << " heading diff <= 30 : " << heading_diff << " distance to vehicle : " << distance;
+      //ADEBUG << "lane id : " << lane->id().id() << " heading diff <= 30° : " << heading_diff;
+      if(distance >= 2.4)
+      {
+        ADEBUG << "lane id : " << lane->id().id() << " is too far from the vehicle, distance = " << distance;
+        continue;
+      }
       LaneWaypoint wp;
       wp.set_id(lane->id().id());
       wp.set_s(ss);
       wp.mutable_pose()->CopyFrom(lane->GetSmoothPoint(ss));
       waypoints.push_back(wp);
-      ADEBUG << "lane id : " << lane->id().id() << " heading diff <= 30° : " << heading_diff;
     }else
     {
-      ADEBUG << "lane id : " << lane->id().id() << " heading diff > 30° : " << heading_diff;
+      ADEBUG << "lane id : " << lane->id().id() << " avg_heading = " << lane_heading_avg << " vehicle heading : " << vehicle_heading << " heading diff >= 30 : " << heading_diff << "distance to vehicle : " << distance;
+      //ADEBUG << "lane id : " << lane->id().id() << " heading diff > 30° : " << heading_diff;
     }
   }
 
   if(0 == waypoints.size())
   {
-    ADEBUG << "no lanes avg heading less than 30°!";
+    ADEBUG << "no lanes avg heading less than 30° or lane is too far!";
   }
   return waypoints;
 }

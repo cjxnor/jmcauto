@@ -38,6 +38,7 @@
 #include "modules/map/pnc_map/path.h"
 #include "modules/planning/common/planning_gflags.h"
 #include "modules/routing/common/routing_gflags.h"
+#include "modules/common/math/math_utils.h"
 
 
 DEFINE_double(
@@ -655,7 +656,7 @@ bool PncMap::GetNearestPointFromRouting(const VehicleState &state,
 
       double heading_diff = 0.0;
 
-      if((heading_diff = std::fabs(lane_heading_avg - state.heading())) <= PNC_MAP_HEADING_THRESHOLD)
+      if((heading_diff = std::fabs(common::math::NormalizeAngle(lane_heading_avg - state.heading()))) <= PNC_MAP_HEADING_THRESHOLD)
       {
         lanes_heading_small.push_back(lane);
         s_small = s;
