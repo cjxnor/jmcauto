@@ -681,6 +681,7 @@ namespace jmc_auto
 	//从环视给出的车位vector中，选出一个在车辆正右方的车位，该车位的坐标精度最高
 	bool SlotCheckProcessSubnode::FindRightSideSlot(const jmc_auto::perception::MulvalidSlot& mulvalidslot, unsigned int* choosen_index)
 	{
+    ADEBUG << "slotcheck : FindRightSideSlot...";
 		if(mulvalidslot.slotsum_size() < 1)
 		{
 			ADEBUG << "perception slots num < 1";
@@ -713,6 +714,7 @@ namespace jmc_auto
 
   bool SlotCheckProcessSubnode::GetSharedData(const Event &event, std::shared_ptr<std::vector<ValidMapSlot>> *slots)
   {
+    ADEBUG << "slotcheck : GetSharedData...";
     double timestamp = event.timestamp;
     const std::string &device_id = event.reserve;
     std::string data_key;
@@ -734,7 +736,7 @@ namespace jmc_auto
         int count = 0;
         for(auto& s : **slots)
         {
-          ADEBUG << "get shared data size : " << (*slots)->size() << " no:" << count << " id : " <<  s.id_v().id();
+          ADEBUG << "slotcheck : get shared data size : " << (*slots)->size() << " no:" << count << " slot id : " <<  s.id_v().id();
           ++count; 
         }
       }
@@ -744,6 +746,7 @@ namespace jmc_auto
 
   bool SlotCheckProcessSubnode::InitOutputStream()
   {
+    ADEBUG << "slotcheck : InitOutputStream...";
     std::unordered_map<std::string, std::string> reserve_field_map;
     if(!SubnodeHelper::ParseReserveField(reserve_, &reserve_field_map))
     {
@@ -765,6 +768,7 @@ namespace jmc_auto
 
   Status SlotCheckProcessSubnode::ProcEvents()
   {
+    ADEBUG << "slotcheck : ProcEvents...";
     for(auto event_meta : sub_meta_events_)
     {
       std::vector<Event> events;
@@ -791,6 +795,7 @@ namespace jmc_auto
 
   bool SlotCheckProcessSubnode::SubscribeEvents(const EventMeta &event_meta, std::vector<Event> *events) const
   {
+    ADEBUG << "slotcheck : SubscribeEvents...";
     Event event;
     //non blocking
     while(event_manager_->Subscribe(event_meta.event_id, &event, true))
