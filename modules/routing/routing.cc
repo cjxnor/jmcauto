@@ -238,6 +238,7 @@ std::vector<LaneWaypoint> Routing::GetProperWaypoints(const std::vector<hdmap::L
     bool is_onlane = lane->IsOnLane({vehicle_point.x(), vehicle_point.y()});
     ADEBUG << "lane id : " << lane->id().id() << " s = " << ss << " l = " << ll << " total length : " << lane->total_length() << " is on lane : " << is_onlane;
     double lane_heading_avg = 0.0;//lanes[i]->Heading(ss + 2);
+    common::math::Vec2d vec_avg{0, 0};
     if(!is_onlane)
     {
      // ADEBUG << "vehicle not on this lane " << " id : " << lane->id().id();
@@ -258,20 +259,24 @@ std::vector<LaneWaypoint> Routing::GetProperWaypoints(const std::vector<hdmap::L
       double s_segment = std::floor(cal_len / 5.0);
       for(int i = 1; i < 5; ++i)
       {	
-        lane_heading_avg += lane->Heading(ss + s_segment * i);
+        double segment_heading = lane->Heading(ss + s_segment * i);
+        auto segment_unit = common::math::Vec2d::CreateUnitVec2d(segment_heading);
+        vec_avg += segment_unit;
+        vec_avg.Normalize();
+        ADEBUG << "ss = " << ss << " s_segment = " << s_segment << " s = " << ss + s_segment * i << " heading count : " << segment_heading << " avg heading : " << vec_avg.Angle();
       }
-      lane_heading_avg /= 4.0;
+      lane_heading_avg = vec_avg.Angle();
     }
     //ADEBUG << "lane id : " << lane->id().id() << " avg_heading = " << lane_heading_avg << " vehicle heading : " << vehicle_heading;
-    double distance = lane->DistanceTo({vehicle_point.x(), vehicle_point.y()});    
+//    double distance = lane->DistanceTo({vehicle_point.x(), vehicle_point.y()});    
     double heading_diff = 0.0;
     if((heading_diff = std::fabs(common::math::NormalizeAngle(lane_heading_avg - vehicle_heading))) <= ROUTING_HEADING_THRESHOLD)
     {
-      ADEBUG << "lane id : " << lane->id().id() << " avg_heading = " << lane_heading_avg << " vehicle heading : " << vehicle_heading << " heading diff <= 30 : " << heading_diff << " distance to vehicle : " << distance;
+      ADEBUG << "lane id : " << lane->id().id() << " avg_heading = " << lane_heading_avg << " vehicle heading : " << vehicle_heading << " heading diff <= 30 : " << heading_diff << " distance to vehicle : " << ll << " rest len : " << rest_len;
       //ADEBUG << "lane id : " << lane->id().id() << " heading diff <= 30° : " << heading_diff;
-      if(distance >= 2.4)
+      if(ll >= 2.4)
       {
-        ADEBUG << "lane id : " << lane->id().id() << " is too far from the vehicle, distance = " << distance;
+        ADEBUG << "lane id : " << lane->id().id() << " is too far from the vehicle, distance = " << ll;
         continue;
       }
       LaneWaypoint wp;
@@ -281,7 +286,7 @@ std::vector<LaneWaypoint> Routing::GetProperWaypoints(const std::vector<hdmap::L
       waypoints.push_back(wp);
     }else
     {
-      ADEBUG << "lane id : " << lane->id().id() << " avg_heading = " << lane_heading_avg << " vehicle heading : " << vehicle_heading << " heading diff >= 30 : " << heading_diff << "distance to vehicle : " << distance;
+      ADEBUG << "lane id : " << lane->id().id() << " avg_heading = " << lane_heading_avg << " vehicle heading : " << vehicle_heading << " heading diff >= 30 : " << heading_diff << " distance to vehicle : " << ll << " rest len : " << rest_len;
       //ADEBUG << "lane id : " << lane->id().id() << " heading diff > 30° : " << heading_diff;
     }
   }
