@@ -22,6 +22,7 @@
 #include "modules/routing/core/navigator.h"
 #include "modules/common/proto/geometry.pb.h"
 #include "modules/common/math/math_utils.h"
+#include "modules/common/math/angle.h"
 
 namespace jmc_auto {
 namespace routing {
@@ -272,7 +273,7 @@ std::vector<LaneWaypoint> Routing::GetProperWaypoints(const std::vector<hdmap::L
     double heading_diff = 0.0;
     if((heading_diff = std::fabs(common::math::NormalizeAngle(lane_heading_avg - vehicle_heading))) <= ROUTING_HEADING_THRESHOLD)
     {
-      ADEBUG << "lane id : " << lane->id().id() << " avg_heading = " << lane_heading_avg << " vehicle heading : " << vehicle_heading << " heading diff <= 30 : " << heading_diff << " distance to vehicle : " << ll << " rest len : " << rest_len;
+      ADEBUG << "lane id : " << lane->id().id() << " avg_heading = " << lane_heading_avg << " vehicle heading : " << vehicle_heading << " heading diff <= " << common::math::Angle8::from_rad(ROUTING_HEADING_THRESHOLD).to_deg() << " : " << common::math::Angle8::from_rad(heading_diff).to_deg() << " distance to vehicle : " << ll << " rest len : " << rest_len;
       //ADEBUG << "lane id : " << lane->id().id() << " heading diff <= 30° : " << heading_diff;
       if(ll >= 2.4)
       {
@@ -286,7 +287,7 @@ std::vector<LaneWaypoint> Routing::GetProperWaypoints(const std::vector<hdmap::L
       waypoints.push_back(wp);
     }else
     {
-      ADEBUG << "lane id : " << lane->id().id() << " avg_heading = " << lane_heading_avg << " vehicle heading : " << vehicle_heading << " heading diff >= 30 : " << heading_diff << " distance to vehicle : " << ll << " rest len : " << rest_len;
+      ADEBUG << "lane id : " << lane->id().id() << " avg_heading = " << lane_heading_avg << " vehicle heading : " << vehicle_heading << " heading diff >= " << common::math::Angle8::from_rad(ROUTING_HEADING_THRESHOLD).to_deg() << " : " << common::math::Angle8::from_rad(heading_diff).to_deg() << " distance to vehicle : " << ll << " rest len : " << rest_len;
       //ADEBUG << "lane id : " << lane->id().id() << " heading diff > 30° : " << heading_diff;
     }
   }
