@@ -47,7 +47,7 @@ jmc_auto::common::Status Routing::Init() {
   CHECK(hdmap_) << "Failed to load map file:" << jmc_auto::hdmap::BaseMapFile();
 
   AdapterManager::Init(FLAGS_routing_adapter_config_filename);
-  AdapterManager::AddRoutingRequestCallback(&Routing::OnRoutingRequest, this);
+  AdapterManager::AddRoutingRequestCallback(&Routing::OnRoutingRequest, this);  //在哪里被调用？是不是接受到Rostopic信息后就被调用？
   return jmc_auto::common::Status::OK();
 }
 
@@ -69,7 +69,7 @@ RoutingRequest Routing::FillLaneInfoIfMissing(
   RoutingRequest fixed_request(routing_request);
   for (int i = 0; i < routing_request.waypoint_size(); ++i) {
     const auto& lane_waypoint = routing_request.waypoint(i);
-    if (lane_waypoint.has_id()) {
+    if (lane_waypoint.has_id()) {   //waypoint有id，好像在frame.cc/PadRerouting()和OpenSpaceRoiDecider::SummonDirection()中会设置id
 	  ADEBUG << "point has id.";
       continue;
     }

@@ -91,7 +91,7 @@ ReferenceLineProvider::ReferenceLineProvider(
   is_initialized_ = true;
 }
 
-bool ReferenceLineProvider::UpdateRoutingResponse(
+bool ReferenceLineProvider::UpdateRoutingResponse(  //在on_lane_planning.cc中被调用
     const routing::RoutingResponse &routing) {
   std::lock_guard<std::mutex> routing_lock(routing_mutex_);
   routing_ = routing;
@@ -125,7 +125,7 @@ bool ReferenceLineProvider::Start() {
     return false;
   }
 
-  if (FLAGS_enable_reference_line_provider_thread) {
+  if (FLAGS_enable_reference_line_provider_thread) {    //enable_reference_line_provider_thread : true
     thread_.reset(
       new std::thread(&ReferenceLineProvider::GenerateThread, this));
     //task_future_ = cyber::Async(&ReferenceLineProvider::GenerateThread, this);
@@ -133,7 +133,7 @@ bool ReferenceLineProvider::Start() {
   return true;
 }
 
-void ReferenceLineProvider::Stop() {
+void ReferenceLineProvider::Stop() {    //在OnLanePlanning::~OnLanePlanning()中被调用
   is_stop_ = true;
   if (FLAGS_enable_reference_line_provider_thread && thread_ &&
       thread_->joinable()) {
@@ -203,14 +203,14 @@ void ReferenceLineProvider::UpdateReferenceLine(
 }
 
 void ReferenceLineProvider::GenerateThread() {  //新线程
-  while (!is_stop_) {   //初始值：false 
+  while (!is_stop_) {   //初始值：false ，在void ReferenceLineProvider::Stop()中被赋值为true
     static constexpr int32_t kSleepTime = 100;  // milliseconds
     std::this_thread::yield();
     std::this_thread::sleep_for(
         std::chrono::duration<double, std::milli>(kSleepTime));//该线程100ms运行一次
     //cyber::SleepFor(std::chrono::milliseconds(kSleepTime));
     const double start_time = Clock::NowInSeconds();
-    if (!has_routing_) {    //has_routing_在UpdateRoutingResponse中被赋值，UpdateRoutingResponse在on_lane_planning.cc的IsDifferentRouting()为true时被调用
+    if (!has_routing_) {    //has_routing_在UpdateRoutingResponse中被赋值，UpdateRoutingResponse在on_lane_planning.cc的IsDifferentRouting()为true时被调用，设为true后不会被设为false
       AERROR << "Routing is not ready.";
       continue;
     }

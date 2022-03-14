@@ -151,7 +151,7 @@ class MapPathPoint : public common::math::Vec2d {
 
  protected:
   double heading_ = 0.0;
-  std::vector<LaneWaypoint> lane_waypoints_;
+  std::vector<LaneWaypoint> lane_waypoints_;    //LaneWayPoint在上面有定义
 };
 
 class Path;

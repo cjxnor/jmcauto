@@ -108,7 +108,7 @@ namespace adapter {
   }                                                                            \
                                                                                \
  private:                                                                      \
-  std::unique_ptr<name##Adapter> name##_;                                      \
+  std::unique_ptr<name##Adapter> name##_;                                      \    //类似RoutingRequestAdapter的Adapter定义在message_manager.h中
   ros::Publisher name##publisher_;                                             \
   ros::Subscriber name##subscriber_;                                           \
   AdapterConfig name##config_;                                                 \
@@ -198,7 +198,7 @@ class AdapterManager {
   /**
    * @brief Returns whether AdapterManager is running ROS mode.
    */
-  static bool IsRos() { return instance()->node_handle_ != nullptr; }
+  static bool IsRos() { return instance()->node_handle_ != nullptr; }   //instance()定义在DECLARE_SINGLETON中
 
   /**
    * @brief Returns a reference to static tf2 buffer.
