@@ -49,7 +49,7 @@ namespace planning {
 class PiecewiseJerkProblem {
  public:
   PiecewiseJerkProblem(const size_t num_of_knots, const double delta_s,
-                       const std::array<double, 3>& x_init);
+                       const std::array<double, 3>& x_init);  //x_init是x, x', x''吗？
 
   virtual ~PiecewiseJerkProblem() = default;
 

@@ -151,7 +151,7 @@ bool LineSegment2d::IsPointIn(const Vec2d &point) const {
          IsWithin(point.y(), start_.y(), end_.y());
 }
 
-double LineSegment2d::ProjectOntoUnit(const Vec2d &point) const {
+double LineSegment2d::ProjectOntoUnit(const Vec2d &point) const { //point点投影到该LineSegment2d的长度？
   return unit_direction_.InnerProd(point - start_);
 }
 

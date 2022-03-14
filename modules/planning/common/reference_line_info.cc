@@ -110,7 +110,7 @@ bool ReferenceLineInfo::Init(const std::vector<const Obstacle*>& obstacles) {
                                   FLAGS_speed_bump_speed_limit);
   }
 
-  SetCruiseSpeed(FLAGS_default_cruise_speed);
+  SetCruiseSpeed(FLAGS_default_cruise_speed); //default_cruise_speed : 5.0
 
   // set lattice planning target speed limit;
   SetLatticeCruiseSpeed(FLAGS_default_cruise_speed);
@@ -134,13 +134,13 @@ const std::vector<PathBoundary>& ReferenceLineInfo::GetCandidatePathBoundaries()
   return candidate_path_boundaries_;
 }
 
-void ReferenceLineInfo::SetCandidatePathBoundaries(
+void ReferenceLineInfo::SetCandidatePathBoundaries( //在path_bounds_decider.cc中被调用
     std::vector<PathBoundary> path_boundaries) {
   candidate_path_boundaries_ = std::move(path_boundaries);
 }
 
 double ReferenceLineInfo::GetCruiseSpeed() const {
-  return cruise_speed_ > 0.0 ? cruise_speed_ : FLAGS_default_cruise_speed;
+  return cruise_speed_ > 0.0 ? cruise_speed_ : FLAGS_default_cruise_speed;  //5.0
 }
 
 hdmap::LaneInfoConstPtr ReferenceLineInfo::LocateLaneInfo(

@@ -49,7 +49,7 @@ using jmc_auto::common::math::Vec2d;
 using jmc_auto::common::util::DistanceXY;
 using jmc_auto::hdmap::InterpolatedIndex;
 
-ReferenceLine::ReferenceLine(
+ReferenceLine::ReferenceLine(       //应该是在referenceline_provider.cc中被调用
     const std::vector<ReferencePoint>& reference_points)
     : reference_points_(reference_points),
       map_path_(std::move(std::vector<hdmap::MapPathPoint>(
@@ -476,16 +476,16 @@ bool ReferenceLine::GetLaneWidth(const double s, double* const lane_left_width,
   return true;
 }
 
-bool ReferenceLine::GetOffsetToMap(const double s, double* l_offset) const {
+bool ReferenceLine::GetOffsetToMap(const double s, double* l_offset) const {    //作用？referenceline上的点到Lane的距离？
   if (map_path_.path_points().empty()) {
     return false;
   }
 
-  auto ref_point = GetNearestReferencePoint(s);
+  auto ref_point = GetNearestReferencePoint(s);   //返回ReferencePoint类型
   if (ref_point.lane_waypoints().empty()) {
     return false;
   }
-  *l_offset = ref_point.lane_waypoints().front().l;
+  *l_offset = ref_point.lane_waypoints().front().l; //ref_point的lane_waypoints不知道是不是来源于routing，routing的LaneWaypoint没有l信息，
   return true;
 }
 

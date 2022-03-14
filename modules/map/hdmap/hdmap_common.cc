@@ -333,7 +333,7 @@ bool LaneInfo::IsOnLane(const Vec2d &point) const {
   }
 
   if (accumulate_s > (total_length() + kEpsilon) ||
-      (accumulate_s + kEpsilon) < 0.0) {
+      (accumulate_s + kEpsilon) < 0.0) {    //const double kEpsilon = 0.1;
     return false;
   }
 
