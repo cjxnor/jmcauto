@@ -28,7 +28,7 @@ namespace planning {
 
 class PathBoundary {
  public:
-  PathBoundary(const double start_s, const double delta_s,
+  PathBoundary(const double start_s, const double delta_s,  //delta_s在path_bounds_decider.cc/Process()中设置, 0.5
                std::vector<std::pair<double, double>> path_boundary);
 
   virtual ~PathBoundary() = default;

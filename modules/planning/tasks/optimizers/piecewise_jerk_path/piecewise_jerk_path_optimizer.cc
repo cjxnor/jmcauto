@@ -56,7 +56,7 @@ common::Status PiecewiseJerkPathOptimizer::Process(
     planning_start_point =
         InferFrontAxeCenterFromRearAxeCenter(planning_start_point);
   }
-  const auto init_frenet_state =
+  const auto init_frenet_state =    //返回std::pair<std::array<double, 3>, std::array<double, 3>>，应该是s, s', s'' 和l, l', l''
       reference_line.ToFrenetFrame(planning_start_point);
 
   // Choose lane_change_path_config for lane-change cases
@@ -67,15 +67,15 @@ common::Status PiecewiseJerkPathOptimizer::Process(
           : config_.piecewise_jerk_path_config().default_path_config();
 
   std::array<double, 5> w = {
-      piecewise_jerk_path_config.l_weight(),
-      piecewise_jerk_path_config.dl_weight() *
+      piecewise_jerk_path_config.l_weight(),    //l_weight : 1000.0
+      piecewise_jerk_path_config.dl_weight() *  //dl_weight: 20.0
           std::fmax(init_frenet_state.first[1] * init_frenet_state.first[1],
                     5.0),
-      piecewise_jerk_path_config.ddl_weight(),
-      piecewise_jerk_path_config.dddl_weight(), 0.0};
+      piecewise_jerk_path_config.ddl_weight(),  //ddl_weight : 1000.0
+      piecewise_jerk_path_config.dddl_weight(), 0.0};   //dddl_weight : 50000.0
 
   const auto& path_boundaries =
-      reference_line_info_->GetCandidatePathBoundaries();
+      reference_line_info_->GetCandidatePathBoundaries(); //返回类型：std::vector<PathBoundary>   class PathBoundary
   ADEBUG << "There are " << path_boundaries.size() << " path boundaries.";
 
   std::vector<PathData> candidate_path_data;
@@ -101,7 +101,7 @@ common::Status PiecewiseJerkPathOptimizer::Process(
 
     std::array<double, 3> end_state = {0.0, 0.0, 0.0};
 
-    if (!FLAGS_enable_force_pull_over_open_space_parking_test) {
+    if (!FLAGS_enable_force_pull_over_open_space_parking_test) {  //enable_force_pull_over_open_space_parking_test : false
       // pull over scenario
       // set end lateral to be at the desired pull over destination
       const auto& pull_over_status =
@@ -119,8 +119,8 @@ common::Status PiecewiseJerkPathOptimizer::Process(
     const auto& veh_param =
         common::VehicleConfigHelper::GetConfig().vehicle_param();
     const double lat_acc_bound =
-        std::tan(veh_param.max_steer_angle() / veh_param.steer_ratio()) /
-        veh_param.wheel_base();
+        std::tan(veh_param.max_steer_angle() / veh_param.steer_ratio()) /   //8.2 / 15.9 / 2.8  steer ratio : 转向比
+        veh_param.wheel_base();   //wheel base : 轴距
     std::vector<std::pair<double, double>> ddl_bounds;
     for (size_t i = 0; i < path_boundary.boundary().size(); ++i) {
       double s = static_cast<double>(i) * path_boundary.delta_s() +
@@ -133,8 +133,8 @@ common::Status PiecewiseJerkPathOptimizer::Process(
     }
 
     bool res_opt =
-        OptimizePath(init_frenet_state.second, end_state,
-                     path_boundary.delta_s(), path_boundary.boundary(),
+        OptimizePath(init_frenet_state.second, end_state,  //起始点信息：l, l' ,l''
+                     path_boundary.delta_s(), path_boundary.boundary(), //path_boundary由reference_line_info_->GetCandidatePathBoundaries()给出
                      ddl_bounds, w, &opt_l, &opt_dl, &opt_ddl, max_iter);
 
     if (res_opt) {
@@ -210,7 +210,7 @@ bool PiecewiseJerkPathOptimizer::OptimizePath(
     const std::vector<std::pair<double, double>>& ddl_bounds,
     const std::array<double, 5>& w, std::vector<double>* x,
     std::vector<double>* dx, std::vector<double>* ddx, const int max_iter) {
-  PiecewiseJerkPathProblem piecewise_jerk_problem(lat_boundaries.size(),
+  PiecewiseJerkPathProblem piecewise_jerk_problem(lat_boundaries.size(),  //PiecewiseJerkPathProblem继承自PiecewiseJerkProblem
                                                   delta_s, init_state);
 
   // TODO(Hongyi): update end_state settings
@@ -236,10 +236,10 @@ bool PiecewiseJerkPathOptimizer::OptimizePath(
   auto start_time = std::chrono::system_clock::now();
 
   piecewise_jerk_problem.set_x_bounds(lat_boundaries);
-  piecewise_jerk_problem.set_dx_bounds(-FLAGS_lateral_derivative_bound_default,
-                                       FLAGS_lateral_derivative_bound_default);
+  piecewise_jerk_problem.set_dx_bounds(-FLAGS_lateral_derivative_bound_default, //lateral_derivative_bound_default : 2.0
+                                       FLAGS_lateral_derivative_bound_default); //
   piecewise_jerk_problem.set_ddx_bounds(ddl_bounds);
-  piecewise_jerk_problem.set_dddx_bound(FLAGS_lateral_jerk_bound);
+  piecewise_jerk_problem.set_dddx_bound(FLAGS_lateral_jerk_bound);  //lateral_jerk_bound : 12.0
 
   // Estimate lat_acc and jerk boundary from vehicle_params
   const auto& veh_param =

@@ -109,7 +109,7 @@ class MapPathPoint : public common::math::Vec2d {
  public:
   MapPathPoint() = default;
   MapPathPoint(const common::math::Vec2d& point, double heading)
-      : Vec2d(point.x(), point.y()), heading_(heading) {}
+      : Vec2d(point.x(), point.y()), heading_(heading) {}     //应该是在reference_line.cc中被调用
   MapPathPoint(const common::math::Vec2d& point, double heading,
                LaneWaypoint lane_waypoint)
       : Vec2d(point.x(), point.y()), heading_(heading) {

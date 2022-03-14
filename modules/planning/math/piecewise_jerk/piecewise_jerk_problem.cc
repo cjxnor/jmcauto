@@ -61,7 +61,7 @@ OSQPData* PiecewiseJerkProblem::FormulateProblem() {
   std::vector<c_int> A_indptr;
   std::vector<c_float> lower_bounds;
   std::vector<c_float> upper_bounds;
-  CalculateAffineConstraint(&A_data, &A_indices, &A_indptr, &lower_bounds,
+  CalculateAffineConstraint(&A_data, &A_indices, &A_indptr, &lower_bounds,  //affine仿射
                             &upper_bounds);
 
   // calculate offset
@@ -87,7 +87,7 @@ OSQPData* PiecewiseJerkProblem::FormulateProblem() {
   return data;
 }
 
-bool PiecewiseJerkProblem::Optimize(const int max_iter) {
+bool PiecewiseJerkProblem::Optimize(const int max_iter) { //应该是在piecewise_jerk_path(speed)_optimizer.cc中被调用，搜索Optimize
   OSQPData* data = FormulateProblem();
 
   OSQPSettings* settings = SolverDefaultSettings();
@@ -95,13 +95,13 @@ bool PiecewiseJerkProblem::Optimize(const int max_iter) {
 
   OSQPWorkspace* osqp_work = osqp_setup(data, settings);
 
-  osqp_solve(osqp_work);
+  osqp_solve(osqp_work);  //在osqp.h中，Solve quadratic program
 
   auto status = osqp_work->info->status_val;
 
   if (status < 0 || (status != 1 && status != 2)) {
     AERROR << "failed optimization status:\t" << osqp_work->info->status;
-    osqp_cleanup(osqp_work);
+    osqp_cleanup(osqp_work);  //在osqp.h中，Cleanup workspace by deallocating memory
     FreeData(data);
     c_free(settings);
     return false;
@@ -153,7 +153,7 @@ void PiecewiseJerkProblem::CalculateAffineConstraint(
     if (i < n) {
       variables[i].emplace_back(constraint_index, 1.0);
       lower_bounds->at(constraint_index) =
-          x_bounds_[i].first * scale_factor_[0];
+          x_bounds_[i].first * scale_factor_[0];    //x_bounds_
       upper_bounds->at(constraint_index) =
           x_bounds_[i].second * scale_factor_[0];
     } else if (i < 2 * n) {
@@ -266,7 +266,7 @@ OSQPSettings* PiecewiseJerkProblem::SolverDefaultSettings() {
   return settings;
 }
 
-void PiecewiseJerkProblem::set_x_bounds(
+void PiecewiseJerkProblem::set_x_bounds(    //在piecewise_jerk_path_optimizer.cc中被调用
     std::vector<std::pair<double, double>> x_bounds) {
   CHECK_EQ(x_bounds.size(), num_of_knots_);
   x_bounds_ = std::move(x_bounds);

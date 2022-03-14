@@ -287,7 +287,7 @@ class ReferenceLineInfo {
 
   Obstacle* blocking_obstacle_;
 
-  std::vector<PathBoundary> candidate_path_boundaries_;
+  std::vector<PathBoundary> candidate_path_boundaries_;   //class PathBoundary
   std::vector<PathData> candidate_path_data_;
 
   PathData path_data_;
