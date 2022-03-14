@@ -30,7 +30,7 @@
 #include "modules/map/hdmap/hdmap_util.h"
 #include "modules/routing/core/navigator.h"
 
-#define ROUTING_HEADING_THRESHOLD	(M_PI / 6.0)
+#define ROUTING_HEADING_THRESHOLD	(M_PI / 3.0)
 
 namespace jmc_auto {
 namespace routing {
