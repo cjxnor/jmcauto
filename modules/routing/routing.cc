@@ -141,12 +141,15 @@ RoutingRequest Routing::FillLaneInfoIfMissing(
       */
       }else{
         ADEBUG << "lanes size = " << lanes.size();
-        if(hdmap_->GetNearestLaneWithHeading(point, 5.0, vehicle_heading, M_PI / 1.2, &lane, &s, &l) != 0)
+        if(hdmap_->GetNearestLaneWithHeading(point, 5.0, vehicle_heading, M_PI / 3.0, &lane, &s, &l) != 0)
         {
-          
+          if(hdmap_->GetNearestLaneWithHeading(point, 10.0, vehicle_heading, M_PI / 1.5, &lane, &s, &l) != 0)
+          {
+    
           ADEBUG << "get nearest lane with heading error.";
           AERROR << "Failed to find nearest lane heading from map at position: "
                   << point.DebugString() << " ,heading : " << vehicle_heading;
+          }
         }
             
           auto start_point_img_enu = lane->GetSmoothPoint(s);
