@@ -163,7 +163,7 @@ bool Rerouting::FindParkingRerouting(){
 }
 
 
-Status Rerouting::ApplyRule(Frame* const frame,
+Status Rerouting::ApplyRule(Frame* const frame,   //在哪里被调用？周期调用？
                             ReferenceLineInfo* const reference_line_info) {
   frame_ = frame;
   reference_line_info_ = reference_line_info;
@@ -178,7 +178,7 @@ Status Rerouting::ApplyRule(Frame* const frame,
     return Status::OK();
   }
 
-  if(frame_->pad_rerouting()){  //在OnLanePlanning::RunOnce()中被赋值
+  if(frame_->pad_rerouting()){  //在OnLanePlanning::RunOnce()中被赋值，应该是SUMMON_INPARKING时被设为true
     if(PadRerouting()){
       ADEBUG << "callback_rerouting success";
       frame->set_rerouting_status(true);

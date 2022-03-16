@@ -47,6 +47,7 @@ jmc_auto::common::Status Routing::Init() {
   CHECK(hdmap_) << "Failed to load map file:" << jmc_auto::hdmap::BaseMapFile();
 
   AdapterManager::Init(FLAGS_routing_adapter_config_filename);
+  //AdapterManager::PublishRoutingRequest()函数触发后，调用该回调函数，
   AdapterManager::AddRoutingRequestCallback(&Routing::OnRoutingRequest, this);  //在哪里被调用？是不是接受到Rostopic信息后就被调用？
   return jmc_auto::common::Status::OK();
 }

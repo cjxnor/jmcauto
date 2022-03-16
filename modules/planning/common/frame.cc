@@ -439,7 +439,7 @@ void Frame::AddWayPointByStringId(std::string lane_id, routing::LaneWaypoint *wa
 }
 
 
-bool Frame::Rerouting() {
+bool Frame::Rerouting() {   //在rerouting.cc/ChangeLaneFailRerouting()
   if (FLAGS_use_navigation_mode) {
     AERROR << "Rerouting not supported in navigation mode";
     return false;

@@ -45,7 +45,7 @@ class PlanningContext {
   PlanningStatus* mutable_planning_status() { return &planning_status_; }
 
  private:
-  PlanningStatus planning_status_;
+  PlanningStatus planning_status_;  //"modules/planning/proto/planning_status.pb.h"
 
   // this is a singleton class
   DECLARE_SINGLETON_PTR(PlanningContext)

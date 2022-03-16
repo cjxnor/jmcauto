@@ -424,7 +424,7 @@ bool MapService::ConstructParkingLaneWayPoint(
   if (!GetNearestLane(x, y, &lane, &s, &l)) {
       return false;
   }
-  if(lane->lane().turn() != 1){
+  if(lane->lane().turn() != 1){   //NO_TURN = 1
     ADEBUG << "Find No_turn lane";
     std::vector<hdmap::LaneInfoConstPtr> lanes;
     summon_point.set_x(x);

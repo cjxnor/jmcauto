@@ -322,9 +322,9 @@ void Planning::OnTimer(const ros::TimerEvent&) {
 
 void Planning::CheckParkingSpace(){
   if(pad_msg_.appmode() == control::PARKING || pad_msg_.appmode() == control::SUMMON_INPARKING){//指定车位泊车或从车位中召唤
-    local_view_.parkingspace_id = pad_msg_.parkingspace_info().id();  //确定选中的车位id
+    local_view_.parkingspace_id = pad_msg_.parkingspace_info().id();  //确定选中的车位id，在open_space_roi_decider.cc/Process(), destination.cc/MakeParkingDecisions()中用到
     ADEBUG << "APPMODE: " << pad_msg_.appmode() << " parking_ID: " << pad_msg_.parkingspace_info().id();
-    parking_position_ = -1;
+    parking_position_ = -1;   //parking_position 初始值：-1
 //    NOID_parking_id_ = false;
   }                                                     //perception::MulvalidSlot valid_slots_
   else if(pad_msg_.appmode() == control::PARKING_NOID && valid_slots_.slotsum_size() > 0){//流动泊车且可用的车位数量大于0
@@ -481,13 +481,13 @@ void Planning::CheckRerouting() {
 
    auto* rerouting = PlanningContext::Instance()
                          ->mutable_planning_status()
-                         ->mutable_rerouting();
-   if (!rerouting->need_rerouting()) {  //need_rerouting在frame.cc中被设置
+                         ->mutable_rerouting(); //message ReroutingStatus rerouting, 在哪里被设置？
+   if (!rerouting->need_rerouting()) {  //need_rerouting在frame.cc/Padrouting(),Rerouting(),FindParkingRerouting()中被设置
      return;
    }
    AdapterManager::FillRoutingRequestHeader(Name(), rerouting->mutable_routing_request());
    rerouting->set_need_rerouting(false);
-   AdapterManager::PublishRoutingRequest(rerouting->routing_request());
+   AdapterManager::PublishRoutingRequest(rerouting->routing_request()); //DV中也有PublishRoutingRequest()
    ADEBUG << "rerouting publish";
 // rerouting_writer_->Write(rerouting->routing_request());
 }

@@ -475,7 +475,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
 //        && frame_->parking_out()){
 //        frame_->set_parking_out(false);
 //    }
-    if(local_view_.pad_msg->appmode() == control::SUMMON_INPARKING){
+    if(local_view_.pad_msg->appmode() == control::SUMMON_INPARKING){  //从车位内召唤
        frame_->set_pad_rerouting(true);
        summoning_ = true;
     }

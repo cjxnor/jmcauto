@@ -139,7 +139,7 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
   websocket_->RegisterMessageHandler(
       "SendRoutingRequest",
       [this](const Json &json, WebSocketHandler::Connection *conn) {
-        flag_appmode = json["parking_status"];
+        flag_appmode = json["parking_status"];    //flag_appmode = 1是control::PARKING？
         RoutingRequest routing_request;
 
         bool succeed = ConstructRoutingRequest(json, &routing_request);
@@ -469,7 +469,7 @@ bool SimulationWorldUpdater::ConstructRoutingRequest(
   }
 
   if(flag_appmode == 1){
-    if (!map_service_->ConstructParkingLaneWayPoint(end["x"], end["y"],
+    if (!map_service_->ConstructParkingLaneWayPoint(end["x"], end["y"],   //这是确定control::PARKING模式下终点坐标？
                                             routing_request, flag_appmode)) {
       AERROR << "Failed to prepare a parking routing request:"
             << " cannot locate end point on map.";
