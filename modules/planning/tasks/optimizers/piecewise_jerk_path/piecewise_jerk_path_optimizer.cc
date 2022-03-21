@@ -40,7 +40,7 @@ PiecewiseJerkPathOptimizer::PiecewiseJerkPathOptimizer(const TaskConfig& config)
   ACHECK(config_.has_piecewise_jerk_path_config());
 }
 
-common::Status PiecewiseJerkPathOptimizer::Process(
+common::Status PiecewiseJerkPathOptimizer::Process(   //前一个是PATH_BOUNDS_DECIDER
     const SpeedData& speed_data, const ReferenceLine& reference_line,
     const common::TrajectoryPoint& init_point, const bool path_reusable,
     PathData* const final_path_data) {
@@ -52,7 +52,7 @@ common::Status PiecewiseJerkPathOptimizer::Process(
          << ", y = " << init_point.path_point().y()
          << ", and angle = " << init_point.path_point().theta();
   common::TrajectoryPoint planning_start_point = init_point;
-  if (FLAGS_use_front_axe_center_in_path_planning) {
+  if (FLAGS_use_front_axe_center_in_path_planning) {  //use_front_axe_center_in_path_planning : false
     planning_start_point =
         InferFrontAxeCenterFromRearAxeCenter(planning_start_point);
   }
@@ -69,7 +69,7 @@ common::Status PiecewiseJerkPathOptimizer::Process(
   std::array<double, 5> w = {
       piecewise_jerk_path_config.l_weight(),    //l_weight : 1000.0
       piecewise_jerk_path_config.dl_weight() *  //dl_weight: 20.0
-          std::fmax(init_frenet_state.first[1] * init_frenet_state.first[1],
+          std::fmax(init_frenet_state.first[1] * init_frenet_state.first[1],  //是s'？
                     5.0),
       piecewise_jerk_path_config.ddl_weight(),  //ddl_weight : 1000.0
       piecewise_jerk_path_config.dddl_weight(), 0.0};   //dddl_weight : 50000.0
@@ -82,7 +82,7 @@ common::Status PiecewiseJerkPathOptimizer::Process(
   for (const auto& path_boundary : path_boundaries) {
     // if the path_boundary is normal, it is possible to have less than 2 points
     // skip path boundary of this kind
-    if (path_boundary.label().find("regular") != std::string::npos &&
+    if (path_boundary.label().find("regular") != std::string::npos && //npos usually used to indicate no matches.
         path_boundary.boundary().size() < 2) {
       continue;
     }

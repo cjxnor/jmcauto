@@ -282,10 +282,10 @@ void PathBoundsDecider::InitPathBoundsDecider(
 
   // Initialize some private variables.
   // ADC s/l info.
-  auto adc_sl_info = reference_line.ToFrenetFrame(planning_start_point);
+  auto adc_sl_info = reference_line.ToFrenetFrame(planning_start_point);  //返回std::pair<std::array<double, 3>, std::array<double, 3>>
   adc_frenet_s_ = adc_sl_info.first[0];   //start_point的s
   adc_frenet_l_ = adc_sl_info.second[0];
-  adc_frenet_sd_ = adc_sl_info.first[1];
+  adc_frenet_sd_ = adc_sl_info.first[1];  //s的导数？
   adc_frenet_ld_ = adc_sl_info.second[1] * adc_frenet_sd_;
   double offset_to_map = 0.0;
   reference_line.GetOffsetToMap(adc_frenet_s_, &offset_to_map); //计算的是referenceline上的点到Lane的距离？
@@ -1124,7 +1124,7 @@ bool PathBoundsDecider::GetBoundaryFromLanesAndADC(
   int path_blocked_idx = -1;
   bool borrowing_reverse_lane = false;
   for (size_t i = 0; i < path_bound->size(); ++i) {
-    double curr_s = std::get<0>((*path_bound)[i]);
+    double curr_s = std::get<0>((*path_bound)[i]);    //curr_s是reference line的s
     // 1. Get the current lane width at current point.
     double curr_lane_left_width = 0.0;
     double curr_lane_right_width = 0.0;
@@ -1206,16 +1206,16 @@ bool PathBoundsDecider::GetBoundaryFromLanesAndADC(
     double curr_right_bound_adc =
         std::fmin(adc_l_to_lane_center_,
                   adc_l_to_lane_center_ + ADC_speed_buffer) -
-        GetBufferBetweenADCCenterAndEdge() - ADC_buffer;
+        GetBufferBetweenADCCenterAndEdge() - ADC_buffer;  //GetBufferBetweenADCCenterAndEdge返回车宽的一半
     double curr_right_bound =
         std::fmin(curr_right_bound_lane, curr_right_bound_adc) - offset_to_map;
 
     ADEBUG << "At s = " << curr_s
-           << ", left_lane_bound = " << curr_lane_left_width
-           << ", right_lane_bound = " << curr_lane_right_width
+           << ", left_lane_bound = " << curr_lane_left_width  //参考线到当前lane左边的宽度？
+           << ", right_lane_bound = " << curr_lane_right_width  //参考线到当前lane右边的宽度？
            << ", offset = " << offset_to_map
-           << "curr_left_bound" << curr_left_bound
-           << "curr_right_bound" << curr_right_bound;
+           << "curr_left_bound" << curr_left_bound  //加入reverse lane 宽度和offset之后的边界
+           << "curr_right_bound" << curr_right_bound; //加入offset之后的边界
    //NEW ADD
    //curr_left_bound = 2*curr_left_bound;
 
