@@ -263,6 +263,7 @@ Status LonController::ComputeControlCommand(
   //行车刹车逻辑改变
   //到1米时，不再用规划的距离和速度，将速度降为0.5m/s，距离每帧下降0.005
 
+  /*
   if(!trajectory_message_ -> decision().main_decision().has_parking() && 
   !trajectory_message_ -> decision().main_decision().has_summon())
   {
@@ -302,6 +303,47 @@ Status LonController::ComputeControlCommand(
       ADEBUG << "0.5cm stop" << debug -> path_remain();
     } 
   }
+  */
+
+  if(!trajectory_message_ -> decision().main_decision().has_parking() && 
+  !trajectory_message_ -> decision().main_decision().has_summon())
+  {
+    ADEBUG << "enter the driving mode";
+    if ( std::fabs(debug -> path_remain()) < 0.6)
+    {
+      ADEBUG << "enter the 60cm mode";
+      GetPassedDistanceByEsp(debug, chassis_);
+      ADEBUG << "esp passed distance is:" << debug -> passed_distance_by_esp();
+      speed_cmd = 0.35;
+      ADEBUG << "the previous_stop_distance is: " << previous_stop_distance;
+//      if (!(std::fabs(debug -> path_remain() - previous_stop_distance) > 0.3)){
+        if (previous_stop_distance != 0)
+        {
+          debug->set_path_remain(previous_stop_distance - debug -> passed_distance_by_esp());
+        }
+//      debug->set_path_remain(previous_stop_distance - 0.005);
+        if (debug -> path_remain() < 0)
+        {
+          debug -> set_path_remain(0);
+        }
+        ADEBUG << "The maintain remain_path is: " << debug -> path_remain();
+//      }
+    }
+    else
+    {
+      total_passed_distance_by_esp = 0;
+    }
+  }
+
+  if( debug -> path_remain() < FLAGS_stop_path_remain )
+  {
+    speed_cmd = 0;
+    debug->set_path_remain(0);
+    debug->set_is_full_stop(true);
+    esp_pulse_num = 0;
+    total_passed_distance_by_esp = 0;
+    ADEBUG << "0.5cm stop" << debug -> path_remain();
+  } 
  
   //判断是否到达终点
   //添加剩余路径判断
@@ -319,10 +361,11 @@ Status LonController::ComputeControlCommand(
     AINFO << "NOT reached Stop location" ;
     debug->set_is_full_stop(false);
   }
-if (!debug->is_full_stop())
-{
-  speed_cmd = common::math::Clamp(speed_cmd,0.25,2.5);
-}
+
+  if (!debug->is_full_stop())
+  {
+    speed_cmd = common::math::Clamp(speed_cmd,0.25,2.5);
+  }
  /* if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE && (!debug->is_full_stop())) {
     if(chassis->speed_mps() == 0)
       {
