@@ -242,7 +242,7 @@ Status LonController::ComputeControlCommand(
 
   if (!trajectory_message_ -> decision().main_decision().has_parking() 
   && !trajectory_message_ -> decision().main_decision().has_summon()
-  && chassis->speed_mps() > 1.4){
+  && chassis->speed_mps() > 1.7){
     double acc_k = 0.4;  //SN-2-F软件版本参数为0.4
     speed_controller_offset = speed_pid_controller_.Control(speed_controller_input, ts) - VehicleStateProvider::instance()->linear_acceleration() * acc_k;
   }
@@ -259,8 +259,10 @@ Status LonController::ComputeControlCommand(
   ADEBUG << "path remain " << debug->path_remain() ;
   ADEBUG << "preview speed "<< debug->preview_speed_reference();
   ADEBUG << "speed_reference " << debug->speed_reference();
+
   //行车刹车逻辑改变
   //到1米时，不再用规划的距离和速度，将速度降为0.5m/s，距离每帧下降0.005
+
   if(!trajectory_message_ -> decision().main_decision().has_parking() && 
   !trajectory_message_ -> decision().main_decision().has_summon())
   {
@@ -270,11 +272,13 @@ Status LonController::ComputeControlCommand(
       ADEBUG << "enter the 60cm mode";
       GetPassedDistanceByEsp(debug, chassis_);
       ADEBUG << "esp passed distance is:" << debug -> passed_distance_by_esp();
-      speed_cmd = 0.2;
+      speed_cmd = 0.35;
       ADEBUG << "the previous_stop_distance is: " << previous_stop_distance;
 //      if (!(std::fabs(debug -> path_remain() - previous_stop_distance) > 0.3)){
-        ADEBUG << "enter the remain 60cm mode, remain_path - 0.0037";
-        debug->set_path_remain(previous_stop_distance - debug -> passed_distance_by_esp());
+        if (previous_stop_distance != 0)
+        {
+          debug->set_path_remain(previous_stop_distance - debug -> passed_distance_by_esp());
+        }
 //      debug->set_path_remain(previous_stop_distance - 0.005);
         if (debug -> path_remain() < 0)
         {
@@ -295,10 +299,10 @@ Status LonController::ComputeControlCommand(
       debug->set_is_full_stop(true);
       esp_pulse_num = 0;
       total_passed_distance_by_esp = 0;
-      ADEBUG << "5cm stop" << debug -> path_remain();
+      ADEBUG << "0.5cm stop" << debug -> path_remain();
     } 
   }
-
+ 
   //判断是否到达终点
   //添加剩余路径判断
   if (std::fabs(debug->speed_reference())<FLAGS_max_abs_speed_when_stopped 
@@ -315,11 +319,14 @@ Status LonController::ComputeControlCommand(
     AINFO << "NOT reached Stop location" ;
     debug->set_is_full_stop(false);
   }
-
+if (!debug->is_full_stop())
+{
+  speed_cmd = common::math::Clamp(speed_cmd,0.25,2.5);
+}
  /* if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE && (!debug->is_full_stop())) {
     if(chassis->speed_mps() == 0)
       {
-        speed_cmd = common::math::Clamp(speed_cmd,0.15,3.0);
+        speed_cmd = common::math::Clamp(speed_cmd,0.15,2.5);
       } else {
         speed_cmd = common::math::Clamp(speed_cmd,0.1,3.0);
       }
@@ -357,6 +364,7 @@ Status LonController::ComputeControlCommand(
   {
     ADEBUG << "previous_stop_distance is ava";
     previous_stop_distance = debug->path_remain();
+    ADEBUG << "path_remain < 0.65, previous_stop_distance is: " << previous_stop_distance;
   }
 
   //APA接口接收目标速度指令单位为km/h，目标距离指令为cm
@@ -566,6 +574,7 @@ void LonController::ComputeLongitudinalErrors( const TrajectoryAnalyzer *traject
     debug -> set_passed_distance_by_esp(per_passed_distance_by_esp);
     
 
+    /*
     ADEBUG << "esp_pulse_num is: " << esp_pulse_num;
     ADEBUG << "previous_esp_wheelPulse_fl脉冲值为：" << previous_esp_wheelPulse_fl;
     ADEBUG << "previous_esp_wheelPulse_fr脉冲值为：" << previous_esp_wheelPulse_fr;
@@ -575,6 +584,7 @@ void LonController::ComputeLongitudinalErrors( const TrajectoryAnalyzer *traject
     ADEBUG << "esp_wheelPulse_fr脉冲值为：" << esp_wheelPulse_fr;
     ADEBUG << "esp_wheelPulse_rl脉冲值为：" << esp_wheelPulse_rl;
     ADEBUG << "esp_wheelPulse_rr脉冲值为：" << esp_wheelPulse_rr;
+    */
 
     previous_esp_wheelPulse_fl = esp_wheelPulse_fl;
     previous_esp_wheelPulse_fr = esp_wheelPulse_fr;
@@ -582,7 +592,7 @@ void LonController::ComputeLongitudinalErrors( const TrajectoryAnalyzer *traject
     previous_esp_wheelPulse_rr = esp_wheelPulse_rr;
 
     ADEBUG << "均值脉冲值为：" << inc_esp_wheelPulse;
-    ADEBUG << "passed_distance_by_esp为：" << debug -> passed_distance_by_esp();
+    ADEBUG << "per_passed_distance_by_esp为：" << debug -> passed_distance_by_esp();
 
 
 

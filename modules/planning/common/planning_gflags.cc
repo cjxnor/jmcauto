@@ -262,7 +262,7 @@ DEFINE_double(destination_check_distance, 5.0,
               "if the distance between destination and ADC is less than this,"
               " it is considered to reach destination");
 
-DEFINE_double(virtual_stop_wall_length, 0.1,
+DEFINE_double(virtual_stop_wall_length, 0.05,
               "virtual stop wall length (meters)");
 DEFINE_double(virtual_stop_wall_height, 2.0,
               "virtual stop wall height (meters)");
