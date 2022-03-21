@@ -77,6 +77,7 @@ LonController::LonController() : name_(ControlConf_ControllerType_Name(ControlCo
         "vehicle_speed,"
         "vehicle_acceleration,"
         "is_full_stop,"
+        "wheel_pulse,"
         "\r\n");
       fflush(speed_log_file_);
     }
@@ -239,7 +240,9 @@ Status LonController::ComputeControlCommand(
   speed_controller_input = common::math::Clamp(speed_controller_input, -speed_controller_input_limit, speed_controller_input_limit);
   ADEBUG << "speed_controller_input: "<< speed_controller_input;
 
-  if (!trajectory_message_ -> decision().main_decision().has_parking() && !trajectory_message_ -> decision().main_decision().has_summon()){
+  if (!trajectory_message_ -> decision().main_decision().has_parking() 
+  && !trajectory_message_ -> decision().main_decision().has_summon()
+  && chassis->speed_mps() > 1.4){
     double acc_k = 0.4;  //SN-2-F软件版本参数为0.4
     speed_controller_offset = speed_pid_controller_.Control(speed_controller_input, ts) - VehicleStateProvider::instance()->linear_acceleration() * acc_k;
   }
@@ -256,19 +259,42 @@ Status LonController::ComputeControlCommand(
   ADEBUG << "path remain " << debug->path_remain() ;
   ADEBUG << "preview speed "<< debug->preview_speed_reference();
   ADEBUG << "speed_reference " << debug->speed_reference();
-
   //行车刹车逻辑改变
   //到1米时，不再用规划的距离和速度，将速度降为0.5m/s，距离每帧下降0.005
-  if(!trajectory_message_ -> decision().main_decision().has_parking() && !trajectory_message_ -> decision().main_decision().has_summon()){
-    if ( std::fabs(debug -> path_remain()) < 1){
-      speed_cmd = 0.5;
-      debug->set_path_remain(previous_stop_distance - 0.0037);
-      ADEBUG << "The maintain remain_path is: " << debug -> path_remain();
+  if(!trajectory_message_ -> decision().main_decision().has_parking() && 
+  !trajectory_message_ -> decision().main_decision().has_summon())
+  {
+    ADEBUG << "enter the driving mode";
+    if ( std::fabs(debug -> path_remain()) < 0.6)
+    {
+      ADEBUG << "enter the 60cm mode";
+      GetPassedDistanceByEsp(debug, chassis_);
+      ADEBUG << "esp passed distance is:" << debug -> passed_distance_by_esp();
+      speed_cmd = 0.2;
+      ADEBUG << "the previous_stop_distance is: " << previous_stop_distance;
+//      if (!(std::fabs(debug -> path_remain() - previous_stop_distance) > 0.3)){
+        ADEBUG << "enter the remain 60cm mode, remain_path - 0.0037";
+        debug->set_path_remain(previous_stop_distance - debug -> passed_distance_by_esp());
+//      debug->set_path_remain(previous_stop_distance - 0.005);
+        if (debug -> path_remain() < 0)
+        {
+          debug -> set_path_remain(0);
+        }
+        ADEBUG << "The maintain remain_path is: " << debug -> path_remain();
+//      }
     }
-    if( debug -> path_remain() < 0.05 ){
+    else
+    {
+      total_passed_distance_by_esp = 0;
+    }
+
+    if( debug -> path_remain() < FLAGS_stop_path_remain )
+    {
       speed_cmd = 0;
       debug->set_path_remain(0);
       debug->set_is_full_stop(true);
+      esp_pulse_num = 0;
+      total_passed_distance_by_esp = 0;
       ADEBUG << "5cm stop" << debug -> path_remain();
     } 
   }
@@ -283,12 +309,14 @@ Status LonController::ComputeControlCommand(
     speed_cmd = 0.0 ;
     AINFO << "Stop location reached";
     debug->set_is_full_stop(true);
+    esp_pulse_num = 0;
+    total_passed_distance_by_esp = 0;
   } else {
     AINFO << "NOT reached Stop location" ;
     debug->set_is_full_stop(false);
   }
 
-  if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE && (!debug->is_full_stop())) {
+ /* if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE && (!debug->is_full_stop())) {
     if(chassis->speed_mps() == 0)
       {
         speed_cmd = common::math::Clamp(speed_cmd,0.15,3.0);
@@ -303,7 +331,7 @@ Status LonController::ComputeControlCommand(
         speed_cmd = common::math::Clamp(speed_cmd,0.1,3.0);
       }
   }
-
+*/
 //档位控制，只有停车状态或者空档状态下才能换档
   if (chassis->gear_location() != trajectory_message_->gear()){
     ADEBUG << "Planning change gear,send stop command!";
@@ -325,7 +353,11 @@ Status LonController::ComputeControlCommand(
   ADEBUG << "chassis gear " << chassis->gear_location();
   ADEBUG << "control gear " << cmd->gear_location(); 
   //previous_speed_cmd = speed_cmd;
-  previous_stop_distance = debug->path_remain();
+  if (!(std::fabs(debug->path_remain()) > 0.65))
+  {
+    ADEBUG << "previous_stop_distance is ava";
+    previous_stop_distance = debug->path_remain();
+  }
 
   //APA接口接收目标速度指令单位为km/h，目标距离指令为cm
   //发送目标速度和目标距离的指令在control.cc文件
@@ -341,7 +373,7 @@ Status LonController::ComputeControlCommand(
   if (FLAGS_enable_csv_debug && speed_log_file_ != nullptr) {
     fprintf(speed_log_file_,
       "%.6f,%.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f,"
-      "%.6f, %.6f, %.6f, %.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%d , \r\n",
+      "%.6f, %.6f, %.6f, %.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%d,%.6f, \r\n",
       current_control_time,
       debug->station_reference(), 
       debug->current_station(), 
@@ -368,7 +400,8 @@ Status LonController::ComputeControlCommand(
       debug->vehicle_y(),
       debug->vehicle_speed(),
       debug->vehicle_acceleration(),
-      debug->is_full_stop());
+      debug->is_full_stop(),
+      debug -> passed_distance_by_esp());
   }
   return Status::OK();
 }
@@ -439,14 +472,127 @@ void LonController::ComputeLongitudinalErrors( const TrajectoryAnalyzer *traject
   debug->set_vehicle_acceleration(VehicleStateProvider::instance()->linear_acceleration());
 }
 
-void LonController::GetPathRemain(SimpleLongitudinalDebug *debug) {
-  int stop_index = trajectory_message_->trajectory_point_size() - 1; //---------------轨迹最后一个点下标;
-  debug->set_path_remain( trajectory_message_->trajectory_point(stop_index).path_point().s() - debug->current_station());
-  ADEBUG << "stop index " << stop_index ;
-  ADEBUG << "trajectory point size" << trajectory_message_->trajectory_point_size() ;
-  ADEBUG << "last trajectory point station " << trajectory_message_->trajectory_point(stop_index).path_point().s() ;
-  return ;
-}
+  void LonController::GetPathRemain(SimpleLongitudinalDebug *debug) {
+    int stop_index = trajectory_message_->trajectory_point_size() - 1; //---------------轨迹最后一个点下标;
+    debug->set_path_remain( trajectory_message_->trajectory_point(stop_index).path_point().s() - debug->current_station());
+    ADEBUG << "stop index " << stop_index ;
+    ADEBUG << "trajectory point size" << trajectory_message_->trajectory_point_size() ;
+    ADEBUG << "last trajectory point station " << trajectory_message_->trajectory_point(stop_index).path_point().s() ;
+    return ;
+  }
+
+  void LonController::GetPassedDistanceByEsp(SimpleLongitudinalDebug *debug, const canbus::Chassis *chassis)
+  {
+    if(chassis -> driving_mode() != jmc_auto::canbus::Chassis::COMPLETE_AUTO_DRIVE)
+    {
+      total_passed_distance_by_esp = 0;
+      esp_pulse_num = 0;
+      return;
+    }
+
+    if((chassis->gear_location() != previous_gear))
+    {
+      esp_pulse_num = 0;
+      ADEBUG << "前后挡位不相等" << chassis->gear_location();
+      total_passed_distance_by_esp = 0;
+    }
+  //利用esp四个轮速脉冲计算车辆行驶的距离
+    double esp_wheelPulse_fl = chassis -> esp_wheelpulse_fl();
+    double esp_wheelPulse_fr = chassis -> esp_wheelpulse_fr();
+    double esp_wheelPulse_rl = chassis -> esp_wheelpulse_rl();
+    double esp_wheelPulse_rr = chassis -> esp_wheelpulse_rr();
+    const auto &vehicle_param_ = common::VehicleConfigHelper::instance()->GetConfig().vehicle_param();
+    double wheel_rolling_radius = vehicle_param_.wheel_rolling_radius();
+    double inc_esp_wheelPulse_fl = 0.0;
+    double inc_esp_wheelPulse_fr = 0.0;
+    double inc_esp_wheelPulse_rl = 0.0;
+    double inc_esp_wheelPulse_rr = 0.0;
+    double per_passed_distance_by_esp = 0.0;
+
+  //轮速脉冲值最大为255
+    if(std::abs(esp_wheelPulse_fl - previous_esp_wheelPulse_fl) > 100)
+    {
+      inc_esp_wheelPulse_fl = 255 - std::abs(esp_wheelPulse_fl - previous_esp_wheelPulse_fl);
+    }
+    else
+    {
+      inc_esp_wheelPulse_fl = std::abs(esp_wheelPulse_fl - previous_esp_wheelPulse_fl);
+    }
+
+    if(std::abs(esp_wheelPulse_fr - previous_esp_wheelPulse_fr) > 100)
+    {
+      inc_esp_wheelPulse_fr = 255 - std::abs(esp_wheelPulse_fr - previous_esp_wheelPulse_fr);
+    }
+    else
+    {
+      inc_esp_wheelPulse_fr = std::abs(esp_wheelPulse_fr - previous_esp_wheelPulse_fr);
+    }
+
+    if(std::abs(esp_wheelPulse_rl - previous_esp_wheelPulse_rl) > 100)
+    {
+      inc_esp_wheelPulse_rl = 255 - std::abs(esp_wheelPulse_rl - previous_esp_wheelPulse_rl);
+    }
+    else
+    {
+      inc_esp_wheelPulse_rl = std::abs(esp_wheelPulse_rl - previous_esp_wheelPulse_rl);
+    }
+
+    if(std::abs(esp_wheelPulse_rr - previous_esp_wheelPulse_rr) > 100)
+    {
+      inc_esp_wheelPulse_rr = 255 - std::abs(esp_wheelPulse_rr - previous_esp_wheelPulse_rr);
+    }
+    else
+    {
+      inc_esp_wheelPulse_rr = std::abs(esp_wheelPulse_rr - previous_esp_wheelPulse_rr);
+    }
+
+    double inc_esp_wheelPulse = (inc_esp_wheelPulse_fl + inc_esp_wheelPulse_fr + inc_esp_wheelPulse_rl +
+    inc_esp_wheelPulse_rr) / 4;
+
+    ADEBUG << "111total_passed_distance_by_esp为：" << total_passed_distance_by_esp;
+    per_passed_distance_by_esp = 2 * M_PI * wheel_rolling_radius * inc_esp_wheelPulse / 48;
+    if (esp_pulse_num == 0)
+    {
+        per_passed_distance_by_esp = 0;
+    }
+    else 
+    {
+      total_passed_distance_by_esp = total_passed_distance_by_esp + per_passed_distance_by_esp;  //单位为m
+    } 
+
+    if (esp_pulse_num > 1){
+      esp_pulse_num = 1;
+    }
+    debug -> set_passed_distance_by_esp(per_passed_distance_by_esp);
+    
+
+    ADEBUG << "esp_pulse_num is: " << esp_pulse_num;
+    ADEBUG << "previous_esp_wheelPulse_fl脉冲值为：" << previous_esp_wheelPulse_fl;
+    ADEBUG << "previous_esp_wheelPulse_fr脉冲值为：" << previous_esp_wheelPulse_fr;
+    ADEBUG << "previous_esp_wheelPulse_rl脉冲值为：" << previous_esp_wheelPulse_rl;
+    ADEBUG << "previous_esp_wheelPulse_rr脉冲值为：" << previous_esp_wheelPulse_rr;
+    ADEBUG << "esp_wheelPulse_fl脉冲值为：" << esp_wheelPulse_fl;
+    ADEBUG << "esp_wheelPulse_fr脉冲值为：" << esp_wheelPulse_fr;
+    ADEBUG << "esp_wheelPulse_rl脉冲值为：" << esp_wheelPulse_rl;
+    ADEBUG << "esp_wheelPulse_rr脉冲值为：" << esp_wheelPulse_rr;
+
+    previous_esp_wheelPulse_fl = esp_wheelPulse_fl;
+    previous_esp_wheelPulse_fr = esp_wheelPulse_fr;
+    previous_esp_wheelPulse_rl = esp_wheelPulse_rl;
+    previous_esp_wheelPulse_rr = esp_wheelPulse_rr;
+
+    ADEBUG << "均值脉冲值为：" << inc_esp_wheelPulse;
+    ADEBUG << "passed_distance_by_esp为：" << debug -> passed_distance_by_esp();
+
+
+
+
+
+    previous_gear = chassis->gear_location();
+    esp_pulse_num ++;
+    ADEBUG << "esp_pulse_num is:" << esp_pulse_num;
+
+  }
 
 }  // namespace control
 }  // namespace jmc_auto
