@@ -226,7 +226,7 @@ class ReferenceLine {
    * This speed limit overrides the lane speed limit
    **/
   std::vector<SpeedLimit> speed_limit_;
-  std::vector<ReferencePoint> reference_points_;
+  std::vector<ReferencePoint> reference_points_;    //class ReferencePoint : public hdmap::MapPathPoint
   hdmap::Path map_path_;
   uint32_t priority_ = 0;
 };
