@@ -273,7 +273,7 @@ Status LonController::ComputeControlCommand(
       ADEBUG << "enter the 60cm mode";
       GetPassedDistanceByEsp(debug, chassis_);
       ADEBUG << "driving mode, esp passed distance is:" << debug -> passed_distance_by_esp();
-      speed_cmd = 0.3;
+      speed_cmd = 0.5;
 
       if(trajectory_message_ -> decision().main_decision().has_parking() || 
       trajectory_message_ -> decision().main_decision().has_summon())
