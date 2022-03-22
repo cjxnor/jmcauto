@@ -101,6 +101,8 @@ Status OpenSpaceRoiDecider::Process(Frame *frame) {
 
     SetOrigin(frame, spot_vertices);
 
+    CheckParkingType(frame, spot_vertices);
+
     SetParkingSpotEndPose(frame, spot_vertices);
 
     if (!GetParkingBoundary(frame, spot_vertices, nearby_path, &roi_boundary)) {
@@ -676,6 +678,11 @@ void OpenSpaceRoiDecider::GetRoadBoundary(
  // if(frame->local_view().pad_msg->appmode() == 2){
  //   end_s += 4;
  // }
+
+  if(parking_type_ == HORIZONTAL){
+    // start_s = ;
+     end_s = center_line_s + 13;
+  }
 
   if(summon_direction_ == RIGHT_SUMMON){
     start_s = center_line_s - 5;
