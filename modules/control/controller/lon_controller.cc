@@ -263,79 +263,67 @@ Status LonController::ComputeControlCommand(
   //行车刹车逻辑改变
   //到1米时，不再用规划的距离和速度，将速度降为0.5m/s，距离每帧下降0.005
 
-  /*
-  if(!trajectory_message_ -> decision().main_decision().has_parking() && 
-  !trajectory_message_ -> decision().main_decision().has_summon())
-  {
-    ADEBUG << "enter the driving mode";
+  
+//  if(!trajectory_message_ -> decision().main_decision().has_parking() && 
+//  !trajectory_message_ -> decision().main_decision().has_summon())
+//  {
+//    ADEBUG << "enter the driving mode";
     if ( std::fabs(debug -> path_remain()) < 0.6)
     {
       ADEBUG << "enter the 60cm mode";
       GetPassedDistanceByEsp(debug, chassis_);
-      ADEBUG << "esp passed distance is:" << debug -> passed_distance_by_esp();
-      speed_cmd = 0.35;
-      ADEBUG << "the previous_stop_distance is: " << previous_stop_distance;
+      ADEBUG << "driving mode, esp passed distance is:" << debug -> passed_distance_by_esp();
+      speed_cmd = 0.3;
+
+      if(trajectory_message_ -> decision().main_decision().has_parking() || 
+      trajectory_message_ -> decision().main_decision().has_summon())
+      {
+        ADEBUG << "enter the parking mode";
+        speed_cmd = 0.5;
+      }
+
+      ADEBUG << "driving mode,the previous_stop_distance is: " << previous_stop_distance;
 //      if (!(std::fabs(debug -> path_remain() - previous_stop_distance) > 0.3)){
-        if (previous_stop_distance != 0)
-        {
-          debug->set_path_remain(previous_stop_distance - debug -> passed_distance_by_esp());
-        }
-//      debug->set_path_remain(previous_stop_distance - 0.005);
+      if (previous_stop_distance != 0)
+      {
+        debug->set_path_remain(previous_stop_distance - debug -> passed_distance_by_esp());
+
         if (debug -> path_remain() < 0)
         {
           debug -> set_path_remain(0);
         }
-        ADEBUG << "The maintain remain_path is: " << debug -> path_remain();
+      }
+//      debug->set_path_remain(previous_stop_distance - 0.005);
+      ADEBUG << "The maintain remain_path is: " << debug -> path_remain();
 //      }
     }
     else
     {
       total_passed_distance_by_esp = 0;
     }
+//  }
 
-    if( debug -> path_remain() < FLAGS_stop_path_remain )
+  //泊车刹车逻辑改变，泊车采用固定速度，行车距离用ESP轮速脉冲传感器计算
+  /*if(trajectory_message_ -> decision().main_decision().has_parking())
+  {
+    ADEBUG << "enter the parking mode";
+    GetPassedDistanceByEsp(debug, chassis_);
+    ADEBUG << "parking mode, esp passed distance is:" << debug -> passed_distance_by_esp();
+    speed_cmd = 0.5;
+    ADEBUG << "parking mode, the previous_stop_distance is: " << previous_stop_distance;
+    if(previous_stop_distance != 0)
     {
-      speed_cmd = 0;
-      debug->set_path_remain(0);
-      debug->set_is_full_stop(true);
-      esp_pulse_num = 0;
-      total_passed_distance_by_esp = 0;
-      ADEBUG << "0.5cm stop" << debug -> path_remain();
-    } 
+      debug->set_path_remain(previous_stop_distance - debug -> passed_distance_by_esp());
+      if (debug -> path_remain() < 0)
+      {
+        debug -> set_path_remain(0);
+      }
+    }
+    ADEBUG << "parking mode, The maintain remain_path is: " << debug -> path_remain();
   }
   */
 
-  if(!trajectory_message_ -> decision().main_decision().has_parking() && 
-  !trajectory_message_ -> decision().main_decision().has_summon())
-  {
-    ADEBUG << "enter the driving mode";
-    if ( std::fabs(debug -> path_remain()) < 0.6)
-    {
-      ADEBUG << "enter the 60cm mode";
-      GetPassedDistanceByEsp(debug, chassis_);
-      ADEBUG << "esp passed distance is:" << debug -> passed_distance_by_esp();
-      speed_cmd = 0.35;
-      ADEBUG << "the previous_stop_distance is: " << previous_stop_distance;
-//      if (!(std::fabs(debug -> path_remain() - previous_stop_distance) > 0.3)){
-        if (previous_stop_distance != 0)
-        {
-          debug->set_path_remain(previous_stop_distance - debug -> passed_distance_by_esp());
-        }
-//      debug->set_path_remain(previous_stop_distance - 0.005);
-        if (debug -> path_remain() < 0)
-        {
-          debug -> set_path_remain(0);
-        }
-        ADEBUG << "The maintain remain_path is: " << debug -> path_remain();
-//      }
-    }
-    else
-    {
-      total_passed_distance_by_esp = 0;
-    }
-  }
-
-  if( debug -> path_remain() < FLAGS_stop_path_remain )
+  if( std::abs(debug -> path_remain()) < FLAGS_stop_path_remain )
   {
     speed_cmd = 0;
     debug->set_path_remain(0);
@@ -405,9 +393,9 @@ Status LonController::ComputeControlCommand(
   //previous_speed_cmd = speed_cmd;
   if (!(std::fabs(debug->path_remain()) > 0.65))
   {
-    ADEBUG << "previous_stop_distance is ava";
-    previous_stop_distance = debug->path_remain();
-    ADEBUG << "path_remain < 0.65, previous_stop_distance is: " << previous_stop_distance;
+    ADEBUG << "driving mode, previous_stop_distance is ava";
+    previous_stop_distance = std::abs(debug->path_remain());
+    ADEBUG << "path_remain < 0.65 or parking mode, previous_stop_distance is: " << previous_stop_distance;
   }
 
   //APA接口接收目标速度指令单位为km/h，目标距离指令为cm
