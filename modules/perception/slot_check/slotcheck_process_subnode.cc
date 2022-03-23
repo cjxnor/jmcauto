@@ -145,7 +145,7 @@ namespace jmc_auto
         ADEBUG << "not tte obstacles msg";
       }
 
-
+	
       jmc_auto::common::Quaternion quaternion = localization_.pose().orientation();
       Eigen::Vector3d vehicle_pose(localization_.pose().position().x(), localization_.pose().position().y(), localization_.pose().position().z());
       ADEBUG << "Vehicele position:" << localization_.pose().position().x() << " " << localization_.pose().position().y();
@@ -181,7 +181,7 @@ namespace jmc_auto
       // }
 
       SlotCheckObstacleStatus obstacle_status;
-      
+
       //M1
       bool has_obstacle_now = CheckRrsObstacle(m1_rrs_distance); //判断当前有无障碍物
       if(has_obstacle_now && !has_obstacle_last_)          //障碍物由无到有
@@ -322,15 +322,16 @@ namespace jmc_auto
       } //switch(obstacle_status_)
 
       //20220210 环视会给出可用车位vector，当车辆行驶到某个可用车位正前方时，此时该车位四个角点坐标的精度最高，记下该车位的信息，并判断该车位内有无障碍物
+	
 	jmc_auto::perception::MulvalidSlot perception_slots;  
-	if(roundview_slots_->size() > 0)
+	if(roundview_slots_ && (roundview_slots_->objects.size() > 0))
 	{
-		MutexLock lock(&slot_mutex_);
-		for(auto& slot : *roundview_slots_)
+		/*MutexLock lock(&slot_mutex_);
+		for(auto& slot : roundview_slots_->objects)
 		{	
 			auto *s = perception_slots.add_slotsum();
-			s->CopyFrom(slot);
-		}
+			s->CopyFrom(*slot);
+		}*/
 	}else
   {
     ADEBUG << "slotcheck : ----------roundview_slot size <= 0.";
@@ -721,7 +722,7 @@ namespace jmc_auto
 		return false;
 	}
 
-  bool SlotCheckProcessSubnode::GetSharedData(const Event &event, std::shared_ptr<std::vector<ValidMapSlot>> *slots)
+  bool SlotCheckProcessSubnode::GetSharedData(const Event &event, std::shared_ptr<SlotObjects> *slots)
   {
     ADEBUG << "slotcheck : GetSharedData...";
     double timestamp = event.timestamp;
@@ -742,10 +743,11 @@ namespace jmc_auto
         return false;
       }else
       {
+        ADEBUG << "slotcheck : get shared data size : ";
         int count = 0;
-        for(auto& s : **slots)
+        for(auto& s : (*slots)->objects)
         {
-          ADEBUG << "slotcheck : get shared data size : " << (*slots)->size() << " no:" << count << " slot id : " <<  s.id_v().id();
+          ADEBUG << "slotcheck : get shared data size : " << (*slots)->objects.size() << " no:" << count << " slot id : " <<  s.id_v().id();
           ++count; 
         }
       }
@@ -780,7 +782,7 @@ namespace jmc_auto
 
   Status SlotCheckProcessSubnode::ProcEvents()
   {
-    ADEBUG << "slotcheck : ProcEvents...";
+    //ADEBUG << "slotcheck : ProcEvents...";
     for(auto event_meta : sub_meta_events_)
     {
       std::vector<Event> events;
@@ -808,7 +810,7 @@ namespace jmc_auto
 
   bool SlotCheckProcessSubnode::SubscribeEvents(const EventMeta &event_meta, std::vector<Event> *events) const
   {
-    ADEBUG << "slotcheck : SubscribeEvents...";
+    //ADEBUG << "slotcheck : SubscribeEvents...";
     Event event;
     //non blocking
     while(event_manager_->Subscribe(event_meta.event_id, &event, true))

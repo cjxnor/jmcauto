@@ -14,8 +14,8 @@
  * limitations under the License.
  *****************************************************************************/
 
-#ifndef MODULES_PERCEPTION_SLOT_CHECK_SHARED_DATA_H_
-#define MODULES_PERCEPTION_SLOT_CHECK_SHARED_DATA_H_
+#ifndef MODULES_PERCEPTION_SLOT_CHECK_SLOT_SHARED_DATA_H_
+#define MODULES_PERCEPTION_SLOT_CHECK_SLOT_SHARED_DATA_H_
 
 #include <boost/circular_buffer.hpp>
 #include <opencv2/opencv.hpp>
@@ -35,8 +35,15 @@ namespace perception {
 //   SeqId seq_num = 0u;
 //   double timestamp = 0.0;
 // };
+struct SlotObjects {
+  // Transmit error_code to next subnode.
+  common::ErrorCode error_code = common::ErrorCode::OK;
 
-class SlotSharedData : public CommonSharedData<std::vector<jmc_auto::perception::ValidMapSlot>> {
+  double timestamp = 0.0;
+  std::vector<jmc_auto::perception::ValidMapSlot> objects;
+};
+
+class SlotSharedData : public CommonSharedData<SlotObjects> {
  public:
   SlotSharedData() = default;
   virtual ~SlotSharedData() = default;

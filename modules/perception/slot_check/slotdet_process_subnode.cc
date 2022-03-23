@@ -47,15 +47,21 @@ namespace jmc_auto
       SubnodeHelper::ParseReserveField(reserve_, &fields);
       device_id_ = fields["device_id"];
         // Shared Data
-      // slot_share_data_ = static_cast<SlotSharedData *>(
-      // shared_data_manager_->GetSharedData("SlotSharedData"));
-
-      slot_share_data_ = dynamic_cast<SlotSharedData *>(
+      slot_share_data_ = static_cast<SlotSharedData *>(
       shared_data_manager_->GetSharedData("SlotSharedData"));
+
       if (slot_share_data_ == nullptr) {
-        AERROR << "failed to get shared data instance: SlotSharedData ";
-        return false;
+      AERROR << "Failed to get shared data instance ";
+      return false;
       }
+      AINFO << "Init shared data successfully, data: " << slot_share_data_->name();
+
+      // slot_share_data_ = dynamic_cast<SlotSharedData *>(
+      // shared_data_manager_->GetSharedData("SlotSharedData"));
+      // if (slot_share_data_ == nullptr) {
+      //   AERROR << "failed to get shared data instance: SlotSharedData ";
+      //   return false;
+      // }
 
       // std::cout.setf(ios::fixed,ios::floatfield);
       ADEBUG << "slot_det_init";
@@ -93,9 +99,8 @@ namespace jmc_auto
       #endif
 
       inited_ = true;
-
-      return true;
       ADEBUG << "slot_det_init ok";
+      return true;
     }
 
     bool SlotDetProcessSubnode::MessageToMat(const sensor_msgs::Image &msg, cv::Mat *img)
@@ -340,19 +345,24 @@ namespace jmc_auto
           }
         }
 
+        ADEBUG<<"start_det-1";
+
         //留slotNumId个id，从前往后删除
         if (slotPointInfos.size()>slotNumId)
         {
           slotPointInfos.erase(slotPointInfos.begin(),slotPointInfos.begin()+slotPointInfos.size()-slotNumId);
         }
+        ADEBUG<<"start_det0";
 
         startTime6=clock();
-        SharedDataPtr<std::vector<jmc_auto::perception::ValidMapSlot>> valid_slots_ptr(new std::vector<jmc_auto::perception::ValidMapSlot>);
+        //SharedDataPtr<std::vector<jmc_auto::perception::ValidMapSlot>> valid_slots_ptr(new std::vector<jmc_auto::perception::ValidMapSlot>);
         //将slotPointInfos转成ValidMapSlot类的数据
+        valid_slots.clear();
+        ADEBUG<<"start_det1"<<slotPointInfos.size();
         for (int i=0; i<slotPointInfos.size();i++)
         {
+          ADEBUG<<"det_check_"<<i;
           slot.clear_polygon_v(); //清除slot内polygon添加元素值, 以便新的数值添加
-
           slot.mutable_id_v()->set_id(slotPointInfos[i].soltId);       //提取匹配地图车位到slot内
           auto *point0 = slot.mutable_polygon_v()->add_point(); //将地图车位角点坐标重新压入到slot polygon内
           point0->set_x(slotPointInfos[i].p0[0]);
@@ -367,11 +377,14 @@ namespace jmc_auto
           point3->set_x(slotPointInfos[i].p3[0]);
           point3->set_y(slotPointInfos[i].p3[1]);
           slot.set_slottype(slotPointInfos[i].slotType); //车位类型 0-vertical slot; 1-horizontal slot;2-oblique slot; 3- Valid Parking Area.
-          valid_slots_ptr->push_back(slot);
-        }       
-        
+          valid_slots.push_back(slot);
+        }     
+        ADEBUG<<"start_det2";
+        std::shared_ptr<SlotObjects> pub_objects(new SlotObjects);  
+        MessageToSharedData(valid_slots,&pub_objects);
+        ADEBUG<<"start_det3";
         // PublishValidSlot();
-        PublishDataAndEvent(msg_timestamp, valid_slots_ptr);
+        PublishDataAndEvent(msg_timestamp, pub_objects);
         endTime6=clock();
         ADEBUG<<"(Time6)The run time of valid_slots is "<<(double)(endTime6-startTime6)/CLOCKS_PER_SEC<<" s.";
 
@@ -386,13 +399,13 @@ namespace jmc_auto
 
 
 
-	    if (dst.data != NULL){
+	    /*if (dst.data != NULL){
         //show the image
         ADEBUG << "start_image_show!";
         cv::imshow("slot_detector", dst);
         // imshow之后必须有waitKey函数，否则显示窗内将一闪而过，不会驻留屏幕
         cv::waitKey(1);
-        }
+        }*/
         // cv::string out_path;
         // out_path = "pstest/result_vis_"+std::to_string(count)+".jpg";
         // cv::imwrite(out_path,dst);
@@ -421,13 +434,19 @@ namespace jmc_auto
       ADEBUG << "start  Localization";
     }
 
+    void SlotDetProcessSubnode::MessageToSharedData(const std::vector<jmc_auto::perception::ValidMapSlot> &valid_slots,
+                                SharedDataPtr<SlotObjects> *slot_objects){
+      for (auto slot : valid_slots) {
+      ((*slot_objects)->objects).emplace_back(slot);
+  }
+    }
+
     void SlotDetProcessSubnode::PublishDataAndEvent(
-      const double timestamp, const SharedDataPtr<std::vector<jmc_auto::perception::ValidMapSlot>>& valid_slots_sharedData) 
+      const double timestamp, const SharedDataPtr<SlotObjects>& valid_slots_sharedData) 
       {
       CommonSharedDataKey key(timestamp, device_id_);
       slot_share_data_->Add(key, valid_slots_sharedData);
-      //cam_shared_data_->Add(key, camera_item);
-
+      
       for (size_t idx = 0; idx < pub_meta_events_.size(); ++idx) {
         const EventMeta &event_meta = pub_meta_events_[idx];
         Event event;
@@ -435,6 +454,7 @@ namespace jmc_auto
         event.timestamp = timestamp;
         event.reserve = device_id_;
         event_manager_->Publish(event);
+        ADEBUG<<"pub_slot_event_num:"<<pub_meta_events_.size();
     }
 }
 
@@ -443,11 +463,11 @@ namespace jmc_auto
       MulvalidSlot mulvalidslot;
       ADEBUG << "valid_slots.size:" << valid_slots.size();
 
-      for (size_t i = 0; i < valid_slots.size(); i++)
+     /* for (size_t i = 0; i < valid_slots.size(); i++)
       {
         auto *a = mulvalidslot.add_slotsum();
         a->CopyFrom(valid_slots[i]);
-      }
+      }*/
       ADEBUG << "PublishValidSlots";
       AdapterManager::FillValidSlotHeader("ValidSlot", &mulvalidslot);
       AdapterManager::PublishValidSlot(mulvalidslot);

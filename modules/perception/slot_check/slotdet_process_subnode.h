@@ -93,10 +93,13 @@ namespace jmc_auto
       void PublishValidSlot();
       
       void PublishDataAndEvent(const double timestamp,
-                          const SharedDataPtr<std::vector<jmc_auto::perception::ValidMapSlot>>& valid_slots_sharedData);
-      std::string device_id_;
+                          const SharedDataPtr<SlotObjects>& valid_slots_sharedData);
+
+      void MessageToSharedData(const std::vector<jmc_auto::perception::ValidMapSlot> &valid_slots,
+                                SharedDataPtr<SlotObjects> *slot_objects);
+      std::string device_id_ = "surroundview_camera";
         // Shared Data
-      SlotSharedData *slot_share_data_ = nullptr;
+      SlotSharedData *slot_share_data_;
 
       //用来存储未匹配上地图库位id的库位信息
       std::vector<jmc_auto::perception::tslotPoint> store_slotPointInfos;
@@ -122,7 +125,8 @@ namespace jmc_auto
       jmc_auto::hdmap::ParkingSpaceInfoConstPtr parking_spaces;
 
       std::vector<jmc_auto::perception::ValidMapSlot> valid_slots; 
-      jmc_auto::perception::ValidMapSlot slot;   
+      jmc_auto::perception::ValidMapSlot slot; 
+        
     };
 
     REGISTER_SUBNODE(SlotDetProcessSubnode);
