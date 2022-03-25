@@ -18,6 +18,11 @@ function jmc_auto_check_system_config() {
 #    exit 0
 #  fi
 
+  # check global filee
+  if [ ! -e "/jmcauto/modules/common/data/global_flagfile.txt" ]; then
+    cp /jmcauto/modules/common/data/global_flagfile /jmcauto/modules/common/data/global_flagfile.txt
+  fi
+
 
   # check operating system
   OP_SYSTEM=$(uname -s)
@@ -227,7 +232,8 @@ function release() {
   CONFS=$(find modules/ -name "conf")
   DATAS=$(find modules/ -name "data")
   OTHER=("modules/tools"
-         "modules/perception/model")
+         "modules/perception/model"
+         "modules/perception/obstacle/camera/detector/yolo_camera_detector/jmc_model")
   rm -rf test/*
   for conf in $CONFS; do
     mkdir -p $JMCAUTO_RELEASE_DIR/$conf
@@ -259,6 +265,7 @@ function release() {
   #  warn_proprietary_sw
   #fi
   cp -r third_party/can_card_library/*/lib/* $LIB_DIR
+  cp -r third_party/avm/lib/* $LIB_DIR
   cp -r bazel-genfiles/external $LIB_DIR
   cp -r py_proto/modules $LIB_DIR
   if [ -e modules/perception/cuda_util/cmake_build/libcuda_util.so ]; then
@@ -274,9 +281,11 @@ function release() {
   META="${JMCAUTO_RELEASE_DIR}/meta.ini"
   echo "git_commit: $(git rev-parse HEAD)" >> $META
   #echo "car_type: LINCOLN.MKZ" >> $META
+  echo "version: $(git describe --tags `git rev-list --tags --max-count=1`)" >> $META
   echo "arch: ${MACHINE_ARCH}" >> $META
   echo "release" > ${JMCAUTO_RELEASE_DIR}/.USER_NAME
   echo "--dreamview_module_name=dreamview" > ${JMCAUTO_RELEASE_DIR}/.DREAMVIEW.txt
+  echo "--server_ports=8889" >> ${JMCAUTO_RELEASE_DIR}/.DREAMVIEW.txt
 }
 
 
@@ -521,6 +530,9 @@ function main() {
     build_opt_gpu)
       DEFINES="${DEFINES} --cxxopt=-DUSE_CAFFE_GPU"
       jmc_auto_build_opt $@
+      ;;
+    release)
+        release 1
       ;;
     build_fe)
       build_fe

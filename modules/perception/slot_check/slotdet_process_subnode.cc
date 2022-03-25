@@ -45,6 +45,7 @@ namespace jmc_auto
       {
         return true;
       }
+      count =0;
       #if 1
       //ADEBUG << " Get hdmap";
       //hdmap_ = jmc_auto::hdmap::HDMapUtil::BaseMapPtr();
@@ -52,6 +53,13 @@ namespace jmc_auto
 
       AdapterManager::AddImageRoundviewCallback(&SlotDetProcessSubnode::OnAvmProcess,
                                        this);
+      ADEBUG << " Get hdmap";
+      hdmap_ = jmc_auto::hdmap::HDMapUtil::BaseMapPtr();
+      CHECK(hdmap_) << "Failed to load map file:" << jmc_auto::hdmap::BaseMapFile();
+
+      ADEBUG << " GetLocalization";
+      CHECK(AdapterManager::GetLocalization()) << "Localiztion is not initialized.";
+      AdapterManager::AddLocalizationCallback(&SlotDetProcessSubnode::OnLocalization, this);
 
       if(avm_inst_ == nullptr)
       {
@@ -102,7 +110,44 @@ namespace jmc_auto
         psdet_inst_->Detect(dst,0,psinfos);
         ADEBUG<<"psinfo size:"<<psinfos.size();
       }
+
+	if (dst.data != NULL){
+        //show the image
+        ADEBUG << "start_image_show!";
+        cv::imshow("slot_detector", dst);
+        // imshow之后必须有waitKey函数，否则显示窗内将一闪而过，不会驻留屏幕
+        cv::waitKey(1);
+        }
+        cv::string out_path;
+        out_path = "pstest/result_vis_"+std::to_string(count)+".jpg";
+        cv::imwrite(out_path,dst);
+        count++;
       #endif
+    }
+
+    void SlotDetProcessSubnode::OnLocalization(const jmc_auto::localization::LocalizationEstimate &localization)
+    {
+      double timestamp = localization.header().timestamp_sec();
+      ADEBUG << "localization timestamp:" << GLOG_TIMESTAMP(timestamp);
+      ADEBUG << "localization message" << localization.ShortDebugString();
+      vehpose << (double)localization.pose().position().x(), (double)localization.pose().position().y(), (double)localization.pose().position().z();
+      quaternion = localization.pose().orientation();
+      ADEBUG << "start  Localization";
+    }
+
+    void SlotDetProcessSubnode::PublishValidSlot()
+    {
+      MulvalidSlot mulvalidslot;
+      ADEBUG << "valid_slots.size:" << valid_slots.size();
+
+      for (size_t i = 0; i < valid_slots.size(); i++)
+      {
+        auto *a = mulvalidslot.add_slotsum();
+        a->CopyFrom(valid_slots[i]);
+      }
+      ADEBUG << "PublishValidSlots";
+      AdapterManager::FillValidSlotHeader("ValidSlot", &mulvalidslot);
+      AdapterManager::PublishValidSlot(mulvalidslot);
     }
 
   } // namespace perception

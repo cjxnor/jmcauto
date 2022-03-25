@@ -144,6 +144,7 @@ class PidStantlyController : public Controller {
 
   double minimum_speed_protection_ = 0.01;
   PIDController lateral_pid_controller_; 
+  PIDController reverse_pid_controller_;
   double previous_steering_angle = 0.0 ;
   double driving_orientation = 0.0 ;
   double steering_angle = 0.0 ;

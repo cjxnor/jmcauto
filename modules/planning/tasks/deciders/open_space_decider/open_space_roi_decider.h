@@ -111,7 +111,7 @@ class OpenSpaceRoiDecider : public Decider {
 
   // @brief Check single-side curb and add key points to the boundary
   void AddBoundaryKeyPoint(
-      const hdmap::Path &nearby_path, const double check_point_s,
+      Frame *const frame, const hdmap::Path &nearby_path, const double check_point_s,
       const double start_s, const double end_s, const bool is_anchor_point,
       const bool is_left_curb,
       std::vector<common::math::Vec2d> *center_lane_boundary,

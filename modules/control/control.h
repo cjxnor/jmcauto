@@ -77,7 +77,7 @@ class Control : public jmc_auto::common::JmcAutoApp {
   common::Status CheckInput();
   common::Status CheckTimestamp();
   common::Status CheckPad();
-  void CheckRadarDistance( double Radar_speed ) ;
+  void CheckRadarDistance( double &Radar_speed ) ;
   void PrintfRadarDistance() ;
   void SendCmd(ControlCommand *control_command);
  private:
@@ -97,6 +97,7 @@ class Control : public jmc_auto::common::JmcAutoApp {
   double last_chassis_steering_angle = 0;
   double last_steering_angle_command = 0;
   int pause_num ;
+  bool received_reset = false;
   ros::Timer timer_;
 };
 

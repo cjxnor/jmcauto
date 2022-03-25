@@ -24,6 +24,7 @@
 #include "modules/control/controller/lon_controller.h"
 #include "modules/control/controller/pid_stantly_controller.h"
 #include "modules/control/controller/pure_controller.h"
+#include "modules/control/controller/mpc_controller.h"
 
 namespace jmc_auto {
 namespace control {
@@ -55,6 +56,11 @@ void ControllerAgent::RegisterControllers(const ControlConf *control_conf) {
           controller_factory_.Register(
               ControlConf::PURE_CONTROLLER,
               []() -> Controller* { return new PureController(); });
+          break;
+      case ControlConf::MPC_CONTROLLER:
+          controller_factory_.Register(
+              ControlConf::MPC_CONTROLLER,
+              []() -> Controller* { return new MPCController(); });
           break;
       default:
         AERROR << "Unknown active controller type:" << active_controller;
