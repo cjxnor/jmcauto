@@ -101,6 +101,8 @@ Status OpenSpaceRoiDecider::Process(Frame *frame) {
 
     SetOrigin(frame, spot_vertices);
 
+    CheckParkingType(frame, spot_vertices);
+
     SetParkingSpotEndPose(frame, spot_vertices);
 
     if (!GetParkingBoundary(frame, spot_vertices, nearby_path, &roi_boundary)) {
@@ -187,6 +189,7 @@ void OpenSpaceRoiDecider::CheckParkingType(Frame *const frame, const std::array<
     double heading_diff = std::abs(common::math::NormalizeAngle(lane_heading - parking_heading));
     ADEBUG << "lane head:" << lane_heading << " parking head:" << parking_heading << " diff:" << heading_diff;
     if(heading_diff < 0.2){
+      ADEBUG << "HORIZONTAL";
       parking_type_ = HORIZONTAL;
     }else if(heading_diff > 1.2){
       parking_type_ = VERTICAL;
@@ -210,7 +213,7 @@ void OpenSpaceRoiDecider::SummonDirection(Frame *const frame, const std::array<c
     if (hdmap_->GetNearestLaneWithHeading(
             rightsummon_point, 10.0, vehicle_state_.heading(), M_PI / 1.5, &rightsummon_lane,
             &rightsummon_s, &rightsummon_l) == 0) {
-      std::cout << "111";
+    //  std::cout << "111";
       if(rightsummon_lane->lane().turn() != 1){
         ADEBUG << "parking in the turn lane" << rightsummon_lane->lane().id().id();
         summon_direction_ = rightsummon_s < 3 ? LEFT_SUMMON : RIGHT_SUMMON;
@@ -677,7 +680,7 @@ void OpenSpaceRoiDecider::GetRoadBoundary(
  //   end_s += 4;
  // }
 
-  if(summon_direction_ == RIGHT_SUMMON){
+  if(summon_direction_ == RIGHT_SUMMON || parking_type_ == HORIZONTAL){
     start_s = center_line_s - 5;
     end_s = center_line_s + 15;
   }
