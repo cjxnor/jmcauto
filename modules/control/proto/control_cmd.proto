@@ -100,6 +100,7 @@ message SimpleLongitudinalDebug {
   optional double vehicle_y = 31 ;
   optional double vehicle_speed = 32 ;
   optional double vehicle_acceleration = 33 ;
+  optional double passed_distance_by_esp = 34;
 }
 
 message SimpleLateralDebug {

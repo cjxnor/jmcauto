@@ -101,6 +101,8 @@ Status OpenSpaceRoiDecider::Process(Frame *frame) {
 
     SetOrigin(frame, spot_vertices);
 
+    CheckParkingType(frame, spot_vertices);
+
     SetParkingSpotEndPose(frame, spot_vertices);
 
     if (!GetParkingBoundary(frame, spot_vertices, nearby_path, &roi_boundary)) {
@@ -168,6 +170,33 @@ Status OpenSpaceRoiDecider::Process(Frame *frame) {
 
   return Status::OK();
 }
+
+//NEW ADD  HORIZONTAL PARKING
+void OpenSpaceRoiDecider::CheckParkingType(Frame *const frame, const std::array<common::math::Vec2d, 4> &vertices){
+    LaneInfoConstPtr nearest_lane;
+    common::PointENU point;
+    point.set_x(frame->local_view().pad_msg->parkingspace_info().point_left_up().x());
+    point.set_y(frame->local_view().pad_msg->parkingspace_info().point_left_up().y());
+    double s = 0.0;
+    double l = 0.0;
+    int status = hdmap_->GetNearestLane(point, &nearest_lane, &s, &l);
+    if(status != 0){
+      ADEBUG << "Find Nearest Lane Failed, So Check parking type faild";
+      return;
+    }
+    double lane_heading = nearest_lane->headings()[0];
+    double parking_heading = (vertices[0] - vertices[1]).Angle();
+    double heading_diff = std::abs(common::math::NormalizeAngle(lane_heading - parking_heading));
+    ADEBUG << "lane head:" << lane_heading << " parking head:" << parking_heading << " diff:" << heading_diff;
+    if(heading_diff < 0.2){
+      parking_type_ = HORIZONTAL;
+    }else if(heading_diff > 1.2){
+      parking_type_ = VERTICAL;
+    }else{
+      parking_type_ = OBLIQUE;
+    }
+}
+
 
 void OpenSpaceRoiDecider::SummonDirection(Frame *const frame, const std::array<common::math::Vec2d, 4> &vertices){
     auto left_top = vertices[0];
@@ -420,8 +449,18 @@ void OpenSpaceRoiDecider::SetParkingSpotEndPose(
 
 //NEW ADD callback
   if(frame->local_view().pad_msg->appmode() == 4){
-   //  end_x = -3;
-   //  end_y = 5;
+    //NEW ADD HORIZONTAL PARKING
+    if(parking_type_ == HORIZONTAL){
+      ADEBUG << "HORIZONTAL parking endpose";
+      end_x = -2;
+      end_y = 5;
+      end_pose->push_back(end_x);
+      end_pose->push_back(end_y);
+      end_pose->push_back(common::math::NormalizeAngle(parking_spot_heading + M_PI));
+      end_pose->push_back(0.0);
+      return;
+    }
+
     end_x = -10;
     end_y = 3.5;
     if(summon_direction_ == RIGHT_SUMMON){
@@ -495,11 +534,14 @@ void OpenSpaceRoiDecider::SetParkingSpotEndPose(
  // auto *end_pose =
  //     frame->mutable_open_space_info()->mutable_open_space_end_pose();
 //适配倾斜车位
-//  double off_x = std::cos(common::math::NormalizeAngle(parking_spot_heading + M_PI))*1.2;
-//  double off_y = std::sin(common::math::NormalizeAngle(parking_spot_heading + M_PI))*1.2;
-//  end_x = (left_down.x() + right_down.x()) / 2.0 + off_x + 0.2;
-//  end_y = (left_down.y() + right_down.y()) / 2.0 + off_y + 0.2;
-//  ADEBUG << "OFF X:" << off_x << " y:" << off_y;
+  if(parking_type_ == OBLIQUE){
+    double buff = 0.2;
+    double off_x = std::cos(common::math::NormalizeAngle(parking_spot_heading + M_PI))*1.2;
+    double off_y = std::sin(common::math::NormalizeAngle(parking_spot_heading + M_PI))*1.2;
+    end_x = (left_down.x() + right_down.x()) / 2.0 + off_x + buff;
+    end_y = (left_down.y() + right_down.y()) / 2.0 + off_y + buff;
+    ADEBUG << "OFF X:" << off_x << " y:" << off_y;
+  }
 
   end_pose->push_back(end_x);
   end_pose->push_back(end_y);
@@ -636,6 +678,11 @@ void OpenSpaceRoiDecider::GetRoadBoundary(
  // if(frame->local_view().pad_msg->appmode() == 2){
  //   end_s += 4;
  // }
+
+  if(parking_type_ == HORIZONTAL){
+    // start_s = ;
+     end_s = center_line_s + 13;
+  }
 
   if(summon_direction_ == RIGHT_SUMMON){
     start_s = center_line_s - 5;
@@ -1001,13 +1048,13 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
     Frame *const frame, const std::array<Vec2d, 4> &vertices,
     const hdmap::Path &nearby_path,
     std::vector<std::vector<common::math::Vec2d>> *const roi_parking_boundary) {
-  auto left_top = vertices[0];
+//  auto left_top = vertices[0];
 //  ADEBUG << "left_top: " << left_top.x() << ", " << left_top.y();
-  auto left_down = vertices[1];
+//  auto left_down = vertices[1];
 //  ADEBUG << "left_down: " << left_down.x() << ", " << left_down.y();
-  auto right_down = vertices[2];
+//  auto right_down = vertices[2];
 //  ADEBUG << "right_down: " << right_down.x() << ", " << left_down.y();
-  auto right_top = vertices[3];
+//  auto right_top = vertices[3];
 //  ADEBUG << "right_top: " << right_top.x() << ", " << right_top.y();
 
 //适配水平车位
@@ -1015,6 +1062,30 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
 //  auto left_down = vertices[2];
 //  auto right_down = vertices[3];
 //  auto right_top = vertices[0];
+
+  common::math::Vec2d left_top;
+  common::math::Vec2d left_down;
+  common::math::Vec2d right_down;
+  common::math::Vec2d right_top;
+
+//NEW ADD  HORIZONTAL PARKING
+  if(parking_type_ == HORIZONTAL){
+    left_top = vertices[1];
+    left_down = vertices[2];
+    right_down = vertices[3];
+    right_top = vertices[0];
+  }else{
+    left_top = vertices[0];
+    left_down = vertices[1];
+    right_down = vertices[2];
+    right_top = vertices[3];
+  }
+  ADEBUG << "left_top: " << left_top.x() << ", " << left_top.y();
+  ADEBUG << "left_down: " << left_down.x() << ", " << left_down.y();
+  ADEBUG << "right_down: " << right_down.x() << ", " << left_down.y();
+  ADEBUG << "right_top: " << right_top.x() << ", " << right_top.y();
+
+
 
 
   const auto &origin_point = frame->open_space_info().origin_point();
@@ -1098,11 +1169,15 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
     right_down.set_y(right_down.y() - 1);
    // ADEBUG << "COLLISION:" << left_down.x() << " " << left_down.y();
   }
-  //  double buff = 1;
-  //  left_down.set_x(left_down.x() + buff);
-  //  right_down.set_x(right_down.x() + buff);
-  //  left_top.set_x(left_top.x() + buff);
-  //  right_top.set_x(right_top.x() + buff);
+
+//NEW ADD  HORIZONTAL PARKING
+  double buff = 1;
+  if(parking_type_ == HORIZONTAL){
+    left_down.set_x(left_down.x() + buff);
+    right_down.set_x(right_down.x() + buff);
+    left_top.set_x(left_top.x() + buff);
+    right_top.set_x(right_top.x() + buff);
+  }
 
 //  if(frame->local_view().pad_msg->appmode() == 4){
 ////    left_top.set_x(left_top.x() - 0.3);
@@ -1161,6 +1236,15 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
     // if average_l is lower than zero, the parking spot is on the right
     // lane boundary and assume that the lane half width is average_l
     ADEBUG << "average_l is less than 0 in OpenSpaceROI";
+
+    //NEW ADD  HORIZONTAL PARKING
+    if(parking_type_ == HORIZONTAL){
+      size_t point_size = right_lane_boundary.size();
+      for (size_t i = 0; i < point_size; i++) {
+        right_lane_boundary[i].set_x(right_lane_boundary[i].x() + buff);
+      }
+    }
+
 //    size_t point_size = right_lane_boundary.size();
 //    for (size_t i = 0; i < point_size; i++) {
 //        right_lane_boundary[i].set_x(right_lane_boundary[i].x() + buff);
