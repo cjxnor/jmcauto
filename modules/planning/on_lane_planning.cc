@@ -482,9 +482,10 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
     frame_->set_pad_rerouting(false);
     if(local_view_.pad_msg->appmode() == control::SUMMON_INPARKING){
       frame_->set_parking_out(true);
-      frame_->set_parking_destination(false);
+      //frame_->set_parking_destination(false);
       ADEBUG << "SUMMON_INPARKING update complete";
     }
+    frame_->set_parking_destination(false);
     ADEBUG << "rerouting update complete";
   }
 

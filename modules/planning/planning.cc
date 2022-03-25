@@ -269,6 +269,10 @@ void Planning::OnTimer(const ros::TimerEvent&) {
    
   // ADEBUG << "pad_msg source x:" << pad_msg_.point().end().x();
    {
+    if(local_view_.pad_msg->header().sequence_num() != pad_msg_.header().sequence_num()){
+        parking_position_ = -1;
+        parking_to_parking_status_ = true;
+     }
      std::lock_guard<std::mutex> lock(mutex_);
      local_view_.pad_msg = std::make_shared<control::PadMessage>(pad_msg_);
    }
@@ -324,7 +328,7 @@ void Planning::CheckParkingSpace(){
   if(pad_msg_.appmode() == control::PARKING || pad_msg_.appmode() == control::SUMMON_INPARKING){
     local_view_.parkingspace_id = pad_msg_.parkingspace_info().id();
     ADEBUG << "APPMODE: " << pad_msg_.appmode() << " parking_ID: " << pad_msg_.parkingspace_info().id();
-    parking_position_ = -1;
+    //parking_position_ = -1;
 //    NOID_parking_id_ = false;
   }
   else if(pad_msg_.appmode() == control::PARKING_NOID && valid_slots_.slotsum_size() > 0){
@@ -434,9 +438,23 @@ void Planning::CheckParkingSpace(){
 //      local_view_.pad_msg->mutable_parkingspace_info()->set_allocated_point_right_down(Slot.polygon_v().point(2));
 //      local_view_.pad_msg->mutable_parkingspace_info()->set_allocated_point_right_up(Slot.polygon_v().point(3));
     }
-  }else{
+  }
+  //车位到车位
+  else if(pad_msg_.appmode() == control::PARKING_TO_PARKING){
+    if(parking_to_parking_status_){
+      local_view_.pad_msg->set_appmode(control::SUMMON_INPARKING);
+      local_view_.parkingspace_id = pad_msg_.parkingspace_info().id();
+      ADEBUG << "to parking summon";
+    }else{
+      local_view_.pad_msg->set_appmode(control::PARKING);
+      local_view_.parkingspace_id = pad_msg_.toparkingspace_info().id();
+      local_view_.pad_msg->mutable_parkingspace_info()->CopyFrom(pad_msg_.toparkingspace_info());
+      ADEBUG << "to parking";
+    }
+  }
+  else{
     local_view_.parkingspace_id = "";
-    parking_position_ = -1;
+    //parking_position_ = -1;
   //  NOID_parking_id_ = false;
   }
 
@@ -486,6 +504,7 @@ void Planning::CheckRerouting() {
    }
    AdapterManager::FillRoutingRequestHeader(Name(), rerouting->mutable_routing_request());
    rerouting->set_need_rerouting(false);
+   parking_to_parking_status_ = false;
    AdapterManager::PublishRoutingRequest(rerouting->routing_request());
    ADEBUG << "rerouting publish";
 // rerouting_writer_->Write(rerouting->routing_request());
