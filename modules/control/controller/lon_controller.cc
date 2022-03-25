@@ -273,7 +273,7 @@ Status LonController::ComputeControlCommand(
       ADEBUG << "enter the 60cm mode";
       GetPassedDistanceByEsp(debug, chassis_);
       ADEBUG << "driving mode, esp passed distance is:" << debug -> passed_distance_by_esp();
-      speed_cmd = 0.5;
+      speed_cmd = 0.4;
 
       if(trajectory_message_ -> decision().main_decision().has_parking() || 
       trajectory_message_ -> decision().main_decision().has_summon())
@@ -286,12 +286,26 @@ Status LonController::ComputeControlCommand(
 //      if (!(std::fabs(debug -> path_remain() - previous_stop_distance) > 0.3)){
       if (previous_stop_distance != 0)
       {
-        debug->set_path_remain(previous_stop_distance - debug -> passed_distance_by_esp());
-
-        if (debug -> path_remain() < 0)
+        if (chassis->gear_location() == canbus::Chassis::GEAR_DRIVE)
         {
-          debug -> set_path_remain(0);
+          debug->set_path_remain(previous_stop_distance - debug -> passed_distance_by_esp());
+
+          if (debug -> path_remain() < 0)
+          {
+            debug -> set_path_remain(0);
+          }
         }
+
+        if (chassis->gear_location() == canbus::Chassis::GEAR_REVERSE)
+        {
+          debug->set_path_remain(-(previous_stop_distance - debug -> passed_distance_by_esp()));
+
+          if (debug -> path_remain() > 0)
+          {
+            debug -> set_path_remain(0);
+          }
+        }
+
       }
 //      debug->set_path_remain(previous_stop_distance - 0.005);
       ADEBUG << "The maintain remain_path is: " << debug -> path_remain();
@@ -323,14 +337,16 @@ Status LonController::ComputeControlCommand(
   }
   */
 
-  if( std::abs(debug -> path_remain()) < FLAGS_stop_path_remain )
+  if( std::abs(debug -> path_remain()) < FLAGS_stop_path_remain 
+  || debug -> path_remain() < 0 && chassis->gear_location() == canbus::Chassis::GEAR_DRIVE
+  || debug -> path_remain() > 0 && chassis->gear_location() == canbus::Chassis::GEAR_REVERSE)
   {
     speed_cmd = 0;
     debug->set_path_remain(0);
     debug->set_is_full_stop(true);
     esp_pulse_num = 0;
     total_passed_distance_by_esp = 0;
-    ADEBUG << "0.5cm stop" << debug -> path_remain();
+    ADEBUG << "2cm stop" << debug -> path_remain();
   } 
  
   //判断是否到达终点
@@ -391,11 +407,16 @@ Status LonController::ComputeControlCommand(
   ADEBUG << "chassis gear " << chassis->gear_location();
   ADEBUG << "control gear " << cmd->gear_location(); 
   //previous_speed_cmd = speed_cmd;
-  if (!(std::fabs(debug->path_remain()) > 0.65))
+  if (!(std::fabs(debug->path_remain()) > 0.65 
+  && std::fabs(debug -> path_remain()) > FLAGS_stop_path_remain))
   {
     ADEBUG << "driving mode, previous_stop_distance is ava";
     previous_stop_distance = std::abs(debug->path_remain());
     ADEBUG << "path_remain < 0.65 or parking mode, previous_stop_distance is: " << previous_stop_distance;
+  }
+  else 
+  {
+    previous_stop_distance = 0;
   }
 
   //APA接口接收目标速度指令单位为km/h，目标距离指令为cm
@@ -533,6 +554,7 @@ void LonController::ComputeLongitudinalErrors( const TrajectoryAnalyzer *traject
     {
       esp_pulse_num = 0;
       ADEBUG << "前后挡位不相等" << chassis->gear_location();
+      ADEBUG << "前后挡位不相等" << previous_gear;
       total_passed_distance_by_esp = 0;
     }
   //利用esp四个轮速脉冲计算车辆行驶的距离
@@ -547,6 +569,8 @@ void LonController::ComputeLongitudinalErrors( const TrajectoryAnalyzer *traject
     double inc_esp_wheelPulse_rl = 0.0;
     double inc_esp_wheelPulse_rr = 0.0;
     double per_passed_distance_by_esp = 0.0;
+
+    ADEBUG << "车轮滚动半径为：" << wheel_rolling_radius;
 
   //轮速脉冲值最大为255
     if(std::abs(esp_wheelPulse_fl - previous_esp_wheelPulse_fl) > 100)
@@ -587,6 +611,11 @@ void LonController::ComputeLongitudinalErrors( const TrajectoryAnalyzer *traject
 
     double inc_esp_wheelPulse = (inc_esp_wheelPulse_fl + inc_esp_wheelPulse_fr + inc_esp_wheelPulse_rl +
     inc_esp_wheelPulse_rr) / 4;
+    
+    if( inc_esp_wheelPulse > 2)
+    {
+        inc_esp_wheelPulse = 0;
+    }
 
     ADEBUG << "111total_passed_distance_by_esp为：" << total_passed_distance_by_esp;
     per_passed_distance_by_esp = 2 * M_PI * wheel_rolling_radius * inc_esp_wheelPulse / 48;

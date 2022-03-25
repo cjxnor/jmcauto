@@ -68,7 +68,7 @@ DEFINE_bool(enable_persistent_estop, true,
 DEFINE_bool(enable_steering_calibration_compensate,false,"true to compensate steeing calibration") ;
 DEFINE_double(steering_calibration_coeff, 1.0, "the coeff of steering calibration");
 DEFINE_double(max_abs_speed_when_stopped, 0.03, "Stop speed");
-DEFINE_double(stop_path_remain, 0.0050, "Stop path remain");
+DEFINE_double(stop_path_remain, 0.050, "Stop path remain");
 
 
 DEFINE_bool(reverse_heading_control,true, "test vehicle reverse control");
