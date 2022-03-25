@@ -29,10 +29,10 @@ using jmc_auto::common::Status;
 
 PathOptimizer::PathOptimizer(const TaskConfig& config) : Task(config) {}
 
-Status PathOptimizer::Execute(Frame* frame,
+Status PathOptimizer::Execute(Frame* frame,         //被lane_follow_stage.cc/PlanOnReferenceLine()调用
                               ReferenceLineInfo* const reference_line_info) {
   Task::Execute(frame, reference_line_info);
-  auto ret = Process(
+  auto ret = Process(       //调用piecewise_jerk_path_optimizer.cc/Process()
       reference_line_info->speed_data(), reference_line_info->reference_line(),
       frame->PlanningStartPoint(), reference_line_info->path_reusable(),
       reference_line_info->mutable_path_data());

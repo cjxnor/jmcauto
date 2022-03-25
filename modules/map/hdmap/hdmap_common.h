@@ -175,7 +175,7 @@ class LaneInfo {
     return speed_bumps_;
   }
   double total_length() const { return total_length_; }
-  using SampledWidth = std::pair<double, double>;
+  using SampledWidth = std::pair<double, double>;   //first : s, second : width？
   const std::vector<SampledWidth> &sampled_left_width() const {
     return sampled_left_width_;
   }

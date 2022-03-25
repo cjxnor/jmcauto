@@ -149,7 +149,7 @@ inline T Square(const T value) {
  * @return The clamped value.
  */
 template <typename T>
-T Clamp(const T value, T bound1, T bound2) {
+T Clamp(const T value, T bound1, T bound2) {    //限幅？
   if (bound1 > bound2) {
     std::swap(bound1, bound2);
   }

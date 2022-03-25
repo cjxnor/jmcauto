@@ -101,7 +101,7 @@ message Lane {
   optional Id junction_id = 16;
 
   // Association between central point to closest boundary.
-  repeated LaneSampleAssociation left_sample = 17;
+  repeated LaneSampleAssociation left_sample = 17;  //应该是Lane的中心线到Lane边界的距离，有两个点：s=0对应的width，s=Lane.length()对应的width
   repeated LaneSampleAssociation right_sample = 18;
 
   enum LaneDirection {
@@ -112,7 +112,7 @@ message Lane {
   optional LaneDirection direction = 19;
 
   // Association between central point to closest road boundary.
-  repeated LaneSampleAssociation left_road_sample = 20;
+  repeated LaneSampleAssociation left_road_sample = 20;   //应该是Lane的中心线到Road边界的距离，包括了对向车道的宽度，有两个点，s=0对应的road_width，s=Lane.length()对应的road_width
   repeated LaneSampleAssociation right_road_sample = 21;
   repeated Id self_reverse_lane_id = 22;
 

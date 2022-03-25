@@ -29,7 +29,7 @@
 namespace jmc_auto {
 namespace planning {
 
-class FrenetFramePath : public std::vector<common::FrenetFramePoint> {
+class FrenetFramePath : public std::vector<common::FrenetFramePoint> {    //FrenetFramePoint 在 modules/common/proto/pnc_point.proto中
  public:
   FrenetFramePath() = default;
   explicit FrenetFramePath(std::vector<common::FrenetFramePoint> points);

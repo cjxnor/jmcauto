@@ -160,7 +160,7 @@ void LaneInfo::Init() {
 
   sampled_left_width_.clear();
   sampled_right_width_.clear();
-  for (const auto &sample : lane_.left_sample()) {
+  for (const auto &sample : lane_.left_sample()) {  //left sample是Lane的中心线到Lane边界的距离，不包括对向Lane的宽度
     sampled_left_width_.emplace_back(sample.s(), sample.width());
   }
   for (const auto &sample : lane_.right_sample()) {
@@ -196,7 +196,7 @@ void LaneInfo::Init() {
 
   sampled_left_road_width_.clear();
   sampled_right_road_width_.clear();
-  for (const auto &sample : lane_.left_road_sample()) {
+  for (const auto &sample : lane_.left_road_sample()) { //roadwidth包括了对向Lane的宽度
     sampled_left_road_width_.emplace_back(sample.s(), sample.width());
   }
   for (const auto &sample : lane_.right_road_sample()) {
@@ -206,10 +206,10 @@ void LaneInfo::Init() {
   CreateKDTree();
 }
 
-void LaneInfo::GetWidth(const double s, double *left_width,
+void LaneInfo::GetWidth(const double s, double *left_width, //获取Lane的width，不包括对向Lane的宽度
                         double *right_width) const {
   if (left_width != nullptr) {
-    *left_width = GetWidthFromSample(sampled_left_width_, s);
+    *left_width = GetWidthFromSample(sampled_left_width_, s); //根据比例计算Lane的width 
   }
   if (right_width != nullptr) {
     *right_width = GetWidthFromSample(sampled_right_width_, s);
@@ -281,10 +281,10 @@ double LaneInfo::GetEffectiveWidth(const double s) const {
   return 2 * std::min(left_width, right_width);
 }
 
-void LaneInfo::GetRoadWidth(const double s, double *left_width,
+void LaneInfo::GetRoadWidth(const double s, double *left_width, //计算road width, road width包括了对向Lane的宽度
                             double *right_width) const {
   if (left_width != nullptr) {
-    *left_width = GetWidthFromSample(sampled_left_road_width_, s);
+    *left_width = GetWidthFromSample(sampled_left_road_width_, s);//根据比例计算s对应的road width，road width包括了对向Lane的宽度
   }
   if (right_width != nullptr) {
     *right_width = GetWidthFromSample(sampled_right_road_width_, s);
@@ -299,7 +299,7 @@ double LaneInfo::GetRoadWidth(const double s) const {
 }
 
 double LaneInfo::GetWidthFromSample(
-    const std::vector<LaneInfo::SampledWidth> &samples, const double s) const {
+    const std::vector<LaneInfo::SampledWidth> &samples, const double s) const { //using SampledWidth = std::pair<double, double>;
   if (samples.empty()) {
     return 0.0;
   }
@@ -311,14 +311,14 @@ double LaneInfo::GetWidthFromSample(
   }
   int low = 0;
   int high = static_cast<int>(samples.size());
-  while (low + 1 < high) {
+  while (low + 1 < high) {    //二分法查找s的位置
     const int mid = (low + high) / 2;
     if (samples[mid].first <= s) {
       low = mid;
     } else {
       high = mid;
     }
-  }
+  }   //while循环结束后，s在[low,high]之间
   const LaneInfo::SampledWidth &sample1 = samples[low];
   const LaneInfo::SampledWidth &sample2 = samples[high];
   const double ratio = (sample2.first - s) / (sample2.first - sample1.first);

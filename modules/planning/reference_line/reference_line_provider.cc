@@ -806,7 +806,7 @@ AnchorPoint ReferenceLineProvider::GetAnchorPoint(
     anchor.lateral_bound = smoother_config_.max_lateral_boundary_bound(); //0.5
     return anchor;
   }
-  //轨迹点坐标矫正，当道路较宽时，车辆不能一直在中间行驶，要靠右行驶
+  //轨迹点坐标矫正，因为采样点坐标是在道路的中心线上，当道路较宽时，车辆不能一直在中间行驶，要靠右行驶
   const double adc_width =
       VehicleConfigHelper::GetConfig().vehicle_param().width();
   const Vec2d left_vec =
@@ -814,12 +814,12 @@ AnchorPoint ReferenceLineProvider::GetAnchorPoint(
   auto waypoint = ref_point.lane_waypoints().front();
   double left_width = 0.0;    //车道距离左边界距离
   double right_width = 0.0;    //车道距离右边界距离
-  waypoint.lane->GetWidth(waypoint.s, &left_width, &right_width);
+  waypoint.lane->GetWidth(waypoint.s, &left_width, &right_width); //根据s按比例计算Lane的左右width,不包括对向Lane的宽度
   const double kEpislon = 1e-8;
   double effective_width = 0.0;
 
   // shrink width by vehicle width, curb
-  double safe_lane_width = left_width + right_width;  //当前位置车道总宽度
+  double safe_lane_width = left_width + right_width;  //当前位置车道总宽度，不包括对向Lane的宽度
   safe_lane_width -= adc_width;
   bool is_lane_width_safe = true;
 
@@ -854,7 +854,7 @@ AnchorPoint ReferenceLineProvider::GetAnchorPoint(
 
   //  apply buffer if possible
   const double buffered_width =
-      safe_lane_width - 2.0 * smoother_config_.lateral_buffer();
+      safe_lane_width - 2.0 * smoother_config_.lateral_buffer();  //lateral_buffer : 0.2
   safe_lane_width =
       buffered_width < kEpislon ? safe_lane_width : buffered_width;
 
@@ -865,9 +865,9 @@ AnchorPoint ReferenceLineProvider::GetAnchorPoint(
 
   ref_point += left_vec * center_shift;
   anchor.path_point = ref_point.ToPathPoint(s);
-  anchor.lateral_bound = common::math::Clamp(
-      effective_width, smoother_config_.min_lateral_boundary_bound(),
-      smoother_config_.max_lateral_boundary_bound());
+  anchor.lateral_bound = common::math::Clamp(   //在两个bound之间限幅？
+      effective_width, smoother_config_.min_lateral_boundary_bound(), //min_lateral_boundary_bound : 0.1
+      smoother_config_.max_lateral_boundary_bound());   //max_lateral_boundary_bound : 0.5
   return anchor;
 }
 
@@ -875,13 +875,13 @@ void ReferenceLineProvider::GetAnchorPoints(
     const ReferenceLine &reference_line,
     std::vector<AnchorPoint> *anchor_points) const {
   CHECK_NOTNULL(anchor_points);
-  const double interval = smoother_config_.max_constraint_interval(); //5.0
+  const double interval = smoother_config_.max_constraint_interval(); //5.0，采样间隔，即路径累计距离5m采样一个点
   int num_of_anchors =
       std::max(2, static_cast<int>(reference_line.Length() / interval + 0.5));
   std::vector<double> anchor_s;
   common::util::uniform_slice(0.0, reference_line.Length(), num_of_anchors - 1,//将reference line平均分成num - 1份，等间隔采样，每个点距离length/(num - 1)
                               &anchor_s);   //anchor_s记录从0.0到Length()的坐标
-  for (const double s : anchor_s) {
+  for (const double s : anchor_s) { // 根据每个采样点的累计距离s，以及Path的lane_segments_to_next_point_进行平滑插值，得到累积距离为s党的采样点的坐标(x,y)，并进行轨迹点矫正
     AnchorPoint anchor = GetAnchorPoint(reference_line, s);
     anchor_points->emplace_back(anchor);
   }

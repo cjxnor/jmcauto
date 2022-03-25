@@ -40,7 +40,7 @@ PiecewiseJerkPathOptimizer::PiecewiseJerkPathOptimizer(const TaskConfig& config)
   ACHECK(config_.has_piecewise_jerk_path_config());
 }
 
-common::Status PiecewiseJerkPathOptimizer::Process(   //前一个是PATH_BOUNDS_DECIDER
+common::Status PiecewiseJerkPathOptimizer::Process(   //前一个是PATH_BOUNDS_DECIDER, 在path_optimizer.cc/Execute()中被调用
     const SpeedData& speed_data, const ReferenceLine& reference_line,
     const common::TrajectoryPoint& init_point, const bool path_reusable,
     PathData* const final_path_data) {
@@ -118,8 +118,8 @@ common::Status PiecewiseJerkPathOptimizer::Process(   //前一个是PATH_BOUNDS_
 
     const auto& veh_param =
         common::VehicleConfigHelper::GetConfig().vehicle_param();
-    const double lat_acc_bound =
-        std::tan(veh_param.max_steer_angle() / veh_param.steer_ratio()) /   //8.2 / 15.9 / 2.8  steer ratio : 转向比
+    const double lat_acc_bound =      //这里计算的是车辆最大的kappa
+        std::tan(veh_param.max_steer_angle() / veh_param.steer_ratio()) /   //8.2 / 15.9 / 2.8  steer ratio : 转向比, 8.2/15.9是车辆最大转向角（弧度）
         veh_param.wheel_base();   //wheel base : 轴距
     std::vector<std::pair<double, double>> ddl_bounds;
     for (size_t i = 0; i < path_boundary.boundary().size(); ++i) {
@@ -142,7 +142,7 @@ common::Status PiecewiseJerkPathOptimizer::Process(   //前一个是PATH_BOUNDS_
         ADEBUG << "for s[" << static_cast<double>(i) * path_boundary.delta_s()
                << "], l = " << opt_l[i] << ", dl = " << opt_dl[i];
       }
-      auto frenet_frame_path =
+      auto frenet_frame_path =          //返回 FrenetFramePath 类型 class FrenetFramePath : public std::vector<common::FrenetFramePoint>
           ToPiecewiseJerkPath(opt_l, opt_dl, opt_ddl, path_boundary.delta_s(),
                               path_boundary.start_s());
 
@@ -151,7 +151,7 @@ common::Status PiecewiseJerkPathOptimizer::Process(   //前一个是PATH_BOUNDS_
       PathData path_data = *final_path_data;
       path_data.SetReferenceLine(&reference_line);
       path_data.SetFrenetPath(std::move(frenet_frame_path));
-      if (FLAGS_use_front_axe_center_in_path_planning) {
+      if (FLAGS_use_front_axe_center_in_path_planning) {  //use_front_axe_center_in_path_planning : false
         auto discretized_path = DiscretizedPath(
             ConvertPathPointRefFromFrontAxeToRearAxe(path_data));
         path_data = *final_path_data;

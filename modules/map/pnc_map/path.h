@@ -217,7 +217,7 @@ class InterpolatedIndex {
   double offset = 0.0;
 };
 
-class Path {
+class Path {      //Path是车辆在规划路径上的可行驶路径，是以std::vector<common::math::LineSegment2d>segments_和std::vector<MapPathPoint>path_points_的离散行驶存在的
  public:
   Path() = default;
   explicit Path(const std::vector<MapPathPoint>& path_points);

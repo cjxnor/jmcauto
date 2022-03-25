@@ -180,7 +180,7 @@ Status LaneFollowStage::PlanOnReferenceLine(
   auto ret = Status::OK();
   for (auto* optimizer : task_list_) {
     const double start_timestamp = Clock::NowInSeconds();
-    ret = optimizer->Execute(frame, reference_line_info);
+    ret = optimizer->Execute(frame, reference_line_info);   //调用path_optimizer.cc/Execute()
     if (!ret.ok()) {
       AERROR << "Failed to run tasks[" << optimizer->Name()
              << "], Error message: " << ret.error_message();
