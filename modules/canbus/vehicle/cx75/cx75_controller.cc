@@ -695,7 +695,7 @@ namespace jmc_auto
         //     CHECK_RESPONSE_STEER_UNIT_FLAG | CHECK_RESPONSE_SPEED_UNIT_FLAG;
         const int32_t flag =
             CHECK_RESPONSE_APA_UNIT_FLAG | CHECK_RESPONSE_ESPPAM_UNIT_FLAG;
-        if (!CheckResponse(flag, true))
+        /*if (!CheckResponse(flag, true))
         {
           AERROR << "Failed to switch to COMPLETE_AUTO_DRIVE mode.";
           Emergency();
@@ -707,10 +707,10 @@ namespace jmc_auto
           set_driving_mode(Chassis::COMPLETE_AUTO_DRIVE);
           AINFO << "Switch to COMPLETE_AUTO_DRIVE mode ok.";
           return ErrorCode::OK;
-        }
-        // set_driving_mode(Chassis::COMPLETE_AUTO_DRIVE);
-        // AINFO << "Switch to COMPLETE_AUTO_DRIVE mode ok.";
-        // return ErrorCode::OK;
+        }*/
+        set_driving_mode(Chassis::COMPLETE_AUTO_DRIVE);
+        AINFO << "Switch to COMPLETE_AUTO_DRIVE mode ok.";
+        return ErrorCode::OK;
       }
       ErrorCode Cx75Controller::DisableAutoMode()
       {
@@ -1279,7 +1279,7 @@ namespace jmc_auto
           {
             --retry_num;
             std::this_thread::sleep_for(
-                std::chrono::duration<double, std::milli>(20));
+                std::chrono::duration<double, std::milli>(40));
           }
         } while (need_wait && retry_num);
 

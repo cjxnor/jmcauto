@@ -273,13 +273,13 @@ Status LonController::ComputeControlCommand(
       ADEBUG << "enter the 60cm mode";
       GetPassedDistanceByEsp(debug, chassis_);
       ADEBUG << "driving mode, esp passed distance is:" << debug -> passed_distance_by_esp();
-      speed_cmd = 0.4;
+      speed_cmd = 0.2;
 
       if(trajectory_message_ -> decision().main_decision().has_parking() || 
       trajectory_message_ -> decision().main_decision().has_summon())
       {
         ADEBUG << "enter the parking mode";
-        speed_cmd = 0.5;
+        speed_cmd = 0.2;
       }
 
       ADEBUG << "driving mode,the previous_stop_distance is: " << previous_stop_distance;
@@ -623,10 +623,7 @@ void LonController::ComputeLongitudinalErrors( const TrajectoryAnalyzer *traject
     {
         per_passed_distance_by_esp = 0;
     }
-    else 
-    {
-      total_passed_distance_by_esp = total_passed_distance_by_esp + per_passed_distance_by_esp;  //单位为m
-    } 
+    total_passed_distance_by_esp = total_passed_distance_by_esp + per_passed_distance_by_esp;  //单位为m
 
     if (esp_pulse_num > 1){
       esp_pulse_num = 1;

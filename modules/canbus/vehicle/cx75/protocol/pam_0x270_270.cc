@@ -60,7 +60,7 @@ void Pam0x270270::Reset() {
   //pam_cmdepssts_ = Pam_0x270_270::PAM_CMDEPSSTS_CONTROL_EPS_REQUEST;
   pam_cmdepssts_ = Pam_0x270_270::PAM_CMDEPSSTS_NO_REQUEST;
   pam_sts_ = Pam_0x270_270::PAM_STS_OFF;
-  pam_brakemodests_ = Pam_0x270_270::PAM_BRAKEMODESTS_MANEUVERFINISHED;
+  pam_brakemodests_ = Pam_0x270_270::PAM_BRAKEMODESTS_INIT;
   //pam_brakemodests_ = Pam_0x270_270::PAM_BRAKEMODESTS_MANEUVERFINISHED;
   pam_failurebrakemode_ = Pam_0x270_270::PAM_FAILUREBRAKEMODE_IDLE_NO_BRAKING;
   pam_esp_speed_target_ = 0;
