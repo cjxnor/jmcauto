@@ -51,7 +51,7 @@ namespace hdmap {
  * routing (can_exit_). This class contains the original data that can be used
  * to generate hdmap::Path
  **/
-class RouteSegments : public std::vector<LaneSegment> {
+class RouteSegments : public std::vector<LaneSegment> {     //对应于passage结构
  public:
   /**
    * The default constructor.
@@ -68,7 +68,7 @@ class RouteSegments : public std::vector<LaneSegment> {
    * If the vehicle need to change to right lane according to routing, then
    * change_lane_type_ = routing::RIGHT;
    */
-  routing::ChangeLaneType NextAction() const;
+  routing::ChangeLaneType NextAction() const;     //车辆接下来采取的动作，直行，左变道或右变道
   void SetNextAction(routing::ChangeLaneType action);
 
   /**
@@ -89,7 +89,7 @@ class RouteSegments : public std::vector<LaneSegment> {
    * Whether the passage region that generate this route segment can lead to
    * another passage region in route.
    */
-  bool CanExit() const;
+  bool CanExit() const;     //表示当前passage能否接续到routing结果的另一条passage上
   void SetCanExit(bool can_exit);
 
   /**
@@ -145,12 +145,12 @@ class RouteSegments : public std::vector<LaneSegment> {
 
   bool GetWaypoint(const double s, LaneWaypoint *waypoint) const;
 
-  bool Stitch(const RouteSegments &other);
+  bool Stitch(const RouteSegments &other);    //缝合另一个RouteSegments，去除两个RouteSegments重合的部分，然后连起来
 
   bool Shrink(const common::math::Vec2d &point, const double look_backward,
               const double look_forward);
 
-  bool Shrink(const double s, const double look_backward,
+  bool Shrink(const double s, const double look_backward,   //缩短到指定范围
               const double look_forward);
 
   bool Shrink(const double s, const LaneWaypoint &waypoint,
@@ -159,7 +159,7 @@ class RouteSegments : public std::vector<LaneSegment> {
   bool IsOnSegment() const;
   void SetIsOnSegment(bool on_segment);
 
-  bool IsNeighborSegment() const;
+  bool IsNeighborSegment() const;       //当前RouteSegments是否是车辆的临近RouteSegments
   void SetIsNeighborSegment(bool is_neighbor);
 
   void SetId(const std::string &id);

@@ -127,7 +127,7 @@ Status OnLanePlanning::Init(const PlanningConfig& config) {
   return planner_->Init(config_);//PublicRoadPlanner()::Init()
 }
 
-Status OnLanePlanning::InitFrame(const uint32_t sequence_num,
+Status OnLanePlanning::InitFrame(const uint32_t sequence_num,       //每个planning循环开始时，都会创建和初始化一个新的Frame，Frame初始化时会创建ReferenceLineInfo，在Frame::Init()中创建
                                  const TrajectoryPoint& planning_start_point,
                                  const VehicleState& vehicle_state) {
   frame_.reset(new Frame(sequence_num, local_view_, planning_start_point, //unique_ptr<Frame> frame_
@@ -708,6 +708,11 @@ Status OnLanePlanning::Plan(
 
   auto status = planner_->Plan(stitching_trajectory.back(), frame_.get(), //PublicRoadPlanner()::Plan()，传入的是planning_start_point
                                ptr_trajectory_pb);
+  //1.planner_->Plan()是执行每个Planner的主题算法逻辑
+  //2.在有多个ReferenceLineInfo的情况下，选取最合适的一条
+  //3.记录ReferenceLineInfo包含的lane id
+  //4.将轨迹的数据格式转换成PublishableTrajectory类型并记录到last_publishable_trajectory_中
+  //5.导出成最终格式：ADCTrajectory.
 
   ptr_debug->mutable_planning_data()->set_front_clear_distance(
       EgoInfo::Instance()->front_clear_distance());

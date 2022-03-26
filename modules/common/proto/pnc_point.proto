@@ -53,18 +53,18 @@ message Path {
   repeated PathPoint path_point = 2;
 }
 
-message TrajectoryPoint {
+message TrajectoryPoint {   //TrajectoryPoint仅仅是一个点，一条轨迹有很多点组成，因此，描述轨迹的类DiscretizedTrajectory继承自vector<TrajectoryPoint>，在modules/planning/common/trajectory中
   // path point
-  optional PathPoint path_point = 1;
-  // linear velocity
+  optional PathPoint path_point = 1;    //描述一个点的位置，曲率，朝向，所属车道等信息
+  // linear velocity  车辆速度
   optional double v = 2;  // in [m/s]
-  // linear acceleration
+  // linear acceleration  车辆加速度
   optional double a = 3;
-  // relative time from beginning of the trajectory
+  // relative time from beginning of the trajectory 描述车辆到达该点的相对时间，以轨迹的开始为起点
   optional double relative_time = 4;
-  // longitudinal jerk
+  // longitudinal jerk  加速度的导数jerk
   optional double da = 5;
-  // The angle between vehicle front wheel and vehicle longitudinal axis
+  // The angle between vehicle front wheel and vehicle longitudinal axis  车辆的前轮方向
   optional double steer = 6;
 
   // Gaussian probability information

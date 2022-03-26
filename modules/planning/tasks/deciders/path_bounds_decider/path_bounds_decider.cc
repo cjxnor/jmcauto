@@ -91,7 +91,7 @@ Status PathBoundsDecider::Process(
     fallback_path_bound_pair.emplace_back(std::get<1>(fallback_path_bound[i]),
                                           std::get<2>(fallback_path_bound[i]));
   }
-  candidate_path_boundaries.emplace_back(std::get<0>(fallback_path_bound[0]),
+  candidate_path_boundaries.emplace_back(std::get<0>(fallback_path_bound[0]),   //对应PathBoundary构造函数的三个参数(start_s, delta_s, std::vector<std::pair<double, double>> path_boundary)
                                          kPathBoundsDeciderResolution,  //kPathBoundsDeciderResolution = 0.5
                                          fallback_path_bound_pair);
   candidate_path_boundaries.back().set_label("fallback");
@@ -283,7 +283,7 @@ void PathBoundsDecider::InitPathBoundsDecider(
   // Initialize some private variables.
   // ADC s/l info.
   auto adc_sl_info = reference_line.ToFrenetFrame(planning_start_point);  //返回std::pair<std::array<double, 3>, std::array<double, 3>>
-  adc_frenet_s_ = adc_sl_info.first[0];   //start_point的s
+  adc_frenet_s_ = adc_sl_info.first[0];   //start_point的s，相对于谁的s？
   adc_frenet_l_ = adc_sl_info.second[0];
   adc_frenet_sd_ = adc_sl_info.first[1];  //s的导数？
   adc_frenet_ld_ = adc_sl_info.second[1] * adc_frenet_sd_;
@@ -905,7 +905,7 @@ bool PathBoundsDecider::InitPathBoundary(
 
   // Starting from ADC's current position, increment until the horizon, and
   // set lateral bounds to be infinite at every spot.
-  for (double curr_s = adc_frenet_s_;   //adc_frenet_s_ : 车辆当前点的s
+  for (double curr_s = adc_frenet_s_;   //adc_frenet_s_ : 车辆当前点的s，将车辆当前点进行frenet坐标变换后得到的s
        curr_s < std::fmin(adc_frenet_s_ +
                               std::fmax(kPathBoundsDeciderHorizon,  //constexpr double kPathBoundsDeciderHorizon = 100.0;
                                         reference_line_info.GetCruiseSpeed() *    //default_cruise_speed : 5.0
@@ -1110,7 +1110,7 @@ bool PathBoundsDecider::GetBoundaryFromADC(
 // TODO(jiacheng): this function is to be retired soon.
 bool PathBoundsDecider::GetBoundaryFromLanesAndADC(
     const ReferenceLineInfo& reference_line_info,
-    const LaneBorrowInfo& lane_borrow_info, double ADC_buffer,  //ADC_buffer : 0.1
+    const LaneBorrowInfo& lane_borrow_info, double ADC_buffer,  //lane_borrow_info : LEFT_BORROW ADC_buffer : 0.1
     PathBound* const path_bound, std::string* const borrow_lane_type) { //using PathBound = std::vector<PathBoundPoint>
   // Sanity checks.
   CHECK_NOTNULL(path_bound);
@@ -1119,7 +1119,7 @@ bool PathBoundsDecider::GetBoundaryFromLanesAndADC(
 
   // Go through every point, update the boundary based on lane info and
   // ADC's position.
-  double past_lane_left_width = adc_lane_width_ / 2.0;
+  double past_lane_left_width = adc_lane_width_ / 2.0;    //adc_lane_width_ = lane_left_width + lane_right_width;
   double past_lane_right_width = adc_lane_width_ / 2.0;
   int path_blocked_idx = -1;
   bool borrowing_reverse_lane = false;

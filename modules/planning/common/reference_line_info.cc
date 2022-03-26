@@ -508,9 +508,13 @@ const RSSInfo& ReferenceLineInfo::rss_info() const { return rss_info_; }
 
 RSSInfo* ReferenceLineInfo::mutable_rss_info() { return &rss_info_; }
 
-bool ReferenceLineInfo::CombinePathAndSpeedProfile(
+bool ReferenceLineInfo::CombinePathAndSpeedProfile(   //路径和速度分开优化，记录在PathData和SpeedData中，在这里进行组合
     const double relative_time, const double start_s,
     DiscretizedTrajectory* ptr_discretized_trajectory) {
+//1.根据speed_data_中记录的总时间和间隔以确定需要在轨迹中添加多少个点
+//2.根据path_data_中的数据获取相应的点以确定轨迹点的位置
+//3.创建一个轨迹点TrajectoryPoint并设置位置和速度，加速和相对时间等信息
+//4.在轨迹中添加一个轨迹点
   ACHECK(ptr_discretized_trajectory != nullptr);
   // use varied resolution to reduce data load but also provide enough data
   // point for control module

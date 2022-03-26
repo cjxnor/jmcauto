@@ -58,7 +58,7 @@ namespace planning {
  * @brief The class of ReferenceLineProvider.
  *        It provides smoothed reference line to planning.
  */
-class ReferenceLineProvider {
+class ReferenceLineProvider {       //每一次planning计算循环，都会调用ReferenceLineProvider来生成ReferenceLine，在车辆行驶过程中，会不停的根据车的位置对ReferenceLine进行长度延伸
  public:
   ReferenceLineProvider() = default;
   explicit ReferenceLineProvider(

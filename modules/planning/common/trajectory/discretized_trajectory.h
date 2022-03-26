@@ -31,7 +31,7 @@
 namespace jmc_auto {
 namespace planning {
 
-class DiscretizedTrajectory : public std::vector<common::TrajectoryPoint> {
+class DiscretizedTrajectory : public std::vector<common::TrajectoryPoint> {   //用于描述一条轨迹，DiscretizedTrajectory还有一个子类publishable_trajectory
  public:
   DiscretizedTrajectory() = default;
 

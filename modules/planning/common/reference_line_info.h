@@ -52,7 +52,12 @@ namespace planning {
  * @class ReferenceLineInfo
  * @brief ReferenceLineInfo holds all data for one reference line.
  */
-class ReferenceLineInfo {
+class ReferenceLineInfo {       //ReferenceLine主要是静态数据（路径点和限速）的存储，而ReferenceLineInfo中包含动态信息（障碍物）等更多逻辑
+                            //主要有两个地方会操作ReferenceLineInfo，1.modules/planning/traffic_rules，不同的Rule会向其中添加不同的数据，如：障碍物，红绿灯等
+                            //2.modules/planning/tasks
+                            //对于ReferenceLinInfo的操作，主要是修改该类的三个字段：1)PathDate path_data_ 包含了路径相关数据，逻辑实现位于modules/planning/common/path中
+                            //2)SpeedData speed_data_ 包含了速度相关信息，逻辑实现位于modules/planning/common/speed，路径和速度最终结合起来，生成行车轨迹
+                            //3)PathDecision path_decision_ 包含了障碍物的决策信息
  public:
   enum class LaneType { LeftForward, LeftReverse, RightForward, RightReverse };
   ReferenceLineInfo() = default;
@@ -116,9 +121,9 @@ class ReferenceLineInfo {
   LatencyStats* mutable_latency_stats() { return &latency_stats_; }
   const LatencyStats& latency_stats() const { return latency_stats_; }
 
-  const PathData& path_data() const;
+  const PathData& path_data() const;            //包含了路径相关数据，逻辑实现位于modules/planning/common/path中
   const PathData& fallback_path_data() const;
-  const SpeedData& speed_data() const;
+  const SpeedData& speed_data() const;          //包含了速度相关信息，逻辑实现位于modules/planning/common/speed，路径和速度最终结合起来，生成行车轨迹
   PathData* mutable_path_data();
   PathData* mutable_fallback_path_data();
   SpeedData* mutable_speed_data();
@@ -126,7 +131,7 @@ class ReferenceLineInfo {
   const RSSInfo& rss_info() const;
   RSSInfo* mutable_rss_info();
   // aggregate final result together by some configuration
-  bool CombinePathAndSpeedProfile(
+  bool CombinePathAndSpeedProfile(    //路径和速度分开优化，记录在PathData和SpeedData中，在这里进行组合
       const double relative_time, const double start_s,
       DiscretizedTrajectory* discretized_trajectory);
 
@@ -283,7 +288,7 @@ class ReferenceLineInfo {
 
   bool is_drivable_ = true;
 
-  PathDecision path_decision_;
+  PathDecision path_decision_;          //包含了障碍物的决策信息，障碍物在planning模块中通过apollo::planning::Obstacle描述，modules/planning/common/obstacle.h
 
   Obstacle* blocking_obstacle_;
 

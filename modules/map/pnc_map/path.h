@@ -150,8 +150,8 @@ class MapPathPoint : public common::math::Vec2d {
   std::string DebugString() const;
 
  protected:
-  double heading_ = 0.0;
-  std::vector<LaneWaypoint> lane_waypoints_;    //LaneWayPoint在上面有定义
+  double heading_ = 0.0;      //描述点的朝向
+  std::vector<LaneWaypoint> lane_waypoints_;    //LaneWayPoint在上面有定义，描述路径上的点，有些LaneSegment可能存在重合的部分，所以地图上的一个点可能同时属于多个LaneSegment
 };
 
 class Path;

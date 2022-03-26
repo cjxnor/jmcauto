@@ -27,6 +27,7 @@
 namespace jmc_auto {
 namespace planning {
 
+//PublishableTrajectory相较DiscretizedTrajectory，主要提供了PublishableTrajectory()方法，是将planning模块中的轨迹数据导出为可发布的状态
 class PublishableTrajectory : public DiscretizedTrajectory {
  public:
   PublishableTrajectory() = default;
@@ -36,7 +37,7 @@ class PublishableTrajectory : public DiscretizedTrajectory {
   /**
    * Create a publishable trajectory based on a trajectory protobuf
    */
-  explicit PublishableTrajectory(const ADCTrajectory& trajectory_pb);
+  explicit PublishableTrajectory(const ADCTrajectory& trajectory_pb); //ADCtrajectory是planning模块最终向外发送的数据结构，定义在modules/planning/proto/planning.proto中
 
   double header_time() const;
 

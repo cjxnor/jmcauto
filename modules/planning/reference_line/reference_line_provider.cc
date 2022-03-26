@@ -553,7 +553,9 @@ bool ReferenceLineProvider::CreateRouteSegments(
     std::list<hdmap::RouteSegments> *segments) {
   {
     std::lock_guard<std::mutex> lock(pnc_map_mutex_);
-    if (!pnc_map_->GetRouteSegments(vehicle_state, segments)) { //RouteSegments继承自vector<LaneSegment>
+    //RouteSegments继承自vector<LaneSegment>，获取车辆当前位置周边的RouteSegment，如果routing结果需要变道，则segments会是多个，否则是一个（直行情况），
+    //再根据segment生成ReferenceLine，两者数量是对应的，并且，ReferenceLine将从RouteSegment里获取到道路点的信息
+    if (!pnc_map_->GetRouteSegments(vehicle_state, segments)) {
       AERROR << "Failed to extract segments from routing";
       return false;
     }
@@ -941,7 +943,7 @@ bool ReferenceLineProvider::SmoothPrefixedReferenceLine(
   return true;
 }
 
-bool ReferenceLineProvider::SmoothReferenceLine(
+bool ReferenceLineProvider::SmoothReferenceLine(  //原始的由RouteSegments生成的ReferenceLine不是平滑的
     const ReferenceLine &raw_reference_line, ReferenceLine *reference_line) {
   if (!FLAGS_enable_smooth_reference_line) {
     *reference_line = raw_reference_line;

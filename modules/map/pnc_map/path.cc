@@ -369,13 +369,13 @@ void Path::InitPoints() {
   unit_directions_.clear();
   unit_directions_.reserve(num_points_);
   double s = 0.0;
-  for (int i = 0; i < num_points_; ++i) {
+  for (int i = 0; i < num_points_; ++i) {   //计算ReferencePoint的heading
     accumulated_s_.push_back(s);
     Vec2d heading;
     if (i + 1 >= num_points_) {
-      heading = path_points_[i] - path_points_[i - 1];
+      heading = path_points_[i] - path_points_[i - 1];    //std::vector<MapPathPoint> path_points_; 相减也是一个向量
     } else {
-      segments_.emplace_back(path_points_[i], path_points_[i + 1]);
+      segments_.emplace_back(path_points_[i], path_points_[i + 1]);   ////std::vector<common::math::LineSegment2d> segments_;
       heading = path_points_[i + 1] - path_points_[i];
       // TODO(lianglia_jmc_auto):
       // use heading.length when all adjacent lanes are guarantee to be

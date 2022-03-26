@@ -28,7 +28,7 @@ namespace planning {
 
 class PathBoundary {
  public:
-  PathBoundary(const double start_s, const double delta_s,  //delta_s在path_bounds_decider.cc/Process()中设置, 0.5
+  PathBoundary(const double start_s, const double delta_s,  //start_s, delta_s在path_bounds_decider.cc/Process()中设置, 0.5
                std::vector<std::pair<double, double>> path_boundary);
 
   virtual ~PathBoundary() = default;
@@ -47,7 +47,7 @@ class PathBoundary {
   const std::string& blocking_obstacle_id() const;
 
  private:
-  double start_s_ = 0.0;
+  double start_s_ = 0.0;  //start_s在PathBoundsDecider::Process()中被设置
   double delta_s_ = 0.0;
   std::vector<std::pair<double, double>> boundary_;
   std::string label_ = "regular";

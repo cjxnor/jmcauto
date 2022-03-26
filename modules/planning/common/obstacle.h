@@ -58,7 +58,8 @@ namespace planning {
  * Ignore decision belongs to both lateral decision and longitudinal decision,
  * and it has the lowest priority.
  */
-class Obstacle {
+//预测模块对同一个障碍物可能会有多个轨迹，此时在Planning模块中，会有多个apollo::planning::Obstacle对象分别对应每一个轨迹
+class Obstacle {              //障碍物分为横向障碍物和纵向障碍物（见上），横向障碍物会导致车辆的nudge行为，纵向障碍物导致车辆车辆出现stop > yield >= follow > overtake > ignore
  public:
   Obstacle() = default;
   Obstacle(const std::string& id,

@@ -30,7 +30,7 @@
 namespace jmc_auto {
 namespace planning {
 
-class ReferencePoint : public hdmap::MapPathPoint {
+class ReferencePoint : public hdmap::MapPathPoint {     //ReferencePoint描述参考线中的点
  public:
   ReferencePoint() = default;
 
@@ -47,8 +47,8 @@ class ReferencePoint : public hdmap::MapPathPoint {
   static void RemoveDuplicates(std::vector<ReferencePoint>* points);
 
  private:
-  double kappa_ = 0.0;
-  double dkappa_ = 0.0;
+  double kappa_ = 0.0;    //描述曲线的曲率，地图中的数据(base_map.txt)只记录xy坐标，并没有heading,kappa等数据，这些数据都是计算出来的，heading的计算在path.cc/InitPoints()中
+  double dkappa_ = 0.0;   //描述曲率的导数
 };
 
 }  // namespace planning

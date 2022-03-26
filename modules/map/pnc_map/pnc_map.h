@@ -62,7 +62,7 @@ class PncMap {
 
   const routing::RoutingResponse &routing_response() const;
 
-  static bool CreatePathFromLaneSegments(const RouteSegments &segments,
+  static bool CreatePathFromLaneSegments(const RouteSegments &segments,   //RouteSegments对应于passage结构
                                          Path *const path);
 
   bool GetRouteSegments(const common::VehicleState &vehicle_state,

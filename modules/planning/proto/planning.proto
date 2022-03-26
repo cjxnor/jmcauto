@@ -59,7 +59,7 @@ message RSSInfo {
   optional double acc_lat_right_range_maximum = 9;
 }
 
-// next id: 24
+// next id: 24  轨迹不同于路径，轨迹不仅包括了行驶路线，还包括每时刻车辆的速度、加速度、方向转向灯信息
 message ADCTrajectory {
   optional jmc_auto.common.Header header = 1;
 
@@ -67,7 +67,7 @@ message ADCTrajectory {
   optional double total_path_time = 3;    // in seconds
 
   // path data + speed data
-  repeated jmc_auto.common.TrajectoryPoint trajectory_point = 12;
+  repeated jmc_auto.common.TrajectoryPoint trajectory_point = 12;   //轨迹中的点通过TrajectorPoint来描述，在modules/common/proto/pnc_point.proto中
 
   optional EStop estop = 6;
 

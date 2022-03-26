@@ -485,7 +485,7 @@ bool ReferenceLine::GetOffsetToMap(const double s, double* l_offset) const {    
   if (ref_point.lane_waypoints().empty()) {
     return false;
   }
-  *l_offset = ref_point.lane_waypoints().front().l; //ref_point的lane_waypoints不知道是不是来源于routing，routing的LaneWaypoint没有l信息，
+  *l_offset = ref_point.lane_waypoints().front().l; //ref_point的lane_waypoints定义在reference_point.h中
   return true;
 }
 
