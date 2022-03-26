@@ -52,7 +52,7 @@ using jmc_auto::hdmap::InterpolatedIndex;
 ReferenceLine::ReferenceLine(       //应该是在referenceline_provider.cc中被调用
     const std::vector<ReferencePoint>& reference_points)
     : reference_points_(reference_points),
-      map_path_(std::move(std::vector<hdmap::MapPathPoint>(
+      map_path_(std::move(std::vector<hdmap::MapPathPoint>(   //class MapPathPoint : public common::math::Vec2d, hdmap::Path map_path_
           reference_points.begin(), reference_points.end()))) {
   CHECK_EQ(map_path_.num_points(), reference_points_.size());
 }
@@ -214,7 +214,7 @@ common::FrenetFramePoint ReferenceLine::GetFrenetPoint(
 }
 
 std::pair<std::array<double, 3>, std::array<double, 3>>
-ReferenceLine::ToFrenetFrame(const common::TrajectoryPoint& traj_point) const {
+ReferenceLine::ToFrenetFrame(const common::TrajectoryPoint& traj_point) const {   //
   ACHECK(!reference_points_.empty());
 
   common::SLPoint sl_point;

@@ -44,7 +44,7 @@ class CartesianFrenetConverter {
   CartesianFrenetConverter() = delete;
   /**
    * Convert a vehicle state in Cartesian frame to Frenet frame.
-   * Decouple a 2d movement to two independent 1d movement w.r.t. reference
+   * Decouple a 2d movement to two independent 1d movement w.r.t. reference     w.r.t : with respect to?
    * line.
    * The lateral movement is a function of longitudinal accumulated distance s
    * to achieve better satisfaction of nonholonomic constraints.
