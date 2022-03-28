@@ -268,6 +268,16 @@ Status LonController::ComputeControlCommand(
 //  !trajectory_message_ -> decision().main_decision().has_summon())
 //  {
 //    ADEBUG << "enter the driving mode";
+    GetPassedDistanceByEsp(debug, chassis_);
+
+    if (trajectory_message_ -> decision().main_decision().has_summon()
+    && std::abs(previous_stop_distance - debug -> path_remain()) > 0.3
+    && debug -> path_remain() < FLAGS_stop_path_remain)
+    {
+      debug -> set_path_remain(0.40);
+      previous_stop_distance = 0.41;
+    }
+    
     if ( std::fabs(debug -> path_remain()) < 0.6)
     {
       ADEBUG << "enter the 60cm mode";
@@ -311,10 +321,10 @@ Status LonController::ComputeControlCommand(
       ADEBUG << "The maintain remain_path is: " << debug -> path_remain();
 //      }
     }
-    else
-    {
-      total_passed_distance_by_esp = 0;
-    }
+//    else
+//    {
+//      total_passed_distance_by_esp = 0;
+//    }
 //  }
 
   //泊车刹车逻辑改变，泊车采用固定速度，行车距离用ESP轮速脉冲传感器计算
@@ -406,9 +416,11 @@ Status LonController::ComputeControlCommand(
   ADEBUG << "planning gear " << trajectory_message_->gear();
   ADEBUG << "chassis gear " << chassis->gear_location();
   ADEBUG << "control gear " << cmd->gear_location(); 
+
   //previous_speed_cmd = speed_cmd;
+  //防止短距召出时刹车
   if (!(std::fabs(debug->path_remain()) > 0.65 
-  && std::fabs(debug -> path_remain()) > FLAGS_stop_path_remain))
+  && std::fabs(debug -> path_remain()) > FLAGS_stop_path_remain) || trajectory_message_ -> decision().main_decision().has_summon())
   {
     ADEBUG << "driving mode, previous_stop_distance is ava";
     previous_stop_distance = std::abs(debug->path_remain());
@@ -553,8 +565,8 @@ void LonController::ComputeLongitudinalErrors( const TrajectoryAnalyzer *traject
     if((chassis->gear_location() != previous_gear))
     {
       esp_pulse_num = 0;
-      ADEBUG << "前后挡位不相等" << chassis->gear_location();
-      ADEBUG << "前后挡位不相等" << previous_gear;
+      ADEBUG << "前后挡位不相等，上一帧挡位：" << previous_gear;
+      ADEBUG << "前后挡位不相等，当前挡位：" << chassis->gear_location();
       total_passed_distance_by_esp = 0;
     }
   //利用esp四个轮速脉冲计算车辆行驶的距离
@@ -613,38 +625,36 @@ void LonController::ComputeLongitudinalErrors( const TrajectoryAnalyzer *traject
     inc_esp_wheelPulse_rr) / 4;
     
     if( inc_esp_wheelPulse > 2)
-    {
-        inc_esp_wheelPulse = 0;
+    {   
+      ADEBUG << "esp_pulse_num is: " << esp_pulse_num;
+      ADEBUG << "previous_esp_wheelPulse_fl脉冲值为：" << previous_esp_wheelPulse_fl;
+      ADEBUG << "previous_esp_wheelPulse_fr脉冲值为：" << previous_esp_wheelPulse_fr;
+      ADEBUG << "previous_esp_wheelPulse_rl脉冲值为：" << previous_esp_wheelPulse_rl;
+      ADEBUG << "previous_esp_wheelPulse_rr脉冲值为：" << previous_esp_wheelPulse_rr;
+      ADEBUG << "esp_wheelPulse_fl脉冲值为：" << esp_wheelPulse_fl;
+      ADEBUG << "esp_wheelPulse_fr脉冲值为：" << esp_wheelPulse_fr;
+      ADEBUG << "esp_wheelPulse_rl脉冲值为：" << esp_wheelPulse_rl;
+      ADEBUG << "esp_wheelPulse_rr脉冲值为：" << esp_wheelPulse_rr;
+      ADEBUG << " inc_esp_wheelPulse > 2,is :" <<  inc_esp_wheelPulse;
+      inc_esp_wheelPulse = 0;
     }
 
-    ADEBUG << "111total_passed_distance_by_esp为：" << total_passed_distance_by_esp;
     per_passed_distance_by_esp = 2 * M_PI * wheel_rolling_radius * inc_esp_wheelPulse / 48;
+    
     if (esp_pulse_num == 0)
     {
         per_passed_distance_by_esp = 0;
     }
-    else 
-    {
-      total_passed_distance_by_esp = total_passed_distance_by_esp + per_passed_distance_by_esp;  //单位为m
-    } 
 
+    total_passed_distance_by_esp = total_passed_distance_by_esp + per_passed_distance_by_esp;  //单位为m
+
+    ADEBUG << "111total_passed_distance_by_esp为：" << total_passed_distance_by_esp;
+    
     if (esp_pulse_num > 1){
       esp_pulse_num = 1;
     }
     debug -> set_passed_distance_by_esp(per_passed_distance_by_esp);
     
-
-    /*
-    ADEBUG << "esp_pulse_num is: " << esp_pulse_num;
-    ADEBUG << "previous_esp_wheelPulse_fl脉冲值为：" << previous_esp_wheelPulse_fl;
-    ADEBUG << "previous_esp_wheelPulse_fr脉冲值为：" << previous_esp_wheelPulse_fr;
-    ADEBUG << "previous_esp_wheelPulse_rl脉冲值为：" << previous_esp_wheelPulse_rl;
-    ADEBUG << "previous_esp_wheelPulse_rr脉冲值为：" << previous_esp_wheelPulse_rr;
-    ADEBUG << "esp_wheelPulse_fl脉冲值为：" << esp_wheelPulse_fl;
-    ADEBUG << "esp_wheelPulse_fr脉冲值为：" << esp_wheelPulse_fr;
-    ADEBUG << "esp_wheelPulse_rl脉冲值为：" << esp_wheelPulse_rl;
-    ADEBUG << "esp_wheelPulse_rr脉冲值为：" << esp_wheelPulse_rr;
-    */
 
     previous_esp_wheelPulse_fl = esp_wheelPulse_fl;
     previous_esp_wheelPulse_fr = esp_wheelPulse_fr;
@@ -661,7 +671,6 @@ void LonController::ComputeLongitudinalErrors( const TrajectoryAnalyzer *traject
     previous_gear = chassis->gear_location();
     esp_pulse_num ++;
     ADEBUG << "esp_pulse_num is:" << esp_pulse_num;
-
   }
 
 }  // namespace control
