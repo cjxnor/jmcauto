@@ -268,7 +268,7 @@ Status LonController::ComputeControlCommand(
 //  !trajectory_message_ -> decision().main_decision().has_summon())
 //  {
 //    ADEBUG << "enter the driving mode";
-    if ( std::fabs(debug -> path_remain()) < 0.6)
+    if ( std::fabs(debug -> path_remain()) < 0.8)
     {
       ADEBUG << "enter the 60cm mode";
       GetPassedDistanceByEsp(debug, chassis_);
@@ -368,7 +368,7 @@ Status LonController::ComputeControlCommand(
 
   if (!debug->is_full_stop())
   {
-    speed_cmd = common::math::Clamp(speed_cmd,0.25,2.5);
+    speed_cmd = common::math::Clamp(speed_cmd,0.2,2.5);
   }
  /* if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE && (!debug->is_full_stop())) {
     if(chassis->speed_mps() == 0)
@@ -407,7 +407,7 @@ Status LonController::ComputeControlCommand(
   ADEBUG << "chassis gear " << chassis->gear_location();
   ADEBUG << "control gear " << cmd->gear_location(); 
   //previous_speed_cmd = speed_cmd;
-  if (!(std::fabs(debug->path_remain()) > 0.65 
+  if (!(std::fabs(debug->path_remain()) > 0.85 
   && std::fabs(debug -> path_remain()) > FLAGS_stop_path_remain))
   {
     ADEBUG << "driving mode, previous_stop_distance is ava";
