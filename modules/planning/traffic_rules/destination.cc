@@ -449,7 +449,7 @@ int Destination::MakeDecisions(Frame* frame,
       }
 
 //      ADEBUG << "remain:" << distance << " " << adc_speed;
-      if(adc_speed < 0.01 && distance < 6){
+      if(adc_speed < 0.01 && distance < 6 && std::abs(dest_sl.l()) < 7){
          if((frame->local_view().pad_msg->appmode() == control::SUMMON_INPARKING || 
              frame->local_view().pad_msg->appmode() == control::SUMMON)){
            ADEBUG << "SUMMON SUCCEED";
