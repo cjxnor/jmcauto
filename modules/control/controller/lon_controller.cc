@@ -278,10 +278,10 @@ Status LonController::ComputeControlCommand(
       previous_stop_distance = 0.41;
     }
     
+
     if ( std::fabs(debug -> path_remain()) < 0.6)
     {
       ADEBUG << "enter the 60cm mode";
-      GetPassedDistanceByEsp(debug, chassis_);
       ADEBUG << "driving mode, esp passed distance is:" << debug -> passed_distance_by_esp();
       speed_cmd = 0.4;
 
