@@ -256,6 +256,7 @@ Status LonController::ComputeControlCommand(
 
   debug->set_is_full_stop(false);
   GetPathRemain(debug);
+  GetPassedDistanceByEsp(debug, chassis_);
   ADEBUG << "path remain " << debug->path_remain() ;
   ADEBUG << "preview speed "<< debug->preview_speed_reference();
   ADEBUG << "speed_reference " << debug->speed_reference();
@@ -268,10 +269,10 @@ Status LonController::ComputeControlCommand(
 //  !trajectory_message_ -> decision().main_decision().has_summon())
 //  {
 //    ADEBUG << "enter the driving mode";
+
     if ( std::fabs(debug -> path_remain()) < 0.6)
     {
       ADEBUG << "enter the 60cm mode";
-      GetPassedDistanceByEsp(debug, chassis_);
       ADEBUG << "driving mode, esp passed distance is:" << debug -> passed_distance_by_esp();
       speed_cmd = 0.4;
 
