@@ -219,8 +219,8 @@ class LatController : public Controller {
   std::unique_ptr<Interpolation1D> heading_err_interpolation_;
 
   // MeanFilter heading_rate_filter_;
-  common::MeanFilter lateral_error_filter_;
-  common::MeanFilter mean_filter;
+  common::MeanFilter curvature_mean_filter_;
+  common::MeanFilter steering_mean_filter_;
 
   // for logging purpose
   //std::ofstream steer_log_file_;
