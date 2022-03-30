@@ -431,7 +431,7 @@ bool PncMap::PassageToSegments(routing::Passage passage,
       AERROR << "Failed to find lane : " << lane.id();
       return false;
     }
-    segments->emplace_back(lane_ptr, std::max(0.0, lane.start_s()),
+    segments->emplace_back(lane_ptr, std::max(0.0, lane.start_s()),   //保存了lane id, start_s, end_s
                            std::min(lane_ptr->total_length(), lane.end_s()));
   }
   return !segments->empty();
@@ -529,9 +529,9 @@ bool PncMap::GetRouteSegments(const VehicleState &vehicle_state,  //在reference
   // raw filter to find all neighboring passages
   auto drive_passages = GetNeighborPassages(road, passage_index);//查询车辆相邻可驶入的passage
   for (const int index : drive_passages) {
-    const auto &passage = road.passage(index);
-    RouteSegments segments;
-    if (!PassageToSegments(passage, &segments)) {
+    const auto &passage = road.passage(index);  //获取该road的其他passage
+    RouteSegments segments;   //定义在route_segments.h中，class RouteSegments : public std::vector<LaneSegment>
+    if (!PassageToSegments(passage, &segments)) { //把passage中Lane的lane id, start_s, end_s保存到segments中
       ADEBUG << "Failed to convert passage to lane segments.";
       continue;
     }
@@ -541,13 +541,13 @@ bool PncMap::GetRouteSegments(const VehicleState &vehicle_state,  //在reference
       nearest_point = adc_waypoint_.lane->GetSmoothPoint(adc_waypoint_.s);
     }
     common::SLPoint sl;
-    LaneWaypoint segment_waypoint;
+    LaneWaypoint segment_waypoint;  //定义在path.h中
     if (!segments.GetProjection(nearest_point, &sl, &segment_waypoint)) {//将当前车辆坐标投影到passage
       ADEBUG << "Failed to get projection from point: "
              << nearest_point.ShortDebugString();
       continue;
     }
-    if (index != passage_index) { //检查passage是否可驶入
+    if (index != passage_index) { //neighbor passage, 检查passage是否可驶入
       if (!segments.CanDriveFrom(adc_waypoint_)) {
         ADEBUG << "You cannot drive from current waypoint to passage: "
                << index;
@@ -555,9 +555,9 @@ bool PncMap::GetRouteSegments(const VehicleState &vehicle_state,  //在reference
       }
     }
     route_segments->emplace_back();
-    const auto last_waypoint = segments.LastWaypoint();
+    const auto last_waypoint = segments.LastWaypoint(); //返回segments的最后一个LaneSegment的LaneWaypoint
     if (!ExtendSegments(segments, sl.s() - backward_length, //sl.s()是投影点在passage段起点的累计距离，非整个Road的累计距离
-                        sl.s() + forward_length, &route_segments->back())) {
+                        sl.s() + forward_length, &route_segments->back())) {  //获取向后延伸+向前延伸的涉及到的lane, start_s, end_s
       AERROR << "Failed to extend segments with s=" << sl.s()
              << ", backward: " << backward_length
              << ", forward: " << forward_length;
@@ -789,8 +789,8 @@ bool PncMap::ExtendSegments(const RouteSegments &segments,
                         extended_segments);
 }
 
-bool PncMap::ExtendSegments(const RouteSegments &segments, double start_s,
-                            double end_s,
+bool PncMap::ExtendSegments(const RouteSegments &segments, double start_s,  //segments里设置了由passage得到的每个LaneSegment, LaneSegment包含lane id, start_s, end_s
+                            double end_s,     //形参里的start_s, end_s是有车辆当前点的s减去向后/加上向前的延伸距离，后得到的，start_s可能<0
                             RouteSegments *const truncated_segments) const {
   ADEBUG << "ExtendSegments : ";
   if (segments.empty()) {
@@ -810,23 +810,23 @@ bool PncMap::ExtendSegments(const RouteSegments &segments, double start_s,
     const auto &first_segment = *segments.begin();
     auto lane = first_segment.lane;
     double s = first_segment.start_s;
-    double extend_s = -start_s;
+    double extend_s = -start_s;   //前置lane应该截取的s长度
     std::vector<LaneSegment> extended_lane_segments;
     while (extend_s > kRouteEpsilon) {
       if (s <= kRouteEpsilon) {
-        lane = GetRoutePredecessor(lane);
+        lane = GetRoutePredecessor(lane);   //如果前置lane的total_length()还不够减，就要用到前前置lane
         if (lane == nullptr) {
           break;
         }
         s = lane->total_length();
       } else {
         const double length = std::min(s, extend_s);
-        extended_lane_segments.emplace_back(lane, s - length, s);
+        extended_lane_segments.emplace_back(lane, s - length, s); //添加前置lane的lane, start_s, end_s
         extend_s -= length;
         s -= length;
       }
     }
-    truncated_segments->insert(truncated_segments->begin(),
+    truncated_segments->insert(truncated_segments->begin(),     //从向后延伸的最后的LaneSegment开始添加
                                extended_lane_segments.rbegin(),
                                extended_lane_segments.rend());
   }
@@ -863,7 +863,7 @@ bool PncMap::ExtendSegments(const RouteSegments &segments, double start_s,
     }
   }
   if (router_s < end_s) {
-    auto last_lane = GetRouteSuccessor(segments.back().lane);
+    auto last_lane = GetRouteSuccessor(segments.back().lane);   //获取后继车道信息
     double last_s = 0.0;
     while (router_s < end_s - kRouteEpsilon) {
       if (last_lane == nullptr) {

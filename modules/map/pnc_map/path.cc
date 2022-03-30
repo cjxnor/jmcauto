@@ -201,7 +201,7 @@ std::vector<MapPathPoint> MapPathPoint::GetPointsFromSegment(
   return GetPointsFromLane(segment.lane, segment.start_s, segment.end_s);
 }
 
-std::vector<MapPathPoint> MapPathPoint::GetPointsFromLane(LaneInfoConstPtr lane,
+std::vector<MapPathPoint> MapPathPoint::GetPointsFromLane(LaneInfoConstPtr lane,  //返回位于lane的start_和end_s之间的MapPathPoint
                                                           const double start_s,
                                                           const double end_s) {
   std::vector<MapPathPoint> points;
@@ -209,20 +209,20 @@ std::vector<MapPathPoint> MapPathPoint::GetPointsFromLane(LaneInfoConstPtr lane,
     return points;
   }
   double accumulate_s = 0.0;
-  for (size_t i = 0; i < lane->points().size(); ++i) {
+  for (size_t i = 0; i < lane->points().size(); ++i) {  //lane的points由地图中的central_curve/line_segment/point获得
     if (accumulate_s >= start_s && accumulate_s <= end_s) {
       points.emplace_back(lane->points()[i], lane->headings()[i],
-                          LaneWaypoint(lane, accumulate_s));
+                          LaneWaypoint(lane, accumulate_s));  //同时初始化了LaneWaypoint，只添加了一个LaneWaypoint
     }
-    if (i < lane->segments().size()) {
+    if (i < lane->segments().size()) {  //std::vector<jmc_auto::common::math::LineSegment2d> segments_; 由lane的points两两组合成的LineSegment
       const auto& segment = lane->segments()[i];
       const double next_accumulate_s = accumulate_s + segment.length();
       if (start_s > accumulate_s && start_s < next_accumulate_s) {
-        points.emplace_back(segment.start() + segment.unit_direction() *
+        points.emplace_back(segment.start() + segment.unit_direction() *  //start_s位于lane/points的两个point中间，就要计算出s处的point
                                                   (start_s - accumulate_s),
                             lane->headings()[i], LaneWaypoint(lane, start_s));
       }
-      if (end_s > accumulate_s && end_s < next_accumulate_s) {
+      if (end_s > accumulate_s && end_s < next_accumulate_s) {    //end_s位于lane/ponts的两个point中间，就要计算出s处的point
         points.emplace_back(
             segment.start() + segment.unit_direction() * (end_s - accumulate_s),
             lane->headings()[i], LaneWaypoint(lane, end_s));
@@ -305,11 +305,11 @@ Path::Path(const std::vector<LaneSegment>& segments)
 Path::Path(std::vector<LaneSegment>&& segments)
     : lane_segments_(std::move(segments)) {
   for (const auto& segment : lane_segments_) {
-    const auto points = MapPathPoint::GetPointsFromLane(
+    const auto points = MapPathPoint::GetPointsFromLane(  //返回位于start_s和end_s之间的MapPathPoint
         segment.lane, segment.start_s, segment.end_s);
     path_points_.insert(path_points_.end(), points.begin(), points.end());
   }
-  MapPathPoint::RemoveDuplicates(&path_points_);
+  MapPathPoint::RemoveDuplicates(&path_points_);  //去除重复的点？
   CHECK_GE(path_points_.size(), 2);
   Init();
 }

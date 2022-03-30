@@ -130,20 +130,20 @@ PointENU PointFromVec2d(const Vec2d &point) {
 
 LaneInfo::LaneInfo(const Lane &lane) : lane_(lane) { Init(); }
 
-void LaneInfo::Init() {
-  PointsFromCurve(lane_.central_curve(), &points_);
+void LaneInfo::Init() {   //用地图中的数据初始化Lane
+  PointsFromCurve(lane_.central_curve(), &points_);   //central_curve在地图文件中有，提取地图中central_curve/line_segment/point到points_
   CHECK_GE(points_.size(), 2);
-  segments_.clear();
+  segments_.clear();    //std::vector<jmc_auto::common::math::LineSegment2d> segments_;
   accumulated_s_.clear();
   unit_directions_.clear();
   headings_.clear();
 
   double s = 0;
   for (size_t i = 0; i + 1 < points_.size(); ++i) {
-    segments_.emplace_back(points_[i], points_[i + 1]);
+    segments_.emplace_back(points_[i], points_[i + 1]); //std::vector<jmc_auto::common::math::LineSegment2d> segments_;
     accumulated_s_.push_back(s);
     unit_directions_.push_back(segments_.back().unit_direction());
-    s += segments_.back().length();
+    s += segments_.back().length();   //s是由一段一段的直线段累加起来
   }
 
   accumulated_s_.push_back(s);

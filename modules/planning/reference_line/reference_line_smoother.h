@@ -30,7 +30,7 @@ namespace jmc_auto {
 namespace planning {
 
 struct AnchorPoint {
-  common::PathPoint path_point;
+  common::PathPoint path_point; //PathPoint定义在modules/common/proto/pnc_point.proto中
   double lateral_bound = 0.0;
   double longitudinal_bound = 0.0;
   // enforce smoother to strictly follow this reference point

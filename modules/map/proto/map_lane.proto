@@ -46,7 +46,9 @@ message Lane {
 
   // Central lane as reference trajectory, not necessary to be the geometry
   // central.
-  optional Curve central_curve = 2;
+  //直道的central_curve中的lineSegment的有两个点，位于Lane的起始和终止位置
+  //弯道的central_curve中的lineSegment有多个点
+  optional Curve central_curve = 2;   //Curve定义在modules/common/proto/geometry.proto中
 
   // Lane boundary curve.
   optional LaneBoundary left_boundary = 3;

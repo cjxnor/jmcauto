@@ -57,13 +57,13 @@ ReferenceLine::ReferenceLine(       //应该是在referenceline_provider.cc中�
   CHECK_EQ(map_path_.num_points(), reference_points_.size());
 }
 
-ReferenceLine::ReferenceLine(const MapPath& hdmap_path)
+ReferenceLine::ReferenceLine(const MapPath& hdmap_path)   //在ReferenceLineProvider::SmoothRouteSegment()中被调用，using MapPath = hdmap::Path;
     : map_path_(hdmap_path) {
-  for (const auto& point : hdmap_path.path_points()) {
+  for (const auto& point : hdmap_path.path_points()) {//返回std::vector<MapPathPoint>，Path内的点，点位于lane/central_curve/line_segment/point
     DCHECK(!point.lane_waypoints().empty());
-    const auto& lane_waypoint = point.lane_waypoints()[0];
+    const auto& lane_waypoint = point.lane_waypoints()[0];  //MapPathPoint的LaneWaypoint在MapPathPoint::GetPointsFromLane()中初始化，只添加一个LaneWaypoint
     reference_points_.emplace_back(
-        hdmap::MapPathPoint(point, point.heading(), lane_waypoint), 0.0, 0.0);
+        hdmap::MapPathPoint(point, point.heading(), lane_waypoint), 0.0, 0.0);  //kappa和dkappa设为0.0
   }
   CHECK_EQ(map_path_.num_points(), reference_points_.size());
 }

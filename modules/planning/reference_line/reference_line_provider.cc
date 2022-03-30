@@ -555,7 +555,7 @@ bool ReferenceLineProvider::CreateRouteSegments(
     std::lock_guard<std::mutex> lock(pnc_map_mutex_);
     //RouteSegments继承自vector<LaneSegment>，获取车辆当前位置周边的RouteSegment，如果routing结果需要变道，则segments会是多个，否则是一个（直行情况），
     //再根据segment生成ReferenceLine，两者数量是对应的，并且，ReferenceLine将从RouteSegment里获取到道路点的信息
-    if (!pnc_map_->GetRouteSegments(vehicle_state, segments)) {
+    if (!pnc_map_->GetRouteSegments(vehicle_state, segments)) {   //把后向延伸+前向延伸涉及到的LaneSegment都添加到RouteSegments中
       AERROR << "Failed to extract segments from routing";
       return false;
     }
@@ -646,7 +646,7 @@ bool ReferenceLineProvider::ExtendReferenceLine(const VehicleState &state,
                                                 ReferenceLine *reference_line) {
   RouteSegments segment_properties;
   segment_properties.SetProperties(*segments);
-  auto prev_segment = route_segments_.begin();
+  auto prev_segment = route_segments_.begin();  //std::list<hdmap::RouteSegments> route_segments_;
   auto prev_ref = reference_lines_.begin();
   while (prev_segment != route_segments_.end()) {
     if (prev_segment->IsConnectedSegment(*segments)) {
@@ -813,7 +813,7 @@ AnchorPoint ReferenceLineProvider::GetAnchorPoint(
       VehicleConfigHelper::GetConfig().vehicle_param().width();
   const Vec2d left_vec =
       Vec2d::CreateUnitVec2d(ref_point.heading() + M_PI / 2.0); //指向左侧？
-  auto waypoint = ref_point.lane_waypoints().front();
+  auto waypoint = ref_point.lane_waypoints().front(); //返回LaneWaypoint类型，定义在path.h中
   double left_width = 0.0;    //车道距离左边界距离
   double right_width = 0.0;    //车道距离右边界距离
   waypoint.lane->GetWidth(waypoint.s, &left_width, &right_width); //根据s按比例计算Lane的左右width,不包括对向Lane的宽度
@@ -897,7 +897,8 @@ void ReferenceLineProvider::GetAnchorPoints(
 
 bool ReferenceLineProvider::SmoothRouteSegment(const RouteSegments &segments,
                                                ReferenceLine *reference_line) {
-  hdmap::Path path(segments);   //初始化path，里面有LaneWaypoint信息
+  hdmap::Path path(segments);   //初始化path，里面有LaneWaypoint信息，保存了segments范围内包含的lane的lane/central_curve/line_segment/point
+  //ReferenceLine(path)的运行用path中的MapPathPoint初始化了ReferencePoint，kappa和dkappa设为0.0
   return SmoothReferenceLine(ReferenceLine(path), reference_line);//根据原始reference line生成平滑后的reference line
 }
 
@@ -950,7 +951,7 @@ bool ReferenceLineProvider::SmoothReferenceLine(  //原始的由RouteSegments生
     return true;
   }
   // generate anchor points:
-  std::vector<AnchorPoint> anchor_points;
+  std::vector<AnchorPoint> anchor_points;   //AnchorPoint定义在reference_line_smoother.h中
   GetAnchorPoints(raw_reference_line, &anchor_points);
   smoother_->SetAnchorPoints(anchor_points);
   if (!smoother_->Smooth(raw_reference_line, reference_line)) { //对离散轨迹点进行多项式拟合，QpSplineReferenceLineSmoother::Smooth(

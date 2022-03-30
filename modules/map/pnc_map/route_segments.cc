@@ -126,7 +126,7 @@ LaneWaypoint RouteSegments::FirstWaypoint() const {
   return LaneWaypoint(front().lane, front().start_s, 0.0);//RouteSegments继承自vector<LaneSegment>，front()应该是vector的front(),返回第一个LaneSegment的lane、start_s
 }
 
-LaneWaypoint RouteSegments::LastWaypoint() const {
+LaneWaypoint RouteSegments::LastWaypoint() const {  //返回最后一个LaneSegment的lane, s, l
   return LaneWaypoint(back().lane, back().end_s, 0.0);
 }
 

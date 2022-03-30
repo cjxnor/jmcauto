@@ -51,7 +51,7 @@ namespace hdmap {
  * routing (can_exit_). This class contains the original data that can be used
  * to generate hdmap::Path
  **/
-class RouteSegments : public std::vector<LaneSegment> {     //对应于passage结构
+class RouteSegments : public std::vector<LaneSegment> {     //对应于passage结构，LaneSegment定义在path.h中
  public:
   /**
    * The default constructor.

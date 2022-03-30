@@ -38,6 +38,7 @@ namespace jmc_auto {
 namespace planning {
 
 class ReferenceLine {     //直行时一条ReferenceLine，需要变道时有多条ReferenceLine，在车辆行驶过程中，会不停的根据车的位置对ReferenceLine进行长度延伸
+                          //ReferenceLine是在ReferenceLineProvider::GenerateThread()中被创建的？
  public:                  //ReferenceLine主要是静态数据（路径点和限速）的存储，而ReferenceLineInfo中包含动态信息（障碍物）等更多逻辑
   ReferenceLine() = default;
   explicit ReferenceLine(const ReferenceLine& reference_line) = default;
@@ -227,7 +228,7 @@ class ReferenceLine {     //直行时一条ReferenceLine，需要变道时有多
    **/
   std::vector<SpeedLimit> speed_limit_;
   std::vector<ReferencePoint> reference_points_;    //class ReferencePoint : public hdmap::MapPathPoint，从map_path_中得到，具体见ReferenceLine构造函数，所以这两个数据作用其实是一样的
-  hdmap::Path map_path_;
+  hdmap::Path map_path_;    //是在ReferenceLineProvider::SmoothRouteSegment()中初始化的
   uint32_t priority_ = 0;   //优先级，在PublicRoadPlanner中没有用到
 };
 
