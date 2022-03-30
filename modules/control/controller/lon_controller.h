@@ -147,6 +147,7 @@ class LonController : public Controller {
 
   int esp_pulse_num = 0;
   int flag_distance = 0;
+  bool previous_mode = false;
   double total_passed_distance_by_esp = 0.0;
   canbus::Chassis::GearPosition previous_gear;
   common::VehicleParam vehicle_param_;
