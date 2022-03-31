@@ -29,7 +29,8 @@ message LonControllerConf {
   optional FilterConf pitch_angle_filter_conf = 12;
 
   optional calibrationtable.ControlCalibrationTable calibration_table = 13;
-    optional PidConf reverse_station_pid_conf = 14;
+  optional PidConf reverse_station_pid_conf = 14;
   optional PidConf reverse_speed_pid_conf = 15;
-   optional int32 mean_filter_window_size =16 ;
+  optional int32 mean_filter_window_size =16 ;
+  optional double passed_distance_by_esp = 17;
 }
