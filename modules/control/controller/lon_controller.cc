@@ -257,15 +257,15 @@ Status LonController::ComputeControlCommand(
   debug->set_is_full_stop(false);
   GetPathRemain(debug);
   
-  ADEBUG << "path remain 1" << debug->path_remain();
+  ADEBUG << "path remain 1: " << debug->path_remain();
   if( chassis->gear_location() == previous_gear && previous_stop_distance < 0.05
-  && std::abs(debug -> path_remain()) < 0.18)
+  && std::abs(debug -> path_remain()) < 0.15)
   {
     debug -> set_path_remain(0);
     ADEBUG << "path_remain set to 0";
   }
 
-  ADEBUG << "path remain 2" << debug->path_remain() ;
+  ADEBUG << "path remain 2: " << debug->path_remain() ;
   ADEBUG << "preview speed "<< debug->preview_speed_reference();
   ADEBUG << "speed_reference " << debug->speed_reference();
 
@@ -662,7 +662,7 @@ void LonController::ComputeLongitudinalErrors( const TrajectoryAnalyzer *traject
       inc_esp_wheelPulse = 0;
     }
 
-    per_passed_distance_by_esp = 2 * M_PI * wheel_rolling_radius * inc_esp_wheelPulse / 48 * 0.472 / 0.35;
+    per_passed_distance_by_esp = 2 * M_PI * wheel_rolling_radius * inc_esp_wheelPulse / 48 * 0.472 / 0.35 * 0.9;
     
     /*
     if (esp_pulse_num == 0)
