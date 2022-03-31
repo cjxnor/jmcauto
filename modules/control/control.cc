@@ -254,6 +254,13 @@ void Control::OnTimer(const ros::TimerEvent &)
        control_command.set_speed(0.25*3.6);
 //      control_command.set_pam_esp_stop_distance(100);
     }
+    
+    if (control_command.speed() == 0 || control_command.pam_esp_stop_distance() == 0)
+    {
+      control_command.set_pam_esp_stop_distance(0);
+      control_command.set_speed(0);
+    }
+
     AINFO << "The send_speed is: " << control_command.speed();
     AINFO << "The send_distance is: " << control_command.pam_esp_stop_distance();
     AINFO << "The send_ is: " << control_command.steering_angle();

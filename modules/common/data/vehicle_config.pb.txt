@@ -15,10 +15,6 @@ vehicle_param {
   min_steer_angle_rate:0
   steer_ratio: 15.9
   wheel_base: 2.8
-<<<<<<< HEAD
   wheel_rolling_radius: 0.35
-=======
-  wheel_rolling_radius: 0.38
->>>>>>> canbus
   max_abs_speed_when_stopped :0.0001
 }
