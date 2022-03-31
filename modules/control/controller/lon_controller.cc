@@ -574,7 +574,7 @@ void LonController::ComputeLongitudinalErrors( const TrajectoryAnalyzer *traject
     double esp_wheelPulse_fr = chassis -> esp_wheelpulse_fr();
     double esp_wheelPulse_rl = chassis -> esp_wheelpulse_rl();
     double esp_wheelPulse_rr = chassis -> esp_wheelpulse_rr();
-    const auto &vehicle_param_ = common::VehicleConfigHelper::instance()->GetConfig().vehicle_param();
+//    const auto &vehicle_param_ = common::VehicleConfigHelper::instance()->GetConfig().vehicle_param();
     double wheel_rolling_radius = vehicle_param_.wheel_rolling_radius();
     double inc_esp_wheelPulse_fl = 0.0;
     double inc_esp_wheelPulse_fr = 0.0;
