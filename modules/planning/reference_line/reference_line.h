@@ -69,6 +69,8 @@ class ReferenceLine {     //直行时一条ReferenceLine，需要变道时有多
    * reference line. If part A and part D matches, we update current reference
    * line to C-A-B.
    *
+   * 参考线拼接是针对不同时刻的RawReferenceLine，如果两条原始的RawReferenceLine是相连且有覆盖的，那么可以不用重新去平滑，
+   * 只要直接使用上一时刻的平滑参考线，或者仅仅平滑部分anchor point即可
    * @return false if these two reference line cannot be stitched
    */
   bool Stitch(const ReferenceLine& other);

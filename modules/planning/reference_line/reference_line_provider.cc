@@ -660,21 +660,21 @@ bool ReferenceLineProvider::ExtendReferenceLine(const VehicleState &state,
       AWARN << "Current route segment is not connected with previous route "
                "segment";
     }
-    return SmoothRouteSegment(*segments, reference_line);
+    return SmoothRouteSegment(*segments, reference_line); //根据历史缓存信息，查询当前RouteSegments是否在某条（smoothed）ReferenceLine上，如果不是就直接进行平滑参考线操作
   }
   common::SLPoint sl_point;
   Vec2d vec2d(state.x(), state.y());
   LaneWaypoint waypoint;
-  if (!prev_segment->GetProjection(vec2d, &sl_point, &waypoint)) {
+  if (!prev_segment->GetProjection(vec2d, &sl_point, &waypoint)) {  //计算车辆当前位置在历史平滑参考线上的位置
     AWARN << "Vehicle current point: " << vec2d.DebugString()
           << " not on previous reference line";
     return SmoothRouteSegment(*segments, reference_line);
   }
-  const double prev_segment_length = RouteSegments::Length(*prev_segment);
-  const double remain_s = prev_segment_length - sl_point.s();
-  const double look_forward_required_distance =
+  const double prev_segment_length = RouteSegments::Length(*prev_segment);  //历史平滑参考线总长度
+  const double remain_s = prev_segment_length - sl_point.s();   //历史平滑参考线前方剩下的距离
+  const double look_forward_required_distance =     //前向查询距离
       PncMap::LookForwardDistance(state.linear_velocity());
-  if (remain_s > look_forward_required_distance) {
+  if (remain_s > look_forward_required_distance) {    //如果剩下的距离足够长，那么直接复用这条历史平滑参考线
     *segments = *prev_segment;
     segments->SetProperties(segment_properties);
     *reference_line = *prev_ref;
@@ -683,41 +683,45 @@ bool ReferenceLineProvider::ExtendReferenceLine(const VehicleState &state,
            << " and no need to extend";
     return true;
   }
+  //接下来的情况就是历史参考线遗留长度不够
   double future_start_s =
       std::max(sl_point.s(), prev_segment_length -
-                                 FLAGS_reference_line_stitch_overlap_distance);
+                                 FLAGS_reference_line_stitch_overlap_distance); //reference_line_stitch_overlap_distance = 10
   double future_end_s =
-      prev_segment_length + FLAGS_look_forward_extend_distance;
+      prev_segment_length + FLAGS_look_forward_extend_distance; //look_forward_extend_distance = 20
   RouteSegments shifted_segments;
   std::unique_lock<std::mutex> lock(pnc_map_mutex_);
-  if (!pnc_map_->ExtendSegments(*prev_segment, future_start_s, future_end_s,
+  if (!pnc_map_->ExtendSegments(*prev_segment, future_start_s, future_end_s,  //对RouteSegments进行扩展
                                 &shifted_segments)) {
     lock.unlock();
     AERROR << "Failed to shift route segments forward";
-    return SmoothRouteSegment(*segments, reference_line);
+    return SmoothRouteSegment(*segments, reference_line); //扩展失败，直接进行平滑操作
   }
   lock.unlock();
   if (prev_segment->IsWaypointOnSegment(shifted_segments.LastWaypoint())) {
-    *segments = *prev_segment;
+    *segments = *prev_segment;      //扩展操作成功，但是扩展以后的长度没有太大变化，死路，直接使用历史平滑参考线
     segments->SetProperties(segment_properties);
     *reference_line = *prev_ref;
     ADEBUG << "Could not further extend reference line";
     return true;
   }
+  //扩展成功，且额外增加了一定长度，得到了新的Path（即新的RouteSegments），接下来对新的路径进行平滑然后与历史平滑参考线进行拼接，就可以得到一条更长的平滑参考线
   hdmap::Path path(shifted_segments);
   ReferenceLine new_ref(path);
-  if (!SmoothPrefixedReferenceLine(*prev_ref, new_ref, reference_line)) {
+  if (!SmoothPrefixedReferenceLine(*prev_ref, new_ref, reference_line)) { //SmoothPrefixedReferenceLine过程和普通的拼接起始没有多大差异
     AWARN << "Failed to smooth forward shifted reference line";
     return SmoothRouteSegment(*segments, reference_line);
   }
-  if (!reference_line->Stitch(*prev_ref)) {
+  if (!reference_line->Stitch(*prev_ref)) { //两条平滑参考线拼接
     AWARN << "Failed to stitch reference line";
     return SmoothRouteSegment(*segments, reference_line);
   }
-  if (!shifted_segments.Stitch(*prev_segment)) {
+  if (!shifted_segments.Stitch(*prev_segment)) {  //两条平滑参考线对应的RouteSegments拼接
     AWARN << "Failed to stitch route segments";
     return SmoothRouteSegment(*segments, reference_line);
   }
+  //完成参考线拼接后，就可以得到一条更长的参考线，前向查询距离经过限制不会超出要求，但是随着车辆的前进，车后的参考线的长度会变得很大，
+  //所以最后一步就是对车后的参考线进行收缩，保证前后都有合理的长度的参考线
   *segments = shifted_segments;
   segments->SetProperties(segment_properties);
   common::SLPoint sl;
@@ -732,7 +736,7 @@ bool ReferenceLineProvider::Shrink(const common::SLPoint &sl,
                                    ReferenceLine *reference_line,
                                    RouteSegments *segments) {
   static constexpr double kMaxHeadingDiff = M_PI * 5.0 / 6.0;
-  // shrink reference line
+  // shrink reference line，收缩参考线的操作就是删除查询距离1.5倍之后的ReferencePoint即可
   double new_backward_distance = sl.s();
   double new_forward_distance = reference_line->Length() - sl.s();
   bool need_shrink = false;
@@ -808,7 +812,7 @@ AnchorPoint ReferenceLineProvider::GetAnchorPoint(
     anchor.lateral_bound = smoother_config_.max_lateral_boundary_bound(); //0.5
     return anchor;
   }
-  //轨迹点坐标矫正，因为采样点坐标是在道路的中心线上，当道路较宽时，车辆不能一直在中间行驶，要靠右行驶
+  //轨迹点坐标矫正，因为采样点坐标是在道路的中心线上，当道路较宽时，车辆不能一直在中间行驶，要靠右行驶，所以道路过宽时，需要将轨迹点向右或者向左矫正一段距离
   const double adc_width =
       VehicleConfigHelper::GetConfig().vehicle_param().width();
   const Vec2d left_vec =
@@ -832,15 +836,25 @@ AnchorPoint ReferenceLineProvider::GetAnchorPoint(
     is_lane_width_safe = false;
   }
 
+  /*道路左边界
+    |           ┋            ┇
+    |         ┎┅┅┅┒        ┎───┒
+    |         ┇ ┋ ┇   ←―   │ ┆ │
+    |         ┇ ┋ ┇   ←―   | ┆ │
+    |         ┕┅┅┅┙        ┕━━━┙
+    |           ┋←――――――――――→┇
+    |                    lane center
+    |____________________________
+  */
   double center_shift = 0.0;
   if (hdmap::RightBoundaryType(waypoint) == hdmap::LaneBoundaryType::CURB) {
-    safe_lane_width -= smoother_config_.curb_shift();   //curb_shift : 0.2
+    safe_lane_width -= smoother_config_.curb_shift();   //curb_shift : 0.2，道路边界的缓冲距离
     if (safe_lane_width < kEpislon) {
       ADEBUG << "lane width smaller than adc width and right curb shift";
       effective_width = kEpislon;
       is_lane_width_safe = false;
     } else {
-      center_shift += 0.5 * smoother_config_.curb_shift();
+      center_shift += 0.5 * smoother_config_.curb_shift();  //如果车道左边界是道路边界线，那么center_shift需要加上一个边界缓冲距离curb_shift
     }
   }
   if (hdmap::LeftBoundaryType(waypoint) == hdmap::LaneBoundaryType::CURB) {
@@ -850,7 +864,7 @@ AnchorPoint ReferenceLineProvider::GetAnchorPoint(
       effective_width = kEpislon;
       is_lane_width_safe = false;
     } else {
-      center_shift -= 0.5 * smoother_config_.curb_shift();
+      center_shift -= 0.5 * smoother_config_.curb_shift();  //如果车道右边界是道路边界线，那么center_shift需要减去一个边界缓冲距离curb_shift
     }
   }
 
@@ -873,17 +887,17 @@ AnchorPoint ReferenceLineProvider::GetAnchorPoint(
   return anchor;
 }
 
-void ReferenceLineProvider::GetAnchorPoints(
+void ReferenceLineProvider::GetAnchorPoints(  //对路径做一个离散点采样，为什么不用已知的path_points_或sample_points_
     const ReferenceLine &reference_line,
     std::vector<AnchorPoint> *anchor_points) const {
   CHECK_NOTNULL(anchor_points);
   const double interval = smoother_config_.max_constraint_interval(); //5.0，采样间隔，即路径累计距离5m采样一个点
-  int num_of_anchors =
+  int num_of_anchors =  //路径采样点数量计算
       std::max(2, static_cast<int>(reference_line.Length() / interval + 0.5));
   std::vector<double> anchor_s;
   common::util::uniform_slice(0.0, reference_line.Length(), num_of_anchors - 1,//将reference line平均分成num - 1份，等间隔采样，每个点距离length/(num - 1)
                               &anchor_s);   //anchor_s记录从0.0到Length()的坐标
-  for (const double s : anchor_s) { // 根据每个采样点的累计距离s，以及Path的lane_segments_to_next_point_进行平滑插值，得到累积距离为s党的采样点的坐标(x,y)，并进行轨迹点矫正
+  for (const double s : anchor_s) { // 根据每个采样点的累计距离s，以及Path的lane_segments_to_next_point_进行平滑插值，得到累积距离为s的采样点的坐标(x,y)，并进行轨迹点矫正
     AnchorPoint anchor = GetAnchorPoint(reference_line, s);
     anchor_points->emplace_back(anchor);
   }
@@ -899,6 +913,7 @@ bool ReferenceLineProvider::SmoothRouteSegment(const RouteSegments &segments,
                                                ReferenceLine *reference_line) {
   hdmap::Path path(segments);   //初始化path，里面有LaneWaypoint信息，保存了segments范围内包含的lane的lane/central_curve/line_segment/point
   //ReferenceLine(path)的运行用path中的MapPathPoint初始化了ReferencePoint，kappa和dkappa设为0.0
+  //Path是路径的离散形式表示，我们需要参考线的连续表示法，接下来就是根据这些离散点拟合一个合理的连续函数
   return SmoothReferenceLine(ReferenceLine(path), reference_line);//根据原始reference line生成平滑后的reference line
 }
 
@@ -952,7 +967,7 @@ bool ReferenceLineProvider::SmoothReferenceLine(  //原始的由RouteSegments生
   }
   // generate anchor points:
   std::vector<AnchorPoint> anchor_points;   //AnchorPoint定义在reference_line_smoother.h中
-  GetAnchorPoints(raw_reference_line, &anchor_points);
+  GetAnchorPoints(raw_reference_line, &anchor_points);//经过路径点采样和轨迹点矫正，得到这条路径的anchorpoint集合，但还是离散形式
   smoother_->SetAnchorPoints(anchor_points);
   if (!smoother_->Smooth(raw_reference_line, reference_line)) { //对离散轨迹点进行多项式拟合，QpSplineReferenceLineSmoother::Smooth(
     AERROR << "Failed to smooth reference line with anchor points";

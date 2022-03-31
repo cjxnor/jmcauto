@@ -52,7 +52,7 @@ namespace planning {
  * @class ReferenceLineInfo
  * @brief ReferenceLineInfo holds all data for one reference line.
  */
-class ReferenceLineInfo {       //ReferenceLine主要是静态数据（路径点和限速）的存储，而ReferenceLineInfo中包含动态信息（障碍物）等更多逻辑
+class ReferenceLineInfo {       //ReferenceLine主要是静态数据（路径点和限速）的存储，而ReferenceLineInfo在ReferenceLine的基础上添加了决策信息、ST图等。
                             //主要有两个地方会操作ReferenceLineInfo，1.modules/planning/traffic_rules，不同的Rule会向其中添加不同的数据，如：障碍物，红绿灯等
                             //2.modules/planning/tasks
                             //对于ReferenceLinInfo的操作，主要是修改该类的三个字段：1)PathDate path_data_ 包含了路径相关数据，逻辑实现位于modules/planning/common/path中

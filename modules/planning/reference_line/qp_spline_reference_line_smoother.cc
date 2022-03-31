@@ -54,13 +54,16 @@ void QpSplineReferenceLineSmoother::Clear() { t_knots_.clear(); }
 bool QpSplineReferenceLineSmoother::Smooth(
     const ReferenceLine& raw_reference_line,
     ReferenceLine* const smoothed_reference_line) {
+  //smooth的目的是得到一条平滑的参考线，具体做法是使用knots分段和QP二次规划
+  //将anchor points分成n组（t_knots_），每组用一个多项式函数去拟合，可以得到n个多项式
+  //我们现在有anchor point中每个点的累计距离s，和世界坐标系(x, y)，想要拟合出曲线，只能是以s作为自变量，(x,y)作为因变量，分别对x和y用多项式进行拟合
   Clear();
   const double kEpsilon = 1e-6;
   if (!Sampling()) {
     AERROR << "Fail to sample reference line smoother points!";
     return false;
   }
-
+  //调用OsqpSpline2dSolver->Reset()
   spline_solver_->Reset(t_knots_, config_.qp_spline().spline_order());//new OsqpSpline2dSolver，spline_order: 5，5阶多项式
 
   if (!AddConstraint()) {
@@ -140,10 +143,10 @@ bool QpSplineReferenceLineSmoother::Sampling() {
   const double length = anchor_points_.back().path_point.s() -
                         anchor_points_.front().path_point.s();
   uint32_t num_spline =
-      std::max(1u, static_cast<uint32_t>(
+      std::max(1u, static_cast<uint32_t>( //anchor point是对原始Path进行采样，采样间隔为5m一个，knots采样也类似，采样间隔为25m
                        length / config_.qp_spline().max_spline_length() + 0.5));//max_spline_length : 25.0
   for (std::uint32_t i = 0; i <= num_spline; ++i) {
-    t_knots_.push_back(i * 1.0);    //std::vector<double> t_knots_;
+    t_knots_.push_back(i * 1.0);    //std::vector<double> t_knots_;最后得到的knots节点有num_spline + 1个，所以就要拟合num_spline个段，每个段有x和y两个多项式函数
   }
   // normalize point xy
   ref_x_ = anchor_points_.front().path_point.x();
@@ -166,6 +169,7 @@ bool QpSplineReferenceLineSmoother::AddConstraint() {
     xy_points.emplace_back(path_point.x() - ref_x_, path_point.y() - ref_y_);//ref_x_ = anchor_points_.front().path_point.x();
   }
   //对anchor_points_的自变量s处理，本来s是从0到length_递增，将s从[0,length_]按比例映射到[0,num_spline]区间
+  //将自变量s从[0,length_]区间按比例映射到[0,num_spline]区间，这样每个段内anchor point的s都属于[a,a+1]内，如果再减去knot[a]，那么所有自变量的取值范围就是[0,1]
   const double scale = (anchor_points_.back().path_point.s() -
                         anchor_points_.front().path_point.s()) /
                        (t_knots_.back() - t_knots_.front());
@@ -174,9 +178,13 @@ bool QpSplineReferenceLineSmoother::AddConstraint() {
     evaluated_t.emplace_back(point.path_point.s() / scale);
   }
 
-  auto* spline_constraint = spline_solver_->mutable_constraint();
+  auto* spline_constraint = spline_solver_->mutable_constraint();//返回Spline2dConstraint类型
 
   // all points (x, y) should not deviate anchor points by a bounding box 边界约束
+  //拟合过程中要满足一些约束，包括等式约束和不等式约束
+  //预测的x'和y'需要保证在真实x和y的L轴lateral_bound、F轴longitudinal_bound领域内
+  //第一个anchor point的heading和函数的一阶导方向需要一致，大小可以不一致，但是方向必须一致
+  //x和y的n段函数之间，两两接壤部分应该是平滑的，两个函数值（位置）、一阶导（速度）、二阶导（加速度）必须一致
   if (!spline_constraint->Add2dBoundary(evaluated_t, headings, xy_points,
                                         longitudinal_bound, lateral_bound)) {
     AERROR << "Add 2d boundary constraint failed.";

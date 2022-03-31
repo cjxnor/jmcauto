@@ -73,10 +73,10 @@ stage_type: VALET_PARKING_PARKING
 stage_config: {
   stage_type: VALET_PARKING_PARKING
   enabled: true
-  task_type: OPEN_SPACE_ROI_DECIDER
-  task_type: OPEN_SPACE_TRAJECTORY_PROVIDER
-  task_type: OPEN_SPACE_TRAJECTORY_PARTITION
-  task_type: OPEN_SPACE_FALLBACK_DECIDER
+  task_type: OPEN_SPACE_ROI_DECIDER             #确定泊车终点，可行驶区域等
+  task_type: OPEN_SPACE_TRAJECTORY_PROVIDER     #轨迹生成
+  task_type: OPEN_SPACE_TRAJECTORY_PARTITION    #轨迹分段及跟踪
+  task_type: OPEN_SPACE_FALLBACK_DECIDER        #判断障碍物影响，是否需要重新规划
   task_config: {
     task_type: OPEN_SPACE_ROI_DECIDER
     open_space_roi_decider_config {

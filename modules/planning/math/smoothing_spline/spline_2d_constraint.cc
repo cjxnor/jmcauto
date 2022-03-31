@@ -76,7 +76,8 @@ bool Spline2dConstraint::Add2dBoundary(
   Eigen::MatrixXd affine_boundary =
       Eigen::MatrixXd::Zero(4 * t_coord.size(), 1);
   for (uint32_t i = 0; i < t_coord.size(); ++i) {
-    const double d_lateral = SignDistance(ref_point[i], angle[i]);
+    //ref_point[i]是第i个anchor point的相对参考系坐标，angle[i]是该点的heading
+    const double d_lateral = SignDistance(ref_point[i], angle[i]);  //真实点(x,y)在L轴方向上的投影，侧向距离，xp_lat = InnerProd((cos(theta+pi/2),sin(theta+pi/2)),(x,y))
     const double d_longitudinal =
         SignDistance(ref_point[i], angle[i] - M_PI / 2.0);
     const uint32_t index = FindIndex(t_coord[i]);
@@ -536,8 +537,8 @@ double Spline2dConstraint::SignDistance(const Vec2d& xy_point,
                                         const double angle) const {
   return common::math::InnerProd(
       xy_point.x(), xy_point.y(),
-      -common::math::sin(common::math::Angle16::from_rad(angle)),
-      common::math::cos(common::math::Angle16::from_rad(angle)));
+      -common::math::sin(common::math::Angle16::from_rad(angle)), //-sin(angle)可以等价为cos(angle + pi/2)
+      common::math::cos(common::math::Angle16::from_rad(angle))); //cos(angle)可以等价为sin(angle + pi/2)
 }
 
 std::vector<double> Spline2dConstraint::PolyCoef(const double t) const {

@@ -41,7 +41,7 @@ OsqpSpline2dSolver::OsqpSpline2dSolver(const std::vector<double>& t_knots,
                                        const uint32_t order)
     : Spline2dSolver(t_knots, order) {}
 
-void OsqpSpline2dSolver::Reset(const std::vector<double>& t_knots,
+void OsqpSpline2dSolver::Reset(const std::vector<double>& t_knots,  //在qp_spline_reference_line_smoother.cc/Smooth()中被调用
                                const uint32_t order) {
   spline_ = Spline2d(t_knots, order);
   kernel_ = Spline2dKernel(t_knots, order);

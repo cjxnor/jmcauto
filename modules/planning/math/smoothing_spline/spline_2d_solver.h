@@ -30,7 +30,7 @@
 namespace jmc_auto {
 namespace planning {
 
-class Spline2dSolver {
+class Spline2dSolver {  //子类：OsqpSpline2dSolver, ActiveSetSpline2dSolver
  public:
   Spline2dSolver(const std::vector<double>& t_knots, const uint32_t order)
       : spline_(t_knots, order),
