@@ -286,13 +286,13 @@ Status LonController::ComputeControlCommand(
     {
       ADEBUG << "enter the 60cm mode";
       ADEBUG << "driving mode, esp passed distance is:" << debug -> passed_distance_by_esp();
-      speed_cmd = 0.4;
+      speed_cmd = 0.2;
 
       if(trajectory_message_ -> decision().main_decision().has_parking() || 
       trajectory_message_ -> decision().main_decision().has_summon())
       {
         ADEBUG << "enter the parking mode";
-        speed_cmd = 0.5;
+        speed_cmd = 0.2;
       }
 
 
@@ -587,7 +587,6 @@ void LonController::ComputeLongitudinalErrors( const TrajectoryAnalyzer *traject
     double esp_wheelPulse_fr = chassis -> esp_wheelpulse_fr();
     double esp_wheelPulse_rl = chassis -> esp_wheelpulse_rl();
     double esp_wheelPulse_rr = chassis -> esp_wheelpulse_rr();
-    const auto &vehicle_param_ = common::VehicleConfigHelper::instance()->GetConfig().vehicle_param();
     double wheel_rolling_radius = vehicle_param_.wheel_rolling_radius();
     double inc_esp_wheelPulse_fl = 0.0;
     double inc_esp_wheelPulse_fr = 0.0;
