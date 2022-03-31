@@ -649,7 +649,7 @@ void LonController::ComputeLongitudinalErrors( const TrajectoryAnalyzer *traject
     
     if( inc_esp_wheelPulse > 2)
     {   
-      ADEBUG << "esp_pulse_num is: " << esp_pulse_num;
+      //ADEBUG << "esp_pulse_num is: " << esp_pulse_num;
       ADEBUG << "previous_esp_wheelPulse_fl脉冲值为：" << previous_esp_wheelPulse_fl;
       ADEBUG << "previous_esp_wheelPulse_fr脉冲值为：" << previous_esp_wheelPulse_fr;
       ADEBUG << "previous_esp_wheelPulse_rl脉冲值为：" << previous_esp_wheelPulse_rl;
