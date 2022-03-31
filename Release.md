@@ -3,16 +3,15 @@
 江铃汽车股份有限公司-智能网联研究院-智驾预研科
 JIANGLING MOTORS CO.,LTD.-Autonomous Driving Advance Develop Section
 
-Release Note PC-1.0.0
+Release Note PC-1.1.331
 
-2022/2/28
+2022/3/31
 
 ## 更新
 
-- 规划：修复弯道口车位不能泊入问题；优化部分代码,提高运行效率
-- APP：修复误选择车位点击召唤可以成功显示routing线，发送给后端召唤指令
-- 环视：目前解决环视服务器会出现死机现象；将原来的解码变成显卡硬解码
-- 集成：添加ROS_DOMAIN_ID自动分配，适配服务器多人同时使用情况
+- 规划：新增水平、倾斜车位类型泊入，BUG修复，优化车位查找功能
+- 控制：优化刹车、起步体感，优化算法
+- canbus：修复退出自动驾驶无法换挡问题
 - Dreamview：修复员工停车场部分弯道处第一个车位routing线不对的问题
 
 ## 功能
