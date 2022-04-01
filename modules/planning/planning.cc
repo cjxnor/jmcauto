@@ -182,6 +182,8 @@ void Planning::PadCallback(const control::PadMessage &pad_msg){
   if(pad_msg.has_point()){
    pad_msg_.CopyFrom(pad_msg);
    ADEBUG << "receive summon";
+   parking_position_ = -1;
+   parking_to_parking_status_ = false;
   }
 // local_view_.pad_msg_ = std::make_shared<control::PadMessage>(pad_msg);
 }
@@ -269,10 +271,6 @@ void Planning::OnTimer(const ros::TimerEvent&) {
    
   // ADEBUG << "pad_msg source x:" << pad_msg_.point().end().x();
    {
-    if(local_view_.pad_msg->header().sequence_num() != pad_msg_.header().sequence_num()){
-        parking_position_ = -1;
-        parking_to_parking_status_ = true;
-     }
      std::lock_guard<std::mutex> lock(mutex_);
      local_view_.pad_msg = std::make_shared<control::PadMessage>(pad_msg_);
    }
@@ -442,11 +440,11 @@ void Planning::CheckParkingSpace(){
   //车位到车位
   else if(pad_msg_.appmode() == control::PARKING_TO_PARKING){
     if(parking_to_parking_status_){
-      local_view_.pad_msg->set_appmode(control::SUMMON_INPARKING);
+      local_view_.pad_msg->set_appmode(control::PARKING);
       local_view_.parkingspace_id = pad_msg_.parkingspace_info().id();
       ADEBUG << "to parking summon";
     }else{
-      local_view_.pad_msg->set_appmode(control::PARKING);
+      local_view_.pad_msg->set_appmode(control::SUMMON_INPARKING);
       local_view_.parkingspace_id = pad_msg_.toparkingspace_info().id();
       local_view_.pad_msg->mutable_parkingspace_info()->CopyFrom(pad_msg_.toparkingspace_info());
       ADEBUG << "to parking";
@@ -504,7 +502,7 @@ void Planning::CheckRerouting() {
    }
    AdapterManager::FillRoutingRequestHeader(Name(), rerouting->mutable_routing_request());
    rerouting->set_need_rerouting(false);
-   parking_to_parking_status_ = false;
+   parking_to_parking_status_ = true;
    AdapterManager::PublishRoutingRequest(rerouting->routing_request());
    ADEBUG << "rerouting publish";
 // rerouting_writer_->Write(rerouting->routing_request());

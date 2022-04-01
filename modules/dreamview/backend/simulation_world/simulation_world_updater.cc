@@ -263,11 +263,11 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
             pad.mutable_point() -> mutable_start() -> set_x(start["x"]);
             pad.mutable_point() -> mutable_start() -> set_y(start["y"]);
             if(pad.appmode() == AppMode::PARKING_TO_PARKING){
-              routing::LaneWaypoint *laneWayPoint;
+              routing::LaneWaypoint laneWayPoint;
                if (map_service_->ConstructLaneWayPoint(end["x"], end["y"],
-                                          laneWayPoint, 1)){
-                  pad.mutable_point() -> mutable_end() -> set_x(laneWayPoint->pose().x());
-                  pad.mutable_point() -> mutable_end() -> set_y(laneWayPoint->pose().y());
+                                          &laneWayPoint, 1)){
+                 pad.mutable_point() -> mutable_end() -> set_x(laneWayPoint.pose().x());
+                  pad.mutable_point() -> mutable_end() -> set_y(laneWayPoint.pose().y());
                 }else{
                   AERROR << "cannot locate end point on map";
                   pad.mutable_point() -> mutable_end() -> set_x(end["x"]);
@@ -334,11 +334,11 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
           // pad.mutable_point() -> mutable_end() -> set_x(end["x"]);
           // pad.mutable_point() -> mutable_end() -> set_y(end["y"]);
           if(pad.appmode() == AppMode::PARKING_TO_PARKING){
-            routing::LaneWaypoint *laneWayPoint;
+            routing::LaneWaypoint laneWayPoint;
             if (map_service_->ConstructLaneWayPoint(end["x"], end["y"],
-                                      laneWayPoint, 1)){
-              pad.mutable_point() -> mutable_end() -> set_x(laneWayPoint->pose().x());
-              pad.mutable_point() -> mutable_end() -> set_y(laneWayPoint->pose().y());
+                                      &laneWayPoint, 1)){
+              pad.mutable_point() -> mutable_end() -> set_x(laneWayPoint.pose().x());
+              pad.mutable_point() -> mutable_end() -> set_y(laneWayPoint.pose().y());
             }else{
               AERROR << "cannot locate end point on map";
               pad.mutable_point() -> mutable_end() -> set_x(end["x"]);

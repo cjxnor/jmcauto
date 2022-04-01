@@ -184,7 +184,7 @@ void OpenSpaceRoiDecider::CheckParkingType(Frame *const frame, const std::array<
       ADEBUG << "Find Nearest Lane Failed, So Check parking type faild";
       return;
     }
-    double lane_heading = nearest_lane->heading(s);
+    double lane_heading = nearest_lane->Heading(s);
     double parking_heading = (vertices[0] - vertices[1]).Angle();
     double heading_diff = std::abs(common::math::NormalizeAngle(lane_heading - parking_heading));
     ADEBUG << "lane head:" << lane_heading << " parking head:" << parking_heading << " diff:" << heading_diff;
@@ -1120,7 +1120,7 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
   //left_down.set_x(left_down.x() - 2);
 
 //解决压线不能泊出问题
-  if(frame->local_view().pad_msg->appmode() == 4 || frame->borrow_parking()){
+  if(parking_type_ != HORIZONTAL && (frame->local_view().pad_msg->appmode() == 4 || frame->borrow_parking())){
 //    left_top.set_x(left_top.x() - 0.3);
 //    left_down.set_x(left_down.x() - 0.3);
     double buff = 1.5;
