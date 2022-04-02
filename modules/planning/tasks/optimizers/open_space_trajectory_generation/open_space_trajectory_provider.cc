@@ -93,7 +93,7 @@ Status OpenSpaceTrajectoryProvider::Process() {
   if (PlanningContext::Instance()
           ->mutable_planning_status()
           ->mutable_park_and_go()
-          ->in_check_stage()) {
+          ->in_check_stage()) { //in_check_stage()在planning/scenarios/park_and_go/stage_check.cc/ParkAndGoStageCheck::FinishStage()中被设置为false
     ADEBUG << "ParkAndGo Stage Check.";
     GenerateStopTrajectory(trajectory_data);
     return Status::OK();
@@ -468,7 +468,7 @@ void OpenSpaceTrajectoryProvider::GenerateStopTrajectory(
   static constexpr int stop_trajectory_length = 10;
   static constexpr double relative_stop_time = 0.1;
 //  static constexpr double vEpsilon = 0.00001;
-  double standstill_acceleration =  //standstill:停顿
+  double standstill_acceleration =  //standstill:停止
         frame_->vehicle_state().gear() == canbus::Chassis::GEAR_REVERSE
 //      frame_->vehicle_state().linear_velocity() >= -vEpsilon
           ? FLAGS_open_space_standstill_acceleration    //open_space_standstill_acceleration：1.0

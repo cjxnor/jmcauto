@@ -52,7 +52,7 @@ namespace planning {
  * decision.
  * Lateral decision includes: nudge, ignore.
  * Lateral decision safety priority: nudge > ignore.
- * Longitudinal decision includes: stop, yield, follow, overtake, ignore.
+ * Longitudinal decision includes: stop, yield, follow, overtake, ignore. yield : 让路，overtake : 超车
  * Decision safety priorities order: stop > yield >= follow > overtake > ignore
  *
  * Ignore decision belongs to both lateral decision and longitudinal decision,
@@ -286,6 +286,7 @@ class Obstacle {              //障碍物分为横向障碍物和纵向障碍物
       s_longitudinal_decision_safety_sorter_;
 };
 
+//IndexedList, ThreadSafeIndexedList定义在planning/common/indexed_list.h中
 typedef IndexedList<std::string, Obstacle> IndexedObstacles;
 typedef ThreadSafeIndexedList<std::string, Obstacle> ThreadSafeIndexedObstacles;
 

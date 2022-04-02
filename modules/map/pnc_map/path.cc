@@ -292,7 +292,7 @@ Path::Path(std::vector<MapPathPoint>&& path_points)
 
 Path::Path(const std::vector<LaneSegment>& segments)
     : lane_segments_(segments) {
-  for (const auto& segment : lane_segments_) {
+  for (const auto& segment : lane_segments_) {  //std::vector<LaneSegment> lane_segments_;
     const auto points = MapPathPoint::GetPointsFromLane(  //从LaneSegment中取出车道中心线的点
         segment.lane, segment.start_s, segment.end_s);
     path_points_.insert(path_points_.end(), points.begin(), points.end());//std::vector<MapPathPoint> path_points_
@@ -785,7 +785,7 @@ bool Path::GetProjectionWithHueristicParams(const Vec2d& point,
   return true;
 }
 
-bool Path::GetProjection(const Vec2d& point, double* accumulate_s,
+bool Path::GetProjection(const Vec2d& point, double* accumulate_s,    //accumulate_s是从Path的起点开始累加的
                          double* lateral, double* min_distance) const {
   if (segments_.empty()) {
     return false;
@@ -795,21 +795,21 @@ bool Path::GetProjection(const Vec2d& point, double* accumulate_s,
     return false;
   }
   if (use_path_approximation_) {
-    return approximation_.GetProjection(*this, point, accumulate_s, lateral,
+    return approximation_.GetProjection(*this, point, accumulate_s, lateral,  //PathApproximation approximation_;
                                         min_distance);
   }
   CHECK_GE(num_points_, 2);
   *min_distance = std::numeric_limits<double>::infinity();
   int min_index = 0;
-  for (int i = 0; i < num_segments_; ++i) {
-    const double distance = segments_[i].DistanceSquareTo(point);
+  for (int i = 0; i < num_segments_; ++i) {  //num_segments_ : path_points_的数量 - 1，找出距离point点的最近的segments_和最近的距离
+    const double distance = segments_[i].DistanceSquareTo(point); //std::vector<common::math::LineSegment2d> segments_;
     if (distance < *min_distance) {
       min_index = i;
       *min_distance = distance;
     }
   }
   *min_distance = std::sqrt(*min_distance);
-  const auto& nearest_seg = segments_[min_index];
+  const auto& nearest_seg = segments_[min_index]; //std::vector<common::math::LineSegment2d> segments_;
   const auto prod = nearest_seg.ProductOntoUnit(point);
   const auto proj = nearest_seg.ProjectOntoUnit(point);
   if (min_index == 0) {

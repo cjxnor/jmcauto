@@ -423,7 +423,7 @@ void OpenSpaceRoiDecider::SetParkingSpotEndPose(  //设置车辆在终点时的�
 //+ 0.05;
   double end_y = 0.0;
   
-  auto *end_pose =
+  auto *end_pose =    //返回std::vector<double>类型，包括x, y, heading and speed。
     frame->mutable_open_space_info()->mutable_open_space_end_pose();  //end_pose是相对坐标？？
 
 //NEW ADD callback
@@ -451,7 +451,7 @@ void OpenSpaceRoiDecider::SetParkingSpotEndPose(  //设置车辆在终点时的�
       return;
   //  }
   }
-
+  //下面应该是是PARKING的end pose设置
   const double parking_depth_buffer =
       config_.open_space_roi_decider_config().parking_depth_buffer(); //parking_depth_buffer: 0.2
   CHECK_GE(parking_depth_buffer, 0.0);
@@ -631,7 +631,7 @@ void OpenSpaceRoiDecider::GetRoadBoundary(
     std::vector<double> *center_lane_s_right,
     std::vector<double> *left_lane_road_width,
     std::vector<double> *right_lane_road_width) {
-  double start_s =
+  double start_s =          //center_line_s是车位左上点和右上点的中点在path上投影的s，减完之后有没有可能 < 0
       center_line_s -       //roi_longitudinal_range_start: 12
       config_.open_space_roi_decider_config().roi_longitudinal_range_start();
   double end_s =
@@ -684,7 +684,7 @@ void OpenSpaceRoiDecider::GetRoadBoundary(
            << is_center_lane_heading_change;
     // Check if the current center-lane checking-point is start point || end
     // point || or point with larger curvature. If yes, mark it as an anchor
-    // point.
+    // point. larger curvature的条件被注释掉了
     bool is_anchor_point = check_point_s == start_s || check_point_s == end_s;
 // ||                           is_center_lane_heading_change;    //anchor_point不考虑large curvature的情况了？
     // Add key points to the left-half boundary
@@ -708,7 +708,7 @@ void OpenSpaceRoiDecider::GetRoadBoundary(
     check_point_s = check_point_s >= end_s ? end_s : check_point_s;
   }
 
-  size_t left_point_size = left_lane_boundary->size();
+  size_t left_point_size = left_lane_boundary->size();  //size_t is the type returned by the sizeof operator
   size_t right_point_size = right_lane_boundary->size();
   for (size_t i = 0; i < left_point_size; i++) {
   //  ADEBUG << "LEFT_WIDTH:" << left_lane_road_width->at(i);
@@ -857,7 +857,7 @@ void OpenSpaceRoiDecider::AddBoundaryKeyPoint(
   // road boundary is a key point. The road boundary point is a key point if
   // one of the following two confitions is satisfied:
   // 1. the current central-lane point is an anchor point: (a start/end point
-  // or the point on path with large curvatures)
+  // or the point on path with large curvatures)  large curvature的条件被注释掉了
   // 2. the point on the left/right lane boundary is close to a curb corner
   // As indicated below:
   // (#) Key Point Type 1: Lane anchor points
@@ -876,18 +876,18 @@ void OpenSpaceRoiDecider::AddBoundaryKeyPoint(
   // TODO(SHU): 1. consider distortion introduced by curvy road; 2. use both
   // round boundaries for single-track road; 3. longitudinal range may not be
   // symmetric
-  const double previous_distance_s = std::min(    //当前check_point与上一个check_point之间的距离
+  const double previous_distance_s = std::min(    //当前check_point_s与start_s之间的距离，和0.5的较小者
       config_.open_space_roi_decider_config().roi_line_segment_length(),    //roi_line_segment_length: 0.5
       check_point_s - start_s);
-  const double next_distance_s = std::min(        ////当前check_point与下一个check_point之间的距离
+  const double next_distance_s = std::min(        //当前check_point_s与end_s之间的距离，和0.5的较小者
       config_.open_space_roi_decider_config().roi_line_segment_length(),
       end_s - check_point_s);
 
-  hdmap::MapPathPoint current_check_point =
+  hdmap::MapPathPoint current_check_point =   //当前check point
       nearby_path.GetSmoothPoint(check_point_s);
-  hdmap::MapPathPoint previous_check_point =
+  hdmap::MapPathPoint previous_check_point =  //上一个check point
       nearby_path.GetSmoothPoint(check_point_s - previous_distance_s);
-  hdmap::MapPathPoint next_check_point =
+  hdmap::MapPathPoint next_check_point =      //下一个check point
       nearby_path.GetSmoothPoint(check_point_s + next_distance_s);
 
   double current_check_point_heading = current_check_point.heading();
@@ -897,7 +897,7 @@ void OpenSpaceRoiDecider::AddBoundaryKeyPoint(
   double current_road_width;
   if(CheckIsinJunctionByS(nearby_path, check_point_s)){
      current_road_width =     //在弯道
-      is_left_curb ? nearby_path.GetRoadLeftWidth(check_point_s)*2 +
+      is_left_curb ? nearby_path.GetRoadLeftWidth(check_point_s)*2 +  //is_left_curb : true表示left boundary，false表示right boundary
                      nearby_path.GetRoadRightWidth(check_point_s)
                    : nearby_path.GetRoadRightWidth(check_point_s);
   }else{
@@ -917,16 +917,16 @@ void OpenSpaceRoiDecider::AddBoundaryKeyPoint(
 
   // If the current center-lane checking point is an anchor point, then add
   // current left/right curb boundary point as a key point
-  if (is_anchor_point) {
+  if (is_anchor_point) {    //起点或终点
     double point_vec_cos =
-        is_left_curb ? std::cos(current_check_point_heading + M_PI / 2.0)
-                     : std::cos(current_check_point_heading - M_PI / 2.0);
+        is_left_curb ? std::cos(current_check_point_heading + M_PI / 2.0)   //指向点的左侧
+                     : std::cos(current_check_point_heading - M_PI / 2.0);  //指向点的右侧
     double point_vec_sin =
         is_left_curb ? std::sin(current_check_point_heading + M_PI / 2.0)
                      : std::sin(current_check_point_heading - M_PI / 2.0);
-    Vec2d curb_lane_point = Vec2d(current_road_width * point_vec_cos, //
+    Vec2d curb_lane_point = Vec2d(current_road_width * point_vec_cos, //指向check point左侧或右侧的向量，向量大小是road width
                                   current_road_width * point_vec_sin);
-    curb_lane_point = curb_lane_point + current_check_point;  //与current_check_point相对应的在车道上的点？
+    curb_lane_point = curb_lane_point + current_check_point;  //根据left road width或right road width计算的相对于check point点
     center_lane_boundary->push_back(current_check_point);
     curb_lane_boundary->push_back(curb_lane_point);
     center_lane_s->push_back(check_point_s);
@@ -1033,7 +1033,7 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
   double left_top_l = 0.0;
   double right_top_s = 0.0;
   double right_top_l = 0.0;
-  if (!(nearby_path.GetProjection(left_top, &left_top_s, &left_top_l) &&    //把车位的左上点和右上点投影到nearby_path上
+  if (!(nearby_path.GetProjection(left_top, &left_top_s, &left_top_l) &&    //把车位的左上点和右上点投影到nearby_path上，投影的s是从path的起点开始累加的
         nearby_path.GetProjection(right_top, &right_top_s, &right_top_l))) {
     AERROR << "fail to get parking spot points' projections on reference line";
     return false;
@@ -1056,15 +1056,15 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
 //    left_top.set_x(left_top.x() - 0.3);
 //    left_down.set_x(left_down.x() - 0.3);
     double buff = 1.5;
-    double offset = std::fabs(vehicle_state_.x() - origin_point.x()); //车辆后轴中心与车位左上点x方向上的差值
-    if(offset <= 1){    //车辆偏左
+    double offset = std::fabs(vehicle_state_.x() - origin_point.x()); //车辆后轴中心与车位左上点x方向上的差值，origin_point是大地坐标系
+    if(offset <= 1){    //车辆整体偏左
       left_top.set_x(left_top.x() + offset - buff); //不是-offset-buff？
       left_down.set_x(left_down.x() + offset - buff);
-    }else if(offset >= 1.6){  //车辆偏右
+    }else if(offset >= 1.6){  //车辆整体偏右
       right_top.set_x(right_top.x() + offset + buff);
       right_down.set_x(right_down.x() + offset + buff);
     }
-    else{
+    else{   //车辆是斜的
       double ego_length = vehicle_params_.length();
       double ego_width = vehicle_params_.width();
       double shift_distance =
@@ -1167,7 +1167,7 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
 //      right_lane_boundary[i] -= origin_point;
 //      right_lane_boundary[i].SelfRotate(-origin_heading);
 //    }
-
+    //此时的left_lane_boundary和right_lane_boundary都是在相对于origin point的相对坐标系下，在GetRoadBoundary()中操作的
     auto point_left_to_left_top_connor_s = std::lower_bound(  //返回[begin(),end())之间，第一个不小于left_top_s值（大于或等于）的迭代器
         center_lane_s_right.begin(), center_lane_s_right.end(), left_top_s);
     size_t point_left_to_left_top_connor_index = std::distance( //返回两个迭代器之间的距离
@@ -1183,18 +1183,18 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
     size_t point_right_to_right_top_connor_index = std::distance(
         center_lane_s_right.begin(), point_right_to_right_top_connor_s);
     auto point_right_to_right_top_connor_itr =
-        right_lane_boundary.begin() + point_right_to_right_top_connor_index;
+        right_lane_boundary.begin() + point_right_to_right_top_connor_index;  //最终找到了path中包含left_top_s和right_top_s的部分
 
-    std::copy(right_lane_boundary.begin(), point_left_to_left_top_connor_itr,
+    std::copy(right_lane_boundary.begin(), point_left_to_left_top_connor_itr,   //复制right_lane_boundary.begin()到还没到left_top的那部分元素
               std::back_inserter(boundary_points));
 
-    std::vector<Vec2d> parking_spot_boundary{left_top, left_down, right_down,
+    std::vector<Vec2d> parking_spot_boundary{left_top, left_down, right_down,   //车位的boundary
                                              right_top};
 
     std::copy(parking_spot_boundary.begin(), parking_spot_boundary.end(),
               std::back_inserter(boundary_points));
 
-    std::copy(point_right_to_right_top_connor_itr, right_lane_boundary.end(),
+    std::copy(point_right_to_right_top_connor_itr, right_lane_boundary.end(), //复制超过right_top到right_lane_boundary.end()那部分元素
               std::back_inserter(boundary_points));
 
     std::reverse_copy(left_lane_boundary.begin(), left_lane_boundary.end(),
@@ -1228,7 +1228,7 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
     ADEBUG<< "left_top x:" << right_top.x() << " y:" << right_top.y();
 
 
-    std::vector<Vec2d> right_stitching_segment{
+    std::vector<Vec2d> right_stitching_segment{     //车位右上点与right_lane_boundary连接起来
         right_top, right_lane_boundary[point_right_to_right_top_connor_index]};
     roi_parking_boundary->push_back(right_stitching_segment);
 
@@ -1247,7 +1247,7 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
                                  left_lane_boundary[left_lane_boundary_last_index]};
     roi_parking_boundary->push_back(boundart_segment);
 
-    for (size_t i = left_lane_boundary_last_index; i > 0; i--) {
+    for (size_t i = left_lane_boundary_last_index; i > 0; i--) {  //left_lane_boundary反向连接起来
       std::vector<Vec2d> segment{left_lane_boundary[i],
                                  left_lane_boundary[i - 1]};
       roi_parking_boundary->push_back(segment);
@@ -1259,7 +1259,7 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
     ADEBUG << "average_l is greater than 0 in OpenSpaceROI";
     size_t point_size = left_lane_boundary.size();
     for (size_t i = 0; i < point_size; i++) {
-      left_lane_boundary[i].SelfRotate(origin_heading);
+      left_lane_boundary[i].SelfRotate(origin_heading);   //从相对坐标系转换到大地坐标系
       left_lane_boundary[i] += origin_point;
       left_lane_boundary[i] -= center_lane_boundary_left[i];
       left_lane_boundary[i] /= left_lane_road_width[i];
@@ -1352,10 +1352,10 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
     return false;
   }
   // Get xy boundary
-  auto xminmax = std::minmax_element( //找出boundary_points的最大值和最小值，minmax_element返回的是一个pair<first,second>,first指向的是[begin,end)中最小的元素，second指向的是最大的元素
+  auto xminmax = std::minmax_element( //找出boundary_points的横坐标最大的点和最小的点，minmax_element返回的是一个pair<first,second>,first指向的是[begin,end)中最小的元素，second指向的是最大的元素
       boundary_points.begin(), boundary_points.end(),
       [](const Vec2d &a, const Vec2d &b) { return a.x() < b.x(); });
-  auto yminmax = std::minmax_element(
+  auto yminmax = std::minmax_element(   //找出boundary_points的纵坐标的最大的点和最小的点
       boundary_points.begin(), boundary_points.end(),
       [](const Vec2d &a, const Vec2d &b) { return a.y() < b.y(); });
   std::vector<double> ROI_xy_boundary{xminmax.first->x(), xminmax.second->x(),  //boundary，xmin,xmax,ymin,ymax
@@ -1652,9 +1652,9 @@ bool OpenSpaceRoiDecider::GetParkingSpot(Frame *const frame,
           ADEBUG << "Summon Find Nearest Lane Failed";
         }
       }else{
-        for (auto& ref_line_info : *frame->mutable_reference_line_info()){
+        for (auto& ref_line_info : *frame->mutable_reference_line_info()){  //返回std::list<ReferenceLineInfo>*
           Vec2d vehicle_point(vehicle_state_.x(), vehicle_state_.y());
-          for (const auto& segment : ref_line_info.Lanes()) {
+          for (const auto& segment : ref_line_info.Lanes()) {   //返回hdmap::RouteSegments lanes_;
             if(segment.lane->IsOnLane(vehicle_point)){
               nearest_lane = hdmap_->GetLaneById(segment.lane->id()); //如果有多条Lane，nearest_lane取最后一条？
               break;
@@ -1664,7 +1664,7 @@ bool OpenSpaceRoiDecider::GetParkingSpot(Frame *const frame,
       }
       if(nearest_lane == nullptr){
         int status = HDMapUtil::BaseMap().GetNearestLaneWithHeading(    //搜索车辆当前点附近的Lane
-            point, 10.0, vehicle_state_.heading(), M_PI / 1.5, &nearest_lane,
+            point, 10.0, vehicle_state_.heading(), M_PI / 1.5, &nearest_lane, //point是车辆当前位置
             &vehicle_lane_s, &vehicle_lane_l);
         if (status != 0) {
           AERROR
@@ -1969,14 +1969,14 @@ bool OpenSpaceRoiDecider::CheckDistanceToParkingSpot(
   }
 }
 
-bool OpenSpaceRoiDecider::FuseLineSegments(   //作用？？
+bool OpenSpaceRoiDecider::FuseLineSegments(   //作用？？，将本来只包含两个点的段，扩展成能包含多个点的段
     std::vector<std::vector<common::math::Vec2d>> *line_segments_vec) {
   static constexpr double kEpsilon = 1.0e-8;
   auto cur_segment = line_segments_vec->begin();  //返回迭代器
   while (cur_segment != line_segments_vec->end() - 1) {
     auto next_segment = cur_segment + 1;
-    auto cur_last_point = cur_segment->back();    //返回最后一个Vec2d
-    auto next_first_point = next_segment->front();  //返回第一个Vec2d
+    auto cur_last_point = cur_segment->back();    //前一个段的第二个Vec2d
+    auto next_first_point = next_segment->front();  //后一个段的第一个Vec2d
     // Check if they are the same points
     if (cur_last_point.DistanceTo(next_first_point) > kEpsilon) {
       ++cur_segment;
@@ -1986,12 +1986,13 @@ bool OpenSpaceRoiDecider::FuseLineSegments(   //作用？？
       AERROR << "Single point line_segments vec not expected";
       return false;
     }
-    size_t cur_segments_size = cur_segment->size();
-    auto cur_second_to_last_point = cur_segment->at(cur_segments_size - 2);
-    auto next_second_point = next_segment->at(1);
-    if (CrossProd(cur_second_to_last_point, cur_last_point, next_second_point) <
+    size_t cur_segments_size = cur_segment->size();   //应该是2
+    auto cur_second_to_last_point = cur_segment->at(cur_segments_size - 2);   //应该是这个段的第一个点
+    auto next_second_point = next_segment->at(1);   //下一个段的第二个点
+    //公共起点cur_sencond_to_last_point，三个点分别是：当前段的第一个点、当前段的第二个点、下一个段的第二个点
+    if (CrossProd(cur_second_to_last_point, cur_last_point, next_second_point) <  //判断下一个段的第二个点是否在第一个段的右边？
         0.0) {
-      cur_segment->push_back(next_second_point);
+      cur_segment->push_back(next_second_point);    //本来cur_segment中应该只有两个点，这里又在后面追加了一个点
       next_segment->erase(next_segment->begin(), next_segment->begin() + 2);
       if (next_segment->empty()) {
         line_segments_vec->erase(next_segment);
@@ -2024,8 +2025,14 @@ bool OpenSpaceRoiDecider::LoadObstacleInVertices(
     Frame *const frame) {
   auto *mutable_open_space_info = frame->mutable_open_space_info();
   const auto &open_space_info = frame->open_space_info();
+
+  //返回std::vector<std::vector<common::math::Vec2d>> obstacles_vertices_vec_;
+  //vector storing the vertices of obstacles in counter-clock-wise order
   auto *obstacles_vertices_vec =
       mutable_open_space_info->mutable_obstacles_vertices_vec();
+
+  //返回Eigen::MatrixXi obstacles_edges_num_;
+  //the dimension needed for A and b matrix dimension in H representation
   auto *obstacles_edges_num_vec =
       mutable_open_space_info->mutable_obstacles_edges_num();
 
@@ -2038,6 +2045,7 @@ bool OpenSpaceRoiDecider::LoadObstacleInVertices(
     obstacles_vertices_vec->push_back(roi_parking_boundary[i]);
   }
 
+  //typedef Matrix<int, Dynamic, Dynamic> MatrixXi  type:int, row:parking_boundaries_num, column:1
   Eigen::MatrixXi parking_boundaries_obstacles_edges_num(parking_boundaries_num,
                                                          1);
   for (size_t i = 0; i < parking_boundaries_num; i++) {
@@ -2046,26 +2054,26 @@ bool OpenSpaceRoiDecider::LoadObstacleInVertices(
         static_cast<int>(roi_parking_boundary[i].size()) - 1;
   }
 
-  if (config_.open_space_roi_decider_config().enable_perception_obstacles()) {
+  if (config_.open_space_roi_decider_config().enable_perception_obstacles()) {  //enable_perception_obstacles: true
     if (perception_obstacles_num == 0) {
       ADEBUG << "no obstacle given by perception";
     }
 
     // load vertices for perception obstacles(repeat the first vertice at the
-    // last to form closed convex hull)
+    // last to form closed convex hull)   convex hull : 凸包？
     const auto &origin_point = open_space_info.origin_point();
     const auto &origin_heading = open_space_info.origin_heading();
-    for (const auto &obstacle : obstacles_by_frame_->Items()) {
-      if (FilterOutObstacle(*frame, *obstacle)) {
+    for (const auto &obstacle : obstacles_by_frame_->Items()) { //ThreadSafeIndexedObstacles *obstacles_by_frame_; 返回的是vector<Obstacle*>
+      if (FilterOutObstacle(*frame, *obstacle)) {   //返回true表示该障碍物不在可行驶区域内，或离车辆和终点的距离超过阈值
         continue;
       }
-      ++perception_obstacles_num;
+      ++perception_obstacles_num;   //在可行驶区域内（或离车辆或终点位置的距离在阈值范围内）的障碍物数量 + 1
 
-      Box2d original_box = obstacle->PerceptionBoundingBox();
-      original_box.Shift(-1.0 * origin_point);
-      original_box.LongitudinalExtend(
-          config_.open_space_roi_decider_config().perception_obstacle_buffer());
-      original_box.LateralExtend(
+      Box2d original_box = obstacle->PerceptionBoundingBox(); //返回common::math::Box2d perception_bounding_box_;
+      original_box.Shift(-1.0 * origin_point);  //Shifts this box by a given vector，是把障碍物的中心点移到origin_point处，旋转在下面代码
+      original_box.LongitudinalExtend(  //沿纵向把Box2d扩大
+          config_.open_space_roi_decider_config().perception_obstacle_buffer());  //perception_obstacle_buffer: 0.0
+      original_box.LateralExtend(   //沿横向把Box2d扩大
           config_.open_space_roi_decider_config().perception_obstacle_buffer());
 
       // TODO(Jinyun): Check correctness of ExpandByDistance() in polygon
@@ -2074,30 +2082,30 @@ bool OpenSpaceRoiDecider::LoadObstacleInVertices(
       //     config_.open_space_roi_decider_config().perception_obstacle_buffer());
       // TODO(Runxin): Rotate from origin instead
       // original_box.RotateFromCenter(-1.0 * origin_heading);
-      std::vector<Vec2d> vertices_ccw = original_box.GetAllCorners();
+      std::vector<Vec2d> vertices_ccw = original_box.GetAllCorners(); //从右上点逆时针到右下点
       std::vector<Vec2d> vertices_cw;
       while (!vertices_ccw.empty()) {
         auto current_corner_pt = vertices_ccw.back();
-        current_corner_pt.SelfRotate(-1.0 * origin_heading);
-        vertices_cw.push_back(current_corner_pt);
+        current_corner_pt.SelfRotate(-1.0 * origin_heading);  //旋转
+        vertices_cw.push_back(current_corner_pt);   //从右下点顺时针到右上点
         vertices_ccw.pop_back();
       }
       // As the perception obstacle is a closed convex set, the first vertice
       // is repeated at the end of the vector to help transform all four edges
       // to inequality constraint
-      vertices_cw.push_back(vertices_cw.front());
+      vertices_cw.push_back(vertices_cw.front()); //形成闭环
       obstacles_vertices_vec->push_back(vertices_cw);
     }
 
     // obstacle boundary box is used, thus the edges are set to be 4
     Eigen::MatrixXi perception_obstacles_edges_num =
-        4 * Eigen::MatrixXi::Ones(perception_obstacles_num, 1);
+        4 * Eigen::MatrixXi::Ones(perception_obstacles_num, 1); //4表示有4个顶点？
 
     obstacles_edges_num_vec->resize(
         parking_boundaries_obstacles_edges_num.rows() +
-            perception_obstacles_edges_num.rows(),
+            perception_obstacles_edges_num.rows(),  //重新调整矩阵大小，把障碍物的数量加上去
         1);
-    *(obstacles_edges_num_vec) << parking_boundaries_obstacles_edges_num,
+    *(obstacles_edges_num_vec) << parking_boundaries_obstacles_edges_num, //MatrixXi的逗号表达式赋值方式
         perception_obstacles_edges_num;
 
   } else {
@@ -2111,8 +2119,8 @@ bool OpenSpaceRoiDecider::LoadObstacleInVertices(
   return true;
 }
 
-bool OpenSpaceRoiDecider::FilterOutObstacle(const Frame &frame,
-                                            const Obstacle &obstacle) {
+bool OpenSpaceRoiDecider::FilterOutObstacle(const Frame &frame,   //把可行驶区域外的障碍物过滤掉
+                                            const Obstacle &obstacle) { //返回true表示该障碍物不在可行驶区域内，或离车辆和终点位置太远
   if (obstacle.IsVirtual()) {
     return true;
   }
@@ -2120,14 +2128,14 @@ bool OpenSpaceRoiDecider::FilterOutObstacle(const Frame &frame,
   const auto &open_space_info = frame.open_space_info();
   const auto &origin_point = open_space_info.origin_point();
   const auto &origin_heading = open_space_info.origin_heading();
-  const auto &obstacle_box = obstacle.PerceptionBoundingBox();
-  auto obstacle_center_xy = obstacle_box.center();
+  const auto &obstacle_box = obstacle.PerceptionBoundingBox();  //返回common::math::Box2d perception_bounding_box_;
+  auto obstacle_center_xy = obstacle_box.center();  //返回Vec2d，center of the box
 
   // xy_boundary in xmin, xmax, ymin, ymax.
-  const auto &roi_xy_boundary = open_space_info.ROI_xy_boundary();
-  obstacle_center_xy -= origin_point;
+  const auto &roi_xy_boundary = open_space_info.ROI_xy_boundary();  //可行驶区域的xmin, xmax, ymin, ymax
+  obstacle_center_xy -= origin_point; //从大地坐标系转换到相对坐标系
   obstacle_center_xy.SelfRotate(-origin_heading);
-  if (obstacle_center_xy.x() < roi_xy_boundary[0] ||
+  if (obstacle_center_xy.x() < roi_xy_boundary[0] ||    //这是判断了障碍物的中心点是否在可行驶区域外
       obstacle_center_xy.x() > roi_xy_boundary[1] ||
       obstacle_center_xy.y() < roi_xy_boundary[2] ||
       obstacle_center_xy.y() > roi_xy_boundary[3]) {
@@ -2136,7 +2144,7 @@ bool OpenSpaceRoiDecider::FilterOutObstacle(const Frame &frame,
 
   // Translate the end pose back to world frame with endpose in x, y, phi, v
   const auto &end_pose = open_space_info.open_space_end_pose();
-  Vec2d end_pose_x_y(end_pose[0], end_pose[1]);
+  Vec2d end_pose_x_y(end_pose[0], end_pose[1]);   //从相对坐标转到大地坐标系下
   end_pose_x_y.SelfRotate(origin_heading);
   end_pose_x_y += origin_point;
 
@@ -2150,7 +2158,7 @@ bool OpenSpaceRoiDecider::FilterOutObstacle(const Frame &frame,
       obstacle_box.DistanceTo(end_pose_x_y);
   const double filtering_distance =
       config_.open_space_roi_decider_config()
-          .perception_obstacle_filtering_distance();
+          .perception_obstacle_filtering_distance();  //perception_obstacle_filtering_distance: 1000.0
   if (vehicle_center_to_obstacle > filtering_distance &&
       end_pose_center_to_obstacle > filtering_distance) {
     return true;
@@ -2159,14 +2167,14 @@ bool OpenSpaceRoiDecider::FilterOutObstacle(const Frame &frame,
 }
 
 bool OpenSpaceRoiDecider::LoadObstacleInHyperPlanes(Frame *const frame) {
-  *(frame->mutable_open_space_info()->mutable_obstacles_A()) =
-      Eigen::MatrixXd::Zero(
-          frame->open_space_info().obstacles_edges_num().sum(), 2);
-  *(frame->mutable_open_space_info()->mutable_obstacles_b()) =
+  *(frame->mutable_open_space_info()->mutable_obstacles_A()) =  //Eigen::MatrixXd obstacles_A_;
+      Eigen::MatrixXd::Zero(    //返回指定大小的零矩阵
+          frame->open_space_info().obstacles_edges_num().sum(), 2); //在LoadObstacleInVertices()/obstacles_edges_num_vec赋值，sum()返回该矩阵所有元素的和
+  *(frame->mutable_open_space_info()->mutable_obstacles_b()) =  //Eigen::MatrixXd obstacles_b_;
       Eigen::MatrixXd::Zero(
           frame->open_space_info().obstacles_edges_num().sum(), 1);
   // vertices using H-representation
-  if (!GetHyperPlanes(
+  if (!GetHyperPlanes(  //hyper plane : 超平面
           frame->open_space_info().obstacles_num(),
           frame->open_space_info().obstacles_edges_num(),
           frame->open_space_info().obstacles_vertices_vec(),
@@ -2178,7 +2186,7 @@ bool OpenSpaceRoiDecider::LoadObstacleInHyperPlanes(Frame *const frame) {
   return true;
 }
 
-bool OpenSpaceRoiDecider::GetHyperPlanes(
+bool OpenSpaceRoiDecider::GetHyperPlanes(   //??
     const size_t &obstacles_num, const Eigen::MatrixXi &obstacles_edges_num,
     const std::vector<std::vector<Vec2d>> &obstacles_vertices_vec,
     Eigen::MatrixXd *A_all, Eigen::MatrixXd *b_all) {

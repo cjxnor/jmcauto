@@ -53,7 +53,7 @@ double Vec2d::DistanceSquareTo(const Vec2d &other) const {
   return dx * dx + dy * dy;
 }
 
-double Vec2d::CrossProd(const Vec2d &other) const {   //叉乘的作用？
+double Vec2d::CrossProd(const Vec2d &other) const {   //叉乘的作用？判断other.(x,y)是在(x_,y_)的左边还是右边？
   return x_ * other.y() - y_ * other.x();
 }
 

@@ -217,7 +217,7 @@ class OpenSpaceRoiDecider : public Decider {
 
   jmc_auto::common::VehicleParam vehicle_params_;
 
-  ThreadSafeIndexedObstacles *obstacles_by_frame_;
+  ThreadSafeIndexedObstacles *obstacles_by_frame_;  //typedef ThreadSafeIndexedList<std::string, Obstacle> ThreadSafeIndexedObstacles;
 
   common::VehicleState vehicle_state_;
   SummonType summon_direction_ = UNKNOW;
