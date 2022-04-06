@@ -28,6 +28,7 @@ PiecewiseJerkPathProblem::PiecewiseJerkPathProblem(
     const std::array<double, 3>& x_init)
     : PiecewiseJerkProblem(num_of_knots, delta_s, x_init) {}
 
+//用于构造代价函数即P矩阵，每个元素都*2，是为了和二次规划一般形式中的1/2抵消
 void PiecewiseJerkPathProblem::CalculateKernel(std::vector<c_float>* P_data,
                                                std::vector<c_int>* P_indices,
                                                std::vector<c_int>* P_indptr) {

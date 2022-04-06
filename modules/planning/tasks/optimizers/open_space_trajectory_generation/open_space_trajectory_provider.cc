@@ -101,7 +101,7 @@ Status OpenSpaceTrajectoryProvider::Process() {
   // Start thread when getting in Process() for the first time
   if (FLAGS_enable_open_space_planner_thread && !thread_init_flag_) { //enable_open_space_planner_thread : gflags设置的是false，planning.conf中设置的是true，thread_init_flag_初始值是false
     thread_.reset(
-        new std::thread(&OpenSpaceTrajectoryProvider::GenerateTrajectoryThread, this));
+        new std::thread(&OpenSpaceTrajectoryProvider::GenerateTrajectoryThread, this)); //进行轨迹优化的线程
     // task_future_ = cyber::Async(
     //     &OpenSpaceTrajectoryProvider::GenerateTrajectoryThread, this);
      thread_init_flag_ = true;
@@ -109,7 +109,7 @@ Status OpenSpaceTrajectoryProvider::Process() {
   // Get stitching trajectory from last frame
   const common::VehicleState vehicle_state = frame_->vehicle_state();
   auto* previous_frame = FrameHistory::Instance()->Latest();
-  //std::pair<int, bool> current_partitioned_;
+  //std::pair<int, bool> current_partitioned_; 作用？ 在open_space_trajectory_optimizer.cc和open_space_trajectory_partition.cc中会用到
   frame_->set_current_partitioned(previous_frame->current_partitioned().first, previous_frame->current_partitioned().second);
   //NEW add
 //  if(vehicle_state.gear() == 2){
@@ -133,6 +133,8 @@ Status OpenSpaceTrajectoryProvider::Process() {
         previous_planning_header, previous_planning);
     std::string replan_reason;
     const double start_timestamp = Clock::NowInSeconds();
+
+    //返回std::vector<TrajectoryPoint>类型
     stitching_trajectory = TrajectoryStitcher::ComputeStitchingTrajectory(
         vehicle_state, start_timestamp, planning_cycle_time,
         FLAGS_open_space_trajectory_stitching_preserved_length, false,  //open_space_trajectory_stitching_preserved_length : std::numeric_limits<uint32_t>::infinity()
@@ -140,7 +142,7 @@ Status OpenSpaceTrajectoryProvider::Process() {
   } else {
     ADEBUG << "Replan due to fallback stop";
     const double planning_cycle_time =
-        1.0 / static_cast<double>(FLAGS_planning_loop_rate);
+        1.0 / static_cast<double>(FLAGS_planning_loop_rate);  //FLAGS_planning_loop_rate : 20
     stitching_trajectory = TrajectoryStitcher::ComputeReinitStitchingTrajectory(
         planning_cycle_time, vehicle_state);
     auto* open_space_status = PlanningContext::Instance()
@@ -160,6 +162,7 @@ Status OpenSpaceTrajectoryProvider::Process() {
   if (FLAGS_enable_open_space_planner_thread) { //enable_open_space_planner_thread : gflag:false, planning_conf:true
     ADEBUG << "Open space plan in multi-threads mode";
 
+    //在OpenSpaceTrajectoryProvider::Stop()/Restart()中会设为true
     if (is_generation_thread_stop_) {
       GenerateStopTrajectory(trajectory_data);
       return Status(ErrorCode::OK, "Parking finished");
@@ -170,18 +173,18 @@ Status OpenSpaceTrajectoryProvider::Process() {
 
     {
       std::lock_guard<std::mutex> lock(open_space_mutex_);
-      thread_data_.stitching_trajectory = stitching_trajectory;
+      thread_data_.stitching_trajectory = stitching_trajectory;       //std::vector<TrajectoryPoint> stitching_trajectory;
       thread_data_.end_pose = open_space_info.open_space_end_pose();  //在open_space_roi_decider.cc中被赋值
       thread_data_.rotate_angle = open_space_info.origin_heading();   //在open_space_roi_decider.cc中被赋值
       thread_data_.translate_origin = open_space_info.origin_point(); //在open_space_roi_decider.cc中被赋值
-      thread_data_.obstacles_edges_num = open_space_info.obstacles_edges_num();
+      thread_data_.obstacles_edges_num = open_space_info.obstacles_edges_num(); 
       thread_data_.obstacles_A = open_space_info.obstacles_A();
       thread_data_.obstacles_b = open_space_info.obstacles_b();
       thread_data_.obstacles_vertices_vec =
           open_space_info.obstacles_vertices_vec();
       thread_data_.XYbounds = open_space_info.ROI_xy_boundary();
       thread_data_.mode = current_mode;
-      data_ready_.store(true);
+      data_ready_.store(true);    //上述参数设置完，优化线程GenerateTrajectoryThread()就可以工作了
     }
 
 //    if(is_generation_thread_stop_ && IsDestination(vehicle_state, open_space_info.open_space_end_pose(),
@@ -208,7 +211,7 @@ Status OpenSpaceTrajectoryProvider::Process() {
     }
 
     //NEW ADD  添加剩余直线轨迹
-    if(is_straightline_trajectory_){
+    if(is_straightline_trajectory_){  //初始值是false
       GenerateStraightLineTrajectory(trajectory_data, end_pose_to_world);
       return Status::OK();
     }
@@ -219,10 +222,10 @@ Status OpenSpaceTrajectoryProvider::Process() {
    // }
 
 
-    // Check if trajectory updated
+    // Check if trajectory updated，trajectory_updated_ = true表示GenerateTrajectoryThread()完成了规划且成功
     if (trajectory_updated_) {    //在OpenSpaceTrajectoryProvider::GenerateTrajectoryThread()中被设为true
       std::lock_guard<std::mutex> lock(open_space_mutex_);
-      LoadResult(trajectory_data);
+      LoadResult(trajectory_data);  //DiscretizedTrajectory类型
       if (FLAGS_enable_record_debug) {
         // call merge debug ptr, open_space_trajectory_optimizer_
         auto* ptr_debug = frame_->mutable_open_space_info()->mutable_debug();
@@ -267,7 +270,7 @@ Status OpenSpaceTrajectoryProvider::Process() {
       GenerateStopTrajectory(trajectory_data);
       return Status(ErrorCode::OK, "Stop due to computation not finished");
     }
-  } else {
+  } else {    //enable_open_space_planner_thread : false 情况
     const auto& end_pose = open_space_info.open_space_end_pose();
     const auto& rotate_angle = open_space_info.origin_heading();
     const auto& translate_origin = open_space_info.origin_point();
@@ -312,13 +315,17 @@ Status OpenSpaceTrajectoryProvider::Process() {
   return Status(ErrorCode::PLANNING_ERROR);
 }
 
+//进行轨迹优化的线程
 void OpenSpaceTrajectoryProvider::GenerateTrajectoryThread() {
+  //is_generation_thread_stop_在OpenSpaceTrajectoryProvider::Stop()/Restart()中会被设置为true
   while (!is_generation_thread_stop_) {   //std::atomic<bool> is_generation_thread_stop_{false};详情见定义
-    if (!trajectory_updated_ && data_ready_) {  //在OpenSpaceTrajectoryProvider::Process()中设为true
+
+    //trajectory_updated_ : 初始值为false，data_ready_ : 初始值为false
+    if (!trajectory_updated_ && data_ready_) {
       OpenSpaceTrajectoryThreadData thread_data;  //定义在h文件中
       {
         std::lock_guard<std::mutex> lock(open_space_mutex_);
-        thread_data = thread_data_;
+        thread_data = thread_data_;   //thread_data_在Process()中被赋值
       }
       double time_latency;
       Status status = open_space_trajectory_optimizer_->Plan(   //std::unique_ptr<OpenSpaceTrajectoryOptimizer>
@@ -369,13 +376,14 @@ void OpenSpaceTrajectoryProvider::GenerateTrajectoryThread() {
 //
 //}
 
-bool OpenSpaceTrajectoryProvider::IsVehicleNearDestination(
+bool OpenSpaceTrajectoryProvider::IsVehicleNearDestination(   //根据距离偏差和heading偏差判断车辆是否靠近终点
     const common::VehicleState& vehicle_state,
-    const std::vector<double>& end_pose, double rotate_angle,   //end_pose是相对坐标？
+    const std::vector<double>& end_pose, double rotate_angle,   //end_pose是相对坐标？（好像是）
     const Vec2d& translate_origin, std::vector<double>* end_pose_to_world) {
   CHECK_EQ(end_pose.size(), 4);
   Vec2d end_pose_to_world_frame = Vec2d(end_pose[0], end_pose[1]);  //四个值依次是：x, y, heading and speed
 
+  //把end pose从相对坐标转换到大地坐标系下
   end_pose_to_world_frame.SelfRotate(rotate_angle); //open_space_info.origin_heading()
   end_pose_to_world_frame += translate_origin;  //open_space_info.origin_point()  车位的左上点，把end_pose由相对坐标系转到大地坐标系下
 
@@ -400,12 +408,12 @@ ADEBUG << "distance_to_vehicle: " << distance_to_vehicle;
          << config_.open_space_trajectory_provider_config() //config_应该是在scenario_manager.cc中被赋值，modules/planning/conf/scenario/valet_parking_config.pb.txt
                 .open_space_trajectory_optimizer_config()
                 .planner_open_space_config()
-                .is_near_destination_threshold();  // which config file
+                .is_near_destination_threshold();  // which config file   0.3吗？
   ADEBUG << "is_near_destination_theta_threshold"
          << config_.open_space_trajectory_provider_config()
                 .open_space_trajectory_optimizer_config()
                 .planner_open_space_config()
-                .is_near_destination_theta_threshold();
+                .is_near_destination_theta_threshold();   //0.1吗？
   
   //NEW ADD 增加下面这个if  第一段泊车时不需要判断终点
   //if(frame_->second_parking()){
@@ -558,8 +566,12 @@ void OpenSpaceTrajectoryProvider::LoadResult(
     DiscretizedTrajectory* const trajectory_data) {
   // Load unstitched two trajectories into frame for debug
   trajectory_data->clear();
+
+  //返回DiscretizedTrajectory* 类型
   auto optimizer_trajectory_ptr =
       frame_->mutable_open_space_info()->mutable_optimizer_trajectory_data();
+
+  //返回std::vector<common::TrajectoryPoint>* 类型
   auto stitching_trajectory_ptr =
       frame_->mutable_open_space_info()->mutable_stitching_trajectory_data();
   open_space_trajectory_optimizer_->GetOptimizedTrajectory(

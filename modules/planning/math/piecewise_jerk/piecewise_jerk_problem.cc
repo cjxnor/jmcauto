@@ -53,6 +53,7 @@ OSQPData* PiecewiseJerkProblem::FormulateProblem() {
   std::vector<c_float> P_data;
   std::vector<c_int> P_indices;
   std::vector<c_int> P_indptr;
+  //用于构造代价函数即P矩阵，调用piecewise_jerk_path_problem.cc/CalculateKernel()，或piecewise_jerk_speed_problem.cc/CalculateKernel()
   CalculateKernel(&P_data, &P_indices, &P_indptr);
 
   // calculate affine constraints
@@ -61,6 +62,7 @@ OSQPData* PiecewiseJerkProblem::FormulateProblem() {
   std::vector<c_int> A_indptr;
   std::vector<c_float> lower_bounds;
   std::vector<c_float> upper_bounds;
+  //用于构造约束条件即A矩阵，该函数在该类中实现，因此对于Path和Speed优化来说，约束是一样的
   CalculateAffineConstraint(&A_data, &A_indices, &A_indptr, &lower_bounds,  //affine仿射
                             &upper_bounds);
 

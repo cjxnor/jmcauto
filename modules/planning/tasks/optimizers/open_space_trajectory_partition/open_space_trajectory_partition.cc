@@ -84,9 +84,12 @@ void OpenSpaceTrajectoryPartition::Restart() {
 Status OpenSpaceTrajectoryPartition::Process() {
   const auto& open_space_info = frame_->open_space_info();
   auto open_space_info_ptr = frame_->mutable_open_space_info();
+
+  //返回DiscretizedTrajectory & 类型
   const auto& stitched_trajectory_result =
       open_space_info.stitched_trajectory_result();
 
+  //返回DiscretizedTrajectory * 类型
   auto* interpolated_trajectory_result_ptr =
       open_space_info_ptr->mutable_interpolated_trajectory_result();
 
