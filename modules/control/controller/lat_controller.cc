@@ -192,9 +192,9 @@ void LatController::InitializeFilters(const ControlConf *control_conf) {
   common::LpfCoefficients(
       ts_, control_conf->lat_controller_conf().cutoff_freq(), &den, &num);
   digital_filter_.set_coefficients(den, num);
-  lateral_error_filter_ = common::MeanFilter(
+  curvature_mean_filter_ = common::MeanFilter(
       control_conf->lat_controller_conf().mean_filter_window_size());
-  mean_filter = common::MeanFilter(
+  steering_mean_filter_ = common::MeanFilter(
       control_conf->lat_controller_conf().mean_filter_window_size());
   AINFO << "LAT Filter init succeed!" ;
 }
@@ -314,7 +314,7 @@ Status LatController::ComputeControlCommand(
       preview_window_ = control_conf_->lat_controller_conf().driving_preview_window() ;
     }
     
-    if (planning_published_trajectory->decision().main_decision().has_parking())
+    if (debug->is_parking_mode())
     {
         ADEBUG << "Parking mode" ;
         matrix_r_(0,0) = 0.1 ;
@@ -421,30 +421,7 @@ Status LatController::ComputeControlCommand(
        // }
 	ADEBUG << "feedforward_coeff " << feedforward_coeff ;  
         steering_angle = steering_angle_feedback + feedforward_coeff * steering_angle_feedforward + lateral_error_angle_compensate ;
-//	if(vehicle_state->gear() == canbus::Chassis::GEAR_DRIVE)
-//	{
-	  // steering_angle = 482.0 ;
-//	}      
 
- // TODO:判断切换档位次数
-       /*
-        ADEBUG << "gear_change_num1 " << gear_change_num ;
-        if (planning_published_trajectory->gear() != preGear)
-        {
-          ++gear_change_num ;
-          ADEBUG << "gear_change_num2" << gear_change_num ;
-        }
-        ADEBUG << "gear_change_num3 " << gear_change_num ;
-        
-        if(gear_change_num == 1 && vehicle_state->gear() ==canbus::Chassis::GEAR_REVERSE)
-        {
- 	        if(debug->curvature() < 0)
-           {
-	//            steering_angle =-482.0 ;
-              ADEBUG << "first R" ;
-           }
-        }
-        */
         ComputeSteeringAngle(steering_angle) ;
         preGear = planning_published_trajectory->gear() ;
         //cmd->set_steering_angle(steering_angle) ;
@@ -456,16 +433,29 @@ Status LatController::ComputeControlCommand(
 //        trajectory_analyzer_.TrajectoryTransformToCOM(lr_);
         //Q矩阵
           //读取参数
+      if(vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE)
+       {
+          cf_ = -control_conf_->lat_controller_conf().cf();
+          cr_ = -control_conf_->lat_controller_conf().cr();
+          for (int i = 0; i < q_param_size ; i++)
+          {
+             matrix_q_(i,i) = control_conf_->lat_controller_conf().reverse_matrix_q(i) ;
+          }
+          matrix_a_(0,1) = 0.0 ;
+          matrix_a_coeff_(0,2) = 1.0 ;
+          matrix_r_(0,0) = 0.1 ;
+        }else
+	{
           matrix_a_(0,1) = 1.0 ;
           matrix_a_coeff_(0,2) = 0.0 ;
           cf_ = control_conf_->lat_controller_conf().cf();
           cr_ = control_conf_->lat_controller_conf().cr();
           matrix_q_(0,0) = 1.0 ;
           matrix_q_(1,1) = 0.0 ;
-	        matrix_q_(2,2) = 2.0 ;
-	        matrix_q_(3,3) = 0.0 ;
+	  matrix_q_(2,2) = 2.0 ;
+	  matrix_q_(3,3) = 0.0 ;
           ADEBUG << "Q(0,0) " << matrix_q_(0, 0) ;
-      
+        }
         //更新A
         matrix_a_(1, 2) = (cf_ + cr_) / mass_;
         matrix_a_(3, 2) = (lf_ * cf_ - lr_ * cr_) / iz_;
@@ -554,7 +544,7 @@ Status LatController::ComputeControlCommand(
         {
              ADEBUG << "Q(" << i << ") " << matrix_q_(i, i) ;
         }
-    ADEBUG << "matrix_k_ " << matrix_k_(0,0) << "," << matrix_k_(0,1) << "," << matrix_k_(0,2) << "," << matrix_k_(0,3);
+    AINFO << "matrix_k_ " << matrix_k_(0,0) << "," << matrix_k_(0,1) << "," << matrix_k_(0,2) << "," << matrix_k_(0,3);
     ADEBUG << "matrix_state_ " << matrix_state_(0,0) << " " << matrix_state_(1,0) << " " << matrix_state_(2,0) << " " << matrix_state_(3,0);
 
     double steering_angle_cmd_diff = steering_angle - last_steering_angle_cmd ;
@@ -616,7 +606,7 @@ Status LatController::ComputeControlCommand(
 
 Status LatController::Reset() {
   //steering_pid_controller_.Reset();
-  lateral_pid_controller_.Reset();
+  //lateral_pid_controller_.Reset();
   return Status::OK();
 }
 //更新状态矩阵
@@ -704,7 +694,8 @@ double LatController::ComputeFeedForward(SimpleLateralDebug *debug) {
 //  const double kv =
 //      lr_ * mass_ / 2 / cf_ / wheelbase_ - lf_ * mass_ / 2 / cr_ / wheelbase_;
   double ref_curvature = debug->curvature() ;
-  ref_curvature = common::math::Clamp(ref_curvature,-0.2,0.2); 
+ // ref_curvature = curvature_mean_filter_.Update(ref_curvature);
+ ref_curvature = common::math::Clamp(ref_curvature,-0.2,0.2);
 //  double kappa_diff = ref_curvature - last_kappa ;
 //  kappa_diff = common::math::Clamp(kappa_diff,-0.01,0.01);
 //  ref_curvature = last_kappa + kappa_diff ;
@@ -856,9 +847,8 @@ void LatController::ComputeSteeringAngle(double & steering_angle_)
    steering_angle_diff = common::math::Clamp(steering_angle_diff,-60.0,60.0) ;
    steering_angle_ = chassis_->steering_percentage() + steering_angle_diff ;
    ADEBUG << "after chassis limited steering angle " << steering_angle_ ;
-   //均值滤波
-  // steering_angle_ = mean_filter.Update(steering_angle_);
    //限制角度防止底盘执行超调
+  // steering_angle = steering_mean_filter_.Update(steering_angle);//均值滤波
    steering_angle = common::math::Clamp(steering_angle_,-482.0,482.0) ;
    return ;   
 }
