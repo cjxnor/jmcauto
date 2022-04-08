@@ -181,41 +181,35 @@ namespace perception {
         int cam_index;
         Vector2f img_pix;
         Vector3f ground_tmp_;
-        /*if (cameraPixel.x() < (img_width/2)){
-            if(cameraPixel.y() < (img_height/2)){
-                cam_index = (int)CamIndex::Left;
-                img_pix.x = cameraPixel.x();
-                img_pix.y = cameraPixel.y();
-            }
-            else{
-                cam_index = (int)CamIndex::Front;
-                img_pix.x = cameraPixel.x();
-                img_pix.y = cameraPixel.y() - img_height/2;
-            }
+        
+        if (cameraPixel.x() < (img_width/2) && cameraPixel.y() < (img_height/2)){
+            cam_index = (int)CamIndex::Left;
+            img_pix.x = cameraPixel.x();
+            img_pix.y = cameraPixel.y();
         }
-        else{
-            if(cameraPixel.y() < (img_height/2)){
-                cam_index = (int)CamIndex::Right;
-                img_pix.x = cameraPixel.x() - img_width/2;
-                img_pix.y = cameraPixel.y();
-            }
-            else{
-                cam_index = (int)CamIndex::Rear;
-                img_pix.x = cameraPixel.x() - img_width/2;
-                img_pix.y = cameraPixel.y() - img_height/2;
-            }
-        }*/
-        if (cameraPixel.x() > (img_width/2) && cameraPixel.y() < (img_height/2)){
+        else if (cameraPixel.x() > (img_width/2) && cameraPixel.y() < (img_height/2)){
             cam_index = (int)CamIndex::Right;
             img_pix.x = cameraPixel.x() - img_width/2;
             img_pix.y = cameraPixel.y();
         }
+        else if (cameraPixel.x() < (img_width/2) && cameraPixel.y() > (img_height/2)){
+            cam_index = (int)CamIndex::Front;
+            img_pix.x = cameraPixel.x();
+            img_pix.y = cameraPixel.y() - img_height/2;
+        }
+        else if (cameraPixel.x() > (img_width/2) && cameraPixel.y() > (img_height/2)){
+            cam_index = (int)CamIndex::Rear;
+            img_pix.x = cameraPixel.x() - img_width/2;
+            img_pix.y = cameraPixel.y() - img_height/2;
+        }
+
         ADEBUG <<"CAMERA_INDEX:" <<cam_index <<";pix.x:" <<img_pix.x <<";pix.y:" <<img_pix.y;
         ground_tmp_ = AdjustUtilities::GetPosition(&cam_inter[cam_index],&cam_ext[cam_index],img_pix,0);
-        //ADEBUG <<"INERNAL_EXT:"<< cam_inter[cam_index] <<";EXTERN_EXT:" << cam_ext[cam_index];
+        
         ground_position.x() = ground_tmp_.x;
         ground_position.y() = ground_tmp_.y;
         ground_position.z() = ground_tmp_.z;
+        
         ADEBUG <<"OUTPUT_POSITION:" << ground_tmp_.x <<"/"<<ground_tmp_.y<<"/"<<ground_tmp_.z;
     }
 }
