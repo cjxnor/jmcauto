@@ -153,7 +153,7 @@ Status OnLanePlanning::InitFrame(const uint32_t sequence_num,
 //  }
   auto forward_limit =
       hdmap::PncMap::LookForwardDistance(vehicle_state.linear_velocity());
-
+  ADEBUG << "LookForwardDistance : " << forward_limit;
   for (auto& ref_line : reference_lines) {
     if (!ref_line.Segment(Vec2d(vehicle_state.x(), vehicle_state.y()),
                           FLAGS_look_backward_distance, forward_limit)) {
@@ -316,7 +316,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
   bool newrouting = false;
   if (util::IsDifferentRouting(last_routing_, *local_view_.routing)) {
     last_routing_ = *local_view_.routing;
-    ADEBUG << "last_routing_:" << last_routing_.ShortDebugString();
+    ADEBUG << "routing is differrent, now routing :" << last_routing_.ShortDebugString();
     History::Instance()->Clear();
     PlanningContext::Instance()->mutable_planning_status()->Clear();
     reference_line_provider_->UpdateRoutingResponse(*local_view_.routing);
