@@ -205,6 +205,7 @@ Status MPCController::Init(const ControlConf *control_conf) {
     return Status(ErrorCode::CONTROL_COMPUTE_ERROR,
                   "failed to load control_conf");
   }
+  control_conf_ = control_conf;
   // Matrix init operations.
   matrix_a_ = Matrix::Zero(basic_state_size_, basic_state_size_);
   matrix_ad_ = Matrix::Zero(basic_state_size_, basic_state_size_);
@@ -284,6 +285,7 @@ Status MPCController::ComputeControlCommand(
     const canbus::Chassis *chassis,
     const planning::ADCTrajectory *planning_published_trajectory,
     ControlCommand *cmd) {
+
   trajectory_analyzer_ =
       std::move(TrajectoryAnalyzer(planning_published_trajectory));
   trajectory_message_ = planning_published_trajectory;

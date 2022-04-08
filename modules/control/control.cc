@@ -61,6 +61,7 @@ Status Control::Init()
   CHECK(AdapterManager::GetTteContiRadar()) << "TteContiRadar is not initialozed." ;
   AdapterManager::AddPadCallback(&Control::OnPad, this);
   AdapterManager::AddMonitorCallback(&Control::OnMonitor, this);
+  pause_num = 0 ;
   return Status::OK();
 }
 
