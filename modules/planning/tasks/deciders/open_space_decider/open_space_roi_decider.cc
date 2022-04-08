@@ -48,7 +48,7 @@ OpenSpaceRoiDecider::OpenSpaceRoiDecider(const TaskConfig &config)
       jmc_auto::common::VehicleConfigHelper::GetConfig().vehicle_param();
 }
 
-Status OpenSpaceRoiDecider::Process(Frame *frame) {
+Status OpenSpaceRoiDecider::Process(Frame *frame) {   //下一个 OPEN_SPACE_TRAJECTORY_PROVIDER
   if (frame == nullptr) {
     const std::string msg =
         "Invalid frame, fail to process the OpenSpaceRoiDecider.";
@@ -1986,14 +1986,14 @@ bool OpenSpaceRoiDecider::FuseLineSegments(   //作用？？，将本来只包�
       AERROR << "Single point line_segments vec not expected";
       return false;
     }
-    size_t cur_segments_size = cur_segment->size();   //应该是2
-    auto cur_second_to_last_point = cur_segment->at(cur_segments_size - 2);   //应该是这个段的第一个点
+    size_t cur_segments_size = cur_segment->size();   //应该是2，下面CrossProd运算后size()可能会增加
+    auto cur_second_to_last_point = cur_segment->at(cur_segments_size - 2);   //应该是这个段的倒数第二个点
     auto next_second_point = next_segment->at(1);   //下一个段的第二个点
-    //公共起点cur_sencond_to_last_point，三个点分别是：当前段的第一个点、当前段的第二个点、下一个段的第二个点
+    //公共起点cur_sencond_to_last_point，三个点分别是：当前段的倒数第二个点、当前段的最后一个点、下一个段的第二个点
     if (CrossProd(cur_second_to_last_point, cur_last_point, next_second_point) <  //判断下一个段的第二个点是否在第一个段的右边？
         0.0) {
       cur_segment->push_back(next_second_point);    //本来cur_segment中应该只有两个点，这里又在后面追加了一个点
-      next_segment->erase(next_segment->begin(), next_segment->begin() + 2);
+      next_segment->erase(next_segment->begin(), next_segment->begin() + 2);  //删除两个点
       if (next_segment->empty()) {
         line_segments_vec->erase(next_segment);
       }
@@ -2007,7 +2007,7 @@ bool OpenSpaceRoiDecider::FuseLineSegments(   //作用？？，将本来只包�
 bool OpenSpaceRoiDecider::FormulateBoundaryConstraints(
     const std::vector<std::vector<common::math::Vec2d>> &roi_parking_boundary,
     Frame *const frame) {
-  // Gather vertice needed by warm start and distance approach
+  // Gather vertice needed by warm start and distance approach    osqp 的 warm start?
   if (!LoadObstacleInVertices(roi_parking_boundary, frame)) {
     AERROR << "fail at LoadObstacleInVertices()";
     return false;

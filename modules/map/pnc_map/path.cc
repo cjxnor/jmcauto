@@ -456,7 +456,7 @@ void Path::InitWidth() {
       double lane_left_width = 0.0;
       double lane_right_width = 0.0;
       waypoint.lane->GetWidth(waypoint.s, &lane_left_width, &lane_right_width);
-      lane_left_width_.push_back(lane_left_width - waypoint.l);
+      lane_left_width_.push_back(lane_left_width - waypoint.l);   //点在reference line的右边，l是负的，点在reference line的左边，l是正的
       lane_right_width_.push_back(lane_right_width + waypoint.l);
 
       double road_left_width = 0.0;

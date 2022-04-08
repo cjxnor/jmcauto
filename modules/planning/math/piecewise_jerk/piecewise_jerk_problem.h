@@ -84,13 +84,13 @@ class PiecewiseJerkProblem {
 
   void set_weight_dddx(const double weight_dddx) { weight_dddx_ = weight_dddx; }
 
-  void set_scale_factor(const std::array<double, 3>& scale_factor) {
+  void set_scale_factor(const std::array<double, 3>& scale_factor) {    //在piecewise_jerk_path_optimizer.cc中设置为{{1.0,10.0,100.0}}
     scale_factor_ = scale_factor;
   }
 
-  void set_x_ref(const double weight_x_ref, std::vector<double> x_ref);
+  void set_x_ref(const double weight_x_ref, std::vector<double> x_ref);   //在piecewise_jerk_path_optimizer.cc/OptimizePath()中被调用
 
-  void set_end_state_ref(const std::array<double, 3>& weight_end_state,
+  void set_end_state_ref(const std::array<double, 3>& weight_end_state,   //在piecewise_jerk_path_optimizer.cc/OptimizePath()中被调用
                          const std::array<double, 3>& end_state_ref);
 
   virtual bool Optimize(const int max_iter = 4000);

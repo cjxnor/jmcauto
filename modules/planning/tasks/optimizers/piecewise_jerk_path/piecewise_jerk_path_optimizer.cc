@@ -52,7 +52,7 @@ common::Status PiecewiseJerkPathOptimizer::Process(   //前一个是PATH_BOUNDS_
          << ", y = " << init_point.path_point().y()
          << ", and angle = " << init_point.path_point().theta();
   common::TrajectoryPoint planning_start_point = init_point;
-  if (FLAGS_use_front_axe_center_in_path_planning) {  //use_front_axe_center_in_path_planning : false
+  if (FLAGS_use_front_axe_center_in_path_planning) {  //use_front_axe_center_in_path_planning : false，使用前轴中心？
     planning_start_point =
         InferFrontAxeCenterFromRearAxeCenter(planning_start_point);
   }
@@ -79,7 +79,7 @@ common::Status PiecewiseJerkPathOptimizer::Process(   //前一个是PATH_BOUNDS_
   ADEBUG << "There are " << path_boundaries.size() << " path boundaries.";
 
   std::vector<PathData> candidate_path_data;
-  for (const auto& path_boundary : path_boundaries) {
+  for (const auto& path_boundary : path_boundaries) { //path_boundaries 有几个元素？
     // if the path_boundary is normal, it is possible to have less than 2 points
     // skip path boundary of this kind
     if (path_boundary.label().find("regular") != std::string::npos && //npos usually used to indicate no matches.
@@ -99,7 +99,7 @@ common::Status PiecewiseJerkPathOptimizer::Process(   //前一个是PATH_BOUNDS_
     std::vector<double> opt_dl;
     std::vector<double> opt_ddl;
 
-    std::array<double, 3> end_state = {0.0, 0.0, 0.0};
+    std::array<double, 3> end_state = {0.0, 0.0, 0.0};  //l,l',l'' ？
 
     if (!FLAGS_enable_force_pull_over_open_space_parking_test) {  //enable_force_pull_over_open_space_parking_test : false
       // pull over scenario
@@ -125,7 +125,7 @@ common::Status PiecewiseJerkPathOptimizer::Process(   //前一个是PATH_BOUNDS_
     for (size_t i = 0; i < path_boundary.boundary().size(); ++i) {
       double s = static_cast<double>(i) * path_boundary.delta_s() +
                  path_boundary.start_s();
-      double kappa = reference_line.GetNearestReferencePoint(s).kappa();
+      double kappa = reference_line.GetNearestReferencePoint(s).kappa();  //经过测试，kappa左转是正，右转是负
       ddl_bounds.emplace_back(-lat_acc_bound - kappa, lat_acc_bound - kappa);
 //      ADEBUG << "low s:" <<  path_boundary.boundary()[i].first << " high s: " << path_boundary.boundary()[i].second;
 //      ADEBUG << "low kappa:" <<  -lat_acc_bound - kappa << " high kappa: " << lat_acc_bound - kappa; 

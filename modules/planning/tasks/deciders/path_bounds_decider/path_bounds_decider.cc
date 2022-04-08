@@ -51,14 +51,14 @@ using ObstacleEdge = std::tuple<int, double, double, double, std::string>;
 PathBoundsDecider::PathBoundsDecider(const TaskConfig& config)
     : Decider(config) {}
 
-Status PathBoundsDecider::Process(
+Status PathBoundsDecider::Process(    //下一个是PIECEWISE_JERK_PATH_OPTIMIZER
     Frame* const frame, ReferenceLineInfo* const reference_line_info) {
   // Sanity checks.
   CHECK_NOTNULL(frame);
   CHECK_NOTNULL(reference_line_info);
 
   // Skip the path boundary decision if reusing the path.
-  if (FLAGS_enable_skip_path_tasks && reference_line_info->path_reusable()) {
+  if (FLAGS_enable_skip_path_tasks && reference_line_info->path_reusable()) { //enable_skip_path_tasks : false
     return Status::OK();
   }
 
@@ -66,7 +66,7 @@ Status PathBoundsDecider::Process(
   // const TaskConfig& config = Decider::config_;
 
   // Initialization.
-  InitPathBoundsDecider(*frame, *reference_line_info);
+  InitPathBoundsDecider(*frame, *reference_line_info);  //得到起点处的Lane宽度
 
   // Generate the fallback path boundary.
   PathBound fallback_path_bound;  //using PathBound = std::vector<PathBoundPoint>;
@@ -268,7 +268,7 @@ Status PathBoundsDecider::Process(
 }
 
 void PathBoundsDecider::InitPathBoundsDecider(
-    const Frame& frame, const ReferenceLineInfo& reference_line_info) {
+    const Frame& frame, const ReferenceLineInfo& reference_line_info) {   //得到起点处的Lane宽度
   const ReferenceLine& reference_line = reference_line_info.reference_line();
   common::TrajectoryPoint planning_start_point = frame.PlanningStartPoint();
   if (FLAGS_use_front_axe_center_in_path_planning) {  //use_front_axe_center_in_path_planning : false
@@ -283,13 +283,13 @@ void PathBoundsDecider::InitPathBoundsDecider(
   // Initialize some private variables.
   // ADC s/l info.
   auto adc_sl_info = reference_line.ToFrenetFrame(planning_start_point);  //返回std::pair<std::array<double, 3>, std::array<double, 3>>
-  adc_frenet_s_ = adc_sl_info.first[0];   //start_point的s，相对于谁的s？
-  adc_frenet_l_ = adc_sl_info.second[0];
+  adc_frenet_s_ = adc_sl_info.first[0];   //start_point的s，相对于谁的s？应该是相对于reference line的起点
+  adc_frenet_l_ = adc_sl_info.second[0];  //车辆位置到reference line 的 l
   adc_frenet_sd_ = adc_sl_info.first[1];  //s的导数？
-  adc_frenet_ld_ = adc_sl_info.second[1] * adc_frenet_sd_;
+  adc_frenet_ld_ = adc_sl_info.second[1] * adc_frenet_sd_;  //(dl/ds)*(ds/dt) = dl/dt
   double offset_to_map = 0.0;
-  reference_line.GetOffsetToMap(adc_frenet_s_, &offset_to_map); //计算的是referenceline上的点到Lane的距离？
-  adc_l_to_lane_center_ = adc_frenet_l_ + offset_to_map;
+  reference_line.GetOffsetToMap(adc_frenet_s_, &offset_to_map); //计算的是平滑后的referenceline上的点到Lane的距离？
+  adc_l_to_lane_center_ = adc_frenet_l_ + offset_to_map;  //车辆位置到Lane中心的距离？
 
   // ADC's lane width.
   double lane_left_width = 0.0;
@@ -299,7 +299,7 @@ void PathBoundsDecider::InitPathBoundsDecider(
     AWARN << "Failed to get lane width at planning start point.";
     adc_lane_width_ = kDefaultLaneWidth;    //5.0
   } else {
-    adc_lane_width_ = lane_left_width + lane_right_width;
+    adc_lane_width_ = lane_left_width + lane_right_width;   //起点处的lane宽度
   }
 }
 
@@ -905,7 +905,7 @@ bool PathBoundsDecider::InitPathBoundary(
 
   // Starting from ADC's current position, increment until the horizon, and
   // set lateral bounds to be infinite at every spot.
-  for (double curr_s = adc_frenet_s_;   //adc_frenet_s_ : 车辆当前点的s，将车辆当前点进行frenet坐标变换后得到的s
+  for (double curr_s = adc_frenet_s_;   //adc_frenet_s_ : 车辆起点的s，将车辆起点进行frenet坐标变换后得到的s
        curr_s < std::fmin(adc_frenet_s_ +
                               std::fmax(kPathBoundsDeciderHorizon,  //constexpr double kPathBoundsDeciderHorizon = 100.0;
                                         reference_line_info.GetCruiseSpeed() *    //default_cruise_speed : 5.0
@@ -1119,12 +1119,12 @@ bool PathBoundsDecider::GetBoundaryFromLanesAndADC(
 
   // Go through every point, update the boundary based on lane info and
   // ADC's position.
-  double past_lane_left_width = adc_lane_width_ / 2.0;    //adc_lane_width_ = lane_left_width + lane_right_width;
+  double past_lane_left_width = adc_lane_width_ / 2.0;    //adc_lane_width_ 初始值是起点的lane宽度 = lane_left_width + lane_right_width;
   double past_lane_right_width = adc_lane_width_ / 2.0;
   int path_blocked_idx = -1;
   bool borrowing_reverse_lane = false;
   for (size_t i = 0; i < path_bound->size(); ++i) {
-    double curr_s = std::get<0>((*path_bound)[i]);    //curr_s是reference line的s
+    double curr_s = std::get<0>((*path_bound)[i]);    //curr_s是reference line的s，std::tuple<double, double, double>: (s, l_min, l_max)
     // 1. Get the current lane width at current point.
     double curr_lane_left_width = 0.0;
     double curr_lane_right_width = 0.0;
@@ -1135,8 +1135,8 @@ bool PathBoundsDecider::GetBoundaryFromLanesAndADC(
       curr_lane_right_width = past_lane_right_width;
     } else {
       double offset_to_lane_center = 0.0;
-      reference_line.GetOffsetToMap(curr_s, &offset_to_lane_center);  //在Lane右侧是正还是负？
-      curr_lane_left_width += offset_to_lane_center;
+      reference_line.GetOffsetToMap(curr_s, &offset_to_lane_center);  //经测试，reference line在Lane右侧是负，在左是正
+      curr_lane_left_width += offset_to_lane_center;    //得到的是道路Lane的左侧宽度
       curr_lane_right_width -= offset_to_lane_center;
       past_lane_left_width = curr_lane_left_width;
       past_lane_right_width = curr_lane_right_width;
@@ -1183,18 +1183,18 @@ bool PathBoundsDecider::GetBoundaryFromLanesAndADC(
     double offset_to_map = 0.0;
     reference_line.GetOffsetToMap(curr_s, &offset_to_map);
 
-    double ADC_speed_buffer = (adc_frenet_ld_ > 0 ? 1.0 : -1.0) *
+    double ADC_speed_buffer = (adc_frenet_ld_ > 0 ? 1.0 : -1.0) *   //adc_frenet_ld_ : dl/dt
                               adc_frenet_ld_ * adc_frenet_ld_ /
                               kMaxLateralAccelerations / 2.0;
 
     double curr_left_bound_lane =
-        curr_lane_left_width + (lane_borrow_info == LaneBorrowInfo::LEFT_BORROW
+        curr_lane_left_width + (lane_borrow_info == LaneBorrowInfo::LEFT_BORROW   //道路Lane的左侧宽度+临近Lane（同向或反向）的宽度
                                     ? curr_neighbor_lane_width
                                     : 0.0);
-    double curr_left_bound_adc =
-        std::fmax(adc_l_to_lane_center_,
+    double curr_left_bound_adc =          //这个值在车辆偏离目标Lane较远时会用到
+        std::fmax(adc_l_to_lane_center_,  //adc_l_to_lane_center_ 表示车辆当前位置到Lane中心的距离
                   adc_l_to_lane_center_ + ADC_speed_buffer) +
-        GetBufferBetweenADCCenterAndEdge() + ADC_buffer;
+        GetBufferBetweenADCCenterAndEdge() + ADC_buffer;  //GetBufferBetweenADCCenterAndEdge()目前返回的是车辆的半宽，ADC_buffer:0.1
     double curr_left_bound =
         std::fmax(curr_left_bound_lane, curr_left_bound_adc) - offset_to_map;
 
@@ -1211,11 +1211,11 @@ bool PathBoundsDecider::GetBoundaryFromLanesAndADC(
         std::fmin(curr_right_bound_lane, curr_right_bound_adc) - offset_to_map;
 
     ADEBUG << "At s = " << curr_s
-           << ", left_lane_bound = " << curr_lane_left_width  //参考线到当前lane左边的宽度？
-           << ", right_lane_bound = " << curr_lane_right_width  //参考线到当前lane右边的宽度？
+           << ", left_lane_bound = " << curr_lane_left_width  //道路lane左侧宽度
+           << ", right_lane_bound = " << curr_lane_right_width  //道路lane右侧宽度
            << ", offset = " << offset_to_map
-           << "curr_left_bound" << curr_left_bound  //加入reverse lane 宽度和offset之后的边界
-           << "curr_right_bound" << curr_right_bound; //加入offset之后的边界
+           << "curr_left_bound" << curr_left_bound  //考虑了临近Lane和offset to map后的宽度
+           << "curr_right_bound" << curr_right_bound; //考虑了临近Lane和offset to map后的宽度
    //NEW ADD
    //curr_left_bound = 2*curr_left_bound;
 
@@ -1778,8 +1778,8 @@ bool PathBoundsDecider::UpdatePathBoundaryWithBuffer(
     return false;
   }
   // Otherwise, update path_boundaries and center_line; then return true.
-  std::get<1>((*path_boundaries)[idx]) = new_l_min;
-  std::get<2>((*path_boundaries)[idx]) = new_l_max;
+  std::get<1>((*path_boundaries)[idx]) = new_l_min;   //右边界
+  std::get<2>((*path_boundaries)[idx]) = new_l_max;   //左边界
   return true;
 }
 
@@ -1840,7 +1840,7 @@ void PathBoundsDecider::PathBoundsDebugString(
 
 bool PathBoundsDecider::CheckLaneBoundaryType(
     const ReferenceLineInfo& reference_line_info, const double check_s,
-    const LaneBorrowInfo& lane_borrow_info) {
+    const LaneBorrowInfo& lane_borrow_info) {   //lane_borrow_info : LEFT_BORROW
   if (lane_borrow_info == LaneBorrowInfo::NO_BORROW) {
     return false;
   }

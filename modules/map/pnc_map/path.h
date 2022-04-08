@@ -48,8 +48,8 @@ struct LaneWaypoint {     //描述了车道上的点
   LaneWaypoint(LaneInfoConstPtr lane, const double s, const double l)
       : lane(CHECK_NOTNULL(lane)), s(s), l(l) {}
   LaneInfoConstPtr lane = nullptr;
-  double s = 0.0;
-  double l = 0.0;
+  double s = 0.0;       //s应该是相对于Lane的起点计算？
+  double l = 0.0;       //l应该是平滑后的参考线上的点距Lane中心线的横向距离？点在参考线的右边，l为负，点在参考线的左边，l为正
 
   std::string DebugString() const;
 };

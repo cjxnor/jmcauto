@@ -28,7 +28,7 @@ namespace {
 constexpr double kMaxVariableRange = 1.0e10;
 }  // namespace
 
-PiecewiseJerkProblem::PiecewiseJerkProblem(
+PiecewiseJerkProblem::PiecewiseJerkProblem(   //在PiecewiseJerkPathOptimizer::OptimizePath()中被调用
     const size_t num_of_knots, const double delta_s,
     const std::array<double, 3>& x_init) {
   CHECK_GE(num_of_knots, 2);
@@ -68,7 +68,7 @@ OSQPData* PiecewiseJerkProblem::FormulateProblem() {
 
   // calculate offset
   std::vector<c_float> q;
-  CalculateOffset(&q);
+  CalculateOffset(&q);  //PiecewiseJerkPathProblem::CalculateOffset()，这里q应该是0向量
 
   OSQPData* data = reinterpret_cast<OSQPData*>(c_malloc(sizeof(OSQPData)));
   CHECK_EQ(lower_bounds.size(), upper_bounds.size());
@@ -78,7 +78,7 @@ OSQPData* PiecewiseJerkProblem::FormulateProblem() {
 
   data->n = kernel_dim;
   data->m = num_affine_constraint;
-  data->P = csc_matrix(kernel_dim, kernel_dim, P_data.size(), CopyData(P_data),
+  data->P = csc_matrix(kernel_dim, kernel_dim, P_data.size(), CopyData(P_data),   //csc_matrix()前两个参数应该舒矩阵的行、列大小
                        CopyData(P_indices), CopyData(P_indptr));
   data->q = CopyData(q);
   data->A =
@@ -116,7 +116,7 @@ bool PiecewiseJerkProblem::Optimize(const int max_iter) { //应该是在piecewis
   }
 
   // extract primal results
-  x_.resize(num_of_knots_);
+  x_.resize(num_of_knots_);   //piecewise_jerk_path_optimizer.cc/Process()传过来的优化变量是l,l',l''
   dx_.resize(num_of_knots_);
   ddx_.resize(num_of_knots_);
   for (size_t i = 0; i < num_of_knots_; ++i) {
@@ -135,9 +135,9 @@ bool PiecewiseJerkProblem::Optimize(const int max_iter) { //应该是在piecewis
 
 void PiecewiseJerkProblem::CalculateAffineConstraint(
     std::vector<c_float>* A_data, std::vector<c_int>* A_indices,
-    std::vector<c_int>* A_indptr, std::vector<c_float>* lower_bounds,
+    std::vector<c_int>* A_indptr, std::vector<c_float>* lower_bounds,   //A矩阵的大小(行lower_bounds.size(), 列noum_of_knots_)
     std::vector<c_float>* upper_bounds) {
-  // 3N params bounds on x, x', x''
+  // 3N params bounds on x, x', x''   bound on x 即 道路的上下边界
   // 3(N-1) constraints on x, x', x''
   // 3 constraints on x_init_
   const int n = static_cast<int>(num_of_knots_);
@@ -152,20 +152,20 @@ void PiecewiseJerkProblem::CalculateAffineConstraint(
   int constraint_index = 0;
   // set x, x', x'' bounds
   for (int i = 0; i < num_of_variables; ++i) {
-    if (i < n) {
+    if (i < n) {      //x bounds
       variables[i].emplace_back(constraint_index, 1.0);
       lower_bounds->at(constraint_index) =
           x_bounds_[i].first * scale_factor_[0];    //x_bounds_
       upper_bounds->at(constraint_index) =
           x_bounds_[i].second * scale_factor_[0];
-    } else if (i < 2 * n) {
+    } else if (i < 2 * n) {   //x' bounds
       variables[i].emplace_back(constraint_index, 1.0);
 
       lower_bounds->at(constraint_index) =
           dx_bounds_[i - n].first * scale_factor_[1];
       upper_bounds->at(constraint_index) =
           dx_bounds_[i - n].second * scale_factor_[1];
-    } else {
+    } else {    //x'' bounds
       variables[i].emplace_back(constraint_index, 1.0);
       lower_bounds->at(constraint_index) =
           ddx_bounds_[i - 2 * n].first * scale_factor_[2];
@@ -176,8 +176,8 @@ void PiecewiseJerkProblem::CalculateAffineConstraint(
   }
   CHECK_EQ(constraint_index, num_of_variables);
 
-  // x(i->i+1)''' = (x(i+1)'' - x(i)'') / delta_s
-  for (int i = 0; i + 1 < n; ++i) {
+  // x(i->i+1)''' = (x(i+1)'' - x(i)'') / delta_s   //三阶导数的计算使用差分的方式
+  for (int i = 0; i + 1 < n; ++i) {   //应该是 0->n-2 共 n-1 个约束，矩阵具体形式见知乎/steve/Apollo 6.0 （二次规划）算法解析/二次规划限制条件
     variables[2 * n + i].emplace_back(constraint_index, -1.0);
     variables[2 * n + i + 1].emplace_back(constraint_index, 1.0);
     lower_bounds->at(constraint_index) =
@@ -188,7 +188,7 @@ void PiecewiseJerkProblem::CalculateAffineConstraint(
   }
 
   // x(i+1)' - x(i)' - 0.5 * delta_s * x(i)'' - 0.5 * delta_s * x(i+1)'' = 0
-  for (int i = 0; i + 1 < n; ++i) {
+  for (int i = 0; i + 1 < n; ++i) {   //矩阵具体形式见知乎/steve/Apollo 6.0 （二次规划）算法解析/二次规划限制条件
     variables[n + i].emplace_back(constraint_index, -1.0 * scale_factor_[2]);
     variables[n + i + 1].emplace_back(constraint_index, 1.0 * scale_factor_[2]);
     variables[2 * n + i].emplace_back(constraint_index,
@@ -203,7 +203,7 @@ void PiecewiseJerkProblem::CalculateAffineConstraint(
   // x(i+1) - x(i) - delta_s * x(i)'
   // - 1/3 * delta_s^2 * x(i)'' - 1/6 * delta_s^2 * x(i+1)''
   auto delta_s_sq_ = delta_s_ * delta_s_;
-  for (int i = 0; i + 1 < n; ++i) {
+  for (int i = 0; i + 1 < n; ++i) {     //矩阵具体形式见知乎/steve/Apollo 6.0 （二次规划）算法解析/二次规划限制条件
     variables[i].emplace_back(constraint_index,
                               -1.0 * scale_factor_[1] * scale_factor_[2]);
     variables[i + 1].emplace_back(constraint_index,
@@ -223,17 +223,17 @@ void PiecewiseJerkProblem::CalculateAffineConstraint(
   }
 
   // constrain on x_init
-  variables[0].emplace_back(constraint_index, 1.0);
-  lower_bounds->at(constraint_index) = x_init_[0] * scale_factor_[0];
+  variables[0].emplace_back(constraint_index, 1.0);   //对应x
+  lower_bounds->at(constraint_index) = x_init_[0] * scale_factor_[0]; //x_init_在PiecewiseJerkPathOptimizer::OptimizePath()中传入
   upper_bounds->at(constraint_index) = x_init_[0] * scale_factor_[0];
   ++constraint_index;
 
-  variables[n].emplace_back(constraint_index, 1.0);
+  variables[n].emplace_back(constraint_index, 1.0);   //对应x'
   lower_bounds->at(constraint_index) = x_init_[1] * scale_factor_[1];
   upper_bounds->at(constraint_index) = x_init_[1] * scale_factor_[1];
   ++constraint_index;
 
-  variables[2 * n].emplace_back(constraint_index, 1.0);
+  variables[2 * n].emplace_back(constraint_index, 1.0);   //对应x''
   lower_bounds->at(constraint_index) = x_init_[2] * scale_factor_[2];
   upper_bounds->at(constraint_index) = x_init_[2] * scale_factor_[2];
   ++constraint_index;

@@ -156,7 +156,7 @@ hdmap::LaneInfoConstPtr ReferenceLineInfo::LocateLaneInfo(
 }
 
 bool ReferenceLineInfo::GetNeighborLaneInfo(
-    const ReferenceLineInfo::LaneType lane_type, const double s,
+    const ReferenceLineInfo::LaneType lane_type, const double s,  //LaneType : ReferenceLineInfo::LaneType::LeftForward/LeftReverse
     hdmap::Id* ptr_lane_id, double* ptr_lane_width) const {
   auto ptr_lane_info = LocateLaneInfo(s);
   if (ptr_lane_info == nullptr) {
