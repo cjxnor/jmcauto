@@ -1481,20 +1481,20 @@ mpc_controller_conf {
   mass_rl: 410
   mass_rr: 410
   eps: 0.01
-  matrix_q: 0.05
+  matrix_q: 0.6
   matrix_q: 0.0
-  matrix_q: 1.0
+  matrix_q: 1.2
   matrix_q: 0.0
   matrix_q: 0.0
-  matrix_q: 10.0
+  matrix_q: 0.5
   matrix_r: 1.0
   matrix_r: 1.0
-  reverse_matrix_q: 0.05
+  reverse_matrix_q: 0.4
   reverse_matrix_q: 0.0
-  reverse_matrix_q: 1.0
+  reverse_matrix_q: 2.8
   reverse_matrix_q: 0.0
   reverse_matrix_q: 0.0
-  reverse_matrix_q: 10.0
+  reverse_matrix_q: 0.5
   cutoff_freq: 10
   mean_filter_window_size: 15
   max_iteration: 150

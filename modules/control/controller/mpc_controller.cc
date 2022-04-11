@@ -242,13 +242,13 @@ Status MPCController::Init(const ControlConf *control_conf) {
   matrix_r_ = Matrix::Identity(controls_, controls_);
 
   matrix_q_ = Matrix::Zero(basic_state_size_, basic_state_size_);
-  int r_param_size = control_conf->mpc_controller_conf().matrix_r_size();
+  int r_param_size = control_conf_->mpc_controller_conf().matrix_r_size();
   
   for (int i = 0; i < r_param_size; ++i) {
-    matrix_r_(i, i) = control_conf->mpc_controller_conf().matrix_r(i);
+    matrix_r_(i, i) = control_conf_->mpc_controller_conf().matrix_r(i);
   }
 
-  int q_param_size = control_conf->mpc_controller_conf().matrix_q_size();
+  int q_param_size = control_conf_->mpc_controller_conf().matrix_q_size();
   if (basic_state_size_ != q_param_size) {
     const auto error_msg = common::util::StrCat(
         "MPC controller error: matrix_q size: ", q_param_size,
@@ -258,14 +258,14 @@ Status MPCController::Init(const ControlConf *control_conf) {
     return Status(ErrorCode::CONTROL_COMPUTE_ERROR, error_msg);
   }
   for (int i = 0; i < q_param_size; ++i) {
-    matrix_q_(i, i) = control_conf->mpc_controller_conf().matrix_q(i);
+    matrix_q_(i, i) = control_conf_->mpc_controller_conf().matrix_q(i);
   }
 
   // Update matrix_q_updated_ and matrix_r_updated_
   matrix_r_updated_ = matrix_r_;
   matrix_q_updated_ = matrix_q_;
 
-  InitializeFilters(control_conf);
+  InitializeFilters(control_conf_);
   //LoadMPCGainScheduler(control_conf->mpc_controller_conf());
   LogInitParameters();
   AINFO << "[MPCController] init done!";
@@ -320,12 +320,12 @@ Status MPCController::ComputeControlCommand(
           matrix_a_coeff_(0,2) = 0.0 ;
           cf_ = control_conf_->mpc_controller_conf().cf();
           cr_ = control_conf_->mpc_controller_conf().cr();
-          matrix_q_(0,0) = 0.0 ;
+          matrix_q_(0,0) = 0.6 ;
           matrix_q_(1,1) = 0.0 ;
-	        matrix_q_(2,2) = 0.0 ;
-	        matrix_q_(3,3) = 0.0 ;
+	  matrix_q_(2,2) = 1.2 ;
+	  matrix_q_(3,3) = 0.0 ;
           matrix_q_(4,4) = 0.0 ;
-          matrix_q_(5,5) = 0.0 ;
+          matrix_q_(5,5) = 0.5 ;
           ADEBUG << "Q(0,0) " << matrix_q_(0, 0) ;}
   //更新A(行车和泊车侧偏刚度大小相反)
   matrix_a_(1, 2) = (cf_ + cr_) / mass_;

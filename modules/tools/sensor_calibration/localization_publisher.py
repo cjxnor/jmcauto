@@ -43,15 +43,19 @@ class LocalizationPublisher(object):
   	#jinzong_test
 	#self.position_x = 389140.40
         #self.position_y = 3155633.75 
+        self.position_x = 389074.0
+        self.position_y = 3155578.6
         #guangchang
-        self.position_x = 389059.998278886
-        self.position_y = 3155570.89490818
+    #    self.position_x = 389039.0
+    #    self.position_x = 389059.998278886
+    #    self.position_y = 3155570.89490818
+    #    self.position_y = 3155575.50
         #test
-        #self.position_x = 389179.028278886
-        #self.position_y = 3155561.20290818
+    #    self.position_x = 389213.028278886
+    #    self.position_y = 3155545.20290818
         #
-        #self.position_x = 389291.558278886
-        #self.position_y = 3155675.89290818
+        #self.position_x = 389299.558278886
+        #self.position_y = 3155635.89290818
         self.position_z = 0
         self.orientation_x = 0
         self.orientation_y = 0
@@ -97,10 +101,11 @@ class LocalizationPublisher(object):
         localization.pose.linear_acceleration_vrf.x = 0
         localization.pose.linear_acceleration_vrf.y = 0
         localization.pose.linear_acceleration_vrf.z = 0
-        localization.pose.heading= 0.039569967
+        #localization.pose.heading= 0.039569967
         #localization.pose.heading=1.61036634
         #localization.pose.heading= 4.72
-        #localization.pose.heading=3.18
+        localization.pose.heading=3.18
+        #localization.pose.heading=-1
         rospy.loginfo("%s"%localization)
         self.localization_pub.publish(localization)
 
