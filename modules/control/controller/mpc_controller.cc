@@ -393,7 +393,8 @@ Status MPCController::ComputeControlCommand(
   //******************************泊车或召唤场景下开始计算横纵向控制量
   // TODO(QiL): evaluate whether need to add spline smoothing after the result
   //  计算横向控制量：方向盘转角=反馈+前馈
-  steering_angle = steer_angle_feedback + steer_angle_feedforwardterm_updated_;
+ // steering_angle = steer_angle_feedback + steer_angle_feedforwardterm_updated_;
+  steering_angle = steer_angle_feedback;
   ComputeSteeringAngle(steering_angle);
   cmd->set_steering_angle(steering_angle) ;
   // 此处删除了高速工况下对方向盘转角的转向约束的设计逻辑
