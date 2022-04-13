@@ -754,6 +754,7 @@ void MPCController::ComputeLateralErrors(
   debug->set_ref_heading(preview_point.path_point().theta());
   // matched_kappa = matched_point.kappa();
   debug->set_curvature(preview_point.path_point().kappa());
+  debug->set_heading_error(heading_error);
 }
 
 /**********计算纵向误差**********/
