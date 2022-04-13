@@ -84,7 +84,7 @@ void OpenSpaceTrajectoryProvider::Restart() {
   }
 }
 
-Status OpenSpaceTrajectoryProvider::Process() {
+Status OpenSpaceTrajectoryProvider::Process() { //上一个task是open space roi decider
   ADEBUG << "trajectory provider";
   auto trajectory_data =
       frame_->mutable_open_space_info()->mutable_stitched_trajectory_result();  //返回DiscretizedTrajectory类型
@@ -177,11 +177,14 @@ Status OpenSpaceTrajectoryProvider::Process() {
       thread_data_.end_pose = open_space_info.open_space_end_pose();  //在open_space_roi_decider.cc中被赋值
       thread_data_.rotate_angle = open_space_info.origin_heading();   //在open_space_roi_decider.cc中被赋值
       thread_data_.translate_origin = open_space_info.origin_point(); //在open_space_roi_decider.cc中被赋值
-      thread_data_.obstacles_edges_num = open_space_info.obstacles_edges_num(); 
-      thread_data_.obstacles_A = open_space_info.obstacles_A();
-      thread_data_.obstacles_b = open_space_info.obstacles_b();
+      //在open_space_roi_decider.cc/2036行被调用，表示每个roi障碍物顶点数量和每个环视障碍物顶点数量，n1*1矩阵
+      thread_data_.obstacles_edges_num = open_space_info.obstacles_edges_num();
+      thread_data_.obstacles_A = open_space_info.obstacles_A(); //A矩阵
+      thread_data_.obstacles_b = open_space_info.obstacles_b(); //b矩阵
+       //在open_space_roi_decider.cc/2031行被调用，表示障碍物的坐标（相对坐标系下），std::vector<std::vector<Vec2d>>类型
       thread_data_.obstacles_vertices_vec =
           open_space_info.obstacles_vertices_vec();
+      //在open_space_roi_decider.cc中被赋值，xmin,xmax,ymin,ymax，表示可行驶区域的最大和最小的x,y坐标
       thread_data_.XYbounds = open_space_info.ROI_xy_boundary();
       thread_data_.mode = current_mode;
       data_ready_.store(true);    //上述参数设置完，优化线程GenerateTrajectoryThread()就可以工作了
@@ -574,6 +577,7 @@ void OpenSpaceTrajectoryProvider::LoadResult(
   //返回std::vector<common::TrajectoryPoint>* 类型
   auto stitching_trajectory_ptr =
       frame_->mutable_open_space_info()->mutable_stitching_trajectory_data();
+  //std::unique_ptr<OpenSpaceTrajectoryOptimizer> open_space_trajectory_optimizer_
   open_space_trajectory_optimizer_->GetOptimizedTrajectory(
       optimizer_trajectory_ptr);
   open_space_trajectory_optimizer_->GetStitchingTrajectory(

@@ -72,7 +72,7 @@ TrajectoryStitcher::ComputeReinitStitchingTrajectory(   //返回当前车辆的�
  //       ComputeTrajectoryPointFromVehicleState(predicted_vehicle_state);
  // }
 
-  return std::vector<TrajectoryPoint>(1, reinit_point);
+  return std::vector<TrajectoryPoint>(1, reinit_point);   //初始化只包含一个点的vector
 }
 
 // only used in navigation mode
@@ -114,7 +114,7 @@ void TrajectoryStitcher::TransformLastPublishedTrajectory(
    (or) 2. we don't have the trajectory from last planning cycle
    (or) 3. the position deviation from actual and target is too high
 */
-std::vector<TrajectoryPoint> TrajectoryStitcher::ComputeStitchingTrajectory(
+std::vector<TrajectoryPoint> TrajectoryStitcher::ComputeStitchingTrajectory(  //在OpenSpaceTrajectoryProvider::Process()被调用
     const VehicleState& vehicle_state, const double current_timestamp,
     const double planning_cycle_time, const size_t preserved_points_num,  //preserved_points_num : std::numeric_limits<uint32_t>::infinity()
     const bool replan_by_offset, const PublishableTrajectory* prev_trajectory,
@@ -146,7 +146,7 @@ std::vector<TrajectoryPoint> TrajectoryStitcher::ComputeStitchingTrajectory(
   const double veh_rel_time =
       current_timestamp - prev_trajectory->header_time();
 
-  size_t time_matched_index =
+  size_t time_matched_index =     //获取时间匹配点的index
       prev_trajectory->QueryLowerBoundPoint(veh_rel_time);  //获取prev_trajectory中的TrajectoryPoint中的relative_time比veh_rel_time小的最大的iter与begin()的距离
 
   if (time_matched_index == 0 &&
@@ -164,7 +164,7 @@ std::vector<TrajectoryPoint> TrajectoryStitcher::ComputeStitchingTrajectory(
     return ComputeReinitStitchingTrajectory(planning_cycle_time, vehicle_state);
   }
 
-  auto time_matched_point = prev_trajectory->TrajectoryPointAt(     //时间匹配点
+  auto time_matched_point = prev_trajectory->TrajectoryPointAt(     //获取时间匹配点
       static_cast<uint32_t>(time_matched_index));   //返回prev_trajectory中第time_matched_index个TrajectoryPoint
 
   if (!time_matched_point.has_path_point()) {
@@ -172,10 +172,10 @@ std::vector<TrajectoryPoint> TrajectoryStitcher::ComputeStitchingTrajectory(
     return ComputeReinitStitchingTrajectory(planning_cycle_time, vehicle_state);
   }
 
-  size_t position_matched_index = prev_trajectory->QueryNearestPointWithBuffer(   //位置匹配点
+  size_t position_matched_index = prev_trajectory->QueryNearestPointWithBuffer(   //位置匹配点的index
       {vehicle_state.x(), vehicle_state.y()}, 1.0e-6);  //求出与车辆当前位置最近的TrajectoryPoint的序号
 
-  auto frenet_sd = ComputePositionProjection(
+  auto frenet_sd = ComputePositionProjection( //计算vehicle_state所在点在position_matched_index所在点的theta方向的投影处的(s,l)
       vehicle_state.x(), vehicle_state.y(),
       prev_trajectory->TrajectoryPointAt(
           static_cast<uint32_t>(position_matched_index)));
@@ -216,12 +216,12 @@ std::vector<TrajectoryPoint> TrajectoryStitcher::ComputeStitchingTrajectory(
 //  double forward_rel_time = veh_rel_time + planning_cycle_time;
 
 //NEW ADD
-  auto position_matched_point = prev_trajectory->TrajectoryPointAt(
+  auto position_matched_point = prev_trajectory->TrajectoryPointAt(   //获取位置匹配点
       static_cast<uint32_t>(position_matched_index)); //距离车辆当前点最近的TrajectoryPoint
   double forward_rel_time = position_matched_point.relative_time() + 0.05;
 
   size_t forward_time_index =
-      prev_trajectory->QueryLowerBoundPoint(forward_rel_time);
+      prev_trajectory->QueryLowerBoundPoint(forward_rel_time);  //PublishableTrajectory* prev_trajectory
 
   ADEBUG << "Position matched index:\t" << position_matched_index;
   ADEBUG << "Time matched index:\t" << time_matched_index;
@@ -232,20 +232,20 @@ std::vector<TrajectoryPoint> TrajectoryStitcher::ComputeStitchingTrajectory(
 //  }
   std::vector<TrajectoryPoint> stitching_trajectory(
       prev_trajectory->begin() +
-          std::max(0, static_cast<int>(matched_index - preserved_points_num)),
+          std::max(0, static_cast<int>(matched_index - preserved_points_num)),  //matched_index-preserved_points_num是不是把匹配点后过多的点删掉了
       prev_trajectory->begin() + forward_time_index + 1);
   ADEBUG << "stitching_trajectory size: " << stitching_trajectory.size();
 
-  const double zero_s = stitching_trajectory.back().path_point().s();
+  const double zero_s = stitching_trajectory.back().path_point().s();   //最后一个点是车辆当前位置对应的点
   for (auto& tp : stitching_trajectory) {
     if (!tp.has_path_point()) {
       *replan_reason = "replan for previous trajectory missed path point";
       return ComputeReinitStitchingTrajectory(planning_cycle_time,
                                               vehicle_state);
     }
-    tp.set_relative_time(tp.relative_time() + prev_trajectory->header_time() -
+    tp.set_relative_time(tp.relative_time() + prev_trajectory->header_time() -  //确定新起点后修正relative_time
                          current_timestamp);
-    tp.mutable_path_point()->set_s(tp.path_point().s() - zero_s);
+    tp.mutable_path_point()->set_s(tp.path_point().s() - zero_s);   //确定新起点后修正s
   }
   return stitching_trajectory;
 }
@@ -256,8 +256,8 @@ std::pair<double, double> TrajectoryStitcher::ComputePositionProjection(
   Vec2d n(std::cos(p.path_point().theta()), std::sin(p.path_point().theta()));
 
   std::pair<double, double> frenet_sd;
-  frenet_sd.first = v.InnerProd(n) + p.path_point().s();  //v在n上的投影 + p点的s
-  frenet_sd.second = v.CrossProd(n);    //叉乘的作用，判断v与n之间的夹角？计算纵向投影？
+  frenet_sd.first = v.InnerProd(n) + p.path_point().s();  //v在n上的投影 + p点的s，v.InnerProd(n)就是v在n上投影的长度
+  frenet_sd.second = v.CrossProd(n);    //叉乘的作用，判断v与n之间的夹角？计算纵向投影？  应该是判断v在n的左边还是右边
   return frenet_sd;
 }
 

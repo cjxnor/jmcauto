@@ -68,7 +68,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
                   "OpenSpaceTrajectoryOptimizer input data not ready");
   }
 
-  // Generate Stop trajectory if init point close to destination
+  // Generate Stop trajectory if init point close to destination    //根据车辆离终点的距离和heading偏差判断车辆是否接近终点
   if (IsInitPointNearDestination(stitching_trajectory.back(), end_pose,
                                  rotate_angle, translate_origin)) {
     ADEBUG << "Planning init point is close to destination, skip new "
@@ -116,12 +116,14 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
 //    is_first_ = true;
 //  }
 
-  if(previous_frame->check_end() && !is_first_){
+  //check_end在open_space_trajectory_provider.cc中赋值为false;
+  //check_end在open_space_trajectory_partition.cc/CheckReachTrajectoryEnd()中赋值为true;
+  if(previous_frame->check_end() && !is_first_){  //is_first??  is_first_初始值是true
 //  if(previous_frame->open_space_info().fallback_flag() && !is_first_){
      int current_indix = 0;
-     current_indix = previous_frame->current_partitioned().first;
+     current_indix = previous_frame->current_partitioned().first;   //current_partitioned()返回std::pair<int, bool>
      current_partition_.second = false;
-     if(current_indix  > partition_trajectories_.size() - 1){
+     if(current_indix  > partition_trajectories_.size() - 1){   //std::vector<HybridAStartResult> partition_trajectories_;
        current_indix = partition_trajectories_.size() - 1;
      }
      ADEBUG << "current_indix:" << current_indix << " sum size:" << partition_trajectories_.size();
@@ -636,7 +638,7 @@ void OpenSpaceTrajectoryOptimizer::UpdateDebugInfo(
   open_space_debug->MergeFrom(open_space_debug_);
 }
 
-bool OpenSpaceTrajectoryOptimizer::IsInitPointNearDestination(
+bool OpenSpaceTrajectoryOptimizer::IsInitPointNearDestination(  //根据车辆离终点的距离和heading偏差判断车辆是否接近终点
     const common::TrajectoryPoint& planning_init_point,
     const std::vector<double>& end_pose, double rotate_angle,
     const Vec2d& translate_origin) {

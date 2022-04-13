@@ -2020,7 +2020,7 @@ bool OpenSpaceRoiDecider::FormulateBoundaryConstraints(
   return true;
 }
 
-bool OpenSpaceRoiDecider::LoadObstacleInVertices(
+bool OpenSpaceRoiDecider::LoadObstacleInVertices(   //初始化了表示障碍物顶点数量的矩阵，包括roi障碍物和环视障碍物
     const std::vector<std::vector<common::math::Vec2d>> &roi_parking_boundary,
     Frame *const frame) {
   auto *mutable_open_space_info = frame->mutable_open_space_info();
@@ -2063,14 +2063,16 @@ bool OpenSpaceRoiDecider::LoadObstacleInVertices(
     // last to form closed convex hull)   convex hull : 凸包？
     const auto &origin_point = open_space_info.origin_point();
     const auto &origin_heading = open_space_info.origin_heading();
+    //obstacles_by_frame_返回的vector<Obstacle*>可能在上面的OpenSpaceRoiDecider::Process()/60行已经被初始化了
     for (const auto &obstacle : obstacles_by_frame_->Items()) { //ThreadSafeIndexedObstacles *obstacles_by_frame_; 返回的是vector<Obstacle*>
       if (FilterOutObstacle(*frame, *obstacle)) {   //返回true表示该障碍物不在可行驶区域内，或离车辆和终点的距离超过阈值
         continue;
       }
       ++perception_obstacles_num;   //在可行驶区域内（或离车辆或终点位置的距离在阈值范围内）的障碍物数量 + 1
 
+      //返回的original_box应该是在第60行/obstacles_by_frame_ = frame->GetObstacleList()被初始化了
       Box2d original_box = obstacle->PerceptionBoundingBox(); //返回common::math::Box2d perception_bounding_box_;
-      original_box.Shift(-1.0 * origin_point);  //Shifts this box by a given vector，是把障碍物的中心点移到origin_point处，旋转在下面代码
+      original_box.Shift(-1.0 * origin_point);  //Shifts this box by a given vector，是把障碍物的中心点沿负的origin_point方向移动，旋转在下面代码
       original_box.LongitudinalExtend(  //沿纵向把Box2d扩大
           config_.open_space_roi_decider_config().perception_obstacle_buffer());  //perception_obstacle_buffer: 0.0
       original_box.LateralExtend(   //沿横向把Box2d扩大
@@ -2114,7 +2116,7 @@ bool OpenSpaceRoiDecider::LoadObstacleInVertices(
     *(obstacles_edges_num_vec) << parking_boundaries_obstacles_edges_num;
   }
 
-  mutable_open_space_info->set_obstacles_num(parking_boundaries_num +
+  mutable_open_space_info->set_obstacles_num(parking_boundaries_num +     
                                              perception_obstacles_num);
   return true;
 }
@@ -2175,11 +2177,11 @@ bool OpenSpaceRoiDecider::LoadObstacleInHyperPlanes(Frame *const frame) {
           frame->open_space_info().obstacles_edges_num().sum(), 1);
   // vertices using H-representation
   if (!GetHyperPlanes(  //hyper plane : 超平面
-          frame->open_space_info().obstacles_num(),
-          frame->open_space_info().obstacles_edges_num(),
-          frame->open_space_info().obstacles_vertices_vec(),
-          frame->mutable_open_space_info()->mutable_obstacles_A(),
-          frame->mutable_open_space_info()->mutable_obstacles_b())) {
+          frame->open_space_info().obstacles_num(),     //在2119行被设置，表示roi障碍物和环视障碍物数量之和
+          frame->open_space_info().obstacles_edges_num(),   //在2036行被调用，表示每个roi障碍物顶点数量和每个环视障碍物顶点数量，n1*1矩阵
+          frame->open_space_info().obstacles_vertices_vec(),  //在2031行被调用，表示障碍物的坐标（相对坐标系下），std::vector<std::vector<Vec2d>>类型
+          frame->mutable_open_space_info()->mutable_obstacles_A(),  //n2*2矩阵
+          frame->mutable_open_space_info()->mutable_obstacles_b())) {   //n3*1矩阵
     AERROR << "Fail to present obstacle in hyperplane";
     return false;
   }
@@ -2195,25 +2197,25 @@ bool OpenSpaceRoiDecider::GetHyperPlanes(   //??
     return false;
   }
 
-  A_all->resize(obstacles_edges_num.sum(), 2);
+  A_all->resize(obstacles_edges_num.sum(), 2);  //所有roi障碍物和环视障碍物顶点数量之和
   b_all->resize(obstacles_edges_num.sum(), 1);
 
   int counter = 0;
   double kEpsilon = 1.0e-5;
   // start building H representation
-  for (size_t i = 0; i < obstacles_num; ++i) {
-    size_t current_vertice_num = obstacles_edges_num(i, 0);
+  for (size_t i = 0; i < obstacles_num; ++i) {    //遍历每一个障碍物，包括roi障碍物和环视障碍物
+    size_t current_vertice_num = obstacles_edges_num(i, 0);   //每个障碍物的顶点数量
     Eigen::MatrixXd A_i(current_vertice_num, 2);
     Eigen::MatrixXd b_i(current_vertice_num, 1);
 
     // take two subsequent vertices, and computer hyperplane
-    for (size_t j = 0; j < current_vertice_num; ++j) {
+    for (size_t j = 0; j < current_vertice_num; ++j) {    //遍历障碍物的每一个顶点
       Vec2d v1 = obstacles_vertices_vec[i][j];
-      Vec2d v2 = obstacles_vertices_vec[i][j + 1];
+      Vec2d v2 = obstacles_vertices_vec[i][j + 1];    //j + 1不会越界吗？obstacles_vertices_vec的最后一个顶点就是第一个顶点，形成了闭环
 
       Eigen::MatrixXd A_tmp(2, 1), b_tmp(1, 1), ab(2, 1);
-      // find hyperplane passing through v1 and v2
-      if (std::abs(v1.x() - v2.x()) < kEpsilon) {
+      // find hyperplane passing through v1 and v2  v1, v2是障碍物的两个顶点
+      if (std::abs(v1.x() - v2.x()) < kEpsilon) {   //表示经过v1, v2点的是垂直于x轴的直线
         if (v2.y() < v1.y()) {
           A_tmp << 1, 0;
           b_tmp << v1.x();
@@ -2221,7 +2223,7 @@ bool OpenSpaceRoiDecider::GetHyperPlanes(   //??
           A_tmp << -1, 0;
           b_tmp << -v1.x();
         }
-      } else if (std::abs(v1.y() - v2.y()) < kEpsilon) {
+      } else if (std::abs(v1.y() - v2.y()) < kEpsilon) {   //表示经过v1, v2点的是垂直于y轴的直线
         if (v1.x() < v2.x()) {
           A_tmp << 0, 1;
           b_tmp << v1.y();
@@ -2230,15 +2232,15 @@ bool OpenSpaceRoiDecider::GetHyperPlanes(   //??
           b_tmp << -v1.y();
         }
       } else {
-        Eigen::MatrixXd tmp1(2, 2);
+        Eigen::MatrixXd tmp1(2, 2);   //设直线方程是 y=ax+b
         tmp1 << v1.x(), 1, v2.x(), 1;
         Eigen::MatrixXd tmp2(2, 1);
         tmp2 << v1.y(), v2.y();
-        ab = tmp1.inverse() * tmp2;
-        double a = ab(0, 0);
-        double b = ab(1, 0);
+        ab = tmp1.inverse() * tmp2;   //这里的两个变量就是求a, b
+        double a = ab(0, 0);    //a
+        double b = ab(1, 0);    //b
 
-        if (v1.x() < v2.x()) {
+        if (v1.x() < v2.x()) {    //为什么要分两种情况，得出的直线方程都是y = ax + b
           A_tmp << -a, 1;
           b_tmp << b;
         } else {
@@ -2247,7 +2249,7 @@ bool OpenSpaceRoiDecider::GetHyperPlanes(   //??
         }
       }
 
-      // store vertices
+      // store vertices   //block(i,j,p,q)获取矩阵的一个子阵，starting at(i,j)(从0开始)，block size(p,q)
       A_i.block(j, 0, 1, 2) = A_tmp.transpose();
       b_i.block(j, 0, 1, 1) = b_tmp;
     }
