@@ -426,7 +426,7 @@ namespace jmc_auto
           if (chassis_detail.cx75().esp_whlpulse_0x236_236().has_esp_wheelpulse_fr() &&
               chassis_detail.cx75().esp_whlpulse_0x236_236().esp_wheelpulse_fr_valid() == Esp_whlpulse_0x236_236::ESP_WHEELPULSE_FR_VALID_VALID)
           {
-            chassis_.set_esp_wheelpulse_fl(static_cast<int>(
+            chassis_.set_esp_wheelpulse_fr(static_cast<int>(
                 chassis_detail.cx75().esp_whlpulse_0x236_236().esp_wheelpulse_fr()));
             //chassis_.set_eps_tosionbartorquevalid(true);
           }
@@ -643,7 +643,8 @@ namespace jmc_auto
 
       void Cx75Controller::Emergency()
       {
-        set_driving_mode(Chassis::EMERGENCY_MODE);
+        // set_driving_mode(Chassis::EMERGENCY_MODE);
+        set_driving_mode(Chassis::COMPLETE_MANUAL);
         ResetProtocol();
       }
 
@@ -661,7 +662,7 @@ namespace jmc_auto
         //   AERROR<<"esp_vlc is not available,check esp ErrorCode";
         //   return ErrorCode::CANBUS_ERROR;
         // }
-        // if (chassis_.eps_lkacontrolstatus()==3)
+        // if (chassis_.eps_lkacontrolstatus()==3||chassis_.eps_lkacontrolstatus()==2)
         // {
         //   AERROR<<"eps_lka is not available,check eps ErrorCode";
         //   return ErrorCode::CANBUS_ERROR;
@@ -672,11 +673,11 @@ namespace jmc_auto
           AERROR<<"esp_vlcapa is not available,check esp ErrorCode";
           return ErrorCode::CANBUS_ERROR;
         }
-		//if (chassis_.eps_epspamsts()==1)
-        //{
-        //  AERROR<<"eps_epspamsts is not available,check esp ErrorCode";
-        //  return ErrorCode::CANBUS_ERROR;
-        //}
+		    if (chassis_.eps_epspamsts()==0||chassis_.eps_epspamsts()==3||chassis_.eps_epspamsts()==7)
+        {
+         AERROR<<"eps_epspamsts is not available,check esp ErrorCode";
+         return ErrorCode::CANBUS_ERROR;
+        }
         // mrr_0x239_239_->set_acc_state(Mrr_0x239_239::ACC_STATE_ACTIVE_CONTROL_MODE);
         // ipm_0x245_245_->set_ipm_laneassit_torquereqstatus(Ipm_0x245_245::IPM_LANEASSIT_TORQUEREQSTATUS_TORQUE_REQUEST);
         pam_0x270_270_->set_pam_brakemodests(Pam_0x270_270::PAM_BRAKEMODESTS_ACTIVE);
@@ -713,9 +714,10 @@ namespace jmc_auto
       }
       ErrorCode Cx75Controller::DisableAutoMode()
       {
-        ResetProtocol();
-        can_sender_->Update();
         set_driving_mode(Chassis::COMPLETE_MANUAL);
+        ResetProtocol();
+        // can_sender_->Update();
+        
         set_chassis_error_code(Chassis::NO_ERROR);
         AINFO << "Switch to COMPLETE_MANUAL OK!";
         return ErrorCode::OK;
@@ -820,11 +822,12 @@ namespace jmc_auto
 
       ErrorCode Cx75Controller::DisableAPAMode()
       {
+        set_driving_mode(Chassis::COMPLETE_MANUAL);
         pam_0x270_270_->set_pam_brakemodests(Pam_0x270_270::PAM_BRAKEMODESTS_MANEUVERFINISHED);
         pam_0x270_270_->set_pam_brakefunctionmode(Pam_0x270_270::PAM_BRAKEFUNCTIONMODE_AUTOMATICPARK);
         pam_0x270_270_->set_pam_esp_target_gear_request(Pam_0x270_270::PAM_ESP_TARGET_GEAR_REQUEST_PARK);
         //can_sender_->Update();
-        set_driving_mode(Chassis::COMPLETE_MANUAL);
+        
         set_chassis_error_code(Chassis::NO_ERROR);
         AINFO << "Switch to COMPLETE_MANUAL OK!";
         return ErrorCode::OK;
@@ -1123,7 +1126,7 @@ namespace jmc_auto
                  else if (chassis_.eps_epspamsts() == 3)                 
                  {
                    AERROR << "eps erro";
-                  //  pam_0x270_270_->set_pam_cmdepssts(Pam_0x270_270::PAM_CMDEPSSTS_NO_REQUEST);
+                  //pam_0x270_270_->set_pam_cmdepssts(Pam_0x270_270::PAM_CMDEPSSTS_NO_REQUEST);
 				           AERROR <<"chassis_.steering_percentage:"<<chassis_.steering_percentage();
                  }
 
@@ -1186,10 +1189,11 @@ namespace jmc_auto
           if (emergency_mode && mode != Chassis::COMPLETE_MANUAL)
           {
             // set_driving_mode(Chassis::EMERGENCY_MODE);
-			AERROR<<"COMPLETE_MANUAL,ResetSendMessages";
-			ResetProtocol();
-			//message_manager_->ResetSendMessages();
+            AERROR<<"COMPLETE_MANUAL,ResetSendMessages";
             set_driving_mode(Chassis::COMPLETE_MANUAL);
+            ResetProtocol();
+            //message_manager_->ResetSendMessages();
+            
             //message_manager_->ResetSendMessages();
           }
           end = ::jmc_auto::common::time::AsInt64<::jmc_auto::common::time::micros>(
@@ -1275,7 +1279,7 @@ namespace jmc_auto
           {
             --retry_num;
             std::this_thread::sleep_for(
-                std::chrono::duration<double, std::milli>(20));
+                std::chrono::duration<double, std::milli>(40));
           }
         } while (need_wait && retry_num);
 

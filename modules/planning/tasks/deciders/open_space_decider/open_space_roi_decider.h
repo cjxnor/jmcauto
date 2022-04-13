@@ -52,6 +52,14 @@ enum SummonType{
     RIGHT_SUMMON = 2,
 };
 
+enum ParkingType{
+    VERTICAL = 0,
+    HORIZONTAL = 1,
+    OBLIQUE = 2,
+};
+
+
+
 class OpenSpaceRoiDecider : public Decider {
  public:
   explicit OpenSpaceRoiDecider(const TaskConfig &config);
@@ -82,6 +90,8 @@ class OpenSpaceRoiDecider : public Decider {
   void SetParkAndGoEndPose(Frame *const frame);
 
   void SummonDirection(Frame *const frame, const std::array<common::math::Vec2d, 4> &vertices);
+//NEW ADD  HORIZONTAL PARKING
+  void CheckParkingType(Frame *const frame, const std::array<common::math::Vec2d, 4> &vertices);
 
   // @brief Get road boundaries of both sides
   void GetRoadBoundary(
@@ -111,7 +121,7 @@ class OpenSpaceRoiDecider : public Decider {
 
   // @brief Check single-side curb and add key points to the boundary
   void AddBoundaryKeyPoint(
-      const hdmap::Path &nearby_path, const double check_point_s,
+      Frame *const frame, const hdmap::Path &nearby_path, const double check_point_s,
       const double start_s, const double end_s, const bool is_anchor_point,
       const bool is_left_curb,
       std::vector<common::math::Vec2d> *center_lane_boundary,
@@ -221,6 +231,7 @@ class OpenSpaceRoiDecider : public Decider {
 
   common::VehicleState vehicle_state_;
   SummonType summon_direction_ = UNKNOW;
+  ParkingType parking_type_;
 //  bool start_collision_ = false;
 };
 

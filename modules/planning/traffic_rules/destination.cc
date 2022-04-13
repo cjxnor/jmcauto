@@ -184,7 +184,7 @@ bool Destination::SetParkingSpotStopFence(
       }else{
         stop_line_s = adc_front_edge_s + 0.1;
       }
-//      stop_line_s = 
+//      stop_line_s =
 //target_s + stop_distance_to_target;
 //          adc_front_edge_s + 1;
       if (std::abs(vehicle_state.linear_velocity()) <
@@ -218,7 +218,7 @@ bool Destination::SetParkingSpotStopFence(
   // util::BuildStopDecision(stop_wall_id, "0", stop_line_s, 0.0,
     //                      StopReasonCode::STOP_REASON_DESTINATION,
       //                    wait_for_obstacles, "ParkingSpaceStopDecider", frame,
-        //                  reference_line_info); 
+        //                  reference_line_info);
 
   return true;
 }
@@ -254,7 +254,7 @@ bool Destination::CheckADCStop(const Frame& frame) {
 
 bool Destination::CheckParkingValid(Frame *const frame, ReferenceLineInfo* const reference_line_info)
 {
-//  return true;
+  //return true;
 //  const auto &reference_line_info = frame.reference_line_info().front();
   if(frame->local_view().pad_msg->appmode() == 4){
 //    count_ = 0;
@@ -279,7 +279,7 @@ bool Destination::CheckParkingValid(Frame *const frame, ReferenceLineInfo* const
           common::SLPoint target_sl;
           common::SLPoint near_sl;
           Vec2d target_point(slot.polygon_v().point(0).x(), slot.polygon_v().point(0).y());
-          Vec2d near_point(frame->local_view().valid_slots->slotsum(0).polygon_v().point(0).x(), 
+          Vec2d near_point(frame->local_view().valid_slots->slotsum(0).polygon_v().point(0).x(),
                                            frame->local_view().valid_slots->slotsum(0).polygon_v().point(0).y());
           reference_line.XYToSL(target_point, &target_sl);
           reference_line.XYToSL(near_point, &near_sl);
@@ -309,11 +309,11 @@ int Destination::MakeParkingDecisions(Frame* frame,
                                ReferenceLineInfo* const reference_line_info) {
   CHECK_NOTNULL(frame);
   CHECK_NOTNULL(reference_line_info);
-  
+
   if(frame->local_view().pad_msg->appmode() == control::SUMMON_INPARKING){
     frame->set_parking_destination(true);
     return 0;
-  }  
+  }
 
   //std::string target_parking_spot_id;
   bool is_new_target_parking_spot_id = false;
@@ -442,15 +442,15 @@ int Destination::MakeDecisions(Frame* frame,
           frame->set_find_parking_rerouting(true);
           ADEBUG << "Find Parking Failed";
           return 0;
-        }       
+        }
        // frame->set_find_parking_rerouting(true);
        // ADEBUG << "Find Parking Failed";
        // return 0;
       }
 
 //      ADEBUG << "remain:" << distance << " " << adc_speed;
-      if(adc_speed < 0.01 && distance < 6){
-         if((frame->local_view().pad_msg->appmode() == control::SUMMON_INPARKING || 
+      if(adc_speed < 0.01 && distance < 6 && std::abs(dest_sl.l()) < 7){
+         if((frame->local_view().pad_msg->appmode() == control::SUMMON_INPARKING ||
              frame->local_view().pad_msg->appmode() == control::SUMMON)){
            ADEBUG << "SUMMON SUCCEED";
            frame->set_parking_status(planning::SUCCEED);
