@@ -1474,6 +1474,9 @@ lon_controller_conf {
 }
 mpc_controller_conf {
   ts: 0.01
+  parking_preview_window: 180
+  summon_preview_window: 10
+  driving_preview_window: 30
   cf: 155494.663
   cr: 155494.663
   mass_fl: 510

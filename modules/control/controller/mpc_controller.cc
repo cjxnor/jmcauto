@@ -296,6 +296,17 @@ Status MPCController::ComputeControlCommand(
   // 泊车、召唤模式传给debug
   debug->set_is_parking_mode(planning_published_trajectory->decision().main_decision().has_parking()); 
   debug->set_is_summon_mode(planning_published_trajectory->decision().main_decision().has_summon());
+  //根据驾驶模式切换不同的预瞄点
+  if (planning_published_trajectory->decision().main_decision().has_parking())
+    {
+      preview_window_ = control_conf_->mpc_controller_conf().parking_preview_window() ;
+    }else if(debug->is_summon_mode())
+    {
+      preview_window_ = control_conf_->mpc_controller_conf().summon_preview_window() ;
+    }else
+    {
+      preview_window_ = control_conf_->mpc_controller_conf().driving_preview_window() ;
+    }
   ADEBUG << "parking mode" << debug->is_parking_mode();
   ADEBUG << "summon mode" << debug->is_summon_mode();
   double speed_cmd = 0.0;
@@ -395,7 +406,7 @@ Status MPCController::ComputeControlCommand(
   //  计算横向控制量：方向盘转角=反馈+前馈
  // steering_angle = steer_angle_feedback + steer_angle_feedforwardterm_updated_;
   steering_angle = steer_angle_feedback;
-  ComputeSteeringAngle(steering_angle);
+ //ComputeSteeringAngle(steering_angle);
   cmd->set_steering_angle(steering_angle) ;
   // 此处删除了高速工况下对方向盘转角的转向约束的设计逻辑
   // 计算纵向控制量：只考虑速度环，纵向控制量=纵向速度反馈值+参考速度
@@ -480,8 +491,9 @@ Status MPCController::ComputeControlCommand(
   //******************************开始计算横纵向控制量
   // TODO(QiL): evaluate whether need to add spline smoothing after the result
   //  计算横向控制量：方向盘转角=反馈+前馈
-  steering_angle = steer_angle_feedback + steer_angle_feedforwardterm_updated_;
-  ComputeSteeringAngle(steering_angle);
+ // steering_angle = steer_angle_feedback + steer_angle_feedforwardterm_updated_;
+  steering_angle = steer_angle_feedback; 
+ // ComputeSteeringAngle(steering_angle);///这个函数暂时不用，这个函数是LQR算法为了设置转角约束而设置的，MPC算法不用
   cmd->set_steering_angle(steering_angle) ;
   // 此处删除了高速工况下对方向盘转角的转向约束的设计逻辑
   // 计算纵向控制量：只考虑速度环，纵向控制量=纵向速度反馈值+参考速度
@@ -665,7 +677,8 @@ void MPCController::UpdateMatrix(SimpleMPCDebug *debug) {
 /**********计算前馈控制量，考虑曲率**********/
 void MPCController::FeedforwardUpdate(SimpleMPCDebug *debug) {
   steer_angle_feedforwardterm_ =
-      Wheel2SteerToSteerAngle(wheelbase_ * debug->curvature());    
+      Wheel2SteerToSteerAngle(wheelbase_ * debug->curvature());
+  // Wheel2SteerToSteerAngle(-0.32 * debug->heading_error());//    
 }
 
 /**********计算最后的经过滤波和限幅的方向盘转角**********/
@@ -690,7 +703,7 @@ void MPCController::ComputeSteeringAngle(double & steering_angle_)
    return ;   
 }
 
-/**********计算横向误差**********/
+/**********计算横向误差**********/  //更改
 void MPCController::ComputeLateralErrors(
     const double x, const double y, const double theta, const double linear_v,
     const double angular_v, const TrajectoryAnalyzer &trajectory_analyzer,
@@ -698,43 +711,49 @@ void MPCController::ComputeLateralErrors(
   // 找车辆当前点距离参考轨迹最近的匹配点
   const auto matched_point = trajectory_analyzer.QueryMatchedPathPoint(x,y);
   double match_theta = matched_point.theta() ; 
+  //找预瞄点
+  auto preview_point = trajectory_analyzer.QueryPreviewPointByPosition(x,y,preview_window_);
+  double preview_point_theta = preview_point.path_point().theta() ;       // 预瞄点的航向角
   const double x_error = x - matched_point.x();
   const double y_error = y - matched_point.y();
   if (VehicleStateProvider::instance()->gear() == canbus::Chassis::GEAR_REVERSE) {
+      preview_point_theta = common::math::NormalizeAngle(preview_point_theta + M_PI );
       match_theta =common::math::NormalizeAngle(matched_point.theta() + M_PI );
     }
-  // 计算Frenet坐标下的横向误差、横向误差变化率和航向误差
-  const double cos_matched_theta = std::cos(matched_point.theta());
-  const double sin_matched_theta = std::sin(matched_point.theta());
-  ADEBUG << "cos_matched_theta " << cos_matched_theta ;
-  ADEBUG << "sin_matched_theta " << sin_matched_theta ;
-  // d_error = cos_matched_theta * dy - sin_matched_theta * dx;
-  debug->set_lateral_error(cos_matched_theta * y_error - sin_matched_theta * x_error);
-  const double delta_theta =
-      common::math::NormalizeAngle(theta - matched_point.theta());
-  const double sin_delta_theta = std::sin(delta_theta);
-  // d_error_dot = chassis_v * sin_delta_theta;
-  debug->set_lateral_error_rate(linear_v * sin_delta_theta);
-  // theta_error = delta_theta;
-  debug->set_heading_error(delta_theta);
+  //当前点与匹配点的误差
+  ADEBUG << "x_error y_error " << x - matched_point.x() << " "
+                                               << y - matched_point.y();
   debug->set_x_error(x - matched_point.x());
   debug->set_y_error(y - matched_point.y());
-  ADEBUG << "x_error y_error heading_error " << x - matched_point.x() << " "
-                                               << y - matched_point.y() << " "
-                                               << delta_theta ;
-
+  // 当前点与预瞄点的误差
+  // 计算与预瞄点在Frenet坐标下的横向误差、横向误差变化率和航向误差
+  const double cos_preview_point_theta = std::cos(preview_point_theta);
+  const double sin_preview_point_theta = std::sin(preview_point_theta);
+  ADEBUG << "cos_preview_point_theta " << cos_preview_point_theta ;
+  ADEBUG << "sin_preview_point_theta " << sin_preview_point_theta ;
+  double dx = x - preview_point.path_point().x();
+  double dy = y - preview_point.path_point().y();
+  ADEBUG << "dx dy  " << dx << " "
+                    << dy ;
+  //侧向误差
+  debug->set_lateral_error(cos_preview_point_theta * dy - sin_preview_point_theta * dx);
+  //航向误差
+  const double heading_error =common::math::NormalizeAngle(theta - preview_point_theta);
+  ADEBUG << "heading_error " << heading_error ;
+  const double sin_heading_error = std::sin(heading_error);
+  //侧向误差变化率 d_error_dot = chassis_v * sin_delta_theta;
+  debug->set_lateral_error_rate(linear_v * sin_heading_error);
   // 计算航向误差变化率(考虑倒车)
-  // theta_error_dot = angular_v - matched_point.kappa() *matched_point.v();
    if (VehicleStateProvider::instance()->gear() == canbus::Chassis::GEAR_REVERSE){
       debug->set_heading_rate(-angular_v) ;
     }else{
       debug->set_heading_rate(angular_v);
     }
-  debug->set_heading_error_rate(debug->heading_rate()- matched_point.kappa() *linear_v);
+  debug->set_heading_error_rate(debug->heading_rate()- preview_point.path_point().kappa() *linear_v);
   // matched_theta = matched_point.theta();
-  debug->set_ref_heading(matched_point.theta());
+  debug->set_ref_heading(preview_point.path_point().theta());
   // matched_kappa = matched_point.kappa();
-  debug->set_curvature(matched_point.kappa());
+  debug->set_curvature(preview_point.path_point().kappa());
 }
 
 /**********计算纵向误差**********/
@@ -751,7 +770,7 @@ void MPCController::ComputeLongitudinalErrors(
   double d_dot_matched = 0.0;
   auto vehicle_state = VehicleStateProvider::instance();
 
-  const auto matched_point = trajectory_analyzer->QueryMatchedPathPoint(
+  auto matched_point = trajectory_analyzer->QueryMatchedPathPoint(
       vehicle_state->x(),
       vehicle_state->y());
 

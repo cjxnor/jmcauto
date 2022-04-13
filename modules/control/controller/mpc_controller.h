@@ -236,6 +236,7 @@ class MPCController : public Controller {
   FILE *mpc_log_file_ = nullptr;
   const std::string name_;
   const planning::ADCTrajectory* trajectory_message_ = nullptr;
+  int preview_window_=0;
   double standstill_acceleration_ = 0.0;
   double throttle_deadzone_ = 0.0;
   double brake_deadzone_ = 0.0;
