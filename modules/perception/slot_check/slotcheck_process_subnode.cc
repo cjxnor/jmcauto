@@ -142,7 +142,7 @@ namespace jmc_auto
         perception_obstacles_ = perception_obstacles_adapter->GetLatestObserved();
         SearchUnvalidParkingSpace();
       }else{
-        ADEBUG << "not tte obstacles msg";
+        ADEBUG << "not perception obstacles msg";
       }
 
 	
@@ -326,34 +326,50 @@ namespace jmc_auto
 	jmc_auto::perception::MulvalidSlot perception_slots;  
 	if(roundview_slots_ && (roundview_slots_->objects.size() > 0))
 	{
-		/*MutexLock lock(&slot_mutex_);
+		// MutexLock lock(&slot_mutex_);
 		for(auto& slot : roundview_slots_->objects)
 		{	
 			auto *s = perception_slots.add_slotsum();
-			s->CopyFrom(*slot);
-		}*/
+			s->CopyFrom(slot);
+		}
+    ADEBUG <<" perception_slots.slotsum_size(): "<<perception_slots.slotsum_size();
 	}else
   {
     ADEBUG << "slotcheck : ----------roundview_slot size <= 0.";
   }
-	unsigned int right_side_slot_index;
-	if((perception_slots.slotsum_size() > 0) && FindRightSideSlot(perception_slots, &right_side_slot_index))
-	{
-		auto slot_to_check_id = perception_slots.slotsum(right_side_slot_index).id_v().id(); 
-		auto iter = std::find(unvalid_slots_.begin(), unvalid_slots_.end(), slot_to_check_id);	
-		//车位id不在不可用车位里且不在待检测的序列中且不在可用车位里
-		if((iter == unvalid_slots_.end()) && (slots_to_check_.find(slot_to_check_id) == slots_to_check_.end()) && (slots_.find(slot_to_check_id) == slots_.end()))
-		{ 
-			//保存待检测的车位信息
-			slots_to_check_.emplace(slot_to_check_id, perception_slots.slotsum(right_side_slot_index));
-		}
-	}else
-  {
-    ADEBUG << "slotcheck : ----------findRightSideSlot not started. ";
-  }
+
+    for (int i=0; i<perception_slots.slotsum_size();i++)
+    {
+      auto slot_to_check_id = perception_slots.slotsum(i).id_v().id(); 
+      auto iter = std::find(unvalid_slots_.begin(), unvalid_slots_.end(), slot_to_check_id);//返回一个迭代指针
+      //车位id不在不可用车位里且不在待检测的序列中且不在可用车位里，如果iter == unvalid_slots_.end(),说明没找到
+      if((iter == unvalid_slots_.end()) && (slots_to_check_.find(slot_to_check_id) == slots_to_check_.end()) && (slots_.find(slot_to_check_id) == slots_.end()))
+      { 
+        //保存待检测的车位信息
+        slots_to_check_.emplace(slot_to_check_id, perception_slots.slotsum(i));
+      }
+    }
+
+
+	// unsigned int right_side_slot_index;
+	// if((perception_slots.slotsum_size() > 0) && FindRightSideSlot(perception_slots, &right_side_slot_index))
+	// {
+	// 	auto slot_to_check_id = perception_slots.slotsum(right_side_slot_index).id_v().id(); 
+	// 	auto iter = std::find(unvalid_slots_.begin(), unvalid_slots_.end(), slot_to_check_id);	
+	// 	//车位id不在不可用车位里且不在待检测的序列中且不在可用车位里
+	// 	if((iter == unvalid_slots_.end()) && (slots_to_check_.find(slot_to_check_id) == slots_to_check_.end()) && (slots_.find(slot_to_check_id) == slots_.end()))
+	// 	{ 
+	// 		//保存待检测的车位信息
+	// 		slots_to_check_.emplace(slot_to_check_id, perception_slots.slotsum(right_side_slot_index));
+	// 	}
+	// }else
+  // {
+  //   ADEBUG << "slotcheck : ----------findRightSideSlot not started. ";
+  // }
 	if(slots_to_check_.size() > 0)
 	{
 		auto slot_to_check = slots_to_check_.begin()->second;
+    // auto slot_to_check_id = slots_to_check_.begin()->first;
 		double point_0_x = slot_to_check.polygon_v().point(0).x();
 		double point_0_y = slot_to_check.polygon_v().point(0).y();
 		double point_3_x = slot_to_check.polygon_v().point(3).x();
@@ -391,7 +407,7 @@ namespace jmc_auto
 			}
 		}else if(proj >= slot_len + 0.3)
 		{
-			if(!slot_box.IsPointIn(point_b_vec))
+			if(!slot_box.IsPointIn(point_b_vec)&&(slot_to_check.id_v().id().find("un_map_parking_")!=0))//而且是地图ID
 			{
 				double point_1_x = slot_to_check.polygon_v().point(1).x();				
 				double point_1_y = slot_to_check.polygon_v().point(1).y();
@@ -421,6 +437,65 @@ namespace jmc_auto
 
 				slots_to_check_.erase(slot_to_check.id_v().id());
 			}
+      else if(!slot_box.IsPointIn(point_b_vec)&&(slot_to_check.id_v().id().find("not_map_parking_")==0))//非地图ID的库位
+      {
+        double point_1_x = slot_to_check.polygon_v().point(1).x();				
+        double point_1_y = slot_to_check.polygon_v().point(1).y();
+        double point_2_x = slot_to_check.polygon_v().point(2).x();				
+        double point_2_y = slot_to_check.polygon_v().point(2).y();
+        if(perception_obstacles_.has_header()){
+          for(auto& obstacle : perception_obstacles_.perception_obstacle()){
+            double obstacle_center_x = obstacle.position().x();
+            double obstacle_center_y = obstacle.position().y();
+            float e, f, g, h;
+            e=(point_1_x-point_0_x)*(obstacle_center_y-point_0_y)-(point_1_y-point_0_y)*(obstacle_center_x-point_0_x);
+            f=(point_2_x-point_1_x)*(obstacle_center_y-point_1_y)-(point_2_y-point_1_y)*(obstacle_center_x-point_1_x);
+            g=(point_3_x-point_2_x)*(obstacle_center_y-point_2_y)-(point_3_y-point_2_y)*(obstacle_center_x-point_2_x);
+            h=(point_0_x-point_3_x)*(obstacle_center_y-point_3_y)-(point_0_y-point_3_y)*(obstacle_center_x-point_3_x);
+            if (e>0.001 && f>0.001 && g>0.001 && h>0.001) // 该非地图库位有环视障碍物
+            {//将ID加入到无效车位unvalid_slots_中
+              if(unvalid_slots_.size() > 10)
+              {
+                unvalid_slots_.erase(unvalid_slots_.begin());
+              }
+              ADEBUG << "slot is unvalid id : " << slot_to_check.id_v().id();
+              unvalid_slots_.push_back(slot_to_check.id_v().id());
+
+				      slots_to_check_.erase(slot_to_check.id_v().id());
+            }else
+            {//将ID加入到有效库位slots_中
+              double point_1_x = slot_to_check.polygon_v().point(1).x();				
+              double point_1_y = slot_to_check.polygon_v().point(1).y();
+              double point_2_x = slot_to_check.polygon_v().point(2).x();				
+              double point_2_y = slot_to_check.polygon_v().point(2).y();
+              ValidMapSlot slot;
+              slot.mutable_id_v()->set_id(slot_to_check.id_v().id());
+              auto *point0 = slot.mutable_polygon_v()->add_point();
+              point0->set_x(point_0_x);
+              point0->set_y(point_0_y);
+              auto *point1 = slot.mutable_polygon_v()->add_point();
+              point1->set_x(point_1_x);
+              point1->set_y(point_1_y);
+              auto *point2 = slot.mutable_polygon_v()->add_point();
+              point2->set_x(point_2_x);
+              point2->set_y(point_2_y);
+              auto *point3 = slot.mutable_polygon_v()->add_point();
+              point3->set_x(point_3_x);
+              point3->set_y(point_3_y);
+              slot.set_slottype(ValidMapSlot::VSLOT);
+              if(slots_.size() > 10)
+              {
+                slots_.erase(slots_.begin());
+              }
+              slots_.emplace(slot_to_check.id_v().id(), slot);
+
+              slots_to_check_.erase(slot_to_check.id_v().id());
+
+            }        
+
+          }
+        }
+      }
 		}else{}
 	}else
   {
@@ -534,7 +609,7 @@ namespace jmc_auto
 
   void SlotCheckProcessSubnode::SearchUnvalidParkingSpace(){
     if(!perception_obstacles_.has_header()){
-      ADEBUG << "tte obstacles is NULL";
+      ADEBUG << "PerceptionRoundview obstacles is NULL";
       return;
     }
 
@@ -543,7 +618,7 @@ namespace jmc_auto
         search_point.set_x(obstacle.position().x());
         search_point.set_y(obstacle.position().y());
 
-        ADEBUG << "TTE obstacle id:" << obstacle.id();
+        ADEBUG << "PerceptionRoundview obstacle id:" << obstacle.id();
         //滤除行走的行人
         if(obstacle.type() == perception::PerceptionObstacle::PEDESTRIAN){
           double dis = (pow(obstacle.position().x() - localization_.pose().position().x(), 2) + pow(obstacle.position().y() - localization_.pose().position().y(), 2));
@@ -689,38 +764,38 @@ namespace jmc_auto
     }
 
 	//从环视给出的车位vector中，选出一个在车辆正右方的车位，该车位的坐标精度最高
-	bool SlotCheckProcessSubnode::FindRightSideSlot(const jmc_auto::perception::MulvalidSlot& mulvalidslot, unsigned int* choosen_index)
-	{
-    ADEBUG << "slotcheck : FindRightSideSlot...";
-		if(mulvalidslot.slotsum_size() < 1)
-		{
-			ADEBUG << "perception slots num < 1";
-			return false;
-		}
-		double distance_to_center = 1.543;	
-		common::math::Vec2d vehicle_center_point(localization_.pose().position().x() + distance_to_center * std::cos(localization_.pose().heading()), 
-						         localization_.pose().position().y() + distance_to_center * std::sin(localization_.pose().heading()));
-		unsigned int index = 0;
-		for(auto slot : mulvalidslot.slotsum())
-		{
-			//构建从车位角点0指向角点3的线段
-			common::math::Vec2d point0(slot.polygon_v().point(0).x(), slot.polygon_v().point(0).y());
-			common::math::Vec2d point3(slot.polygon_v().point(3).x(), slot.polygon_v().point(3).y());
-			common::math::Vec2d point_center = (point0 + point3) / 2.0;		
-			common::math::LineSegment2d slot_linesegment(point0, point3);
-			common::math::LineSegment2d center_to_center_linesegment(vehicle_center_point, point_center);
+	// bool SlotCheckProcessSubnode::FindRightSideSlot(const jmc_auto::perception::MulvalidSlot& mulvalidslot, unsigned int* choosen_index)
+	// {
+  //   ADEBUG << "slotcheck : FindRightSideSlot...";
+	// 	if(mulvalidslot.slotsum_size() < 1)
+	// 	{
+	// 		ADEBUG << "perception slots num < 1";
+	// 		return false;
+	// 	}
+	// 	double distance_to_center = 1.543;	
+	// 	common::math::Vec2d vehicle_center_point(localization_.pose().position().x() + distance_to_center * std::cos(localization_.pose().heading()), 
+	// 					         localization_.pose().position().y() + distance_to_center * std::sin(localization_.pose().heading()));
+	// 	unsigned int index = 0;
+	// 	for(auto slot : mulvalidslot.slotsum())
+	// 	{
+	// 		//构建从车位角点0指向角点3的线段
+	// 		common::math::Vec2d point0(slot.polygon_v().point(0).x(), slot.polygon_v().point(0).y());
+	// 		common::math::Vec2d point3(slot.polygon_v().point(3).x(), slot.polygon_v().point(3).y());
+	// 		common::math::Vec2d point_center = (point0 + point3) / 2.0;		
+	// 		common::math::LineSegment2d slot_linesegment(point0, point3);
+	// 		common::math::LineSegment2d center_to_center_linesegment(vehicle_center_point, point_center);
 			
-			//间接求出两个线段的夹角，当该值小于0.3时，可以认为车辆在车位的正前方
-			double segment_angle = std::fabs(slot_linesegment.unit_direction().InnerProd(center_to_center_linesegment.unit_direction()));
-			if(segment_angle < 0.3) 
-			{
-				*choosen_index = index;	
-				return true;
-			}
-			++index;
-		}
-		return false;
-	}
+	// 		//间接求出两个线段的夹角，当该值小于0.3时，可以认为车辆在车位的正前方
+	// 		double segment_angle = std::fabs(slot_linesegment.unit_direction().InnerProd(center_to_center_linesegment.unit_direction()));
+	// 		if(segment_angle < 0.3) 
+	// 		{
+	// 			*choosen_index = index;	
+	// 			return true;
+	// 		}
+	// 		++index;
+	// 	}
+	// 	return false;
+	// }
 
   bool SlotCheckProcessSubnode::GetSharedData(const Event &event, std::shared_ptr<SlotObjects> *slots)
   {

@@ -132,8 +132,8 @@ namespace jmc_auto
       clock_t startTime,endTime,startTime1,endTime1,startTime2,endTime2,startTime3,endTime3,startTime4,endTime4,startTime5,endTime5,startTime6,endTime6;
       
       startTime=clock();
-      
-      if(frame.data)
+      //跳帧识别，每3帧跳2帧
+      if(frame.data && count%3==0)
       {
         avm_inst_->Run(frame,0,dst);
 
@@ -150,7 +150,7 @@ namespace jmc_auto
         double msg_timestamp = msg.header.stamp.toSec();
 
         // slotPointInfos.clear();
-        const int slotNumId=10;//一次最多推送10个库位
+        const int slotNumId=5;//一次最多推送5个库位
         
 
         startTime2=clock();
@@ -210,8 +210,8 @@ namespace jmc_auto
           ADEBUG<<"left_up world_space_p1[0]:"<<world_space_p1[0]<<"world_space_p0[1]:"<<world_space_p1[1];
           ADEBUG<<"right_up world_space_p0[0]:"<<world_space_p0[0]<<"world_space_p0[1]:"<<world_space_p0[1];
 
-          //过滤车辆左侧车位
-          if(psinfos[i].p0x>550)
+          //过滤车辆左侧库位，过滤四个边角的库位(越靠边角正畸效果越不准)
+          if((psinfos[i].p0x>550)&&(psinfos[i].p3y>150)&&(psinfos[i].p0y<1050))
           {
             //以单个库位中心点搜索地图车位
             jmc_auto::common::PointENU mpoint;
@@ -276,7 +276,7 @@ namespace jmc_auto
               ADEBUG << "Det Point Inside Check lose！";
               if (store_slotPointInfos.size()==0) //store_slotPointInfos为空，create一个id再存储
               {
-                slotPointInfo.soltId = "0_"+ std::to_string(idcount);//添加车位ID
+                slotPointInfo.soltId = "not_map_parking_"+ std::to_string(idcount);//添加车位ID
                 slotPointInfo.slotType = ValidMapSlot::VPA;//添加车位类型
                 store_slotPointInfos.push_back(slotPointInfo);//存储
                 idcount++;
@@ -409,7 +409,7 @@ namespace jmc_auto
         // cv::string out_path;
         // out_path = "pstest/result_vis_"+std::to_string(count)+".jpg";
         // cv::imwrite(out_path,dst);
-        // count++;
+        count++;
       #endif
     }
 

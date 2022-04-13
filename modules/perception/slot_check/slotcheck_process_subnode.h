@@ -67,7 +67,7 @@ private:
  double CalculateaAbDistance(const Eigen::Vector3d &point_a, const Eigen::Vector3d &point_b);
  Eigen::Vector3d PointAPositionEstimate(double distance, bool obstacle_appear);
  void SlotJudge(const std::vector<jmc_auto::hdmap::ParkingSpaceInfoConstPtr> &parking_spaces, const Eigen::Vector3d &point_a, const Eigen::Vector3d &point_b, const Eigen::Vector3d &point_c, const Eigen::Vector3d &point_d);
- bool FindRightSideSlot(const jmc_auto::perception::MulvalidSlot& mulvalidslot, unsigned int* choosen_index);
+//  bool FindRightSideSlot(const jmc_auto::perception::MulvalidSlot& mulvalidslot, unsigned int* choosen_index);
  bool GetSharedData(const Event &event, std::shared_ptr<SlotObjects> *slots);
  bool InitOutputStream();
  bool SubscribeEvents(const EventMeta &event_meta,
@@ -124,7 +124,7 @@ private:
   Eigen::Vector3d m1_pointA_enu_;
   Eigen::Vector3d m1_pointD_enu_;
 
-  Mutex slot_mutex_; 
+  // Mutex slot_mutex_; 
 
   SlotSharedData *slot_shared_data_ = nullptr;
 
