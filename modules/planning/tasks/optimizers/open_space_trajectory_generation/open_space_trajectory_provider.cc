@@ -143,7 +143,7 @@ Status OpenSpaceTrajectoryProvider::Process() { //上一个task是open space roi
     ADEBUG << "Replan due to fallback stop";
     const double planning_cycle_time =
         1.0 / static_cast<double>(FLAGS_planning_loop_rate);  //FLAGS_planning_loop_rate : 20
-    stitching_trajectory = TrajectoryStitcher::ComputeReinitStitchingTrajectory(
+    stitching_trajectory = TrajectoryStitcher::ComputeReinitStitchingTrajectory(  //返回当前车辆位置对应的TrajectoryPoint组成的vector，只有一个点
         planning_cycle_time, vehicle_state);
     auto* open_space_status = PlanningContext::Instance()
                                   ->mutable_planning_status()
@@ -173,7 +173,7 @@ Status OpenSpaceTrajectoryProvider::Process() { //上一个task是open space roi
 
     {
       std::lock_guard<std::mutex> lock(open_space_mutex_);
-      thread_data_.stitching_trajectory = stitching_trajectory;       //std::vector<TrajectoryPoint> stitching_trajectory;
+      thread_data_.stitching_trajectory = stitching_trajectory;       //std::vector<TrajectoryPoint> stitching_trajectory;  经过截取之后的trajectory
       thread_data_.end_pose = open_space_info.open_space_end_pose();  //在open_space_roi_decider.cc中被赋值
       thread_data_.rotate_angle = open_space_info.origin_heading();   //在open_space_roi_decider.cc中被赋值
       thread_data_.translate_origin = open_space_info.origin_point(); //在open_space_roi_decider.cc中被赋值
@@ -259,7 +259,7 @@ Status OpenSpaceTrajectoryProvider::Process() { //上一个task是open space roi
       }
     }
 
-    if (previous_frame->open_space_info().open_space_provider_success()) {
+    if (previous_frame->open_space_info().open_space_provider_success()) {  //set_open_space_provider_success()的调用都在该文件中
       ReuseLastFrameResult(previous_frame, trajectory_data);
       if (FLAGS_enable_record_debug) {
         // copy previous debug to current frame
@@ -297,6 +297,7 @@ Status OpenSpaceTrajectoryProvider::Process() { //上一个task是open space roi
 
     // Generate Trajectory;
     double time_latency;
+    //上面，using jmc_auto::common::Status; modules/common/status/status.h
     Status status = open_space_trajectory_optimizer_->Plan(
         stitching_trajectory, end_pose, XYbounds, rotate_angle,
         translate_origin, obstacles_edges_num, obstacles_A, obstacles_b,
@@ -304,7 +305,7 @@ Status OpenSpaceTrajectoryProvider::Process() { //上一个task是open space roi
     frame_->mutable_open_space_info()->set_time_latency(time_latency);
 
     // If status is OK, update vehicle trajectory;
-    if (status == Status::OK()) {
+    if (status == Status::OK()) {   //Status::OK()是返回了一个默认值是ErrorCode::OK的Status
       LoadResult(trajectory_data);
       return status;
     } else {
@@ -338,11 +339,11 @@ void OpenSpaceTrajectoryProvider::GenerateTrajectoryThread() {
           thread_data.obstacles_A, thread_data.obstacles_b,
           thread_data.obstacles_vertices_vec, thread_data.mode,  &time_latency);
       frame_->mutable_open_space_info()->set_time_latency(time_latency);
-      if (status == Status::OK()) {
+      if (status == Status::OK()) {   //Status::OK()是返回了一个默认值是ErrorCode::OK的Status
         std::lock_guard<std::mutex> lock(open_space_mutex_);
         trajectory_updated_.store(true);
       } else {
-        if (status.ok()) {
+        if (status.ok()) {    //status.ok() 判断status是否是ErrorCode::OK
           std::lock_guard<std::mutex> lock(open_space_mutex_);
           trajectory_skipped_.store(true);
         } else {
