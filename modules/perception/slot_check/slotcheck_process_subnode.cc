@@ -321,7 +321,7 @@ namespace jmc_auto
         break;
       } //switch(obstacle_status_)
 
-      //20220210 环视会给出可用车位vector，当车辆行驶到某个可用车位正前方时，此时该车位四个角点坐标的精度最高，记下该车位的信息，并判断该车位内有无障碍物
+  //20220210 环视会给出可用车位vector，当车辆行驶到某个可用车位正前方时，此时该车位四个角点坐标的精度最高，记下该车位的信息，并判断该车位内有无障碍物
 	
 	jmc_auto::perception::MulvalidSlot perception_slots;  
 	if(roundview_slots_ && (roundview_slots_->objects.size() > 0))
@@ -349,6 +349,9 @@ namespace jmc_auto
         slots_to_check_.emplace(slot_to_check_id, perception_slots.slotsum(i));
       }
     }
+    ADEBUG<<"slots_to_check_.size():"<<slots_to_check_.size();
+    ADEBUG << "unvalid_slots_.size(): " << unvalid_slots_.size();
+    ADEBUG << "slots_.size(): " << slots_.size();
 
 
 	// unsigned int right_side_slot_index;
@@ -396,18 +399,19 @@ namespace jmc_auto
 		{
 			if(slot_box.IsPointIn(point_b_vec))	//说明车位内有障碍物
 			{
-				if(unvalid_slots_.size() > 10)
+				if(unvalid_slots_.size() > 15)
 				{
 					unvalid_slots_.erase(unvalid_slots_.begin());
 				}
-				ADEBUG << "slot is unvalid id : " << slot_to_check.id_v().id();
+        ADEBUG << "the unvalidunvalid_slots_ id : " << slot_to_check.id_v().id();
+        ADEBUG << "unvalid_slots_.size(): " << unvalid_slots_.size();
 				unvalid_slots_.push_back(slot_to_check.id_v().id());
 
 				slots_to_check_.erase(slot_to_check.id_v().id());
 			}
 		}else if(proj >= slot_len + 0.3)
 		{
-			if(!slot_box.IsPointIn(point_b_vec)&&(slot_to_check.id_v().id().find("un_map_parking_")!=0))//而且是地图ID
+			if(!slot_box.IsPointIn(point_b_vec)&&(slot_to_check.id_v().id().find("not_map_parking_")!=0))//而且是地图ID
 			{
 				double point_1_x = slot_to_check.polygon_v().point(1).x();				
 				double point_1_y = slot_to_check.polygon_v().point(1).y();
@@ -437,7 +441,8 @@ namespace jmc_auto
 
 				slots_to_check_.erase(slot_to_check.id_v().id());
 			}
-      else if(!slot_box.IsPointIn(point_b_vec)&&(slot_to_check.id_v().id().find("not_map_parking_")==0))//非地图ID的库位
+
+		}else if((proj <= -slot_len-0.3) &&(!slot_box.IsPointIn(point_b_vec))&&(slot_to_check.id_v().id().find("not_map_parking_")==0))//非地图ID的库位
       {
         double point_1_x = slot_to_check.polygon_v().point(1).x();				
         double point_1_y = slot_to_check.polygon_v().point(1).y();
@@ -454,11 +459,12 @@ namespace jmc_auto
             h=(point_0_x-point_3_x)*(obstacle_center_y-point_3_y)-(point_0_y-point_3_y)*(obstacle_center_x-point_3_x);
             if (e>0.001 && f>0.001 && g>0.001 && h>0.001) // 该非地图库位有环视障碍物
             {//将ID加入到无效车位unvalid_slots_中
-              if(unvalid_slots_.size() > 10)
+              if(unvalid_slots_.size() > 15)
               {
                 unvalid_slots_.erase(unvalid_slots_.begin());
               }
-              ADEBUG << "slot is unvalid id : " << slot_to_check.id_v().id();
+              ADEBUG << "the not map slot is unvalid,id : " << slot_to_check.id_v().id();
+              ADEBUG << "unvalid_slots_.size(): " << unvalid_slots_.size();
               unvalid_slots_.push_back(slot_to_check.id_v().id());
 
 				      slots_to_check_.erase(slot_to_check.id_v().id());
@@ -490,13 +496,10 @@ namespace jmc_auto
               slots_.emplace(slot_to_check.id_v().id(), slot);
 
               slots_to_check_.erase(slot_to_check.id_v().id());
-
             }        
-
           }
         }
       }
-		}else{}
 	}else
   {
     ADEBUG << "slotcheck : ----------slot_to_check_ size <= 0.";
@@ -650,17 +653,17 @@ namespace jmc_auto
             jmc_auto::common::math::Vec2d search_box_opposite_corner(parking->polygon().points()[2].x(), parking->polygon().points()[2].y());
             jmc_auto::common::math::Box2d search_box = jmc_auto::common::math::Box2d::CreateAABox(search_box_corner, search_box_opposite_corner);
             if(search_box.IsPointIn(center_point)){
-              if(unvalid_slots_.size() > 10){
+              if(unvalid_slots_.size() > 15){
                 unvalid_slots_.erase(unvalid_slots_.begin());
               }
-              ADEBUG << "TTE obstacle search unvalid parking id:" << parking->id().id();
+              ADEBUG << "Perception obstacle search unvalid parking id:" << parking->id().id();
               unvalid_slots_.push_back(parking->id().id());
             }
           }
 
         }else
         {
-          ADEBUG << "No ParkingSpaces Searched by obstacles!";
+          ADEBUG << "No ParkingSpaces Searched by perception obstacles!";
         }
     }
   }

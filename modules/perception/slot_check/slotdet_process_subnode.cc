@@ -32,7 +32,7 @@
 #include "modules/perception/onboard/subnode.h"
 #include "modules/perception/onboard/common_shared_data.h"
 #include <ctime>
-
+#include <iomanip>
 namespace jmc_auto
 {
   namespace perception
@@ -253,11 +253,12 @@ namespace jmc_auto
                 c=(x3-x2)*(mpointY-y2)-(y3-y2)*(mpointX-x2);
                 d=(x0-x3)*(mpointY-y3)-(y0-y3)*(mpointX-x3);
 
-                ADEBUG<<"x0:"<<x0<<"y0:"<<y0<<"x1:"<<x1<<"y1:"<<y1<<"map_id:"<<parking->id().id();
+                
                 ADEBUG<<"a:"<<a<<"b:"<<b<<"c:"<<c<<"d:"<<d;
 
                 if (a>0.001 && b>0.001 && c>0.001 && d>0.001) // Means the map slot 0&3 point are inside parking space.
                 {
+                  ADEBUG<<std::setprecision(10)<<"map_id:"<<parking->id().id()<<"x0:"<<x0<<"y0:"<<y0<<"x1:"<<x1<<"y1:"<<y1<<"x2:"<<x2<<"y2:"<<y2<<"x3:"<<x3<<"y3:"<<y3;
                   ADEBUG << "Det Point Inside Check OK！";
                   pair_bool = true; //说明成功匹配地图车位
                   slotPointInfo.soltId = parking->id().id();//添加车位ID
@@ -304,7 +305,8 @@ namespace jmc_auto
 
                   if (a1>0.001 && b1>0.001 && c1>0.001 && d1>0.001) // Means the map slot 0&3 point are inside parking space.
                   {
-                    ADEBUG << "Det Point Inside store slot Check OK！";
+                    ADEBUG << "Det Point Inside store slot Check OK！"<<"This is a tmp parking";
+                    ADEBUG<<std::setprecision(10)<<"not_map_parking_:"<<"x0:"<<x0<<"y0:"<<y0<<"x1:"<<x1<<"y1:"<<y1<<"x2:"<<x2<<"y2:"<<y2<<"x3:"<<x3<<"y3:"<<y3;
                     pair_bool = true; //说明成功匹配存储的库位
                     slotPointInfo.soltId = store_slotPointInfos[j].soltId;//添加库位ID
                     slotPointInfo.slotType = store_slotPointInfos[j].slotType;//添加库位类型
@@ -314,7 +316,7 @@ namespace jmc_auto
                 if (pair_bool==false)
                 {
                   ADEBUG << "Det Point slot can not pair！";
-                  slotPointInfo.soltId = "0_"+ std::to_string(idcount);//添加库位ID
+                  slotPointInfo.soltId = "un_map_parking_"+ std::to_string(idcount);//添加库位ID
 
                   ADEBUG<<"slotPointInfo.soltId:"<<slotPointInfo.soltId<<"idcount:"<<idcount;
 
@@ -345,14 +347,14 @@ namespace jmc_auto
           }
         }
 
-        ADEBUG<<"start_det-1";
+        
 
         //留slotNumId个id，从前往后删除
         if (slotPointInfos.size()>slotNumId)
         {
           slotPointInfos.erase(slotPointInfos.begin(),slotPointInfos.begin()+slotPointInfos.size()-slotNumId);
         }
-        ADEBUG<<"start_det0";
+        
 
         startTime6=clock();
         //SharedDataPtr<std::vector<jmc_auto::perception::ValidMapSlot>> valid_slots_ptr(new std::vector<jmc_auto::perception::ValidMapSlot>);
@@ -379,10 +381,10 @@ namespace jmc_auto
           slot.set_slottype(slotPointInfos[i].slotType); //车位类型 0-vertical slot; 1-horizontal slot;2-oblique slot; 3- Valid Parking Area.
           valid_slots.push_back(slot);
         }     
-        ADEBUG<<"start_det2";
+        
         std::shared_ptr<SlotObjects> pub_objects(new SlotObjects);  
         MessageToSharedData(valid_slots,&pub_objects);
-        ADEBUG<<"start_det3";
+        
         // PublishValidSlot();
         PublishDataAndEvent(msg_timestamp, pub_objects);
         endTime6=clock();
