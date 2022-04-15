@@ -330,10 +330,10 @@ bool RouteSegments::CanDriveFrom(const LaneWaypoint &waypoint) const {
   }
 
   // 1. should have valid projection.
-  LaneWaypoint segment_waypoint;//车辆在passage中某个LaneSegment所属车道中心线上的投影点
+  LaneWaypoint segment_waypoint;
   common::SLPoint route_sl;
   bool has_projection = GetProjection(point, &route_sl, &segment_waypoint);
-  if (!has_projection) {  //车辆无法投影到passage，不可驶入
+  if (!has_projection) {
     AERROR << "No projection from waypoint: " << waypoint.DebugString();
     return false;
   }
@@ -345,13 +345,13 @@ bool RouteSegments::CanDriveFrom(const LaneWaypoint &waypoint) const {
   // 2. heading should be the same.
   double waypoint_heading = waypoint.lane->Heading(waypoint.s);
   double segment_heading = segment_waypoint.lane->Heading(segment_waypoint.s);
-  double heading_diff = //检查当前车辆所在车道和投影到passage中对应的LaneSegment所属车道Heading是否小于90°，否则就是反向车道，不可驶入
+  double heading_diff =
       common::math::AngleDiff(waypoint_heading, segment_heading);
   if (std::fabs(heading_diff) > M_PI / 2) {
     ADEBUG << "Angle diff too large:" << heading_diff;
     return false;
   }
-  //当前车辆所在车道和投影到passage对应LaneSegment所属车道必须相邻，不能跨车道驶入（每次只能变道一次，不能连续变道）
+
   // 3. the waypoint and the projected lane should not be separated apart.
   double waypoint_left_width = 0.0;
   double waypoint_right_width = 0.0;
@@ -365,13 +365,13 @@ bool RouteSegments::CanDriveFrom(const LaneWaypoint &waypoint) const {
       segment_waypoint.lane->GetSmoothPoint(segment_waypoint.s);
   double dist = common::util::DistanceXY(point, segment_projected_point);
   const double kLaneSeparationDistance = 0.3;
-  if (route_sl.l() < 0) {  // waypoint at right side  车辆在passage右边
+  if (route_sl.l() < 0) {  // waypoint at right side
     if (dist >
         waypoint_left_width + segment_right_width + kLaneSeparationDistance) {
       AERROR << "waypoint is too far to reach: " << dist;
       return false;
     }
-  } else {  // waypoint at left side  车辆在passage左边
+  } else {  // waypoint at left side
     if (dist >
         waypoint_right_width + segment_left_width + kLaneSeparationDistance) {
       AERROR << "waypoint is too far to reach: " << dist;

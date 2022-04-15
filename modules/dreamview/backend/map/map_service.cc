@@ -453,17 +453,22 @@ bool MapService::ConstructParkingLaneWayPoint(
   if (flag_appmode == 1){
       s = s + 12;
 //NEW ADD
+      int left_turn = -1;
       if(s >= lane -> total_length() && lane->lane().successor_id_size() != 0){
         LaneInfoConstPtr next_lane;
         for (int i = 0; i < lane->lane().successor_id_size(); ++i){
           auto next_i_lane_id = lane -> lane().successor_id(i);
           next_lane = HDMap()->GetLaneById(next_i_lane_id);
-          if(next_lane -> lane().turn() == 1){
+          if(next_lane -> lane().turn() == 1){ //直行
             break;
           }
+          if(next_lane -> lane().turn() == 2) left_turn = i;
         }
 
       if(next_lane -> lane().turn() != 1 && next_lane->lane().successor_id_size() != 0){
+        if(left_turn != -1){
+           next_lane = HDMap()->GetLaneById(lane -> lane().successor_id(left_turn));
+        }
         auto next_l_lane_id = next_lane -> lane().successor_id(0);
         next_lane = HDMap()->GetLaneById(next_l_lane_id);
       }

@@ -11,6 +11,7 @@ echo 'if [ -e "/jmcauto/scripts/jmc_auto_base.sh" ]; then source /jmcauto/script
 echo "ulimit -c unlimited" >> ${DOCKER_HOME}/.bashrc
 echo "ok \"Hooorrrrray!\"" >> ${DOCKER_HOME}/.bashrc
 echo "ok \"You are in docker now!\"" >> ${DOCKER_HOME}/.bashrc
+echo "ok \"Your Dreamview_PORT is ${DOCKER_DV_PORTS}\"" >> ${DOCKER_HOME}/.bashrc
 
 chown ${DOCKER_USER}:${DOCKER_GRP} "${DOCKER_HOME}"
 

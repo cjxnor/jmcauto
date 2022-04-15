@@ -105,6 +105,7 @@ class LonController : public Controller {
                                  SimpleLongitudinalDebug *debug);
 
   void GetPathRemain(SimpleLongitudinalDebug *debug);
+  void GetPassedDistanceByEsp(SimpleLongitudinalDebug *debug, const canbus::Chassis *chassis);
 
  private:
   void SetDigitalFilterPitchAngle(const LonControllerConf &lon_controller_conf);
@@ -139,6 +140,16 @@ class LonController : public Controller {
   //double previous_speed_cmd = 0.0 ;
   // vehicle parameter
   double previous_stop_distance = 0.0 ;
+  double previous_esp_wheelPulse_fl = 0.0;
+  double previous_esp_wheelPulse_fr = 0.0;
+  double previous_esp_wheelPulse_rl = 0.0;
+  double previous_esp_wheelPulse_rr = 0.0;
+
+//  int esp_pulse_num = 0;
+//  int flag_distance = 0;
+//  bool previous_mode = false;
+  double total_passed_distance_by_esp = 0.0;
+  canbus::Chassis::GearPosition previous_gear;
   common::VehicleParam vehicle_param_;
 };
 }  // namespace control
