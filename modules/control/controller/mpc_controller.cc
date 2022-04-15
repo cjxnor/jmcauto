@@ -491,8 +491,8 @@ Status MPCController::ComputeControlCommand(
   //******************************开始计算横纵向控制量
   // TODO(QiL): evaluate whether need to add spline smoothing after the result
   //  计算横向控制量：方向盘转角=反馈+前馈
- // steering_angle = steer_angle_feedback + steer_angle_feedforwardterm_updated_;
-  steering_angle = steer_angle_feedback; 
+  steering_angle = steer_angle_feedback + steer_angle_feedforwardterm_updated_;
+ // steering_angle = steer_angle_feedback; 
  // ComputeSteeringAngle(steering_angle);///这个函数暂时不用，这个函数是LQR算法为了设置转角约束而设置的，MPC算法不用
   cmd->set_steering_angle(steering_angle) ;
   // 此处删除了高速工况下对方向盘转角的转向约束的设计逻辑
@@ -677,7 +677,7 @@ void MPCController::UpdateMatrix(SimpleMPCDebug *debug) {
 /**********计算前馈控制量，考虑曲率**********/
 void MPCController::FeedforwardUpdate(SimpleMPCDebug *debug) {
   steer_angle_feedforwardterm_ =
-      Wheel2SteerToSteerAngle(wheelbase_ * debug->curvature());
+      Wheel2SteerToSteerAngle(1.11*wheelbase_ * debug->curvature());
   // Wheel2SteerToSteerAngle(-0.32 * debug->heading_error());//    
 }
 

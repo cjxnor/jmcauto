@@ -714,7 +714,7 @@ double LatController::ComputeFeedForward(SimpleLateralDebug *debug) {
     last_kappa = ref_curvature ;
     ADEBUG <<"kappa limited" << ref_curvature ;
    // steer_angle_feedforwardterm =wheelbase_ * ref_curvature * rad_to_deg * steer_transmission_ratio_ ;
-    steer_angle_feedforwardterm =-(0.32 * debug->heading_error()) * rad_to_deg * steer_transmission_ratio_ ;
+    steer_angle_feedforwardterm =-(0.95* debug->heading_error()) * rad_to_deg * steer_transmission_ratio_ ;
     //(wheelbase_ * ref_curvature + kv * v * v * ref_curvature -
     //     matrix_k_(0, 2) *
     //         (lr_ * ref_curvature -
