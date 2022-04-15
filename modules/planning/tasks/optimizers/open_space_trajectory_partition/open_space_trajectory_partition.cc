@@ -564,8 +564,11 @@ bool OpenSpaceTrajectoryPartition::CheckReachTrajectoryEnd(
           ? NormalizeAngle(path_end_point_theta + M_PI)
           : path_end_point_theta;
 
-  const double heading_search_to_trajs_end = std::abs(NormalizeAngle(
+   double heading_search_to_trajs_end = std::abs(NormalizeAngle(
       traj_end_point_moving_direction - vehicle_moving_direction_));
+  //NEW ADD
+  //if(heading_search_to_trajs_end > 0.3) heading_search_to_trajs_end = 3.14 - heading_search_to_trajs_end;
+ADEBUG << "end_theta:" << path_end_point_theta << " traj_direction" << traj_end_point_moving_direction;
 
   // If close to the end point, start on the next trajectory
   double end_point_iou_ratio = 0.0;
