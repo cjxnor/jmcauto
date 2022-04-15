@@ -59,7 +59,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
     double rotate_angle, const Vec2d& translate_origin,
     const Eigen::MatrixXi& obstacles_edges_num,
     const Eigen::MatrixXd& obstacles_A, const Eigen::MatrixXd& obstacles_b,
-    const std::vector<std::vector<Vec2d>>& obstacles_vertices_vec, const bool mode,
+    const std::vector<std::vector<Vec2d>>& obstacles_vertices_vec, const bool mode,   //mode : (frame_->local_view().pad_msg->appmode() == 4)是否是泊出模式
     double* time_latency) {
   if (XYbounds.empty() || end_pose.empty() || obstacles_edges_num.cols() == 0 ||
       obstacles_A.cols() == 0 || obstacles_b.cols() == 0) {
@@ -69,8 +69,8 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
   }
 
   // Generate Stop trajectory if init point close to destination    //根据车辆离终点的距离和heading偏差判断车辆是否接近终点
-  if (IsInitPointNearDestination(stitching_trajectory.back(), end_pose,
-                                 rotate_angle, translate_origin)) {
+  if (IsInitPointNearDestination(stitching_trajectory.back(), end_pose,   //stitching_trajectory.back()应该是车辆当前位置对应的TrajectoryPoint，end_pose在open_space_roi_decider.cc中被赋值
+                                 rotate_angle, translate_origin)) {   //rotate_angle, translate_origin 在open_space_roi_decider.cc中被赋值，分别对应其中的origin_heading和origin_point
     ADEBUG << "Planning init point is close to destination, skip new "
               "trajectory generation";
     return Status(ErrorCode::OK,
@@ -87,7 +87,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
     return Status(ErrorCode::OK, "previous frame is nullptr");
   }
 
-  ADEBUG << "cur: " << current_partition_.first << " pre: " << previous_frame->current_partitioned().first;
+  ADEBUG << "cur: " << current_partition_.first << " pre: " << previous_frame->current_partitioned().first; //std::pair<int, bool> current_partition_;
 
 //  if(current_partition_.first == previous_frame->current_partitioned().first){
 //    ADEBUG << "pre is computing so skip";
@@ -110,7 +110,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
 
   // Init trajectory point is the stitching point from last trajectory
   const common::TrajectoryPoint trajectory_stitching_point =
-      stitching_trajectory.back();
+      stitching_trajectory.back();    //应该是当前车辆位置对应的TrajectoryPoint
 
 //  if(previous_frame->open_space_info().fallback_flag()){
 //    is_first_ = true;
@@ -118,7 +118,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
 
   //check_end在open_space_trajectory_provider.cc中赋值为false;
   //check_end在open_space_trajectory_partition.cc/CheckReachTrajectoryEnd()中赋值为true;
-  if(previous_frame->check_end() && !is_first_){  //is_first??  is_first_初始值是true
+  if(previous_frame->check_end() && !is_first_){  //is_first??  is_first_初始值是true，partition_trajectories_应该是在该if()外初始化了
 //  if(previous_frame->open_space_info().fallback_flag() && !is_first_){
      int current_indix = 0;
      current_indix = previous_frame->current_partitioned().first;   //current_partitioned()返回std::pair<int, bool>
@@ -126,7 +126,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
      if(current_indix  > partition_trajectories_.size() - 1){   //std::vector<HybridAStartResult> partition_trajectories_;
        current_indix = partition_trajectories_.size() - 1;
      }
-     ADEBUG << "current_indix:" << current_indix << " sum size:" << partition_trajectories_.size();
+     ADEBUG << "current_indix:" << current_indix << " sum size:" << partition_trajectories_.size();   //partition_trajectories_的大小对应几段泊车
      Eigen::MatrixXd xW;
      Eigen::MatrixXd uW;
      Eigen::MatrixXd state_result_d;
@@ -232,7 +232,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
   }
 
   // init x, y, z would be rotated.
-  double init_x = trajectory_stitching_point.path_point().x();
+  double init_x = trajectory_stitching_point.path_point().x();    //应该是当前车辆位置对应的TrajectoryPoint
   double init_y = trajectory_stitching_point.path_point().y();
   double init_phi = trajectory_stitching_point.path_point().theta();
   ADEBUG << "origin x: " << std::setprecision(9) << translate_origin.x();
@@ -240,14 +240,15 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
   ADEBUG << "init_x: " << std::setprecision(9) << init_x;
   ADEBUG << "init_y: " << std::setprecision(9) << init_y;
 
-  // Rotate and scale the state
-  PathPointNormalizing(rotate_angle, translate_origin, &init_x, &init_y,
+  // Rotate and scale the state，rotate_angle、translate_origin对应open_space_roi_decider.cc中的origin_heading和origin_point
+  PathPointNormalizing(rotate_angle, translate_origin, &init_x, &init_y,  //这是将大地坐标系转换到相对坐标系？
                        &init_phi);
 
   // Result container for warm start (initial velocity is assumed to be 0 for
   // now)
   HybridAStartResult result;
 
+  //std::unique_ptr<HybridAStar> warm_start_;
   if (warm_start_->Plan(init_x, init_y, init_phi, end_pose[0], end_pose[1],
                         end_pose[2], XYbounds, obstacles_vertices_vec, mode,
                         &result)) {
@@ -275,9 +276,9 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
   
   //int current_indix = 0;
 
-  if (FLAGS_enable_parallel_trajectory_smoothing) {
+  if (FLAGS_enable_parallel_trajectory_smoothing) {   //enable_parallel_trajectory_smoothing : false
     partition_trajectories_.clear();
-    if (!warm_start_->TrajectoryPartition(result, &partition_trajectories_)) {
+    if (!warm_start_->TrajectoryPartition(result, &partition_trajectories_)) {  //将得到的轨迹进行分段
       return Status(ErrorCode::PLANNING_ERROR, "Hybrid Astar partition failed");
     }
     size_t size = partition_trajectories_.size();
@@ -327,14 +328,14 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
     // In for loop
     ADEBUG << "Trajectories size in smoother is " << size;
     for (size_t i = 0; i < size; ++i) {
-      LoadHybridAstarResultInEigen(&partition_trajectories_[i], &xWS_vec[i],
+      LoadHybridAstarResultInEigen(&partition_trajectories_[i], &xWS_vec[i],       //xWS_vec包含x,y,phi,v  uWS_vec包含steer,a
                                    &uWS_vec[i]);
       // checking initial and ending points
       if (config_.planner_open_space_config()
               .enable_check_parallel_trajectory()) {
         AINFO << "trajectory id: " << i;
-        AINFO << "trajectory partitioned size: " << xWS_vec[i].cols();
-        AINFO << "initial point: " << xWS_vec[i].col(0).transpose();
+        AINFO << "trajectory partitioned size: " << xWS_vec[i].cols();    //cols()返回的是列数
+        AINFO << "initial point: " << xWS_vec[i].col(0).transpose();    //xWS_vec[i]是MatrixXd类型，col(0)是第一列，应该是返回了初始的[x,y,phi,v,a,steer,s]，然后再转置
         AINFO << "ending point: "
               << xWS_vec[i].col(xWS_vec[i].cols() - 1).transpose();
       }
@@ -639,13 +640,13 @@ void OpenSpaceTrajectoryOptimizer::UpdateDebugInfo(
 }
 
 bool OpenSpaceTrajectoryOptimizer::IsInitPointNearDestination(  //根据车辆离终点的距离和heading偏差判断车辆是否接近终点
-    const common::TrajectoryPoint& planning_init_point,
+    const common::TrajectoryPoint& planning_init_point,   //planning_init_point应该是车辆当前位置对应的TrajectoryPoint
     const std::vector<double>& end_pose, double rotate_angle,
     const Vec2d& translate_origin) {
   CHECK_EQ(end_pose.size(), 4);
-  Vec2d end_pose_to_world_frame = Vec2d(end_pose[0], end_pose[1]);
+  Vec2d end_pose_to_world_frame = Vec2d(end_pose[0], end_pose[1]);  //end_pose[0]应该还是在相对坐标系下
 
-  end_pose_to_world_frame.SelfRotate(rotate_angle);
+  end_pose_to_world_frame.SelfRotate(rotate_angle); //从相对坐标系转到绝对坐标系下
   end_pose_to_world_frame += translate_origin;
 
   double end_theta_to_world_frame = end_pose[2];
@@ -663,13 +664,15 @@ bool OpenSpaceTrajectoryOptimizer::IsInitPointNearDestination(  //根据车辆�
 
 
   if (distance_to_init_point <
-      config_.planner_open_space_config().is_near_destination_threshold() &&
-      theta_to_init_point < config_.planner_open_space_config().is_near_destination_theta_threshold()) {
+      config_.planner_open_space_config().is_near_destination_threshold() &&    //is_near_destination_threshold: 0.3
+      theta_to_init_point < config_.planner_open_space_config().is_near_destination_theta_threshold()) {    //is_near_destination_theta_threshold: 0.1
     return true;
   }
   return false;
 }
 
+//rotate_angle、translate_origin对应open_space_roi_decider.cc中的origin_heading和origin_point
+//x、y、phi是当前车辆位置对应的TrajectoryPoint的x、y、theta
 void OpenSpaceTrajectoryOptimizer::PathPointNormalizing(
     double rotate_angle, const Vec2d& translate_origin, double* x, double* y,
     double* phi) {
@@ -831,13 +834,14 @@ bool OpenSpaceTrajectoryOptimizer::GenerateDistanceApproachTraj(
 
 // TODO(Jinyun): deprecate the use of Eigen in trajectory smoothing
 void OpenSpaceTrajectoryOptimizer::LoadHybridAstarResultInEigen(
-    HybridAStartResult* result, Eigen::MatrixXd* xWS, Eigen::MatrixXd* uWS) {
+    HybridAStartResult* result, Eigen::MatrixXd* xWS, Eigen::MatrixXd* uWS) {   //xWS包含x,y,phi,v  uWS包含steer,a
   // load Warm Start result(horizon is timestep number minus one)
   size_t horizon = result->x.size() - 1;
   xWS->resize(4, horizon + 1);
   uWS->resize(2, horizon);
-  Eigen::VectorXd x = Eigen::Map<Eigen::VectorXd, Eigen::Unaligned>(
-      result->x.data(), horizon + 1);
+  //Eigen::Map的作用是将Eigen::Matrix映射到C++语言的数据结构，Eigen::Unaligned应该是设置C++数据结构的对齐方式
+  Eigen::VectorXd x = Eigen::Map<Eigen::VectorXd, Eigen::Unaligned>(  //Unaligned : Data pointer has no specific alignment，有Aligned8、Aligned16等类型
+      result->x.data(), horizon + 1);   //第一个参数数据的指针，第二个参数应该是是VectorXd x 的size？ vector::data()返回的是 Pointer to the underlying element storage.
   Eigen::VectorXd y = Eigen::Map<Eigen::VectorXd, Eigen::Unaligned>(
       result->y.data(), horizon + 1);
   Eigen::VectorXd phi = Eigen::Map<Eigen::VectorXd, Eigen::Unaligned>(

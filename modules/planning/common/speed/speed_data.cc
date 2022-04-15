@@ -51,12 +51,12 @@ void SpeedData::AppendSpeedPoint(const double s, const double time,
   push_back(common::util::PointFactory::ToSpeedPoint(s, time, v, a, da));
 }
 
-bool SpeedData::EvaluateByTime(const double t,
+bool SpeedData::EvaluateByTime(const double t,  //根据给定的t，插值确定SpeedPoint
                                common::SpeedPoint* const speed_point) const {
   if (size() < 2) {
     return false;
   }
-  if (!(front().t() < t + 1.0e-6 && t - 1.0e-6 < back().t())) {
+  if (!(front().t() < t + 1.0e-6 && t - 1.0e-6 < back().t())) { //确保t在范围内
     return false;
   }
 
