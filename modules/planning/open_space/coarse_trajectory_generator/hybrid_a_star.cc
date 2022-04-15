@@ -56,6 +56,8 @@ HybridAStar::HybridAStar(const PlannerOpenSpaceConfig& open_space_conf) {
                                    .traj_steer_change_penalty();
 }
 
+//是对搜索的加速，应该是借鉴了《Path Planning for Autonomous Vehicles in Unknown Semi-Structured Environments》中的技巧。
+//一旦ReedShepp曲线段连接了当前节点和终点，并且通过了安全检测，本轮次的规划结束。
 bool HybridAStar::AnalyticExpansion(std::shared_ptr<Node3d> current_node, const bool gear) {
   std::shared_ptr<ReedSheppPath> reeds_shepp_to_check =
       std::make_shared<ReedSheppPath>();
@@ -84,6 +86,7 @@ bool HybridAStar::RSPCheck(
   return ValidityCheck(node);
 }
 
+//负责碰撞检测，输入参数节点所连接的、在同一grid内的其他路径点也一起检测了。
 bool HybridAStar::ValidityCheck(std::shared_ptr<Node3d> node) {
   CHECK_NOTNULL(node);
   CHECK_GT(node->GetStepSize(), 0);
@@ -140,6 +143,8 @@ std::shared_ptr<Node3d> HybridAStar::LoadRSPinCS(
   return end_node;
 }
 
+//扩展节点，扩展一个node就是扩展一个grid，但是会产生多个在同一个grid内的路径点
+//扩展节点的重点在于把车辆运动学模型的约束考虑进去，根据限定的steering angle 去搜索相邻的grid。
 std::shared_ptr<Node3d> HybridAStar::Next_node_generator(
     std::shared_ptr<Node3d> current_node, size_t next_node_index, const bool gear) {
   double steering = 0.0;
@@ -205,6 +210,7 @@ std::shared_ptr<Node3d> HybridAStar::Next_node_generator(
   return next_node;
 }
 
+//分别计算路径代价和启发代价，就是A*中的G和H。这里计算启发代价的方法很巧妙，用了DP，请参看 grid_a_star_heuristic_generator_->GenerateDpMap() 处的注释。
 void HybridAStar::CalculateNodeCost(std::shared_ptr<Node3d> current_node,
                                     std::shared_ptr<Node3d> next_node) {
   next_node->SetTrajCost(current_node->GetTrajCost() +
@@ -240,6 +246,8 @@ double HybridAStar::HoloObstacleHeuristic(std::shared_ptr<Node3d> next_node) {
                                                       next_node->GetY());
 }
 
+//初步路径的每个node都指向上一个node，HybridAStar::GetResult() 在把这些node反向后（由当前node指向终点node），得到了顺序正确的node集合。
+//注意，此时形成了一个挨一个的node，还不是一个挨一个的轨迹点。因此，要调用 GetTemporalProfile(result) 来完成大部分的后处理，得到最终结果。
 bool HybridAStar::GetResult(HybridAStartResult* result) {
   std::shared_ptr<Node3d> current_node = final_node_;
   std::vector<double> hybrid_a_x;
@@ -303,6 +311,7 @@ bool HybridAStar::GetResult(HybridAStartResult* result) {
   return true;
 }
 
+//求动态信息的第二种方式：根据前后相邻点的静态信息朴素地计算速度、加速度等动态信息。
 bool HybridAStar::GenerateSpeedAcceleration(HybridAStartResult* result) {
   // Sanity Check
   if (result->x.size() < 2 || result->y.size() < 2 || result->phi.size() < 2) {
@@ -371,6 +380,7 @@ bool HybridAStar::GenerateSpeedAcceleration(HybridAStartResult* result) {
 }
 
 //在该函数调用前，result只赋值了x, y, phi
+//求动态信息的第一种方式：QP优化，与参考线平滑是一个道理。
 bool HybridAStar::GenerateSCurveSpeedAcceleration(HybridAStartResult* result) { //result是分段后的每一段
   // sanity check   合理性检验
   CHECK_NOTNULL(result);
@@ -569,6 +579,7 @@ bool HybridAStar::GenerateSCurveSpeedAcceleration(HybridAStartResult* result) { 
   return true;
 }
 
+//TrajectoryPartition()将Hybrid A*计算的轨迹结果，按照行驶的正反方向切换，分割为数段，并完善轨迹的静态、动态信息。
 bool HybridAStar::TrajectoryPartition(
     const HybridAStartResult& result,
     std::vector<HybridAStartResult>* partitioned_result) {
@@ -618,6 +629,8 @@ bool HybridAStar::TrajectoryPartition(
 
   // Retrieve v, a and steer from path, 现在partitioned_result只赋值了x, y, phi
   for (auto& result : *partitioned_result) {  //partitioned_result有几个元素说明分了泊车几段
+    //2种不同的方式获取轨迹动态信息，v,a,steer。区别: 前者用数值优化的方法，
+    //后者用相邻点静态信息
     if (FLAGS_use_s_curve_speed_smooth) {   //use_s_curve_speed_smooth : true
       if (!GenerateSCurveSpeedAcceleration(&result)) {
         AERROR << "GenerateSCurveSpeedAcceleration fail";
@@ -680,6 +693,7 @@ bool HybridAStar::Plan(
 
   std::vector<std::vector<common::math::LineSegment2d>>
       obstacles_linesegments_vec;
+  //构造障碍物轮廓线段
   for (const auto& obstacle_vertices : obstacles_vertices_vec) {
     size_t vertices_num = obstacle_vertices.size();
     std::vector<common::math::LineSegment2d> obstacle_linesegments;
@@ -711,6 +725,7 @@ bool HybridAStar::Plan(
     return false;
   }
   double map_time = Clock::NowInSeconds();
+  //用动态规划来计算目标点到某点的启发代价，即A*中的H
   grid_a_star_heuristic_generator_->GenerateDpMap(ex, ey, XYbounds_,
                                                   obstacles_linesegments_vec_);
   ADEBUG << "map time " << Clock::NowInSeconds() - map_time;

@@ -39,7 +39,7 @@
 namespace jmc_auto {
 namespace planning {
 
-class DistanceApproachProblem {
+class DistanceApproachProblem {   //DistanceApproachProblem类是个中间层，负责根据conf配置文件，为优化问题匹配不同的优化算法，该类只有一个成员函数Solve()。
  public:
   explicit DistanceApproachProblem(
       const PlannerOpenSpaceConfig& planner_open_space_config);

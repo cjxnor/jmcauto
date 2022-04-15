@@ -335,9 +335,9 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
               .enable_check_parallel_trajectory()) {
         AINFO << "trajectory id: " << i;
         AINFO << "trajectory partitioned size: " << xWS_vec[i].cols();    //cols()返回的是列数
-        AINFO << "initial point: " << xWS_vec[i].col(0).transpose();    //xWS_vec[i]是MatrixXd类型，col(0)是第一列，应该是返回了初始的[x,y,phi,v,a,steer,s]，然后再转置
+        AINFO << "initial point: " << xWS_vec[i].col(0).transpose();    //xWS_vec[i]是MatrixXd类型，col(0)是第一列，应该是返回了初始的[x,y,phi,v]，然后再转置
         AINFO << "ending point: "
-              << xWS_vec[i].col(xWS_vec[i].cols() - 1).transpose();
+              << xWS_vec[i].col(xWS_vec[i].cols() - 1).transpose();     //xWS_vec[i].cols()-1是最后一列
       }
 
       Eigen::MatrixXd last_time_u(2, 1);
@@ -348,7 +348,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
       if (i == 0) {
         const double init_steer = trajectory_stitching_point.steer();
         const double init_a = trajectory_stitching_point.a();
-        last_time_u << init_steer, init_a;
+        last_time_u << init_steer, init_a;  //使用<<赋值，根据矩阵的大小，从左到右，从上到下赋值
         init_v = trajectory_stitching_point.v();
       } else {
         last_time_u << 0.0, 0.0;
@@ -356,10 +356,11 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
       }
       // TODO(Jinyun): Further testing
       const auto smoother_start_timestamp = std::chrono::system_clock::now();
-      if (FLAGS_use_iterative_anchoring_smoother) {
+      if (FLAGS_use_iterative_anchoring_smoother) {   //use_iterative_anchoring_smoother : true
 //      if(mode){
 //     if(true){
         if (!GenerateDecoupledTraj(
+                //xWS_vec[i]是第i段的[x,y,phi,v]
                 xWS_vec[i], last_time_u(1, 0), init_v, obstacles_vertices_vec,
                 &state_result_ds_vec[i], &control_result_ds_vec[i],
                 &time_result_ds_vec[i])) {
@@ -791,14 +792,14 @@ bool OpenSpaceTrajectoryOptimizer::GenerateDistanceApproachTraj(
   size_t obstacles_num = obstacles_vertices_vec.size();
 
   // Get timestep delta t
-  double ts = config_.planner_open_space_config().delta_t();
+  double ts = config_.planner_open_space_config().delta_t();  //delta_t: 0.5
 
   // slack_warm_up, temp usage
   Eigen::MatrixXd s_warm_up = Eigen::MatrixXd::Zero(obstacles_num, horizon + 1);
 
   // Dual variable warm start for distance approach problem
-  if (FLAGS_use_dual_variable_warm_start) {
-    if (dual_variable_warm_start_->Solve(
+  if (FLAGS_use_dual_variable_warm_start) {   //use_dual_variable_warm_start : true
+    if (dual_variable_warm_start_->Solve(   //std::unique_ptr<DualVariableWarmStartProblem> dual_variable_warm_start_;
             horizon, ts, ego, obstacles_num, obstacles_edges_num, obstacles_A,
             obstacles_b, xWS, l_warm_up, n_warm_up, &s_warm_up)) {
       ADEBUG << "Dual variable problem solved successfully!";
@@ -813,7 +814,7 @@ bool OpenSpaceTrajectoryOptimizer::GenerateDistanceApproachTraj(
   }
 
   // Distance approach trajectory smoothing
-  if (distance_approach_->Solve(
+  if (distance_approach_->Solve(    //std::unique_ptr<DistanceApproachProblem> distance_approach_;
           x0, xF, last_time_u, horizon, ts, ego, xWS, uWS, *l_warm_up,
           *n_warm_up, s_warm_up, XYbounds, obstacles_num, obstacles_edges_num,
           obstacles_A, obstacles_b, state_result_ds, control_result_ds,
@@ -1066,7 +1067,7 @@ bool OpenSpaceTrajectoryOptimizer::GenerateDecoupledTraj(
     Eigen::MatrixXd* state_result_dc, Eigen::MatrixXd* control_result_dc,
     Eigen::MatrixXd* time_result_dc) {
   DiscretizedTrajectory smoothed_trajectory;
-  if (!iterative_anchoring_smoother_->Smooth(
+  if (!iterative_anchoring_smoother_->Smooth(   //std::unique_ptr<IterativeAnchoringSmoother> iterative_anchoring_smoother_;
           xWS, init_a, init_v, obstacles_vertices_vec, &smoothed_trajectory)) {
     return false;
   }

@@ -60,6 +60,7 @@ Node3d::Node3d(double x, double y, double phi,
   index_ = ComputeStringIndex(x_grid_, y_grid_, phi_grid_);
 }
 
+//1个grid包换1个Node3d，1个Node3d包含了以(x_,y_,phi_)为终点，同在1个grid内、一串路径点的集合
 Node3d::Node3d(const std::vector<double>& traversed_x,
                const std::vector<double>& traversed_y,
                const std::vector<double>& traversed_phi,
@@ -70,7 +71,7 @@ Node3d::Node3d(const std::vector<double>& traversed_x,
   CHECK_EQ(traversed_x.size(), traversed_y.size());
   CHECK_EQ(traversed_x.size(), traversed_phi.size());
 
-  x_ = traversed_x.back();
+  x_ = traversed_x.back();      //(x_,y_,phi_)是一串点的最后一个，这些点都是在一个grid中的
   y_ = traversed_y.back();
   phi_ = traversed_phi.back();
 

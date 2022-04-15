@@ -37,6 +37,7 @@
 namespace jmc_auto {
 namespace planning {
 
+//定义了2种搜索最短路径的方法，A*（对应GenerateAStarPath()）和Dynamic Programming（对应GenerateDpMap()），但是，A*方法并没有被调用。
 class Node2d {
  public:
   Node2d(const double x, const double y, const double xy_resolution,

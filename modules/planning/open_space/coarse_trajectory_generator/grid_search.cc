@@ -23,6 +23,8 @@
 namespace jmc_auto {
 namespace planning {
 
+//定义了2种搜索最短路径的方法，A*（对应GenerateAStarPath()）和Dynamic Programming（对应GenerateDpMap()），但是，A*方法并没有被调用。
+
 GridSearch::GridSearch(const PlannerOpenSpaceConfig& open_space_conf) {
   xy_grid_resolution_ =
       open_space_conf.warm_start_config().grid_a_star_xy_resolution();
@@ -127,6 +129,7 @@ std::vector<std::shared_ptr<Node2d>> GridSearch::GenerateNextNodes(
   return next_nodes;
 }
 
+//A*方法，没有被调用
 bool GridSearch::GenerateAStarPath(
     const double sx, const double sy, const double ex, const double ey,
     const std::vector<double>& XYbounds,
@@ -190,6 +193,7 @@ bool GridSearch::GenerateAStarPath(
   return true;
 }
 
+//动态规划方法
 bool GridSearch::GenerateDpMap(
     const double ex, const double ey, const std::vector<double>& XYbounds,
     const std::vector<std::vector<common::math::LineSegment2d>>&

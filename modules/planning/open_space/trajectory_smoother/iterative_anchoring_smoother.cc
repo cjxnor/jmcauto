@@ -65,7 +65,7 @@ bool IterativeAnchoringSmoother::Smooth(
   const auto start_timestamp = std::chrono::system_clock::now();
 
   // Set gear of the trajectory
-  gear_ = CheckGear(xWS);
+  gear_ = CheckGear(xWS);   //
 
   // Set obstacle in form of linesegments
   std::vector<std::vector<LineSegment2d>> obstacles_linesegments_vec;

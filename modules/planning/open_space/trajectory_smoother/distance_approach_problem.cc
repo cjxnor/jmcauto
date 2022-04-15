@@ -48,6 +48,7 @@ bool DistanceApproachProblem::Solve(
 
   DistanceApproachInterface* ptop = nullptr;
 
+  //distance_approach_mode: DISTANCE_APPROACH_IPOPT_RELAX_END_SLACK
   if (planner_open_space_config_.distance_approach_config()
           .distance_approach_mode() == DISTANCE_APPROACH_IPOPT) {
     ptop = new DistanceApproachIPOPTInterface(
