@@ -287,7 +287,7 @@ void OpenSpaceFallbackDecider::BuildPredictedEnvironment(
   predicted_bounding_rectangles.clear();
   double relative_time = 0.0;
   while (relative_time < config_.open_space_fallback_decider_config()
-                             .open_space_prediction_time_period()) {
+                             .open_space_prediction_time_period()) {    //open_space_prediction_time_period: 0.1
     std::vector<Box2d> predicted_env;
     for (const Obstacle* obstacle : obstacles) {
       if (!obstacle->IsVirtual()) {
@@ -297,7 +297,7 @@ void OpenSpaceFallbackDecider::BuildPredictedEnvironment(
       }
     }
     predicted_bounding_rectangles.emplace_back(std::move(predicted_env));
-    relative_time += FLAGS_trajectory_time_resolution;
+    relative_time += FLAGS_trajectory_time_resolution;    //trajectory_time_resolution : 0.1
   }
 }
 

@@ -434,7 +434,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
                         &control_result_ds, &time_result_ds, &l_warm_up,
                         &n_warm_up, &dual_l_result_ds, &dual_n_result_ds);
 
-  } else {
+  } else {  //enable_parallel_trajectory_smoothing 为 false 进入
     LoadHybridAstarResultInEigen(&result, &xWS, &uWS);
 
     const double init_steer = trajectory_stitching_point.steer();
@@ -446,7 +446,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
 
 //NEW ADD 尝试不分段优化
    // if (FLAGS_use_iterative_anchoring_smoother) {
-      if(mode){
+      if(mode){   //mode : (frame_->local_view().pad_msg->appmode() == 4)是否是泊出模式
         if (!GenerateDecoupledTraj(
                 xWS, last_time_u(1, 0), init_v, obstacles_vertices_vec,
                 &state_result_ds, &control_result_ds,

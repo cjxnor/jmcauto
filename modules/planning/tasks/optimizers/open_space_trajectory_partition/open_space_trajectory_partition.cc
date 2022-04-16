@@ -81,7 +81,7 @@ void OpenSpaceTrajectoryPartition::Restart() {
   current_gear_status->gear_shift_position = canbus::Chassis::GEAR_DRIVE;
 }
 
-Status OpenSpaceTrajectoryPartition::Process() {
+Status OpenSpaceTrajectoryPartition::Process() {  //上一个是 open_space_trajectory_provider.cc，下一个是OPEN_SPACE_FALLBACK_DECIDER
   const auto& open_space_info = frame_->open_space_info();
   auto open_space_info_ptr = frame_->mutable_open_space_info();
 
@@ -93,29 +93,29 @@ Status OpenSpaceTrajectoryPartition::Process() {
   auto* interpolated_trajectory_result_ptr =
       open_space_info_ptr->mutable_interpolated_trajectory_result();
 
-  InterpolateTrajectory(stitched_trajectory_result,
+  InterpolateTrajectory(stitched_trajectory_result,     //stitched_trajectory_result每个点之间插值interpolated_pieces_num-1个点，得到interpolated_trajectory_result_ptr
                         interpolated_trajectory_result_ptr);
 
-  auto* partitioned_trajectories =
+  auto* partitioned_trajectories =      //std::vector<TrajGearPair>类型，typedef std::pair<DiscretizedTrajectory, canbus::Chassis::GearPosition> TrajGearPair;
       open_space_info_ptr->mutable_partitioned_trajectories();
 
   PartitionTrajectory(*interpolated_trajectory_result_ptr,
-                      partitioned_trajectories);
+                      partitioned_trajectories);    //几段泊车，partitioned_trajectories有几个元素
  
   ADEBUG << "partition nums:" << partitioned_trajectories->size();
 
   const auto& open_space_status =
       PlanningContext::Instance()->planning_status().open_space();
-  if (!open_space_status.position_init() &&
-      frame_->open_space_info().open_space_provider_success()) {
+  if (!open_space_status.position_init() &&   //在open_space_trajectory_provider.cc中set_position_init(false)
+      frame_->open_space_info().open_space_provider_success()) {  //在open_space_trajectory_provider.cc中调用set_open_space_provider_success()
     auto* open_space_status = PlanningContext::Instance()
                                   ->mutable_planning_status()
                                   ->mutable_open_space();
     open_space_status->set_position_init(true);
     frame_->set_second_parking(false);
-    auto* chosen_partitioned_trajectory =
+    auto* chosen_partitioned_trajectory =   //返回TrajGearPair chosen_partitioned_trajectory_;类型
         open_space_info_ptr->mutable_chosen_partitioned_trajectory();
-    auto* mutable_trajectory =
+    auto* mutable_trajectory =      //返回DiscretizedTrajectory类型
         open_space_info_ptr->mutable_stitched_trajectory_result();
     AdjustRelativeTimeAndS(open_space_info.partitioned_trajectories(), 0, 0,
                            mutable_trajectory, chosen_partitioned_trajectory);
@@ -155,7 +155,7 @@ Status OpenSpaceTrajectoryPartition::Process() {
 //  }else if(frame_->current_partitioned().first > 0){
 //    current_partitioned_ = frame_->current_partitioned().first - 1;
 //  }else{
-    current_partitioned_ = partitioned_trajectories->size() - 1;
+    current_partitioned_ = partitioned_trajectories->size() - 1;  //int current_partitioned_ = 0; 为什么是现在的？
 //  }
  // for (size_t i = 0; i < trajectories_size; ++i) {
 {
@@ -308,7 +308,7 @@ Status OpenSpaceTrajectoryPartition::Process() {
 }
 
 void OpenSpaceTrajectoryPartition::InterpolateTrajectory(
-    const DiscretizedTrajectory& stitched_trajectory_result,
+    const DiscretizedTrajectory& stitched_trajectory_result,  //stitched_trajectory_result每个点之间插值interpolated_pieces_num-1个点
     DiscretizedTrajectory* interpolated_trajectory) {
 //  if (FLAGS_use_iterative_anchoring_smoother) {
 //    *interpolated_trajectory = stitched_trajectory_result;
@@ -316,7 +316,7 @@ void OpenSpaceTrajectoryPartition::InterpolateTrajectory(
 //  }
   interpolated_trajectory->clear();
   size_t interpolated_pieces_num =
-      open_space_trajectory_partition_config_.interpolated_pieces_num();
+      open_space_trajectory_partition_config_.interpolated_pieces_num();  //interpolated_pieces_num: 10 
   CHECK_GT(stitched_trajectory_result.size(), 0);
   CHECK_GT(interpolated_pieces_num, 0);
   size_t trajectory_to_be_partitioned_intervals_num =
@@ -326,13 +326,13 @@ void OpenSpaceTrajectoryPartition::InterpolateTrajectory(
     double relative_time_interval =
         (stitched_trajectory_result.at(i + 1).relative_time() -
          stitched_trajectory_result.at(i).relative_time()) /
-        static_cast<double>(interpolated_pieces_num);
+        static_cast<double>(interpolated_pieces_num);   //interpolated_pieces_num: 10 
 
 //NEW ADD
 //    ADEBUG << "POINT: X:" << stitched_trajectory_result.at(i).path_point().x() << " y:" << stitched_trajectory_result.at(i).path_point().y() << " theta:" << stitched_trajectory_result.at(i).path_point().theta() << " kappa:" << stitched_trajectory_result.at(i).path_point().kappa();
 
     interpolated_trajectory->push_back(stitched_trajectory_result.at(i));
-    for (size_t j = 0; j < interpolated_points_num; ++j) {
+    for (size_t j = 0; j < interpolated_points_num; ++j) {    //interpolated_points_num = interpolated_pieces_num - 1 = 9
       double relative_time =
           stitched_trajectory_result.at(i).relative_time() +
           (static_cast<double>(j) + 1.0) * relative_time_interval;
@@ -351,11 +351,11 @@ void OpenSpaceTrajectoryPartition::UpdateVehicleInfo() {
   ego_x_ = vehicle_state.x();
   ego_y_ = vehicle_state.y();
   ego_v_ = vehicle_state.linear_velocity();
-  Box2d box({ego_x_, ego_y_}, ego_theta_, ego_length_, ego_width_);
+  Box2d box({ego_x_, ego_y_}, ego_theta_, ego_length_, ego_width_);   //这个box的中心在车辆的后轴中心，所以这个box并不是和车辆轮廓重合
   ego_box_ = std::move(box);
-  Vec2d ego_shift_vec{shift_distance_ * std::cos(ego_theta_),
+  Vec2d ego_shift_vec{shift_distance_ * std::cos(ego_theta_), //shift_distance_ = ego_length_ / 2.0 - vehicle_param_.back_edge_to_center();
                       shift_distance_ * std::sin(ego_theta_)};
-  ego_box_.Shift(ego_shift_vec);
+  ego_box_.Shift(ego_shift_vec);    //将box的中心由车辆的后轴中心移动到车辆中心
   vehicle_moving_direction_ =
       vehicle_state.gear() == canbus::Chassis::GEAR_REVERSE
           ? NormalizeAngle(ego_theta_ + M_PI)
@@ -374,7 +374,7 @@ bool OpenSpaceTrajectoryPartition::EncodeTrajectory(
   const auto& last_path_point = trajectory.back().path_point();
 
   const int init_point_x =
-      static_cast<int>((init_path_point.x() - encoding_origin_x) * 1000.0);
+      static_cast<int>((init_path_point.x() - encoding_origin_x) * 1000.0);   //作用？
   const int init_point_y =
       static_cast<int>((init_path_point.y() - encoding_origin_y) * 1000.0);
   const int init_point_heading =
@@ -439,7 +439,8 @@ void OpenSpaceTrajectoryPartition::UpdateTrajHistory(
 
 void OpenSpaceTrajectoryPartition::PartitionTrajectory(
     const DiscretizedTrajectory& raw_trajectory,
-    std::vector<TrajGearPair>* partitioned_trajectories) {
+    //几段泊车，vector<TrajGearPair>有几个元素
+    std::vector<TrajGearPair>* partitioned_trajectories) {  //typedef std::pair<DiscretizedTrajectory, canbus::Chassis::GearPosition>TrajGearPair;
   CHECK_NOTNULL(partitioned_trajectories);
 
   size_t horizon = raw_trajectory.size();
@@ -547,8 +548,8 @@ bool OpenSpaceTrajectoryPartition::CheckReachTrajectoryEnd(
   const PathPoint& path_end_point = trajectory_end_point.path_point();
   const double path_end_point_x = path_end_point.x();
   const double path_end_point_y = path_end_point.y();
-  const Vec2d tracking_vector(ego_x_ - path_end_point_x,
-                              ego_y_ - path_end_point_y);
+  const Vec2d tracking_vector(ego_x_ - path_end_point_x,    //ego_x_是车辆的中心点的x坐标
+                              ego_y_ - path_end_point_y);   //ego_y_是车辆的中心点的y坐标
   const double path_end_point_theta = path_end_point.theta();
   const double included_angle =
       NormalizeAngle(path_end_point_theta - tracking_vector.Angle());

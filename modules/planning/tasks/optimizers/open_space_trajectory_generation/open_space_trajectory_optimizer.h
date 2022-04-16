@@ -172,7 +172,7 @@ class OpenSpaceTrajectoryOptimizer {
 
   bool is_first_ = true;
   bool is_last_ = false;
-  std::pair<int, bool> current_partition_;      //??
+  std::pair<int, bool> current_partition_;      //int表示当前是第几段轨迹，bool表示是否完成平滑优化
   jmc_auto::planning_internal::OpenSpaceDebug open_space_debug_;
   std::vector<HybridAStartResult> partition_trajectories_;  //几段泊车对应该vector有几个元素
 //  bool start_node_collision_ = false;

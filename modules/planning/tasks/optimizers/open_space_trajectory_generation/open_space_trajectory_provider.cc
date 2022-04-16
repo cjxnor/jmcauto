@@ -84,7 +84,7 @@ void OpenSpaceTrajectoryProvider::Restart() {
   }
 }
 
-Status OpenSpaceTrajectoryProvider::Process() { //上一个task是open space roi decider
+Status OpenSpaceTrajectoryProvider::Process() { //上一个task是open space roi decider，下一个是OPEN_SPACE_TRAJECTORY_PARTITION
   ADEBUG << "trajectory provider";
   auto trajectory_data =
       frame_->mutable_open_space_info()->mutable_stitched_trajectory_result();  //返回DiscretizedTrajectory类型
@@ -148,7 +148,7 @@ Status OpenSpaceTrajectoryProvider::Process() { //上一个task是open space roi
     auto* open_space_status = PlanningContext::Instance()
                                   ->mutable_planning_status()
                                   ->mutable_open_space();
-    open_space_status->set_position_init(false);
+    open_space_status->set_position_init(false);      //false表示什么？
 //    frame_->mutable_open_space_info()->set_open_space_provider_success(false);
   }
   // Get open_space_info from current frame
@@ -228,8 +228,8 @@ Status OpenSpaceTrajectoryProvider::Process() { //上一个task是open space roi
     // Check if trajectory updated，trajectory_updated_ = true表示GenerateTrajectoryThread()完成了规划且成功
     if (trajectory_updated_) {    //在OpenSpaceTrajectoryProvider::GenerateTrajectoryThread()中被设为true
       std::lock_guard<std::mutex> lock(open_space_mutex_);
-      LoadResult(trajectory_data);  //DiscretizedTrajectory类型
-      if (FLAGS_enable_record_debug) {
+      LoadResult(trajectory_data);  //trajectory_data是DiscretizedTrajectory类型的引用
+      if (FLAGS_enable_record_debug) {    //enable_record_debug : false 
         // call merge debug ptr, open_space_trajectory_optimizer_
         auto* ptr_debug = frame_->mutable_open_space_info()->mutable_debug();
         open_space_trajectory_optimizer_->UpdateDebugInfo(
@@ -341,7 +341,7 @@ void OpenSpaceTrajectoryProvider::GenerateTrajectoryThread() {
       frame_->mutable_open_space_info()->set_time_latency(time_latency);
       if (status == Status::OK()) {   //Status::OK()是返回了一个默认值是ErrorCode::OK的Status
         std::lock_guard<std::mutex> lock(open_space_mutex_);
-        trajectory_updated_.store(true);
+        trajectory_updated_.store(true);    //std::atomic<bool> trajectory_updated_{false};
       } else {
         if (status.ok()) {    //status.ok() 判断status是否是ErrorCode::OK
           std::lock_guard<std::mutex> lock(open_space_mutex_);
@@ -579,9 +579,9 @@ void OpenSpaceTrajectoryProvider::LoadResult(
   auto stitching_trajectory_ptr =
       frame_->mutable_open_space_info()->mutable_stitching_trajectory_data();
   //std::unique_ptr<OpenSpaceTrajectoryOptimizer> open_space_trajectory_optimizer_
-  open_space_trajectory_optimizer_->GetOptimizedTrajectory(
+  open_space_trajectory_optimizer_->GetOptimizedTrajectory(   //返回DiscretizedTrajectory optimized_trajectory_;
       optimizer_trajectory_ptr);
-  open_space_trajectory_optimizer_->GetStitchingTrajectory(
+  open_space_trajectory_optimizer_->GetStitchingTrajectory(   //返回std::vector<common::TrajectoryPoint> stitching_trajectory_;
       stitching_trajectory_ptr);
   // Stitch two trajectories and load back to trajectory_data from frame
   size_t optimizer_trajectory_size = optimizer_trajectory_ptr->size();
