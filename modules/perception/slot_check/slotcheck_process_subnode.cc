@@ -140,6 +140,16 @@ namespace jmc_auto
       auto perception_obstacles_adapter = AdapterManager::GetPerceptionRoundviewObstacles();
       if (!perception_obstacles_adapter->Empty()){
         perception_obstacles_ = perception_obstacles_adapter->GetLatestObserved();
+        if (perception_obstacles_vector_.size()>=100 )
+        {
+          perception_obstacles_vector_.erase(perception_obstacles_vector_.begin());
+        }
+        if (perception_obstacles_count_%5==0)
+        {
+          perception_obstacles_vector_.push_back(perception_obstacles_);
+        }
+        perception_obstacles_count_++;
+
         SearchUnvalidParkingSpace();
       }else{
         ADEBUG << "not perception obstacles msg";
@@ -342,10 +352,17 @@ namespace jmc_auto
     {
       auto slot_to_check_id = perception_slots.slotsum(i).id_v().id(); 
       auto iter = std::find(unvalid_slots_.begin(), unvalid_slots_.end(), slot_to_check_id);//返回一个迭代指针
-      //车位id不在不可用车位里且不在待检测的序列中且不在可用车位里，如果iter == unvalid_slots_.end(),说明没找到
+      //车位id不在不可用车位，且不在待检测的序列，且不在可用车位里，如果iter == unvalid_slots_.end(),说明没找到
       if((iter == unvalid_slots_.end()) && (slots_to_check_.find(slot_to_check_id) == slots_to_check_.end()) && (slots_.find(slot_to_check_id) == slots_.end()))
       { 
-        //保存待检测的车位信息
+        //直接存待检测的车位信息
+        slots_to_check_.emplace(slot_to_check_id, perception_slots.slotsum(i));
+      }
+      //车位id不在不可用车位，且在待检测的序列，且不在可用车位里
+      else if ((iter == unvalid_slots_.end()) && (slots_to_check_.find(slot_to_check_id) != slots_to_check_.end()) && (slots_.find(slot_to_check_id) == slots_.end()))
+      {
+        //删除原来的，更新成现在的新的
+        slots_to_check_.erase(slot_to_check_id);
         slots_to_check_.emplace(slot_to_check_id, perception_slots.slotsum(i));
       }
     }
@@ -370,7 +387,7 @@ namespace jmc_auto
   //   ADEBUG << "slotcheck : ----------findRightSideSlot not started. ";
   // }
 	if(slots_to_check_.size() > 0)
-	{
+	{ int slots_to_check_size=slots_to_check_.size();
 		auto slot_to_check = slots_to_check_.begin()->second;
     // auto slot_to_check_id = slots_to_check_.begin()->first;
 		double point_0_x = slot_to_check.polygon_v().point(0).x();
@@ -395,7 +412,7 @@ namespace jmc_auto
 		common::math::Vec2d point_b_vec(point_b_x, point_b_y);
 
 		double slot_len = slot_linesegment.length();
-		if((proj > 0) && (proj < slot_len + 0.3))
+		if((proj > 0) && (proj < slot_len + 0.2))
 		{
 			if(slot_box.IsPointIn(point_b_vec))	//说明车位内有障碍物
 			{
@@ -409,7 +426,7 @@ namespace jmc_auto
 
 				slots_to_check_.erase(slot_to_check.id_v().id());
 			}
-		}else if(proj >= slot_len + 0.3)
+		}else if(proj >= slot_len + 0.2)
 		{
 			if(!slot_box.IsPointIn(point_b_vec)&&(slot_to_check.id_v().id().find("not_map_parking_")!=0))//而且是地图ID
 			{
@@ -442,14 +459,15 @@ namespace jmc_auto
 				slots_to_check_.erase(slot_to_check.id_v().id());
 			}
 
-		}else if((proj <= -slot_len-0.3) &&(!slot_box.IsPointIn(point_b_vec))&&(slot_to_check.id_v().id().find("not_map_parking_")==0))//非地图ID的库位
+		}else if((proj <= -slot_len-0.2) &&(!slot_box.IsPointIn(point_b_vec))&&(slot_to_check.id_v().id().find("not_map_parking_")==0))//非地图ID的库位
       {
         double point_1_x = slot_to_check.polygon_v().point(1).x();				
         double point_1_y = slot_to_check.polygon_v().point(1).y();
         double point_2_x = slot_to_check.polygon_v().point(2).x();				
         double point_2_y = slot_to_check.polygon_v().point(2).y();
-        if(perception_obstacles_.has_header()){
-          for(auto& obstacle : perception_obstacles_.perception_obstacle()){
+        bool perception_obstacles_judge=true;
+        for(int j=0;j<perception_obstacles_vector_.size();j++){
+          for(auto& obstacle : perception_obstacles_vector_[j].perception_obstacle()){
             double obstacle_center_x = obstacle.position().x();
             double obstacle_center_y = obstacle.position().y();
             float e, f, g, h;
@@ -463,44 +481,58 @@ namespace jmc_auto
               {
                 unvalid_slots_.erase(unvalid_slots_.begin());
               }
-              ADEBUG << "the not map slot is unvalid,id : " << slot_to_check.id_v().id();
+              ADEBUG << "the not map slot is unvalid , id : " << slot_to_check.id_v().id();
               ADEBUG << "unvalid_slots_.size(): " << unvalid_slots_.size();
               unvalid_slots_.push_back(slot_to_check.id_v().id());
 
 				      slots_to_check_.erase(slot_to_check.id_v().id());
-            }else
-            {//将ID加入到有效库位slots_中
-              double point_1_x = slot_to_check.polygon_v().point(1).x();				
-              double point_1_y = slot_to_check.polygon_v().point(1).y();
-              double point_2_x = slot_to_check.polygon_v().point(2).x();				
-              double point_2_y = slot_to_check.polygon_v().point(2).y();
-              ValidMapSlot slot;
-              slot.mutable_id_v()->set_id(slot_to_check.id_v().id());
-              auto *point0 = slot.mutable_polygon_v()->add_point();
-              point0->set_x(point_0_x);
-              point0->set_y(point_0_y);
-              auto *point1 = slot.mutable_polygon_v()->add_point();
-              point1->set_x(point_1_x);
-              point1->set_y(point_1_y);
-              auto *point2 = slot.mutable_polygon_v()->add_point();
-              point2->set_x(point_2_x);
-              point2->set_y(point_2_y);
-              auto *point3 = slot.mutable_polygon_v()->add_point();
-              point3->set_x(point_3_x);
-              point3->set_y(point_3_y);
-              slot.set_slottype(ValidMapSlot::VSLOT);
-              if(slots_.size() > 10)
-              {
-                slots_.erase(slots_.begin());
-              }
-              slots_.emplace(slot_to_check.id_v().id(), slot);
-
-              slots_to_check_.erase(slot_to_check.id_v().id());
+              perception_obstacles_judge=false;
+              break;
             }        
           }
+          if (perception_obstacles_judge==false)
+          {
+            break;
+          }
+        }
+        if(perception_obstacles_judge)
+        {//将ID加入到有效库位slots_中
+          double point_1_x = slot_to_check.polygon_v().point(1).x();				
+          double point_1_y = slot_to_check.polygon_v().point(1).y();
+          double point_2_x = slot_to_check.polygon_v().point(2).x();				
+          double point_2_y = slot_to_check.polygon_v().point(2).y();
+          ValidMapSlot slot;
+          slot.mutable_id_v()->set_id(slot_to_check.id_v().id());
+          auto *point0 = slot.mutable_polygon_v()->add_point();
+          point0->set_x(point_0_x);
+          point0->set_y(point_0_y);
+          auto *point1 = slot.mutable_polygon_v()->add_point();
+          point1->set_x(point_1_x);
+          point1->set_y(point_1_y);
+          auto *point2 = slot.mutable_polygon_v()->add_point();
+          point2->set_x(point_2_x);
+          point2->set_y(point_2_y);
+          auto *point3 = slot.mutable_polygon_v()->add_point();
+          point3->set_x(point_3_x);
+          point3->set_y(point_3_y);
+          slot.set_slottype(ValidMapSlot::VSLOT);
+          if(slots_.size() > 10)
+          {
+            slots_.erase(slots_.begin());
+          }
+          slots_.emplace(slot_to_check.id_v().id(), slot);
+
+          slots_to_check_.erase(slot_to_check.id_v().id());
         }
       }
-	}else
+    if(slots_to_check_size==slots_to_check_.size())//如果障碍物完成检查后，第一个待检车位还在(还不能确定是否有障碍物)，则将该车位放到最后一个
+    {
+      // auto slot_to_check_begin = slots_to_check_.begin();
+      // auto slot_to_check = slots_to_check_.begin()->first;
+      slots_to_check_.erase(slot_to_check.id_v().id());
+      slots_to_check_.emplace(slot_to_check.id_v().id(),slot_to_check);
+    }
+  }else
   {
     ADEBUG << "slotcheck : ----------slot_to_check_ size <= 0.";
   }
@@ -678,16 +710,35 @@ namespace jmc_auto
         if((slots_.find(parking->id().id()) != slots_.end()) || it != unvalid_slots_.end()){
           continue;
         }
+        double x0,y0,x1,y1,x2,y2,x3,y3;				
 
-        //提取车位0,1,2,3角点坐标 
-        double x0 = parking->polygon().points()[0].x(); 
-        double y0 = parking->polygon().points()[0].y();
-        double x1 = parking->polygon().points()[1].x();
-        double y1 = parking->polygon().points()[1].y();
-        double x2 = parking->polygon().points()[2].x();
-        double y2 = parking->polygon().points()[2].y();
-        double x3 = parking->polygon().points()[3].x();
-        double y3 = parking->polygon().points()[3].y();
+        bool slot_to_check_bool = false;//后面为true了说明用的是环视的
+        
+        auto iter=slots_to_check_.find(parking->id().id());
+        if (iter!=slots_to_check_.end())//说明感知里有待识别的库位，优先用感知的，感知没有再用地图
+        {
+          
+          auto slot_to_check = iter->second; 
+          x0 = slot_to_check.polygon_v().point(0).x();				
+          y0 = slot_to_check.polygon_v().point(0).y();
+          x1 = slot_to_check.polygon_v().point(1).x();				
+          y1 = slot_to_check.polygon_v().point(1).y();
+          x2 = slot_to_check.polygon_v().point(2).x();				
+          y2 = slot_to_check.polygon_v().point(2).y();
+          x3 = slot_to_check.polygon_v().point(3).x();				
+          y3 = slot_to_check.polygon_v().point(3).y();
+          slot_to_check_bool = true;
+        }else{
+          //提取车位0,1,2,3角点坐标
+          x0 = parking->polygon().points()[0].x(); 
+          y0 = parking->polygon().points()[0].y();
+          x1 = parking->polygon().points()[1].x();
+          y1 = parking->polygon().points()[1].y();
+          x2 = parking->polygon().points()[2].x();
+          y2 = parking->polygon().points()[2].y();
+          x3 = parking->polygon().points()[3].x();
+          y3 = parking->polygon().points()[3].y();
+        }
 
         //构建车位0,1,2,3四个点
         jmc_auto::common::math::Vec2d point_0(x0, y0);
@@ -731,10 +782,16 @@ namespace jmc_auto
           //auto id = std::find(unvalid_slots_.begin(), unvalid_slots_.end(), parking->id().id());
           // if((slots_.find(parking->id().id()) == slots_.end()) && 
           //    (std::find(unvalid_slots_.begin(), unvalid_slots_.end(), parking->id().id()) == unvalid_slots_.end())){
-            if(slots_.size() > 10){
-              slots_.erase(slots_.begin());
-            }
-            slots_.emplace(parking->id().id(), slot);
+          if(slots_.size() > 10){
+            slots_.erase(slots_.begin());
+          }
+          slots_.emplace(parking->id().id(), slot);
+          
+          //如果用的是环视的库位，则
+          if (slot_to_check_bool)
+          {
+            slots_to_check_.erase(iter);
+          }
 //          }
           // if (slots.size() == 0) //vector数组为0 需要size前面程序就进行压入设置
           // {

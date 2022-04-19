@@ -258,6 +258,7 @@ namespace jmc_auto
 
                 if (a>0.001 && b>0.001 && c>0.001 && d>0.001) // Means the map slot 0&3 point are inside parking space.
                 {
+                  ADEBUG<<std::setprecision(10)<<"det_id:"<<parking->id().id()<<"x0:"<<world_space_p1[0]<<"y0:"<<world_space_p1[1]<<"x1:"<<world_space_p3[0]<<"y1:"<<world_space_p3[1]<<"x2:"<<world_space_p2[0]<<"y2:"<<world_space_p2[1]<<"x3:"<<world_space_p0[0]<<"y3:"<<world_space_p0[1];
                   ADEBUG<<std::setprecision(10)<<"map_id:"<<parking->id().id()<<"x0:"<<x0<<"y0:"<<y0<<"x1:"<<x1<<"y1:"<<y1<<"x2:"<<x2<<"y2:"<<y2<<"x3:"<<x3<<"y3:"<<y3;
                   ADEBUG << "Det Point Inside Check OK！";
                   pair_bool = true; //说明成功匹配地图车位

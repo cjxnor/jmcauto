@@ -80,18 +80,19 @@ private:
  jmc_auto::localization::LocalizationEstimate localization_;
  jmc_auto::perception::PerceptionObstacles perception_obstacles_;
 // jmc_auto::common::Quaternion quaternion;
- std::unordered_map<std::string, jmc_auto::perception::ValidMapSlot> slots_to_check_;   //待检测障碍物的车位
+ std::unordered_map<std::string, jmc_auto::perception::ValidMapSlot> slots_to_check_;   //待检测障碍物的车位,std::unordered_map是无序
  //jmc_auto::hdmap::ParkingSpaceInfoConstPtr parking_spaces;
  common::ErrorCode error_code_ = common::OK;
  std::unordered_map<std::string, jmc_auto::perception::ValidMapSlot> slots_;//有效车位
  std::vector<std::string> unvalid_slots_;//无效车位
+ std::vector<jmc_auto::perception::PerceptionObstacles> perception_obstacles_vector_;
  //std::vector<jmc_auto::perception::ValidMapSlot> slots_;//将q1设置为Vector类型，而不是队列形式。
 
  //const double PI = 3.1415926535897932;
  bool Need_Check_ = false; // 是否需要检测车位
  double last_distance_; // 上一帧障碍物距离
  int obs_count_;  //超声波障碍物检测次数
- 
+ long perception_obstacles_count_=0; //环视障碍物检测次数
 // bool initialized_ = false;
 
 // Eigen::Vector3d vehicle_pose;
