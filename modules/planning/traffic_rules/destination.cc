@@ -45,9 +45,9 @@ Status Destination::ApplyRule(Frame* frame,
   CHECK_NOTNULL(frame);
   CHECK_NOTNULL(reference_line_info);
   if(!frame->local_view().parkingspace_id.empty() && !frame->parking_out()){
-    MakeParkingDecisions(frame, reference_line_info);
+    MakeParkingDecisions(frame, reference_line_info);   //泊车场景应该是进入这里执行
   }else{
-    MakeDecisions(frame, reference_line_info);
+    MakeDecisions(frame, reference_line_info);  //行车场景应该是进入这里执行
   }
  // MakeDecisions(frame, reference_line_info);
 

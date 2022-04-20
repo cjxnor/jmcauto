@@ -309,7 +309,7 @@ void OpenSpaceRoiDecider::SummonDirection(Frame *const frame, const std::array<c
 //    }
     
     common::PointENU summon_point;  //summon的终点？
-    summon_point.set_x(frame->local_view().pad_msg->point().end().x());
+    summon_point.set_x(frame->local_view().pad_msg->point().end().x());   //包含start和end两个点
     summon_point.set_y(frame->local_view().pad_msg->point().end().y());
     double summon_s = 0.0;
     double summon_l = 0.0;

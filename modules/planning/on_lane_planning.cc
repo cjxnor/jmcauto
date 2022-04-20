@@ -457,7 +457,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
 //    newrouting = previous_frame->rerouting_status();
 //  }
   //ADEBUG << "local_view_.pad_msg->point().end().x():" << local_view_.pad_msg->point().end().x() << " "<< local_view_.pad_msg->point().end().y();
-  if(util::IsDifferentPadMessage(*local_view_.pad_msg, last_padmsg_)){
+  if(util::IsDifferentPadMessage(*local_view_.pad_msg, last_padmsg_)){  //从车位中召唤出来，经过end_pose点时，PadMessage会不会变？
     last_padmsg_ = *local_view_.pad_msg;
     //if(local_view_.pad_msg->appmode() != control::PARKING){
     //  frame_->set_pad_rerouting(true);
@@ -524,7 +524,9 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
   
   status = Plan(start_timestamp, stitching_trajectory, ptr_trajectory_pb);
 
-  for (const auto& p : ptr_trajectory_pb->trajectory_point()) {
+  //ptr_trajectory_pb->trajectory_point_size()大小在达到终点前一直是144，快要到达终点时开始减小，
+  //直到92，92维持一段时间后开始增大，增量在118左右，一直增大。
+  for (const auto& p : ptr_trajectory_pb->trajectory_point()) {   //把所有path_point的信息都打印出来
     ADEBUG << p.DebugString();
   }
   const auto end_system_timestamp =
@@ -542,7 +544,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
   if (!status.ok()) {
     //解决泊出卡顿
 //    if(local_view_.pad_msg->appmode() == control::SUMMON_INPARKING && frame_->parking_out()){
-    if(summoning_ && previous_frame != nullptr){
+    if(summoning_ && previous_frame != nullptr){  //summoning_在上面赋值，SUMMON_INPARKING时summoning_是true
       ptr_trajectory_pb->CopyFrom(previous_frame->current_frame_planned_trajectory());
       FillPlanningPb(start_timestamp, ptr_trajectory_pb);
       frame_->set_current_frame_planned_trajectory(*ptr_trajectory_pb);
@@ -559,7 +561,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
 
     status.Save(ptr_trajectory_pb->mutable_header()->mutable_status());
     AERROR << "Planning failed:" << status.ToString();
-    if (FLAGS_publish_estop) {
+    if (FLAGS_publish_estop) {  //publish_estop : false
       AERROR << "Planning failed and set estop";
       // "estop" signal check in function "Control::ProduceControlCommand()"
       // estop_ = estop_ || local_view_.trajectory.estop().is_estop();
@@ -582,8 +584,8 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
     ptr_trajectory_pb->set_replan_reason(replan_reason);
   }
 
-  if (frame_->open_space_info().is_on_open_space_trajectory()) {
-    FillPlanningPb(start_timestamp, ptr_trajectory_pb);
+  if (frame_->open_space_info().is_on_open_space_trajectory()) {  //在stage_parking.cc/Process()中设为true，应该是进入泊车场景后就设为了true
+    FillPlanningPb(start_timestamp, ptr_trajectory_pb);   //FillPlanningPb()在planning_base.cc中定义，对trajectory_pb内的header进行了赋值操作
     ADEBUG << "Planning pb:" << ptr_trajectory_pb->header().DebugString();
     frame_->set_current_frame_planned_trajectory(*ptr_trajectory_pb);
   } else {
@@ -606,6 +608,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
 //    if(frame_->parking_status()){
 //      ADEBUG << "PARKING SUCCED";
 //    }
+  //ParkingStatus定义在planning/proto/planning.proto中
   if(previous_frame != nullptr && previous_frame->parking_status() != frame_->parking_status()){
     parking_status_send_count_ = 9;
     ptr_trajectory_pb->set_parking_status(frame_->parking_status());
@@ -706,6 +709,7 @@ Status OnLanePlanning::Plan(
     frame_->mutable_open_space_info()->sync_debug_instance();
   }
 
+  //stitching_trajectory.back()作为planning start point
   auto status = planner_->Plan(stitching_trajectory.back(), frame_.get(), //PublicRoadPlanner()::Plan()，传入的是planning_start_point
                                ptr_trajectory_pb);
   //1.planner_->Plan()是执行每个Planner的主题算法逻辑
@@ -717,7 +721,7 @@ Status OnLanePlanning::Plan(
   ptr_debug->mutable_planning_data()->set_front_clear_distance(
       EgoInfo::Instance()->front_clear_distance());
 
-  if (frame_->open_space_info().is_on_open_space_trajectory()) {
+  if (frame_->open_space_info().is_on_open_space_trajectory()) {  //在stage_parking.cc/Process()中设为true，应该是进入泊车场景后就设为了true
     //frame_->mutable_open_space_info()->sync_debug_instance();
     const auto& publishable_trajectory =
         frame_->open_space_info().publishable_trajectory_data().first;
@@ -727,6 +731,7 @@ Status OnLanePlanning::Plan(
     ptr_trajectory_pb->set_gear(publishable_trajectory_gear);
 
     // TODO(QiL): refine engage advice in open space trajectory optimizer.
+    //EngageAdvice类型，定义在modules/common/proto/drive_state.proto
     auto* engage_advice = ptr_trajectory_pb->mutable_engage_advice();
 
     // enable start auto from open_space planner.
@@ -741,7 +746,7 @@ Status OnLanePlanning::Plan(
       engage_advice->set_reason("Keep engage while in parking");
     }
     // TODO(QiL): refine the export decision in open space info
-    if(frame_->borrow_parking()){
+    if(frame_->borrow_parking()){ 
             ptr_trajectory_pb->mutable_decision()
           ->mutable_main_decision()
           ->mutable_parking()
@@ -773,7 +778,7 @@ Status OnLanePlanning::Plan(
 //      const uint32_t num = frame_->SequenceNum();
 //      FrameHistory::Instance()->Add(num, std::move(frame_));
 //    }
-  } else {
+  } else {  //frame_->open_space_info().is_on_open_space_trajectory()
     const auto* best_ref_info = frame_->FindDriveReferenceLineInfo();
     const auto* target_ref_info = frame_->FindTargetReferenceLineInfo();
     if (!best_ref_info) {

@@ -278,7 +278,7 @@ class Frame {
 //  bool parking_start_collision_ = false;
   bool find_parking_rerouting_ = false;
   std::pair<int, bool> current_partitioned_;
-  ParkingStatus parking_status_;
+  ParkingStatus parking_status_;  //定义在planning/proto/planning.proto中
   
   /**
    * the reference line info that the vehicle finally choose to drive on

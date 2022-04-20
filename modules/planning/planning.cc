@@ -199,6 +199,7 @@ Status Planning::Start() {
   return Status::OK();
 }
 
+//LANE_FOLLOW场景下，没到达终点前调用周期使1/20，到达终点后周期降为1/3左右
 void Planning::OnTimer(const ros::TimerEvent&) {
   AdapterManager::Observe();
   auto chassis_adapter = AdapterManager::GetChassis();

@@ -382,7 +382,7 @@ void OpenSpaceTrajectoryProvider::GenerateTrajectoryThread() {
 
 bool OpenSpaceTrajectoryProvider::IsVehicleNearDestination(   //根据距离偏差和heading偏差判断车辆是否靠近终点
     const common::VehicleState& vehicle_state,
-    const std::vector<double>& end_pose, double rotate_angle,   //end_pose是相对坐标？（好像是）
+    const std::vector<double>& end_pose, double rotate_angle,   //end_pose是相对坐标？（好像是），end_pose的角度隐含了左泊出还是右泊出信息
     const Vec2d& translate_origin, std::vector<double>* end_pose_to_world) {
   CHECK_EQ(end_pose.size(), 4);
   Vec2d end_pose_to_world_frame = Vec2d(end_pose[0], end_pose[1]);  //四个值依次是：x, y, heading and speed
@@ -567,7 +567,7 @@ void OpenSpaceTrajectoryProvider::GenerateStraightLineTrajectory(
 }
 
 void OpenSpaceTrajectoryProvider::LoadResult(
-    DiscretizedTrajectory* const trajectory_data) {
+    DiscretizedTrajectory* const trajectory_data) {   //trajectory_data是frame_里的stitched_trajectory_result
   // Load unstitched two trajectories into frame for debug
   trajectory_data->clear();
 
@@ -576,7 +576,7 @@ void OpenSpaceTrajectoryProvider::LoadResult(
       frame_->mutable_open_space_info()->mutable_optimizer_trajectory_data();
 
   //返回std::vector<common::TrajectoryPoint>* 类型
-  auto stitching_trajectory_ptr =
+  auto stitching_trajectory_ptr =   //stitching_trajectory_data():std::vector<common::TrajectoryPoint>类型和stitched_trajectory_result:DiscretizedTrajectory类型
       frame_->mutable_open_space_info()->mutable_stitching_trajectory_data();
   //std::unique_ptr<OpenSpaceTrajectoryOptimizer> open_space_trajectory_optimizer_
   open_space_trajectory_optimizer_->GetOptimizedTrajectory(   //返回DiscretizedTrajectory optimized_trajectory_;
@@ -604,8 +604,11 @@ void OpenSpaceTrajectoryProvider::LoadResult(
   frame_->mutable_open_space_info()
       ->mutable_stitching_trajectory_data()
       ->pop_back();
+
+  //trajectory_data = frame_->mutable_open_space_info()->mutable_stitched_trajectory_result();
+  //
   trajectory_data->PrependTrajectoryPoints(
-      frame_->open_space_info().stitching_trajectory_data());
+      frame_->open_space_info().stitching_trajectory_data());   //作用???
   frame_->mutable_open_space_info()->set_open_space_provider_success(true);
   //frame_->set_is_last(open_space_trajectory_optimizer_->is_last());
   if(open_space_trajectory_optimizer_->current_partition().second){
