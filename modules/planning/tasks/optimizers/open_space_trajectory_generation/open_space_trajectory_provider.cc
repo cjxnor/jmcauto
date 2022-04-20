@@ -222,6 +222,16 @@ Status OpenSpaceTrajectoryProvider::Process() {
     if (trajectory_updated_) {
       std::lock_guard<std::mutex> lock(open_space_mutex_);
       LoadResult(trajectory_data);
+      
+      //新增打印
+      for(const auto& p : *trajectory_data)
+      {
+        ADEBUG << "test DiscretizedTrajectory : ";
+        ADEBUG << p.DebugString();
+      }
+      //处理短距离泊出
+
+
       if (FLAGS_enable_record_debug) {
         // call merge debug ptr, open_space_trajectory_optimizer_
         auto* ptr_debug = frame_->mutable_open_space_info()->mutable_debug();
@@ -612,6 +622,29 @@ void OpenSpaceTrajectoryProvider::ReuseLastFrameDebug(const Frame* last_frame) {
           .debug_instance()
           .planning_data()
           .open_space());
+}
+
+void OpenSpaceTrajectoryProvider::DealWithShortSummon(DiscretizedTrajectory* const trajectory_data)
+{
+  if(frame_->local_view().pad_msg->appmode() != control::SUMMON_INPARKING)
+  {
+    return;
+  }
+  //确定左右泊出
+  ADEBUG << "test summon angle : " <<frame_->open_space_info().open_space_end_pose().at(2);
+
+  jmc_auto::common::math::Box2d judge_box = jmc_auto::common::math::Box2d::CreateAABox({-0.2, 0.0}, {6.0, 5.0});
+  jmc_auto::common::math::Vec2d summon_point;
+  summon_point.set_x(frame_->local_view().pad_msg->point().end().x() - frame_->open_space_info().origin_point().x());
+  summon_point.set_y(frame_->local_view().pad_msg->point().end().y() - frame_->open_space_info().origin_point().y());
+  ADEBUG << "test summon is point in : " << judge_box.IsPointIn(summon_point);
+
+  auto comp = [](const TrajectoryPoint& tp, const double x){
+    return tp.path_point().x() < x;
+  };
+  auto it_lower = std::lower_bound(trajectory_data->begin(), trajectory_data->end(), 3.0, comp);
+  trajectory_data->erase(it_lower, trajectory_data->end());
+
 }
 
 }  // namespace planning
