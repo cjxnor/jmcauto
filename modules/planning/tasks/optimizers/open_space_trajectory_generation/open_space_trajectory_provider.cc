@@ -309,6 +309,16 @@ Status OpenSpaceTrajectoryProvider::Process() {
     // If status is OK, update vehicle trajectory;
     if (status == Status::OK()) {
       LoadResult(trajectory_data);
+
+      //新增打印
+      for(const auto& p : *trajectory_data)
+      {
+        ADEBUG << "test DiscretizedTrajectory : ";
+        ADEBUG << p.DebugString();
+      }
+      //处理短距离泊出
+      //DealWithShortSummon(trajectory_data);
+
       return status;
     } else {
 //      if(open_space_trajectory_optimizer_->IsStartNodeCollison()){
@@ -635,12 +645,17 @@ void OpenSpaceTrajectoryProvider::DealWithShortSummon(DiscretizedTrajectory* con
 
   jmc_auto::common::math::Box2d judge_box = jmc_auto::common::math::Box2d::CreateAABox({-0.2, 0.0}, {6.0, 5.0});
   jmc_auto::common::math::Vec2d summon_point;
-  summon_point.set_x(frame_->local_view().pad_msg->point().end().x() - frame_->open_space_info().origin_point().x());
-  summon_point.set_y(frame_->local_view().pad_msg->point().end().y() - frame_->open_space_info().origin_point().y());
-  ADEBUG << "test summon is point in : " << judge_box.IsPointIn(summon_point);
+  auto x1 = frame_->local_view().pad_msg->point().end().x();
+  auto x0 = frame_->open_space_info().origin_point().x();
+  auto y1 = frame_->local_view().pad_msg->point().end().y();
+  auto y0 = frame_->open_space_info().origin_point().y();
+  summon_point.set_x(x1 - x0);
+  summon_point.set_y(y1 - y0);
+  ADEBUG << "test summon is point in:" << judge_box.IsPointIn(summon_point) << " x = " << x1 - x0 << " y = " << y1 - y0;
+ // ADEBUG << "delx = " << x1 - x0 << " dely = " << y1 - y0;
 
-  auto comp = [](const TrajectoryPoint& tp, const double x){
-    return tp.path_point().x() < x;
+  auto comp = [&x0](const TrajectoryPoint& tp, const double x){
+    return tp.path_point().x() < (x + x0);
   };
   auto it_lower = std::lower_bound(trajectory_data->begin(), trajectory_data->end(), 3.0, comp);
   trajectory_data->erase(it_lower, trajectory_data->end());
