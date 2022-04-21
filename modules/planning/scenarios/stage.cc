@@ -133,6 +133,8 @@ bool Stage::ExecuteTaskOnOpenSpace(Frame* frame) {
     }
   }
 
+//open_space_info().fallback_trajectory()是open_space_fallback_decider.cc这个task的输出数据，看来这个数据没用到
+
 //  if (frame->open_space_info().fallback_flag()) {
 //    auto& trajectory = frame->open_space_info().fallback_trajectory().first;
 //    auto& gear = frame->open_space_info().fallback_trajectory().second;
@@ -144,7 +146,8 @@ bool Stage::ExecuteTaskOnOpenSpace(Frame* frame) {
 //    *(frame->mutable_open_space_info()->mutable_publishable_trajectory_data()) =
 //        std::move(publishable_traj_and_gear);
 //  } else {
-    auto& trajectory =
+
+    auto& trajectory =    //chosen_partitioned_trajectory()是open_space_trajectory_partition.cc这个task的输出数据
         frame->open_space_info().chosen_partitioned_trajectory().first;
     auto& gear =
         frame->open_space_info().chosen_partitioned_trajectory().second;
@@ -153,6 +156,7 @@ bool Stage::ExecuteTaskOnOpenSpace(Frame* frame) {
     auto publishable_traj_and_gear =
         std::make_pair(std::move(publishable_trajectory), gear);
 
+//泊车场景最终输出数据，在OnLanePlanning::Plan()中用到
     *(frame->mutable_open_space_info()->mutable_publishable_trajectory_data()) =
         std::move(publishable_traj_and_gear);
 //  }

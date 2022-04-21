@@ -214,7 +214,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
      // rescale the states to the world frame
      size_t state_size = state_result_d.cols();
      for (size_t i = 0; i < state_size; ++i) {
-         PathPointDeNormalizing(rotate_angle, translate_origin,
+         PathPointDeNormalizing(rotate_angle, translate_origin,   //是从相对坐标系转到大地坐标系吗？
                            &(state_result_d(0, i)), &(state_result_d(1, i)),
                            &(state_result_d(2, i)));
      }
@@ -685,7 +685,7 @@ void OpenSpaceTrajectoryOptimizer::PathPointNormalizing(
   *phi = common::math::NormalizeAngle(*phi - rotate_angle);
 }
 
-void OpenSpaceTrajectoryOptimizer::PathPointDeNormalizing(
+void OpenSpaceTrajectoryOptimizer::PathPointDeNormalizing(    //从相对坐标系转到大地坐标系
     double rotate_angle, const Vec2d& translate_origin, double* x, double* y,
     double* phi) {
   double tmp_x = *x;

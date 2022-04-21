@@ -86,7 +86,7 @@ void OpenSpaceTrajectoryProvider::Restart() {
 
 Status OpenSpaceTrajectoryProvider::Process() { //上一个task是open space roi decider，下一个是OPEN_SPACE_TRAJECTORY_PARTITION
   ADEBUG << "trajectory provider";
-  auto trajectory_data =
+  auto trajectory_data =    //这应该是这个task最终输出数据
       frame_->mutable_open_space_info()->mutable_stitched_trajectory_result();  //返回DiscretizedTrajectory类型
 
   // generate stop trajectory at park_and_go check_stage
@@ -108,7 +108,7 @@ Status OpenSpaceTrajectoryProvider::Process() { //上一个task是open space roi
   }
   // Get stitching trajectory from last frame
   const common::VehicleState vehicle_state = frame_->vehicle_state();
-  auto* previous_frame = FrameHistory::Instance()->Latest();
+  auto* previous_frame = FrameHistory::Instance()->Latest();  //添加历史Frame应该是在on_lane_planning.cc中进行
   //std::pair<int, bool> current_partitioned_; 作用？ 在open_space_trajectory_optimizer.cc和open_space_trajectory_partition.cc中会用到
   frame_->set_current_partitioned(previous_frame->current_partitioned().first, previous_frame->current_partitioned().second);
   //NEW add
@@ -288,6 +288,7 @@ Status OpenSpaceTrajectoryProvider::Process() { //上一个task是open space roi
     if (IsVehicleNearDestination(vehicle_state, end_pose, rotate_angle,
                                  translate_origin, &end_pose_to_world)) {
       GenerateStopTrajectory(trajectory_data);
+      //下面的if应该是用在泊入的情况下
       if(frame_->local_view().pad_msg->appmode() != control::SUMMON_INPARKING && vehicle_state.linear_velocity() < 0.01){
         frame_->set_parking_status(planning::SUCCEED);
         ADEBUG << "SUCCEED";
@@ -578,7 +579,9 @@ void OpenSpaceTrajectoryProvider::LoadResult(
   //返回std::vector<common::TrajectoryPoint>* 类型
   auto stitching_trajectory_ptr =   //stitching_trajectory_data():std::vector<common::TrajectoryPoint>类型和stitched_trajectory_result:DiscretizedTrajectory类型
       frame_->mutable_open_space_info()->mutable_stitching_trajectory_data();
+
   //std::unique_ptr<OpenSpaceTrajectoryOptimizer> open_space_trajectory_optimizer_
+  //这里得到的DiscretizedTrajectory 中的TrajectoryPoint是大地坐标系下的点，从相对坐标系转到大地坐标系的操作在OpenSpaceTrajectoryOptimizer::PathPointDeNormalizing()中进行
   open_space_trajectory_optimizer_->GetOptimizedTrajectory(   //返回DiscretizedTrajectory optimized_trajectory_;
       optimizer_trajectory_ptr);
   open_space_trajectory_optimizer_->GetStitchingTrajectory(   //返回std::vector<common::TrajectoryPoint> stitching_trajectory_;

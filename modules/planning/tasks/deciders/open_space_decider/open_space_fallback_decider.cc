@@ -57,7 +57,7 @@ bool OpenSpaceFallbackDecider::QuardraticFormulaLowerSolution(const double a,
   return true;
 }
 
-Status OpenSpaceFallbackDecider::Process(Frame* frame) {
+Status OpenSpaceFallbackDecider::Process(Frame* frame) {    //上一个是 open_space_trajectory_partition.cc
   std::vector<std::vector<common::math::Box2d>> predicted_bounding_rectangles;
   size_t first_collision_index = 0;
   size_t fallback_start_index = 0;
@@ -68,7 +68,7 @@ Status OpenSpaceFallbackDecider::Process(Frame* frame) {
          << predicted_bounding_rectangles[0].size()
          << " and : " << predicted_bounding_rectangles.size();
   if (!IsCollisionFreeTrajectory(
-          frame->open_space_info().chosen_partitioned_trajectory(),
+          frame->open_space_info().chosen_partitioned_trajectory(), //chosen_partitioned_trajectory应该是在open_space_trajectory_partition,cc中赋值的
           predicted_bounding_rectangles, &fallback_start_index,
           &first_collision_index)) {
     // change flag
@@ -267,6 +267,10 @@ Status OpenSpaceFallbackDecider::Process(Frame* frame) {
           trajectory_point);
     }
 
+    //应该是这个task的最终输出值，open space task的顺序调用在planning/scenarios/park/valet_parking/stage_parking.cc/Process()
+    //然后跳转到stage.cc/ExecuteTaskOnOpenSpace()执行
+    //所有task执行完成后，在stage.cc/ExecuteTaskOnOpenSpace()中完成数据的组装，
+    //最终数据保存在frame->mutable_open_space_info()->mutable_publishable_trajectory_data()中
     *(frame_->mutable_open_space_info()->mutable_fallback_trajectory()) =
         fallback_trajectory_pair_candidate;
   } else {

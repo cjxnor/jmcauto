@@ -265,7 +265,7 @@ Status OpenSpaceTrajectoryPartition::Process() {  //上一个是 open_space_traj
     }
   }
 
-  auto* chosen_partitioned_trajectory =
+  auto* chosen_partitioned_trajectory =   //TrajGearPair chosen_partitioned_trajectory_;类型
       open_space_info_ptr->mutable_chosen_partitioned_trajectory();
 
   auto trajectory = &(chosen_partitioned_trajectory->first);
@@ -297,7 +297,7 @@ Status OpenSpaceTrajectoryPartition::Process() {  //上一个是 open_space_traj
   AdjustRelativeTimeAndS(open_space_info.partitioned_trajectories(),
                          current_trajectory_index,
                          current_trajectory_point_index, mutable_trajectory,
-                         chosen_partitioned_trajectory);
+                         chosen_partitioned_trajectory);  //chosen_partitioned_trajectory应该是这个task的最终输出值
 //NEW ADD
  // frame_->set_current_partitioned(current_trajectory_index);
  // if(frame_->second_parking()){

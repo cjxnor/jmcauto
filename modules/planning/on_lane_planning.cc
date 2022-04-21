@@ -545,7 +545,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
     //解决泊出卡顿
 //    if(local_view_.pad_msg->appmode() == control::SUMMON_INPARKING && frame_->parking_out()){
     if(summoning_ && previous_frame != nullptr){  //summoning_在上面赋值，SUMMON_INPARKING时summoning_是true
-      ptr_trajectory_pb->CopyFrom(previous_frame->current_frame_planned_trajectory());
+      ptr_trajectory_pb->CopyFrom(previous_frame->current_frame_planned_trajectory());  //current_frame_planned_trajectory()返回的是ADCTrajectory类型
       FillPlanningPb(start_timestamp, ptr_trajectory_pb);
       frame_->set_current_frame_planned_trajectory(*ptr_trajectory_pb);
   //    frame_->set_pad_rerouting(false);
@@ -723,11 +723,13 @@ Status OnLanePlanning::Plan(
 
   if (frame_->open_space_info().is_on_open_space_trajectory()) {  //在stage_parking.cc/Process()中设为true，应该是进入泊车场景后就设为了true
     //frame_->mutable_open_space_info()->sync_debug_instance();
-    const auto& publishable_trajectory =
+
+    //publishable_trajectory_data()是泊车场景的最终输出数据，在planning/scenarios/stage.cc中完成组装
+    const auto& publishable_trajectory =  //PublishableTrajectory类型
         frame_->open_space_info().publishable_trajectory_data().first;
     const auto& publishable_trajectory_gear =
         frame_->open_space_info().publishable_trajectory_data().second;
-    publishable_trajectory.PopulateTrajectoryProtobuf(ptr_trajectory_pb);
+    publishable_trajectory.PopulateTrajectoryProtobuf(ptr_trajectory_pb); //把PublishableTrajectory类型转到ADCTrajectory类型
     ptr_trajectory_pb->set_gear(publishable_trajectory_gear);
 
     // TODO(QiL): refine engage advice in open space trajectory optimizer.
@@ -778,7 +780,7 @@ Status OnLanePlanning::Plan(
 //      const uint32_t num = frame_->SequenceNum();
 //      FrameHistory::Instance()->Add(num, std::move(frame_));
 //    }
-  } else {  //frame_->open_space_info().is_on_open_space_trajectory()
+  } else {  //frame_->open_space_info().is_on_open_space_trajectory() : false
     const auto* best_ref_info = frame_->FindDriveReferenceLineInfo();
     const auto* target_ref_info = frame_->FindTargetReferenceLineInfo();
     if (!best_ref_info) {

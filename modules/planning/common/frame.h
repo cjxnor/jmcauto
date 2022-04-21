@@ -131,7 +131,7 @@ class Frame {
       const double planning_start_time,
       prediction::PredictionObstacles *prediction_obstacles);
 
-  void set_current_frame_planned_trajectory(
+  void set_current_frame_planned_trajectory(    //在on_lane_planning.cc中被调用
       ADCTrajectory current_frame_planned_trajectory) {
     current_frame_planned_trajectory_ =
         std::move(current_frame_planned_trajectory);
