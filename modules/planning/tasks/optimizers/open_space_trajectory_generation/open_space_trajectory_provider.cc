@@ -715,9 +715,18 @@ void OpenSpaceTrajectoryProvider::DealWithShortSummon(DiscretizedTrajectory* con
       common::math::Vec2d raw_p(p.path_point().x(), p.path_point().y());
       raw_p -= origin_point;
       raw_p.SelfRotate(-open_space_info.origin_heading());
-      if(raw_p.x() > summon_point_ref.x())
+      if(is_right_summon)
+      {      
+        if(raw_p.x() > summon_point_ref.x())
+        {
+          break;
+        }
+      }else
       {
-        break;
+        if(raw_p.x() < summon_point_ref.x())
+        {
+          break;
+        }
       }
       ++count;
     }
