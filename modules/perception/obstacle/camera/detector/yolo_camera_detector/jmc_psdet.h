@@ -23,7 +23,7 @@
 #include <vector>
 //#include <opencv2/highgui/highgui.hpp>
 #include "caffe/caffe.hpp"
-
+ 
 namespace jmc_auto {
 namespace perception {
 
@@ -182,8 +182,8 @@ namespace perception {
     float slot_threld{0.15};
     float slot_width_v{2500.0};
     float slot_width_h{5000.0};
-    float slot_depth_v{4000.0};
-    float slot_depth_h{4000.0};
+    float slot_depth_v{5300.0};
+    float slot_depth_h{5300.0};
   };
 
 }  // namespace perception

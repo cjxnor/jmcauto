@@ -24,7 +24,6 @@
 
 namespace jmc_auto {
 namespace perception {
-
     #if JMC_DET_SOLO_TEST  
     static std::string prototxt_path = "./jmc_model/dmpr_1.1_512_512_211109.prototxt";
     static std::string weight_file = "./jmc_model/dmpr_1.1_512_512_211109.caffemodel";
@@ -156,7 +155,7 @@ namespace perception {
             RenderPsinfo(frame,psinfos);
             post_time.Stop();
             //std::cout << "Parking slot post process cost: " << post_time.MilliSeconds() << " ms"<< std::endl;
-            //cv::imshow("frame",frame);
+            // cv::imshow("frame",frame);
         }
         return ret;
     }

@@ -2,13 +2,35 @@ load("//tools:cpplint.bzl", "cpplint")
 
 package(default_visibility = ["//visibility:public"])
 
+
+cc_library(
+    name = "slot_shared_data",
+    srcs = [
+        "slot_shared_data.cc",
+    ],
+    hdrs = [
+        "slot_shared_data.h",
+    ],
+    deps = [
+        "//modules/perception/onboard:onboard",
+      
+        "//modules/perception/proto:slotcheck_Info_proto",
+    ],
+)
+
 cc_library(
     name = "slot_check_lib",
-    srcs = ["slotcheck_process_subnode.cc",
+    srcs = [
+       
+         "slotcheck_process_subnode.cc",
             "slotdet_process_subnode.cc",
+            
            ],
-    hdrs = ["slotcheck_process_subnode.h",
+    hdrs = [
+        
+            "slotcheck_process_subnode.h",
              "slotdet_process_subnode.h",
+             
            ],
     deps = [
         "//modules/common",
@@ -27,8 +49,9 @@ cc_library(
         "//modules/control/proto:control_proto",
         "@eigen",
         "//modules/perception/obstacle/camera/common",
-        #"//third_party/avm",
+        "//third_party/avm",
         "//modules/perception/obstacle/camera/detector/yolo_camera_detector:jmc_avm_ps_det",
+        "//modules/perception/slot_check:slot_shared_data",
     ],
 )
 

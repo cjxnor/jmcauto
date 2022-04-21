@@ -41,6 +41,7 @@
 #include "modules/perception/traffic_light/onboard/tl_proc_subnode.h"
 #include "modules/perception/slot_check/slotdet_process_subnode.h"
 #include "modules/perception/slot_check/slotcheck_process_subnode.h"
+#include "modules/perception/slot_check/slot_shared_data.h"
 
 namespace jmc_auto {
 namespace perception {
@@ -74,6 +75,7 @@ void Perception::RegistAllOnboardClass() {
   RegisterFactoryRadarObjectData();
   RegisterFactoryCameraObjectData();
   RegisterFactoryCameraSharedData();
+  RegisterFactorySlotSharedData();
 //  RegisterFactoryCIPVObjectData();
 //  RegisterFactoryLaneSharedData();
   RegisterFactoryFusionSharedData();
