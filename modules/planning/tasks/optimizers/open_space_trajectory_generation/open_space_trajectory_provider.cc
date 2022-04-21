@@ -294,7 +294,11 @@ Status OpenSpaceTrajectoryProvider::Process() {
       if(frame_->local_view().pad_msg->appmode() != control::SUMMON_INPARKING && vehicle_state.linear_velocity() < 0.01){
         frame_->set_parking_status(planning::SUCCEED);
         ADEBUG << "SUCCEED";
-      }
+      }else if((frame_->local_view().pad_msg->appmode() == control::SUMMON_INPARKING) && (vehicle_state.linear_velocity() < 0.01))
+      {
+        frame_->set_parking_status(planning::SUCCEED);
+        ADEBUG << "SUCCEED";
+      }else{}
       return Status(ErrorCode::OK, "Vehicle is near to destination");
     }
 
@@ -393,6 +397,34 @@ bool OpenSpaceTrajectoryProvider::IsVehicleNearDestination(
     const std::vector<double>& end_pose, double rotate_angle,
     const Vec2d& translate_origin, std::vector<double>* end_pose_to_world) {
   CHECK_EQ(end_pose.size(), 4);
+
+  if(frame_->local_view().pad_msg->appmode() == control::SUMMON_INPARKING)
+  {
+    auto summon_x = frame_->local_view().pad_msg->point().end().x();
+    auto summon_y = frame_->local_view().pad_msg->point().end().y();
+  
+    double short_summon_distance_to_vehicle =
+        std::sqrt((vehicle_state.x() - summon_x) * (vehicle_state.x() - summon_x) +
+                (vehicle_state.y() - summon_y) * (vehicle_state.y() - summon_y));
+
+    ADEBUG << "short summon. x : " << std::setprecision(9) << summon_x;
+    ADEBUG << "short summon. y : " << std::setprecision(9) << summon_y;
+    ADEBUG << "short summon. distance_to_vehicle: " << short_summon_distance_to_vehicle;
+   
+    if (short_summon_distance_to_vehicle < config_.open_space_trajectory_provider_config()
+                                .open_space_trajectory_optimizer_config()
+                                .planner_open_space_config()
+                                .is_near_destination_threshold())
+    {
+      ADEBUG << "short summon. vehicle reach end point.";
+      frame_->mutable_open_space_info()->set_destination_reached(true);
+      return true;
+    }else
+    {
+      return false;
+    }
+  }
+
   Vec2d end_pose_to_world_frame = Vec2d(end_pose[0], end_pose[1]);
 
   end_pose_to_world_frame.SelfRotate(rotate_angle);
@@ -640,26 +672,61 @@ void OpenSpaceTrajectoryProvider::DealWithShortSummon(DiscretizedTrajectory* con
   {
     return;
   }
+
+  const auto& open_space_info = frame_->open_space_info();
   //确定左右泊出
-  ADEBUG << "test summon angle : " <<frame_->open_space_info().open_space_end_pose().at(2);
+  bool is_right_summon = std::abs(open_space_info.open_space_end_pose().at(2)) < (M_PI / 2.0);
+  std::string summon_direction = is_right_summon ? "right summon." : "left summon.";
+  ADEBUG << "short summon. direction : " << summon_direction;
+  jmc_auto::common::math::Box2d judge_box;
+  
+  if(is_right_summon)
+  {
+    judge_box = jmc_auto::common::math::Box2d::CreateAABox({-0.2, 0.0}, {6.0, 5.0});
+  }else
+  {
+    judge_box = jmc_auto::common::math::Box2d::CreateAABox({-6.0, 5.0}, {2.8, 0.0});
+  }
+  jmc_auto::common::math::Vec2d summon_point_ref;
 
-  jmc_auto::common::math::Box2d judge_box = jmc_auto::common::math::Box2d::CreateAABox({-0.2, 0.0}, {6.0, 5.0});
-  jmc_auto::common::math::Vec2d summon_point;
-  auto x1 = frame_->local_view().pad_msg->point().end().x();
-  auto x0 = frame_->open_space_info().origin_point().x();
-  auto y1 = frame_->local_view().pad_msg->point().end().y();
-  auto y0 = frame_->open_space_info().origin_point().y();
-  summon_point.set_x(x1 - x0);
-  summon_point.set_y(y1 - y0);
-  ADEBUG << "test summon is point in:" << judge_box.IsPointIn(summon_point) << " x = " << x1 - x0 << " y = " << y1 - y0;
- // ADEBUG << "delx = " << x1 - x0 << " dely = " << y1 - y0;
+  auto end_x = frame_->local_view().pad_msg->point().end().x();
+  auto origin_x = open_space_info.origin_point().x();
+  auto end_y = frame_->local_view().pad_msg->point().end().y();
+  auto origin_y = open_space_info.origin_point().y();
+  summon_point_ref.set_x(end_x - origin_x);
+  summon_point_ref.set_y(end_y - origin_y);
+  summon_point_ref.SelfRotate(-open_space_info.origin_heading());
 
-  auto comp = [&x0](const TrajectoryPoint& tp, const double x){
-    return tp.path_point().x() < (x + x0);
-  };
-  auto it_lower = std::lower_bound(trajectory_data->begin(), trajectory_data->end(), 3.0, comp);
-  trajectory_data->erase(it_lower, trajectory_data->end());
+  bool is_point_in = judge_box.IsPointIn(summon_point_ref);
+  ADEBUG << "short summon. is point in : " << is_point_in << " x = " << summon_point_ref.x() << " y = " << summon_point_ref.y();
+  
+  if(is_point_in)
+  {
+    /*
+    auto comp = [&origin_x](const TrajectoryPoint& tp, const double x){
+      return tp.path_point().x() < (x + origin_x);
+    };
+    */
 
+    common::math::Vec2d origin_point(origin_x, origin_y);
+    unsigned int count = 0;
+    for(const auto& p : *trajectory_data)
+    {
+      common::math::Vec2d raw_p(p.path_point().x(), p.path_point().y());
+      raw_p -= origin_point;
+      raw_p.SelfRotate(-open_space_info.origin_heading());
+      if(raw_p.x() > summon_point_ref.x())
+      {
+        break;
+      }
+      ++count;
+    }
+    //auto it_lower = std::lower_bound(trajectory_data->begin(), trajectory_data->end(), summon_point_ref.x(), comp);
+    ADEBUG << "short summon. trajectory size : " << trajectory_data->size() << " erase from : " << count << " to end.";
+    trajectory_data->erase(trajectory_data->begin() + count, trajectory_data->end());
+    trajectory_data->back().set_v(0.0);
+    trajectory_data->back().set_a(0.0);
+  }
 }
 
 }  // namespace planning
