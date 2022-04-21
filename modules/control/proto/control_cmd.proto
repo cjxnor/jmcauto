@@ -223,6 +223,7 @@ message SimpleMPCDebug {
   optional double vehicle_acceleration = 44;
   optional double dx = 45 ;//-------世界坐标系，预瞄点与当前点的误差
   optional double dy = 46 ;//-------世界坐标系，
+  optional double passed_distance_by_esp = 47;
 }
 
 

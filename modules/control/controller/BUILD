@@ -144,6 +144,7 @@ cc_library(
         "//modules/control/common:interpolation_2d",
         "//modules/control/common:trajectory_analyzer",
         "//modules/control/proto:control_proto",
+        "//modules/control/common:pid_controller",
         "@eigen",
     ],
 )

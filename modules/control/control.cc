@@ -103,7 +103,7 @@ void Control::OnPad(const PadMessage &pad)
     received_reset = false ;
   }
   
-    if (pad_msg_.action() == DrivingAction::START)
+  if (pad_msg_.action() == DrivingAction::START)
   {
     AINFO << "Control received START action!";
    // estop_ = true;
@@ -117,7 +117,7 @@ void Control::OnPad(const PadMessage &pad)
   {
     ADEBUG << "PAUSE FROM DREAMVIEW" ;
     pause_status = true ;
-    pause_num =0;
+    pause_num = 0;
   }else if (pad_msg_.has_motion() && pad_msg_.motion()==DrivingMotion::CONTINUE)
   {
     ADEBUG << "CONTINUE FROM DREAMVIEW" ;
@@ -126,6 +126,7 @@ void Control::OnPad(const PadMessage &pad)
   }
   pad_received_ = true;
 }
+
 void Control::OnMonitor(const common::monitor::MonitorMessage &monitor_message)
 {
   for (const auto &item : monitor_message.item()) 
