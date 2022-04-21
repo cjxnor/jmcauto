@@ -314,14 +314,14 @@ Status OpenSpaceTrajectoryProvider::Process() {
     if (status == Status::OK()) {
       LoadResult(trajectory_data);
 
+      //处理短距离泊出
+      DealWithShortSummon(trajectory_data);
       //新增打印
       for(const auto& p : *trajectory_data)
       {
-        ADEBUG << "test DiscretizedTrajectory : ";
+        ADEBUG << "test short_summon. DiscretizedTrajectory after cut : ";
         ADEBUG << p.DebugString();
       }
-      //处理短距离泊出
-      //DealWithShortSummon(trajectory_data);
 
       return status;
     } else {
@@ -407,9 +407,9 @@ bool OpenSpaceTrajectoryProvider::IsVehicleNearDestination(
         std::sqrt((vehicle_state.x() - summon_x) * (vehicle_state.x() - summon_x) +
                 (vehicle_state.y() - summon_y) * (vehicle_state.y() - summon_y));
 
-    ADEBUG << "short summon. x : " << std::setprecision(9) << summon_x;
-    ADEBUG << "short summon. y : " << std::setprecision(9) << summon_y;
-    ADEBUG << "short summon. distance_to_vehicle: " << short_summon_distance_to_vehicle;
+    ADEBUG << "short summon. summon_x : " << std::setprecision(9) << summon_x << " summon_y : " << summon_y;
+    ADEBUG << "short summon. vehicle_x : " << std::setprecision(9) << vehicle_state.x() << " vehicle_y : " << vehicle_state.y() << " delx:" << summon_x - vehicle_state.x() << " dely:" << summon_y - vehicle_state.y();
+    ADEBUG << "short summon. short_summon_distance_to_vehicle: " << short_summon_distance_to_vehicle;
    
     if (short_summon_distance_to_vehicle < config_.open_space_trajectory_provider_config()
                                 .open_space_trajectory_optimizer_config()
