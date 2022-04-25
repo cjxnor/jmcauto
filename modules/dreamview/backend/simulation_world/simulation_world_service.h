@@ -214,6 +214,7 @@ class SimulationWorldService {
       return;
     }
 
+    //planning的adapter->GetLatestObserver()返回的类型是planning::ADCTrajectory，定义在modules/common/adapters/message_adapter.h中
     UpdateSimulationWorld(adapter->GetLatestObserved());
   }
 

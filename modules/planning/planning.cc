@@ -313,6 +313,9 @@ void Planning::OnTimer(const ros::TimerEvent&) {
 //      p.path_point().kappa() *= 0.1;
    // }
   }
+
+  //调用modules/common/adapters/adapter_manager.h中的Publish##name
+  //AdapterManager::GetPlanning()获取该数据
   AdapterManager::PublishPlanning(adc_trajectory_pb);
 
   // record in history

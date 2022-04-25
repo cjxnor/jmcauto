@@ -30,12 +30,12 @@ Status PublicRoadPlanner::Init(const PlanningConfig& config) {//config 来自onl
   return Status::OK();
 }
 
-Status PublicRoadPlanner::Plan(const TrajectoryPoint& planning_start_point,
+Status PublicRoadPlanner::Plan(const TrajectoryPoint& planning_start_point,   //在planning/on_lane_planning.cc/Plan()中被调用
                                Frame* frame,
                                ADCTrajectory* ptr_computed_trajectory) {    //传过来的ptr_computed_trajectory没有给到下面的task？
   scenario_manager_.Update(planning_start_point, *frame);
   scenario_ = scenario_manager_.mutable_scenario();//获取当前scenario，LaneFollowScenario或ValetParkingScenario
-  auto result = scenario_->Process(planning_start_point, frame);
+  auto result = scenario_->Process(planning_start_point, frame);  //调用planning/scenarios/scenario.cc/Process()
 
   if (FLAGS_enable_record_debug) {
     auto scenario_debug = ptr_computed_trajectory->mutable_debug()

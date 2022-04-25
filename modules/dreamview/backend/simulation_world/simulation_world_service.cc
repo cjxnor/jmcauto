@@ -333,7 +333,7 @@ void SimulationWorldService::Update() {
                            AdapterManager::GetTrafficLightDetection(), false);
   UpdateWithLatestObserved("PredictionObstacles",
                            AdapterManager::GetPrediction());
-  UpdateWithLatestObserved("Planning", AdapterManager::GetPlanning());
+  UpdateWithLatestObserved("Planning", AdapterManager::GetPlanning());  //UpdateWithLatestObserved定义在该.h文件中
   UpdateWithLatestObserved("ControlCommand",
                            AdapterManager::GetControlCommand());
   UpdateWithLatestObserved("Navigation", AdapterManager::GetNavigation(),
@@ -414,7 +414,7 @@ const Map &SimulationWorldService::GetRelativeMap() const {
 
 template <>
 void SimulationWorldService::UpdateSimulationWorld(
-    const MonitorMessage &monitor_msg) {
+    const MonitorMessage &monitor_msg) {  //planing调用形参是ADCTrajectory &trajectory的那个
   const int updated_size = std::min(monitor_msg.item_size(),
                                     SimulationWorldService::kMaxMonitorItems);
   // Save the latest messages at the end of the history.
@@ -642,15 +642,17 @@ void SimulationWorldService::UpdatePlanningTrajectory(
     AINFO << "the ParkingStatus is: " << world_.parking_status();
   }*/
   
-  if (trajectory.has_parking_status()) {
+  //
+  if (trajectory.has_parking_status()) {  //parking_status有planning::SUCCEED和planning::FAILED两个状态
+    //SimulationWorld world_;类型，定义在dreamview/proto/simulation_world.proto中
     world_.set_parking_status(ParkingStatus_Name(trajectory.parking_status()));
   }
-  else{
+  else{   //是不是parking_status没有被赋值就进入这里
     world_.clear_parking_status();
   }
   if (world_.parking_status() == "SUCCEED" 
   || world_.parking_status() == "FAILED"){
-    if (preStatus_num == 5){
+    if (preStatus_num == 5){    //持续5次后，退出自动驾驶模式，DV弹窗在哪里实现？
       hmi_worker_ -> ChangeToDrivingMode(Chassis::COMPLETE_MANUAL);
       AINFO << "backend to manual";
     }
@@ -923,7 +925,7 @@ void SimulationWorldService::UpdatePlanningData(const PlanningData &data) {
 
 template <>
 void SimulationWorldService::UpdateSimulationWorld(
-    const ADCTrajectory &trajectory) {
+    const ADCTrajectory &trajectory) {  //planning调用这个
   const double header_time = trajectory.header().timestamp_sec();
 
   UpdatePlanningTrajectory(trajectory);

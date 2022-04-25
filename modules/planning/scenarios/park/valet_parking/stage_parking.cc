@@ -24,7 +24,7 @@ namespace planning {
 namespace scenario {
 namespace valet_parking {
 
-Stage::StageStatus StageParking::Process(
+Stage::StageStatus StageParking::Process(     //应该是在在scenario.cc/Process()中被调用
     const common::TrajectoryPoint& planning_init_point, Frame* frame) {
   // Open space planning doesn't use planning_init_point from upstream because
   // of different stitching strategy
@@ -37,7 +37,7 @@ Stage::StageStatus StageParking::Process(
   return StageStatus::RUNNING;
 }
 
-Stage::StageStatus StageParking::FinishStage() { return Stage::FINISHED; }
+Stage::StageStatus StageParking::FinishStage() { return Stage::FINISHED; }  //在哪里被调用？
 
 }  // namespace valet_parking
 }  // namespace scenario

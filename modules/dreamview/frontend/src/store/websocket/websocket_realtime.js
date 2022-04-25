@@ -110,7 +110,7 @@ export default class RosWebSocketEndpoint {
                     && message.parkingStatus !== this.preStatus) {
                         this.changeDrivingMode("COMPLETE_MANUAL");
                         console.log("Willing to change to manual");
-                        alert("MISSION COMPLETED!");
+                        alert("MISSION COMPLETED!");                   //这应该是DV上的输出
                     }
                     else if (message.parkingStatus === "FAILED"
                     && message.parkingStatus !== this.preStatus) {

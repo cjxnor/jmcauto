@@ -609,6 +609,10 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
 //      ADEBUG << "PARKING SUCCED";
 //    }
   //ParkingStatus定义在planning/proto/planning.proto中
+  //parking_status有planning::SUCCEED和planning::FAILED两个状态
+  //parking_status_send_count_的含义？
+  //parking_status在open_space_trajectory_provider.cc和destination.cc中被赋值为SUCCEED或FAILED，除此之外没有被赋值，此时has_parking_status()为false
+  //parking_status应该是在modules/dreamviewer/backend/simulation_world/simulation_world_service.cc中被用到
   if(previous_frame != nullptr && previous_frame->parking_status() != frame_->parking_status()){
     parking_status_send_count_ = 9;
     ptr_trajectory_pb->set_parking_status(frame_->parking_status());
@@ -697,7 +701,7 @@ void OnLanePlanning::ExportReferenceLineDebug(planning_internal::Debug* debug) {
   }
 }
 
-Status OnLanePlanning::Plan(
+Status OnLanePlanning::Plan(    //本文件第525行被调用
     const double current_time_stamp,
     const std::vector<TrajectoryPoint>& stitching_trajectory,
     ADCTrajectory* const ptr_trajectory_pb) {

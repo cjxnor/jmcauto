@@ -127,7 +127,7 @@ class AdapterBase {
  * thread-safe w.r.t. data access and update.
  */
 template <typename D>
-class Adapter : public AdapterBase {
+class Adapter : public AdapterBase {    //Adapter的宏定义在message_adapter.h中
  public:
   /// The user can use Adapter::DataType to get the type of the
   /// underlying data.
@@ -247,8 +247,8 @@ typename std::shared_ptr<T> to_std(typename boost::shared_ptr<T const> const& p)
    * \note
    * Please call Empty() to make sure that there is data in the
    * queue before calling GetLatestObserved().
-   */
-  const D& GetLatestObserved() const {
+   */   //返回的D类型定义在message_adapter.h中
+  const D& GetLatestObserved() const {  //Adapter的宏定义在message_adapter.h中，planning的Adapter也定义在里面
     std::lock_guard<std::mutex> lock(mutex_);
     DCHECK(!observed_queue_.empty())
         << "The view of data queue is empty. No data is received yet or you "

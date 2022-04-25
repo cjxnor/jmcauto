@@ -109,7 +109,7 @@ std::unique_ptr<Scenario> ScenarioManager::CreateScenario(
     //           config_map_[scenario_type], &scenario_context_));
     //   break;
     case ScenarioConfig::VALET_PARKING:
-      ptr.reset(new scenario::valet_parking::ValetParkingScenario(
+      ptr.reset(new scenario::valet_parking::ValetParkingScenario(  //std::unique_ptr<Scenario> ptr
           config_map_[scenario_type], &scenario_context_));
       break;
     // case ScenarioConfig::YIELD_SIGN:
@@ -785,6 +785,7 @@ void ScenarioManager::Observe(const Frame& frame) {
   }
 }
 
+//在planning/planner/public_road/public_road_planner.cc/Plan()中被调用
 void ScenarioManager::Update(const common::TrajectoryPoint& ego_point,
                              const Frame& frame) {
   ACHECK(!frame.reference_line_info().empty());

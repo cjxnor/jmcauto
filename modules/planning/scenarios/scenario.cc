@@ -30,7 +30,7 @@ namespace planning {
 namespace scenario {
 
 Scenario::Scenario(const ScenarioConfig& config, const ScenarioContext* context)
-    : config_(config), scenario_context_(context) {
+    : config_(config), scenario_context_(context) {   //配置文件：modules/planning/conf/scenario/valet_parking_config.pb.txt
   name_ = ScenarioConfig::ScenarioType_Name(config.scenario_type());
 }
 
@@ -39,7 +39,7 @@ bool Scenario::LoadConfig(const std::string& config_file,
   return jmc_auto::common::util::GetProtoFromFile(config_file, config);
 }
 
-void Scenario::Init() {
+void Scenario::Init() {   //在planning/scenarios/scenario_manager.cc/Init()中被调用
   ACHECK(!config_.stage_type().empty());
 
   // set scenario_type in PlanningContext
@@ -53,18 +53,18 @@ void Scenario::Init() {
     stage_config_map_[stage_config.stage_type()] = &stage_config;
   }
   for (int i = 0; i < config_.stage_type_size(); ++i) {
-    auto stage_type = config_.stage_type(i);
+    auto stage_type = config_.stage_type(i);//配置文件是planning/conf/scenario/valet_parking_config.pb.txt，返回的stage_type是VALET_PARKING_PARKING
     ACHECK(common::util::ContainsKey(stage_config_map_, stage_type))
         << "stage type : " << ScenarioConfig::StageType_Name(stage_type)
         << " has no config";
   }
   ADEBUG << "init stage "
          << ScenarioConfig::StageType_Name(config_.stage_type(0));
-  current_stage_ = CreateStage(*stage_config_map_[config_.stage_type(0)]);
+  current_stage_ = CreateStage(*stage_config_map_[config_.stage_type(0)]);  //返回std::unique_ptr<Stage>类型
 }
 
 Scenario::ScenarioStatus Scenario::Process(
-    const common::TrajectoryPoint& planning_init_point, Frame* frame) {
+    const common::TrajectoryPoint& planning_init_point, Frame* frame) {//在planning/planner/public_road/public_road_planner.cc/Plan()中被调用
   if (current_stage_ == nullptr) {
     AWARN << "Current stage is a null pointer.";
     return STATUS_UNKNOWN;
@@ -73,7 +73,7 @@ Scenario::ScenarioStatus Scenario::Process(
     scenario_status_ = STATUS_DONE;
     return scenario_status_;
   }
-  auto ret = current_stage_->Process(planning_init_point, frame);
+  auto ret = current_stage_->Process(planning_init_point, frame); //应该是调用stage_parking.cc/Process()
   switch (ret) {
     case Stage::ERROR: {
       AERROR << "Stage '" << current_stage_->Name() << "' returns error";
@@ -84,7 +84,7 @@ Scenario::ScenarioStatus Scenario::Process(
       scenario_status_ = STATUS_PROCESSING;
       break;
     }
-    case Stage::FINISHED: {
+    case Stage::FINISHED: {   //valet parking场景下，哪里设置Stage::FINISHED？
       auto next_stage = current_stage_->NextStage();
       if (next_stage != current_stage_->stage_type()) {
         AINFO << "switch stage from " << current_stage_->Name() << " to "
