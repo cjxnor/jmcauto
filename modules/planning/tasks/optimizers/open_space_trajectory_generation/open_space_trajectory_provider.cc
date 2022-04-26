@@ -297,7 +297,7 @@ Status OpenSpaceTrajectoryProvider::Process() {
       }else if((frame_->local_view().pad_msg->appmode() == control::SUMMON_INPARKING) && (vehicle_state.linear_velocity() < 0.01))
       {
         frame_->set_parking_status(planning::SUCCEED);
-        ADEBUG << "SUCCEED";
+        ADEBUG << "short summon. SUCCEED";
       }else{}
       return Status(ErrorCode::OK, "Vehicle is near to destination");
     }
@@ -402,19 +402,35 @@ bool OpenSpaceTrajectoryProvider::IsVehicleNearDestination(
   {
     auto summon_x = frame_->local_view().pad_msg->point().end().x();
     auto summon_y = frame_->local_view().pad_msg->point().end().y();
-  
+    
+    Vec2d summon_point_ref = Vec2d(summon_x, summon_y);
+    summon_point_ref -= translate_origin;
+    summon_point_ref.SelfRotate(-rotate_angle);
+
+    Vec2d vehicle_point_ref = Vec2d(vehicle_state.x(), vehicle_state.y());
+    vehicle_point_ref -= translate_origin;
+    vehicle_point_ref.SelfRotate(-rotate_angle);
+
     double short_summon_distance_to_vehicle =
         std::sqrt((vehicle_state.x() - summon_x) * (vehicle_state.x() - summon_x) +
                 (vehicle_state.y() - summon_y) * (vehicle_state.y() - summon_y));
 
     ADEBUG << "short summon. summon_x : " << std::setprecision(9) << summon_x << " summon_y : " << summon_y;
-    ADEBUG << "short summon. vehicle_x : " << std::setprecision(9) << vehicle_state.x() << " vehicle_y : " << vehicle_state.y() << " delx:" << summon_x - vehicle_state.x() << " dely:" << summon_y - vehicle_state.y();
+    ADEBUG << "short summon. vehicle_x : " << std::setprecision(9) << vehicle_state.x() << " vehicle_y : " << vehicle_state.y();
+    ADEBUG << "short summon. absolute delx: " << std::setprecision(9) << summon_x - vehicle_state.x() << " dely : " << summon_y - vehicle_state.y();
+    ADEBUG << "short summon. reference delx: " << std::setprecision(9) << summon_point_ref.x() - vehicle_point_ref.x() << " dely : " << summon_point_ref.y() - vehicle_point_ref.y();
     ADEBUG << "short summon. short_summon_distance_to_vehicle: " << short_summon_distance_to_vehicle;
    
+    /*
     if (short_summon_distance_to_vehicle < config_.open_space_trajectory_provider_config()
                                 .open_space_trajectory_optimizer_config()
                                 .planner_open_space_config()
                                 .is_near_destination_threshold())
+    */
+    if(std::fabs(summon_point_ref.x() - vehicle_point_ref.x()) < config_.open_space_trajectory_provider_config()
+                                .open_space_trajectory_optimizer_config()
+                                .planner_open_space_config()
+                                .is_near_destination_threshold() && vehicle_state.linear_velocity() < 0.01)
     {
       ADEBUG << "short summon. vehicle reach end point.";
       frame_->mutable_open_space_info()->set_destination_reached(true);
