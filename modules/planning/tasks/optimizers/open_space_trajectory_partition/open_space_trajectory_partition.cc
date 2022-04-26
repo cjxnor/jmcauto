@@ -317,7 +317,7 @@ void OpenSpaceTrajectoryPartition::InterpolateTrajectory(
   interpolated_trajectory->clear();
   size_t interpolated_pieces_num =
       open_space_trajectory_partition_config_.interpolated_pieces_num();  //interpolated_pieces_num: 10 
-  CHECK_GT(stitched_trajectory_result.size(), 0);
+  CHECK_GT(stitched_trajectory_result.size(), 0);   //增加短距离泊出删除轨迹点代码后，stitched_trajectory_result.size()可能为0，导致该判断不满足，从而导致程序出core
   CHECK_GT(interpolated_pieces_num, 0);
   size_t trajectory_to_be_partitioned_intervals_num =
       stitched_trajectory_result.size() - 1;
