@@ -210,8 +210,9 @@ void OpenSpaceRoiDecider::SummonDirection(Frame *const frame, const std::array<c
     double rightsummon_s = 0.0;
     double rightsummon_l = 0.0;
     hdmap::LaneInfoConstPtr rightsummon_lane;
+    Vec2d heading_vec = vertices[0] - vertices[1];
     if (hdmap_->GetNearestLaneWithHeading(
-            rightsummon_point, 10.0, vehicle_state_.heading(), M_PI / 1.5, &rightsummon_lane,
+            rightsummon_point, 10.0, heading_vec.Angle(), M_PI / 1.5, &rightsummon_lane,
             &rightsummon_s, &rightsummon_l) == 0) {
     //  std::cout << "111";
       if(rightsummon_lane->lane().turn() != 1){
