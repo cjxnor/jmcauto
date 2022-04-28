@@ -207,8 +207,8 @@ namespace jmc_auto
           slotPointInfo.p2 = world_space_p2;
           slotPointInfo.p3 = world_space_p0;//p0-p3排序按左上，左下，右下，右上
 
-          ADEBUG<<"left_up world_space_p1[0]:"<<world_space_p1[0]<<"world_space_p0[1]:"<<world_space_p1[1];
-          ADEBUG<<"right_up world_space_p0[0]:"<<world_space_p0[0]<<"world_space_p0[1]:"<<world_space_p0[1];
+          // ADEBUG<<"left_up world_space_p1[0]:"<<world_space_p1[0]<<"world_space_p0[1]:"<<world_space_p1[1];
+          // ADEBUG<<"right_up world_space_p0[0]:"<<world_space_p0[0]<<"world_space_p0[1]:"<<world_space_p0[1];
 
           //过滤车辆左侧库位，过滤四个边角的库位(越靠边角正畸效果越不准)
           if((psinfos[i].p0x>550)&&(psinfos[i].p3y>150)&&(psinfos[i].p0y<1050))
@@ -273,7 +273,7 @@ namespace jmc_auto
             ADEBUG<<"(Time3)The run time of map slot is "<<(double)(endTime3-startTime3)/CLOCKS_PER_SEC<<" s.";
 
             startTime4=clock();
-            if (pair_bool==false)//没有匹配到地图库位
+            if (pair_bool==false)//没有匹配到地图库位,该库位是地图里没有的库位
             {
               ADEBUG << "Det Point Inside Check lose！";
               if (store_slotPointInfos.size()==0) //store_slotPointInfos为空，create一个id再存储
@@ -287,7 +287,7 @@ namespace jmc_auto
               {
                 for (int j=0; j<store_slotPointInfos.size();j++)
                 {
-                  double x0 = store_slotPointInfos[j].p0[0]; //提取地图库位角点坐标,0-3分别对应左上，左下，右下，右上
+                  double x0 = store_slotPointInfos[j].p0[0]; //提取存储的库位角点坐标,0-3分别对应左上，左下，右下，右上
                   double y0 = store_slotPointInfos[j].p0[1];
                   double x1 = store_slotPointInfos[j].p1[0];
                   double y1 = store_slotPointInfos[j].p1[1];
@@ -307,7 +307,8 @@ namespace jmc_auto
                   if (a1>0.001 && b1>0.001 && c1>0.001 && d1>0.001) // Means the map slot 0&3 point are inside parking space.
                   {
                     ADEBUG << "Det Point Inside store slot Check OK！"<<"This is a tmp parking";
-                    ADEBUG<<std::setprecision(10)<<"not_map_parking_:"<<"x0:"<<x0<<"y0:"<<y0<<"x1:"<<x1<<"y1:"<<y1<<"x2:"<<x2<<"y2:"<<y2<<"x3:"<<x3<<"y3:"<<y3;
+                    ADEBUG<<std::setprecision(10)<<"det_id:"<<store_slotPointInfos[j].soltId<<"x0:"<<world_space_p1[0]<<"y0:"<<world_space_p1[1]<<"x1:"<<world_space_p3[0]<<"y1:"<<world_space_p3[1]<<"x2:"<<world_space_p2[0]<<"y2:"<<world_space_p2[1]<<"x3:"<<world_space_p0[0]<<"y3:"<<world_space_p0[1];
+                    ADEBUG<<std::setprecision(10)<<"not_map_parking_store:"<<"x0:"<<x0<<"y0:"<<y0<<"x1:"<<x1<<"y1:"<<y1<<"x2:"<<x2<<"y2:"<<y2<<"x3:"<<x3<<"y3:"<<y3;
                     pair_bool = true; //说明成功匹配存储的库位
                     slotPointInfo.soltId = store_slotPointInfos[j].soltId;//添加库位ID
                     slotPointInfo.slotType = store_slotPointInfos[j].slotType;//添加库位类型
@@ -317,7 +318,7 @@ namespace jmc_auto
                 if (pair_bool==false)
                 {
                   ADEBUG << "Det Point slot can not pair！";
-                  slotPointInfo.soltId = "un_map_parking_"+ std::to_string(idcount);//添加库位ID
+                  slotPointInfo.soltId = "not_map_parking_"+ std::to_string(idcount);//添加库位ID
 
                   ADEBUG<<"slotPointInfo.soltId:"<<slotPointInfo.soltId<<"idcount:"<<idcount;
 
@@ -338,10 +339,14 @@ namespace jmc_auto
               if (slotPointInfos[k].soltId==slotPointInfo.soltId)
               {
                 slotPointInfos.erase(slotPointInfos.begin()+k);//删除已有的id坐标
+                break;
               }
             }
             //加进vector
             slotPointInfos.push_back(slotPointInfo);
+
+
+
             endTime5=clock();
             ADEBUG<<"(Time5)The run time of delete slot is "<<(double)(endTime5-startTime5)/CLOCKS_PER_SEC<<" s.";
 
@@ -354,6 +359,10 @@ namespace jmc_auto
         if (slotPointInfos.size()>slotNumId)
         {
           slotPointInfos.erase(slotPointInfos.begin(),slotPointInfos.begin()+slotPointInfos.size()-slotNumId);
+        }
+        if (store_slotPointInfos.size()>slotNumId)
+        {
+          store_slotPointInfos.erase(store_slotPointInfos.begin(),store_slotPointInfos.begin()+store_slotPointInfos.size()-slotNumId);
         }
         
 
