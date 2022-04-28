@@ -748,7 +748,13 @@ void OpenSpaceTrajectoryProvider::DealWithShortSummon(DiscretizedTrajectory* con
     }
     //auto it_lower = std::lower_bound(trajectory_data->begin(), trajectory_data->end(), summon_point_ref.x(), comp);
     ADEBUG << "short summon. trajectory size : " << trajectory_data->size() << " erase from : " << count << " to end.";
-    trajectory_data->erase(trajectory_data->begin() + count, trajectory_data->end());
+    if(0 == count)
+    {
+      trajectory_data->erase(trajectory_data->begin() + 1, trajectory_data->end());
+    }else
+    {
+      trajectory_data->erase(trajectory_data->begin() + count, trajectory_data->end());
+    }
     trajectory_data->back().set_v(0.0);
     trajectory_data->back().set_a(0.0);
   }
