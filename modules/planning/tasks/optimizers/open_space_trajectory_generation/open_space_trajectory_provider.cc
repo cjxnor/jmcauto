@@ -322,7 +322,7 @@ Status OpenSpaceTrajectoryProvider::Process() {
         ADEBUG << "test short_summon. DiscretizedTrajectory after cut : ";
         ADEBUG << p.DebugString();
       }
-
+      ADEBUG << "short summon. end pose : " << end_pose[0] << " " << end_pose[1] << " " << end_pose[2] << " " << end_pose[3];
       return status;
     } else {
 //      if(open_space_trajectory_optimizer_->IsStartNodeCollison()){
@@ -397,7 +397,6 @@ bool OpenSpaceTrajectoryProvider::IsVehicleNearDestination(
     const std::vector<double>& end_pose, double rotate_angle,
     const Vec2d& translate_origin, std::vector<double>* end_pose_to_world) {
   CHECK_EQ(end_pose.size(), 4);
-
   if(frame_->local_view().pad_msg->appmode() == control::SUMMON_INPARKING)
   {
     auto summon_x = frame_->local_view().pad_msg->point().end().x();
@@ -686,14 +685,16 @@ void OpenSpaceTrajectoryProvider::DealWithShortSummon(DiscretizedTrajectory* con
 {
   if(frame_->local_view().pad_msg->appmode() != control::SUMMON_INPARKING)
   {
+    ADEBUG << "vehicle not in SUMMON_INPARKING.";
     return;
   }
 
   const auto& open_space_info = frame_->open_space_info();
   //确定左右泊出
-  bool is_right_summon = std::abs(open_space_info.open_space_end_pose().at(2)) < (M_PI / 2.0);
+  double end_pose_theta = open_space_info.open_space_end_pose().at(2);
+  bool is_right_summon = std::abs(end_pose_theta) < (M_PI / 2.0);
   std::string summon_direction = is_right_summon ? "right summon." : "left summon.";
-  ADEBUG << "short summon. direction : " << summon_direction;
+  ADEBUG << "short summon. direction : " << summon_direction << " end pose theta : " << end_pose_theta;
   jmc_auto::common::math::Box2d judge_box;
   
   if(is_right_summon)
