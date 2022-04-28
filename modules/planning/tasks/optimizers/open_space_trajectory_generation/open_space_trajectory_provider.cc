@@ -134,7 +134,7 @@ Status OpenSpaceTrajectoryProvider::Process() { //上一个task是open space roi
     std::string replan_reason;
     const double start_timestamp = Clock::NowInSeconds();
 
-    //返回std::vector<TrajectoryPoint>类型
+    //返回std::vector<TrajectoryPoint>类型，返回的应该是截取了从last_frame_complete_trajectory的begin()开始，到车辆当前位置最近的TrajectoryPoint，这一段
     stitching_trajectory = TrajectoryStitcher::ComputeStitchingTrajectory(
         vehicle_state, start_timestamp, planning_cycle_time,
         FLAGS_open_space_trajectory_stitching_preserved_length, false,  //open_space_trajectory_stitching_preserved_length : std::numeric_limits<uint32_t>::infinity()
@@ -299,7 +299,7 @@ Status OpenSpaceTrajectoryProvider::Process() { //上一个task是open space roi
     // Generate Trajectory;
     double time_latency;
     //上面，using jmc_auto::common::Status; modules/common/status/status.h
-    Status status = open_space_trajectory_optimizer_->Plan(
+    Status status = open_space_trajectory_optimizer_->Plan(   //std::unique_ptr<OpenSpaceTrajectoryOptimizer>
         stitching_trajectory, end_pose, XYbounds, rotate_angle,
         translate_origin, obstacles_edges_num, obstacles_A, obstacles_b,
         obstacles_vertices_vec, current_mode,  &time_latency);

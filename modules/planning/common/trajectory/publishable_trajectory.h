@@ -28,6 +28,7 @@ namespace jmc_auto {
 namespace planning {
 
 //PublishableTrajectory相较DiscretizedTrajectory，主要提供了PublishableTrajectory()方法，是将planning模块中的轨迹数据导出为可发布的状态
+//PublishableTrajectory相比DiscretizedTrajectory，增加了header_time_
 class PublishableTrajectory : public DiscretizedTrajectory {
  public:
   PublishableTrajectory() = default;
@@ -44,7 +45,7 @@ class PublishableTrajectory : public DiscretizedTrajectory {
   void PopulateTrajectoryProtobuf(ADCTrajectory* trajectory_pb) const;
 
  private:
-  double header_time_ = 0.0;
+  double header_time_ = 0.0;  //是相对时间？
 };
 
 }  // namespace planning

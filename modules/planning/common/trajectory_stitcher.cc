@@ -176,10 +176,10 @@ std::vector<TrajectoryPoint> TrajectoryStitcher::ComputeStitchingTrajectory(  //
   size_t position_matched_index = prev_trajectory->QueryNearestPointWithBuffer(   //位置匹配点的index
       {vehicle_state.x(), vehicle_state.y()}, 1.0e-6);  //求出与车辆当前位置最近的TrajectoryPoint的序号
 
-  auto frenet_sd = ComputePositionProjection( //计算车辆当前点的(s,l)
+  auto frenet_sd = ComputePositionProjection( //计算车辆当前点的(s,l)，返回std::pair<double, double>类型
       vehicle_state.x(), vehicle_state.y(),
       prev_trajectory->TrajectoryPointAt(
-          static_cast<uint32_t>(position_matched_index)));
+          static_cast<uint32_t>(position_matched_index)));  //s是相对于该点的距离再加上该点的s
 
   if (replan_by_offset) {   //false ，lon_diff 和 lat_diff
     auto lon_diff = time_matched_point.path_point().s() - frenet_sd.first;

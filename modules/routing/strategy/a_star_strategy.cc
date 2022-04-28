@@ -33,14 +33,14 @@ namespace {
 
 struct SearchNode {
   const TopoNode* topo_node = nullptr;
-  double f = std::numeric_limits<double>::max();
+  double f = std::numeric_limits<double>::max();  //F cost, F = G + H
 
   SearchNode() = default;
   explicit SearchNode(const TopoNode* node)
       : topo_node(node), f(std::numeric_limits<double>::max()) {}
   SearchNode(const SearchNode& search_node) = default;
 
-  bool operator<(const SearchNode& node) const {
+  bool operator<(const SearchNode& node) const {  //根据F值进行比较
     // in order to let the top of priority queue is the smallest one!
     return f > node.f;
   }
@@ -217,13 +217,14 @@ void AStarStrategy::Clear() {
 
 double AStarStrategy::HeuristicCost(const TopoNode* src_node,
                                     const TopoNode* dest_node) {
-  const auto& src_point = src_node->AnchorPoint();
+  const auto& src_point = src_node->AnchorPoint();  //返回common::PointENU&类型
   const auto& dest_point = dest_node->AnchorPoint();
   double distance = fabs(src_point.x() - dest_point.x()) +
                     fabs(src_point.y() - dest_point.y());
   return distance;
 }
 
+//apllo有两个地方用到了A*，一个在这里，另一个在planning/open_space/coarse_trajectory_generator/hybrid_a_star.cc/Plan()
 bool AStarStrategy::Search(const TopoGraph* graph,
                            const SubTopoGraph* sub_graph,
                            const TopoNode* src_node, const TopoNode* dest_node,
@@ -231,7 +232,7 @@ bool AStarStrategy::Search(const TopoGraph* graph,
   Clear();
   AINFO << "Start A* search algorithm.";
 
-  std::priority_queue<SearchNode> open_set_detail;
+  std::priority_queue<SearchNode> open_set_detail;  //SearchNode定义在本文件中，根据SearchNode的F cost进行排序
 
   SearchNode src_search_node(src_node);
   src_search_node.f = HeuristicCost(src_node, dest_node);

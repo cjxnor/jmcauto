@@ -679,6 +679,7 @@ bool HybridAStar::GetTemporalProfile(HybridAStartResult* result) {
   return true;
 }
 
+//apllo有两个地方用到了A*，一个在这里，另一个在routing/strategy/a_star_strtegy.cc/Search()
 bool HybridAStar::Plan(
     double sx, double sy, double sphi, double ex, double ey, double ephi,
     const std::vector<double>& XYbounds,
