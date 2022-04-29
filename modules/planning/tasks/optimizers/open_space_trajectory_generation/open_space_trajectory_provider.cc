@@ -414,23 +414,24 @@ bool OpenSpaceTrajectoryProvider::IsVehicleNearDestination(
         std::sqrt((vehicle_state.x() - summon_x) * (vehicle_state.x() - summon_x) +
                 (vehicle_state.y() - summon_y) * (vehicle_state.y() - summon_y));
 
-    ADEBUG << "short summon. summon_x : " << std::setprecision(9) << summon_x << " summon_y : " << summon_y;
-    ADEBUG << "short summon. vehicle_x : " << std::setprecision(9) << vehicle_state.x() << " vehicle_y : " << vehicle_state.y();
-    ADEBUG << "short summon. absolute delx: " << std::setprecision(9) << summon_x - vehicle_state.x() << " dely : " << summon_y - vehicle_state.y();
-    ADEBUG << "short summon. reference delx: " << std::setprecision(9) << summon_point_ref.x() - vehicle_point_ref.x() << " dely : " << summon_point_ref.y() - vehicle_point_ref.y();
-    ADEBUG << "short summon. short_summon_distance_to_vehicle: " << short_summon_distance_to_vehicle;
+   //ADEBUG << "short summon. summon_x : " << std::setprecision(9) << summon_x << " summon_y : " << summon_y;
+   //ADEBUG << "short summon. vehicle_x : " << std::setprecision(9) << vehicle_state.x() << " vehicle_y : " << vehicle_state.y();
+    ADEBUG << "short summon. ABS delx: " << std::setprecision(9) << summon_x - vehicle_state.x() << " dely : " << summon_y - vehicle_state.y();
+    ADEBUG << "short summon. REF delx: " << std::setprecision(9) << summon_point_ref.x() - vehicle_point_ref.x() << " dely : " << summon_point_ref.y() - vehicle_point_ref.y();
+   //ADEBUG << "short summon. short_summon_distance_to_vehicle: " << short_summon_distance_to_vehicle;
+    ADEBUG << "short summon. vehicle speed : " << vehicle_state.linear_velocity();
    
-    
-    if(std::fabs(summon_point_ref.x() - vehicle_point_ref.x()) < config_.open_space_trajectory_provider_config()
-                                .open_space_trajectory_optimizer_config()
-                                .planner_open_space_config()
-                                .is_near_destination_threshold())
     /*
     if(std::fabs(summon_point_ref.x() - vehicle_point_ref.x()) < config_.open_space_trajectory_provider_config()
                                 .open_space_trajectory_optimizer_config()
                                 .planner_open_space_config()
-                                .is_near_destination_threshold() && vehicle_state.linear_velocity() < 0.01)
+                                .is_near_destination_threshold())
     */
+    if(std::fabs(summon_point_ref.x() - vehicle_point_ref.x()) < config_.open_space_trajectory_provider_config()
+                                .open_space_trajectory_optimizer_config()
+                                .planner_open_space_config()
+                                .is_near_destination_threshold() && vehicle_state.linear_velocity() < 0.01)
+    
     {
       ADEBUG << "short summon. vehicle reach end point.";
       frame_->mutable_open_space_info()->set_destination_reached(true);
@@ -713,7 +714,7 @@ void OpenSpaceTrajectoryProvider::DealWithShortSummon(DiscretizedTrajectory* con
   summon_point_ref.SelfRotate(-open_space_info.origin_heading());
 
   bool is_point_in = judge_box.IsPointIn(summon_point_ref);
-  ADEBUG << "short summon. is point in : " << is_point_in << " x = " << summon_point_ref.x() << " y = " << summon_point_ref.y() << " origin heading = " << open_space_info.origin_heading();
+  ADEBUG << "short summon. point in : " << is_point_in << " x=" << summon_point_ref.x() << " y=" << summon_point_ref.y() << " origin heading=" << open_space_info.origin_heading();
   
   if(is_point_in)
   {
