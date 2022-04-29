@@ -258,6 +258,7 @@ namespace jmc_auto
 
                 if (a>0.001 && b>0.001 && c>0.001 && d>0.001) // Means the map slot 0&3 point are inside parking space.
                 {
+                  ADEBUG<<"image:"<<parking->id().id()<<"x0:"<<psinfos[i].p1x<<"y0:"<<psinfos[i].p1y<<"x1:"<<psinfos[i].p3x<<"y1:"<<psinfos[i].p3y<<"x2:"<<psinfos[i].p2x<<"y2:"<<psinfos[i].p2y<<"x3:"<<psinfos[i].p0x<<"y3:"<<psinfos[i].p0y;
                   ADEBUG<<std::setprecision(10)<<"det_id:"<<parking->id().id()<<"x0:"<<world_space_p1[0]<<"y0:"<<world_space_p1[1]<<"x1:"<<world_space_p3[0]<<"y1:"<<world_space_p3[1]<<"x2:"<<world_space_p2[0]<<"y2:"<<world_space_p2[1]<<"x3:"<<world_space_p0[0]<<"y3:"<<world_space_p0[1];
                   ADEBUG<<std::setprecision(10)<<"map_id:"<<parking->id().id()<<"x0:"<<x0<<"y0:"<<y0<<"x1:"<<x1<<"y1:"<<y1<<"x2:"<<x2<<"y2:"<<y2<<"x3:"<<x3<<"y3:"<<y3;
                   ADEBUG << "Det Point Inside Check OK！";
@@ -307,6 +308,7 @@ namespace jmc_auto
                   if (a1>0.001 && b1>0.001 && c1>0.001 && d1>0.001) // Means the map slot 0&3 point are inside parking space.
                   {
                     ADEBUG << "Det Point Inside store slot Check OK！"<<"This is a tmp parking";
+                    ADEBUG<<"image:"<<store_slotPointInfos[j].soltId<<"x0:"<<psinfos[i].p1x<<"y0:"<<psinfos[i].p1y<<"x1:"<<psinfos[i].p3x<<"y1:"<<psinfos[i].p3y<<"x2:"<<psinfos[i].p2x<<"y2:"<<psinfos[i].p2y<<"x3:"<<psinfos[i].p0x<<"y3:"<<psinfos[i].p0y;
                     ADEBUG<<std::setprecision(10)<<"det_id:"<<store_slotPointInfos[j].soltId<<"x0:"<<world_space_p1[0]<<"y0:"<<world_space_p1[1]<<"x1:"<<world_space_p3[0]<<"y1:"<<world_space_p3[1]<<"x2:"<<world_space_p2[0]<<"y2:"<<world_space_p2[1]<<"x3:"<<world_space_p0[0]<<"y3:"<<world_space_p0[1];
                     ADEBUG<<std::setprecision(10)<<"not_map_parking_store:"<<"x0:"<<x0<<"y0:"<<y0<<"x1:"<<x1<<"y1:"<<y1<<"x2:"<<x2<<"y2:"<<y2<<"x3:"<<x3<<"y3:"<<y3;
                     pair_bool = true; //说明成功匹配存储的库位
@@ -411,13 +413,13 @@ namespace jmc_auto
 
 
 
-	    /*if (dst.data != NULL){
+	    if (dst.data != NULL){
         //show the image
         ADEBUG << "start_image_show!";
         cv::imshow("slot_detector", dst);
         // imshow之后必须有waitKey函数，否则显示窗内将一闪而过，不会驻留屏幕
         cv::waitKey(1);
-        }*/
+        }
         // cv::string out_path;
         // out_path = "pstest/result_vis_"+std::to_string(count)+".jpg";
         // cv::imwrite(out_path,dst);
