@@ -489,7 +489,6 @@ Status MPCController::ComputeControlCommand(
   // 计算纵向控制量：只考虑速度环，纵向控制量=纵向速度反馈值+参考速度
   debug->set_speed_feedback_closeloop(speed_feedback);
   speed_controller_input = debug->speed_error();
-  speed_controller_input_limit = 
   speed_controller_input = common::math::Clamp(speed_controller_input, -speed_controller_input_limit, speed_controller_input_limit);
   
   ADEBUG << "speed_controller_input: "<< speed_controller_input;
