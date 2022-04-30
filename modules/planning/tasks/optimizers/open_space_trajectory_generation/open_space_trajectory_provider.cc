@@ -409,14 +409,23 @@ bool OpenSpaceTrajectoryProvider::IsVehicleNearDestination(
     Vec2d vehicle_point_ref = Vec2d(vehicle_state.x(), vehicle_state.y());
     vehicle_point_ref -= translate_origin;
     vehicle_point_ref.SelfRotate(-rotate_angle);
-
+ 
+    bool is_horizontal = std::abs(rotate_angle) > (M_PI / 2.5);
     double short_summon_distance_to_vehicle =
         std::sqrt((vehicle_state.x() - summon_x) * (vehicle_state.x() - summon_x) +
                 (vehicle_state.y() - summon_y) * (vehicle_state.y() - summon_y));
+    double rest_len = 0.0;
+    if(is_horizontal)
+    {
+      rest_len = std::fabs(summon_point_ref.y() - vehicle_point_ref.y());
+    }else
+    {
+      rest_len = std::fabs(summon_point_ref.x() - vehicle_point_ref.x());
+    }
 
    //ADEBUG << "short summon. summon_x : " << std::setprecision(9) << summon_x << " summon_y : " << summon_y;
    //ADEBUG << "short summon. vehicle_x : " << std::setprecision(9) << vehicle_state.x() << " vehicle_y : " << vehicle_state.y();
-    ADEBUG << "short summon. ABS delx: " << std::setprecision(9) << summon_x - vehicle_state.x() << " dely : " << summon_y - vehicle_state.y();
+   //ADEBUG << "short summon. ABS delx: " << std::setprecision(9) << summon_x - vehicle_state.x() << " dely : " << summon_y - vehicle_state.y();
     ADEBUG << "short summon. REF delx: " << std::setprecision(9) << summon_point_ref.x() - vehicle_point_ref.x() << " dely : " << summon_point_ref.y() - vehicle_point_ref.y();
    //ADEBUG << "short summon. short_summon_distance_to_vehicle: " << short_summon_distance_to_vehicle;
     ADEBUG << "short summon. vehicle speed : " << vehicle_state.linear_velocity();
@@ -427,10 +436,10 @@ bool OpenSpaceTrajectoryProvider::IsVehicleNearDestination(
                                 .planner_open_space_config()
                                 .is_near_destination_threshold())
     */
-    if(std::fabs(summon_point_ref.x() - vehicle_point_ref.x()) < config_.open_space_trajectory_provider_config()
-                                .open_space_trajectory_optimizer_config()
-                                .planner_open_space_config()
-                                .is_near_destination_threshold() && vehicle_state.linear_velocity() < 0.01)
+    if(rest_len < config_.open_space_trajectory_provider_config()
+                  .open_space_trajectory_optimizer_config()
+                  .planner_open_space_config()
+                  .is_near_destination_threshold() && vehicle_state.linear_velocity() < 0.01)
     
     {
       ADEBUG << "short summon. vehicle reach end point.";
@@ -692,13 +701,21 @@ void OpenSpaceTrajectoryProvider::DealWithShortSummon(DiscretizedTrajectory* con
   //确定左右泊出
   double end_pose_theta = open_space_info.open_space_end_pose().at(2);
   bool is_right_summon = std::abs(end_pose_theta) < (M_PI / 2.0);
+  bool is_horizontal = std::abs(open_space_info.origin_heading()) > (M_PI / 2.5);
   std::string summon_direction = is_right_summon ? "right summon." : "left summon.";
-  ADEBUG << "short summon. direction : " << summon_direction << " end pose theta : " << end_pose_theta;
+  std::string slot_type = is_horizontal ? "horizontal type." : "vertical type or oblique type.";
+  ADEBUG << "short summon. direction : " << summon_direction << " slot type : " << slot_type << " end pose theta : " << end_pose_theta;
   jmc_auto::common::math::Box2d judge_box;
   
   if(is_right_summon)
   {
-    judge_box = jmc_auto::common::math::Box2d::CreateAABox({-0.2, 0.0}, {6.0, 5.0});
+    if(is_horizontal)
+    {
+      judge_box = jmc_auto::common::math::Box2d::CreateAABox({0.0, -5.5}, {-4.0, 6.0});
+    }else
+    {
+      judge_box = jmc_auto::common::math::Box2d::CreateAABox({-0.2, 0.0}, {6.0, 5.0});
+    }
   }else
   {
     judge_box = jmc_auto::common::math::Box2d::CreateAABox({-6.0, 5.0}, {2.8, 0.0});
@@ -733,9 +750,18 @@ void OpenSpaceTrajectoryProvider::DealWithShortSummon(DiscretizedTrajectory* con
       raw_p.SelfRotate(-open_space_info.origin_heading());
       if(is_right_summon)
       {      
-        if(raw_p.x() > summon_point_ref.x())
+        if(is_horizontal)
         {
-          break;
+          if(raw_p.y() > summon_point_ref.y())
+          {
+            break;
+          }
+        }else
+        {
+          if(raw_p.x() > summon_point_ref.x())
+          {
+            break;
+          }
         }
       }else
       {
