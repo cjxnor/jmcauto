@@ -31,7 +31,8 @@ using jmc_auto::common::math::Vec2d;
 using jmc_auto::common::time::Clock;
 
 HybridAStar::HybridAStar(const PlannerOpenSpaceConfig& open_space_conf) {
-  planner_open_space_config_.CopyFrom(open_space_conf);
+  //open_space_conf配置文件应该是planning/conf/planning_config.pb.txt
+  planner_open_space_config_.CopyFrom(open_space_conf); //在open_space_trajectory_optimizer.cc/OpenSpaceTrajectoryOptimizer()中初始化
   reed_shepp_generator_ =
       std::make_unique<ReedShepp>(vehicle_param_, planner_open_space_config_);
   grid_a_star_heuristic_generator_ =
@@ -681,6 +682,7 @@ bool HybridAStar::GetTemporalProfile(HybridAStartResult* result) {
 
 //apllo有两个地方用到了A*，一个在这里，另一个在routing/strategy/a_star_strtegy.cc/Search()
 bool HybridAStar::Plan(
+    //形参：车辆当前位置（相对坐标）x、y、heading，end_pose_x、end_pose_y、end_pose_heading
     double sx, double sy, double sphi, double ex, double ey, double ephi,
     const std::vector<double>& XYbounds,
     const std::vector<std::vector<common::math::Vec2d>>& obstacles_vertices_vec, const bool gear,
@@ -690,7 +692,7 @@ bool HybridAStar::Plan(
   close_set_.clear();   //std::unordered_map<std::string, std::shared_ptr<Node3d>>
   //std::priority_queue<std::pair<std::string, double>,std::vector<std::pair<std::string, double>>, cmp> open_pq_;
   open_pq_ = decltype(open_pq_)();
-  final_node_ = nullptr;
+  final_node_ = nullptr;    //std::shared_ptr<Node3d> final_node_;
 
   std::vector<std::vector<common::math::LineSegment2d>>
       obstacles_linesegments_vec;
@@ -710,9 +712,9 @@ bool HybridAStar::Plan(
   // load XYbounds
   XYbounds_ = XYbounds;
   // load nodes and obstacles
-  start_node_.reset(
-      new Node3d({sx}, {sy}, {sphi}, XYbounds_, planner_open_space_config_));
-  end_node_.reset(
+  start_node_.reset(    //std::shared_ptr<Node3d> start_node_;
+      new Node3d({sx}, {sy}, {sphi}, XYbounds_, planner_open_space_config_));//open_space_conf配置文件应该是planning/conf/planning_config.pb.txt
+  end_node_.reset(      //std::shared_ptr<Node3d> end_node_;
       new Node3d({ex}, {ey}, {ephi}, XYbounds_, planner_open_space_config_));
   
 //  start_node_collision_ = false;

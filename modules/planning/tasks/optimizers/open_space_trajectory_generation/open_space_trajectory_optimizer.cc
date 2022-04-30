@@ -231,11 +231,11 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
  
   }
 
-  // init x, y, z would be rotated.
+  // init x, y, z would be rotated.   下面的程序只会运行一次？
   double init_x = trajectory_stitching_point.path_point().x();    //应该是当前车辆位置对应的TrajectoryPoint
   double init_y = trajectory_stitching_point.path_point().y();
   double init_phi = trajectory_stitching_point.path_point().theta();
-  ADEBUG << "origin x: " << std::setprecision(9) << translate_origin.x();
+  ADEBUG << "origin x: " << std::setprecision(9) << translate_origin.x(); //origin应该是车位的左上点？
   ADEBUG << "origin y: " << std::setprecision(9) << translate_origin.y();
   ADEBUG << "init_x: " << std::setprecision(9) << init_x;
   ADEBUG << "init_y: " << std::setprecision(9) << init_y;
