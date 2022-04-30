@@ -328,6 +328,7 @@ Status OpenSpaceTrajectoryProvider::Process() {
 //      if(open_space_trajectory_optimizer_->IsStartNodeCollison()){
 //        frame_->set_parking_start_collision(true);
 //      }
+      ADEBUG << "short summon. else branch.";
       LoadResult(trajectory_data);
       return status;
     }
@@ -428,7 +429,7 @@ bool OpenSpaceTrajectoryProvider::IsVehicleNearDestination(
    //ADEBUG << "short summon. ABS delx: " << std::setprecision(9) << summon_x - vehicle_state.x() << " dely : " << summon_y - vehicle_state.y();
     ADEBUG << "short summon. REF delx: " << std::setprecision(9) << summon_point_ref.x() - vehicle_point_ref.x() << " dely : " << summon_point_ref.y() - vehicle_point_ref.y();
    //ADEBUG << "short summon. short_summon_distance_to_vehicle: " << short_summon_distance_to_vehicle;
-    ADEBUG << "short summon. vehicle speed : " << vehicle_state.linear_velocity();
+    ADEBUG << "short summon. vehicle speed : " << vehicle_state.linear_velocity() << " is horizontal : " << is_horizontal;
    
     /*
     if(std::fabs(summon_point_ref.x() - vehicle_point_ref.x()) < config_.open_space_trajectory_provider_config()
@@ -701,7 +702,7 @@ void OpenSpaceTrajectoryProvider::DealWithShortSummon(DiscretizedTrajectory* con
   //确定左右泊出
   double end_pose_theta = open_space_info.open_space_end_pose().at(2);
   bool is_right_summon = std::abs(end_pose_theta) < (M_PI / 2.0);
-  bool is_horizontal = std::abs(open_space_info.origin_heading()) > (M_PI / 2.5);
+  bool is_horizontal = (std::abs(open_space_info.origin_heading()) > (M_PI / 2.5)) && (std::abs(open_space_info.origin_heading()) < (M_PI / 1.8));
   std::string summon_direction = is_right_summon ? "right summon." : "left summon.";
   std::string slot_type = is_horizontal ? "horizontal type." : "vertical type or oblique type.";
   ADEBUG << "short summon. direction : " << summon_direction << " slot type : " << slot_type << " end pose theta : " << end_pose_theta;
