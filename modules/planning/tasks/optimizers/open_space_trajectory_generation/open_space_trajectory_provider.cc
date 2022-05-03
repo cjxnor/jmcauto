@@ -411,7 +411,7 @@ bool OpenSpaceTrajectoryProvider::IsVehicleNearDestination(
     vehicle_point_ref -= translate_origin;
     vehicle_point_ref.SelfRotate(-rotate_angle);
  
-    bool is_horizontal = std::abs(rotate_angle) > (M_PI / 2.5);
+    bool is_horizontal = (std::abs(rotate_angle) > (M_PI / 2.5)) && (std::abs(rotate_angle) < (M_PI / 1.8));
     double short_summon_distance_to_vehicle =
         std::sqrt((vehicle_state.x() - summon_x) * (vehicle_state.x() - summon_x) +
                 (vehicle_state.y() - summon_y) * (vehicle_state.y() - summon_y));
@@ -424,7 +424,7 @@ bool OpenSpaceTrajectoryProvider::IsVehicleNearDestination(
       rest_len = std::fabs(summon_point_ref.x() - vehicle_point_ref.x());
     }
 
-   //ADEBUG << "short summon. summon_x : " << std::setprecision(9) << summon_x << " summon_y : " << summon_y;
+    ADEBUG << "short summon. summon_x : " << std::setprecision(9) << summon_x << " summon_y : " << summon_y;
    //ADEBUG << "short summon. vehicle_x : " << std::setprecision(9) << vehicle_state.x() << " vehicle_y : " << vehicle_state.y();
    //ADEBUG << "short summon. ABS delx: " << std::setprecision(9) << summon_x - vehicle_state.x() << " dely : " << summon_y - vehicle_state.y();
     ADEBUG << "short summon. REF delx: " << std::setprecision(9) << summon_point_ref.x() - vehicle_point_ref.x() << " dely : " << summon_point_ref.y() - vehicle_point_ref.y();
@@ -712,7 +712,7 @@ void OpenSpaceTrajectoryProvider::DealWithShortSummon(DiscretizedTrajectory* con
   {
     if(is_horizontal)
     {
-      judge_box = jmc_auto::common::math::Box2d::CreateAABox({0.0, -5.5}, {-4.0, 6.0});
+      judge_box = jmc_auto::common::math::Box2d::CreateAABox({0.0, -5.5}, {-4.0, 5.0});
     }else
     {
       judge_box = jmc_auto::common::math::Box2d::CreateAABox({-0.2, 0.0}, {6.0, 5.0});
