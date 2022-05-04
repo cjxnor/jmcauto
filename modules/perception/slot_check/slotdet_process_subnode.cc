@@ -151,7 +151,7 @@ namespace jmc_auto
 
         // slotPointInfos.clear();
         const int slotNumId=5;//一次最多推送5个库位
-        
+        const int roundview_delay_time=3;//获取当前帧率往前roundview_delay_time个帧率，环视有0-200ms的不定延迟，环视帧率30 SPF
 
         startTime2=clock();
 
@@ -164,10 +164,21 @@ namespace jmc_auto
         {
           if(localizationTimeStampInfos[i].locTimeStamp <= msg_timestamp && msg_timestamp<=localizationTimeStampInfos[i+1].locTimeStamp)
           {
-            vehpose = localizationTimeStampInfos[i].locVehpose;
-            quaternion =localizationTimeStampInfos[i].locQuaternion;
-            localizationTimeStamp_bool=true;
-            ADEBUG<<"find the TimeStamp "<<i;
+
+            if (i-roundview_delay_time>=0)
+              {
+              vehpose = localizationTimeStampInfos[i-roundview_delay_time].locVehpose;
+              quaternion =localizationTimeStampInfos[i-roundview_delay_time].locQuaternion;
+              localizationTimeStamp_bool=true;
+              ADEBUG<<"find the TimeStamp "<<i-roundview_delay_time;
+              }
+            else
+              {
+              vehpose = localizationTimeStampInfos[0].locVehpose;
+              quaternion =localizationTimeStampInfos[0].locQuaternion;
+              localizationTimeStamp_bool=true;
+              ADEBUG<<"find the TimeStamp "<<0;
+              }
             break;
           }
         }
@@ -192,10 +203,43 @@ namespace jmc_auto
           // slotPointInfo.clear();//??????
           bool pair_bool=false;//是否成功匹配库位
 
-          Eigen::Vector3d p0(psinfos[i].p0x/100-6, 7.493-psinfos[i].p0y/100, 0);
-          Eigen::Vector3d p1(psinfos[i].p1x/100-6, 7.493-psinfos[i].p1y/100, 0);
-          Eigen::Vector3d p2(psinfos[i].p2x/100-6, 7.493-psinfos[i].p2y/100, 0);
-          Eigen::Vector3d p3(psinfos[i].p3x/100-6, 7.493-psinfos[i].p3y/100, 0);
+          // Eigen::Vector3d p0((psinfos[i].p0x-40)/100-6, 7.493-psinfos[i].p0y/100, 0);
+          // Eigen::Vector3d p1((psinfos[i].p1x-40)/100-6, 7.493-psinfos[i].p1y/100, 0);
+          // Eigen::Vector3d p2((psinfos[i].p2x-40)/100-6, 7.493-psinfos[i].p2y/100, 0);
+          // Eigen::Vector3d p3((psinfos[i].p3x-40)/100-6, 7.493-psinfos[i].p3y/100, 0);
+
+          Eigen::Vector3d p0;
+          Eigen::Vector3d p1;
+          Eigen::Vector3d p2;
+          Eigen::Vector3d p3;
+          if (psinfos[i].p0x-40>0)
+          {
+            p0=Eigen::Vector3d((psinfos[i].p0x-40)/100-6, 7.493-psinfos[i].p0y/100, 0);
+          }
+          else{
+            p0=Eigen::Vector3d(0, 7.493-psinfos[i].p0y/100, 0);
+          }
+          if (psinfos[i].p1x-40>0)
+          {
+            p1=Eigen::Vector3d((psinfos[i].p1x-40)/100-6, 7.493-psinfos[i].p1y/100, 0);
+          }
+          else{
+            p1=Eigen::Vector3d(0, 7.493-psinfos[i].p1y/100, 0);
+          }
+          if (psinfos[i].p2x-40>0)
+          {
+            p2=Eigen::Vector3d((psinfos[i].p2x-40)/100-6, 7.493-psinfos[i].p2y/100, 0);
+          }
+          else{
+            p2=Eigen::Vector3d(0, 7.493-psinfos[i].p2y/100, 0);
+          }
+          if (psinfos[i].p3x-40>0)
+          {
+            p3=Eigen::Vector3d((psinfos[i].p3x-40)/100-6, 7.493-psinfos[i].p3y/100, 0);
+          }
+          else{
+            p3=Eigen::Vector3d(0, 7.493-psinfos[i].p3y/100, 0);
+          }
 
           Eigen::Vector3d world_space_p0=VehCoInvGeoCo(quaternion, p0,vehpose);
           Eigen::Vector3d world_space_p1=VehCoInvGeoCo(quaternion, p1,vehpose);
@@ -211,7 +255,8 @@ namespace jmc_auto
           // ADEBUG<<"right_up world_space_p0[0]:"<<world_space_p0[0]<<"world_space_p0[1]:"<<world_space_p0[1];
 
           //过滤车辆左侧库位，过滤四个边角的库位(越靠边角正畸效果越不准)
-          if((psinfos[i].p0x>550)&&(psinfos[i].p3y>150)&&(psinfos[i].p0y<1050))
+          //if((psinfos[i].p0x>550)&&(psinfos[i].p3y>150)&&(psinfos[i].p0y<1050))
+          if((psinfos[i].p0x>550)&&(200<psinfos[i].p0y)&&(psinfos[i].p1y<1000))
           {
             //以单个库位中心点搜索地图车位
             jmc_auto::common::PointENU mpoint;
@@ -412,14 +457,15 @@ namespace jmc_auto
       PERF_BLOCK_END("OnAVMProcess End");
 
 
-
+      /*
 	    if (dst.data != NULL){
         //show the image
         ADEBUG << "start_image_show!";
         cv::imshow("slot_detector", dst);
         // imshow之后必须有waitKey函数，否则显示窗内将一闪而过，不会驻留屏幕
         cv::waitKey(1);
-        }
+        }*/
+        
         // cv::string out_path;
         // out_path = "pstest/result_vis_"+std::to_string(count)+".jpg";
         // cv::imwrite(out_path,dst);
