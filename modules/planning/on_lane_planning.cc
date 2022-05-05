@@ -98,7 +98,7 @@ Status OnLanePlanning::Init(const PlanningConfig& config) {
 
   // initialize planning thread pool
   PlanningThreadPool::instance()->Init();
-  
+
   // clear planning history
   History::Instance()->Clear();
 
@@ -120,7 +120,7 @@ Status OnLanePlanning::Init(const PlanningConfig& config) {
         ErrorCode::PLANNING_ERROR,
         "planning is not initialized with config : " + config_.DebugString());
   }
-  
+
 //  last_padmsg_.mutable_point()->mutable_end()->set_x(0);
 
   start_time_ = Clock::NowInSeconds();
@@ -145,7 +145,7 @@ Status OnLanePlanning::InitFrame(const uint32_t sequence_num,
     return Status(ErrorCode::PLANNING_ERROR, msg);
   }
   DCHECK_EQ(reference_lines.size(), segments.size());
-  //NEW 
+  //NEW
 //  auto ref = reference_lines.begin();
 //  ADEBUG << "reference_lines.length:" << ref->Length();
 //  if(reference_lines.get(0).empty()){
@@ -408,7 +408,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
       ADEBUG << "Not Referenceinfo so using last traj";
       const uint32_t n = frame_->SequenceNum();
       FrameHistory::Instance()->Add(n, std::move(frame_));
-      return; 
+      return;
     }
     if (FLAGS_publish_estop) {
       // "estop" signal check in function "Control::ProduceControlCommand()"
@@ -461,7 +461,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
      // if(local_view_.pad_msg->appmode() == control::SUMMON_INPARKING){
        // frame_->set_parking_out(true);
      // }
-   // }else 
+   // }else
     if(frame_->parking_out() && local_view_.pad_msg->appmode() != control::SUMMON){
       frame_->set_parking_out(false);
       if(frame_->is_parking_destination()){
@@ -519,13 +519,13 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
   }
 //NEW ADD
   need_referenceline = frame_->is_parking_destination();
-  
+
   status = Plan(start_timestamp, stitching_trajectory, ptr_trajectory_pb);
 
 
      if(vehicle_state.driving_mode() !=
         Chassis::DrivingMode::Chassis_DrivingMode_COMPLETE_AUTO_DRIVE){
-          AEEROR << "Not AUTO_DRIVE status, so stop";
+          AERROR << "Not AUTO_DRIVE status, so stop";
           ptr_trajectory_pb->set_gear(canbus::Chassis::GEAR_DRIVE);
           FillPlanningPb(start_timestamp, ptr_trajectory_pb);
           GenerateStopTrajectory(ptr_trajectory_pb);
@@ -793,13 +793,13 @@ Status OnLanePlanning::Plan(
     }
 
     //if((best_ref_info->trajectory_type() != ADCTrajectory::NORMAL) && local_view_.pad_msg->appmode() == control::SUMMON_INPARKING){
-    //  ADEBUG << "泊出等待正常轨迹生成"; 
+    //  ADEBUG << "泊出等待正常轨迹生成";
     //  summoning_ = true;
    //` }
 
     //行车轨迹正常,泊出部分完成
     if(summoning_ && (best_ref_info->trajectory_type() == ADCTrajectory::NORMAL)){
-      ADEBUG << "泊出部分完成"; 
+      ADEBUG << "泊出部分完成";
       summoning_ = false;
     }
     // Store current frame stitched path for possible speed fallback in next
