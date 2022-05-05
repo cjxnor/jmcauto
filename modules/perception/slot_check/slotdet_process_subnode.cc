@@ -256,7 +256,7 @@ namespace jmc_auto
 
           //过滤车辆左侧库位，过滤四个边角的库位(越靠边角正畸效果越不准)
           //if((psinfos[i].p0x>550)&&(psinfos[i].p3y>150)&&(psinfos[i].p0y<1050))
-          if((psinfos[i].p0x>550)&&(200<psinfos[i].p0y)&&(psinfos[i].p1y<1000))
+          if((psinfos[i].p0x>550)&&(200<psinfos[i].p0y)&&(psinfos[i].p1y<800))
           {
             //以单个库位中心点搜索地图车位
             jmc_auto::common::PointENU mpoint;

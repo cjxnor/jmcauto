@@ -426,9 +426,9 @@ namespace jmc_auto
 
 				slots_to_check_.erase(slot_to_check.id_v().id());
 			}
-		}else if(proj >= slot_len + 0.2)
+		}else if(proj >= slot_len + 0.2 &&(slot_to_check.id_v().id().find("not_map_parking_")!=0))//而且是地图ID
 		{
-			if(!slot_box.IsPointIn(point_b_vec)&&(slot_to_check.id_v().id().find("not_map_parking_")!=0))//而且是地图ID
+			if(!slot_box.IsPointIn(point_b_vec))
 			{
 				double point_1_x = slot_to_check.polygon_v().point(1).x();				
 				double point_1_y = slot_to_check.polygon_v().point(1).y();
@@ -459,7 +459,7 @@ namespace jmc_auto
 				slots_to_check_.erase(slot_to_check.id_v().id());
 			}
 
-		  else if((!slot_box.IsPointIn(point_b_vec))&&(slot_to_check.id_v().id().find("not_map_parking_")==0))//非地图ID的库位
+    }else if((proj >= slot_len + 0.2) &&(!slot_box.IsPointIn(point_b_vec))&&(slot_to_check.id_v().id().find("not_map_parking_")==0))//非地图ID的库位
       {
         double point_1_x = slot_to_check.polygon_v().point(1).x();				
         double point_1_y = slot_to_check.polygon_v().point(1).y();
@@ -525,7 +525,6 @@ namespace jmc_auto
           slots_to_check_.erase(slot_to_check.id_v().id());
         }
       }
-    }
     if(slots_to_check_size==slots_to_check_.size())//如果障碍物完成检查后，第一个待检车位还在(还不能确定是否有障碍物)，则将该车位放到最后一个
     {
       // auto slot_to_check_begin = slots_to_check_.begin();
