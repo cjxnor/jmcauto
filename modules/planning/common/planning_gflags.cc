@@ -561,5 +561,5 @@ DEFINE_double(safedistance_normal, 0.1,
 DEFINE_double(safedistance_parking, 0.2,
               "(unit: meter/sec^2) for open space stand still at destination");
 
-DEFINE_bool(enable_parking_vaild, true, "check parking vaild");
+DEFINE_bool(enable_parking_valid, true, "check parking vaild");
 

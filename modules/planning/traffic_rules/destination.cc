@@ -254,7 +254,7 @@ bool Destination::CheckADCStop(const Frame& frame) {
 
 bool Destination::CheckParkingValid(Frame *const frame, ReferenceLineInfo* const reference_line_info)
 {
-  if(!FLAGS_enable_parking_vaild){
+  if(!FLAGS_enable_parking_valid){
     return true;
   }
 //  const auto &reference_line_info = frame.reference_line_info().front();
