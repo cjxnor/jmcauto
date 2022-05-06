@@ -45,7 +45,7 @@ constexpr double kMinObstacleArea = 1e-4;
 PathAssessmentDecider::PathAssessmentDecider(const TaskConfig& config)
     : Decider(config) {}
 
-Status PathAssessmentDecider::Process(
+Status PathAssessmentDecider::Process(  //前一个是PIECEWISE_JERK_PATH_OPTIMIZER
     Frame* const frame, ReferenceLineInfo* const reference_line_info) {
   // Sanity checks.
   CHECK_NOTNULL(frame);
@@ -55,7 +55,7 @@ Status PathAssessmentDecider::Process(
     return Status::OK();
   }
 
-  const auto& candidate_path_data = reference_line_info->GetCandidatePathData();
+  const auto& candidate_path_data = reference_line_info->GetCandidatePathData();  //这应该是上一个task的输出，std::vector<PathData>&类型
 
   if (candidate_path_data.empty()) {
     ADEBUG << "Candidate path data is empty.";
@@ -785,7 +785,7 @@ void PathAssessmentDecider::SetObstacleDistance(
 void PathAssessmentDecider::RecordDebugInfo(
     const PathData& path_data, const std::string& debug_name,
     ReferenceLineInfo* const reference_line_info) {
-  const auto& path_points = path_data.discretized_path();
+  const auto& path_points = path_data.discretized_path(); //返回DiscretizedPath类型，path_data应该在第152行被赋值
   auto* ptr_optimized_path =
       reference_line_info->mutable_debug()->mutable_planning_data()->add_path();
   ptr_optimized_path->set_name(debug_name);

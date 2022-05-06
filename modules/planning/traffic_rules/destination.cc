@@ -380,11 +380,11 @@ int Destination::MakeDecisions(Frame* frame,
 
   common::SLPoint dest_sl;
   const auto& reference_line = reference_line_info->reference_line();
-  const auto& routing_end = *(routing->routing_request().waypoint().rbegin());  //routing request的最后一个waypoints
+  const auto& routing_end = *(routing->routing_request().waypoint().rbegin());  //routing request的最后一个waypoints，返回routing::LaneWaypoint类型
   reference_line.XYToSL(routing_end.pose(), &dest_sl);
   const auto& adc_sl = reference_line_info->AdcSlBoundary();  //返回SLBoundary类型，返回的是当前车辆Box在reference line上的SL范围？
   const auto& dest =
-      PlanningContext::Instance()->mutable_planning_status()->destination();  //返回bool has_passed_destination
+      PlanningContext::Instance()->mutable_planning_status()->destination();  //返回DestinationStatus类型
   if (adc_sl.start_s() > dest_sl.s() && !dest.has_passed_destination()) {
     ADEBUG << "Destination at back, but we have not reached destination yet";
     return 0;

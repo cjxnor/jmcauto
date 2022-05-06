@@ -43,7 +43,7 @@ bool EgoInfo::Update(const common::TrajectoryPoint& start_point,
 }
 
 void EgoInfo::CalculateEgoBox(const common::VehicleState& vehicle_state) {
-  const auto& param = ego_vehicle_config_.vehicle_param();
+  const auto& param = ego_vehicle_config_.vehicle_param();  //返回VehicleParam类型，定义在modules/common/configs/proto/vehicel_config.proto
   ADEBUG << "param: " << param.DebugString();
 
   Vec2d vec_to_center(    //应该是车辆中心相对于后轴中心的坐标

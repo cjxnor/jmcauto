@@ -364,7 +364,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
       TrajectoryStitcher::ComputeStitchingTrajectory(
           vehicle_state, start_timestamp, planning_cycle_time,
           FLAGS_trajectory_stitching_preserved_length, true,  //trajectory_stitching_preserved_length = 20
-          last_publishable_trajectory_.get(), &replan_reason);
+          last_publishable_trajectory_.get(), &replan_reason);  //std::unique_ptr<PublishableTrajectory>类型
 
   EgoInfo::Instance()->Update(stitching_trajectory.back(), vehicle_state);//创建当前车辆Box2d
   const uint32_t frame_num = static_cast<uint32_t>(seq_num_++); //seq_num_初始值为0,应该是planning每执行一次seq_num加一
@@ -785,7 +785,7 @@ Status OnLanePlanning::Plan(    //本文件第525行被调用
 //      FrameHistory::Instance()->Add(num, std::move(frame_));
 //    }
   } else {  //frame_->open_space_info().is_on_open_space_trajectory() : false
-    const auto* best_ref_info = frame_->FindDriveReferenceLineInfo();
+    const auto* best_ref_info = frame_->FindDriveReferenceLineInfo();   //返回ReferenceLineInfo类型
     const auto* target_ref_info = frame_->FindTargetReferenceLineInfo();
     if (!best_ref_info) {
       std::string msg("planner failed to make a driving plan");
@@ -848,7 +848,7 @@ Status OnLanePlanning::Plan(    //本文件第525行被调用
       *ptr_trajectory_pb->mutable_rss_info() = best_ref_info->rss_info();
     }
 
-    best_ref_info->ExportDecision(ptr_trajectory_pb->mutable_decision());
+    best_ref_info->ExportDecision(ptr_trajectory_pb->mutable_decision());//添加了终点信息，应该是用来截断轨迹用，截断前的轨迹是超过终点的
 
     // Add debug information.
     if (FLAGS_enable_record_debug) {
@@ -881,8 +881,9 @@ Status OnLanePlanning::Plan(    //本文件第525行被调用
       }
     }
 
+    //last_publishable_trajectory_ 是 std::unique_ptr<PublishableTrajectory>类型
     last_publishable_trajectory_.reset(new PublishableTrajectory(
-        current_time_stamp, best_ref_info->trajectory()));
+        current_time_stamp, best_ref_info->trajectory()));  //best_ref_info是ReferenceLineInfo类型，trajectory()是DiscretizedTrajectory类型
 
     ADEBUG << "current_time_stamp: " << current_time_stamp;
 

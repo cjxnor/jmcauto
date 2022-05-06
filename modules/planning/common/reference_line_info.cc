@@ -60,7 +60,7 @@ ReferenceLineInfo::ReferenceLineInfo(const common::VehicleState& vehicle_state, 
       lanes_(segments) {}
 
 //1、检查车辆是否在参考线上，2、检查车辆是否离参考线过远，3、将障碍物加入到ReferenceLineInfo类中
-bool ReferenceLineInfo::Init(const std::vector<const Obstacle*>& obstacles) {
+bool ReferenceLineInfo::Init(const std::vector<const Obstacle*>& obstacles) { //好像是在在frame.cc/CreateReferenceLineInfo()中被调用
   const auto& param = VehicleConfigHelper::GetConfig().vehicle_param();
   // stitching point
   const auto& path_point = adc_planning_point_.path_point();
@@ -571,7 +571,7 @@ bool ReferenceLineInfo::IsNeighborLanePath() const {
 }
 
 std::string ReferenceLineInfo::PathSpeedDebugString() const {
-  return absl::StrCat("path_data:", path_data_.DebugString(),
+  return absl::StrCat("path_data:", path_data_.DebugString(), //打印时做了限制，超过10个就只打印10个
                       "speed_data:", speed_data_.DebugString());
 }
 
@@ -679,7 +679,7 @@ double ReferenceLineInfo::SDistanceToDestination() const {
   return stop_s - adc_sl_boundary_.end_s();
 }
 
-void ReferenceLineInfo::ExportDecision(DecisionResult* decision_result) const {
+void ReferenceLineInfo::ExportDecision(DecisionResult* decision_result) const { //在on_lane_planning.cc中被调用
   MakeDecision(decision_result);
   ExportVehicleSignal(decision_result->mutable_vehicle_signal());
   auto* main_decision = decision_result->mutable_main_decision();
@@ -737,7 +737,7 @@ void ReferenceLineInfo::MakeMainMissionCompleteDecision(
 }
 
 int ReferenceLineInfo::MakeMainStopDecision(
-    DecisionResult* decision_result) const {
+    DecisionResult* decision_result) const {  //DecisionResult定义在planning/proto/decision.proto中
   double min_stop_line_s = std::numeric_limits<double>::infinity();
   const Obstacle* stop_obstacle = nullptr;
   const ObjectStop* stop_decision = nullptr;

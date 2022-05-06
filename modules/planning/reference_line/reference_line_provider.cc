@@ -555,7 +555,7 @@ bool ReferenceLineProvider::CreateRouteSegments(
     std::lock_guard<std::mutex> lock(pnc_map_mutex_);
     //RouteSegments继承自vector<LaneSegment>，获取车辆当前位置周边的RouteSegment，如果routing结果需要变道，则segments会是多个，否则是一个（直行情况），
     //再根据segment生成ReferenceLine，两者数量是对应的，并且，ReferenceLine将从RouteSegment里获取到道路点的信息
-    if (!pnc_map_->GetRouteSegments(vehicle_state, segments)) {   //把后向延伸+前向延伸涉及到的LaneSegment都添加到RouteSegments中
+    if (!pnc_map_->GetRouteSegments(vehicle_state, segments)) {   //把后向延伸+前向延伸涉及到的LaneSegment都添加到RouteSegments中，向前向后如果长度不够的话就获取前置或后置Lane
       AERROR << "Failed to extract segments from routing";
       return false;
     }
@@ -602,7 +602,7 @@ bool ReferenceLineProvider::CreateReferenceLine(
   }
   vehicle_state = common::VehicleStateProvider::instance()->vehicle_state();
 
-  if (!CreateRouteSegments(vehicle_state, segments)) {
+  if (!CreateRouteSegments(vehicle_state, segments)) {  //如果routing结果需要变道，则segments会是多个，否则是一个（直行情况）
     AERROR << "Failed to create reference line from routing";
     return false;
   }
@@ -619,7 +619,7 @@ bool ReferenceLineProvider::CreateReferenceLine(
           AWARN << "Failed to project point: {" << vehicle_state.x() << ","
                 << vehicle_state.y() << "} to stitched reference line";
         }
-        Shrink(sl, &reference_lines->back(), &(*iter));
+        Shrink(sl, &reference_lines->back(), &(*iter));   //收缩参考线
         ++iter;
       }
     }
@@ -735,12 +735,12 @@ bool ReferenceLineProvider::ExtendReferenceLine(const VehicleState &state,
 bool ReferenceLineProvider::Shrink(const common::SLPoint &sl,
                                    ReferenceLine *reference_line,
                                    RouteSegments *segments) {
-  static constexpr double kMaxHeadingDiff = M_PI * 5.0 / 6.0;
+  static constexpr double kMaxHeadingDiff = M_PI * 5.0 / 6.0;   //150°
   // shrink reference line，收缩参考线的操作就是删除查询距离1.5倍之后的ReferencePoint即可
-  double new_backward_distance = sl.s();
-  double new_forward_distance = reference_line->Length() - sl.s();
+  double new_backward_distance = sl.s();  //参考线上车辆当前位置之前的长度
+  double new_forward_distance = reference_line->Length() - sl.s();  //参考线上车辆当前位置之后的长度
   bool need_shrink = false;
-  if (sl.s() > FLAGS_look_backward_distance * 1.5) {
+  if (sl.s() > FLAGS_look_backward_distance * 1.5) {  //look_backward_distance = 10，定义在pnc_map.cc中
     ADEBUG << "reference line back side is " << sl.s()
            << ", shrink reference line: origin length: "
            << reference_line->Length();
@@ -748,13 +748,13 @@ bool ReferenceLineProvider::Shrink(const common::SLPoint &sl,
     need_shrink = true;
   }
   // check heading
-  const auto index = reference_line->GetNearestReferenceIndex(sl.s());
-  const auto &ref_points = reference_line->reference_points();
+  const auto index = reference_line->GetNearestReferenceIndex(sl.s());  //返回size_t类型
+  const auto &ref_points = reference_line->reference_points();  //返回std::vector<ReferencePoint>& 类型
   const double cur_heading = ref_points[index].heading();
   auto last_index = index;
-  while (last_index < ref_points.size() &&
+  while (last_index < ref_points.size() &&    //确定要收缩的终点
          AngleDiff(cur_heading, ref_points[last_index].heading()) <
-             kMaxHeadingDiff) {
+             kMaxHeadingDiff) {   //150°
     ++last_index;
   }
   --last_index;

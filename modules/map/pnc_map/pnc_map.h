@@ -170,7 +170,7 @@ class PncMap {
  private:
   routing::RoutingResponse routing_;
   struct RouteIndex {
-    LaneSegment segment;
+    LaneSegment segment;    //定义在modules/map/pnc_map/path.h中
     std::array<int, 3> index;   //{road_index, passage_index, segment_index}
   };
   std::vector<RouteIndex> route_indices_;

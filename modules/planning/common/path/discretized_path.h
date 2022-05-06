@@ -28,7 +28,7 @@
 namespace jmc_auto {
 namespace planning {
 
-class DiscretizedPath : public std::vector<common::PathPoint> {
+class DiscretizedPath : public std::vector<common::PathPoint> { //PathPoint定义在modules/common/proto/pnc_point.pb.h中
  public:
   DiscretizedPath() = default;
 

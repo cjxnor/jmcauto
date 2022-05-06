@@ -165,7 +165,7 @@ void PathData::Clear() {
 std::string PathData::DebugString() const {
   const auto limit =
       std::min(discretized_path_.size(),
-               static_cast<size_t>(FLAGS_trajectory_point_num_for_debug));
+               static_cast<size_t>(FLAGS_trajectory_point_num_for_debug));  //trajectory_point_num_for_debug : 10，限制打印数量
 
   return absl::StrCat(
       "[\n",

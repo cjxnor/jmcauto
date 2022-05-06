@@ -167,7 +167,7 @@ common::Status PiecewiseJerkPathOptimizer::Process(   //前一个是PATH_BOUNDS_
     return Status(ErrorCode::PLANNING_ERROR,
                   "Path Optimizer failed to generate path");
   }
-  reference_line_info_->SetCandidatePathData(std::move(candidate_path_data));
+  reference_line_info_->SetCandidatePathData(std::move(candidate_path_data)); //candidate_path_data是这个task的输出？
   return Status::OK();
 }
 

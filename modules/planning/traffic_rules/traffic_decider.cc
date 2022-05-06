@@ -95,7 +95,7 @@ void TrafficDecider::BuildPlanningTarget(
   double min_s = std::numeric_limits<double>::infinity();
   StopPoint stop_point;   //stop 类型分 Hard和Soft
   for (const auto *obstacle :
-       reference_line_info->path_decision()->obstacles().Items()) {
+       reference_line_info->path_decision()->obstacles().Items()) { //应该是返回std::vector<const Obstacle*>类型
     if (obstacle->IsVirtual() && obstacle->HasLongitudinalDecision() &&
         obstacle->LongitudinalDecision().has_stop() &&
         obstacle->PerceptionSLBoundary().start_s() < min_s) {
