@@ -418,7 +418,7 @@ bool OpenSpaceTrajectoryProvider::IsVehicleNearDestination(
     double rest_len = 0.0;
     if(is_horizontal)
     {
-      rest_len = std::fabs(summon_point_ref.y() - vehicle_point_ref.y());
+      rest_len = std::fabs(summon_point_ref.y() - vehicle_point_ref.y() - 3.88);
     }else
     {
       rest_len = std::fabs(summon_point_ref.x() - vehicle_point_ref.x());
@@ -753,7 +753,7 @@ void OpenSpaceTrajectoryProvider::DealWithShortSummon(DiscretizedTrajectory* con
       {      
         if(is_horizontal)
         {
-          if(raw_p.y() > summon_point_ref.y())
+          if(raw_p.y() + 3.88 > summon_point_ref.y())
           {
             break;
           }
