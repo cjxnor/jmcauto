@@ -425,7 +425,15 @@ bool OpenSpaceTrajectoryProvider::IsVehicleNearDestination(
     //}
 
     auto* previous_frame = FrameHistory::Instance()->Latest();
+    if(!previous_frame)
+    {
+      return false;
+    }
     auto previous_trajectory = previous_frame->open_space_info().stitched_trajectory_result();
+    if(previous_trajectory.size() == 0)
+    {
+      return false;
+    }
     auto trajectory_last_point = previous_trajectory.back();
     auto last_point_x = trajectory_last_point.path_point().x();
     auto last_point_y = trajectory_last_point.path_point().y();
@@ -450,7 +458,7 @@ bool OpenSpaceTrajectoryProvider::IsVehicleNearDestination(
     if(short_summon_distance_to_vehicle < config_.open_space_trajectory_provider_config()
                   .open_space_trajectory_optimizer_config()
                   .planner_open_space_config()
-                  .is_near_destination_threshold() && vehicle_state.linear_velocity() < 0.01)
+                  .is_near_destination_threshold() && short_summon_distance_to_vehicle > 0.01 && vehicle_state.linear_velocity() < 0.01)
     
     {
       ADEBUG << "short summon. vehicle reach end point.";
@@ -735,20 +743,20 @@ void OpenSpaceTrajectoryProvider::DealWithShortSummon(DiscretizedTrajectory* con
   jmc_auto::common::math::Vec2d target_point_enu;
   target_point_enu.set_x(min_iter->path_point().x());
   target_point_enu.set_y(min_iter->path_point().y());
-  ADEBUG << "short summon. target point x = " << target_point_enu.x() << " y = " << target_point_enu.y();
+  ADEBUG << std::setprecision(9) << "short summon. target point x = " << target_point_enu.x() << " y = " << target_point_enu.y();
 
   auto find_func = [&target_point_enu](const TrajectoryPoint& p){
     double x = p.path_point().x();
     double y = p.path_point().y();
     double theta = p.path_point().theta();
-    jmc_auto::common::math::Vec2d center(x * std::cos(theta), y * std::sin(theta));
+    jmc_auto::common::math::Vec2d center(x + 1.44 * std::cos(theta), y + 1.44 * std::sin(theta));
     jmc_auto::common::math::Box2d vehicle_box(center, theta, 4.89, 1.93);
     return vehicle_box.IsPointIn(target_point_enu);
   };
   auto bound_iter = std::find_if(trajectory_data->begin(), trajectory_data->end(), find_func);
   ADEBUG << "short summon. trajectory size : " << trajectory_data->size() << " erase from : " << bound_iter - trajectory_data->begin() << " to end.";
 
-  if(bound_iter == trajectory_data->begin())
+  if((bound_iter - trajectory_data->begin()) == 0)
   {
     trajectory_data->erase(trajectory_data->begin() + 1, trajectory_data->end());
   }else
