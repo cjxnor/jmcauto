@@ -403,33 +403,43 @@ bool OpenSpaceTrajectoryProvider::IsVehicleNearDestination(
     auto summon_x = frame_->local_view().pad_msg->point().end().x();
     auto summon_y = frame_->local_view().pad_msg->point().end().y();
     
-    Vec2d summon_point_ref = Vec2d(summon_x, summon_y);
-    summon_point_ref -= translate_origin;
-    summon_point_ref.SelfRotate(-rotate_angle);
+    //Vec2d summon_point_ref = Vec2d(summon_x, summon_y);
+    //summon_point_ref -= translate_origin;
+    //summon_point_ref.SelfRotate(-rotate_angle);
 
-    Vec2d vehicle_point_ref = Vec2d(vehicle_state.x(), vehicle_state.y());
-    vehicle_point_ref -= translate_origin;
-    vehicle_point_ref.SelfRotate(-rotate_angle);
+    //Vec2d vehicle_point_ref = Vec2d(vehicle_state.x(), vehicle_state.y());
+    //vehicle_point_ref -= translate_origin;
+    //vehicle_point_ref.SelfRotate(-rotate_angle);
  
-    bool is_horizontal = (std::abs(rotate_angle) > (M_PI / 2.5)) && (std::abs(rotate_angle) < (M_PI / 1.8));
+    //bool is_horizontal = (std::abs(rotate_angle) > (M_PI / 2.5)) && (std::abs(rotate_angle) < (M_PI / 1.8));
+    //double short_summon_distance_to_vehicle =
+    //    std::sqrt((vehicle_state.x() - summon_x) * (vehicle_state.x() - summon_x) +
+    //            (vehicle_state.y() - summon_y) * (vehicle_state.y() - summon_y));
+    //double rest_len = 0.0;
+    //if(is_horizontal)
+    //{
+      //rest_len = std::fabs(summon_point_ref.y() - vehicle_point_ref.y() - 3.88);
+    //}else
+    //{
+      //rest_len = std::fabs(summon_point_ref.x() - vehicle_point_ref.x());
+    //}
+
+    auto* previous_frame = FrameHistory::Instance()->Latest();
+    auto previous_trajectory = previous_frame->open_space_info().stitched_trajectory_result();
+    auto trajectory_last_point = previous_trajectory.back();
+    auto last_point_x = trajectory_last_point.path_point().x();
+    auto last_point_y = trajectory_last_point.path_point().y();
     double short_summon_distance_to_vehicle =
-        std::sqrt((vehicle_state.x() - summon_x) * (vehicle_state.x() - summon_x) +
-                (vehicle_state.y() - summon_y) * (vehicle_state.y() - summon_y));
-    double rest_len = 0.0;
-    if(is_horizontal)
-    {
-      rest_len = std::fabs(summon_point_ref.y() - vehicle_point_ref.y() - 3.88);
-    }else
-    {
-      rest_len = std::fabs(summon_point_ref.x() - vehicle_point_ref.x());
-    }
+                 std::sqrt((vehicle_state.x() - last_point_x) * (vehicle_state.x() - last_point_x) +
+                (vehicle_state.y() - last_point_y) * (vehicle_state.y() - last_point_y));
 
     ADEBUG << "short summon. summon_x : " << std::setprecision(9) << summon_x << " summon_y : " << summon_y;
-   //ADEBUG << "short summon. vehicle_x : " << std::setprecision(9) << vehicle_state.x() << " vehicle_y : " << vehicle_state.y();
-   //ADEBUG << "short summon. ABS delx: " << std::setprecision(9) << summon_x - vehicle_state.x() << " dely : " << summon_y - vehicle_state.y();
-    ADEBUG << "short summon. REF delx: " << std::setprecision(9) << summon_point_ref.x() - vehicle_point_ref.x() << " dely : " << summon_point_ref.y() - vehicle_point_ref.y();
-   //ADEBUG << "short summon. short_summon_distance_to_vehicle: " << short_summon_distance_to_vehicle;
-    ADEBUG << "short summon. vehicle speed : " << vehicle_state.linear_velocity() << " is horizontal : " << is_horizontal;
+    ADEBUG << "short summon. vehicle_x : " << std::setprecision(9) << vehicle_state.x() << " vehicle_y : " << vehicle_state.y();
+    //ADEBUG << "short summon. ABS delx: " << std::setprecision(9) << summon_x - vehicle_state.x() << " dely : " << summon_y - vehicle_state.y();
+    //ADEBUG << "short summon. REF delx: " << std::setprecision(9) << summon_point_ref.x() - vehicle_point_ref.x() << " dely : " << summon_point_ref.y() - vehicle_point_ref.y();
+    ADEBUG << "short summon. last x : " << std::setprecision(9) << last_point_x << " last y : " << last_point_y << " distance : " << short_summon_distance_to_vehicle;
+    //ADEBUG << "short summon. short_summon_distance_to_vehicle: " << short_summon_distance_to_vehicle;
+    ADEBUG << "short summon. vehicle speed : " << vehicle_state.linear_velocity();
    
     /*
     if(std::fabs(summon_point_ref.x() - vehicle_point_ref.x()) < config_.open_space_trajectory_provider_config()
@@ -437,7 +447,7 @@ bool OpenSpaceTrajectoryProvider::IsVehicleNearDestination(
                                 .planner_open_space_config()
                                 .is_near_destination_threshold())
     */
-    if(rest_len < config_.open_space_trajectory_provider_config()
+    if(short_summon_distance_to_vehicle < config_.open_space_trajectory_provider_config()
                   .open_space_trajectory_optimizer_config()
                   .planner_open_space_config()
                   .is_near_destination_threshold() && vehicle_state.linear_velocity() < 0.01)
@@ -698,16 +708,55 @@ void OpenSpaceTrajectoryProvider::DealWithShortSummon(DiscretizedTrajectory* con
     return;
   }
 
-  const auto& open_space_info = frame_->open_space_info();
+  //const auto& open_space_info = frame_->open_space_info();
   //确定左右泊出
-  double end_pose_theta = open_space_info.open_space_end_pose().at(2);
-  bool is_right_summon = std::abs(end_pose_theta) < (M_PI / 2.0);
-  bool is_horizontal = (std::abs(open_space_info.origin_heading()) > (M_PI / 2.5)) && (std::abs(open_space_info.origin_heading()) < (M_PI / 1.8));
-  std::string summon_direction = is_right_summon ? "right summon." : "left summon.";
-  std::string slot_type = is_horizontal ? "horizontal type." : "vertical type or oblique type.";
-  ADEBUG << "short summon. direction : " << summon_direction << " slot type : " << slot_type << " end pose theta : " << end_pose_theta;
-  jmc_auto::common::math::Box2d judge_box;
+  //double end_pose_theta = open_space_info.open_space_end_pose().at(2);
+  //bool is_right_summon = std::abs(end_pose_theta) < (M_PI / 2.0);
+  //bool is_horizontal = (std::abs(open_space_info.origin_heading()) > (M_PI / 2.5)) && (std::abs(open_space_info.origin_heading()) < (M_PI / 1.8));
+  //std::string summon_direction = is_right_summon ? "right summon." : "left summon.";
+  //std::string slot_type = is_horizontal ? "horizontal type." : "vertical type or oblique type.";
+  //ADEBUG << "short summon. direction : " << summon_direction << " slot type : " << slot_type << " end pose theta : " << end_pose_theta;
+  //jmc_auto::common::math::Box2d judge_box;
   
+  jmc_auto::common::math::Vec2d summon_point_enu;
+  auto end_x_enu = frame_->local_view().pad_msg->point().end().x();
+  auto end_y_enu = frame_->local_view().pad_msg->point().end().y();
+  summon_point_enu.set_x(end_x_enu);
+  summon_point_enu.set_y(end_y_enu);
+
+  auto min_comp = [&summon_point_enu](const TrajectoryPoint& tp1, const TrajectoryPoint& tp2){
+    return ((summon_point_enu.x() - tp1.path_point().x()) * (summon_point_enu.x() - tp1.path_point().x()) + 
+            (summon_point_enu.y() - tp1.path_point().y()) * (summon_point_enu.y() - tp1.path_point().y())) < 
+            ((summon_point_enu.x() - tp2.path_point().x()) * (summon_point_enu.x() - tp2.path_point().x()) +
+            (summon_point_enu.y() - tp2.path_point().y()) * (summon_point_enu.y() - tp2.path_point().y())); 
+  };
+  auto min_iter = std::min_element(trajectory_data->begin(), trajectory_data->end(), min_comp);
+  
+  jmc_auto::common::math::Vec2d target_point_enu;
+  target_point_enu.set_x(min_iter->path_point().x());
+  target_point_enu.set_y(min_iter->path_point().y());
+  ADEBUG << "short summon. target point x = " << target_point_enu.x() << " y = " << target_point_enu.y();
+
+  auto find_func = [&target_point_enu](const TrajectoryPoint& p){
+    double x = p.path_point().x();
+    double y = p.path_point().y();
+    double theta = p.path_point().theta();
+    jmc_auto::common::math::Vec2d center(x * std::cos(theta), y * std::sin(theta));
+    jmc_auto::common::math::Box2d vehicle_box(center, theta, 4.89, 1.93);
+    return vehicle_box.IsPointIn(target_point_enu);
+  };
+  auto bound_iter = std::find_if(trajectory_data->begin(), trajectory_data->end(), find_func);
+  ADEBUG << "short summon. trajectory size : " << trajectory_data->size() << " erase from : " << bound_iter - trajectory_data->begin() << " to end.";
+
+  if(bound_iter == trajectory_data->begin())
+  {
+    trajectory_data->erase(trajectory_data->begin() + 1, trajectory_data->end());
+  }else
+  {
+    trajectory_data->erase(bound_iter, trajectory_data->end()); 
+  }
+
+/*
   if(is_right_summon)
   {
     if(is_horizontal)
@@ -736,11 +785,11 @@ void OpenSpaceTrajectoryProvider::DealWithShortSummon(DiscretizedTrajectory* con
   
   if(is_point_in)
   {
-    /*
-    auto comp = [&origin_x](const TrajectoryPoint& tp, const double x){
-      return tp.path_point().x() < (x + origin_x);
-    };
-    */
+    
+    //auto comp = [&origin_x](const TrajectoryPoint& tp, const double x){
+    //  return tp.path_point().x() < (x + origin_x);
+    //};
+    
 
     common::math::Vec2d origin_point(origin_x, origin_y);
     unsigned int count = 0;
@@ -784,7 +833,7 @@ void OpenSpaceTrajectoryProvider::DealWithShortSummon(DiscretizedTrajectory* con
     }
     trajectory_data->back().set_v(0.0);
     trajectory_data->back().set_a(0.0);
-  }
+  }*/
 }
 
 }  // namespace planning
