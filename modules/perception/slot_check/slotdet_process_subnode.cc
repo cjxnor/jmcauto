@@ -128,8 +128,8 @@ namespace jmc_auto
       cv::Mat dst;
       cv::Mat frame;
       MessageToMat(msg, &frame);
-
-      clock_t startTime,endTime,startTime1,endTime1,startTime2,endTime2,startTime3,endTime3,startTime4,endTime4,startTime5,endTime5,startTime6,endTime6;
+      clock_t startTime,endTime;
+      // clock_t startTime,endTime,startTime1,endTime1,startTime2,endTime2,startTime3,endTime3,startTime4,endTime4,startTime5,endTime5,startTime6,endTime6;
       
       startTime=clock();
       //跳帧识别，每3帧跳2帧
@@ -139,21 +139,21 @@ namespace jmc_auto
 
         std::vector<jmc_auto::perception::tJmcPsinfo> psinfos;
 
-        startTime1=clock();
+        // startTime1=clock();
         psdet_inst_->Detect(dst,0,psinfos);
         ADEBUG<<"psinfo size:"<<psinfos.size();
-        endTime1=clock();
-        ADEBUG<<"(Time1)The run time of Detect is "<<(double)(endTime1-startTime1)/CLOCKS_PER_SEC<<" s.";
+        // endTime1=clock();
+        // ADEBUG<<"(Time1)The run time of Detect is "<<(double)(endTime1-startTime1)/CLOCKS_PER_SEC<<" s.";
 
         std::vector<jmc_auto::perception::tslotPoint> slotPointInfos;
 
         double msg_timestamp = msg.header.stamp.toSec();
 
         // slotPointInfos.clear();
-        const int slotNumId=5;//一次最多推送5个库位
-        const int roundview_delay_time=3;//获取当前帧率往前roundview_delay_time个帧率，环视有0-200ms的不定延迟，环视帧率30 SPF
+        const int slotNumId=8;//一次最多推送8个库位
+        const int roundview_delay_time=0;//获取当前帧率往前roundview_delay_time个帧率，环视有0-200ms的不定延迟，环视帧率30 SPF
 
-        startTime2=clock();
+        // startTime2=clock();
 
         //找到和环视最接近的车辆定位时间戳
         bool localizationTimeStamp_bool=false;
@@ -189,8 +189,8 @@ namespace jmc_auto
           quaternion =localizationTimeStampInfos.back().locQuaternion;
           ADEBUG<<"find the TimeStamp,the last.";
         }
-        endTime2=clock();
-        ADEBUG<<"(Time2)The run time of DlocalizationTimeStamp is "<<(double)(endTime2-startTime2)/CLOCKS_PER_SEC<<" s.";
+        // endTime2=clock();
+        // ADEBUG<<"(Time2)The run time of DlocalizationTimeStamp is "<<(double)(endTime2-startTime2)/CLOCKS_PER_SEC<<" s.";
 
 
         for (int i=0; i<psinfos.size(); i++)
@@ -269,7 +269,7 @@ namespace jmc_auto
             ADEBUG<<"mpointY:"<<mpointY;
             int l = 4; //地图搜寻半径为4m
 
-            startTime3=clock();
+            // startTime3=clock();
             std::vector<jmc_auto::hdmap::ParkingSpaceInfoConstPtr> temp_parking_spaces; 
             if (hdmap_->GetParkingSpaces(mpoint, l, &temp_parking_spaces) == 0)
             {
@@ -315,10 +315,10 @@ namespace jmc_auto
               }
               PERF_BLOCK_END("MapSlot");
             }
-            endTime3=clock();
-            ADEBUG<<"(Time3)The run time of map slot is "<<(double)(endTime3-startTime3)/CLOCKS_PER_SEC<<" s.";
+            // endTime3=clock();
+            // ADEBUG<<"(Time3)The run time of map slot is "<<(double)(endTime3-startTime3)/CLOCKS_PER_SEC<<" s.";
 
-            startTime4=clock();
+            // startTime4=clock();
             if (pair_bool==false)//没有匹配到地图库位,该库位是地图里没有的库位
             {
               ADEBUG << "Det Point Inside Check lose！";
@@ -376,10 +376,10 @@ namespace jmc_auto
                 PERF_BLOCK_END("MapNotSlot");
               }
             }           
-            endTime4=clock();
-            ADEBUG<<"(Time4)The run time of storage slot is "<<(double)(endTime4-startTime4)/CLOCKS_PER_SEC<<" s.";
+            // endTime4=clock();
+            // ADEBUG<<"(Time4)The run time of storage slot is "<<(double)(endTime4-startTime4)/CLOCKS_PER_SEC<<" s.";
 
-            startTime5=clock();
+            // startTime5=clock();
             //判断id是否在slotPointInfos内
             for(int k=(slotPointInfos.size()-1);k>=0;k--)
             {
@@ -394,8 +394,8 @@ namespace jmc_auto
 
 
 
-            endTime5=clock();
-            ADEBUG<<"(Time5)The run time of delete slot is "<<(double)(endTime5-startTime5)/CLOCKS_PER_SEC<<" s.";
+            // endTime5=clock();
+            // ADEBUG<<"(Time5)The run time of delete slot is "<<(double)(endTime5-startTime5)/CLOCKS_PER_SEC<<" s.";
 
           }
         }
@@ -413,7 +413,7 @@ namespace jmc_auto
         }
         
 
-        startTime6=clock();
+        // startTime6=clock();
         //SharedDataPtr<std::vector<jmc_auto::perception::ValidMapSlot>> valid_slots_ptr(new std::vector<jmc_auto::perception::ValidMapSlot>);
         //将slotPointInfos转成ValidMapSlot类的数据
         valid_slots.clear();
@@ -444,8 +444,8 @@ namespace jmc_auto
         
         // PublishValidSlot();
         PublishDataAndEvent(msg_timestamp, pub_objects);
-        endTime6=clock();
-        ADEBUG<<"(Time6)The run time of valid_slots is "<<(double)(endTime6-startTime6)/CLOCKS_PER_SEC<<" s.";
+        // endTime6=clock();
+        // ADEBUG<<"(Time6)The run time of valid_slots is "<<(double)(endTime6-startTime6)/CLOCKS_PER_SEC<<" s.";
 
         //cv::imshow("dst",dst);
         //cv::waitKey(0);
