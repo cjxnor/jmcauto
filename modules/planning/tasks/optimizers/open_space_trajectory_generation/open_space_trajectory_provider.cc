@@ -445,9 +445,9 @@ bool OpenSpaceTrajectoryProvider::IsVehicleNearDestination(
     ADEBUG << "short summon. vehicle_x : " << std::setprecision(9) << vehicle_state.x() << " vehicle_y : " << vehicle_state.y();
     //ADEBUG << "short summon. ABS delx: " << std::setprecision(9) << summon_x - vehicle_state.x() << " dely : " << summon_y - vehicle_state.y();
     //ADEBUG << "short summon. REF delx: " << std::setprecision(9) << summon_point_ref.x() - vehicle_point_ref.x() << " dely : " << summon_point_ref.y() - vehicle_point_ref.y();
-    ADEBUG << "short summon. last x : " << std::setprecision(9) << last_point_x << " last y : " << last_point_y << " distance : " << short_summon_distance_to_vehicle;
+    ADEBUG << "short summon. trajectory last x : " << std::setprecision(9) << last_point_x << " last y : " << last_point_y << " distance : " << short_summon_distance_to_vehicle;
     //ADEBUG << "short summon. short_summon_distance_to_vehicle: " << short_summon_distance_to_vehicle;
-    ADEBUG << "short summon. vehicle speed : " << vehicle_state.linear_velocity();
+    ADEBUG << "short summon. vehicle speed : " << vehicle_state.linear_velocity() << " truncated : " << is_trajectory_truncated_;
    
     /*
     if(std::fabs(summon_point_ref.x() - vehicle_point_ref.x()) < config_.open_space_trajectory_provider_config()
@@ -458,7 +458,7 @@ bool OpenSpaceTrajectoryProvider::IsVehicleNearDestination(
     if(short_summon_distance_to_vehicle < config_.open_space_trajectory_provider_config()
                   .open_space_trajectory_optimizer_config()
                   .planner_open_space_config()
-                  .is_near_destination_threshold() && short_summon_distance_to_vehicle > 0.01 && vehicle_state.linear_velocity() < 0.01)
+                  .is_near_destination_threshold() && short_summon_distance_to_vehicle > 0.01 && vehicle_state.linear_velocity() < 0.01 && is_trajectory_truncated_)
     
     {
       ADEBUG << "short summon. vehicle reach end point.";
@@ -710,9 +710,20 @@ void OpenSpaceTrajectoryProvider::ReuseLastFrameDebug(const Frame* last_frame) {
 
 void OpenSpaceTrajectoryProvider::DealWithShortSummon(DiscretizedTrajectory* const trajectory_data)
 {
+  is_trajectory_truncated_ = false;
   if(frame_->local_view().pad_msg->appmode() != control::SUMMON_INPARKING)
   {
     ADEBUG << "vehicle not in SUMMON_INPARKING.";
+    return;
+  }
+
+  auto vehicle_x = frame_->vehicle_state().x();
+  auto vehicle_y = frame_->vehicle_state().y();
+  auto last_point_x = trajectory_data->back().path_point().x();
+  auto last_point_y = trajectory_data->back().path_point().y();
+  if(((vehicle_x - last_point_x) * (vehicle_x - last_point_x) + (vehicle_y - last_point_y) * (vehicle_y - last_point_y)) < 15.2)
+  {
+    ADEBUG << "short summon. trajectory is too short. skip.";
     return;
   }
 
@@ -756,9 +767,10 @@ void OpenSpaceTrajectoryProvider::DealWithShortSummon(DiscretizedTrajectory* con
   auto bound_iter = std::find_if(trajectory_data->begin(), trajectory_data->end(), find_func);
   ADEBUG << "short summon. trajectory size : " << trajectory_data->size() << " erase from : " << bound_iter - trajectory_data->begin() << " to end.";
 
-  if((bound_iter - trajectory_data->begin()) == 0)
+  is_trajectory_truncated_ = true;
+  if((bound_iter - trajectory_data->begin()) < 2)
   {
-    trajectory_data->erase(trajectory_data->begin() + 1, trajectory_data->end());
+    trajectory_data->erase(trajectory_data->begin() + 2, trajectory_data->end());
   }else
   {
     trajectory_data->erase(bound_iter, trajectory_data->end()); 
