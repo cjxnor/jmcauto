@@ -207,17 +207,17 @@ void HMIWorker::SubmitDriveEvent(const uint64_t event_time_ms,
   AdapterManager::PublishDriveEvent(drive_event);
 }
 
-bool HMIWorker::ChangeToDrivingMode(const Chassis::DrivingMode mode) {
+bool HMIWorker::ChangeToDrivingMode(const Chassis::DrivingMode mode) {  //在SimulationWorldService::UpdatePlanningTrajectory()中被调用
   // Always reset to MANUAL mode before changing to other mode.
   if (mode != Chassis::COMPLETE_MANUAL) {
-    if (!ChangeToDrivingMode(Chassis::COMPLETE_MANUAL)) {
+    if (!ChangeToDrivingMode(Chassis::COMPLETE_MANUAL)) {   //递归调用
       AERROR << "Failed to reset to MANUAL mode before changing to "
              << Chassis::DrivingMode_Name(mode);
       return false;
     }
   }
 
-  control::PadMessage pad;
+  control::PadMessage pad;  //定义在modules/control/proto/pad_msg.proto中
   switch (mode) {
     case Chassis::COMPLETE_MANUAL:
       pad.set_action(DrivingAction::RESET);
@@ -236,7 +236,7 @@ bool HMIWorker::ChangeToDrivingMode(const Chassis::DrivingMode mode) {
   for (int i = 0; i < kMaxTries; ++i) {
     // Send driving action periodically until entering target driving mode.
     AdapterManager::FillPadHeader("HMI", &pad);
-    AdapterManager::PublishPad(pad);
+    AdapterManager::PublishPad(pad);  //发送给front_end？
 
     std::this_thread::sleep_for(kTryInterval);
     chassis->Observe();

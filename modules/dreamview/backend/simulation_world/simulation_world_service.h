@@ -249,7 +249,7 @@ class SimulationWorldService {
   // The underlying SimulationWorld object, owned by the
   // SimulationWorldService instance.
   // 在实现中有simulationworld类的封装
-  SimulationWorld world_;
+  SimulationWorld world_; //定义在dreamview/proto/simulation_world.proto中
 
   // Downsampled route paths to be rendered in frontend.
   // 前端要画的routePath

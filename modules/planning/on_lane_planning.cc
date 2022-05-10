@@ -615,7 +615,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
   //parking_status应该是在modules/dreamviewer/backend/simulation_world/simulation_world_service.cc中被用到
   if(previous_frame != nullptr && previous_frame->parking_status() != frame_->parking_status()){
     parking_status_send_count_ = 9;
-    ptr_trajectory_pb->set_parking_status(frame_->parking_status());
+    ptr_trajectory_pb->set_parking_status(frame_->parking_status());  //ADCTrajectory* const ptr_trajectory_pb
     ADEBUG << "SEND STATUS:" << ptr_trajectory_pb->parking_status() << " " << frame_->parking_status();
   }else if(parking_status_send_count_ > 0){
     //frame_->set_parking_destination(false);

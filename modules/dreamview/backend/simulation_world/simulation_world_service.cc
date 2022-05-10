@@ -291,8 +291,8 @@ void SimulationWorldService::CloseLogFile()
   }
 }
 
-void SimulationWorldService::Update() {
-  if (to_clear_) {
+void SimulationWorldService::Update() {   //在SimulationWorldUpdater::OnTimer()中被调用
+  if (to_clear_) {  //to_clear_初始值是false
     // Clears received data.
     AdapterManager::GetChassis()->ClearData();
     AdapterManager::GetGps()->ClearData();
@@ -597,9 +597,9 @@ void SimulationWorldService::UpdateSimulationWorld(
   }
 }
 
-void SimulationWorldService::UpdatePlanningTrajectory(
+void SimulationWorldService::UpdatePlanningTrajectory(  //在927行被调用
     const ADCTrajectory &trajectory) {
-  const double cutoff_time = world_.auto_driving_car().timestamp_sec();
+  const double cutoff_time = world_.auto_driving_car().timestamp_sec();   //SimulationWorld world_;
   const double header_time = trajectory.header().timestamp_sec();
 
   world_.set_planning_time(header_time);
@@ -653,7 +653,7 @@ void SimulationWorldService::UpdatePlanningTrajectory(
   if (world_.parking_status() == "SUCCEED" 
   || world_.parking_status() == "FAILED"){
     if (preStatus_num == 5){    //持续5次后，退出自动驾驶模式，DV弹窗在哪里实现？
-      hmi_worker_ -> ChangeToDrivingMode(Chassis::COMPLETE_MANUAL);
+      hmi_worker_ -> ChangeToDrivingMode(Chassis::COMPLETE_MANUAL); //const HMIWorker *hmi_worker_;
       AINFO << "backend to manual";
     }
   }
@@ -924,7 +924,7 @@ void SimulationWorldService::UpdatePlanningData(const PlanningData &data) {
 }
 
 template <>
-void SimulationWorldService::UpdateSimulationWorld(
+void SimulationWorldService::UpdateSimulationWorld( //在头文件的UpdateWithLatestObserved()中被调用
     const ADCTrajectory &trajectory) {  //planning调用这个
   const double header_time = trajectory.header().timestamp_sec();
 

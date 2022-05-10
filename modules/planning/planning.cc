@@ -302,7 +302,7 @@ void Planning::OnTimer(const ros::TimerEvent&) {
   ADCTrajectory adc_trajectory_pb;
   planning_base_->RunOnce(local_view_, &adc_trajectory_pb);//OnLanePlanning::RunOnce()
   auto start_time = adc_trajectory_pb.header().timestamp_sec();
-  AdapterManager::FillPlanningHeader(Name(), &adc_trajectory_pb);
+  AdapterManager::FillPlanningHeader(Name(), &adc_trajectory_pb);   //Name() : "planning"
 
   // modify trajectory relative time due to the timestamp change in header
   const double dt = start_time - adc_trajectory_pb.header().timestamp_sec();

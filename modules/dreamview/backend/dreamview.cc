@@ -51,7 +51,7 @@ void Dreamview::CheckAdapters() {
   CHECK(AdapterManager::GetControlCommand())
       << "ControlCommandAdapter is not initialized.";
   CHECK(AdapterManager::GetGps()) << "GpsAdapter is not initialized.";
-  CHECK(AdapterManager::GetPlanning()) << "PlanningAdapter is not initialized.";
+  CHECK(AdapterManager::GetPlanning()) << "PlanningAdapter is not initialized."; //这里只是检查，实际在simulation_world_updater.cc中调用
   CHECK(AdapterManager::GetLocalization())
       << "LocalizationAdapter is not initialized.";
   CHECK(AdapterManager::GetMonitor()) << "MonitorAdapter is not initialized.";
@@ -113,17 +113,17 @@ Status Dreamview::Init() {
   server_.reset(new CivetServer(options));
 
   image_.reset(new ImageHandler());
-  websocket_.reset(new WebSocketHandler("SimWorld"));
+  websocket_.reset(new WebSocketHandler("SimWorld")); //std::unique_ptr<WebSocketHandler> websocket_;
   map_ws_.reset(new WebSocketHandler("Map"));
 //  point_cloud_ws_.reset(new WebSocketHandler("PointCloud"));
   map_service_.reset(new MapService());
   sim_control_.reset(new SimControl(map_service_.get()));
 
-  sim_world_updater_.reset(new SimulationWorldUpdater(
+  sim_world_updater_.reset(new SimulationWorldUpdater(  //std::unique_ptr<SimulationWorldUpdater> sim_world_updater_
       websocket_.get(), map_ws_.get(), sim_control_.get(), map_service_.get(),
       FLAGS_routing_from_file));
 //  point_cloud_updater_.reset(new PointCloudUpdater(point_cloud_ws_.get()));
-  hmi_.reset(new HMI(websocket_.get(), map_service_.get()));
+  hmi_.reset(new HMI(websocket_.get(), map_service_.get()));  //std::unique_ptr<HMI> hmi_;
 
   server_->addWebSocketHandler("/websocket", *websocket_);
   server_->addWebSocketHandler("/map", *map_ws_);

@@ -32,7 +32,7 @@ using jmc_auto::common::util::GetProtoFromASCIIFile;
 using jmc_auto::common::util::JsonUtil;
 using jmc_auto::hdmap::EndWayPointFile;
 using jmc_auto::routing::RoutingRequest;
-using Json = nlohmann::json;
+using Json = nlohmann::json;  //应该是在第三方库中
 using google::protobuf::util::JsonStringToMessage;
 using google::protobuf::util::MessageToJsonString;
 using jmc_auto::common::PointENU;
@@ -509,15 +509,15 @@ bool SimulationWorldUpdater::ValidateCoordinate(const nlohmann::json &json) {
   return false;
 }
 
-void SimulationWorldUpdater::Start() {
+void SimulationWorldUpdater::Start() {  //在dreamview.cc/Start()中被调用
   // start ROS timer, one-shot = false, auto-start = true
   timer_ =
-      AdapterManager::CreateTimer(ros::Duration(kSimWorldTimeIntervalMs / 1000),
+      AdapterManager::CreateTimer(ros::Duration(kSimWorldTimeIntervalMs / 1000),  //kSimWorldTimeIntervalMs = 100
                                   &SimulationWorldUpdater::OnTimer, this);
 }
 
 void SimulationWorldUpdater::OnTimer(const ros::TimerEvent &event) {
-  sim_world_service_.Update();
+  sim_world_service_.Update();  //SimulationWorldService sim_world_service_;
 
   {
     boost::unique_lock<boost::shared_mutex> writer_lock(mutex_);
