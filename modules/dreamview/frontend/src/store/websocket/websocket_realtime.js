@@ -97,6 +97,11 @@ export default class RosWebSocketEndpoint {
                         this.changeDrivingMode("COMPLETE_MANUAL");
                         console.log("Willing to change to manual");
                         alert("MISSION FAILED");
+                    }else if(message.parkingStatus === "SHORT_SUMMON_SUCCEED"
+                    && message.parkingStatus !== this.preStatus) {
+                        this.changeDrivingMode("COMPLETE_MANUAL");
+                        console.log("Willing to change to manual");
+                        alert("short summon succeed!");
                     }
 
                     this.preStatus = message.parkingStatus;
@@ -117,6 +122,11 @@ export default class RosWebSocketEndpoint {
                         this.changeDrivingMode("COMPLETE_MANUAL");
                         console.log("Willing to change to manual");
                         alert("MISSION FAILED");
+                    }else if(message.parkingStatus === "SHORT_SUMMON_SUCCEED"
+                    && message.parkingStatus !== this.preStatus) {
+                        this.changeDrivingMode("COMPLETE_MANUAL");
+                        console.log("Willing to change to manual");
+                        alert("short summon succeed!");
                     }
 
                     this.preStatus = message.parkingStatus;
