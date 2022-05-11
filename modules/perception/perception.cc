@@ -43,6 +43,9 @@
 #include "modules/perception/slot_check/slotcheck_process_subnode.h"
 #include "modules/perception/slot_check/slot_shared_data.h"
 
+#include "modules/perception/slot_check/map_slotdet_process_subnode.h"
+#include "modules/perception/slot_check/map_slotcheck_process_subnode.h"
+
 namespace jmc_auto {
 namespace perception {
 
@@ -93,8 +96,19 @@ void Perception::RegistAllOnboardClass() {
   RegisterFactoryFusionSubnode();
   RegisterFactoryMotionService();
   RegisterFactoryUltrasonicObstacleSubnode();
-  RegisterFactorySlotDetProcessSubnode();
-  RegisterFactorySlotCheckProcessSubnode();
+
+  if(FLAGS_is_map_slotcheck)
+  {
+    RegisterFactoryMapSlotDetProcessSubnode();
+    RegisterFactoryMapSlotCheckProcessSubnode();
+  }else
+  {
+    RegisterFactorySlotDetProcessSubnode();
+    RegisterFactorySlotCheckProcessSubnode();
+  }
+
+    
+  
   lowcostvisualizer::RegisterFactoryVisualizationSubnode();
 //  traffic_light::RegisterFactoryTLPreprocessorSubnode();
 //  traffic_light::RegisterFactoryTLProcSubnode();

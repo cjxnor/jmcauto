@@ -141,7 +141,7 @@ namespace jmc_auto
 
         // startTime1=clock();
         psdet_inst_->Detect(dst,0,psinfos);
-        ADEBUG<<"psinfo size:"<<psinfos.size();
+        ADEBUG<<"psinfo size:"<<psinfos.size();//需要验证识别后的vector的y坐标是否和python一样由小增大
         // endTime1=clock();
         // ADEBUG<<"(Time1)The run time of Detect is "<<(double)(endTime1-startTime1)/CLOCKS_PER_SEC<<" s.";
 
@@ -150,7 +150,7 @@ namespace jmc_auto
         double msg_timestamp = msg.header.stamp.toSec();
 
         // slotPointInfos.clear();
-        const int slotNumId=8;//一次最多推送8个库位
+        const int slotNumId=5;//一次最多推送5个库位
         const int roundview_delay_time=0;//获取当前帧率往前roundview_delay_time个帧率，环视有0-200ms的不定延迟，环视帧率30 SPF
 
         // startTime2=clock();
@@ -192,8 +192,8 @@ namespace jmc_auto
         // endTime2=clock();
         // ADEBUG<<"(Time2)The run time of DlocalizationTimeStamp is "<<(double)(endTime2-startTime2)/CLOCKS_PER_SEC<<" s.";
 
-
-        for (int i=0; i<psinfos.size(); i++)
+        //for(int k=(slotPointInfos.size()-1);k>=0;k--)  
+        for (int i=(psinfos.size()-1); i>=0; i--) //倒序离车辆越近的库位先压入。即标号越小的图像y越大。
         {
           //图像像素大小为1200*1200,实际尺寸为12米*12米
           //修正：以后轴中心为坐标原点，front_edge_to_center:3.886,back_edge_to_center:0.9
@@ -380,18 +380,23 @@ namespace jmc_auto
             // ADEBUG<<"(Time4)The run time of storage slot is "<<(double)(endTime4-startTime4)/CLOCKS_PER_SEC<<" s.";
 
             // startTime5=clock();
-            //判断id是否在slotPointInfos内
-            for(int k=(slotPointInfos.size()-1);k>=0;k--)
+            //判断id是否在slotPointInfos内,如果在则直接
+            bool judge_sameid=false;
+            for(int k=0;k<slotPointInfos.size();k++)   
             {
               if (slotPointInfos[k].soltId==slotPointInfo.soltId)
               {
-                slotPointInfos.erase(slotPointInfos.begin()+k);//删除已有的id坐标
+                // slotPointInfos.erase(slotPointInfos.begin()+k);//删除已有的id坐标
+                slotPointInfos[k]=slotPointInfo;
+                judge_sameid=true;
                 break;
               }
             }
             //加进vector
-            slotPointInfos.push_back(slotPointInfo);
-
+            if (judge_sameid==false)
+            {
+              slotPointInfos.push_back(slotPointInfo);
+            }
 
 
             // endTime5=clock();
