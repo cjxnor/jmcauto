@@ -426,9 +426,9 @@ namespace jmc_auto
 
 				slots_to_check_.erase(slot_to_check.id_v().id());
 			}
-		}else if(proj >= slot_len + 0.2)
+		}else if(proj >= slot_len + 0.2 &&(slot_to_check.id_v().id().find("not_map_parking_")!=0))//而且是地图ID
 		{
-			if(!slot_box.IsPointIn(point_b_vec)&&(slot_to_check.id_v().id().find("not_map_parking_")!=0))//而且是地图ID
+			if(!slot_box.IsPointIn(point_b_vec))
 			{
 				double point_1_x = slot_to_check.polygon_v().point(1).x();				
 				double point_1_y = slot_to_check.polygon_v().point(1).y();
@@ -450,7 +450,7 @@ namespace jmc_auto
 				point3->set_y(point_3_y);
 				slot.set_slottype(ValidMapSlot::VSLOT);
 
-				if(slots_.size() > 10)
+				if(slots_.size() >= 10)
 				{
 					slots_.erase(slots_.begin());
 				}
@@ -459,7 +459,7 @@ namespace jmc_auto
 				slots_to_check_.erase(slot_to_check.id_v().id());
 			}
 
-		}else if((proj <= -slot_len-0.2) &&(!slot_box.IsPointIn(point_b_vec))&&(slot_to_check.id_v().id().find("not_map_parking_")==0))//非地图ID的库位
+    }else if((proj >= slot_len + 0.2) &&(!slot_box.IsPointIn(point_b_vec))&&(slot_to_check.id_v().id().find("not_map_parking_")==0))//非地图ID的库位
       {
         double point_1_x = slot_to_check.polygon_v().point(1).x();				
         double point_1_y = slot_to_check.polygon_v().point(1).y();
@@ -516,12 +516,12 @@ namespace jmc_auto
           point3->set_x(point_3_x);
           point3->set_y(point_3_y);
           slot.set_slottype(ValidMapSlot::VSLOT);
-          if(slots_.size() > 10)
+          if(slots_.size() >= 10)
           {
             slots_.erase(slots_.begin());
           }
           slots_.emplace(slot_to_check.id_v().id(), slot);
-
+          ADEBUG<<std::setprecision(10)<<"valid_slot_id:"<<slot_to_check.id_v().id()<<"x0:"<<point_0_x<<"y0:"<<point_0_y<<"x1:"<<point_1_x<<"y1:"<<point_1_y<<"x2:"<<point_2_x<<"y2:"<<point_2_y<<"x3:"<<point_3_x<<"y3:"<<point_3_y;
           slots_to_check_.erase(slot_to_check.id_v().id());
         }
       }
@@ -782,7 +782,7 @@ namespace jmc_auto
           //auto id = std::find(unvalid_slots_.begin(), unvalid_slots_.end(), parking->id().id());
           // if((slots_.find(parking->id().id()) == slots_.end()) && 
           //    (std::find(unvalid_slots_.begin(), unvalid_slots_.end(), parking->id().id()) == unvalid_slots_.end())){
-          if(slots_.size() > 10){
+          if(slots_.size() >= 10){
             slots_.erase(slots_.begin());
           }
           slots_.emplace(parking->id().id(), slot);

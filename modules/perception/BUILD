@@ -31,6 +31,7 @@ cc_library(
         "@com_google_protobuf//:protobuf",
         "@ros//:ros_common",
         "//modules/perception/slot_check:slot_check_lib",
+        "//modules/perception/slot_check:map_slot_check_lib",
     ],
 )
 

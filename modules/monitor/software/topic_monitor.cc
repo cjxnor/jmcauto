@@ -43,6 +43,10 @@ AdapterBase *GetAdapterByMessageType(const AdapterConfig::MessageType type) {
       return CHECK_NOTNULL(AdapterManager::GetImageLong());
     case AdapterConfig::IMAGE_SHORT:
       return CHECK_NOTNULL(AdapterManager::GetImageShort());
+    case AdapterConfig::IMAGE_FRONT:
+      return CHECK_NOTNULL(AdapterManager::GetImageFront());
+     case AdapterConfig::IMAGE_ROUNDVIEW:
+      return CHECK_NOTNULL(AdapterManager::GetImageRoundview());
     case AdapterConfig::LOCALIZATION:
       return CHECK_NOTNULL(AdapterManager::GetLocalization());
     case AdapterConfig::PERCEPTION_OBSTACLES:
@@ -55,6 +59,8 @@ AdapterBase *GetAdapterByMessageType(const AdapterConfig::MessageType type) {
       return CHECK_NOTNULL(AdapterManager::GetControlCommand());
     case AdapterConfig::CONTI_RADAR:
       return CHECK_NOTNULL(AdapterManager::GetContiRadar());
+    case AdapterConfig::TTE_CONTI_RADAR:
+      return CHECK_NOTNULL(AdapterManager::GetTteContiRadar());
     case AdapterConfig::RELATIVE_MAP:
       return CHECK_NOTNULL(AdapterManager::GetRelativeMap());
     default:

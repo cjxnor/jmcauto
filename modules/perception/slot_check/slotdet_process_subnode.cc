@@ -128,8 +128,8 @@ namespace jmc_auto
       cv::Mat dst;
       cv::Mat frame;
       MessageToMat(msg, &frame);
-
-      clock_t startTime,endTime,startTime1,endTime1,startTime2,endTime2,startTime3,endTime3,startTime4,endTime4,startTime5,endTime5,startTime6,endTime6;
+      clock_t startTime,endTime;
+      // clock_t startTime,endTime,startTime1,endTime1,startTime2,endTime2,startTime3,endTime3,startTime4,endTime4,startTime5,endTime5,startTime6,endTime6;
       
       startTime=clock();
       //跳帧识别，每3帧跳2帧
@@ -139,11 +139,11 @@ namespace jmc_auto
 
         std::vector<jmc_auto::perception::tJmcPsinfo> psinfos;
 
-        startTime1=clock();
+        // startTime1=clock();
         psdet_inst_->Detect(dst,0,psinfos);
-        ADEBUG<<"psinfo size:"<<psinfos.size();
-        endTime1=clock();
-        ADEBUG<<"(Time1)The run time of Detect is "<<(double)(endTime1-startTime1)/CLOCKS_PER_SEC<<" s.";
+        ADEBUG<<"psinfo size:"<<psinfos.size();//需要验证识别后的vector的y坐标是否和python一样由小增大
+        // endTime1=clock();
+        // ADEBUG<<"(Time1)The run time of Detect is "<<(double)(endTime1-startTime1)/CLOCKS_PER_SEC<<" s.";
 
         std::vector<jmc_auto::perception::tslotPoint> slotPointInfos;
 
@@ -151,9 +151,9 @@ namespace jmc_auto
 
         // slotPointInfos.clear();
         const int slotNumId=5;//一次最多推送5个库位
-        
+        const int roundview_delay_time=0;//获取当前帧率往前roundview_delay_time个帧率，环视有0-200ms的不定延迟，环视帧率30 SPF
 
-        startTime2=clock();
+        // startTime2=clock();
 
         //找到和环视最接近的车辆定位时间戳
         bool localizationTimeStamp_bool=false;
@@ -164,10 +164,21 @@ namespace jmc_auto
         {
           if(localizationTimeStampInfos[i].locTimeStamp <= msg_timestamp && msg_timestamp<=localizationTimeStampInfos[i+1].locTimeStamp)
           {
-            vehpose = localizationTimeStampInfos[i].locVehpose;
-            quaternion =localizationTimeStampInfos[i].locQuaternion;
-            localizationTimeStamp_bool=true;
-            ADEBUG<<"find the TimeStamp "<<i;
+
+            if (i-roundview_delay_time>=0)
+              {
+              vehpose = localizationTimeStampInfos[i-roundview_delay_time].locVehpose;
+              quaternion =localizationTimeStampInfos[i-roundview_delay_time].locQuaternion;
+              localizationTimeStamp_bool=true;
+              ADEBUG<<"find the TimeStamp "<<i-roundview_delay_time;
+              }
+            else
+              {
+              vehpose = localizationTimeStampInfos[0].locVehpose;
+              quaternion =localizationTimeStampInfos[0].locQuaternion;
+              localizationTimeStamp_bool=true;
+              ADEBUG<<"find the TimeStamp "<<0;
+              }
             break;
           }
         }
@@ -178,11 +189,11 @@ namespace jmc_auto
           quaternion =localizationTimeStampInfos.back().locQuaternion;
           ADEBUG<<"find the TimeStamp,the last.";
         }
-        endTime2=clock();
-        ADEBUG<<"(Time2)The run time of DlocalizationTimeStamp is "<<(double)(endTime2-startTime2)/CLOCKS_PER_SEC<<" s.";
+        // endTime2=clock();
+        // ADEBUG<<"(Time2)The run time of DlocalizationTimeStamp is "<<(double)(endTime2-startTime2)/CLOCKS_PER_SEC<<" s.";
 
-
-        for (int i=0; i<psinfos.size(); i++)
+        //for(int k=(slotPointInfos.size()-1);k>=0;k--)  
+        for (int i=(psinfos.size()-1); i>=0; i--) //倒序离车辆越近的库位先压入。即标号越小的图像y越大。
         {
           //图像像素大小为1200*1200,实际尺寸为12米*12米
           //修正：以后轴中心为坐标原点，front_edge_to_center:3.886,back_edge_to_center:0.9
@@ -192,10 +203,43 @@ namespace jmc_auto
           // slotPointInfo.clear();//??????
           bool pair_bool=false;//是否成功匹配库位
 
-          Eigen::Vector3d p0(psinfos[i].p0x/100-6, 7.493-psinfos[i].p0y/100, 0);
-          Eigen::Vector3d p1(psinfos[i].p1x/100-6, 7.493-psinfos[i].p1y/100, 0);
-          Eigen::Vector3d p2(psinfos[i].p2x/100-6, 7.493-psinfos[i].p2y/100, 0);
-          Eigen::Vector3d p3(psinfos[i].p3x/100-6, 7.493-psinfos[i].p3y/100, 0);
+          // Eigen::Vector3d p0((psinfos[i].p0x-40)/100-6, 7.493-psinfos[i].p0y/100, 0);
+          // Eigen::Vector3d p1((psinfos[i].p1x-40)/100-6, 7.493-psinfos[i].p1y/100, 0);
+          // Eigen::Vector3d p2((psinfos[i].p2x-40)/100-6, 7.493-psinfos[i].p2y/100, 0);
+          // Eigen::Vector3d p3((psinfos[i].p3x-40)/100-6, 7.493-psinfos[i].p3y/100, 0);
+
+          Eigen::Vector3d p0;
+          Eigen::Vector3d p1;
+          Eigen::Vector3d p2;
+          Eigen::Vector3d p3;
+          if (psinfos[i].p0x-40>0)
+          {
+            p0=Eigen::Vector3d((psinfos[i].p0x-40)/100-6, 7.493-psinfos[i].p0y/100, 0);
+          }
+          else{
+            p0=Eigen::Vector3d(0, 7.493-psinfos[i].p0y/100, 0);
+          }
+          if (psinfos[i].p1x-40>0)
+          {
+            p1=Eigen::Vector3d((psinfos[i].p1x-40)/100-6, 7.493-psinfos[i].p1y/100, 0);
+          }
+          else{
+            p1=Eigen::Vector3d(0, 7.493-psinfos[i].p1y/100, 0);
+          }
+          if (psinfos[i].p2x-40>0)
+          {
+            p2=Eigen::Vector3d((psinfos[i].p2x-40)/100-6, 7.493-psinfos[i].p2y/100, 0);
+          }
+          else{
+            p2=Eigen::Vector3d(0, 7.493-psinfos[i].p2y/100, 0);
+          }
+          if (psinfos[i].p3x-40>0)
+          {
+            p3=Eigen::Vector3d((psinfos[i].p3x-40)/100-6, 7.493-psinfos[i].p3y/100, 0);
+          }
+          else{
+            p3=Eigen::Vector3d(0, 7.493-psinfos[i].p3y/100, 0);
+          }
 
           Eigen::Vector3d world_space_p0=VehCoInvGeoCo(quaternion, p0,vehpose);
           Eigen::Vector3d world_space_p1=VehCoInvGeoCo(quaternion, p1,vehpose);
@@ -207,11 +251,12 @@ namespace jmc_auto
           slotPointInfo.p2 = world_space_p2;
           slotPointInfo.p3 = world_space_p0;//p0-p3排序按左上，左下，右下，右上
 
-          ADEBUG<<"left_up world_space_p1[0]:"<<world_space_p1[0]<<"world_space_p0[1]:"<<world_space_p1[1];
-          ADEBUG<<"right_up world_space_p0[0]:"<<world_space_p0[0]<<"world_space_p0[1]:"<<world_space_p0[1];
+          // ADEBUG<<"left_up world_space_p1[0]:"<<world_space_p1[0]<<"world_space_p0[1]:"<<world_space_p1[1];
+          // ADEBUG<<"right_up world_space_p0[0]:"<<world_space_p0[0]<<"world_space_p0[1]:"<<world_space_p0[1];
 
           //过滤车辆左侧库位，过滤四个边角的库位(越靠边角正畸效果越不准)
-          if((psinfos[i].p0x>550)&&(psinfos[i].p3y>150)&&(psinfos[i].p0y<1050))
+          //if((psinfos[i].p0x>550)&&(psinfos[i].p3y>150)&&(psinfos[i].p0y<1050))
+          if((psinfos[i].p0x>550)&&(200<psinfos[i].p0y)&&(psinfos[i].p1y<800))
           {
             //以单个库位中心点搜索地图车位
             jmc_auto::common::PointENU mpoint;
@@ -224,7 +269,7 @@ namespace jmc_auto
             ADEBUG<<"mpointY:"<<mpointY;
             int l = 4; //地图搜寻半径为4m
 
-            startTime3=clock();
+            // startTime3=clock();
             std::vector<jmc_auto::hdmap::ParkingSpaceInfoConstPtr> temp_parking_spaces; 
             if (hdmap_->GetParkingSpaces(mpoint, l, &temp_parking_spaces) == 0)
             {
@@ -258,6 +303,7 @@ namespace jmc_auto
 
                 if (a>0.001 && b>0.001 && c>0.001 && d>0.001) // Means the map slot 0&3 point are inside parking space.
                 {
+                  ADEBUG<<"image:"<<parking->id().id()<<"x0:"<<psinfos[i].p1x<<"y0:"<<psinfos[i].p1y<<"x1:"<<psinfos[i].p3x<<"y1:"<<psinfos[i].p3y<<"x2:"<<psinfos[i].p2x<<"y2:"<<psinfos[i].p2y<<"x3:"<<psinfos[i].p0x<<"y3:"<<psinfos[i].p0y;
                   ADEBUG<<std::setprecision(10)<<"det_id:"<<parking->id().id()<<"x0:"<<world_space_p1[0]<<"y0:"<<world_space_p1[1]<<"x1:"<<world_space_p3[0]<<"y1:"<<world_space_p3[1]<<"x2:"<<world_space_p2[0]<<"y2:"<<world_space_p2[1]<<"x3:"<<world_space_p0[0]<<"y3:"<<world_space_p0[1];
                   ADEBUG<<std::setprecision(10)<<"map_id:"<<parking->id().id()<<"x0:"<<x0<<"y0:"<<y0<<"x1:"<<x1<<"y1:"<<y1<<"x2:"<<x2<<"y2:"<<y2<<"x3:"<<x3<<"y3:"<<y3;
                   ADEBUG << "Det Point Inside Check OK！";
@@ -269,11 +315,11 @@ namespace jmc_auto
               }
               PERF_BLOCK_END("MapSlot");
             }
-            endTime3=clock();
-            ADEBUG<<"(Time3)The run time of map slot is "<<(double)(endTime3-startTime3)/CLOCKS_PER_SEC<<" s.";
+            // endTime3=clock();
+            // ADEBUG<<"(Time3)The run time of map slot is "<<(double)(endTime3-startTime3)/CLOCKS_PER_SEC<<" s.";
 
-            startTime4=clock();
-            if (pair_bool==false)//没有匹配到地图库位
+            // startTime4=clock();
+            if (pair_bool==false)//没有匹配到地图库位,该库位是地图里没有的库位
             {
               ADEBUG << "Det Point Inside Check lose！";
               if (store_slotPointInfos.size()==0) //store_slotPointInfos为空，create一个id再存储
@@ -287,7 +333,7 @@ namespace jmc_auto
               {
                 for (int j=0; j<store_slotPointInfos.size();j++)
                 {
-                  double x0 = store_slotPointInfos[j].p0[0]; //提取地图库位角点坐标,0-3分别对应左上，左下，右下，右上
+                  double x0 = store_slotPointInfos[j].p0[0]; //提取存储的库位角点坐标,0-3分别对应左上，左下，右下，右上
                   double y0 = store_slotPointInfos[j].p0[1];
                   double x1 = store_slotPointInfos[j].p1[0];
                   double y1 = store_slotPointInfos[j].p1[1];
@@ -307,7 +353,9 @@ namespace jmc_auto
                   if (a1>0.001 && b1>0.001 && c1>0.001 && d1>0.001) // Means the map slot 0&3 point are inside parking space.
                   {
                     ADEBUG << "Det Point Inside store slot Check OK！"<<"This is a tmp parking";
-                    ADEBUG<<std::setprecision(10)<<"not_map_parking_:"<<"x0:"<<x0<<"y0:"<<y0<<"x1:"<<x1<<"y1:"<<y1<<"x2:"<<x2<<"y2:"<<y2<<"x3:"<<x3<<"y3:"<<y3;
+                    ADEBUG<<"image:"<<store_slotPointInfos[j].soltId<<"x0:"<<psinfos[i].p1x<<"y0:"<<psinfos[i].p1y<<"x1:"<<psinfos[i].p3x<<"y1:"<<psinfos[i].p3y<<"x2:"<<psinfos[i].p2x<<"y2:"<<psinfos[i].p2y<<"x3:"<<psinfos[i].p0x<<"y3:"<<psinfos[i].p0y;
+                    ADEBUG<<std::setprecision(10)<<"det_id:"<<store_slotPointInfos[j].soltId<<"x0:"<<world_space_p1[0]<<"y0:"<<world_space_p1[1]<<"x1:"<<world_space_p3[0]<<"y1:"<<world_space_p3[1]<<"x2:"<<world_space_p2[0]<<"y2:"<<world_space_p2[1]<<"x3:"<<world_space_p0[0]<<"y3:"<<world_space_p0[1];
+                    ADEBUG<<std::setprecision(10)<<"not_map_parking_store:"<<"x0:"<<x0<<"y0:"<<y0<<"x1:"<<x1<<"y1:"<<y1<<"x2:"<<x2<<"y2:"<<y2<<"x3:"<<x3<<"y3:"<<y3;
                     pair_bool = true; //说明成功匹配存储的库位
                     slotPointInfo.soltId = store_slotPointInfos[j].soltId;//添加库位ID
                     slotPointInfo.slotType = store_slotPointInfos[j].slotType;//添加库位类型
@@ -317,7 +365,7 @@ namespace jmc_auto
                 if (pair_bool==false)
                 {
                   ADEBUG << "Det Point slot can not pair！";
-                  slotPointInfo.soltId = "un_map_parking_"+ std::to_string(idcount);//添加库位ID
+                  slotPointInfo.soltId = "not_map_parking_"+ std::to_string(idcount);//添加库位ID
 
                   ADEBUG<<"slotPointInfo.soltId:"<<slotPointInfo.soltId<<"idcount:"<<idcount;
 
@@ -328,22 +376,31 @@ namespace jmc_auto
                 PERF_BLOCK_END("MapNotSlot");
               }
             }           
-            endTime4=clock();
-            ADEBUG<<"(Time4)The run time of storage slot is "<<(double)(endTime4-startTime4)/CLOCKS_PER_SEC<<" s.";
+            // endTime4=clock();
+            // ADEBUG<<"(Time4)The run time of storage slot is "<<(double)(endTime4-startTime4)/CLOCKS_PER_SEC<<" s.";
 
-            startTime5=clock();
-            //判断id是否在slotPointInfos内
-            for(int k=(slotPointInfos.size()-1);k>=0;k--)
+            // startTime5=clock();
+            //判断id是否在slotPointInfos内,如果在则直接
+            bool judge_sameid=false;
+            for(int k=0;k<slotPointInfos.size();k++)   
             {
               if (slotPointInfos[k].soltId==slotPointInfo.soltId)
               {
-                slotPointInfos.erase(slotPointInfos.begin()+k);//删除已有的id坐标
+                // slotPointInfos.erase(slotPointInfos.begin()+k);//删除已有的id坐标
+                slotPointInfos[k]=slotPointInfo;
+                judge_sameid=true;
+                break;
               }
             }
             //加进vector
-            slotPointInfos.push_back(slotPointInfo);
-            endTime5=clock();
-            ADEBUG<<"(Time5)The run time of delete slot is "<<(double)(endTime5-startTime5)/CLOCKS_PER_SEC<<" s.";
+            if (judge_sameid==false)
+            {
+              slotPointInfos.push_back(slotPointInfo);
+            }
+
+
+            // endTime5=clock();
+            // ADEBUG<<"(Time5)The run time of delete slot is "<<(double)(endTime5-startTime5)/CLOCKS_PER_SEC<<" s.";
 
           }
         }
@@ -355,9 +412,13 @@ namespace jmc_auto
         {
           slotPointInfos.erase(slotPointInfos.begin(),slotPointInfos.begin()+slotPointInfos.size()-slotNumId);
         }
+        if (store_slotPointInfos.size()>slotNumId)
+        {
+          store_slotPointInfos.erase(store_slotPointInfos.begin(),store_slotPointInfos.begin()+store_slotPointInfos.size()-slotNumId);
+        }
         
 
-        startTime6=clock();
+        // startTime6=clock();
         //SharedDataPtr<std::vector<jmc_auto::perception::ValidMapSlot>> valid_slots_ptr(new std::vector<jmc_auto::perception::ValidMapSlot>);
         //将slotPointInfos转成ValidMapSlot类的数据
         valid_slots.clear();
@@ -388,8 +449,8 @@ namespace jmc_auto
         
         // PublishValidSlot();
         PublishDataAndEvent(msg_timestamp, pub_objects);
-        endTime6=clock();
-        ADEBUG<<"(Time6)The run time of valid_slots is "<<(double)(endTime6-startTime6)/CLOCKS_PER_SEC<<" s.";
+        // endTime6=clock();
+        // ADEBUG<<"(Time6)The run time of valid_slots is "<<(double)(endTime6-startTime6)/CLOCKS_PER_SEC<<" s.";
 
         //cv::imshow("dst",dst);
         //cv::waitKey(0);
@@ -401,14 +462,15 @@ namespace jmc_auto
       PERF_BLOCK_END("OnAVMProcess End");
 
 
-
-	    /*if (dst.data != NULL){
+      /*
+	    if (dst.data != NULL){
         //show the image
         ADEBUG << "start_image_show!";
         cv::imshow("slot_detector", dst);
         // imshow之后必须有waitKey函数，否则显示窗内将一闪而过，不会驻留屏幕
         cv::waitKey(1);
         }*/
+        
         // cv::string out_path;
         // out_path = "pstest/result_vis_"+std::to_string(count)+".jpg";
         // cv::imwrite(out_path,dst);
