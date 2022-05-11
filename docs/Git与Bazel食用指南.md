@@ -62,7 +62,7 @@ remote: Please see https://github.blog/2020-12-15-token-authentication-requireme
   git clone https://<令牌>@github.com/JmcAuto/<仓库名>.git
   ```
 
-## Git仓库内操作步骤见[README.md](./README.md)
+## Git仓库内操作步骤见[README.md](../README.md)
 
 ## 主菜-Bazel编译方式介绍
 
