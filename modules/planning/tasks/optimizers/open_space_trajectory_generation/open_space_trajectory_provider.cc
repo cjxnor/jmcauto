@@ -458,7 +458,7 @@ bool OpenSpaceTrajectoryProvider::IsVehicleNearDestination(
     if(short_summon_distance_to_vehicle < config_.open_space_trajectory_provider_config()
                   .open_space_trajectory_optimizer_config()
                   .planner_open_space_config()
-                  .is_near_destination_threshold() && short_summon_distance_to_vehicle > 0.01 && vehicle_state.linear_velocity() < 0.01 && is_trajectory_truncated_)
+                  .is_near_destination_threshold() && vehicle_state.linear_velocity() < 0.01 && is_trajectory_truncated_)
     
     {
       ADEBUG << "short summon. vehicle reach end point.";
