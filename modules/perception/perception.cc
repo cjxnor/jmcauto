@@ -97,15 +97,15 @@ void Perception::RegistAllOnboardClass() {
   RegisterFactoryMotionService();
   RegisterFactoryUltrasonicObstacleSubnode();
 
-  if(FLAGS_is_map_slotcheck)
-  {
+  //if(FLAGS_is_map_slotcheck)
+  //{
     RegisterFactoryMapSlotDetProcessSubnode();
     RegisterFactoryMapSlotCheckProcessSubnode();
-  }else
-  {
+  //}else
+  //{
     RegisterFactorySlotDetProcessSubnode();
     RegisterFactorySlotCheckProcessSubnode();
-  }
+  //}
 
     
   
