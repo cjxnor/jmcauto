@@ -103,6 +103,7 @@ class Planning : public jmc_auto::common::JmcAutoApp {
 
   LocalView local_view_;
   double parking_position_ = -1;
+  bool parking_to_parking_status_ = false;  //false为泊出阶段   true为泊入阶段
 
   std::unique_ptr<PlanningBase> planning_base_;
 
