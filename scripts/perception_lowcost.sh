@@ -24,4 +24,4 @@ cd "${DIR}/.."
 source "${DIR}/jmc_auto_base.sh"
 # run function from jmc_auto_base.sh
 # run command_name module_name
-run perception --flagfile=/jmcauto/modules/perception/conf/perception_lowcost.conf "$@"
+run perception "$@" --flagfile=/jmcauto/modules/perception/conf/perception_lowcost.conf
