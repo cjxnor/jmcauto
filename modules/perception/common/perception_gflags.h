@@ -133,4 +133,6 @@ DECLARE_string(traffic_light_rectifier_config);
 DECLARE_string(traffic_light_reviser_config);
 DECLARE_string(traffic_light_subnode_config);
 
+DECLARE_bool(is_map_slotcheck);
+
 #endif  // MODULES_PERCEPTION_COMMON_PERCEPTION_GFLAGS_H_

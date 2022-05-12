@@ -32,6 +32,9 @@ bool RoundviewCameraSubnode::InitInternal() {
 
   AdapterManager::AddImageRoundviewCallback(&RoundviewCameraSubnode::ImgCallback,
                                         this);
+  AdapterManager::AddChassisCallback(&RoundviewCameraSubnode::ChassisCallback,
+                                       this);
+  //timer_ = AdapterManager::CreateTimer(ros::Duration(1.0 / 20.0), &RoundviewCameraSubnode::OnTimer, this);
   
   ADEBUG<< "ROUNDVIEW_CAMMERA INIT SUCC.";
   return true;
@@ -167,7 +170,7 @@ void RoundviewCameraSubnode::ImgCallback(const sensor_msgs::Image &message) {
   ADEBUG << "get " << "camera" << " to "
          << "world" << " trans: " << camera_to_world_;
 
-for (const auto &obj : objects){
+  for (const auto &obj : objects){
       Eigen::Vector2f mid_point;
       mid_point.x() = (obj->lower_right.x()+obj->upper_left.x())/2;
       mid_point.y() = obj->lower_right.y();
@@ -192,13 +195,39 @@ for (const auto &obj : objects){
       obj->center.y() = obj->center.y()+1.3;
       obj->center.z() = obj->height/2;  
     }
+    
+    else if(chassis_.gear_location() == 2){
+      ADEBUG<<"gear_position:R";
+      if (mid_point.x() > 1340 && mid_point.x() < 1540 && mid_point.y() > 540){
+      ADEBUG<<"INDEX:REAR";
+      avm_inst_->img2ground(mid_point,obj->center);
+      obj->center.y() = obj->center.x()/1000;
+      obj->center.x() = obj->center.z()/1000;
+      if(obj->type == ObjectType::CAR){
+      obj->length = 4.5;
+      obj->width = 1.5;
+      obj->height = 1.5;
+      }
+      if(obj->type == ObjectType::PEDESTRIAN){
+      obj->length = 0.5;
+      obj->width = 0.5;
+      obj->height = 1.7;
+      }
+      obj->direction = Eigen::Vector3f(0.0, -1.0, 0.0);
+      obj->theta = 1.5708;
+      obj->center.x() = obj->center.x();
+      obj->center.y() = obj->center.y() - (obj->length)/2 +1.3;
+      obj->center.z() = obj->height/2;  
+      }
+    }
+
     else{
       obj->center.x() = 0;
       obj->center.y() = 0;
-      obj->center.z() = 0;  
-    }
-
-}
+      obj->center.z() = 0;
+    }  
+  
+  }
     RemoveObj(objects);
 
     transformer_->SetExtrinsics(camera_to_world_);
@@ -244,6 +273,20 @@ for (const auto &obj : objects){
   PublishPerceptionPbObj(out_objs);
   count++;
 }
+
+void RoundviewCameraSubnode::ChassisCallback(
+    const jmc_auto::canbus::Chassis &message) {
+  chassis_ = message;
+}
+
+/*void RoundviewCameraSubnode::OnTimer(const ros::TimerEvent&) {
+      auto chassis_adapter = AdapterManager::GetChassis();  
+      if (chassis_adapter->Empty()){
+        AINFO<< "not chassis msg";
+        return;
+      }  
+      chassis_ = chassis_adapter->GetLatestObserved();  
+}*/
 
 void RoundviewCameraSubnode::RemoveObj(std::vector<std::shared_ptr<VisualObject>> &objects){
 

@@ -38,6 +38,8 @@
 
 #include "modules/perception/obstacle/camera/detector/yolo_camera_detector/jmc_avm.h"
 #include "modules/perception/obstacle/camera/detector/yolo_camera_detector/jmc_psdet.h"
+#include "modules/perception/slot_check/slot_shared_data.h"
+#include "modules/perception/onboard/subnode.h"
 
 #if 0
 #include <ros/ros.h>
@@ -51,6 +53,23 @@ namespace jmc_auto
 {
   namespace perception
   {
+
+    typedef struct slotPoint{
+        std::string soltId;
+        jmc_auto::perception::ValidMapSlot_slotype slotType;
+        Eigen::Vector3d p0; // left_up 
+        Eigen::Vector3d p1; // left_down
+        Eigen::Vector3d p2; // right_down
+        Eigen::Vector3d p3; // right_up
+    }tslotPoint;
+
+    typedef struct localizationTimeStamp{
+        double locTimeStamp;
+        Eigen::Vector3d locVehpose;
+        jmc_auto::common::Quaternion locQuaternion;
+    }tlocalizationTimeStamp;
+
+
     class SlotDetProcessSubnode : public Subnode
     {
     public:
@@ -72,11 +91,27 @@ namespace jmc_auto
       bool MessageToMat(const sensor_msgs::Image &msg, cv::Mat *img);
 
       void PublishValidSlot();
+      
+      void PublishDataAndEvent(const double timestamp,
+                          const SharedDataPtr<SlotObjects>& valid_slots_sharedData);
+
+      void MessageToSharedData(const std::vector<jmc_auto::perception::ValidMapSlot> &valid_slots,
+                                SharedDataPtr<SlotObjects> *slot_objects);
+      std::string device_id_ = "surroundview_camera";
+        // Shared Data
+      SlotSharedData *slot_share_data_;
+
+      //用来存储未匹配上地图库位id的库位信息
+      std::vector<jmc_auto::perception::tslotPoint> store_slotPointInfos;
+      int idcount = 0;
+      //用来存储车辆定位信息和时间戳
+      std::vector<jmc_auto::perception::tlocalizationTimeStamp> localizationTimeStampInfos;
 
       Eigen::Vector3d vehpose;
       jmc_auto::common::Quaternion quaternion;
       Eigen::Vector3d VehCoInvGeoCo(const jmc_auto::common::Quaternion &Quaternion, const Eigen::Vector3d &p, const Eigen::Vector3d &vehpose) 
       {
+      //四元数：w+xi+yj+zk,表示3D方向和旋转
       Eigen::Quaternion<double> quaternion(Quaternion.qw(),Quaternion.qx(), Quaternion.qy(), Quaternion.qz());
       //return quaternion.toRotationMatrix().inverse() * p + vehpose;
       return quaternion.toRotationMatrix() * p + vehpose;
@@ -90,7 +125,8 @@ namespace jmc_auto
       jmc_auto::hdmap::ParkingSpaceInfoConstPtr parking_spaces;
 
       std::vector<jmc_auto::perception::ValidMapSlot> valid_slots; 
-      jmc_auto::perception::ValidMapSlot slot;   
+      jmc_auto::perception::ValidMapSlot slot; 
+        
     };
 
     REGISTER_SUBNODE(SlotDetProcessSubnode);
