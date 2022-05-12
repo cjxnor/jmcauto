@@ -86,9 +86,12 @@ class OpenSpaceTrajectoryProvider : public TrajectoryOptimizer {
 
   void ReuseLastFrameDebug(const Frame* last_frame);
 
- private:
+  void DealWithShortSummon(DiscretizedTrajectory* const trajectory_data);
+ 
+private:
   bool thread_init_flag_ = false;
-
+  bool is_trajectory_truncated_ = false;
+  
   std::unique_ptr<OpenSpaceTrajectoryOptimizer>
       open_space_trajectory_optimizer_;
 
