@@ -107,15 +107,15 @@ class PureController : public Controller {
   void UpdateErrors(SimpleLateralDebug *debug);
 
 
-  void ComputeErrors(const double x, const double y, const double linear_v,const double angular_v,
-  const double linear_a,const double theta,const TrajectoryAnalyzer &trajectory_analyzer,SimpleLateralDebug *debug);
+  void ComputeErrors(const double x, const double y, const double theta,
+                            const TrajectoryAnalyzer &trajectory_analyzer,
+                            SimpleLateralDebug *debug);
   bool LoadControlConf(const ControlConf *control_conf);
   void ProcessLogs(const SimpleLateralDebug *debug,
                    const canbus::Chassis *chassis);
 
   void CloseLogFile();
   void ComputeSteeringAngle(double & steering_angle_);
-  void GetSRemain(SimpleLateralDebug *debug);
   // vehicle parameter
   const ControlConf *control_conf_ = nullptr;
   common::VehicleParam vehicle_param_;

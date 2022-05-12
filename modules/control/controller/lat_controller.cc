@@ -535,7 +535,6 @@ Status LatController::ComputeControlCommand(
         ADEBUG << "steering_angle_feedback " << steering_angle_feedback ;
         steering_angle_feedforward = ComputeFeedForward(debug);
         steering_angle = steering_angle_feedback + steering_angle_feedforward ;
-       // steering_angle = steering_angle_feedback;
         ComputeSteeringAngle(steering_angle) ;
         //cmd->set_steering_angle(steering_angle) ;
 
@@ -713,8 +712,7 @@ double LatController::ComputeFeedForward(SimpleLateralDebug *debug) {
     ref_curvature = last_kappa + kappa_diff ;
     last_kappa = ref_curvature ;
     ADEBUG <<"kappa limited" << ref_curvature ;
-   // steer_angle_feedforwardterm =wheelbase_ * ref_curvature * rad_to_deg * steer_transmission_ratio_ ;
-    steer_angle_feedforwardterm =-(0.95* debug->heading_error()) * rad_to_deg * steer_transmission_ratio_ ;
+    steer_angle_feedforwardterm =wheelbase_ * ref_curvature * rad_to_deg * steer_transmission_ratio_ ;
     //(wheelbase_ * ref_curvature + kv * v * v * ref_curvature -
     //     matrix_k_(0, 2) *
     //         (lr_ * ref_curvature -

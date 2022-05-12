@@ -23,16 +23,16 @@ pure_conf{
 }
 pid_stantly_conf{
   ts:0.01
-  lookahead:3
+  lookahead: 2
   lookback: 3
   kp: 0.45
   ksoft: 5
   lateral_pid_conf{
-    integrator_enable: true
+    integrator_enable: false
     integrator_saturation_level: 0.3
-    kp: 420
-    ki: 10
-    kd: 30
+    kp: 300
+    ki: 0.0
+    kd: 0.0
   }
 }
 lat_controller_conf {

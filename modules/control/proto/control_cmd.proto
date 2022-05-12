@@ -128,7 +128,7 @@ message SimpleLateralDebug {
   // second time derivative of lateral error rate, in m/s^3
  // optional double lateral_jerk = 21;
   optional double ref_heading_rate = 22;
-  optional double heading_rate = 23;//可用于轮胎侧偏刚度辨识
+  optional double heading_rate = 23;
 
   // heading_acceleration, as known as yaw acceleration, is the time derivative
   // of heading rate,  in rad/s^2
@@ -169,14 +169,9 @@ message SimpleLateralDebug {
   // pure controller
   optional double alpha = 49 ;//-------车辆当前点（后轴中心坐标）和预瞄点的连线的航向角与车辆航向角的差值，用于纯跟踪算法计算前轮转角
   optional double v_pre_point_distance = 50 ;//-------车辆当前点（后轴中心坐标）与预瞄点的连线距离，用于纯跟踪算法计算前轮转角
-  optional double vx = 51 ;//纵向速度,用于轮胎侧偏刚度辨识
-  optional double vy = 52 ;//侧向速度,用于轮胎侧偏刚度辨识
-  optional double ay = 53 ;//侧向加速度,用于轮胎侧偏刚度辨识
-  optional double s_remain = 54;
-  optional double current_s = 55;
 }
 
-message SimpleMPCDebug {                                                                                                
+message SimpleMPCDebug {                                                                                                //1
   optional double lateral_error = 1;
   optional double ref_heading = 2;
   optional double heading = 3;
@@ -221,9 +216,6 @@ message SimpleMPCDebug {
   optional double x_error = 42 ;//-------世界坐标系，x误差
   optional double y_error = 43 ;//-------世界坐标系，y误差
   optional double vehicle_acceleration = 44;
-  optional double dx = 45 ;//-------世界坐标系，预瞄点与当前点的误差
-  optional double dy = 46 ;//-------世界坐标系，
-  optional double passed_distance_by_esp = 47;
 }
 
 

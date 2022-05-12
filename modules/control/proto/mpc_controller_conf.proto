@@ -32,7 +32,4 @@ message MPCControllerConf {
   optional jmc_auto.control.GainScheduler feedforwardterm_gain_scheduler = 21;
   optional calibrationtable.ControlCalibrationTable calibration_table = 22;
   repeated double reverse_matrix_q = 23 ;
-  optional int32 parking_preview_window = 24 ;//--------------泊车预瞄窗口
-  optional int32 summon_preview_window = 25;//---------------召唤预瞄窗口
-  optional int32 driving_preview_window = 26 ;//--------------行车预瞄窗口
 }
