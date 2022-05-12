@@ -289,18 +289,40 @@ Status LonController::ComputeControlCommand(
       debug -> set_path_remain(0.69);
       previous_stop_distance = 0.691;
     }
-*/    
+*/
+    if(std::abs(debug -> path_remain()) > 10)
+    {
+      if(debug -> path_remain() < 0)
+      {
+        debug -> set_path_remain(-10);
+      }
+      else
+      {
+        debug -> set_path_remain(10);
+      }
+    }
+
+    if( !trajectory_message_ -> decision().main_decision().has_parking() 
+  && !trajectory_message_ -> decision().main_decision().has_summon() && std::abs(debug -> path_remain()) < 8)
+    {
+      speed_cmd = 0.8;
+    }
+
+    if(std::abs(debug -> path_remain()) < 3)
+    {
+      speed_cmd = 0.3;
+    }
 
     if ( std::fabs(debug -> path_remain()) < 0.6)
     {
       ADEBUG << "enter the 60cm mode";
       ADEBUG << "driving mode, esp passed distance is:" << debug -> passed_distance_by_esp();
-      speed_cmd = 0.3;
+      speed_cmd = 0.15;
 
       if(trajectory_message_ -> decision().main_decision().has_parking() || trajectory_message_ -> decision().main_decision().has_summon())
       {
         ADEBUG << "enter the parking mode";
-        speed_cmd = 0.2;
+        speed_cmd = 0.15;
       }
 /*      else if(trajectory_message_ -> decision().main_decision().has_summon())
       {
@@ -393,7 +415,7 @@ Status LonController::ComputeControlCommand(
 
   if (!debug->is_full_stop())
   {
-    speed_cmd = common::math::Clamp(speed_cmd,0.20,2.5);
+    speed_cmd = common::math::Clamp(speed_cmd,0.15,2.5);
   }
  /* if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE && (!debug->is_full_stop())) {
     if(chassis->speed_mps() == 0)

@@ -36,6 +36,7 @@
 #include "modules/control/common/interpolation_2d.h"
 #include "modules/control/common/trajectory_analyzer.h"
 #include "modules/control/controller/controller.h"
+#include "modules/control/common/pid_controller.h"
 
 /**
  * @namespace jmc_auto::control
@@ -105,6 +106,8 @@ class MPCController : public Controller {
 
   void UpdateState(SimpleMPCDebug *debug);
 
+  void GetPassedDistanceByEsp(SimpleMPCDebug *debug, const canbus::Chassis *chassis);
+
   void UpdateMatrix(SimpleMPCDebug *debug);
 
   void FeedforwardUpdate(SimpleMPCDebug *debug);
@@ -133,8 +136,7 @@ class MPCController : public Controller {
 
   double Wheel2SteerToSteerAngle(const double wheel_angle);
 
-  // vehicle parameter
-  common::VehicleParam vehicle_param_;
+
   const ControlConf *control_conf_ = nullptr;
 
   // a proxy to analyze the planning trajectory
@@ -251,7 +253,23 @@ class MPCController : public Controller {
   // MeanFilter lateral_error_filter;
   common::MeanFilter heading_error_filter_;
   double minimum_speed_protection_ = 0.1;
-  
+
+  double previous_stop_distance = 0.0 ;
+  double previous_esp_wheelPulse_fl = 0.0;
+  double previous_esp_wheelPulse_fr = 0.0;
+  double previous_esp_wheelPulse_rl = 0.0;
+  double previous_esp_wheelPulse_rr = 0.0;
+  double speed_controller_input_limit = 0.0;
+
+//  int esp_pulse_num = 0;
+//  int flag_distance = 0;
+//  bool previous_mode = false;
+  double total_passed_distance_by_esp = 0.0;
+  canbus::Chassis::GearPosition previous_gear;
+    // vehicle parameter
+  common::VehicleParam vehicle_param_;
+
+  PIDController speed_pid_controller_;
 };
 
 }  // namespace control

@@ -216,6 +216,7 @@ message SimpleMPCDebug {                                                        
   optional double x_error = 42 ;//-------世界坐标系，x误差
   optional double y_error = 43 ;//-------世界坐标系，y误差
   optional double vehicle_acceleration = 44;
+  optional double passed_distance_by_esp = 45;
 }
 
 
