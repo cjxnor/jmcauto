@@ -182,8 +182,8 @@ namespace perception {
     float slot_threld{0.15};
     float slot_width_v{2500.0};
     float slot_width_h{5000.0};
-    float slot_depth_v{5300.0};
-    float slot_depth_h{5300.0};
+    float slot_depth_v{5500.0};
+    float slot_depth_h{2500.0};
   };
 
 }  // namespace perception
