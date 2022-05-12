@@ -13,5 +13,6 @@ lane 1039:
 防止进入领导停车场
 删除 lane 1000 1045 1025 1004
 防止出车棚门，删除 lane 969 967
-V1.2
 防止u型弯过不去，修改708的中心线
+v1.2 
+在广场将添加斜方停车位 58_ParkingSpace  57_ParkingSpace,水平停车位 60_ParkingSpace 59_ParkingSpace 56_ParkingSpace

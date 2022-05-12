@@ -78,7 +78,8 @@ docs/doxygen
 
 # Map data files
 modules/map/data/*
-modules/mao/*
+modules/dreamview/frontend/dist/assets/map_data
+
 # python proto
 py_proto
 
