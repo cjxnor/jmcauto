@@ -249,7 +249,7 @@ function decide_task_dir() {
 function is_stopped_customized_path() {
   MODULE_PATH=$1
   MODULE=$2
-  NUM_PROCESSES="$(pgrep -c -f "modules/${MODULE_PATH}/${MODULE}")"
+  NUM_PROCESSES="$(pgrep -u $DOCKER_USER_ID -c -f "modules/${MODULE_PATH}/${MODULE}")"
   if [ "${NUM_PROCESSES}" -eq 0 ]; then
     return 1
   else
@@ -366,7 +366,7 @@ function stop_customized_path() {
   MODULE_PATH=$1
   MODULE=$2
 
-  pkill -SIGKILL -f "modules/${MODULE_PATH}/${MODULE}"
+  pkill -u $DOCKER_USER_ID -SIGKILL -f "modules/${MODULE_PATH}/${MODULE}"
   if [ $? -eq 0 ]; then
     echo "Successfully stopped module ${MODULE}."
   else
