@@ -44,4 +44,4 @@ Release Note PC-1.1.511
 
 ## 车辆上下电操作步骤
 
-见[上下电操作步骤](docs/AVP-PC上下电操作步骤.docx)
+见[上下电操作步骤](./docs/AVP-PC上下电操作步骤.docx)
