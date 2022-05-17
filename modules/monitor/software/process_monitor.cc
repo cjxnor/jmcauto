@@ -16,6 +16,7 @@
 
 #include "modules/monitor/software/process_monitor.h"
 
+#include <sys/io.h>
 #include "gflags/gflags.h"
 #include "modules/common/log.h"
 #include "modules/common/util/file.h"
@@ -54,11 +55,15 @@ void ProcessMonitor::RunOnce(const double current_time) {
   std::map<std::string, std::string> running_processes;
   const auto procs = common::util::ListSubPaths("/proc");
   for (const auto &proc : procs) {
-    // Get process command string.
-    std::string cmd_string;
-    const auto cmd_file = common::util::StrCat("/proc/", proc, "/cmdline");
-    if (common::util::GetContent(cmd_file, &cmd_string)) {
-      running_processes.emplace(proc, cmd_string);
+    // Judge if user's process
+    const auto gid_file = common::util::StrCat("/proc/", proc, "/gid_map");
+    if (0 == access(gid_file.data(), W_OK)) {
+      // Get process command string.
+      std::string cmd_string;
+      const auto cmd_file = common::util::StrCat("/proc/", proc, "/cmdline");
+      if (common::util::GetContent(cmd_file, &cmd_string)) {
+        running_processes.emplace(proc, cmd_string);
+      }
     }
   }
 
