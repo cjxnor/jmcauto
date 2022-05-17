@@ -303,7 +303,7 @@ Status LatController::ComputeControlCommand(
     double steering_angle_feedback = 0.0 ;
     double steering_angle_feedforward = 0.0 ;
     matrix_r_(0,0) = 1.0 ;
-    if (planning_published_trajectory->decision().main_decision().has_parking())
+    if (debug->is_parking_mode())
     {
       preview_window_ = control_conf_->lat_controller_conf().parking_preview_window() ;
     }else if(debug->is_summon_mode())
@@ -318,8 +318,7 @@ Status LatController::ComputeControlCommand(
     {
         ADEBUG << "Parking mode" ;
         matrix_r_(0,0) = 0.1 ;
-        double feedforward_coeff = 1.0;
-        //Q矩阵
+        double feedforward_coeff = 0;
           //读取参数
         if(vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE)
         {
