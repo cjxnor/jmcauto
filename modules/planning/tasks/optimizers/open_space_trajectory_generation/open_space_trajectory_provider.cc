@@ -296,7 +296,7 @@ Status OpenSpaceTrajectoryProvider::Process() {
         ADEBUG << "SUCCEED";
       }else if((frame_->local_view().pad_msg->appmode() == control::SUMMON_INPARKING) && (vehicle_state.linear_velocity() < 0.01))
       {
-        frame_->set_parking_status(planning::SHORT_SUMMON_SUCCEED);
+        frame_->set_parking_status(planning::SUCCEED);
         ADEBUG << "short summon. SUCCEED";
       }else{}
       return Status(ErrorCode::OK, "Vehicle is near to destination");

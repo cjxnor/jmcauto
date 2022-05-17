@@ -39,7 +39,7 @@ message TaskStats {
     SUCCEED = 1;
     FAILED = 2;
     NO_ACTIVATION = 3;
-    SHORT_SUMMON_SUCCEED = 4;
+    //SHORT_SUMMON_SUCCEED = 4;
 }
 
 message LatencyStats {

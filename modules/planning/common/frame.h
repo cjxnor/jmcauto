@@ -190,7 +190,7 @@ class Frame {
 
   const ParkingStatus parking_status() const { return parking_status_; }
 
-  void set_parking_status(ParkingStatus type){ADEBUG << "short summon. set parking status : " << type; parking_status_ = type; }
+  void set_parking_status(ParkingStatus type){ parking_status_ = type; }
 
 //  const bool parking_start_collision() const { return parking_start_collision_; }
 
