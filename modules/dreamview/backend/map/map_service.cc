@@ -502,7 +502,7 @@ bool MapService::ConstructLaneWayPoint(
   auto *pose = laneWayPoint->mutable_pose();
   if (flag_appmode == 1){
       s = s + 10;
-      if(s >= lane -> total_length()){
+      if(s >= lane -> total_length() && lane->lane().successor_id_size() != 0){
         auto next_lane_id = lane -> lane().successor_id(0);
         auto next_lane = HDMap()->GetLaneById(next_lane_id);
         summon_point = next_lane->GetSmoothPoint(5);

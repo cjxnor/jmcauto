@@ -1880,7 +1880,17 @@ bool OpenSpaceRoiDecider::GetParkingSpot(Frame *const frame,
     right_down.set_y(frame->local_view().pad_msg->parkingspace_info().point_right_down().y());
     right_top.set_x(frame->local_view().pad_msg->parkingspace_info().point_right_up().x());
     right_top.set_y(frame->local_view().pad_msg->parkingspace_info().point_right_up().y());
-//  }else{
+    ADEBUG << "Slot_det_parking";
+    ADEBUG << "target_parking_spot_id_:",target_parking_spot_id_;
+    ADEBUG << std::setprecision(10)<<"LEFT top X:" << left_top.x();
+    ADEBUG << std::setprecision(10)<<"LEFT top Y:" << left_top.y();
+    ADEBUG << std::setprecision(10)<<"LEFT down X:" << left_down.x();
+    ADEBUG << std::setprecision(10)<<"LEFT down Y:" << left_down.y();
+    ADEBUG << std::setprecision(10)<<"RIGHT down X:" << right_down.x();
+    ADEBUG << std::setprecision(10)<<"RIGHT down Y:" << right_down.y();
+    ADEBUG << std::setprecision(10)<<"RIGHT top X:" << right_top.x();
+    ADEBUG << std::setprecision(10)<<"RIGHT top Y:" << right_top.y();
+    //  }else{
 //    for(auto slot : frame->local_view().valid_slots->slotsum()){
 //      if(target_parking_spot_id_ == slot.id_v().id()){
 //        left_top.set_x(slot.polygon_v().point(0).x());

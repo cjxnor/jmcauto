@@ -64,6 +64,8 @@ class RoundviewCameraSubnode : public Subnode {
   bool InitModules();
 
   void ImgCallback(const sensor_msgs::Image& message);
+  void ChassisCallback(const jmc_auto::canbus::Chassis& message);
+  //void OnTimer(const ros::TimerEvent&);
   
   bool MessageToMat(const sensor_msgs::Image& msg, cv::Mat* img);
   bool MatToMessage(const cv::Mat& img, sensor_msgs::Image *msg);
@@ -99,11 +101,14 @@ class RoundviewCameraSubnode : public Subnode {
 
   // Dynamic calibration based on objects
   Eigen::Matrix4d camera_to_car_adj_;
-  
   Eigen::Matrix4d car_to_world_;
   Eigen::Matrix4d camera_to_world_;
   Eigen::Matrix4d camera_to_world_adj_;
   int count = 0;//add count number
+
+  //chassis info
+  ros::Timer timer_;
+  jmc_auto::canbus::Chassis chassis_;
 
   // Modules
   std::unique_ptr<BaseCameraDetector> detector_;

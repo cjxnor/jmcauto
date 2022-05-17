@@ -206,3 +206,5 @@ DEFINE_string(traffic_light_subnode_config,
               "modules/perception/model/traffic_light/"
               "subnode_config.pb.txt",
               "traffic light subnode config filename.");
+
+DEFINE_bool(is_map_slotcheck,true,"True is using map slot check");

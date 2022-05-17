@@ -55,7 +55,7 @@ bool IsDifferentRouting(const RoutingResponse& first,
 bool IsDifferentPadMessage(const PadMessage& first,
                         const PadMessage& second) {
   if (first.has_header() && second.has_header()) {
-    return first.header().sequence_num() != second.header().sequence_num();
+    return (first.header().sequence_num() != second.header().sequence_num());
   }
   return true;
 }
