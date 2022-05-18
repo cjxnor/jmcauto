@@ -308,6 +308,10 @@ class OpenSpaceInfo {
 
   void set_time_latency(double time_latency) { time_latency_ = time_latency; }
 
+  bool need_truncate() const { return need_truncate_flag_; }
+
+  void set_need_truncate(const bool flag) { need_truncate_flag_ = flag; }
+
  private:
   std::string target_parking_spot_id_;
 
@@ -386,6 +390,8 @@ class OpenSpaceInfo {
   jmc_auto::planning_internal::Debug debug_instance_;
 
   double time_latency_ = 0.0;
+
+  bool need_truncate_flag_ = false;
 };
 
 }  // namespace planning

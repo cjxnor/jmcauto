@@ -103,6 +103,8 @@ Status OpenSpaceRoiDecider::Process(Frame *frame) {
 
     CheckParkingType(frame, spot_vertices);
 
+    CheckNeedTruncate(frame);
+    
     SetParkingSpotEndPose(frame, spot_vertices);
 
     if (!GetParkingBoundary(frame, spot_vertices, nearby_path, &roi_boundary)) {
@@ -198,6 +200,73 @@ void OpenSpaceRoiDecider::CheckParkingType(Frame *const frame, const std::array<
     }
 }
 
+void OpenSpaceRoiDecider::CheckNeedTruncate(Frame *const frame){
+    if(frame->local_view().pad_msg->appmode() != control::SUMMON_INPARKING){
+      return;
+    }
+
+    jmc_auto::common::math::Vec2d summon_point;
+    auto end_x_enu = frame->local_view().pad_msg->point().end().x();
+    auto end_y_enu = frame->local_view().pad_msg->point().end().y();
+    summon_point.set_x(end_x_enu);
+    summon_point.set_y(end_y_enu);
+
+    const auto &origin_point = frame->open_space_info().origin_point();
+    const auto &origin_heading = frame->open_space_info().origin_heading();
+
+    summon_point -= origin_point;
+    summon_point.SelfRotate(-origin_heading);
+
+    jmc_auto::common::PointENU start_point;
+    start_point.set_x(frame->local_view().pad_msg->parkingspace_info().point_left_up().x());
+    start_point.set_y(frame->local_view().pad_msg->parkingspace_info().point_left_up().y());
+
+    double s = 0.0;
+    double l = 0.0;
+    LaneInfoConstPtr nearest_lane;
+    int status = hdmap_->GetNearestLane(start_point, &nearest_lane, &s, &l);
+    if(status != 0){
+      ADEBUG << "short summon. failed to find nearest lane.";
+      return;
+    }
+
+    jmc_auto::common::math::Box2d judge_box;
+    
+    if(parking_type_ == HORIZONTAL){
+    
+      auto box_width = nearest_lane->GetWidth(s);
+      judge_box = jmc_auto::common::math::Box2d::CreateAABox({0.0, -0.3}, {-box_width, 5.0});
+    
+    }else if((parking_type_ == VERTICAL) || ( parking_type_ == OBLIQUE)){
+      
+      if(summon_direction_ == RIGHT_SUMMON){
+
+        auto box_width = nearest_lane->GetWidth(s);
+        judge_box = jmc_auto::common::math::Box2d::CreateAABox({0.0, 0.0}, {10.0, box_width});
+      
+      }else if(summon_direction_ == LEFT_SUMMON){
+      
+        auto box_width = nearest_lane->GetRoadWidth(s);
+        judge_box = jmc_auto::common::math::Box2d::CreateAABox({2.7, 0.0}, {-10.0, box_width});
+      
+      }else{
+        ADEBUG << "short summon. unknown summon direction.";
+        return;
+      }
+    
+    }else{
+      ADEBUG << "short summon. unknown parking type.";
+      return;
+    }
+
+    auto is_point_in = judge_box.IsPointIn(summon_point);
+    ADEBUG << "short summon. parking type : " << parking_type_ << " summon direction : " << summon_direction_ << " is point in : " << is_point_in;
+
+    if(is_point_in){
+      frame->mutable_open_space_info()->set_need_truncate(true);
+    }
+
+}
 
 void OpenSpaceRoiDecider::SummonDirection(Frame *const frame, const std::array<common::math::Vec2d, 4> &vertices){
     auto left_top = vertices[0];

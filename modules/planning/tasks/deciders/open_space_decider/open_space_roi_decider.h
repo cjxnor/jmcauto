@@ -92,6 +92,8 @@ class OpenSpaceRoiDecider : public Decider {
   void SummonDirection(Frame *const frame, const std::array<common::math::Vec2d, 4> &vertices);
 //NEW ADD  HORIZONTAL PARKING
   void CheckParkingType(Frame *const frame, const std::array<common::math::Vec2d, 4> &vertices);
+  //NEW ADD CHECK NEED TRUNCATE
+  void CheckNeedTruncate(Frame *const frame);
 
   // @brief Get road boundaries of both sides
   void GetRoadBoundary(

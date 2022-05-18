@@ -716,6 +716,9 @@ void OpenSpaceTrajectoryProvider::DealWithShortSummon(DiscretizedTrajectory* con
     ADEBUG << "vehicle not in SUMMON_INPARKING.";
     return;
   }
+  if(!frame_->open_space_info().need_truncate()){
+    return;
+  }
 
   auto vehicle_x = frame_->vehicle_state().x();
   auto vehicle_y = frame_->vehicle_state().y();
