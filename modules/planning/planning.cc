@@ -331,14 +331,19 @@ void Planning::CheckParkingSpace(){
   }
   else if(pad_msg_.appmode() == control::PARKING_NOID && valid_slots_.slotsum_size() > 0){
 //    bool update_parking = true;
+   ADEBUG << "parkingnoid slotsum num : " << valid_slots_.slotsum_size();
+   int count = 0;
    for(auto slot : valid_slots_.slotsum()){
 //     std::string parking_id = slot.id_v().id();
+     ADEBUG << "parkingnoid slotsum id : " << slot.id_v().id << " count : " << count;
      if(std::abs(parking_position_ - slot.polygon_v().point(0).x()) < 1){
        double distance = ((slot.polygon_v().point(0).x() - localization_.pose().position().x())*(slot.polygon_v().point(0).x() - localization_.pose().position().x()))
                        + ((slot.polygon_v().point(0).y() - localization_.pose().position().y())*(slot.polygon_v().point(0).y() - localization_.pose().position().y()));
-       ADEBUG << "PARKINGNOID Distance:" << distance;
+       ADEBUG << "parkingnoid target distance : " << distance;
+       ADEBUG << "parkingnoid target id : " << slot.id_v().id();
        if(distance > 60){
          parking_position_ = -1;
+         ADEBUG << "parkingnoid target too far, resume.";
          break;
        }
       //  update_parking = false;
@@ -359,6 +364,7 @@ void Planning::CheckParkingSpace(){
       // local_view_.pad_msg->mutable_parkingspace_info()->set_allocated_point_right_up(slot.polygon_v().point(3));
        break;
      }
+     ++count;
    }
 //    for(auto slot : valid_slots_.slotsum()){
     //  std::string parking_id = slot.id_v().id();
@@ -380,12 +386,12 @@ void Planning::CheckParkingSpace(){
 //    }
     if(parking_position_ < 0){
       auto size = valid_slots_.slotsum_size();
-      ADEBUG << "parking_space nums:" << size;
+      ADEBUG << "parkingnoid init valid slots num : " << size;
       auto Slot = valid_slots_.slotsum(0);
       double distance = ((Slot.polygon_v().point(0).x() - localization_.pose().position().x())*(Slot.polygon_v().point(0).x() - localization_.pose().position().x()))
                         + ((Slot.polygon_v().point(0).y() - localization_.pose().position().y())*(Slot.polygon_v().point(0).y() - localization_.pose().position().y()));
-      ADEBUG << "PARKING Distance:" << distance;
-      ADEBUG << "Id: " << Slot.id_v().id();
+      ADEBUG << "parkingnoid init distance : " << distance;
+      ADEBUG << "parkingnoid inti candidate id : " << Slot.id_v().id();
       if(distance <= 60){
         //滤除弯道车位
        // const hdmap::HDMap* hdmap = hdmap::HDMapUtil::BaseMapPtr();
@@ -408,7 +414,7 @@ void Planning::CheckParkingSpace(){
        //   local_view_.parkingspace_id = "";
        //   return;
        // }
-        ADEBUG << "NOID Parking Id: " << Slot.id_v().id();
+        ADEBUG << "parkingnoid init target id : " << Slot.id_v().id();
         local_view_.parkingspace_id = Slot.id_v().id();
         parking_position_ = Slot.polygon_v().point(0).x();
        local_view_.pad_msg->mutable_parkingspace_info()->mutable_point_left_up()->set_x(Slot.polygon_v().point(0).x());
