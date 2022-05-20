@@ -179,9 +179,10 @@ void Planning::RoutingCallback(const routing::RoutingResponse &routing){
 }
 
 void Planning::PadCallback(const control::PadMessage &pad_msg){
+  ADEBUG << "parkingnoid pad msg debug : " << pad_msg.DebugString();
   if(pad_msg.has_point()){
    pad_msg_.CopyFrom(pad_msg);
-   ADEBUG << "receive summon";
+   ADEBUG << "parkingnoid pad msg has point.";
    parking_position_ = -1;
    parking_to_parking_status_ = false;
   }
@@ -251,7 +252,7 @@ void Planning::OnTimer(const ros::TimerEvent&) {
   if (!valid_slot_adapter->Empty()){
     valid_slots_ = valid_slot_adapter->GetLatestObserved();
     local_view_.valid_slots = std::make_shared<perception::MulvalidSlot>(valid_slots_);
-    ADEBUG << "SLOTS HAS";
+    ADEBUG << "parkingnoid SLOTS HAS num : " << valid_slots_.slotsum_size();
   }
   
   {
@@ -335,7 +336,7 @@ void Planning::CheckParkingSpace(){
    int count = 0;
    for(auto slot : valid_slots_.slotsum()){
 //     std::string parking_id = slot.id_v().id();
-     ADEBUG << "parkingnoid slotsum id : " << slot.id_v().id << " count : " << count;
+     ADEBUG << "parkingnoid slotsum id : " << slot.id_v().id() << " count : " << count;
      if(std::abs(parking_position_ - slot.polygon_v().point(0).x()) < 1){
        double distance = ((slot.polygon_v().point(0).x() - localization_.pose().position().x())*(slot.polygon_v().point(0).x() - localization_.pose().position().x()))
                        + ((slot.polygon_v().point(0).y() - localization_.pose().position().y())*(slot.polygon_v().point(0).y() - localization_.pose().position().y()));
@@ -391,7 +392,7 @@ void Planning::CheckParkingSpace(){
       double distance = ((Slot.polygon_v().point(0).x() - localization_.pose().position().x())*(Slot.polygon_v().point(0).x() - localization_.pose().position().x()))
                         + ((Slot.polygon_v().point(0).y() - localization_.pose().position().y())*(Slot.polygon_v().point(0).y() - localization_.pose().position().y()));
       ADEBUG << "parkingnoid init distance : " << distance;
-      ADEBUG << "parkingnoid inti candidate id : " << Slot.id_v().id();
+      ADEBUG << "parkingnoid init candidate id : " << Slot.id_v().id();
       if(distance <= 60){
         //滤除弯道车位
        // const hdmap::HDMap* hdmap = hdmap::HDMapUtil::BaseMapPtr();
@@ -457,6 +458,7 @@ void Planning::CheckParkingSpace(){
     }
   }
   else{
+    ADEBUG << "parkingnoid : else appmode. clear parkingspace id.";
     local_view_.parkingspace_id = "";
     //parking_position_ = -1;
   //  NOID_parking_id_ = false;
