@@ -314,6 +314,7 @@ int Destination::MakeParkingDecisions(Frame* frame,
 
   if(frame->local_view().pad_msg->appmode() == control::SUMMON_INPARKING){
     frame->set_parking_destination(true);
+    ADEBUG << "20220523 destination true.";
     return 0;
   }
 
@@ -349,6 +350,7 @@ int Destination::MakeParkingDecisions(Frame* frame,
     if(CheckADCStop(*frame) && CheckParkingValid(frame, reference_line_info)){
       //is_near_parking_ = true;
       frame->set_parking_destination(true);
+      ADEBUG << "20220523 destination true.";
     }else{
       frame->set_parking_destination(false);
     }
@@ -356,6 +358,7 @@ int Destination::MakeParkingDecisions(Frame* frame,
   }else{
       frame->set_second_parking(previous_frame->second_parking());
       frame->set_parking_destination(true);
+      ADEBUG << "20220523 destination true.";
       frame->set_borrow_parking(previous_frame->borrow_parking());
   }
   return 0;

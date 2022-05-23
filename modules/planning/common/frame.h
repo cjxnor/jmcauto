@@ -178,7 +178,7 @@ class Frame {
 
   const bool parking_out() const { return parking_out_; }
 
-  void set_parking_out(bool type){ parking_out_ = type; }
+  void set_parking_out(bool type){ ADEBUG << "20220523 parking out : " << type; parking_out_ = type; }
 
   const bool rerouting_status() const { return rerouting_status_; }
 

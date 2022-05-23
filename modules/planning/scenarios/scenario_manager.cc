@@ -873,7 +873,7 @@ void ScenarioManager::ScenarioDispatch(const common::TrajectoryPoint& ego_point,
   //   scenario_type = SelectValetParkingScenario(frame);
   // }
 
-  ADEBUG << "short summon: select scenario: "
+  ADEBUG << "20220523 select scenario: "
          << ScenarioConfig::ScenarioType_Name(scenario_type);
 
   // update PlanningContext
