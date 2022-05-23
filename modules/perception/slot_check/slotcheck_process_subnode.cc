@@ -222,7 +222,7 @@ namespace jmc_auto
         ADEBUG << "OBS_APPEAR";
         Eigen::Vector3d point_a_estimate_rfu = PointAPositionEstimate(m1_rrs_distance, true); //获取A点估算坐标，车辆坐标系
         Eigen::Vector3d point_a_estimate_enu = CoordinateTrans(quaternion, point_a_estimate_rfu, vehicle_pose); //将A点坐标由车辆坐标系转到大地坐标系
-        if(CalculateaAbDistance(point_a_estimate_enu, m1_pointB_enu_) >= 6.8)   //计算AB点的距离，并判断是否大于3米
+        if(CalculateaAbDistance(point_a_estimate_enu, m1_pointB_enu_) >= 6.8)   //计算AB点的距离，并判断是否大于2.6米
         {
           jmc_auto::common::PointENU search_point_enu;
           search_point_enu.set_x(point_a_estimate_enu[0]);
@@ -269,12 +269,35 @@ namespace jmc_auto
       {
         Eigen::Vector3d m1_pointA_rfu(m1_b_x_rfu_, m1_b_y_rfu_, 0); //cjx20211123 m1_b_x_rfu_ = 1.0; m1_b_y_rfu_ = -0.5;
         Eigen::Vector3d m1_pointA_enu = CoordinateTrans(quaternion, m1_pointA_rfu, vehicle_pose);   //将A点转化到大地坐标系中
-        if(CalculateaAbDistance(m1_pointA_enu, m1_pointB_enu_) >= 9.0)  //AB距离大于3米，则设AB距离等于3米
+        if(CalculateaAbDistance(m1_pointA_enu, m1_pointB_enu_) >= 9 && CalculateaAbDistance(m1_pointA_enu, m1_pointB_enu_) < 38.44)  //AB距离大于3米,且小于6.16米，则设AB距离等于3米
         {
-//          Eigen::Vector3d m1_pointB_rfu(m1_b_x_rfu_, m1_b_y_rfu_ - 3.0, 0);  //B点在车辆坐标系下的坐标
-//          Eigen::Vector3d m1_pointC_rfu(m1_b_x_rfu_ + 5.5, m1_b_y_rfu_ - 3.0, 0);  //B点在车辆坐标系下的坐标
-//          m1_pointB_enu_ = CoordinateTrans(quaternion, m1_pointB_rfu, vehicle_pose);   //更新B点在大地坐标系中的坐标
-//          m1_pointC_enu_ = CoordinateTrans(quaternion, m1_pointC_rfu, vehicle_pose);   //更新C点在大地坐标系中的坐标
+          // Eigen::Vector3d m1_pointB_rfu(m1_b_x_rfu_, m1_b_y_rfu_ - 3.0, 0);  //B点在车辆坐标系下的坐标
+          // Eigen::Vector3d m1_pointC_rfu(m1_b_x_rfu_ + 5.5, m1_b_y_rfu_ - 3.0, 0);  //B点在车辆坐标系下的坐标
+          // m1_pointB_enu_ = CoordinateTrans(quaternion, m1_pointB_rfu, vehicle_pose);   //更新B点在大地坐标系中的坐标
+          // m1_pointC_enu_ = CoordinateTrans(quaternion, m1_pointC_rfu, vehicle_pose);   //更新C点在大地坐标系中的坐标
+
+          jmc_auto::common::PointENU search_point;
+          search_point.set_x(m1_pointA_enu[0]);
+          search_point.set_y(m1_pointA_enu[1] - 1.5);
+          //search_point.set_z(m1_pointA_enu[2]);
+
+          std::vector<jmc_auto::hdmap::ParkingSpaceInfoConstPtr> search_parking_spaces;
+          if (0 == hdmap_->GetParkingSpaces(search_point, parking_search_r, &search_parking_spaces)) //返回0表示搜索成功
+          {
+            Eigen::Vector3d m1_pointD_rfu(m1_b_x_rfu_ + 5.5, m1_b_y_rfu_, 0);  //B点在车辆坐标系下的坐标
+            Eigen::Vector3d m1_pointD_enu = CoordinateTrans(quaternion, m1_pointD_rfu, vehicle_pose);
+            SlotJudge(search_parking_spaces, m1_pointA_enu, m1_pointB_enu_, m1_pointC_enu_, m1_pointD_enu);
+          }else
+          {
+            ADEBUG << "No ParkingSpaces Searched!";
+          }
+        }
+        if(CalculateaAbDistance(m1_pointA_enu, m1_pointB_enu_) >= 38.44)  //AB距离大于3米，则设AB距离等于3米
+        {
+          Eigen::Vector3d m1_pointB_rfu(m1_b_x_rfu_, m1_b_y_rfu_ - 6.2, 0);  //B点在车辆坐标系下的坐标
+          Eigen::Vector3d m1_pointC_rfu(m1_b_x_rfu_ + 5.5, m1_b_y_rfu_ - 6.2, 0);  //B点在车辆坐标系下的坐标
+          m1_pointB_enu_ = CoordinateTrans(quaternion, m1_pointB_rfu, vehicle_pose);   //更新B点在大地坐标系中的坐标
+          m1_pointC_enu_ = CoordinateTrans(quaternion, m1_pointC_rfu, vehicle_pose);   //更新C点在大地坐标系中的坐标
 
           jmc_auto::common::PointENU search_point;
           search_point.set_x(m1_pointA_enu[0]);
