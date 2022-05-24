@@ -30,7 +30,7 @@
 #include "modules/perception/onboard/subnode_helper.h"
 #include "modules/perception/onboard/shared_data_manager.h"
 #include "modules/perception/onboard/event_manager.h"
-
+#define M_PI 3.1415926535897
 namespace jmc_auto
 {
   namespace perception
@@ -726,6 +726,8 @@ namespace jmc_auto
     //判断哪些车位在vectors包含的矩形框中
     void SlotCheckProcessSubnode::SlotJudge(const std::vector<jmc_auto::hdmap::ParkingSpaceInfoConstPtr> &parking_spaces, const Eigen::Vector3d &point_a, const Eigen::Vector3d &point_b, const Eigen::Vector3d &point_c, const Eigen::Vector3d &point_d)
     {
+      //The heading is zero when the car is facing East and positive when facing North.注意是弧度
+      double vehicle_heading=localization_.pose().heading();
       for (auto& parking : parking_spaces)
       {
         //跳过有检测结果的车位
@@ -765,17 +767,53 @@ namespace jmc_auto
 
         //构建车位0,1,2,3四个点
         jmc_auto::common::math::Vec2d point_0(x0, y0);
-        // jmc_auto::common::math::Vec2d point_1(x1, y1);
+        jmc_auto::common::math::Vec2d point_1(x1, y1);
         // jmc_auto::common::math::Vec2d point_2(x2, y2);
         jmc_auto::common::math::Vec2d point_3(x3, y3);
         jmc_auto::common::math::Vec2d search_box_corner(point_b[0], point_b[1]);  //构建搜索框
         jmc_auto::common::math::Vec2d search_box_opposite_corner(point_d[0], point_d[1]);
 
         jmc_auto::common::math::Box2d search_box = jmc_auto::common::math::Box2d::CreateAABox(search_box_corner, search_box_opposite_corner);
-        bool is_point_0_in = search_box.IsPointIn(point_0);
-        // bool is_point_1_in = search_box.IsPointIn(point_1);
-        // bool is_point_2_in = search_box.IsPointIn(point_2);
-        bool is_point_3_in = search_box.IsPointIn(point_3);
+        //将库位的0号和3号点组成一条线段，求这条线段与车辆航向角的夹角
+        //如果夹角接近垂直，则是水平库位,用来做search_box.IsPointIn的是0号点和1号点()
+        
+        common::math::LineSegment2d slot_linesegment(point_0, point_3);
+        double slot_0_3_heading = slot_linesegment.heading();
+        double heading_judge;
+        if(slot_0_3_heading*vehicle_heading >0)
+        {
+          heading_judge = std::abs(slot_0_3_heading-vehicle_heading);
+        }else
+        {
+            if(slot_0_3_heading <0)
+          {
+            heading_judge = std::abs(slot_0_3_heading+M_PI-vehicle_heading);
+          }else
+          {
+            heading_judge = std::abs(vehicle_heading+M_PI-slot_0_3_heading);
+          }
+        }
+        if(heading_judge>M_PI/2)
+        {
+          heading_judge=M_PI-heading_judge;
+        }
+        //如果夹角很小，则说明车辆航向和0-3号线段接近平行，说明是垂直库位/斜向库位
+        //如果夹角很大（接近Π/2），则说明车辆航向和0-3号线段接近垂直，说明是平行库位,平行库位外侧的是
+        ADEBUG <<std::setprecision(10)<<"heading_judge: "<<heading_judge;
+        ADEBUG << "id: " << parking->id().id();
+        bool is_point_0_in;
+        bool is_point_3_in;
+        if (heading_judge >1)   //1大概是57度
+        {
+          is_point_0_in = search_box.IsPointIn(point_0);
+          is_point_3_in = search_box.IsPointIn(point_1);
+        }else
+        {
+          is_point_0_in = search_box.IsPointIn(point_0);
+          // bool is_point_1_in = search_box.IsPointIn(point_1);
+          // bool is_point_2_in = search_box.IsPointIn(point_2);
+          is_point_3_in = search_box.IsPointIn(point_3);
+        }
         
         ADEBUG << "B-x:" << point_b[0] << " A-x:" << point_a[0] << " D-xy:" << point_d[0] << " " << point_d[1];
         ADEBUG << "parking0-x:" << x0 << " parking3-x:" << x3; 

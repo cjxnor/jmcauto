@@ -193,7 +193,8 @@ namespace jmc_auto
         // ADEBUG<<"(Time2)The run time of DlocalizationTimeStamp is "<<(double)(endTime2-startTime2)/CLOCKS_PER_SEC<<" s.";
 
         //for(int k=(slotPointInfos.size()-1);k>=0;k--)  
-        for (int i=(psinfos.size()-1); i>=0; i--) //倒序离车辆越近的库位先压入。即标号越小的图像y越大。
+        // for (int i=(psinfos.size()-1); i>=0; i--) //倒序离车辆越近的库位先压入。即标号越小的图像y越大。
+        for (int i=0; i<psinfos.size(); i++) //先压入y更大的。
         {
           //图像像素大小为1200*1200,实际尺寸为12米*12米
           //修正：以后轴中心为坐标原点，front_edge_to_center:3.886,back_edge_to_center:0.9
