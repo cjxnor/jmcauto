@@ -26,6 +26,7 @@
 #include "modules/common/util/point_factory.h"
 #include "modules/planning/common/planning_context.h"
 #include "modules/routing/core/navigator.h"
+//#include "modules/planning/proto/decision.pb.h"
 
 namespace jmc_auto {
 namespace planning {
@@ -193,10 +194,13 @@ void OpenSpaceRoiDecider::CheckParkingType(Frame *const frame, const std::array<
     if(heading_diff < 0.2){
       ADEBUG << "HORIZONTAL";
       parking_type_ = HORIZONTAL;
+      frame->set_parking_type(planning::Parking_Type::HORIZONTAL);
     }else if(heading_diff > 1.2){
       parking_type_ = VERTICAL;
+      frame->set_parking_type(planning::Parking_Type::VERTICAL);
     }else{
       parking_type_ = OBLIQUE;
+      frame->set_parking_type(planning::Parking_Type::OBLIQUE);
     }
 }
 

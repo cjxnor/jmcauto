@@ -256,7 +256,7 @@ default_task_config: {
           default_bound: 2.0
           vehicle_shortest_dimension: 1.04
           fem_pos_deviation_smoother_config {
-            weight_fem_pos_deviation: 1e3
+            weight_fem_pos_deviation: 1e5
             weight_path_length: 0.0
             weight_ref_deviation: 1e3
             apply_curvature_constraint: true
@@ -276,8 +276,8 @@ default_task_config: {
             ref_v_weight: 0.0
           }
           collision_decrease_ratio: 0.0
-          max_forward_v: 0.5
-          max_reverse_v: 0.5
+          max_forward_v: 0.3
+          max_reverse_v: 0.3
           max_forward_acc: 1
           max_reverse_acc: 1.0
           max_acc_jerk: 0.5

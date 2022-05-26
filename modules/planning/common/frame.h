@@ -192,6 +192,10 @@ class Frame {
 
   void set_parking_status(ParkingStatus type){ parking_status_ = type; }
 
+  const planning::Parking_Type parking_type() const { return parking_type_; }
+
+  void set_parking_type(planning::Parking_Type type){ parking_type_ = type; }
+
 //  const bool parking_start_collision() const { return parking_start_collision_; }
 
 //  void set_parking_start_collision(bool type){ parking_start_collision_ = type; }
@@ -279,7 +283,7 @@ class Frame {
   bool find_parking_rerouting_ = false;
   std::pair<int, bool> current_partitioned_;
   ParkingStatus parking_status_;
-  
+  planning::Parking_Type parking_type_;  
   /**
    * the reference line info that the vehicle finally choose to drive on
    **/

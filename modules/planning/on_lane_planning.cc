@@ -523,17 +523,17 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
   status = Plan(start_timestamp, stitching_trajectory, ptr_trajectory_pb);
 
 
-     if(vehicle_state.driving_mode() !=
-        Chassis::DrivingMode::Chassis_DrivingMode_COMPLETE_AUTO_DRIVE){
-          AERROR << "Not AUTO_DRIVE status, so stop";
-          ptr_trajectory_pb->set_gear(canbus::Chassis::GEAR_DRIVE);
-          FillPlanningPb(start_timestamp, ptr_trajectory_pb);
-          GenerateStopTrajectory(ptr_trajectory_pb);
-          frame_->set_current_frame_planned_trajectory(*ptr_trajectory_pb);
-          const uint32_t num = frame_->SequenceNum();
-          FrameHistory::Instance()->Add(num, std::move(frame_));
-          return;
-    }
+//     if(vehicle_state.driving_mode() !=
+//        Chassis::DrivingMode::Chassis_DrivingMode_COMPLETE_AUTO_DRIVE){
+//          AERROR << "Not AUTO_DRIVE status, so stop";
+//          ptr_trajectory_pb->set_gear(canbus::Chassis::GEAR_DRIVE);
+//          FillPlanningPb(start_timestamp, ptr_trajectory_pb);
+//          GenerateStopTrajectory(ptr_trajectory_pb);
+//          frame_->set_current_frame_planned_trajectory(*ptr_trajectory_pb);
+//          const uint32_t num = frame_->SequenceNum();
+//          FrameHistory::Instance()->Add(num, std::move(frame_));
+//          return;
+//    }
 
 
   for (const auto& p : ptr_trajectory_pb->trajectory_point()) {
@@ -754,11 +754,21 @@ Status OnLanePlanning::Plan(
           ->mutable_main_decision()
           ->mutable_parking()
           ->set_status(MainParking::ONE_PARKING);
+
+        ptr_trajectory_pb->mutable_decision()
+          ->mutable_main_decision()
+          ->mutable_parking()
+          ->set_parking_type(frame_->parking_type());
     }else{
       ptr_trajectory_pb->mutable_decision()
           ->mutable_main_decision()
           ->mutable_parking()
           ->set_status(MainParking::IN_PARKING);
+
+        ptr_trajectory_pb->mutable_decision()
+          ->mutable_main_decision()
+          ->mutable_parking()
+          ->set_parking_type(frame_->parking_type());
     }
 
     if(local_view_.pad_msg->appmode() == control::SUMMON_INPARKING){
