@@ -63,6 +63,11 @@ namespace jmc_auto
       //   return false;
       // }
 
+      ADEBUG << "Det GetPad";
+      CHECK(AdapterManager::GetPad()) << "Det padmsg is not initialized.";
+      // AdapterManager::AddPadCallback(&SlotCheckProcessSubnode::OnPad, this);
+      AdapterManager::AddPlanningPadCallback(&SlotDetProcessSubnode::OnPad, this);
+
       // std::cout.setf(ios::fixed,ios::floatfield);
       ADEBUG << "slot_det_init";
       if (inited_)
@@ -101,6 +106,13 @@ namespace jmc_auto
       inited_ = true;
       ADEBUG << "slot_det_init ok";
       return true;
+    }
+
+    void SlotDetProcessSubnode::OnPad(const jmc_auto::planning::PadMessage &pad_msg){
+      if(pad_msg.has_point() && (pad_msg.appmode() == jmc_auto::planning::PARKING || pad_msg.appmode() == jmc_auto::planning::PARKING_NOID)){
+        slotPointInfos.clear();
+        ADEBUG<<"slotPointInfos clean";
+        }
     }
 
     bool SlotDetProcessSubnode::MessageToMat(const sensor_msgs::Image &msg, cv::Mat *img)
@@ -145,7 +157,7 @@ namespace jmc_auto
         // endTime1=clock();
         // ADEBUG<<"(Time1)The run time of Detect is "<<(double)(endTime1-startTime1)/CLOCKS_PER_SEC<<" s.";
 
-        std::vector<jmc_auto::perception::tslotPoint> slotPointInfos;
+        // std::vector<jmc_auto::perception::tslotPoint> slotPointInfos;
 
         double msg_timestamp = msg.header.stamp.toSec();
 

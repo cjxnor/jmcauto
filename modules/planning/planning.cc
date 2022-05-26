@@ -259,12 +259,14 @@ void Planning::OnTimer(const ros::TimerEvent&) {
 
   auto planning_pad_adapter = AdapterManager::GetPlanningPad();
   if (!planning_pad_adapter->Empty()){
-    pad_msg_ = planning_pad_adapter->GetLatestObserved();
-    
-    ADEBUG << "parkingnoid receive summon debug : " << pad_msg_.DebugString();
-    //ADEBUG << "parkingnoid pad msg has point.";
-    parking_position_ = -1;
-    parking_to_parking_status_ = false;
+    auto pad_msg = planning_pad_adapter->GetLatestObserved();
+    if(!common::util::IsProtoEqual(pad_msg, pad_msg_)){
+      pad_msg_ = pad_msg;
+      ADEBUG << "parkingnoid receive summon debug : " << pad_msg_.DebugString();
+      //ADEBUG << "parkingnoid pad msg has point.";
+      parking_position_ = -1;
+      parking_to_parking_status_ = false;
+    }
   }
   
   {

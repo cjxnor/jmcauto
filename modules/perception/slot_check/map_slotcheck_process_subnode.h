@@ -36,7 +36,8 @@
 #include "modules/perception/onboard/subnode.h"
 #include "modules/map/hdmap/hdmap_common.h"
 #include "modules/perception/proto/perception_obstacle.pb.h"
-#include "modules/control/proto/pad_msg.pb.h"
+// #include "modules/control/proto/pad_msg.pb.h"
+#include "modules/planning/proto/pad_msg.pb.h"
 
 namespace jmc_auto {
 namespace perception {
@@ -51,6 +52,7 @@ class MapSlotCheckProcessSubnode : public Subnode
   {return jmc_auto::common::Status::OK();}
 
  void OnPad(const jmc_auto::control::PadMessage &pad_msg);
+ void OnPad(const jmc_auto::planning::PadMessage &pad_msg);
  void SearchUnvalidParkingSpace();
 
  private:

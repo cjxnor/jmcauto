@@ -57,7 +57,9 @@ namespace jmc_auto
 
       ADEBUG << " GetPad";
       CHECK(AdapterManager::GetPad()) << "padmsg is not initialized.";
-      AdapterManager::AddPadCallback(&SlotCheckProcessSubnode::OnPad, this);
+      // AdapterManager::AddPadCallback(&SlotCheckProcessSubnode::OnPad, this);
+      AdapterManager::AddPlanningPadCallback(&SlotCheckProcessSubnode::OnPad, this);
+
 
       timer_ = AdapterManager::CreateTimer(ros::Duration(1.0 / 20.0), &SlotCheckProcessSubnode::OnTimer, this);
 
@@ -84,8 +86,10 @@ namespace jmc_auto
     }
 
 
-    void SlotCheckProcessSubnode::OnPad(const jmc_auto::control::PadMessage &pad_msg){
-      if(pad_msg.has_point() && (pad_msg.appmode() == jmc_auto::control::PARKING || pad_msg.appmode() == jmc_auto::control::PARKING_NOID)){
+    // void SlotCheckProcessSubnode::OnPad(const jmc_auto::control::PadMessage &pad_msg){
+    //   if(pad_msg.has_point() && (pad_msg.appmode() == jmc_auto::control::PARKING || pad_msg.appmode() == jmc_auto::control::PARKING_NOID)){
+    void SlotCheckProcessSubnode::OnPad(const jmc_auto::planning::PadMessage &pad_msg){
+      if(pad_msg.has_point() && (pad_msg.appmode() == jmc_auto::planning::PARKING || pad_msg.appmode() == jmc_auto::planning::PARKING_NOID)){
         slots_.clear();
         unvalid_slots_.clear();
 
@@ -551,6 +555,7 @@ namespace jmc_auto
           slots_to_check_.erase(slot_to_check.id_v().id());
         }
       }
+    
     if(slots_to_check_size==slots_to_check_.size())//如果障碍物完成检查后，第一个待检车位还在(还不能确定是否有障碍物)，则将该车位放到最后一个
     {
       // auto slot_to_check_begin = slots_to_check_.begin();
@@ -558,6 +563,7 @@ namespace jmc_auto
       slots_to_check_.erase(slot_to_check.id_v().id());
       slots_to_check_.emplace(slot_to_check.id_v().id(),slot_to_check);
     }
+    
   }else
   {
     ADEBUG << "slotcheck : ----------slot_to_check_ size <= 0.";

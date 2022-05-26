@@ -37,7 +37,8 @@
 #include "modules/perception/onboard/subnode.h"
 #include "modules/map/hdmap/hdmap_common.h"
 #include "modules/perception/proto/perception_obstacle.pb.h"
-#include "modules/control/proto/pad_msg.pb.h"
+// #include "modules/control/proto/pad_msg.pb.h"
+#include "modules/planning/proto/pad_msg.pb.h"
 #include "modules/common/math/vec2d.h"
 #include "modules/common/math/line_segment2d.h"
 #include "modules/perception/slot_check/slot_shared_data.h"
@@ -53,7 +54,8 @@ class SlotCheckProcessSubnode : public Subnode
 
  jmc_auto::common::Status ProcEvents() override;
 
- void OnPad(const jmc_auto::control::PadMessage &pad_msg);
+//  void OnPad(const jmc_auto::control::PadMessage &pad_msg);
+ void OnPad(const jmc_auto::planning::PadMessage &pad_msg);
  void SearchUnvalidParkingSpace();
 
 protected:
