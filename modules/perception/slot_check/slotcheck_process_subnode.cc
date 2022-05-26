@@ -429,7 +429,7 @@ namespace jmc_auto
 		common::math::LineSegment2d slot_linesegment(point0_vec, point3_vec);
 		double proj = slot_linesegment.ProjectOntoUnit(point_a_vec);
 
-		common::math::Box2d slot_box(slot_linesegment, 5.0);
+		common::math::Box2d slot_box(slot_linesegment, 6.0);
 		double point_b_x = m1_pointB_enu_.x();
 		double point_b_y = m1_pointB_enu_.y();
 		common::math::Vec2d point_b_vec(point_b_x, point_b_y);
@@ -478,6 +478,8 @@ namespace jmc_auto
 					slots_.erase(slots_.begin());
 				}
 				slots_.emplace(slot_to_check.id_v().id(), slot);
+        
+        ADEBUG<<"Perception add slots_(det):"<<slot_to_check.id_v().id();
 
 				slots_to_check_.erase(slot_to_check.id_v().id());
 			}
@@ -544,6 +546,7 @@ namespace jmc_auto
             slots_.erase(slots_.begin());
           }
           slots_.emplace(slot_to_check.id_v().id(), slot);
+          ADEBUG<<"Perception add slots_(det):"<<slot_to_check.id_v().id();
           ADEBUG<<std::setprecision(10)<<"valid_slot_id:"<<slot_to_check.id_v().id()<<"x0:"<<point_0_x<<"y0:"<<point_0_y<<"x1:"<<point_1_x<<"y1:"<<point_1_y<<"x2:"<<point_2_x<<"y2:"<<point_2_y<<"x3:"<<point_3_x<<"y3:"<<point_3_y;
           slots_to_check_.erase(slot_to_check.id_v().id());
         }
@@ -664,7 +667,7 @@ namespace jmc_auto
       //return point_a_rfu;
   }
 
-
+/*
   void SlotCheckProcessSubnode::SearchUnvalidParkingSpace(){
     if(!perception_obstacles_.has_header()){
       ADEBUG << "PerceptionRoundview obstacles is NULL";
@@ -721,7 +724,91 @@ namespace jmc_auto
           ADEBUG << "No ParkingSpaces Searched by perception obstacles!";
         }
     }
+  }*/
+
+
+  //zzhou算法优化20220525:
+  void SlotCheckProcessSubnode::SearchUnvalidParkingSpace(){
+    if(!perception_obstacles_.has_header()){
+      ADEBUG << "PerceptionRoundview obstacles is NULL";
+      return;
+    }
+
+    for(auto& obstacle : perception_obstacles_.perception_obstacle()){
+        jmc_auto::common::PointENU search_point;
+        double mpointX = obstacle.position().x();
+        double mpointY = obstacle.position().y();
+        search_point.set_x(mpointX);
+        search_point.set_y(mpointY);
+
+        ADEBUG << "PerceptionRoundview obstacle id:" << obstacle.id();
+        //滤除行走的行人
+        if(obstacle.type() == perception::PerceptionObstacle::PEDESTRIAN){
+          double dis = (pow(obstacle.position().x() - localization_.pose().position().x(), 2) + pow(obstacle.position().y() - localization_.pose().position().y(), 2));
+          if(dis < 9){
+            ADEBUG << "PEDESTRIAN is too close, skip";
+            continue;
+          }
+        }
+
+        std::vector<jmc_auto::hdmap::ParkingSpaceInfoConstPtr> search_parking_spaces;
+        if (hdmap_->GetParkingSpaces(search_point, obstacle.width()/2, &search_parking_spaces) == 0) //返回0表示搜索成功
+        {
+          //ADEBUG << "TTE obstacle id:" << obstacle.id();
+          //确定大地坐标系下的D点估算坐标
+          //Eigen::Vector3d m1_pointD_estimate_rfu(point_a_estimate_rfu[0] + 5.5, point_a_estimate_rfu[1], 0); 
+          //Eigen::Vector3d m1_pointD_estimate_enu = CoordinateTrans(quaternion, m1_pointD_estimate_rfu, vehicle_pose);
+          jmc_auto::common::math::Vec2d center_point(obstacle.position().x(), obstacle.position().y());
+//          jmc_auto::common::math::Vec2d point_1(obstacle.polygon_point()[1].x(), obstacle.polygon_point()[1].y());
+//          jmc_auto::common::math::Vec2d point_2(obstacle.polygon_point()[2].x(), obstacle.polygon_point()[2].y());
+//          jmc_auto::common::math::Vec2d point_3(obstacle.polygon_point()[3].x(), obstacle.polygon_point()[3].y());
+
+          for(auto& parking : search_parking_spaces){
+            auto id = std::find(unvalid_slots_.begin(), unvalid_slots_.end(), parking->id().id());
+            if(id != unvalid_slots_.end()){
+              continue;
+            }
+            //ADEBUG << "TTE obstacle search parking id:" << parking->id().id();
+            // jmc_auto::common::math::Vec2d search_box_corner(parking->polygon().points()[0].x(), parking->polygon().points()[0].y());  //构建搜索框
+            // jmc_auto::common::math::Vec2d search_box_opposite_corner(parking->polygon().points()[2].x(), parking->polygon().points()[2].y());
+            // jmc_auto::common::math::Box2d search_box = jmc_auto::common::math::Box2d::CreateAABox(search_box_corner, search_box_opposite_corner);
+            
+
+            double x0 = parking->polygon().points()[0].x(); //提取地图车位角点坐标,0-3分别对应左上，左下，右下，右上
+            double y0 = parking->polygon().points()[0].y();
+            double x1 = parking->polygon().points()[1].x();
+            double y1 = parking->polygon().points()[1].y();
+            double x2 = parking->polygon().points()[2].x();
+            double y2 = parking->polygon().points()[2].y();
+            double x3 = parking->polygon().points()[3].x();
+            double y3 = parking->polygon().points()[3].y();
+
+            float a, b, c, d;
+            a=(x1-x0)*(mpointY-y0)-(y1-y0)*(mpointX-x0);
+            b=(x2-x1)*(mpointY-y1)-(y2-y1)*(mpointX-x1);
+            c=(x3-x2)*(mpointY-y2)-(y3-y2)*(mpointX-x2);
+            d=(x0-x3)*(mpointY-y3)-(y0-y3)*(mpointX-x3);
+            
+            if(a>0.0001 && b>0.0001 && c>0.0001 && d>0.0001)// 满足则说明该障碍物在该库位里
+            {
+              if(unvalid_slots_.size() >=15){
+                unvalid_slots_.erase(unvalid_slots_.begin());
+              }
+              ADEBUG << "Map-perception obstacle search unvalid parking id:" << parking->id().id();
+              unvalid_slots_.push_back(parking->id().id());
+            }
+          }
+
+        }else
+        {
+          ADEBUG << "No ParkingSpaces Searched by perception obstacles!";
+        }
+    }
   }
+
+
+
+
 
     //判断哪些车位在vectors包含的矩形框中
     void SlotCheckProcessSubnode::SlotJudge(const std::vector<jmc_auto::hdmap::ParkingSpaceInfoConstPtr> &parking_spaces, const Eigen::Vector3d &point_a, const Eigen::Vector3d &point_b, const Eigen::Vector3d &point_c, const Eigen::Vector3d &point_d)
@@ -798,7 +885,7 @@ namespace jmc_auto
           heading_judge=M_PI-heading_judge;
         }
         //如果夹角很小，则说明车辆航向和0-3号线段接近平行，说明是垂直库位/斜向库位
-        //如果夹角很大（接近Π/2），则说明车辆航向和0-3号线段接近垂直，说明是平行库位,平行库位外侧的是
+        //如果夹角很大（接近Π/2），则说明车辆航向和0-3号线段接近垂直，说明是平行库位,平行库位靠近车辆的两个点是0号和1号点
         ADEBUG <<std::setprecision(10)<<"heading_judge: "<<heading_judge;
         ADEBUG << "id: " << parking->id().id();
         bool is_point_0_in;
@@ -847,7 +934,14 @@ namespace jmc_auto
             slots_.erase(slots_.begin());
           }
           slots_.emplace(parking->id().id(), slot);
-          
+          if(iter!=slots_to_check_.end())//用的是感知的坐标
+          {
+            ADEBUG<<"SlotJudge add slots_(det):"<<parking->id().id();
+          }else//用的是地图的坐标
+          {
+            ADEBUG<<"SlotJudge add slots_(map):"<<parking->id().id();
+          }
+
           //如果用的是环视的库位，则
           if (slot_to_check_bool)
           {
