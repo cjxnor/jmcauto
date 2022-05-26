@@ -17,6 +17,7 @@ proto_library(
         ":decision_proto_lib",
         "planning_mode_config_proto_lib",
         ":planning_internal_proto_lib",
+        ":pad_msg_proto_lib",
         "//modules/canbus/proto:canbus_proto_lib",
         "//modules/common/proto:drive_state_proto_lib",
         "//modules/common/proto:error_code_proto_lib",
@@ -621,3 +622,17 @@ proto_library(
     ],
 )
 
+proto_library(
+    name = "pad_msg_proto_lib",
+    srcs = ["pad_msg.proto"],
+    deps = [
+        "//modules/common/proto:header_proto_lib",
+    ],
+)
+
+cc_proto_library(
+    name = "pad_msg_proto",
+    deps = [
+        ":pad_msg_proto_lib",
+    ],
+)

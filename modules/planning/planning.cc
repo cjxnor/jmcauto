@@ -42,7 +42,7 @@ using jmc_auto::common::math::Vec2d;
 //using jmc_auto::relative_map::MapMsg;
 using jmc_auto::routing::RoutingRequest;
 using jmc_auto::routing::RoutingResponse;
-using jmc_auto::control::PadMessage;
+//using jmc_auto::control::PadMessage;
 
 using jmc_auto::common::adapter::AdapterManager;
 using jmc_auto::common::Status;
@@ -147,12 +147,13 @@ Status Planning::Init() {
   CHECK_ADAPTER(RoutingResponse);
   CHECK_ADAPTER(RoutingRequest);
   CHECK_ADAPTER(Prediction);
-  CHECK_ADAPTER(Pad);
+  //CHECK_ADAPTER(Pad);
+  CHECK_ADAPTER(PlanningPad);
   CHECK_ADAPTER(TteContiRadar);
   CHECK_ADAPTER(ValidSlot);
 
   AdapterManager::AddRoutingResponseCallback(&Planning::RoutingCallback, this);
-  AdapterManager::AddPadCallback(&Planning::PadCallback, this);
+  //AdapterManager::AddPadCallback(&Planning::PadCallback, this);
 
   // if (FLAGS_use_navigation_mode) {
   //   relative_map_reader_ = node_->CreateReader<MapMsg>(
@@ -178,6 +179,7 @@ void Planning::RoutingCallback(const routing::RoutingResponse &routing){
  // local_view_.routing = std::make_shared<routing::RoutingResponse>(routing);
 }
 
+/*
 void Planning::PadCallback(const control::PadMessage &pad_msg){
   ADEBUG << "parkingnoid pad msg debug : " << pad_msg.DebugString();
   if(pad_msg.has_point()){
@@ -187,7 +189,7 @@ void Planning::PadCallback(const control::PadMessage &pad_msg){
    parking_to_parking_status_ = false;
   }
 // local_view_.pad_msg_ = std::make_shared<control::PadMessage>(pad_msg);
-}
+}*/
 
 Status Planning::Start() {
   timer_ = AdapterManager::CreateTimer(
@@ -254,6 +256,16 @@ void Planning::OnTimer(const ros::TimerEvent&) {
     local_view_.valid_slots = std::make_shared<perception::MulvalidSlot>(valid_slots_);
     ADEBUG << "parkingnoid SLOTS HAS num : " << valid_slots_.slotsum_size();
   }
+
+  auto planning_pad_adapter = AdapterManager::GetPlanningPad();
+  if (!planning_pad_adapter->Empty()){
+    pad_msg_ = planning_pad_adapter->GetLatestObserved();
+    
+    ADEBUG << "parkingnoid receive summon debug : " << pad_msg_.DebugString();
+    //ADEBUG << "parkingnoid pad msg has point.";
+    parking_position_ = -1;
+    parking_to_parking_status_ = false;
+  }
   
   {
     std::lock_guard<std::mutex> lock(mutex_);
@@ -273,7 +285,7 @@ void Planning::OnTimer(const ros::TimerEvent&) {
   // ADEBUG << "pad_msg source x:" << pad_msg_.point().end().x();
    {
      std::lock_guard<std::mutex> lock(mutex_);
-     local_view_.pad_msg = std::make_shared<control::PadMessage>(pad_msg_);
+     local_view_.pad_msg = std::make_shared<planning::PadMessage>(pad_msg_);
    }
 
 
@@ -324,13 +336,13 @@ void Planning::OnTimer(const ros::TimerEvent&) {
 }
 
 void Planning::CheckParkingSpace(){
-  if(pad_msg_.appmode() == control::PARKING || pad_msg_.appmode() == control::SUMMON_INPARKING){
+  if(pad_msg_.appmode() == planning::PARKING || pad_msg_.appmode() == planning::SUMMON_INPARKING){
     local_view_.parkingspace_id = pad_msg_.parkingspace_info().id();
     ADEBUG << "APPMODE: " << pad_msg_.appmode() << " parking_ID: " << pad_msg_.parkingspace_info().id();
     //parking_position_ = -1;
 //    NOID_parking_id_ = false;
   }
-  else if(pad_msg_.appmode() == control::PARKING_NOID && valid_slots_.slotsum_size() > 0){
+  else if(pad_msg_.appmode() == planning::PARKING_NOID && valid_slots_.slotsum_size() > 0){
 //    bool update_parking = true;
    ADEBUG << "parkingnoid slotsum num : " << valid_slots_.slotsum_size();
    int count = 0;
@@ -445,13 +457,13 @@ void Planning::CheckParkingSpace(){
     }
   }
   //车位到车位
-  else if(pad_msg_.appmode() == control::PARKING_TO_PARKING){
+  else if(pad_msg_.appmode() == planning::PARKING_TO_PARKING){
     if(parking_to_parking_status_){
-      local_view_.pad_msg->set_appmode(control::PARKING);
+      local_view_.pad_msg->set_appmode(planning::PARKING);
       local_view_.parkingspace_id = pad_msg_.parkingspace_info().id();
       ADEBUG << "to parking summon";
     }else{
-      local_view_.pad_msg->set_appmode(control::SUMMON_INPARKING);
+      local_view_.pad_msg->set_appmode(planning::SUMMON_INPARKING);
       local_view_.parkingspace_id = pad_msg_.toparkingspace_info().id();
       local_view_.pad_msg->mutable_parkingspace_info()->CopyFrom(pad_msg_.toparkingspace_info());
       ADEBUG << "to parking";

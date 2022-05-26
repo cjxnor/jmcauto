@@ -382,7 +382,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
 
 //callback change current status
 //  auto* previous_frame = FrameHistory::Instance()->Latest();
-  if(local_view_.pad_msg->appmode() != control::NORMAL && previous_frame != nullptr){
+  if(local_view_.pad_msg->appmode() != planning::NORMAL && previous_frame != nullptr){
     if(previous_frame->pad_rerouting()){
       frame_->set_pad_rerouting(true);
     }
@@ -462,7 +462,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
        // frame_->set_parking_out(true);
      // }
    // }else
-    if(frame_->parking_out() && local_view_.pad_msg->appmode() != control::SUMMON){
+    if(frame_->parking_out() && local_view_.pad_msg->appmode() != planning::SUMMON){
       frame_->set_parking_out(false);
       if(frame_->is_parking_destination()){
         frame_->set_parking_destination(false);
@@ -472,7 +472,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
 //        && frame_->parking_out()){
 //        frame_->set_parking_out(false);
 //    }
-    if(local_view_.pad_msg->appmode() == control::SUMMON_INPARKING){
+    if(local_view_.pad_msg->appmode() == planning::SUMMON_INPARKING){
        frame_->set_pad_rerouting(true);
        summoning_ = true;
     }
@@ -480,7 +480,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
   }
   if(frame_->pad_rerouting() && newrouting && !failed_to_update_reference_line){
     frame_->set_pad_rerouting(false);
-    if(local_view_.pad_msg->appmode() == control::SUMMON_INPARKING){
+    if(local_view_.pad_msg->appmode() == planning::SUMMON_INPARKING){
       frame_->set_parking_out(true);
       //frame_->set_parking_destination(false);
       ADEBUG << "SUMMON_INPARKING update complete";
@@ -761,7 +761,7 @@ Status OnLanePlanning::Plan(
           ->set_status(MainParking::IN_PARKING);
     }
 
-    if(local_view_.pad_msg->appmode() == control::SUMMON_INPARKING){
+    if(local_view_.pad_msg->appmode() == planning::SUMMON_INPARKING){
       ptr_trajectory_pb->mutable_decision()
         ->mutable_main_decision()
         ->mutable_summon()

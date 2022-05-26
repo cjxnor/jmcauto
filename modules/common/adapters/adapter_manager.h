@@ -323,6 +323,8 @@ class AdapterManager {
 
   REGISTER_ADAPTER(Ins); 
 
+  REGISTER_ADAPTER(PlanningPad);
+
   DECLARE_SINGLETON(AdapterManager);
 };
 

@@ -197,7 +197,7 @@ Status OpenSpaceTrajectoryProvider::Process() {
             open_space_info.origin_heading(), open_space_info.origin_point(),
             &end_pose_to_world)) {
       GenerateStopTrajectory(trajectory_data);
-      if(frame_->local_view().pad_msg->appmode() != control::SUMMON_INPARKING &&vehicle_state.linear_velocity() < 0.01){
+      if(frame_->local_view().pad_msg->appmode() != planning::SUMMON_INPARKING &&vehicle_state.linear_velocity() < 0.01){
         frame_->set_parking_status(planning::SUCCEED);
         ADEBUG << "SUCCEED";
       }
@@ -291,10 +291,10 @@ Status OpenSpaceTrajectoryProvider::Process() {
     if (IsVehicleNearDestination(vehicle_state, end_pose, rotate_angle,
                                  translate_origin, &end_pose_to_world)) {
       GenerateStopTrajectory(trajectory_data);
-      if(frame_->local_view().pad_msg->appmode() != control::SUMMON_INPARKING && vehicle_state.linear_velocity() < 0.01){
+      if(frame_->local_view().pad_msg->appmode() != planning::SUMMON_INPARKING && vehicle_state.linear_velocity() < 0.01){
         frame_->set_parking_status(planning::SUCCEED);
         ADEBUG << "SUCCEED";
-      }else if((frame_->local_view().pad_msg->appmode() == control::SUMMON_INPARKING) && (vehicle_state.linear_velocity() < 0.01))
+      }else if((frame_->local_view().pad_msg->appmode() == planning::SUMMON_INPARKING) && (vehicle_state.linear_velocity() < 0.01))
       {
         frame_->set_parking_status(planning::SUCCEED);
         ADEBUG << "short summon. SUCCEED";
@@ -398,7 +398,7 @@ bool OpenSpaceTrajectoryProvider::IsVehicleNearDestination(
     const std::vector<double>& end_pose, double rotate_angle,
     const Vec2d& translate_origin, std::vector<double>* end_pose_to_world) {
   CHECK_EQ(end_pose.size(), 4);
-  if(frame_->local_view().pad_msg->appmode() == control::SUMMON_INPARKING)
+  if(frame_->local_view().pad_msg->appmode() == planning::SUMMON_INPARKING)
   {
     auto summon_x = frame_->local_view().pad_msg->point().end().x();
     auto summon_y = frame_->local_view().pad_msg->point().end().y();
@@ -711,7 +711,7 @@ void OpenSpaceTrajectoryProvider::ReuseLastFrameDebug(const Frame* last_frame) {
 void OpenSpaceTrajectoryProvider::DealWithShortSummon(DiscretizedTrajectory* const trajectory_data)
 {
   is_trajectory_truncated_ = false;
-  if(frame_->local_view().pad_msg->appmode() != control::SUMMON_INPARKING)
+  if(frame_->local_view().pad_msg->appmode() != planning::SUMMON_INPARKING)
   {
     ADEBUG << "vehicle not in SUMMON_INPARKING.";
     return;

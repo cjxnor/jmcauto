@@ -312,7 +312,7 @@ int Destination::MakeParkingDecisions(Frame* frame,
   CHECK_NOTNULL(frame);
   CHECK_NOTNULL(reference_line_info);
 
-  if(frame->local_view().pad_msg->appmode() == control::SUMMON_INPARKING){
+  if(frame->local_view().pad_msg->appmode() == planning::SUMMON_INPARKING){
     frame->set_parking_destination(true);
     ADEBUG << "20220523 destination true.";
     return 0;
@@ -440,7 +440,7 @@ int Destination::MakeDecisions(Frame* frame,
  // if(frame->local_view().pad_msg->appmode() == control::SUMMON_INPARKING || frame->local_view().pad_msg->appmode() == control::SUMMON){
       const double adc_speed = common::VehicleStateProvider::instance()->linear_velocity();
       double distance = dest_sl.s() - adc_sl.start_s();
-      if(frame->local_view().pad_msg->appmode() == control::PARKING_NOID && distance < 10){
+      if(frame->local_view().pad_msg->appmode() == planning::PARKING_NOID && distance < 10){
         double dis = std::pow(routing_end.pose().x() - frame->local_view().localization_estimate->pose().position().x(), 2)
                      + std::pow(routing_end.pose().y() - frame->local_view().localization_estimate->pose().position().y(), 2);
        if(dis < 200){
@@ -455,11 +455,11 @@ int Destination::MakeDecisions(Frame* frame,
 
 //      ADEBUG << "remain:" << distance << " " << adc_speed;
       if(adc_speed < 0.01 && distance < 6 && std::abs(dest_sl.l()) < 7){
-         if((frame->local_view().pad_msg->appmode() == control::SUMMON_INPARKING ||
-             frame->local_view().pad_msg->appmode() == control::SUMMON)){
+         if((frame->local_view().pad_msg->appmode() == planning::SUMMON_INPARKING ||
+             frame->local_view().pad_msg->appmode() == planning::SUMMON)){
            ADEBUG << "SUMMON SUCCEED";
            frame->set_parking_status(planning::SUCCEED);
-         }else if(frame->local_view().pad_msg->appmode() == control::PARKING_NOID){
+         }else if(frame->local_view().pad_msg->appmode() == planning::PARKING_NOID){
            ADEBUG << "Find Parking Failed";
            frame->set_parking_status(planning::FAILED);
          }

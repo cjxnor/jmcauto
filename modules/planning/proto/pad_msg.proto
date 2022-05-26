@@ -13,9 +13,49 @@ enum DrivingAction {
   RESUME_CRUISE = 5;
 };
 
+enum AppMode {
+  NORMAL = 0;
+  PARKING = 1;
+  PARKING_NOID = 2;
+  SUMMON = 3;
+  SUMMON_INPARKING = 4;
+  PARKING_TO_PARKING = 5;
+};
+
+message PointENU {
+  optional double x = 1 [default = nan];  //East from the origin, in meters.
+  optional double y = 2 [default = nan];  //North from the origin, in meters.
+  optional double z = 3 [default = 0.0];  //Up from the WGS-84 ellipsoid, in meters.
+};
+
+message SEPoint {
+  optional PointENU start = 1;
+  optional PointENU end = 2;
+};
+
+message ParkingSpace_info {
+  optional string id = 1;
+  optional PointENU point_left_up = 2;
+  optional PointENU point_left_down = 3;
+  optional PointENU point_right_down = 4;
+  optional PointENU point_right_up = 5;
+};
+
 message PadMessage {
   optional jmc_auto.common.Header header = 1;
 
   // driving action
   optional DrivingAction action = 2;
+
+  // start and end points
+  optional SEPoint point = 3;
+
+  //parking space info
+  optional ParkingSpace_info parkingspace_info = 4;
+
+  //
+  optional AppMode appmode = 5;
+
+  //
+  optional ParkingSpace_info toparkingspace_info = 6;
 }
