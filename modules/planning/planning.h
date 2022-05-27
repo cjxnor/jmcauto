@@ -60,7 +60,7 @@ class Planning : public jmc_auto::common::JmcAutoApp {
 
   void RoutingCallback(const routing::RoutingResponse &routing);
   
-  void PadCallback(const control::PadMessage &pad_msg);
+  //void PadCallback(const control::PadMessage &pad_msg);
   
   void Stop() override;
 //   bool Proc(const std::shared_ptr<prediction::PredictionObstacles>&
@@ -89,7 +89,7 @@ class Planning : public jmc_auto::common::JmcAutoApp {
   ros::Timer timer_;
 //  perception::TrafficLightDetection traffic_light_;
   routing::RoutingResponse routing_;
-  control::PadMessage pad_msg_;
+  planning::PadMessage pad_msg_;
   routing::RoutingRequest  routing_request_;
   canbus::Chassis chassis_;
   localization::LocalizationEstimate localization_;

@@ -79,6 +79,7 @@ message AdapterConfig {
     INS = 71;
     IMAGE_ROUNDVIEW = 72;
     PERCEPTION_ROUNDVIEW_OBSTACLES = 73;
+    PLANNING_PAD = 74;
   }
   enum Mode {
     RECEIVE_ONLY = 0;

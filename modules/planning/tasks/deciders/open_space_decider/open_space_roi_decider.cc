@@ -205,7 +205,7 @@ void OpenSpaceRoiDecider::CheckParkingType(Frame *const frame, const std::array<
 }
 
 void OpenSpaceRoiDecider::CheckNeedTruncate(Frame *const frame){
-    if(frame->local_view().pad_msg->appmode() != control::SUMMON_INPARKING){
+    if(frame->local_view().pad_msg->appmode() != planning::SUMMON_INPARKING){
       return;
     }
 

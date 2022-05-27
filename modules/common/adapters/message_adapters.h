@@ -57,6 +57,7 @@
 #include "modules/prediction/proto/prediction_obstacle.pb.h"
 #include "modules/routing/proto/routing.pb.h"
 #include "modules/remotecontrol/proto/remote_control.pb.h"
+#include "modules/planning/proto/pad_msg.pb.h"
 
 #include "modules/localization_dy/proto/localization.pb.h"
 #include "modules/common/adapters/adapter.h"
@@ -159,6 +160,8 @@ using ValidSlotAdapter = Adapter<::jmc_auto::perception::MulvalidSlot>;
 using RosImuAdapter = Adapter<sensor_msgs::Imu>;
 
 using InsAdapter = Adapter<drivers::gnss::Ins>;
+
+using PlanningPadAdapter = Adapter<jmc_auto::planning::PadMessage>;
 }  // namespace adapter
 }  // namespace common
 }  // namespace jmc_auto

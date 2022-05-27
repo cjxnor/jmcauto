@@ -53,7 +53,7 @@ namespace jmc_auto
 
       ADEBUG << " GetPad";
       CHECK(AdapterManager::GetPad()) << "padmsg is not initialized.";
-      AdapterManager::AddPadCallback(&MapSlotCheckProcessSubnode::OnPad, this);
+      AdapterManager::AddPlanningPadCallback(&MapSlotCheckProcessSubnode::OnPad, this);
 
       timer_ = AdapterManager::CreateTimer(ros::Duration(1.0 / 20.0), &MapSlotCheckProcessSubnode::OnTimer, this);
 
@@ -67,8 +67,11 @@ namespace jmc_auto
     }
 
 
-    void MapSlotCheckProcessSubnode::OnPad(const jmc_auto::control::PadMessage &pad_msg){
-      if(pad_msg.has_point() && (pad_msg.appmode() == jmc_auto::control::PARKING || pad_msg.appmode() == jmc_auto::control::PARKING_NOID)){
+    // void MapSlotCheckProcessSubnode::OnPad(const jmc_auto::control::PadMessage &pad_msg){
+    //   if(pad_msg.has_point() && (pad_msg.appmode() == jmc_auto::control::PARKING || pad_msg.appmode() == jmc_auto::control::PARKING_NOID)){
+    void MapSlotCheckProcessSubnode::OnPad(const jmc_auto::planning::PadMessage &pad_msg){
+      if(pad_msg.has_point() && (pad_msg.appmode() == jmc_auto::planning::PARKING || pad_msg.appmode() == jmc_auto::planning::PARKING_NOID)){
+
         slots_.clear();
         unvalid_slots_.clear();
 

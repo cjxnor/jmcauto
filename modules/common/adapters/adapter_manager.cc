@@ -279,6 +279,9 @@ void AdapterManager::Init(const AdapterManagerConfig &configs) {
       case AdapterConfig::INS:
         EnableIns(FLAGS_ins_topic, config);
         break;
+      case AdapterConfig::PLANNING_PAD:
+        EnablePlanningPad(FLAGS_planning_pad_topic, config);
+        break;
       default:
         AERROR << "Unknown adapter config type!";
         break;

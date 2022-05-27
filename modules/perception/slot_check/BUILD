@@ -42,7 +42,7 @@ cc_library(
         "//modules/perception/onboard:onboard",
         "//modules/perception/proto:slotcheck_Info_proto",
         "//modules/perception/proto:perception_proto",
-        "//modules/control/proto:control_proto",
+        "//modules/planning/proto:planning_proto",
         "@eigen",
         "//modules/perception/obstacle/camera/common",
         "//third_party/avm",

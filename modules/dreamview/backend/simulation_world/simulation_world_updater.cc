@@ -38,7 +38,7 @@ using google::protobuf::util::MessageToJsonString;
 using jmc_auto::common::PointENU;
 using jmc_auto::control::DrivingAction;
 using jmc_auto::hdmap::ParkingSpaceInfoConstPtr;
-using jmc_auto::control::AppMode;
+using jmc_auto::planning::AppMode;
 
 SimulationWorldUpdater::SimulationWorldUpdater(WebSocketHandler *websocket,
                                                WebSocketHandler *map_ws,
@@ -165,7 +165,7 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
       [this](const Json &json, WebSocketHandler::Connection *conn) {
         auto start = json["start"];
         auto end = json["end"];        
-        control::PadMessage pad;
+        planning::PadMessage pad;
         jmc_auto::common::PointENU point;
         std::string id = "";
         std::vector<jmc_auto::common::PointENU> points;
@@ -190,8 +190,8 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
             pad.mutable_parkingspace_info() -> mutable_point_right_up() -> set_x(points[3].x());
             pad.mutable_parkingspace_info() -> mutable_point_right_up() -> set_y(points[3].y());
         }
-        AdapterManager::FillPadHeader("HMI", &pad);
-        AdapterManager::PublishPad(pad);
+        AdapterManager::FillPlanningPadHeader("HMI", &pad);
+        AdapterManager::PublishPlanningPad(pad);
         AINFO << "send Pad summon Msg:" << pad.DebugString();
         return;
       });
@@ -202,7 +202,7 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
       [this](const Json &json, WebSocketHandler::Connection *conn) {
         auto start = json["start"];
         auto end = json["end"];        
-        control::PadMessage pad;
+        planning::PadMessage pad;
         jmc_auto::common::PointENU point;
         std::string id = "";
         std::vector<jmc_auto::common::PointENU> points;
@@ -282,8 +282,8 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
             //AWARN << "your ids is: " << ids.DebugString();
             //如果点在车位内，将ID和坐标位置传给pad消息；点不在车位内，不作处理。
             AINFO << "send parking Pad Msg:" << pad.DebugString();
-            AdapterManager::FillPadHeader("HMI", &pad);
-            AdapterManager::PublishPad(pad);        
+            AdapterManager::FillPlanningPadHeader("HMI", &pad);
+            AdapterManager::PublishPlanningPad(pad);        
         return;
       });
 
@@ -296,7 +296,7 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
         auto end = json["end"]; 
         auto parking_id = json["parking_id"];
         std::vector<jmc_auto::common::PointENU> points;      
-        control::PadMessage pad;
+        planning::PadMessage pad;
         AINFO << "the parking_id is: " << parking_id;
         if(map_service_ -> getParkingspaceBy_id(parking_id, points)){
           //pad.set_appmode(AppMode::PARKING);
@@ -351,8 +351,8 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
           //AWARN << "your ids is: " << ids.DebugString();
           //如果点在车位内，将ID和坐标位置传给pad消息；点不在车位内，不作处理。
           AINFO << "send app_parking Pad Msg:" << pad.DebugString();
-          AdapterManager::FillPadHeader("HMI", &pad);
-          AdapterManager::PublishPad(pad);
+          AdapterManager::FillPlanningPadHeader("HMI", &pad);
+          AdapterManager::PublishPlanningPad(pad);
         }
         else{
           AWARN << "the parking_id dose not exist!" << parking_id;
@@ -366,7 +366,7 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
       [this](const Json &json, WebSocketHandler::Connection *conn) {
         auto start = json["start"];
         auto end = json["end"];         
-        control::PadMessage pad;
+        planning::PadMessage pad;
         pad.set_appmode(AppMode::PARKING_NOID);
         pad.mutable_point() -> mutable_start() -> set_x(start["x"]);
         pad.mutable_point() -> mutable_start() -> set_y(start["y"]);
@@ -374,8 +374,8 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
         pad.mutable_point() -> mutable_end() -> set_y(end["y"]);
         //AWARN << "your ids is: " << ids.DebugString();
         //如果点在车位内，将ID和坐标位置传给pad消息；点不在车位内，不作处理。
-        AdapterManager::FillPadHeader("HMI", &pad);
-        AdapterManager::PublishPad(pad);
+        AdapterManager::FillPlanningPadHeader("HMI", &pad);
+        AdapterManager::PublishPlanningPad(pad);
         AINFO << "send Parking_NOID Pad Msg:" << pad.DebugString();
         return;
       });    

@@ -41,6 +41,8 @@
 #include "modules/perception/slot_check/slot_shared_data.h"
 #include "modules/perception/onboard/subnode.h"
 
+#include "modules/planning/proto/pad_msg.pb.h"
+
 #if 0
 #include <ros/ros.h>
 #include <std_msgs/String.h>
@@ -80,6 +82,7 @@ namespace jmc_auto
       {
         return jmc_auto::common::Status::OK();
       }
+      void OnPad(const jmc_auto::planning::PadMessage &pad_msg);
 
     private:
       bool InitInternal() override;
@@ -100,7 +103,8 @@ namespace jmc_auto
       std::string device_id_ = "surroundview_camera";
         // Shared Data
       SlotSharedData *slot_share_data_;
-
+      //存储最后需要sharedata的数据
+      std::vector<jmc_auto::perception::tslotPoint> slotPointInfos;
       //用来存储未匹配上地图库位id的库位信息
       std::vector<jmc_auto::perception::tslotPoint> store_slotPointInfos;
       int idcount = 0;

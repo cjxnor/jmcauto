@@ -24,7 +24,8 @@
 #include "modules/common/vehicle_state/proto/vehicle_state.pb.h"
 #include "modules/planning/common/reference_line_info.h"
 #include "modules/routing/proto/routing.pb.h"
-#include "modules/control/proto/pad_msg.pb.h"
+//#include "modules/control/proto/pad_msg.pb.h"
+#include "modules/planning/proto/pad_msg.pb.h"
 
 namespace jmc_auto {
 namespace planning {
@@ -35,8 +36,8 @@ bool IsVehicleStateValid(const jmc_auto::common::VehicleState& vehicle_state);
 bool IsDifferentRouting(const jmc_auto::routing::RoutingResponse& first,
                         const jmc_auto::routing::RoutingResponse& second);
 
-bool IsDifferentPadMessage(const jmc_auto::control::PadMessage& first,
-                        const jmc_auto::control::PadMessage& second);
+bool IsDifferentPadMessage(const planning::PadMessage& first,
+                        const planning::PadMessage& second);
 
 double GetADCStopDeceleration(const double adc_front_edge_s,
                               const double stop_line_s);

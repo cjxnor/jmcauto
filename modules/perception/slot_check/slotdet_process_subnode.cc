@@ -63,6 +63,11 @@ namespace jmc_auto
       //   return false;
       // }
 
+      ADEBUG << "Det GetPad";
+      CHECK(AdapterManager::GetPad()) << "Det padmsg is not initialized.";
+      // AdapterManager::AddPadCallback(&SlotCheckProcessSubnode::OnPad, this);
+      AdapterManager::AddPlanningPadCallback(&SlotDetProcessSubnode::OnPad, this);
+
       // std::cout.setf(ios::fixed,ios::floatfield);
       ADEBUG << "slot_det_init";
       if (inited_)
@@ -101,6 +106,13 @@ namespace jmc_auto
       inited_ = true;
       ADEBUG << "slot_det_init ok";
       return true;
+    }
+
+    void SlotDetProcessSubnode::OnPad(const jmc_auto::planning::PadMessage &pad_msg){
+      if(pad_msg.has_point() && (pad_msg.appmode() == jmc_auto::planning::PARKING || pad_msg.appmode() == jmc_auto::planning::PARKING_NOID)){
+        slotPointInfos.clear();
+        ADEBUG<<"slotPointInfos clean";
+        }
     }
 
     bool SlotDetProcessSubnode::MessageToMat(const sensor_msgs::Image &msg, cv::Mat *img)
@@ -145,7 +157,7 @@ namespace jmc_auto
         // endTime1=clock();
         // ADEBUG<<"(Time1)The run time of Detect is "<<(double)(endTime1-startTime1)/CLOCKS_PER_SEC<<" s.";
 
-        std::vector<jmc_auto::perception::tslotPoint> slotPointInfos;
+        // std::vector<jmc_auto::perception::tslotPoint> slotPointInfos;
 
         double msg_timestamp = msg.header.stamp.toSec();
 
@@ -194,6 +206,9 @@ namespace jmc_auto
 
         //for(int k=(slotPointInfos.size()-1);k>=0;k--)  
         // for (int i=(psinfos.size()-1); i>=0; i--) //倒序离车辆越近的库位先压入。即标号越小的图像y越大。
+        
+        int count_slot_y=0;
+
         for (int i=0; i<psinfos.size(); i++) //先压入y更大的。
         {
           //图像像素大小为1200*1200,实际尺寸为12米*12米
@@ -252,6 +267,7 @@ namespace jmc_auto
           slotPointInfo.p2 = world_space_p2;
           slotPointInfo.p3 = world_space_p0;//p0-p3排序按左上，左下，右下，右上
 
+          
           // ADEBUG<<"left_up world_space_p1[0]:"<<world_space_p1[0]<<"world_space_p0[1]:"<<world_space_p1[1];
           // ADEBUG<<"right_up world_space_p0[0]:"<<world_space_p0[0]<<"world_space_p0[1]:"<<world_space_p0[1];
 
@@ -304,7 +320,8 @@ namespace jmc_auto
 
                 if (a>0.001 && b>0.001 && c>0.001 && d>0.001) // Means the map slot 0&3 point are inside parking space.
                 {
-                  ADEBUG<<"image:"<<parking->id().id()<<"x0:"<<psinfos[i].p1x<<"y0:"<<psinfos[i].p1y<<"x1:"<<psinfos[i].p3x<<"y1:"<<psinfos[i].p3y<<"x2:"<<psinfos[i].p2x<<"y2:"<<psinfos[i].p2y<<"x3:"<<psinfos[i].p0x<<"y3:"<<psinfos[i].p0y;
+                  count_slot_y++;
+                  ADEBUG<<"count_slot_y:"<<count_slot_y<<" image:"<<parking->id().id()<<"x0:"<<psinfos[i].p1x<<"y0:"<<psinfos[i].p1y<<"x1:"<<psinfos[i].p3x<<"y1:"<<psinfos[i].p3y<<"x2:"<<psinfos[i].p2x<<"y2:"<<psinfos[i].p2y<<"x3:"<<psinfos[i].p0x<<"y3:"<<psinfos[i].p0y;
                   ADEBUG<<std::setprecision(10)<<"det_id:"<<parking->id().id()<<"x0:"<<world_space_p1[0]<<"y0:"<<world_space_p1[1]<<"x1:"<<world_space_p3[0]<<"y1:"<<world_space_p3[1]<<"x2:"<<world_space_p2[0]<<"y2:"<<world_space_p2[1]<<"x3:"<<world_space_p0[0]<<"y3:"<<world_space_p0[1];
                   ADEBUG<<std::setprecision(10)<<"map_id:"<<parking->id().id()<<"x0:"<<x0<<"y0:"<<y0<<"x1:"<<x1<<"y1:"<<y1<<"x2:"<<x2<<"y2:"<<y2<<"x3:"<<x3<<"y3:"<<y3;
                   ADEBUG << "Det Point Inside Check OK！";
@@ -354,7 +371,8 @@ namespace jmc_auto
                   if (a1>0.001 && b1>0.001 && c1>0.001 && d1>0.001) // Means the map slot 0&3 point are inside parking space.
                   {
                     ADEBUG << "Det Point Inside store slot Check OK！"<<"This is a tmp parking";
-                    ADEBUG<<"image:"<<store_slotPointInfos[j].soltId<<"x0:"<<psinfos[i].p1x<<"y0:"<<psinfos[i].p1y<<"x1:"<<psinfos[i].p3x<<"y1:"<<psinfos[i].p3y<<"x2:"<<psinfos[i].p2x<<"y2:"<<psinfos[i].p2y<<"x3:"<<psinfos[i].p0x<<"y3:"<<psinfos[i].p0y;
+                    count_slot_y++;
+                    ADEBUG<<"count_slot_y:"<<count_slot_y<<" image:"<<store_slotPointInfos[j].soltId<<"x0:"<<psinfos[i].p1x<<"y0:"<<psinfos[i].p1y<<"x1:"<<psinfos[i].p3x<<"y1:"<<psinfos[i].p3y<<"x2:"<<psinfos[i].p2x<<"y2:"<<psinfos[i].p2y<<"x3:"<<psinfos[i].p0x<<"y3:"<<psinfos[i].p0y;
                     ADEBUG<<std::setprecision(10)<<"det_id:"<<store_slotPointInfos[j].soltId<<"x0:"<<world_space_p1[0]<<"y0:"<<world_space_p1[1]<<"x1:"<<world_space_p3[0]<<"y1:"<<world_space_p3[1]<<"x2:"<<world_space_p2[0]<<"y2:"<<world_space_p2[1]<<"x3:"<<world_space_p0[0]<<"y3:"<<world_space_p0[1];
                     ADEBUG<<std::setprecision(10)<<"not_map_parking_store:"<<"x0:"<<x0<<"y0:"<<y0<<"x1:"<<x1<<"y1:"<<y1<<"x2:"<<x2<<"y2:"<<y2<<"x3:"<<x3<<"y3:"<<y3;
                     pair_bool = true; //说明成功匹配存储的库位
