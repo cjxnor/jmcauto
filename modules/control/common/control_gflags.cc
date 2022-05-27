@@ -109,3 +109,5 @@ DEFINE_double(safe_distance_level_2 , 90.0 , "very important distance flm or frm
 DEFINE_double(safe_distance_level_3 , 120.0,"left or right rls or rrs not important distance");
 DEFINE_double(safe_distance_level_4 , 150.0 ,"important safe distance rl or rr");
 DEFINE_double(safe_distance_level_5 , 200.0 , "very important distance rlm or rrm");
+
+DEFINE_bool(enable_last_distance_by_wheelpulse, true,"wether use wheelpulse to calculate path_remain");
