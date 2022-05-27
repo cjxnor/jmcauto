@@ -277,9 +277,7 @@ Status LonController::ComputeControlCommand(
 //  !trajectory_message_ -> decision().main_decision().has_summon())
 //  {
 //    ADEBUG << "enter the driving mode";
-    GetPassedDistanceByEsp(debug, chassis_);
 
-    ADEBUG << "是否含召出模式：" << trajectory_message_ -> decision().main_decision().has_summon();
     ADEBUG << "两帧距离差值：" << previous_stop_distance - debug -> path_remain();
 /*
     if ( previous_mode && std::abs(previous_stop_distance - debug -> path_remain()) > 0.3
@@ -316,7 +314,6 @@ Status LonController::ComputeControlCommand(
     if ( std::fabs(debug -> path_remain()) < 0.6)
     {
       ADEBUG << "enter the 60cm mode";
-      ADEBUG << "driving mode, esp passed distance is:" << debug -> passed_distance_by_esp();
       speed_cmd = 0.15;
 
       if(trajectory_message_ -> decision().main_decision().has_parking() || trajectory_message_ -> decision().main_decision().has_summon())
@@ -332,28 +329,43 @@ Status LonController::ComputeControlCommand(
 */      
       ADEBUG << "driving mode,the previous_stop_distance is: " << previous_stop_distance;
 //      if (!(std::fabs(debug -> path_remain() - previous_stop_distance) > 0.3)){
-      if (previous_stop_distance != 0)
+      if ( FLAGS_enable_last_distance_by_wheelpulse )
       {
-        if (chassis->gear_location() == canbus::Chassis::GEAR_DRIVE)
+        //直行模式或者非水平车位都是60cm内使用轮速脉冲计算行车距离
+        //水平车位在20cm内使用轮速脉冲计算行车距离
+        if(!trajectory_message_ -> decision().main_decision().has_parking() 
+        && !trajectory_message_ -> decision().main_decision().has_summon()
+        || trajectory_message_ -> decision().main_decision().has_parking() 
+        && !(trajectory_message_ -> decision().main_decision().parking().parking_type() == planning::Parking_Type::HORIZONTAL)
+        || trajectory_message_ -> decision().main_decision().has_parking() 
+        && trajectory_message_ -> decision().main_decision().parking().parking_type() == planning::Parking_Type::HORIZONTAL
+        && std::fabs(debug -> path_remain()) < 0.2)
         {
-          debug->set_path_remain(previous_stop_distance - debug -> passed_distance_by_esp());
-
-          if (debug -> path_remain() < 0)
+          GetPassedDistanceByEsp(debug, chassis_);
+          ADEBUG << "driving mode, esp passed distance is:" << debug -> passed_distance_by_esp();
+          if (previous_stop_distance != 0)
           {
-            debug -> set_path_remain(0);
+            if (chassis->gear_location() == canbus::Chassis::GEAR_DRIVE)
+            {
+              debug->set_path_remain(previous_stop_distance - debug -> passed_distance_by_esp());
+
+              if (debug -> path_remain() < 0)
+              {
+                debug -> set_path_remain(0);
+              }
+            }
+
+            if (chassis->gear_location() == canbus::Chassis::GEAR_REVERSE)
+            {
+              debug->set_path_remain(-(previous_stop_distance - debug -> passed_distance_by_esp()));
+
+              if (debug -> path_remain() > 0)
+              {
+                debug -> set_path_remain(0);
+              }
+            }
           }
         }
-
-        if (chassis->gear_location() == canbus::Chassis::GEAR_REVERSE)
-        {
-          debug->set_path_remain(-(previous_stop_distance - debug -> passed_distance_by_esp()));
-
-          if (debug -> path_remain() > 0)
-          {
-            debug -> set_path_remain(0);
-          }
-        }
-
       }
 //      debug->set_path_remain(previous_stop_distance - 0.005);
       ADEBUG << "The maintain remain_path is: " << debug -> path_remain();
@@ -669,6 +681,7 @@ void LonController::ComputeLongitudinalErrors( const TrajectoryAnalyzer *traject
     double inc_esp_wheelPulse = (inc_esp_wheelPulse_fl + inc_esp_wheelPulse_fr + inc_esp_wheelPulse_rl +
     inc_esp_wheelPulse_rr) / 4;
     
+//在测试过程中，脉冲增量均值有到3的情况    
     if( inc_esp_wheelPulse > 2)
     {   
       //ADEBUG << "esp_pulse_num is: " << esp_pulse_num;

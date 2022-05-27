@@ -85,4 +85,6 @@ DECLARE_double(safe_distance_level_3);
 DECLARE_double(safe_distance_level_4);
 DECLARE_double(safe_distance_level_5);
 
+DECLARE_bool(enable_last_distance_by_wheelpulse);
+
 #endif  // MODULES_CONTROL_COMMON_CONTROL_GFLAGS_H_
