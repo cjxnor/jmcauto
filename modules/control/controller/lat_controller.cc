@@ -318,7 +318,7 @@ Status LatController::ComputeControlCommand(
     {
         ADEBUG << "Parking mode" ;
         matrix_r_(0,0) = 0.1 ;
-        double feedforward_coeff = 0;
+        double feedforward_coeff = 1.0;
           //读取参数
         if(vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE)
         {
