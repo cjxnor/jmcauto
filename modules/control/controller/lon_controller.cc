@@ -336,7 +336,7 @@ Status LonController::ComputeControlCommand(
         if(!trajectory_message_ -> decision().main_decision().has_parking() 
         && !trajectory_message_ -> decision().main_decision().has_summon()
         || trajectory_message_ -> decision().main_decision().has_parking() 
-        && !trajectory_message_ -> decision().main_decision().parking().parking_type() == planning::Parking_Type::HORIZONTAL
+        && !(trajectory_message_ -> decision().main_decision().parking().parking_type() == planning::Parking_Type::HORIZONTAL)
         || trajectory_message_ -> decision().main_decision().has_parking() 
         && trajectory_message_ -> decision().main_decision().parking().parking_type() == planning::Parking_Type::HORIZONTAL
         && std::fabs(debug -> path_remain()) < 0.2)
