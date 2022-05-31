@@ -122,7 +122,7 @@ bool Stage::ExecuteTaskOnReferenceLine(
   return true;
 }
 
-bool Stage::ExecuteTaskOnOpenSpace(Frame* frame) {
+bool Stage::ExecuteTaskOnOpenSpace(Frame* frame) {  //stage_parking.cc/Process()中被调用
   auto ret = common::Status::OK();
   for (auto* task : task_list_) {
     ret = task->Execute(frame);   //OPEN_SPACE_ROI_DECIDER，OPEN_SPACE_TRAJECTORY_PROVIDER，OPEN_SPACE_TRAJECTORY_PARTITION，OPEN_SPACE_FALLBACK_DECIDER

@@ -48,6 +48,7 @@ OpenSpaceRoiDecider::OpenSpaceRoiDecider(const TaskConfig &config)
       jmc_auto::common::VehicleConfigHelper::GetConfig().vehicle_param();
 }
 
+//在stage.cc/ExecuteTaskOnOpenSpace()中被调用
 Status OpenSpaceRoiDecider::Process(Frame *frame) {   //下一个 OPEN_SPACE_TRAJECTORY_PROVIDER
   if (frame == nullptr) {
     const std::string msg =

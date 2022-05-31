@@ -102,7 +102,7 @@ Status OpenSpaceTrajectoryPartition::Process() {  //上一个是 open_space_traj
   PartitionTrajectory(*interpolated_trajectory_result_ptr,
                       partitioned_trajectories);    //几段泊车，partitioned_trajectories有几个元素
  
-  ADEBUG << "partition nums:" << partitioned_trajectories->size();
+  ADEBUG << "partition nums:" << partitioned_trajectories->size();  //partitioned_trajectories size()一直是1？
 
   const auto& open_space_status =
       PlanningContext::Instance()->planning_status().open_space();
