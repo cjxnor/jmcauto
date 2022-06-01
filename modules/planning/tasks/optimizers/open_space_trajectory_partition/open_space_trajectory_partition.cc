@@ -573,9 +573,9 @@ ADEBUG << "end_theta:" << path_end_point_theta << " traj_direction" << traj_end_
 
   // If close to the end point, start on the next trajectory
   double end_point_iou_ratio = 0.0;
-  if (lateral_offset < lateral_offset_to_midpoint_ &&
-      longitudinal_offset < longitudinal_offset_to_midpoint_ &&
-      heading_search_to_trajs_end < heading_offset_to_midpoint_ &&
+  if (lateral_offset < lateral_offset_to_midpoint_ && //lateral_offset_to_midpoint: 0.2
+      longitudinal_offset < longitudinal_offset_to_midpoint_ && //longitudinal_offset_to_midpoint: 0.45
+      heading_search_to_trajs_end < heading_offset_to_midpoint_ &&  //heading_offset_to_midpoint: 0.2
       std::abs(ego_v_) < linear_velocity_threshold_on_ego_) {
     // get vehicle box and path point box, compare with a threadhold in IOU
     //Box2d path_end_point_box({path_end_point_x, path_end_point_y},
