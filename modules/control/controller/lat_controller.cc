@@ -372,7 +372,8 @@ Status LatController::ComputeControlCommand(
 	  //-----多段式泊车R档-------------//
 	  if(vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE)
        	  {
-	    preview_window_ = 180 ;
+	    feedforward_coeff = 0.83;
+	    preview_window_ = 300 ;
 	    for (int i = 0; i < q_param_size ; i++)
             {
              	matrix_q_(i,i) = control_conf_->lat_controller_conf().reverse_matrix_q(i) ;
@@ -384,7 +385,7 @@ Status LatController::ComputeControlCommand(
              matrix_q_(1,1) = 0.0 ;
              matrix_q_(2,2) = 2.5 ;
              matrix_q_(3,3) = 0.0 ;
-             preview_window_ = 150 ;
+             preview_window_ = 10 ;
       	  }
 	}
      }
