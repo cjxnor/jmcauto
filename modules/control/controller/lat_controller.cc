@@ -335,7 +335,7 @@ Status LatController::ComputeControlCommand(
         }
 
 //*************根据车位类型配置参数*************************//
-      if(planning_published_trajectory->decision().main_decision().parking().parking_type()== planning::Parking_Type::HORIZONAL)  //水平车位参数
+      if(planning_published_trajectory->decision().main_decision().parking().parking_type()== planning::Parking_Type::HORIZONTAL)  //水平车位参数
       {
 	/********水平车位参数配置*********************/
 	if(vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE)
@@ -362,10 +362,10 @@ Status LatController::ComputeControlCommand(
 	  //-----一段式泊车参数选择----------//
 	  preview_window_ = 133 ;
 	  feedforward_coeff = 1.0 ;
-	  matrix_q(0,0) =0.4 ;
-	  matrix_q(1,1) = 0.0 ;
-	  matrix_q(2,2) = 1.8128 ;
-	  matrix_q(3,3) = 0.0 ;
+	  matrix_q_(0,0) =0.4 ;
+	  matrix_q_(1,1) = 0.0 ;
+	  matrix_q_(2,2) = 1.8128 ;
+	  matrix_q_(3,3) = 0.0 ;
 	  AINFO << "VERTICAL && ONE PARKING TRAJECTORY";
 	}else
 	{
@@ -400,7 +400,7 @@ Status LatController::ComputeControlCommand(
         matrix_b_(3, 0) = lf_ * cf_ / iz_;
         matrix_bd_ = matrix_b_ * ts_;
         //更新航向，倒车时要+pi
-        UpdateDrivingOrientation();:
+        UpdateDrivingOrientation();
         //更新X
         double  x_start_time = Clock::NowInSeconds();
         UpdateState(debug);
