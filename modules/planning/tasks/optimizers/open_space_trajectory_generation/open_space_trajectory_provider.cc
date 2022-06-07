@@ -123,7 +123,7 @@ Status OpenSpaceTrajectoryProvider::Process() { //上一个task是open space roi
           previous_frame->open_space_info().fallback_flag(), vehicle_state)){
 // && frame_->second_parking()) {
     const auto& previous_planning =
-        previous_frame->open_space_info().stitched_trajectory_result(); //返回DiscretizedTrajectory类型
+        previous_frame->open_space_info().stitched_trajectory_result(); //返回DiscretizedTrajectory类型，在本文件的LoadResult()中赋值
     const auto& previous_planning_header =
         previous_frame->current_frame_planned_trajectory()  //返回const ADCTrajectory类型
             .header()
@@ -618,7 +618,7 @@ void OpenSpaceTrajectoryProvider::LoadResult(
     frame_->set_current_partitioned(open_space_trajectory_optimizer_->current_partition().first, open_space_trajectory_optimizer_->current_partition().second);
   }
   //frame_->set_current_partitioned(open_space_trajectory_optimizer_->current_partition().first, open_space_trajectory_optimizer_->current_partition().second);
-  frame_->set_check_end(false);
+  frame_->set_check_end(false); //check_end()在每次planning循环到这里都会被赋false，在随后的open_space_trajectory_partition.cc中可能被赋true
 }
 
 void OpenSpaceTrajectoryProvider::ReuseLastFrameResult(

@@ -272,7 +272,7 @@ Status OpenSpaceTrajectoryPartition::Process() {  //上一个是 open_space_traj
 
   ADEBUG << "chosen_partitioned_trajectory [" << trajectory->size() << "]";
 
-//NEW ADD
+//NEW ADD   check_end在本文件的CheckReachTrajectoryEnd()中被设置
  if(frame_->check_end() && previous_frame->current_partitioned().second){
 // if(frame_->second_parking() && previous_frame->current_partitioned().second){
     frame_->set_current_partitioned(previous_frame->current_partitioned().first + 1, false);

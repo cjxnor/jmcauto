@@ -53,7 +53,7 @@ OpenSpaceTrajectoryOptimizer::OpenSpaceTrajectoryOptimizer(
 
 const std::pair<int, bool> OpenSpaceTrajectoryOptimizer::current_partition(){return current_partition_;}
 
-Status OpenSpaceTrajectoryOptimizer::Plan(
+Status OpenSpaceTrajectoryOptimizer::Plan(  //在open_space_trajectory_provider.cc/Process()中被调用
     const std::vector<common::TrajectoryPoint>& stitching_trajectory,
     const std::vector<double>& end_pose, const std::vector<double>& XYbounds,
     double rotate_angle, const Vec2d& translate_origin,
@@ -100,7 +100,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
 
   if(!optimized_trajectory_.empty() && !previous_frame->open_space_info().fallback_flag() && !previous_frame->check_end()){
     //is_first_ = true;
-    return Status::OK();
+    return Status::OK();  //下面的程序也只会被执行一次，其他调用周期基本在这里返回了
   }
 
   const auto start_timestamp = std::chrono::system_clock::now();
@@ -121,7 +121,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
   if(previous_frame->check_end() && !is_first_){  //is_first??  is_first_初始值是true，partition_trajectories_应该是在该if()外初始化了
 //  if(previous_frame->open_space_info().fallback_flag() && !is_first_){
      int current_indix = 0;
-     current_indix = previous_frame->current_partitioned().first;   //current_partitioned()返回std::pair<int, bool>
+     current_indix = previous_frame->current_partitioned().first;   //current_partitioned()返回std::pair<int, bool>,current_partitioned()在OpenSpaceTrajectoryPartition::Process()中加1了
      current_partition_.second = false;
      if(current_indix  > partition_trajectories_.size() - 1){   //std::vector<HybridAStartResult> partition_trajectories_;
        current_indix = partition_trajectories_.size() - 1;
@@ -276,13 +276,13 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
   
   //int current_indix = 0;
 
-  if (FLAGS_enable_parallel_trajectory_smoothing) {   //enable_parallel_trajectory_smoothing : false
-    partition_trajectories_.clear();
+  if (FLAGS_enable_parallel_trajectory_smoothing) {   //enable_parallel_trajectory_smoothing : true
+    partition_trajectories_.clear();  //std::vector<HybridAStartResult> partition_trajectories_;
     if (!warm_start_->TrajectoryPartition(result, &partition_trajectories_)) {  //将得到的轨迹进行分段
       return Status(ErrorCode::PLANNING_ERROR, "Hybrid Astar partition failed");
     }
     size_t size = partition_trajectories_.size();
-    ADEBUG << "SUM_TRA_SIZE: " << size;
+    ADEBUG << "SUM_TRA_SIZE: " << size;   //这个打印的应该是分段的数量，只会打印一次？
     //if(size == 1){
     //  is_last_ = true;
     //}
@@ -328,11 +328,11 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
     // In for loop
     ADEBUG << "Trajectories size in smoother is " << size;
     for (size_t i = 0; i < size; ++i) {
-      LoadHybridAstarResultInEigen(&partition_trajectories_[i], &xWS_vec[i],       //xWS_vec包含x,y,phi,v  uWS_vec包含steer,a
+      LoadHybridAstarResultInEigen(&partition_trajectories_[i], &xWS_vec[i], //xWS_vec包含x,y,phi,v  uWS_vec包含steer,a   将partition_trajectories_中的数据加载到xWS和uWS中
                                    &uWS_vec[i]);
       // checking initial and ending points
       if (config_.planner_open_space_config()
-              .enable_check_parallel_trajectory()) {
+              .enable_check_parallel_trajectory()) {  //应该是false
         AINFO << "trajectory id: " << i;
         AINFO << "trajectory partitioned size: " << xWS_vec[i].cols();    //cols()返回的是列数
         AINFO << "initial point: " << xWS_vec[i].col(0).transpose();    //xWS_vec[i]是MatrixXd类型，col(0)是第一列，应该是返回了初始的[x,y,phi,v]，然后再转置
@@ -361,7 +361,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
 //     if(true){
         if (!GenerateDecoupledTraj(
                 //xWS_vec[i]是第i段的[x,y,phi,v]
-                xWS_vec[i], last_time_u(1, 0), init_v, obstacles_vertices_vec,
+                xWS_vec[i], last_time_u(1, 0), init_v, obstacles_vertices_vec,  //last_time_u(1,0)是steer？
                 &state_result_ds_vec[i], &control_result_ds_vec[i],
                 &time_result_ds_vec[i])) {
           ADEBUG << "Smoother fail at " << i << "th trajectory";
@@ -834,7 +834,7 @@ bool OpenSpaceTrajectoryOptimizer::GenerateDistanceApproachTraj(
 }
 
 // TODO(Jinyun): deprecate the use of Eigen in trajectory smoothing
-void OpenSpaceTrajectoryOptimizer::LoadHybridAstarResultInEigen(
+void OpenSpaceTrajectoryOptimizer::LoadHybridAstarResultInEigen(  //将result中的数据加载到xWS和uWS中
     HybridAStartResult* result, Eigen::MatrixXd* xWS, Eigen::MatrixXd* uWS) {   //xWS包含x,y,phi,v  uWS包含steer,a
   // load Warm Start result(horizon is timestep number minus one)
   size_t horizon = result->x.size() - 1;
