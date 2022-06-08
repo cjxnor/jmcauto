@@ -764,7 +764,7 @@ Status OnLanePlanning::Plan(
           ->mutable_main_decision()
           ->mutable_parking()
           ->set_status(MainParking::IN_PARKING);
-
+	ADEBUG << "test 20220608 " << frame_->parking_type();
         ptr_trajectory_pb->mutable_decision()
           ->mutable_main_decision()
           ->mutable_parking()
