@@ -333,13 +333,13 @@ Status LonController::ComputeControlCommand(
       {
         //直行模式或者非水平车位都是60cm内使用轮速脉冲计算行车距离
         //水平车位在20cm内使用轮速脉冲计算行车距离
-        if(!trajectory_message_ -> decision().main_decision().has_parking() 
-        && !trajectory_message_ -> decision().main_decision().has_summon()
-        || trajectory_message_ -> decision().main_decision().has_parking() 
-        && !(trajectory_message_ -> decision().main_decision().parking().parking_type() == planning::Parking_Type::HORIZONTAL)
-        || trajectory_message_ -> decision().main_decision().has_parking() 
+        if((!trajectory_message_ -> decision().main_decision().has_parking() 
+        && !trajectory_message_ -> decision().main_decision().has_summon())
+        || (trajectory_message_ -> decision().main_decision().has_parking() 
+        && !(trajectory_message_ -> decision().main_decision().parking().parking_type() == planning::Parking_Type::HORIZONTAL))
+        || (trajectory_message_ -> decision().main_decision().has_parking() 
         && trajectory_message_ -> decision().main_decision().parking().parking_type() == planning::Parking_Type::HORIZONTAL
-        && std::fabs(debug -> path_remain()) < 0.2)
+        && std::fabs(debug -> path_remain()) < 0.2))
         {
           GetPassedDistanceByEsp(debug, chassis_);
           ADEBUG << "driving mode, esp passed distance is:" << debug -> passed_distance_by_esp();
