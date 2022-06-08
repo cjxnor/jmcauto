@@ -123,8 +123,10 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
      current_partition_.second = false;
      if(current_indix  > partition_trajectories_.size() - 1){
        current_indix = partition_trajectories_.size() - 1;
+       is_first_ = true;
+       ADEBUG << "dest replan: triggered......";
      }
-     ADEBUG << "current_indix:" << current_indix << " sum size:" << partition_trajectories_.size();
+     ADEBUG << "dest replan: current_indix:" << current_indix << " sum size:" << partition_trajectories_.size();
      Eigen::MatrixXd xW;
      Eigen::MatrixXd uW;
      Eigen::MatrixXd state_result_d;
@@ -279,7 +281,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
       return Status(ErrorCode::PLANNING_ERROR, "Hybrid Astar partition failed");
     }
     size_t size = partition_trajectories_.size();
-    ADEBUG << "SUM_TRA_SIZE: " << size;
+    ADEBUG << "dest replan SUM_TRA_SIZE: " << size;
     //if(size == 1){
     //  is_last_ = true;
     //}
