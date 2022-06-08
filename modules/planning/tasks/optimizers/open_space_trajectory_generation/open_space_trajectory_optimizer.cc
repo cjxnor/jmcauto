@@ -219,6 +219,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(  //在open_space_trajectory_provider.
                            &(state_result_d(2, i)));
      }
 
+     //将数据保存在DiscretizedTrajectory optimized_trajectory_;中，optimized_trajectory_在OpenSpaceTrajectoryProvider::LoadResult()中被使用
      LoadTrajectory(state_result_d, control_result_d, time_result_d);
 
      const auto end_timestamp = std::chrono::system_clock::now();
@@ -699,7 +700,7 @@ void OpenSpaceTrajectoryOptimizer::PathPointDeNormalizing(    //从相对坐标�
 void OpenSpaceTrajectoryOptimizer::LoadTrajectory(
     const Eigen::MatrixXd& state_result, const Eigen::MatrixXd& control_result,
     const Eigen::MatrixXd& time_result) {
-  optimized_trajectory_.clear();
+  optimized_trajectory_.clear();    //DiscretizedTrajectory optimized_trajectory_;
 
   // Optimizer doesn't take end condition control state into consideration for
   // now
