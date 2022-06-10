@@ -63,7 +63,7 @@ class Scenario {
    * order, The return value of Stage::Process function determines the
    * transition from one stage to another.
    */
-  virtual std::unique_ptr<Stage> CreateStage(
+  virtual std::unique_ptr<Stage> CreateStage(   //在valet_parking_scenario.cc中实现
       const ScenarioConfig::StageConfig& stage_config) = 0;
 
   // Each scenario should define its own transfer condition, i.e., when it

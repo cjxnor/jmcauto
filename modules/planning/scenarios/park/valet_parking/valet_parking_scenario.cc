@@ -73,7 +73,7 @@ void ValetParkingScenario::RegisterStages() {
 
 std::unique_ptr<Stage> ValetParkingScenario::CreateStage(
     const ScenarioConfig::StageConfig& stage_config) {
-  if (s_stage_factory_.Empty()) {
+  if (s_stage_factory_.Empty()) {   //s_stage_factory_ 是 Factory类型
     RegisterStages();
   }
   auto ptr = s_stage_factory_.CreateObjectOrNull(stage_config.stage_type(), //返回StageParking(config)
