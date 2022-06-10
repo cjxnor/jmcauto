@@ -397,6 +397,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
     newrouting = previous_frame->rerouting_status();
     
     frame_->set_destination_replan(previous_frame->destination_replan());
+    ADEBUG << "dest replan: destination replan : " << frame_->destination_replan();
   }
 
 

@@ -525,8 +525,8 @@ ADEBUG << "distance_to_vehicle: " << distance_to_vehicle;
  //   frame_->set_parking_callback(false);
     frame_->set_second_parking(true);
 
-    if(frame_->destination_replan){
-      frame->set_destination_replan(false);
+    if(frame_->destination_replan()){
+      frame_->set_destination_replan(false);
     }
     return true;
   }

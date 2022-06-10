@@ -1194,7 +1194,7 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
   //left_down.set_x(left_down.x() - 2);
 
 //解决压线不能泊出问题
-  if(parking_type_ != HORIZONTAL && (frame->local_view().pad_msg->appmode() == 4 || frame->borrow_parking())){
+  if(parking_type_ != HORIZONTAL && (frame->local_view().pad_msg->appmode() == 4 || frame->borrow_parking() || frame->destination_replan())){
 //    left_top.set_x(left_top.x() - 0.3);
 //    left_down.set_x(left_down.x() - 0.3);
     double buff = 1.5;
