@@ -291,6 +291,7 @@ Status OpenSpaceTrajectoryProvider::Process() {
     if (IsVehicleNearDestination(vehicle_state, end_pose, rotate_angle,
                                  translate_origin, &end_pose_to_world)) {
       GenerateStopTrajectory(trajectory_data);
+      ADEBUG << "dest replan: vehicle reach destination.";
       if(frame_->local_view().pad_msg->appmode() != planning::SUMMON_INPARKING && vehicle_state.linear_velocity() < 0.01){
         frame_->set_parking_status(planning::SUCCEED);
         ADEBUG << "SUCCEED";
