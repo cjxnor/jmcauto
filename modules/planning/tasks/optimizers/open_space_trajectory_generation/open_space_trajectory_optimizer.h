@@ -66,6 +66,7 @@ class OpenSpaceTrajectoryOptimizer {
  //NEW ADD 
   bool is_last(){return is_last_;}
   const std::pair<int, bool> current_partition();
+  bool destination_replan() {return is_destination_replan_;}
 
   void RecordDebugInfo(
       const common::TrajectoryPoint& trajectory_stitching_point,
@@ -176,6 +177,7 @@ class OpenSpaceTrajectoryOptimizer {
   jmc_auto::planning_internal::OpenSpaceDebug open_space_debug_;
   std::vector<HybridAStartResult> partition_trajectories_;
 //  bool start_node_collision_ = false;
+  bool is_destination_replan_ = false;
 };
 }  // namespace planning
 }  // namespace jmc_auto

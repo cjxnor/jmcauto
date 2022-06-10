@@ -124,6 +124,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
      if(current_indix  > partition_trajectories_.size() - 1){
        current_indix = partition_trajectories_.size() - 1;
        is_first_ = true;
+       is_destination_replan_ = true;
        ADEBUG << "dest replan: triggered......";
      }
      ADEBUG << "dest replan: current_indix:" << current_indix << " sum size:" << partition_trajectories_.size();
@@ -300,6 +301,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
     if(is_first_){
 //       size = 1;
        is_first_ = false;      
+       is_destination_replan_ = false;
     }
 //else if(size > 2){
 //      size = 2;

@@ -524,6 +524,10 @@ ADEBUG << "distance_to_vehicle: " << distance_to_vehicle;
     frame_->mutable_open_space_info()->set_destination_reached(true);
  //   frame_->set_parking_callback(false);
     frame_->set_second_parking(true);
+
+    if(frame_->destination_replan){
+      frame->set_destination_replan(false);
+    }
     return true;
   }
 //NEW ADD
@@ -687,6 +691,9 @@ void OpenSpaceTrajectoryProvider::LoadResult(
   //frame_->set_is_last(open_space_trajectory_optimizer_->is_last());
   if(open_space_trajectory_optimizer_->current_partition().second){
     frame_->set_current_partitioned(open_space_trajectory_optimizer_->current_partition().first, open_space_trajectory_optimizer_->current_partition().second);
+  }
+  if(open_space_trajectory_optimizer_->destination_replan()){
+    frame_->set_destination_replan(true);
   }
   //frame_->set_current_partitioned(open_space_trajectory_optimizer_->current_partition().first, open_space_trajectory_optimizer_->current_partition().second);
   frame_->set_check_end(false);

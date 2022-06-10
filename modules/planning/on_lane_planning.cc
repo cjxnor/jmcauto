@@ -395,6 +395,8 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
     //frame_->set_parking_callback(previous_frame->parking_callback());
     //frame_->set_callback_rerouting(previous_frame->callback_rerouting());
     newrouting = previous_frame->rerouting_status();
+    
+    frame_->set_destination_replan(previous_frame->destination_replan());
   }
 
 
