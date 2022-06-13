@@ -33,8 +33,8 @@ function local_volumes() {
     if [ -e $HOME/$JMC_AUTO_VOLUME ]; then
         volumes="${volumes} -v $HOME/$JMC_AUTO_VOLUME:${DOCKER_HOME}/$JMC_AUTO_VOLUME"
     fi
-    if [ -e ${HOME}/public/$JMC_AUTO_VOLUME ]; then
-        volumes="${volumes} -v ${HOME}/public/$JMC_AUTO_VOLUME:${DOCKER_HOME}/public/$JMC_AUTO_VOLUME"
+    if [ -e ${HOME}/public/04-personal_folders/$JMC_AUTO_VOLUME ]; then
+        volumes="${volumes} -v ${HOME}/public/04-personal_folders/$JMC_AUTO_VOLUME:${DOCKER_HOME}/public/04-personal_folders/$JMC_AUTO_VOLUME"
     fi
     if [ -e $HOME/.Xauthority ]; then
         volumes="${volumes} -v $HOME/.Xauthority:${DOCKER_HOME}/.Xauthority \
