@@ -141,7 +141,7 @@ Status OpenSpaceTrajectoryPartition::Process() {  //上一个是 open_space_traj
   for (size_t i = 0; i < trajectories_size; ++i) {
     const auto& trajectory = partitioned_trajectories->at(i).first;
     std::string trajectory_encoding;
-    if (!EncodeTrajectory(trajectory, &trajectory_encoding)) {
+    if (!EncodeTrajectory(trajectory, &trajectory_encoding)) {  //将起始点、航向、终止点信息拼接成一个字符串
       return Status(ErrorCode::PLANNING_ERROR,
                     "Trajectory empty in trajectory partition");
     }
@@ -160,28 +160,28 @@ Status OpenSpaceTrajectoryPartition::Process() {  //上一个是 open_space_traj
  // for (size_t i = 0; i < trajectories_size; ++i) {
 {
     const auto& gear = partitioned_trajectories->at(current_partitioned_).second;
-    const auto& trajectory = partitioned_trajectories->at(current_partitioned_).first;
-    size_t trajectory_size = trajectory.size();
+    const auto& trajectory = partitioned_trajectories->at(current_partitioned_).first;  //trajectory是DiscretizedTrajectory类型
+    size_t trajectory_size = trajectory.size(); //trajectory有多少个点
     CHECK_GT(trajectory_size, 0);
 
-    flag_change_to_next = CheckReachTrajectoryEnd(
+    flag_change_to_next = CheckReachTrajectoryEnd(  //trajectories_size一直是1，current_parititioned_一直是0
         trajectory, gear, trajectories_size, current_partitioned_, &current_trajectory_index,
         &current_trajectory_point_index);
     if (flag_change_to_next &&
-        !CheckTrajTraversed(trajectories_encodings[current_trajectory_index])) {
-      UpdateTrajHistory(trajectories_encodings[current_trajectory_index]);
+        !CheckTrajTraversed(trajectories_encodings[current_trajectory_index])) {  //判断当前轨迹是否在历史轨迹中，意味着当前轨迹已走完
+      UpdateTrajHistory(trajectories_encodings[current_trajectory_index]);  //更新历史轨迹
       //break;
     }
 
 //    ADEBUG << "current_partitioned_:" << current_partitioned_;
-  if (!flag_change_to_next){
+  if (!flag_change_to_next){  //CheckReachTrajectoryEnd()返回false情况
 
     // Choose the closest point to track
-    std::priority_queue<std::pair<size_t, double>,
-                        std::vector<std::pair<size_t, double>>, comp_>
+    std::priority_queue<std::pair<size_t, double>,  //优先队列<class T, class Container = vector<T>, class Compare>
+                        std::vector<std::pair<size_t, double>>, comp_>  //comp_定义在.h文件中
         closest_point;
-    for (size_t j = 0; j < trajectory_size; ++j) {
-      const TrajectoryPoint& trajectory_point = trajectory.at(j);
+    for (size_t j = 0; j < trajectory_size; ++j) {  //遍历trajectory中的每一个TrajectoryPoint
+      const TrajectoryPoint& trajectory_point = trajectory.at(j); //trajectory是DiscretizedTrajectory类型，返回common::TrajectoryPoint类型
       const PathPoint& path_point = trajectory_point.path_point();
       ADEBUG << "kappa:" << path_point.kappa();
       const double path_point_x = path_point.x();
@@ -199,17 +199,17 @@ Status OpenSpaceTrajectoryPartition::Process() {  //上一个是 open_space_traj
       const double heading_search_difference = std::abs(NormalizeAngle(
           traj_point_moving_direction - vehicle_moving_direction_));
 
-      if (distance < distance_search_range_ &&
-          heading_search_difference < heading_search_range_ &&
-          head_track_difference < heading_track_range_) {
+      if (distance < distance_search_range_ &&  //distance_search_range: 2.0
+          heading_search_difference < heading_search_range_ &&  //heading_search_range: 0.59
+          head_track_difference < heading_track_range_) {   //heading_track_range: 1.3
         // get vehicle box and path point box, compute IOU
         Box2d path_point_box({path_point_x, path_point_y}, path_point_theta,
                              ego_length_, ego_width_);
-        Vec2d shift_vec{shift_distance_ * std::cos(path_point_theta),
+        Vec2d shift_vec{shift_distance_ * std::cos(path_point_theta), //shift_distance_是车辆后轴中心到车辆中心的距离
                         shift_distance_ * std::sin(path_point_theta)};
         path_point_box.Shift(shift_vec);
         double iou_ratio =
-            Polygon2d(ego_box_).ComputeIoU(Polygon2d(path_point_box));
+            Polygon2d(ego_box_).ComputeIoU(Polygon2d(path_point_box));  //ego_box_是车辆Box
         //NEW ADD
 //        if(iou_ratio > 0.5){  
           closest_point.emplace(j, iou_ratio);
@@ -232,9 +232,9 @@ Status OpenSpaceTrajectoryPartition::Process() {  //上一个是 open_space_traj
     } else {
       bool closest_and_not_repeated_traj_found = false;
       while (!closest_point_on_trajs.empty()) {
-        current_trajectory_index = closest_point_on_trajs.top().first.first;
+        current_trajectory_index = closest_point_on_trajs.top().first.first;  //返回current_partitioned_
         current_trajectory_point_index =
-            closest_point_on_trajs.top().first.second;
+            closest_point_on_trajs.top().first.second;  //返回closet_point_index
         if (CheckTrajTraversed(
                 trajectories_encodings[current_trajectory_index])) {
           closest_point_on_trajs.pop();
@@ -362,7 +362,7 @@ void OpenSpaceTrajectoryPartition::UpdateVehicleInfo() {
           : ego_theta_;
 }
 
-bool OpenSpaceTrajectoryPartition::EncodeTrajectory(
+bool OpenSpaceTrajectoryPartition::EncodeTrajectory(  //将起始点、航向、终止点信息拼接成一个字符串
     const DiscretizedTrajectory& trajectory, std::string* const encoding) {
   if (trajectory.empty()) {
     AERROR << "Fail to encode trajectory because it is empty";
@@ -396,7 +396,7 @@ bool OpenSpaceTrajectoryPartition::EncodeTrajectory(
 
 bool OpenSpaceTrajectoryPartition::CheckTrajTraversed(
     const std::string& trajectory_encoding_to_check) {
-  const auto& open_space_status =
+  const auto& open_space_status = //planning_status定义在modules/planning/proto/planning_status.proto中
       PlanningContext::Instance()->planning_status().open_space();
   const int index_history_size =
       open_space_status.partitioned_trajectories_index_history_size();
@@ -543,9 +543,9 @@ bool OpenSpaceTrajectoryPartition::CheckReachTrajectoryEnd(
     const size_t trajectories_index, size_t* current_trajectory_index,
     size_t* current_trajectory_point_index) {
   // Check if have reached endpoint of trajectory
-  const TrajectoryPoint& trajectory_end_point = trajectory.back();
+  const TrajectoryPoint& trajectory_end_point = trajectory.back();  //返回common::TrajectoryPoint类型
   const size_t trajectory_size = trajectory.size();
-  const PathPoint& path_end_point = trajectory_end_point.path_point();
+  const PathPoint& path_end_point = trajectory_end_point.path_point();  //返回PathPoint，定义在modules/common/proto/pnc_point.proto中
   const double path_end_point_x = path_end_point.x();
   const double path_end_point_y = path_end_point.y();
   const Vec2d tracking_vector(ego_x_ - path_end_point_x,    //ego_x_是车辆的中心点的x坐标
@@ -576,7 +576,7 @@ ADEBUG << "end_theta:" << path_end_point_theta << " traj_direction" << traj_end_
   if (lateral_offset < lateral_offset_to_midpoint_ && //lateral_offset_to_midpoint: 0.2
       longitudinal_offset < longitudinal_offset_to_midpoint_ && //longitudinal_offset_to_midpoint: 0.45
       heading_search_to_trajs_end < heading_offset_to_midpoint_ &&  //heading_offset_to_midpoint: 0.2
-      std::abs(ego_v_) < linear_velocity_threshold_on_ego_) {
+      std::abs(ego_v_) < linear_velocity_threshold_on_ego_) {   //linear_velocity_threshold_on_ego: 0.4
     // get vehicle box and path point box, compare with a threadhold in IOU
     //Box2d path_end_point_box({path_end_point_x, path_end_point_y},
    //                          path_end_point_theta, ego_length_, ego_width_);
