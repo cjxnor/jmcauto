@@ -259,7 +259,7 @@ Status LonController::ComputeControlCommand(
   
   ADEBUG << "path remain 1: " << debug->path_remain();
   if( chassis->gear_location() == previous_gear && previous_stop_distance < 0.05
-  && std::abs(debug -> path_remain()) < 0.15)
+  && std::fabs(debug -> path_remain()) < 0.15)
   {
     debug -> set_path_remain(0);
     ADEBUG << "path_remain set to 0";
@@ -278,7 +278,7 @@ Status LonController::ComputeControlCommand(
 //  {
 //    ADEBUG << "enter the driving mode";
 
-    ADEBUG << "两帧距离差值：" << previous_stop_distance - debug -> path_remain();
+    ADEBUG << "两帧距离差值：" << previous_stop_distance - std::fabs(debug -> path_remain());
 /*
     if ( previous_mode && std::abs(previous_stop_distance - debug -> path_remain()) > 0.3
     && debug -> path_remain() < FLAGS_stop_path_remain)
@@ -288,7 +288,7 @@ Status LonController::ComputeControlCommand(
       previous_stop_distance = 0.691;
     }
 */
-    if(std::abs(debug -> path_remain()) > 10)
+    if(std::fabs(debug -> path_remain()) > 10)
     {
       if(debug -> path_remain() < 0)
       {
@@ -301,12 +301,12 @@ Status LonController::ComputeControlCommand(
     }
 
     if( !trajectory_message_ -> decision().main_decision().has_parking() 
-  && !trajectory_message_ -> decision().main_decision().has_summon() && std::abs(debug -> path_remain()) < 8)
+  && !trajectory_message_ -> decision().main_decision().has_summon() && std::fabs(debug -> path_remain()) < 8)
     {
       speed_cmd = 0.8;
     }
 
-    if(std::abs(debug -> path_remain()) < 3)
+    if(std::fabs(debug -> path_remain()) < 3)
     {
       speed_cmd = 0.3;
     }
@@ -328,18 +328,22 @@ Status LonController::ComputeControlCommand(
       }
 */      
       ADEBUG << "driving mode,the previous_stop_distance is: " << previous_stop_distance;
-//      if (!(std::fabs(debug -> path_remain() - previous_stop_distance) > 0.3)){
-      if ( FLAGS_enable_last_distance_by_wheelpulse )
+
+//轮速更新距离在bool值为true时才可用
+//同一段轨迹中，当前后两帧的距离差超过30cm时，不再用轮速传感器更新行车距离，拿最新的规划距离      
+// if (!(std::fabs(debug -> path_remain() - previous_stop_distance) > 0.3)){
+      if ( FLAGS_enable_last_distance_by_wheelpulse  && chassis->gear_location() == previous_gear 
+      && (std::fabs(debug -> path_remain()) - previous_stop_distance) < 0.3)
       {
         //直行模式或者非水平车位都是60cm内使用轮速脉冲计算行车距离
         //水平车位在20cm内使用轮速脉冲计算行车距离
-        if(!trajectory_message_ -> decision().main_decision().has_parking() 
-        && !trajectory_message_ -> decision().main_decision().has_summon()
-        || trajectory_message_ -> decision().main_decision().has_parking() 
-        && !(trajectory_message_ -> decision().main_decision().parking().parking_type() == planning::Parking_Type::HORIZONTAL)
-        || trajectory_message_ -> decision().main_decision().has_parking() 
+        if((!trajectory_message_ -> decision().main_decision().has_parking() 
+        && !trajectory_message_ -> decision().main_decision().has_summon())
+        || (trajectory_message_ -> decision().main_decision().has_parking() 
+        && !(trajectory_message_ -> decision().main_decision().parking().parking_type() == planning::Parking_Type::HORIZONTAL))
+        || (trajectory_message_ -> decision().main_decision().has_parking() 
         && trajectory_message_ -> decision().main_decision().parking().parking_type() == planning::Parking_Type::HORIZONTAL
-        && std::fabs(debug -> path_remain()) < 0.2)
+        && std::fabs(debug -> path_remain()) < 0.2))
         {
           GetPassedDistanceByEsp(debug, chassis_);
           ADEBUG << "driving mode, esp passed distance is:" << debug -> passed_distance_by_esp();
@@ -396,7 +400,7 @@ Status LonController::ComputeControlCommand(
   }
   */
 
-  if( std::abs(debug -> path_remain()) < FLAGS_stop_path_remain 
+  if( std::fabs(debug -> path_remain()) < FLAGS_stop_path_remain 
   || debug -> path_remain() < 0 && chassis->gear_location() == canbus::Chassis::GEAR_DRIVE
   || debug -> path_remain() > 0 && chassis->gear_location() == canbus::Chassis::GEAR_REVERSE)
   {
@@ -472,7 +476,7 @@ Status LonController::ComputeControlCommand(
   && std::fabs(debug -> path_remain()) > FLAGS_stop_path_remain))
   {
     ADEBUG << "driving mode, previous_stop_distance is ava";
-    previous_stop_distance = std::abs(debug->path_remain());
+    previous_stop_distance = std::fabs(debug->path_remain());
     ADEBUG << "path_remain < 0.65 or parking mode, previous_stop_distance is: " << previous_stop_distance;
   }
   else 
