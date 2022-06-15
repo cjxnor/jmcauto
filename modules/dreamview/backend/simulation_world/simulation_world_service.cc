@@ -661,7 +661,7 @@ void SimulationWorldService::UpdatePlanningTrajectory(
   }else {
     preStatus_num = 0;
   }
-//  AINFO << "the ParkingStatus is: " << world_.parking_status();
+  AINFO << "the ParkingStatus is: " << world_.parking_status();
 }
 
 

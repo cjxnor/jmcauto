@@ -372,8 +372,8 @@ Status LatController::ComputeControlCommand(
 	  //-----多段式泊车R档-------------//
 	  if(vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE)
        	  {
-	    feedforward_coeff = 0.85;
-	    preview_window_ = 225 ;
+	    feedforward_coeff = 1.0;
+	    preview_window_ = 240;
 	    for (int i = 0; i < q_param_size ; i++)
             {
              	matrix_q_(i,i) = control_conf_->lat_controller_conf().reverse_matrix_q(i) ;
@@ -385,7 +385,7 @@ Status LatController::ComputeControlCommand(
              matrix_q_(1,1) = 0.0 ;
              matrix_q_(2,2) = 3.0 ;
              matrix_q_(3,3) = 0.0 ;
-             preview_window_ = 20 ;
+             preview_window_ = 10 ;
       	  }
 	}
      }
@@ -723,23 +723,23 @@ double LatController::ComputeFeedForward(SimpleLateralDebug *debug) {
 //      lr_ * mass_ / 2 / cf_ / wheelbase_ - lf_ * mass_ / 2 / cr_ / wheelbase_;
   double ref_curvature = debug->curvature() ;
  // ref_curvature = curvature_mean_filter_.Update(ref_curvature);
- ref_curvature = common::math::Clamp(ref_curvature,-0.2,0.2);
-//  double kappa_diff = ref_curvature - last_kappa ;
-//  kappa_diff = common::math::Clamp(kappa_diff,-0.01,0.01);
-//  ref_curvature = last_kappa + kappa_diff ;
-//  last_kappa = ref_curvature ;
-//  ADEBUG <<"kappa limited" << ref_curvature ;
+// ref_curvature = common::math::Clamp(ref_curvature,-0.2,0.2);
+  double kappa_diff = ref_curvature - last_kappa ;
+  kappa_diff = common::math::Clamp(kappa_diff,-0.01,0.01);
+  ref_curvature = last_kappa + kappa_diff ;
+  last_kappa = ref_curvature ;
+  ADEBUG <<"kappa limited" << ref_curvature ;
   // then change it from rad to %
   const double v = VehicleStateProvider::instance()->linear_velocity();
   double steer_angle_feedforwardterm = 0.0;
   if (debug->is_parking_mode()||debug->is_summon_mode()) {
     steer_angle_feedforwardterm =wheelbase_ * ref_curvature * rad_to_deg * steer_transmission_ratio_ ;
   } else {
-    double kappa_diff = ref_curvature - last_kappa ;
-    kappa_diff = common::math::Clamp(kappa_diff,-0.005,0.005);
-    ref_curvature = last_kappa + kappa_diff ;
-    last_kappa = ref_curvature ;
-    ADEBUG <<"kappa limited" << ref_curvature ;
+ //   double kappa_diff = ref_curvature - last_kappa ;
+ //   kappa_diff = common::math::Clamp(kappa_diff,-0.005,0.005);
+ //   ref_curvature = last_kappa + kappa_diff ;
+ //   last_kappa = ref_curvature ;
+//    ADEBUG <<"kappa limited" << ref_curvature ;
     steer_angle_feedforwardterm =wheelbase_ * ref_curvature * rad_to_deg * steer_transmission_ratio_ ;
     //(wheelbase_ * ref_curvature + kv * v * v * ref_curvature -
     //     matrix_k_(0, 2) *

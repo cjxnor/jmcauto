@@ -1202,9 +1202,11 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
     if(offset <= 1){
       left_top.set_x(left_top.x() + offset - buff);
       left_down.set_x(left_down.x() + offset - buff);
+      ADEBUG << "ego collision: left side collides. <<<";
     }else if(offset >= 1.6){
       right_top.set_x(right_top.x() + offset + buff);
       right_down.set_x(right_down.x() + offset + buff);
+      ADEBUG << "ego collision: right side collides. >>>";
     }
     else{
       double ego_length = vehicle_params_.length();
@@ -1224,7 +1226,7 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
       //偏左压角
       common::math::LineSegment2d left_bound(left_top, left_down);
       if(ego_box.HasOverlap(left_bound)){
-        ADEBUG << "ego collision: left side collides with the parking line. <<<<<";
+        ADEBUG << "ego collision: left side corner collides with the parking line. <<<<<";
         double off_set = std::min(std::fabs(left_top.x() - ego_box.max_x()), std::fabs(left_top.x() - ego_box.min_x()));
         left_top.set_x(left_top.x() - off_set - 0.5);
         left_down.set_x(left_down.x() - off_set - 0.5);
@@ -1236,7 +1238,7 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
         //right_top_point.SelfRotate(origin_heading);
         //right_top_point += origin_point;
         if(ego_box.HasOverlap(right_bound)){
-          ADEBUG << "ego collision: right side collides with the parking line. >>>>>";
+          ADEBUG << "ego collision: right side corner collides with the parking line. >>>>>";
           double off_set = std::min(std::fabs(right_top.x() - ego_box.max_x()), std::fabs(right_top.x() - ego_box.min_x()));
           right_top.set_x(right_top.x() + off_set + 0.5);
           right_down.set_x(right_down.x() + off_set + 0.5);
