@@ -108,7 +108,7 @@ void LatController::ProcessLogs(const SimpleLateralDebug *debug,
           debug->lateral_error() , debug->heading_error(),
           debug->x_error() , debug->y_error(),
           debug->theta_error(),debug->steering_angle_cmd(),
-          debug->curvature(),chassis->gear_location(),
+          debug->match_curvature(),chassis->gear_location(),
           debug->steering_angle_feedforward(),
           debug->steering_angle_lateral_contribution(),
           debug->steering_angle_lateral_rate_contribution(),
@@ -373,7 +373,7 @@ Status LatController::ComputeControlCommand(
 	  if(vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE)
        	  {
 	    feedforward_coeff = 1.0;
-	    preview_window_ = 240;
+	    preview_window_ = 300;
 	    for (int i = 0; i < q_param_size ; i++)
             {
              	matrix_q_(i,i) = control_conf_->lat_controller_conf().reverse_matrix_q(i) ;
@@ -381,11 +381,12 @@ Status LatController::ComputeControlCommand(
       	  }else
       	  {
             //垂直或斜列车位多段式泊车-D档下Q矩阵参数
-             matrix_q_(0,0) = 0.5 ;
+             matrix_q_(0,0) = 0.0 ;
              matrix_q_(1,1) = 0.0 ;
              matrix_q_(2,2) = 3.0 ;
              matrix_q_(3,3) = 0.0 ;
-             preview_window_ = 10 ;
+             preview_window_ = 120 ;
+             feedforward_coeff = 1.2 ;
       	  }
 	}
      }
@@ -760,29 +761,30 @@ void LatController::ComputeLateralErrors(
    double lateral_error = 0.0 ;
    double lateral_error_rate = 0.0 ;
     //泊车时选取预瞄点为目标点
-    auto match_nearest_point = trajectory_analyzer.QueryMatchedPathPoint(x,y);
-    double match_theta = match_nearest_point.theta() ; 
+    auto match_nearest_point = trajectory_analyzer.QueryNearestPointByPosition(x,y);
+    double match_theta = match_nearest_point.path_point().theta() ; 
     auto target_point = trajectory_analyzer.QueryPreviewPointByPosition(x,y,preview_window_);
     double target_point_theta = target_point.path_point().theta() ;
     if (VehicleStateProvider::instance()->gear() == canbus::Chassis::GEAR_REVERSE)
     {
       target_point_theta = common::math::NormalizeAngle(target_point.path_point().theta() + M_PI );
-      match_theta =common::math::NormalizeAngle(match_nearest_point.theta() + M_PI );
+      match_theta =common::math::NormalizeAngle(match_nearest_point.path_point().theta() + M_PI );
     }
-    ADEBUG << "x_error y_error heading_error " << x - match_nearest_point.x() << " "
-                                               << y - match_nearest_point.y() << " "
+    ADEBUG << "x_error y_error heading_error " << x - match_nearest_point.path_point().x() << " "
+                                               << y - match_nearest_point.path_point().y() << " "
                                                << theta - match_theta ;
     /***********debug信息输出***************/
     //**********************************// 
     debug->set_theta_error(theta - match_theta);
-    debug->set_x_error(x - match_nearest_point.x());
-    debug->set_y_error(y - match_nearest_point.y());
-    debug->set_match_x(match_nearest_point.x());
-    debug->set_match_y(match_nearest_point.y());
+    debug->set_x_error(x - match_nearest_point.path_point().x());
+    debug->set_y_error(y - match_nearest_point.path_point().y());
+    debug->set_match_x(match_nearest_point.path_point().x());
+    debug->set_match_y(match_nearest_point.path_point().y());
     debug->set_match_theta(match_theta);
     debug->set_vehicle_x(x);
     debug->set_vehicle_y(y);
     debug->set_heading(theta);
+    debug->set_match_curvature(match_nearest_point.path_point().kappa());
     /*********************************/
 
     ADEBUG << "target point " << target_point.ShortDebugString() ;
