@@ -1215,20 +1215,21 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
       double shift_distance =
            ego_length / 2.0 - vehicle_params_.back_edge_to_center();
       
+      common::math::Vec2d vehicle_state_ref(vehicle_state_.x(), vehicle_state_.y());
+      vehicle_state_ref -= origin_point;
+      vehicle_state_ref.SelfRotate(-origin_heading); 
+      double phi_ref = common::math::NormalizeAngle(vehicle_state_.heading() - origin_heading);
       Box2d ego_box(
-         {vehicle_state_.x() + shift_distance * std::cos(vehicle_state_.heading()), vehicle_state_.y() + shift_distance * std::sin(vehicle_state_.heading())}, 
-         vehicle_state_.heading(), ego_length, ego_width);
-      common::math::Vec2d shift_origin_point(-origin_point.x(), -origin_point.y());   
-      ego_box.Shift(shift_origin_point);
-      ego_box.RotateFromCenter(-origin_heading);
-      ADEBUG << std::setprecision(9) << "ego collision: vehicle_state { " << vehicle_state_.x() - origin_point.x() << "," << vehicle_state_.y() - origin_point.y() << " }";
-      ADEBUG << std::setprecision(9) << "ego collision: vehicle heading : " << vehicle_state_.heading();
+         {vehicle_state_ref.x() + shift_distance * std::cos(phi_ref), vehicle_state_ref.y() + shift_distance * std::sin(phi_ref)}, phi_ref, ego_length, ego_width);
+      ADEBUG << std::setprecision(9) << "ego collision: ego_center { " << ego_box.center_x() << "," << ego_box.center_y() << " }";
+      ADEBUG << std::setprecision(9) << "ego collision: ego heading : " << ego_box.heading();
       ADEBUG << std::setprecision(9) << "ego collision: shift distance : " << shift_distance;
       ADEBUG << std::setprecision(9) << "ego collision: ego_box point0 { " << ego_box.GetAllCorners()[0].x() << "," << ego_box.GetAllCorners()[0].y() << " }"; 
       ADEBUG << std::setprecision(9) << "ego collision: ego_box point1 { " << ego_box.GetAllCorners()[1].x() << "," << ego_box.GetAllCorners()[1].y() << " }"; 
       ADEBUG << std::setprecision(9) << "ego collision: ego_box point2 { " << ego_box.GetAllCorners()[2].x() << "," << ego_box.GetAllCorners()[2].y() << " }"; 
       ADEBUG << std::setprecision(9) << "ego collision: ego_box point3 { " << ego_box.GetAllCorners()[3].x() << "," << ego_box.GetAllCorners()[3].y() << " }"; 
-     
+      ADEBUG << std::setprecision(9) << "ego collision: left top { " << left_top.x() << "," << left_top.y() << " }";
+      ADEBUG << std::setprecision(9) << "ego collision: left down { " << left_down.x() << "," << left_down.y() << " }";
      // common::math::Vec2d ego_position(vehicle_state_.x(), vehicle_state_.y());
      // Box2d ego_box(ego_position, vehicle_state_.heading(), ego_length, ego_width);
       //偏左压角
