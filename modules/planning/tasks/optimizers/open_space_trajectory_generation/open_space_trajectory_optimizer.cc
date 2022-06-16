@@ -240,11 +240,11 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
   ADEBUG << "origin y: " << std::setprecision(9) << translate_origin.y();
   ADEBUG << "init_x: " << std::setprecision(9) << init_x;
   ADEBUG << "init_y: " << std::setprecision(9) << init_y;
-
+  ADEBUG << std::setprecision(9) << "ego collision: ref_x: " << init_x - translate_origin.x()<< " ref_y: " << init_y - translate_origin.y() << " phi: " << init_phi;
   // Rotate and scale the state
   PathPointNormalizing(rotate_angle, translate_origin, &init_x, &init_y,
                        &init_phi);
-
+  ADEBUG << std::setprecision(9) << "ego collision. after norm x: " << init_x << " y: " << init_y << " phi: " << init_phi;
   // Result container for warm start (initial velocity is assumed to be 0 for
   // now)
   HybridAStartResult result;

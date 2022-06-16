@@ -1159,7 +1159,7 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
 
 
   const auto &origin_point = frame->open_space_info().origin_point();
-  ADEBUG << "origin_point: " << origin_point.x() << ", " << origin_point.y();
+  ADEBUG << std::setprecision(9) << "origin_point: " << origin_point.x() << ", " << origin_point.y();
   const auto &origin_heading = frame->open_space_info().origin_heading();
 
   //NEW ADD 解决泊车压角问题
@@ -1221,6 +1221,9 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
       common::math::Vec2d shift_origin_point(-origin_point.x(), -origin_point.y());   
       ego_box.Shift(shift_origin_point);
       ego_box.RotateFromCenter(-origin_heading);
+      ADEBUG << std::setprecision(9) << "ego collision: vehicle_state { " << vehicle_state_.x() - origin_point.x() << "," << vehicle_state_.y() - origin_point.y() << " }";
+      ADEBUG << std::setprecision(9) << "ego collision: vehicle heading : " << vehicle_state_.heading();
+      ADEBUG << std::setprecision(9) << "ego collision: shift distance : " << shift_distance;
       ADEBUG << std::setprecision(9) << "ego collision: ego_box point0 { " << ego_box.GetAllCorners()[0].x() << "," << ego_box.GetAllCorners()[0].y() << " }"; 
       ADEBUG << std::setprecision(9) << "ego collision: ego_box point1 { " << ego_box.GetAllCorners()[1].x() << "," << ego_box.GetAllCorners()[1].y() << " }"; 
       ADEBUG << std::setprecision(9) << "ego collision: ego_box point2 { " << ego_box.GetAllCorners()[2].x() << "," << ego_box.GetAllCorners()[2].y() << " }"; 
