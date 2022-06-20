@@ -240,11 +240,11 @@ TrajectoryPoint TrajectoryAnalyzer::QueryPreviewPointByPosition(
     ADEBUG << "point_index " << point_index ;
     point_index += preview_window ;
     ADEBUG << "after preview point_index " << point_index ;
-    if (point_index + 1 < trajectory_points_.size())
+    if (point_index + 2 < trajectory_points_.size())
     {
       return trajectory_points_[point_index] ;
     }else{
-      return trajectory_points_.back();
+      return trajectory_points_[trajectory_points_.size()-2];
     }
 }
 

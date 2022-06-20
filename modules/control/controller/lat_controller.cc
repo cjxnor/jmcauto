@@ -373,7 +373,7 @@ Status LatController::ComputeControlCommand(
 	  if(vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE)
        	  {
 	    feedforward_coeff = 1.0;
-	    preview_window_ = 300;
+	    preview_window_ = 350;
 	    for (int i = 0; i < q_param_size ; i++)
             {
              	matrix_q_(i,i) = control_conf_->lat_controller_conf().reverse_matrix_q(i) ;
@@ -383,10 +383,10 @@ Status LatController::ComputeControlCommand(
             //垂直或斜列车位多段式泊车-D档下Q矩阵参数
              matrix_q_(0,0) = 0.0 ;
              matrix_q_(1,1) = 0.0 ;
-             matrix_q_(2,2) = 3.0 ;
+             matrix_q_(2,2) = 3.5 ;
              matrix_q_(3,3) = 0.0 ;
              preview_window_ = 120 ;
-             feedforward_coeff = 1.2 ;
+             feedforward_coeff = 1.3 ;
       	  }
 	}
      }
@@ -569,7 +569,6 @@ Status LatController::ComputeControlCommand(
         //cmd->set_steering_angle(steering_angle) ;
 
     }
-    //底盘转速500deg/s限制
      for (int i = 0; i < q_param_size ; i++)
         {
              ADEBUG << "Q(" << i << ") " << matrix_q_(i, i) ;
@@ -580,7 +579,7 @@ Status LatController::ComputeControlCommand(
     double steering_angle_cmd_diff = steering_angle - last_steering_angle_cmd ;
 	if(debug->is_parking_mode())
 	{
-		steering_angle_cmd_diff = common::math::Clamp(steering_angle_cmd_diff,-5.0,5.0);
+		steering_angle_cmd_diff = common::math::Clamp(steering_angle_cmd_diff,-10.0,10.0);
 	}else
 	{
 		steering_angle_cmd_diff = common::math::Clamp(steering_angle_cmd_diff,-3.0,3.0);
