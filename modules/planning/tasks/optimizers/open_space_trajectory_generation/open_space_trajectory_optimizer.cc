@@ -123,8 +123,11 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
      current_partition_.second = false;
      if(current_indix  > partition_trajectories_.size() - 1){
        current_indix = partition_trajectories_.size() - 1;
+       is_first_ = true;
+       is_destination_replan_ = true;
+       ADEBUG << "dest replan: triggered......";
      }
-     ADEBUG << "current_indix:" << current_indix << " sum size:" << partition_trajectories_.size();
+     ADEBUG << "dest replan: current_indix:" << current_indix << " sum size:" << partition_trajectories_.size();
      Eigen::MatrixXd xW;
      Eigen::MatrixXd uW;
      Eigen::MatrixXd state_result_d;
@@ -237,11 +240,11 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
   ADEBUG << "origin y: " << std::setprecision(9) << translate_origin.y();
   ADEBUG << "init_x: " << std::setprecision(9) << init_x;
   ADEBUG << "init_y: " << std::setprecision(9) << init_y;
-
+  ADEBUG << std::setprecision(9) << "ego collision: ref_x: " << init_x - translate_origin.x()<< " ref_y: " << init_y - translate_origin.y() << " phi: " << init_phi;
   // Rotate and scale the state
   PathPointNormalizing(rotate_angle, translate_origin, &init_x, &init_y,
                        &init_phi);
-
+  ADEBUG << std::setprecision(9) << "ego collision. after norm x: " << init_x << " y: " << init_y << " phi: " << init_phi;
   // Result container for warm start (initial velocity is assumed to be 0 for
   // now)
   HybridAStartResult result;
@@ -279,7 +282,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
       return Status(ErrorCode::PLANNING_ERROR, "Hybrid Astar partition failed");
     }
     size_t size = partition_trajectories_.size();
-    ADEBUG << "SUM_TRA_SIZE: " << size;
+    ADEBUG << "dest replan SUM_TRA_SIZE: " << size;
     //if(size == 1){
     //  is_last_ = true;
     //}
@@ -298,6 +301,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
     if(is_first_){
 //       size = 1;
        is_first_ = false;      
+       is_destination_replan_ = false;
     }
 //else if(size > 2){
 //      size = 2;

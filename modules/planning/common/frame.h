@@ -204,6 +204,9 @@ class Frame {
 
   void set_find_parking_rerouting(bool type){ find_parking_rerouting_ = type; }
 
+  const bool destination_replan() const { return is_destination_replan_;}
+
+  void set_destination_replan(bool type){ is_destination_replan_ = type;}
   /**
    * @brief Adjust reference line priority according to actual road conditions
    * @id_to_priority lane id and reference line priority mapping relationship
@@ -281,6 +284,7 @@ class Frame {
   bool borrow_parking_ = false; //借道泊入
 //  bool parking_start_collision_ = false;
   bool find_parking_rerouting_ = false;
+  bool is_destination_replan_ = false;
   std::pair<int, bool> current_partitioned_;
   ParkingStatus parking_status_;
   planning::Parking_Type parking_type_;  

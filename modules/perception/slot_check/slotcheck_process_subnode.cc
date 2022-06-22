@@ -454,38 +454,46 @@ namespace jmc_auto
 				slots_to_check_.erase(slot_to_check.id_v().id());
 			}
 		}else if(proj >= slot_len + 0.2 &&(slot_to_check.id_v().id().find("not_map_parking_")!=0))//而且是地图ID
-		{
+		{ //TTE认为该库位有效
 			if(!slot_box.IsPointIn(point_b_vec))
-			{
-				double point_1_x = slot_to_check.polygon_v().point(1).x();				
-				double point_1_y = slot_to_check.polygon_v().point(1).y();
-				double point_2_x = slot_to_check.polygon_v().point(2).x();				
-				double point_2_y = slot_to_check.polygon_v().point(2).y();
-				ValidMapSlot slot;
-				slot.mutable_id_v()->set_id(slot_to_check.id_v().id());
-				auto *point0 = slot.mutable_polygon_v()->add_point();
-				point0->set_x(point_0_x);
-				point0->set_y(point_0_y);
-				auto *point1 = slot.mutable_polygon_v()->add_point();
-				point1->set_x(point_1_x);
-				point1->set_y(point_1_y);
-				auto *point2 = slot.mutable_polygon_v()->add_point();
-				point2->set_x(point_2_x);
-				point2->set_y(point_2_y);
-				auto *point3 = slot.mutable_polygon_v()->add_point();
-				point3->set_x(point_3_x);
-				point3->set_y(point_3_y);
-				slot.set_slottype(ValidMapSlot::VSLOT);
+			{     
+        // ADEBUG<<"Perception add slots_(det):"<<slot_to_check.id_v().id();
+        auto iter = std::find(unvalid_slots_.begin(), unvalid_slots_.end(), slot_to_check.id_v().id());
+        //环视障碍物认为该车位无效(TTE认为有效)
+        if (iter != unvalid_slots_.end())
+        {
+          ADEBUG<<"TTE yes ,roundview Obstacles no,id: "<<slot_to_check.id_v().id();
+          slots_to_check_.erase(slot_to_check.id_v().id());
+        }else//环视障碍物不认为该车位无效(TTE认为有效)，说明真的有效
+        {
+          double point_1_x = slot_to_check.polygon_v().point(1).x();				
+          double point_1_y = slot_to_check.polygon_v().point(1).y();
+          double point_2_x = slot_to_check.polygon_v().point(2).x();				
+          double point_2_y = slot_to_check.polygon_v().point(2).y();
+          ValidMapSlot slot;
+          slot.mutable_id_v()->set_id(slot_to_check.id_v().id());
+          auto *point0 = slot.mutable_polygon_v()->add_point();
+          point0->set_x(point_0_x);
+          point0->set_y(point_0_y);
+          auto *point1 = slot.mutable_polygon_v()->add_point();
+          point1->set_x(point_1_x);
+          point1->set_y(point_1_y);
+          auto *point2 = slot.mutable_polygon_v()->add_point();
+          point2->set_x(point_2_x);
+          point2->set_y(point_2_y);
+          auto *point3 = slot.mutable_polygon_v()->add_point();
+          point3->set_x(point_3_x);
+          point3->set_y(point_3_y);
+          slot.set_slottype(ValidMapSlot::VSLOT);
 
-				if(slots_.size() >= 10)
-				{
-					slots_.erase(slots_.begin());
-				}
-				slots_.emplace(slot_to_check.id_v().id(), slot);
-        
-        ADEBUG<<"Perception add slots_(det):"<<slot_to_check.id_v().id();
-
-				slots_to_check_.erase(slot_to_check.id_v().id());
+          if(slots_.size() >= 10)
+          {
+            slots_.erase(slots_.begin());
+          }
+          slots_.emplace(slot_to_check.id_v().id(), slot);
+          slots_to_check_.erase(slot_to_check.id_v().id());
+          ADEBUG<<"TTE yes ,roundview Obstacles yes,id: "<<slot_to_check.id_v().id();
+        }
 			}
 
     }else if((proj >= slot_len + 0.2) &&(!slot_box.IsPointIn(point_b_vec))&&(slot_to_check.id_v().id().find("not_map_parking_")==0))//非地图ID的库位
@@ -758,7 +766,15 @@ namespace jmc_auto
         }
 
         std::vector<jmc_auto::hdmap::ParkingSpaceInfoConstPtr> search_parking_spaces;
-        if (hdmap_->GetParkingSpaces(search_point, obstacle.width()/2, &search_parking_spaces) == 0) //返回0表示搜索成功
+        double search_r_unvaildsolts;//障碍物的长不一定比宽的值大
+        if (obstacle.width()>obstacle.length())
+        {
+          search_r_unvaildsolts=obstacle.length();
+        }else{
+          search_r_unvaildsolts=obstacle.width();
+        }
+
+        if (hdmap_->GetParkingSpaces(search_point, search_r_unvaildsolts/2, &search_parking_spaces) == 0) //返回0表示搜索成功
         {
           //ADEBUG << "TTE obstacle id:" << obstacle.id();
           //确定大地坐标系下的D点估算坐标

@@ -108,7 +108,7 @@ void LatController::ProcessLogs(const SimpleLateralDebug *debug,
           debug->lateral_error() , debug->heading_error(),
           debug->x_error() , debug->y_error(),
           debug->theta_error(),debug->steering_angle_cmd(),
-          debug->curvature(),chassis->gear_location(),
+          debug->match_curvature(),chassis->gear_location(),
           debug->steering_angle_feedforward(),
           debug->steering_angle_lateral_contribution(),
           debug->steering_angle_lateral_rate_contribution(),
@@ -298,11 +298,9 @@ Status LatController::ComputeControlCommand(
     int q_param_size = control_conf_->lat_controller_conf().matrix_q_size();
     debug->set_is_parking_mode(planning_published_trajectory->decision().main_decision().has_parking()); 
     debug->set_is_summon_mode(planning_published_trajectory->decision().main_decision().has_summon());
-    ADEBUG << "parking mode" << debug->is_parking_mode();
-    ADEBUG << "summon mode" << debug->is_summon_mode();
     double steering_angle_feedback = 0.0 ;
     double steering_angle_feedforward = 0.0 ;
-    matrix_r_(0,0) = 1.0 ;
+    matrix_r_(0,0) = 0.1 ;
     if (debug->is_parking_mode())
     {
       preview_window_ = control_conf_->lat_controller_conf().parking_preview_window() ;
@@ -317,43 +315,81 @@ Status LatController::ComputeControlCommand(
     if (debug->is_parking_mode())
     {
         ADEBUG << "Parking mode" ;
-        matrix_r_(0,0) = 0.1 ;
-        double feedforward_coeff = 1.0;
+        double feedforward_coeff = 1.0;   //------------曲率加权系数
           //读取参数
         if(vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE)
         {
           cf_ = -control_conf_->lat_controller_conf().cf();
           cr_ = -control_conf_->lat_controller_conf().cr();
-          for (int i = 0; i < q_param_size ; i++)
-          {
-             matrix_q_(i,i) = control_conf_->lat_controller_conf().reverse_matrix_q(i) ;
-          }
 	 // feedforward_coeff = 0.872118;
           matrix_a_(0,1) = 0.0 ;
           matrix_a_coeff_(0,2) = 1.0 ;
         }else
         {
-	 matrix_r_(0,0) = 0.1 ;
+	  matrix_r_(0,0) = 0.1 ;
           matrix_a_(0,1) = 1.0 ;
           matrix_a_coeff_(0,2) = 0.0 ;
-          preview_window_ = 150;
           cf_ = control_conf_->lat_controller_conf().cf();
           cr_ = control_conf_->lat_controller_conf().cr();
-          matrix_q_(0,0) = 0.5 ;
-          matrix_q_(1,1) = 0.0 ;
+          feedforward_coeff = 1.0; 
+        }
+
+//*************根据车位类型配置参数*************************//
+      if(planning_published_trajectory->decision().main_decision().parking().parking_type()== planning::Parking_Type::HORIZONTAL)  //水平车位参数
+      {
+	/********水平车位参数配置*********************/
+	if(vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE)
+	{
+	  preview_window_ = 180 ;  //-------------------水平车位预瞄
+          for (int i = 0; i < q_param_size ; i++)
+          {
+             matrix_q_(i,i) = control_conf_->lat_controller_conf().reverse_matrix_q(i) ;
+          }
+	}else
+	{
+	  preview_window_ = 10 ;
+	  matrix_q_(0,0) = 0.5 ;
+	  matrix_q_(1,1) = 0.0 ;
 	  matrix_q_(2,2) = 2.5 ;
 	  matrix_q_(3,3) = 0.0 ;
-         feedforward_coeff = 1.0; 
-        }
-      
-       if(planning_published_trajectory->decision().main_decision().parking().status()==2)//一段  
-        {
-           preview_window_ = 133 ;//越大月航向偏右
-           feedforward_coeff = 1.0;
-           matrix_q_(0,0) = 0.4 ;//越大航向越偏左
-           matrix_q_(2,2) = 1.8128;//越大越航向偏右
-           ADEBUG << "ONE PARKING TRAJECTORY";          
-        }
+	}
+        /*******end***********************************/
+      }else
+      {
+        AINFO << "垂直车位以及斜列车位" ;
+        if(planning_published_trajectory->decision().main_decision().parking().status()==2)
+	{
+	  //-----一段式泊车参数选择----------//
+	  preview_window_ = 133 ;
+	  feedforward_coeff = 1.0 ;
+	  matrix_q_(0,0) =0.4 ;
+	  matrix_q_(1,1) = 0.0 ;
+	  matrix_q_(2,2) = 1.8128 ;
+	  matrix_q_(3,3) = 0.0 ;
+	  AINFO << "VERTICAL && ONE PARKING TRAJECTORY";
+	}else
+	{
+	  //-----多段式泊车R档-------------//
+	  if(vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE)
+       	  {
+	    feedforward_coeff = 1.0;
+	    preview_window_ = 350;
+	    for (int i = 0; i < q_param_size ; i++)
+            {
+             	matrix_q_(i,i) = control_conf_->lat_controller_conf().reverse_matrix_q(i) ;
+            }
+      	  }else
+      	  {
+            //垂直或斜列车位多段式泊车-D档下Q矩阵参数
+             matrix_q_(0,0) = 0.0 ;
+             matrix_q_(1,1) = 0.0 ;
+             matrix_q_(2,2) = 3.5 ;
+             matrix_q_(3,3) = 0.0 ;
+             preview_window_ = 120 ;
+             feedforward_coeff = 1.3 ;
+      	  }
+	}
+     }
      //更新A
         matrix_a_(1, 2) = (cf_ + cr_) / mass_;
         matrix_a_(3, 2) = (lf_ * cf_ - lr_ * cr_) / iz_;
@@ -379,7 +415,7 @@ Status LatController::ComputeControlCommand(
         UpdateMatrixCompound();
         //LQR求解
         double  lqr_start_time = Clock::NowInSeconds();
-        if(vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE)
+    /*    if(vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE)
 	{
             if(planning_published_trajectory->decision().main_decision().parking().status() ==2)
             {
@@ -401,8 +437,10 @@ Status LatController::ComputeControlCommand(
 	{
 	    common::math::SolveLQRProblem(matrix_adc_,matrix_bdc_,matrix_q_,matrix_r_,
                                       lqr_eps_,lqr_max_iteration_,&matrix_k_);
-	}
-
+	}         */
+        
+        common::math::SolveLQRProblem(matrix_adc_,matrix_bdc_,matrix_q_,matrix_r_,
+                                      lqr_eps_,lqr_max_iteration_,&matrix_k_);
         double lqr_end_time = Clock::NowInSeconds();
         ADEBUG << "lqr compute time " << (lqr_end_time - lqr_start_time) *1000 ;
         //计算方向盘转角
@@ -412,17 +450,10 @@ Status LatController::ComputeControlCommand(
         ADEBUG << "steering_angle_feedback " << steering_angle_feedback ;    
         steering_angle_feedforward = ComputeFeedForward(debug);
 
-        //TODO:横向误差PID补偿
-        double lateral_error_angle_compensate = 0.0 ;
-       // if (debug->is_parking_mode() && std::fabs(matrix_state_(0,0)) > 0.1 )
-       // {
-       //   lateral_error_angle_compensate = lateral_pid_controller_.Control(matrix_state_(0,0),ts_);
-       // }
 	ADEBUG << "feedforward_coeff " << feedforward_coeff ;  
-        steering_angle = steering_angle_feedback + feedforward_coeff * steering_angle_feedforward + lateral_error_angle_compensate ;
+        steering_angle = steering_angle_feedback + feedforward_coeff * steering_angle_feedforward ;
 
         ComputeSteeringAngle(steering_angle) ;
-        preGear = planning_published_trajectory->gear() ;
         //cmd->set_steering_angle(steering_angle) ;
     }else if(debug->is_summon_mode())
     {
@@ -538,7 +569,6 @@ Status LatController::ComputeControlCommand(
         //cmd->set_steering_angle(steering_angle) ;
 
     }
-    //底盘转速500deg/s限制
      for (int i = 0; i < q_param_size ; i++)
         {
              ADEBUG << "Q(" << i << ") " << matrix_q_(i, i) ;
@@ -549,14 +579,13 @@ Status LatController::ComputeControlCommand(
     double steering_angle_cmd_diff = steering_angle - last_steering_angle_cmd ;
 	if(debug->is_parking_mode())
 	{
-		steering_angle_cmd_diff = common::math::Clamp(steering_angle_cmd_diff,-5.0,5.0);
+		steering_angle_cmd_diff = common::math::Clamp(steering_angle_cmd_diff,-10.0,10.0);
 	}else
 	{
 		steering_angle_cmd_diff = common::math::Clamp(steering_angle_cmd_diff,-3.0,3.0);
 	}
     steering_angle = last_steering_angle_cmd + steering_angle_cmd_diff ;
     cmd->set_steering_angle(steering_angle);
-    preGear = planning_published_trajectory->gear() ;
     ADEBUG << "gear " << vehicle_state->gear() ;
     ADEBUG << "CAR speed" << vehicle_state->linear_velocity() ;
     ADEBUG << "steering angle command " << steering_angle ;
@@ -694,23 +723,23 @@ double LatController::ComputeFeedForward(SimpleLateralDebug *debug) {
 //      lr_ * mass_ / 2 / cf_ / wheelbase_ - lf_ * mass_ / 2 / cr_ / wheelbase_;
   double ref_curvature = debug->curvature() ;
  // ref_curvature = curvature_mean_filter_.Update(ref_curvature);
- ref_curvature = common::math::Clamp(ref_curvature,-0.2,0.2);
-//  double kappa_diff = ref_curvature - last_kappa ;
-//  kappa_diff = common::math::Clamp(kappa_diff,-0.01,0.01);
-//  ref_curvature = last_kappa + kappa_diff ;
-//  last_kappa = ref_curvature ;
-//  ADEBUG <<"kappa limited" << ref_curvature ;
+// ref_curvature = common::math::Clamp(ref_curvature,-0.2,0.2);
+  double kappa_diff = ref_curvature - last_kappa ;
+  kappa_diff = common::math::Clamp(kappa_diff,-0.01,0.01);
+  ref_curvature = last_kappa + kappa_diff ;
+  last_kappa = ref_curvature ;
+  ADEBUG <<"kappa limited" << ref_curvature ;
   // then change it from rad to %
   const double v = VehicleStateProvider::instance()->linear_velocity();
   double steer_angle_feedforwardterm = 0.0;
   if (debug->is_parking_mode()||debug->is_summon_mode()) {
     steer_angle_feedforwardterm =wheelbase_ * ref_curvature * rad_to_deg * steer_transmission_ratio_ ;
   } else {
-    double kappa_diff = ref_curvature - last_kappa ;
-    kappa_diff = common::math::Clamp(kappa_diff,-0.005,0.005);
-    ref_curvature = last_kappa + kappa_diff ;
-    last_kappa = ref_curvature ;
-    ADEBUG <<"kappa limited" << ref_curvature ;
+ //   double kappa_diff = ref_curvature - last_kappa ;
+ //   kappa_diff = common::math::Clamp(kappa_diff,-0.005,0.005);
+ //   ref_curvature = last_kappa + kappa_diff ;
+ //   last_kappa = ref_curvature ;
+//    ADEBUG <<"kappa limited" << ref_curvature ;
     steer_angle_feedforwardterm =wheelbase_ * ref_curvature * rad_to_deg * steer_transmission_ratio_ ;
     //(wheelbase_ * ref_curvature + kv * v * v * ref_curvature -
     //     matrix_k_(0, 2) *
@@ -731,29 +760,30 @@ void LatController::ComputeLateralErrors(
    double lateral_error = 0.0 ;
    double lateral_error_rate = 0.0 ;
     //泊车时选取预瞄点为目标点
-    auto match_nearest_point = trajectory_analyzer.QueryMatchedPathPoint(x,y);
-    double match_theta = match_nearest_point.theta() ; 
+    auto match_nearest_point = trajectory_analyzer.QueryNearestPointByPosition(x,y);
+    double match_theta = match_nearest_point.path_point().theta() ; 
     auto target_point = trajectory_analyzer.QueryPreviewPointByPosition(x,y,preview_window_);
     double target_point_theta = target_point.path_point().theta() ;
     if (VehicleStateProvider::instance()->gear() == canbus::Chassis::GEAR_REVERSE)
     {
       target_point_theta = common::math::NormalizeAngle(target_point.path_point().theta() + M_PI );
-      match_theta =common::math::NormalizeAngle(match_nearest_point.theta() + M_PI );
+      match_theta =common::math::NormalizeAngle(match_nearest_point.path_point().theta() + M_PI );
     }
-    ADEBUG << "x_error y_error heading_error " << x - match_nearest_point.x() << " "
-                                               << y - match_nearest_point.y() << " "
+    ADEBUG << "x_error y_error heading_error " << x - match_nearest_point.path_point().x() << " "
+                                               << y - match_nearest_point.path_point().y() << " "
                                                << theta - match_theta ;
     /***********debug信息输出***************/
     //**********************************// 
     debug->set_theta_error(theta - match_theta);
-    debug->set_x_error(x - match_nearest_point.x());
-    debug->set_y_error(y - match_nearest_point.y());
-    debug->set_match_x(match_nearest_point.x());
-    debug->set_match_y(match_nearest_point.y());
+    debug->set_x_error(x - match_nearest_point.path_point().x());
+    debug->set_y_error(y - match_nearest_point.path_point().y());
+    debug->set_match_x(match_nearest_point.path_point().x());
+    debug->set_match_y(match_nearest_point.path_point().y());
     debug->set_match_theta(match_theta);
     debug->set_vehicle_x(x);
     debug->set_vehicle_y(y);
     debug->set_heading(theta);
+    debug->set_match_curvature(match_nearest_point.path_point().kappa());
     /*********************************/
 
     ADEBUG << "target point " << target_point.ShortDebugString() ;

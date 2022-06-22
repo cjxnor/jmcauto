@@ -216,7 +216,7 @@ message MainParking {
   }
 
   optional ParkingStatus status = 1;
-  optional Parking_Type parking_type = 2;
+  optional Parking_Type parking_type = 2 [default = VERTICAL];
 }
 
 message MainSummon {

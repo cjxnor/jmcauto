@@ -190,7 +190,21 @@ RoutingRequest Routing::FillLaneInfoIfMissing(
 			          << point.DebugString();
 		    return fixed_request;
 	    }
+
+      if(0 == dest_lanes.size()){
+        ADEBUG << "destination lane size = 0. refind dest lane.";
+        hdmap::LaneInfoConstPtr nearest_lane;
+        double nearest_s = 0.0;
+        double nearest_l = 0.0;
+        if(hdmap_->GetNearestLane(point, &nearest_lane, &nearest_s, &nearest_l)){
+          ADEBUG << "refind destination lane failed.";
+          AERROR << "Failed to find nearest destination lane at position: "
+                 << point.DebugString();
+        }
+        dest_lanes.push_back(nearest_lane);
+      }
 	    ADEBUG << "destination point : candidate lanes size : " << dest_lanes.size();
+
 	    double min_total_distance = std::numeric_limits<double>::infinity();
 	    //ADEBUG << "start waypoint size : " << start_waypoints.size();	
       for(const auto& start_wp : start_waypoints)//根据routing路线的长短来确定起始和终止waypoint
@@ -198,11 +212,11 @@ RoutingRequest Routing::FillLaneInfoIfMissing(
         //ADEBUG << "start waypoint id " << start_wp.id();
 	      for(const auto& lane : dest_lanes)
 	      {
-		      if(!lane->IsOnLane({point.x(), point.y()})) //滤除搜索到的无关的Lane
-		      {
+		     // if(!lane->IsOnLane({point.x(), point.y()})) //滤除搜索到的无关的Lane
+		     /* {
 			      ADEBUG << "destination candidate lane id : " << lane->id().id() << " ---------- is not on lane," << " vehicle point{" << point.x() << ", " << point.y() << "}.";
 			      continue;
-		      }else{
+		      }else{*/
 			      double dest_s = 0.0;
 			      double dest_l = 0.0;
 			      lane->GetProjection({point.x(), point.y()}, &dest_s, &dest_l);
@@ -234,7 +248,7 @@ RoutingRequest Routing::FillLaneInfoIfMissing(
 				      end_waypoint_info->set_s(dest_s);
 				      ADEBUG << "find min_total_distance : " << min_total_distance << " start lane id : " << start_wp.id() << " end lane id : " << lane->id().id();
 			      }	
-		      }
+		     // }
 	      }
       }
     }else{	

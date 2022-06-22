@@ -248,12 +248,22 @@ void Control::OnTimer(const ros::TimerEvent &)
       AINFO << "Reset estop to false" ;
     }
     //先打方向，再启动车辆
-    double steering_angle_command_diff = std::fabs(control_command.steering_angle() -chassis_.steering_percentage()) ;
-    if (chassis_.speed_mps() == 0 && steering_angle_command_diff > 1)
+    ADEBUG << "chassis_.driving_mode " << chassis_.driving_mode() ;
+    if(chassis_.driving_mode() == canbus::Chassis::COMPLETE_AUTO_DRIVE && chassis_.speed_mps() == 0 && (!(chassis_.gear_location() == canbus::Chassis::GEAR_PARKING)))
     {
-     ADEBUG << "First turning";
-       control_command.set_speed(0.25*3.6);
-//      control_command.set_pam_esp_stop_distance(100);
+	ADEBUG << "Running speed_num++" ;
+	speed_num++ ;
+    }else
+    {
+	speed_num = 0 ;
+    }
+    ADEBUG << "speed_num" << speed_num ;
+    double steering_angle_command_diff = std::fabs(control_command.steering_angle() -chassis_.steering_percentage()) ;
+    if (speed_num > 20 && steering_angle_command_diff > 20)
+    {
+      ADEBUG << "First turning";
+      control_command.set_speed(0);
+      control_command.set_pam_esp_stop_distance(0);
     }
     
     if (control_command.speed() == 0 || control_command.pam_esp_stop_distance() == 0)
@@ -264,7 +274,7 @@ void Control::OnTimer(const ros::TimerEvent &)
 
     AINFO << "The send_speed is: " << control_command.speed();
     AINFO << "The send_distance is: " << control_command.pam_esp_stop_distance();
-    AINFO << "The send_ is: " << control_command.steering_angle();
+    AINFO << "The send_steering angle is: " << control_command.steering_angle();
     //last_chassis_steering_angle = control_command.steering_angle() ;
     SendCmd(&control_command);
 }
