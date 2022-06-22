@@ -50,7 +50,7 @@ void PureController::ProcessLogs(const SimpleLateralDebug *debug,
   // StrCat supports 9 arguments at most.
   ADEBUG << "Process log" ;
    fprintf(steer_log_file_,
-          "%.6f , %.6f , %.6f , %.6f , %.6f , " 
+          "%.6f , %.6f , %.6f , %.6f , %.6f , "
          " %.6f , %.6f , %.6f ,%.6f ,%.6f ,%.6f ,%.6f ,\r\n",
           debug->lateral_error() , debug->heading_error(),
           debug->x_error() , debug->y_error(),
@@ -73,13 +73,13 @@ if (FLAGS_enable_csv_debug) {
   time_t raw_time;
   char name_buffer[80];
   std::time(&raw_time);
-  strftime(name_buffer, 80, "steer_log_pure_%F_%H%M%S.csv",
+  strftime(name_buffer, 80, "data/csv/steer_log_pure_%F_%H%M%S.csv",
            localtime(&raw_time));
   steer_log_file_ = fopen(name_buffer,"w");
   if (steer_log_file_ == nullptr)
   {
     AERROR << "Fail to open file:" << name_buffer ;
-    FLAGS_enable_csv_debug = false ; 
+    FLAGS_enable_csv_debug = false ;
   }else
   {
     ADEBUG << "steer_log_file not empty" ;
@@ -144,7 +144,7 @@ Status PureController::Init(const ControlConf *control_conf) {
 // 关闭日志文件
 void PureController::CloseLogFile() {
   if (FLAGS_enable_csv_debug ) {
-    if (steer_log_file_ != nullptr) 
+    if (steer_log_file_ != nullptr)
     {
       fclose(steer_log_file_);
       steer_log_file_ = nullptr;
@@ -162,15 +162,15 @@ Status PureController::ComputeControlCommand(
     const canbus::Chassis *chassis,
     const planning::ADCTrajectory *planning_published_trajectory,
     ControlCommand *cmd) {
-    
+
     auto vehicle_state = VehicleStateProvider::instance() ;
     chassis_ = chassis;
-    trajectory_analyzer_ = std::move(TrajectoryAnalyzer(planning_published_trajectory)); 
+    trajectory_analyzer_ = std::move(TrajectoryAnalyzer(planning_published_trajectory));
     SimpleLateralDebug *debug = cmd->mutable_debug()->mutable_simple_lat_debug();
     trajectory_message_ = planning_published_trajectory;
     debug->Clear();
-   
-    debug->set_is_parking_mode(planning_published_trajectory->decision().main_decision().has_parking()); 
+
+    debug->set_is_parking_mode(planning_published_trajectory->decision().main_decision().has_parking());
     debug->set_is_summon_mode(planning_published_trajectory->decision().main_decision().has_summon());
     if (planning_published_trajectory->decision().main_decision().has_parking())
     {
@@ -182,7 +182,7 @@ Status PureController::ComputeControlCommand(
     {
       preview_window_ = control_conf_->pure_conf().driving_preview_window() ;
     }
-    //获取车辆行驶航向               
+    //获取车辆行驶航向
     UpdateDrivingOrientation();
     //计算横向、航向误差
     UpdateErrors(debug);
@@ -212,7 +212,7 @@ Status PureController::ComputeControlCommand(
     //  }
     ComputeSteeringAngle(steering_angle) ;
     cmd->set_steering_angle(steering_angle) ;
-    
+
     ADEBUG << "gear " << vehicle_state->gear() ;
     ADEBUG << "CAR speed" << vehicle_state->linear_velocity() ;
     ADEBUG << "steering angle command " << steering_angle ;
@@ -224,7 +224,7 @@ Status PureController::ComputeControlCommand(
 
     ADEBUG << "steering_position:" << debug->steering_position();
     ADEBUG << "steering_angle :" << steering_angle ;
-    ProcessLogs(debug, chassis); 
+    ProcessLogs(debug, chassis);
     return Status::OK();
 
 }
@@ -240,7 +240,7 @@ Status PureController::Reset() {
  * vehicle_state->x()，vehicle_state->y()----------车辆后轴中心坐标，车辆位置默认是后轴中心位置
  * 注意在pure控制器中，前进和倒退均是以车辆后轴中心位置作为车辆当前位置
 ************************************************************/
-void PureController::UpdateErrors(SimpleLateralDebug *debug) 
+void PureController::UpdateErrors(SimpleLateralDebug *debug)
 {
   auto vehicle_state = VehicleStateProvider::instance();
   if (debug->is_parking_mode() && vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE)
@@ -271,7 +271,7 @@ void PureController::UpdateErrors(SimpleLateralDebug *debug)
   v_pre_point_distance -----车辆当前点（后轴中心坐标）与预瞄点的连线距离，用于纯跟踪算法计算前轮转角
 */
 void PureController::ComputeErrors(
-    const double x, const double y, const double theta, 
+    const double x, const double y, const double theta,
     const TrajectoryAnalyzer &trajectory_analyzer,
     SimpleLateralDebug *debug)
   {
@@ -305,7 +305,7 @@ void PureController::ComputeErrors(
       preview_point_theta = common::math::NormalizeAngle(preview_point_theta + M_PI );
       match_theta = common::math::NormalizeAngle(match_theta + M_PI );
     }
-    
+
     //3.计算横向误差(计算匹配点与车辆当前位置的横向误差，作为跟踪的评价指标)
     lateral_error = -(x-match_nearest_point.x())*std::sin(match_theta)
                               + (y-match_nearest_point.y())*std::cos(match_theta);
@@ -331,7 +331,7 @@ void PureController::ComputeErrors(
     ADEBUG << "x_error y_error heading_error " << x_error << " "
                                                << y_error << " "
                                                << theta - match_theta ;
-                                           
+
     double v_pre_point_distance = std::sqrt(x_error*x_error + y_error*y_error) ;
     ADEBUG << "v_pre_point_distance " << v_pre_point_distance ;
     debug->set_lateral_error(lateral_error);
@@ -364,10 +364,10 @@ void PureController::UpdateDrivingOrientation() {
 }
 
 /********************************************函数7：设置方向盘转角转向约束*********************************************/
-void PureController::ComputeSteeringAngle(double & steering_angle_) 
+void PureController::ComputeSteeringAngle(double & steering_angle_)
 {
   // steering_angle = feedback + feedforward ;
-   //限制在方向盘最大转角内 
+   //限制在方向盘最大转角内
  //  steering_angle = common::math::Clamp(steering_angle,-steering_max_degree_,steering_max_degree_);
    ADEBUG << "origin steering_angle" << steering_angle_ ;
    //数字滤波
@@ -382,7 +382,7 @@ void PureController::ComputeSteeringAngle(double & steering_angle_)
    // steering_angle_ = lateral_error_filter_.Update(steering_angle_);
    //限制角度防止底盘执行超调
    steering_angle = common::math::Clamp(steering_angle_,-482.0,482.0) ;
-   return ;   
+   return ;
 }
 
 }  // namespace control
