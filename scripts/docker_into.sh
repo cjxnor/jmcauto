@@ -161,6 +161,10 @@ function docker_stop(){
 
 }
 
+if [ ! -d "$HOME/.ros/log"  ]; then
+    mkdir -p $HOME/.ros/log
+fi
+
 USER_FILE="${JMC_AUTO_ROOT_DIR}/.USER_NAME"
 DV_FILE="${JMC_AUTO_ROOT_DIR}/.DREAMVIEW.txt"
 if [ ! -e ${USER_FILE} ]; then
