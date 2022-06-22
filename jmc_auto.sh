@@ -273,7 +273,7 @@ function release() {
   fi
 
   # doc
-  #cp -r docs "${JMCAUTO_RELEASE_DIR}"
+  cp -r docs "${JMCAUTO_RELEASE_DIR}"
   #cp LICENSE "${JMCAUTO_RELEASE_DIR}"
   #cp third_party/ACKNOWLEDGEMENT.txt "${JMCAUTO_RELEASE_DIR}"
 

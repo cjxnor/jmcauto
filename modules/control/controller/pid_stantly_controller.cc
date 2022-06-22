@@ -51,7 +51,7 @@ void PidStantlyController::ProcessLogs(const SimpleLateralDebug *debug,
   // StrCat supports 9 arguments at most.
   ADEBUG << "Process log" ;
    fprintf(steer_log_file_,
-          "%.6f , %.6f , %.6f , %.6f , %.6f , %.6f , %.6f , " 
+          "%.6f , %.6f , %.6f , %.6f , %.6f , %.6f , %.6f , "
          " %.6f , %.6f , %.6f ,\r\n",
           debug->lateral_error() , debug->heading_error(),
           debug->x_error() , debug->y_error(),
@@ -70,13 +70,13 @@ if (FLAGS_enable_csv_debug) {
   time_t raw_time;
   char name_buffer[80];
   std::time(&raw_time);
-  strftime(name_buffer, 80, "steer_log_pid_stantly_%F_%H%M%S.csv",
+  strftime(name_buffer, 80, "data/csv/steer_log_pid_stantly_%F_%H%M%S.csv",
            localtime(&raw_time));
   steer_log_file_ = fopen(name_buffer,"w");
   if (steer_log_file_ == nullptr)
   {
     AERROR << "Fail to open file:" << name_buffer ;
-    FLAGS_enable_csv_debug = false ; 
+    FLAGS_enable_csv_debug = false ;
   }else
   {
     ADEBUG << "steer_log_file not empty" ;
@@ -136,14 +136,14 @@ Status PidStantlyController::Init(const ControlConf *control_conf) {
 
 
 lateral_pid_controller_.Init(control_conf_->pid_stantly_conf().lateral_pid_conf());
-reverse_pid_controller_.Init(control_conf_->pid_stantly_conf().reverse_pid_conf());  
+reverse_pid_controller_.Init(control_conf_->pid_stantly_conf().reverse_pid_conf());
 ADEBUG<< "Lat init succeed!";
   return Status::OK();
 }
 
 void PidStantlyController::CloseLogFile() {
   if (FLAGS_enable_csv_debug ) {
-    if (steer_log_file_ != nullptr) 
+    if (steer_log_file_ != nullptr)
     {
       fclose(steer_log_file_);
       steer_log_file_ = nullptr;
@@ -160,14 +160,14 @@ Status PidStantlyController::ComputeControlCommand(
     const canbus::Chassis *chassis,
     const planning::ADCTrajectory *planning_published_trajectory,
     ControlCommand *cmd) {
-    
+
     auto vehicle_state = VehicleStateProvider::instance() ;
     chassis_ = chassis;
-    trajectory_analyzer_ = std::move(TrajectoryAnalyzer(planning_published_trajectory)); 
+    trajectory_analyzer_ = std::move(TrajectoryAnalyzer(planning_published_trajectory));
     SimpleLateralDebug *debug = cmd->mutable_debug()->mutable_simple_lat_debug();
     debug->Clear();
-   
-    debug->set_is_parking_mode(planning_published_trajectory->decision().main_decision().has_parking()); 
+
+    debug->set_is_parking_mode(planning_published_trajectory->decision().main_decision().has_parking());
     debug->set_is_summon_mode(planning_published_trajectory->decision().main_decision().has_summon());
     //获取车辆行驶航向
     UpdateDrivingOrientation();
@@ -191,7 +191,7 @@ Status PidStantlyController::ComputeControlCommand(
     steering_angle = lateral_compensation ;
     ComputeSteeringAngle(steering_angle) ;
     cmd->set_steering_angle(steering_angle) ;
-    
+
     ADEBUG << "gear " << vehicle_state->gear() ;
     ADEBUG << "CAR speed" << vehicle_state->linear_velocity() ;
     ADEBUG << "steering angle command " << steering_angle ;
@@ -201,10 +201,10 @@ Status PidStantlyController::ComputeControlCommand(
     debug->set_steering_target_position_error(steering_angle - chassis->steering_percentage()) ;//增加车轮目标位置和实际位置误差输出信息
     debug->set_steering_angle_cmd(steering_angle);
     debug->set_lateral_compensation(lateral_compensation);
-    debug->set_heading_compensation(heading_compensation); 
+    debug->set_heading_compensation(heading_compensation);
     ADEBUG << "steering_position:" << debug->steering_position();
     ADEBUG << "steering_angle :" << steering_angle ;
-    ProcessLogs(debug, chassis); 
+    ProcessLogs(debug, chassis);
     return Status::OK();
 
 }
@@ -218,7 +218,7 @@ Status PidStantlyController::Reset() {
  * 更新横向误差和航向误差
  * front_com---------车辆前轴中心位置
 ************************************************************/
-void PidStantlyController::UpdateErrors(SimpleLateralDebug *debug) 
+void PidStantlyController::UpdateErrors(SimpleLateralDebug *debug)
 {
   auto vehicle_state = VehicleStateProvider::instance();
   if (debug->is_parking_mode() && vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE)
@@ -250,9 +250,9 @@ void PidStantlyController::UpdateErrors(SimpleLateralDebug *debug)
   match_nearest_point----车辆当前位置匹配到的最近点
 */
 void PidStantlyController::ComputeErrors(
-    const double x, const double y, const double theta, 
+    const double x, const double y, const double theta,
     const double preview_distance , const TrajectoryAnalyzer &trajectory_analyzer,
-    SimpleLateralDebug *debug) 
+    SimpleLateralDebug *debug)
   {
     auto vehicle_state = VehicleStateProvider::instance();
     if ((!debug->is_parking_mode())&&(!debug->is_summon_mode()))
@@ -273,7 +273,7 @@ void PidStantlyController::ComputeErrors(
       preview_point_theta = common::math::NormalizeAngle(preview_point_theta + M_PI );
       match_theta = common::math::NormalizeAngle(match_theta + M_PI );
     }
-    
+
     //3.计算横向误差
     lateral_error = -(preview_point.x() - preview_position.x())*std::sin(preview_point_theta)
                               + (preview_point.y() - preview_position.y())*std::cos(preview_point_theta);
@@ -289,13 +289,13 @@ void PidStantlyController::ComputeErrors(
     ADEBUG << "heading_error " << heading_error ;
     ADEBUG << "lateral_error " << lateral_error ;
 
-    
+
     double x_error = x - match_nearest_point.x() ;
     double y_error = y - match_nearest_point.y() ;
     ADEBUG << "x_error y_error heading_error " << x_error << " "
                                                << y_error << " "
                                                << theta - match_theta ;
-                                           
+
     double vp_point_distance = std::sqrt(x_error*x_error + y_error*y_error) ;
     ADEBUG << "vp_point_distance " << vp_point_distance ;
     debug->set_lateral_error(lateral_error);
@@ -325,10 +325,10 @@ void PidStantlyController::UpdateDrivingOrientation() {
   }
 }
 
-void PidStantlyController::ComputeSteeringAngle(double & steering_angle_) 
+void PidStantlyController::ComputeSteeringAngle(double & steering_angle_)
 {
   // steering_angle = feedback + feedforward ;
-   //限制在方向盘最大转角内 
+   //限制在方向盘最大转角内
  //  steering_angle = common::math::Clamp(steering_angle,-steering_max_degree_,steering_max_degree_);
    ADEBUG << "origin steering_angle" << steering_angle_ ;
    //数字滤波
@@ -343,7 +343,7 @@ void PidStantlyController::ComputeSteeringAngle(double & steering_angle_)
    // steering_angle_ = lateral_error_filter_.Update(steering_angle_);
    //限制角度防止底盘执行超调
    steering_angle = common::math::Clamp(steering_angle_,-482.0,482.0) ;
-   return ;   
+   return ;
 }
 
 }  // namespace control
