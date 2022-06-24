@@ -339,8 +339,8 @@ void Planning::OnTimer(const ros::TimerEvent&) {
 
 void Planning::CheckParkingSpace(){
   if(pad_msg_.appmode() == planning::PARKING || pad_msg_.appmode() == planning::SUMMON_INPARKING){
-    local_view_.parkingspace_id = pad_msg_.parkingspace_info().id();
-    ADEBUG << "APPMODE: " << pad_msg_.appmode() << " parking_ID: " << pad_msg_.parkingspace_info().id();
+    local_view_.parkingspace_id = pad_msg_.parking_space_info().id();
+    ADEBUG << "APPMODE: " << pad_msg_.appmode() << " parking_ID: " << pad_msg_.parking_space_info().id();
     //parking_position_ = -1;
 //    NOID_parking_id_ = false;
   }
@@ -364,19 +364,19 @@ void Planning::CheckParkingSpace(){
       //  update_parking = false;
       //  break;
        local_view_.parkingspace_id = slot.id_v().id();
-       local_view_.pad_msg->mutable_parkingspace_info()->mutable_point_left_up()->set_x(slot.polygon_v().point(0).x());
-       local_view_.pad_msg->mutable_parkingspace_info()->mutable_point_left_up()->set_y(slot.polygon_v().point(0).y());
-       local_view_.pad_msg->mutable_parkingspace_info()->mutable_point_left_down()->set_x(slot.polygon_v().point(1).x());
-       local_view_.pad_msg->mutable_parkingspace_info()->mutable_point_left_down()->set_y(slot.polygon_v().point(1).y());
-       local_view_.pad_msg->mutable_parkingspace_info()->mutable_point_right_down()->set_x(slot.polygon_v().point(2).x());
-       local_view_.pad_msg->mutable_parkingspace_info()->mutable_point_right_down()->set_y(slot.polygon_v().point(2).y());
-       local_view_.pad_msg->mutable_parkingspace_info()->mutable_point_right_up()->set_x(slot.polygon_v().point(3).x());
-       local_view_.pad_msg->mutable_parkingspace_info()->mutable_point_right_up()->set_y(slot.polygon_v().point(3).y());
-      // local_view_.pad_msg->mutable_parkingspace_info()->mutable_point_left_up()->set_x(slot.polygon_v().point(0).x());
-      // local_view_.pad_msg->mutable_parkingspace_info()->set_allocated_point_left_up(slot.polygon_v().point(0));
-      // local_view_.pad_msg->mutable_parkingspace_info()->set_allocated_point_left_down(slot.polygon_v().point(1));
-      // local_view_.pad_msg->mutable_parkingspace_info()->set_allocated_point_right_down(slot.polygon_v().point(2));
-      // local_view_.pad_msg->mutable_parkingspace_info()->set_allocated_point_right_up(slot.polygon_v().point(3));
+       local_view_.pad_msg->mutable_parking_space_info()->mutable_point_left_up()->set_x(slot.polygon_v().point(0).x());
+       local_view_.pad_msg->mutable_parking_space_info()->mutable_point_left_up()->set_y(slot.polygon_v().point(0).y());
+       local_view_.pad_msg->mutable_parking_space_info()->mutable_point_left_down()->set_x(slot.polygon_v().point(1).x());
+       local_view_.pad_msg->mutable_parking_space_info()->mutable_point_left_down()->set_y(slot.polygon_v().point(1).y());
+       local_view_.pad_msg->mutable_parking_space_info()->mutable_point_right_down()->set_x(slot.polygon_v().point(2).x());
+       local_view_.pad_msg->mutable_parking_space_info()->mutable_point_right_down()->set_y(slot.polygon_v().point(2).y());
+       local_view_.pad_msg->mutable_parking_space_info()->mutable_point_right_up()->set_x(slot.polygon_v().point(3).x());
+       local_view_.pad_msg->mutable_parking_space_info()->mutable_point_right_up()->set_y(slot.polygon_v().point(3).y());
+      // local_view_.pad_msg->mutable_parking_space_info()->mutable_point_left_up()->set_x(slot.polygon_v().point(0).x());
+      // local_view_.pad_msg->mutable_parking_space_info()->set_allocated_point_left_up(slot.polygon_v().point(0));
+      // local_view_.pad_msg->mutable_parking_space_info()->set_allocated_point_left_down(slot.polygon_v().point(1));
+      // local_view_.pad_msg->mutable_parking_space_info()->set_allocated_point_right_down(slot.polygon_v().point(2));
+      // local_view_.pad_msg->mutable_parking_space_info()->set_allocated_point_right_up(slot.polygon_v().point(3));
        break;
      }
      ++count;
@@ -392,10 +392,10 @@ void Planning::CheckParkingSpace(){
 //        }
 //        update_parking = false;
 //        break;
-//        local_view_.pad_msg->mutable_parkingspace_info()->set_allocated_point_left_up(slot.polygon_v().point(0));
-//        local_view_.pad_msg->mutable_parkingspace_info()->set_allocated_point_left_down(slot.polygon_v().point(1));
-//        local_view_.pad_msg->mutable_parkingspace_info()->set_allocated_point_right_down(slot.polygon_v().point(2));
-//        local_view_.pad_msg->mutable_parkingspace_info()->set_allocated_point_right_up(slot.polygon_v().point(3));
+//        local_view_.pad_msg->mutable_parking_space_info()->set_allocated_point_left_up(slot.polygon_v().point(0));
+//        local_view_.pad_msg->mutable_parking_space_info()->set_allocated_point_left_down(slot.polygon_v().point(1));
+//        local_view_.pad_msg->mutable_parking_space_info()->set_allocated_point_right_down(slot.polygon_v().point(2));
+//        local_view_.pad_msg->mutable_parking_space_info()->set_allocated_point_right_up(slot.polygon_v().point(3));
 //        break;
 //      }
 //    }
@@ -432,19 +432,19 @@ void Planning::CheckParkingSpace(){
         ADEBUG << "parkingnoid init target id : " << Slot.id_v().id();
         local_view_.parkingspace_id = Slot.id_v().id();
         parking_position_ = Slot.polygon_v().point(0).x();
-       local_view_.pad_msg->mutable_parkingspace_info()->mutable_point_left_up()->set_x(Slot.polygon_v().point(0).x());
-       local_view_.pad_msg->mutable_parkingspace_info()->mutable_point_left_up()->set_y(Slot.polygon_v().point(0).y());
-       local_view_.pad_msg->mutable_parkingspace_info()->mutable_point_left_down()->set_x(Slot.polygon_v().point(1).x());
-       local_view_.pad_msg->mutable_parkingspace_info()->mutable_point_left_down()->set_y(Slot.polygon_v().point(1).y());
-       local_view_.pad_msg->mutable_parkingspace_info()->mutable_point_right_down()->set_x(Slot.polygon_v().point(2).x());
-       local_view_.pad_msg->mutable_parkingspace_info()->mutable_point_right_down()->set_y(Slot.polygon_v().point(2).y());
-       local_view_.pad_msg->mutable_parkingspace_info()->mutable_point_right_up()->set_x(Slot.polygon_v().point(3).x());
-       local_view_.pad_msg->mutable_parkingspace_info()->mutable_point_right_up()->set_y(Slot.polygon_v().point(3).y());
+       local_view_.pad_msg->mutable_parking_space_info()->mutable_point_left_up()->set_x(Slot.polygon_v().point(0).x());
+       local_view_.pad_msg->mutable_parking_space_info()->mutable_point_left_up()->set_y(Slot.polygon_v().point(0).y());
+       local_view_.pad_msg->mutable_parking_space_info()->mutable_point_left_down()->set_x(Slot.polygon_v().point(1).x());
+       local_view_.pad_msg->mutable_parking_space_info()->mutable_point_left_down()->set_y(Slot.polygon_v().point(1).y());
+       local_view_.pad_msg->mutable_parking_space_info()->mutable_point_right_down()->set_x(Slot.polygon_v().point(2).x());
+       local_view_.pad_msg->mutable_parking_space_info()->mutable_point_right_down()->set_y(Slot.polygon_v().point(2).y());
+       local_view_.pad_msg->mutable_parking_space_info()->mutable_point_right_up()->set_x(Slot.polygon_v().point(3).x());
+       local_view_.pad_msg->mutable_parking_space_info()->mutable_point_right_up()->set_y(Slot.polygon_v().point(3).y());
 
-       // local_view_.pad_msg->mutable_parkingspace_info()->set_allocated_point_left_up(Slot.polygon_v().point(0));
-       // local_view_.pad_msg->mutable_parkingspace_info()->set_allocated_point_left_down(Slot.polygon_v().point(1));
-       // local_view_.pad_msg->mutable_parkingspace_info()->set_allocated_point_right_down(Slot.polygon_v().point(2));
-       // local_view_.pad_msg->mutable_parkingspace_info()->set_allocated_point_right_up(Slot.polygon_v().point(3));
+       // local_view_.pad_msg->mutable_parking_space_info()->set_allocated_point_left_up(Slot.polygon_v().point(0));
+       // local_view_.pad_msg->mutable_parking_space_info()->set_allocated_point_left_down(Slot.polygon_v().point(1));
+       // local_view_.pad_msg->mutable_parking_space_info()->set_allocated_point_right_down(Slot.polygon_v().point(2));
+       // local_view_.pad_msg->mutable_parking_space_info()->set_allocated_point_right_up(Slot.polygon_v().point(3));
       }
 //      else{
 //        NOID_parking_id_ = false;
@@ -452,22 +452,22 @@ void Planning::CheckParkingSpace(){
         //local_view_.parkingspace_id = Slot.id_v().id();
      // }                  
 //      local_view_.parkingspace_id = Slot.id_v().id();
-//      local_view_.pad_msg->mutable_parkingspace_info()->set_allocated_point_left_up(Slot.polygon_v().point(0));
-//      local_view_.pad_msg->mutable_parkingspace_info()->set_allocated_point_left_down(Slot.polygon_v().point(1));
-//      local_view_.pad_msg->mutable_parkingspace_info()->set_allocated_point_right_down(Slot.polygon_v().point(2));
-//      local_view_.pad_msg->mutable_parkingspace_info()->set_allocated_point_right_up(Slot.polygon_v().point(3));
+//      local_view_.pad_msg->mutable_parking_space_info()->set_allocated_point_left_up(Slot.polygon_v().point(0));
+//      local_view_.pad_msg->mutable_parking_space_info()->set_allocated_point_left_down(Slot.polygon_v().point(1));
+//      local_view_.pad_msg->mutable_parking_space_info()->set_allocated_point_right_down(Slot.polygon_v().point(2));
+//      local_view_.pad_msg->mutable_parking_space_info()->set_allocated_point_right_up(Slot.polygon_v().point(3));
     }
   }
   //车位到车位
   else if(pad_msg_.appmode() == planning::PARKING_TO_PARKING){
     if(parking_to_parking_status_){
       local_view_.pad_msg->set_appmode(planning::PARKING);
-      local_view_.parkingspace_id = pad_msg_.parkingspace_info().id();
+      local_view_.parkingspace_id = pad_msg_.parking_space_info().id();
       ADEBUG << "to parking summon";
     }else{
       local_view_.pad_msg->set_appmode(planning::SUMMON_INPARKING);
-      local_view_.parkingspace_id = pad_msg_.toparkingspace_info().id();
-      local_view_.pad_msg->mutable_parkingspace_info()->CopyFrom(pad_msg_.toparkingspace_info());
+      local_view_.parkingspace_id = pad_msg_.to_parking_space_info().id();
+      local_view_.pad_msg->mutable_parking_space_info()->CopyFrom(pad_msg_.to_parking_space_info());
       ADEBUG << "to parking";
     }
   }

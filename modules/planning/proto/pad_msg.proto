@@ -2,6 +2,7 @@ syntax = "proto2";
 package jmc_auto.planning;
 
 import "modules/common/proto/header.proto";
+import "modules/common/proto/geometry.proto";
 
 enum DrivingAction {
   NONE = 100;
@@ -22,23 +23,23 @@ enum AppMode {
   PARKING_TO_PARKING = 5;
 };
 
-message PointENU {
-  optional double x = 1 [default = nan];  //East from the origin, in meters.
-  optional double y = 2 [default = nan];  //North from the origin, in meters.
-  optional double z = 3 [default = 0.0];  //Up from the WGS-84 ellipsoid, in meters.
-};
+//message PointENU {
+  //optional double x = 1 [default = nan];  //East from the origin, in meters.
+  //optional double y = 2 [default = nan];  //North from the origin, in meters.
+  //optional double z = 3 [default = 0.0];  //Up from the WGS-84 ellipsoid, in meters.
+//};
 
 message SEPoint {
-  optional PointENU start = 1;
-  optional PointENU end = 2;
+  optional jmc_auto.common.PointENU start = 1;
+  optional jmc_auto.common.PointENU end = 2;
 };
 
-message ParkingSpace_info {
+message ParkingSpaceInfo {
   optional string id = 1;
-  optional PointENU point_left_up = 2;
-  optional PointENU point_left_down = 3;
-  optional PointENU point_right_down = 4;
-  optional PointENU point_right_up = 5;
+  optional jmc_auto.common.PointENU point_left_up = 2;
+  optional jmc_auto.common.PointENU point_left_down = 3;
+  optional jmc_auto.common.PointENU point_right_down = 4;
+  optional jmc_auto.common.PointENU point_right_up = 5;
 };
 
 message PadMessage {
@@ -51,11 +52,11 @@ message PadMessage {
   optional SEPoint point = 3;
 
   //parking space info
-  optional ParkingSpace_info parkingspace_info = 4;
+  optional ParkingSpaceInfo parking_space_info = 4;
 
   //
   optional AppMode appmode = 5;
 
   //
-  optional ParkingSpace_info toparkingspace_info = 6;
+  optional ParkingSpaceInfo to_parking_space_info = 6;
 }

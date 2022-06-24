@@ -153,7 +153,7 @@ Status OpenSpaceTrajectoryProvider::Process() {
 
     //NEW ADD
      std::vector<double> end_pose_to_world;
-    // double parking_depth = std::abs(frame_->local_view().pad_msg->parkingspace_info().point_left_up().y() - frame_->local_view().pad_msg->parkingspace_info().point_left_down().y());
+    // double parking_depth = std::abs(frame_->local_view().pad_msg->parking_space_info().point_left_up().y() - frame_->local_view().pad_msg->parking_space_info().point_left_down().y());
 
 
   if (FLAGS_enable_open_space_planner_thread) {
