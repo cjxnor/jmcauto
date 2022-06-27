@@ -41,10 +41,10 @@ HybridAStar::HybridAStar(const PlannerOpenSpaceConfig& open_space_conf) {
       planner_open_space_config_.warm_start_config().next_node_num();
   max_steer_angle_ =
       vehicle_param_.max_steer_angle() / vehicle_param_.steer_ratio();
-  step_size_ = planner_open_space_config_.warm_start_config().step_size();
+  step_size_ = planner_open_space_config_.warm_start_config().step_size();  //step_size: 0.25
   xy_grid_resolution_ =
       planner_open_space_config_.warm_start_config().xy_grid_resolution();
-  delta_t_ = planner_open_space_config_.delta_t();
+  delta_t_ = planner_open_space_config_.delta_t();  //delta_t : 0.5？
   traj_forward_penalty_ =
       planner_open_space_config_.warm_start_config().traj_forward_penalty();
   traj_back_penalty_ =
@@ -325,7 +325,7 @@ bool HybridAStar::GenerateSpeedAcceleration(HybridAStartResult* result) {
   // initial and end speed are set to be zeros
   result->v.push_back(0.0);
   for (size_t i = 1; i + 1 < x_size; ++i) {
-    double discrete_v = (((result->x[i + 1] - result->x[i]) / delta_t_) *
+    double discrete_v = (((result->x[i + 1] - result->x[i]) / delta_t_) *   //delta_t_ : 0.5？
                              std::cos(result->phi[i]) +
                          ((result->x[i] - result->x[i - 1]) / delta_t_) *
                              std::cos(result->phi[i])) /
@@ -368,14 +368,14 @@ bool HybridAStar::GenerateSpeedAcceleration(HybridAStartResult* result) {
   // load steering from phi
   for (size_t i = 0; i + 1 < x_size; ++i) {
     double discrete_steer = (result->phi[i + 1] - result->phi[i]) *
-                            vehicle_param_.wheel_base() / step_size_;
+                            vehicle_param_.wheel_base() / step_size_;   //step_size: 0.25
     if (result->v[i] > 0.0) {
       discrete_steer = std::atan(discrete_steer);
     } else {
       discrete_steer = std::atan(-discrete_steer);
     }
     result->steer.push_back(discrete_steer);
-    ADEBUG << "I: " << i << " STEER: " << discrete_steer;
+    ADEBUG << "I: " << i << " STEER: " << discrete_steer;   //discrete_steer是什么？
   }
   return true;
 }
@@ -681,7 +681,7 @@ bool HybridAStar::GetTemporalProfile(HybridAStartResult* result) {
 }
 
 //apllo有两个地方用到了A*，一个在这里，另一个在routing/strategy/a_star_strtegy.cc/Search()
-bool HybridAStar::Plan(
+bool HybridAStar::Plan(   //在open_space_trajectory_optimizer.cc/Plan()中被调用
     //形参：车辆当前位置（相对坐标）x、y、heading，end_pose_x、end_pose_y、end_pose_heading
     double sx, double sy, double sphi, double ex, double ey, double ephi,
     const std::vector<double>& XYbounds,
@@ -728,7 +728,7 @@ bool HybridAStar::Plan(
     return false;
   }
   double map_time = Clock::NowInSeconds();
-  //用动态规划来计算目标点到某点的启发代价，即A*中的H
+  //用动态规划来计算目标点到某点的启发代价，即A*中的H，std::unique_ptr<GridSearch> grid_a_star_heuristic_generator_;
   grid_a_star_heuristic_generator_->GenerateDpMap(ex, ey, XYbounds_,
                                                   obstacles_linesegments_vec_);
   ADEBUG << "map time " << Clock::NowInSeconds() - map_time;
@@ -750,7 +750,7 @@ bool HybridAStar::Plan(
     // configuration to the end configuration without collision. if so, search
     // ends.
     const double rs_start_time = Clock::NowInSeconds();
-    if (AnalyticExpansion(current_node, gear)) {
+    if (AnalyticExpansion(current_node, gear)) {  //gear是什么？
       break;
     }
     const double rs_end_time = Clock::NowInSeconds();

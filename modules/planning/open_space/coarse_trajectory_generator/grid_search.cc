@@ -27,7 +27,7 @@ namespace planning {
 
 GridSearch::GridSearch(const PlannerOpenSpaceConfig& open_space_conf) {
   xy_grid_resolution_ =
-      open_space_conf.warm_start_config().grid_a_star_xy_resolution();
+      open_space_conf.warm_start_config().grid_a_star_xy_resolution();  //0.3？
   node_radius_ = open_space_conf.warm_start_config().node_radius();
 }
 
@@ -194,7 +194,7 @@ bool GridSearch::GenerateAStarPath(
 }
 
 //动态规划方法
-bool GridSearch::GenerateDpMap(
+bool GridSearch::GenerateDpMap(   //在hybrid_a_star.cc/Plan()中被调用
     const double ex, const double ey, const std::vector<double>& XYbounds,
     const std::vector<std::vector<common::math::LineSegment2d>>&
         obstacles_linesegments_vec) {
@@ -202,15 +202,15 @@ bool GridSearch::GenerateDpMap(
                       std::vector<std::pair<std::string, double>>, cmp>
       open_pq;
   std::unordered_map<std::string, std::shared_ptr<Node2d>> open_set;
-  dp_map_ = decltype(dp_map_)();
-  XYbounds_ = XYbounds;
-  // XYbounds with xmin, xmax, ymin, ymax
-  max_grid_y_ = std::round((XYbounds_[3] - XYbounds_[2]) / xy_grid_resolution_);
+  dp_map_ = decltype(dp_map_)();  //std::unordered_map<std::string, std::shared_ptr<Node2d>> dp_map_;
+  XYbounds_ = XYbounds;   //在open_space_roi_decider.cc/GetParkingBoundary()中被赋值，表示{xmin,xmax,ymin,ymax}
+  // XYbounds with xmin, xmax, ymin, ymax   xy_grid_resolution_=0.3？
+  max_grid_y_ = std::round((XYbounds_[3] - XYbounds_[2]) / xy_grid_resolution_);  //std::round表示四舍五入
   max_grid_x_ = std::round((XYbounds_[1] - XYbounds_[0]) / xy_grid_resolution_);
-  std::shared_ptr<Node2d> end_node =
+  std::shared_ptr<Node2d> end_node =  //Node2d定义在grid_search.h文件中
       std::make_shared<Node2d>(ex, ey, xy_grid_resolution_, XYbounds_);
   obstacles_linesegments_vec_ = obstacles_linesegments_vec;
-  open_set.emplace(end_node->GetIndex(), end_node);
+  open_set.emplace(end_node->GetIndex(), end_node); //GetIndex()返回一个字符串，从xmin,ymin开始的index组成的字符串
   open_pq.emplace(end_node->GetIndex(), end_node->GetCost());
 
   // Grid a star begins

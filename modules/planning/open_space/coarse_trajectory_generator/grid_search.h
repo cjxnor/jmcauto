@@ -43,9 +43,9 @@ class Node2d {
   Node2d(const double x, const double y, const double xy_resolution,
          const std::vector<double>& XYbounds) {
     // XYbounds with xmin, xmax, ymin, ymax
-    grid_x_ = static_cast<int>((x - XYbounds[0]) / xy_resolution);
-    grid_y_ = static_cast<int>((y - XYbounds[2]) / xy_resolution);
-    index_ = ComputeStringIndex(grid_x_, grid_y_);
+    grid_x_ = static_cast<int>((x - XYbounds[0]) / xy_resolution);  //x - xmin  ，计算从xmin,ymin开始的index？
+    grid_y_ = static_cast<int>((y - XYbounds[2]) / xy_resolution);  //y - ymin
+    index_ = ComputeStringIndex(grid_x_, grid_y_);  //拼接一个字符串  return absl::StrCat(x_grid, "_", y_grid);
   }
   Node2d(const int grid_x, const int grid_y,
          const std::vector<double>& XYbounds) {
