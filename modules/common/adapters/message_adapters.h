@@ -59,7 +59,7 @@
 #include "modules/remotecontrol/proto/remote_control.pb.h"
 #include "modules/planning/proto/pad_msg.pb.h"
 
-#include "modules/localization_dy/proto/localization.pb.h"
+//#include "modules/localization_dy/proto/localization.pb.h"
 #include "modules/common/adapters/adapter.h"
 
 #include "modules/drivers/proto/tte_conti_radar.pb.h"
@@ -150,12 +150,12 @@ using PointCloudRaw0Adapter = Adapter<::sensor_msgs::PointCloud2>;
 using PointCloudRaw1Adapter = Adapter<::sensor_msgs::PointCloud2>;
 using PointCloudFusionAdapter = Adapter<::sensor_msgs::PointCloud2>;
 //for remotecontrol
-using RemoteControlAdapter = Adapter<::jmc_auto::remote::RemoteControl>;   
+using RemoteControlAdapter = Adapter<::jmc_auto::remote::RemoteControl>;
 
-using LocalizationdyAdapter = Adapter<jmc_auto::localization_dy::LocalizationEstimate>;
+//using LocalizationdyAdapter = Adapter<jmc_auto::localization_dy::LocalizationEstimate>;
 
 using TteContiRadarAdapter = Adapter<drivers::TteContiRadar>;
-using ValidSlotAdapter = Adapter<::jmc_auto::perception::MulvalidSlot>; 
+using ValidSlotAdapter = Adapter<::jmc_auto::perception::MulvalidSlot>;
 
 using RosImuAdapter = Adapter<sensor_msgs::Imu>;
 

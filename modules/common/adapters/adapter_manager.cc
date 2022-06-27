@@ -263,9 +263,9 @@ void AdapterManager::Init(const AdapterManagerConfig &configs) {
       case AdapterConfig::REMOTE_CONTROL:
         EnableRemoteControl(FLAGS_remote_control_topic, config);
         break;
-      case AdapterConfig::LOCALIZATION_DY:
-        EnableLocalizationdy(FLAGS_localization_dy_topic, config);
-        break;
+      //case AdapterConfig::LOCALIZATION_DY:
+      //  EnableLocalizationdy(FLAGS_localization_dy_topic, config);
+      //  break;
       case AdapterConfig::TTE_CONTI_RADAR:
         EnableTteContiRadar(FLAGS_tte_conti_radar_topic, config);
         break;

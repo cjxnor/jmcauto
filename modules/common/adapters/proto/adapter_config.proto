@@ -72,7 +72,7 @@ message AdapterConfig {
     CONTI_RADAR_LEFT = 65;
     CONTI_RADAR_RIGHT = 66;
 
-    LOCALIZATION_DY = 67;
+    //LOCALIZATION_DY = 67;
     TTE_CONTI_RADAR = 68;
     ROS_IMU = 70;
     VALID_SLOT = 69;

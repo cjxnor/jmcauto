@@ -310,18 +310,18 @@ class AdapterManager {
   REGISTER_ADAPTER(RtcmData);
 
   //for remotecontrol
-  REGISTER_ADAPTER(RemoteControl); 
+  REGISTER_ADAPTER(RemoteControl);
 
-  REGISTER_ADAPTER(Localizationdy); 
+  //REGISTER_ADAPTER(Localizationdy);
 
-  REGISTER_ADAPTER(TteContiRadar); 
+  REGISTER_ADAPTER(TteContiRadar);
 
-  REGISTER_ADAPTER(RosImu); 
-  
+  REGISTER_ADAPTER(RosImu);
+
   //for valid slot
-  REGISTER_ADAPTER(ValidSlot); 
+  REGISTER_ADAPTER(ValidSlot);
 
-  REGISTER_ADAPTER(Ins); 
+  REGISTER_ADAPTER(Ins);
 
   REGISTER_ADAPTER(PlanningPad);
 
