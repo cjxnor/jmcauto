@@ -48,7 +48,7 @@ using Matrix = Eigen::MatrixXd;
 using jmc_auto::common::time::Clock;
 using jmc_auto::common::PathPoint;
 
-LatController::LatController() : name_("LQR-based Lateral Controller") {
+LatController::LatController() : name_("LQR-based Lateral Controller") {  //const std::string name_;
   if (FLAGS_enable_csv_debug) {
   ADEBUG << "printf lat csv log";
   time_t raw_time;
@@ -56,7 +56,7 @@ LatController::LatController() : name_("LQR-based Lateral Controller") {
   std::time(&raw_time);
   strftime(name_buffer, 80, "control_csv/steer_log_%F_%H%M%S.csv",
            localtime(&raw_time));
-  steer_log_file_ = fopen(name_buffer,"w");
+  steer_log_file_ = fopen(name_buffer,"w");   //FILE *steer_log_file_ = nullptr ;
   if (steer_log_file_ == nullptr)
   {
     AERROR << "Fail to open file:" << name_buffer ;

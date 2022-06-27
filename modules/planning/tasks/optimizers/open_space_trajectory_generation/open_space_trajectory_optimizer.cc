@@ -282,7 +282,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(  //在open_space_trajectory_provider.
     if (!warm_start_->TrajectoryPartition(result, &partition_trajectories_)) {  //将得到的轨迹进行分段
       return Status(ErrorCode::PLANNING_ERROR, "Hybrid Astar partition failed");
     }
-    size_t size = partition_trajectories_.size();
+    size_t size = partition_trajectories_.size();   //std::vector<HybridAStartResult> partition_trajectories_;
     ADEBUG << "SUM_TRA_SIZE: " << size;   //这个打印的应该是分段的数量，只会打印一次？
     //if(size == 1){
     //  is_last_ = true;
@@ -316,7 +316,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(  //在open_space_trajectory_provider.
     std::vector<Eigen::MatrixXd> n_warm_up_vec;
     std::vector<Eigen::MatrixXd> dual_l_result_ds_vec;
     std::vector<Eigen::MatrixXd> dual_n_result_ds_vec;
-    xWS_vec.resize(size);
+    xWS_vec.resize(size);   //std::vector::resize()
     uWS_vec.resize(size);
     state_result_ds_vec.resize(size);
     control_result_ds_vec.resize(size);
@@ -328,7 +328,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(  //在open_space_trajectory_provider.
 
     // In for loop
     ADEBUG << "Trajectories size in smoother is " << size;
-    for (size_t i = 0; i < size; ++i) {
+    for (size_t i = 0; i < size; ++i) {   //size = 1
       LoadHybridAstarResultInEigen(&partition_trajectories_[i], &xWS_vec[i], //xWS_vec包含x,y,phi,v  uWS_vec包含steer,a   将partition_trajectories_中的数据加载到xWS和uWS中
                                    &uWS_vec[i]);
       // checking initial and ending points
@@ -491,12 +491,12 @@ Status OpenSpaceTrajectoryOptimizer::Plan(  //在open_space_trajectory_provider.
   // rescale the states to the world frame
   size_t state_size = state_result_ds.cols();
   for (size_t i = 0; i < state_size; ++i) {
-    PathPointDeNormalizing(rotate_angle, translate_origin,
+    PathPointDeNormalizing(rotate_angle, translate_origin,    //从相对坐标系转到大地坐标系
                            &(state_result_ds(0, i)), &(state_result_ds(1, i)),
                            &(state_result_ds(2, i)));
   }
 
-  LoadTrajectory(state_result_ds, control_result_ds, time_result_ds);
+  LoadTrajectory(state_result_ds, control_result_ds, time_result_ds); //将MatrixXd数据赋值给DiscretizedTrajectory optimized_trajectory_;
 
   const auto end_timestamp = std::chrono::system_clock::now();
   std::chrono::duration<double> diff = end_timestamp - start_timestamp;
@@ -738,7 +738,7 @@ void OpenSpaceTrajectoryOptimizer::LoadTrajectory(
       point.set_relative_time(relative_time);
     }
 
-    optimized_trajectory_.emplace_back(point);
+    optimized_trajectory_.emplace_back(point);    //DiscretizedTrajectory optimized_trajectory_;
     last_path_point = cur_path_point;
   }
 }
