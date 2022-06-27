@@ -637,3 +637,15 @@ cc_proto_library(
         ":pad_msg_proto_lib",
     ],
 )
+
+proto_library(
+    name = "planning_cmd_proto_lib",
+    srcs = ["planning_cmd.proto"],
+)
+
+cc_proto_library(
+    name = "planning_cmd_proto",
+    deps = [
+        ":planning_cmd_proto_lib",
+    ],
+)

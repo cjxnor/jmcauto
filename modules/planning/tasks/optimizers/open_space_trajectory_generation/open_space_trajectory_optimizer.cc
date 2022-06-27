@@ -49,6 +49,74 @@ OpenSpaceTrajectoryOptimizer::OpenSpaceTrajectoryOptimizer(
   // Initialize iterative anchoring smoother config class pointer
   iterative_anchoring_smoother_.reset(
       new IterativeAnchoringSmoother(config.planner_open_space_config()));
+
+  if(FLAGS_enable_csv_debug){   //FLAGS_enable_csv_debug
+    ADEBUG << "printf trajectory csv log.";
+    time_t raw_time;
+    char name_buffer[80];
+    std::time(&raw_time);
+    std::strftime(name_buffer, 80, "data/log/planning_raw_trajectory_log_%F_%H%H%S.csv", localtime(&raw_time));
+    raw_trajectory_log_file_ = fopen(name_buffer, "W");
+
+    std::strftime(name_buffer, 80, "data/log/planning_smoothed_trajectory_log_%F_%H%H%S.csv", localtime(&raw_time));
+    smoothed_trajectory_log_file_ = fopen(name_buffer, "W");
+    if((raw_trajectory_log_file_ == nullptr) || (smoothed_trajectory_log_file_ == nullptr)){
+      AERROR << "Fail to open trajectory log file." << name_buffer;
+      FLAGS_enable_csv_debug = false;
+    }else{
+      ADEBUG << "trajectory log file open success.";
+      fprintf(raw_trajectory_log_file_,
+          "timestamp,"
+          "x,"
+          "y,"
+          "phi,"
+          "v,"
+          "a,"
+          "steer,"
+          "accumulated_s,"
+          "\r\n");
+      fflush(raw_trajectory_log_file_);
+      fprintf(smoothed_trajectory_log_file_,
+          "timestamp,"
+          "x,"
+          "y,"
+          "phi,"
+          "v,"
+          "a,"
+          "steer,"
+          "accumulated_s,"
+          "\r\n");
+      fflush(smoothed_trajectory_log_file_);
+    }
+  }
+}
+
+void OpenSpaceTrajectoryOptimizer::ProcessLogs(const SimpleTrajectoryDebug *debug, bool is_raw_trajectory){
+  double current_time = jmc_auto::common::time::Clock::NowInSeconds();
+  if(is_raw_trajectory){
+    fprintf(raw_trajectory_log_file_,
+            "%.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, \r\n", 
+            current_time, 
+            debug->x(), debug->y(), debug->phi(), debug->v(), debug->a(), debug->steer(), debug->accumulated_s());
+  }else{
+    fprintf(smoothed_trajectory_log_file_,
+            "%.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, \r\n", 
+            current_time, 
+            debug->x(), debug->y(), debug->phi(), debug->v(), debug->a(), debug->steer(), debug->accumulated_s());
+  }
+}
+
+void OpenSpaceTrajectoryOptimizer::CloseLogFile(){
+  if(FLAGS_enable_csv_debug){
+    if(raw_trajectory_log_file_ != nullptr){
+      fclose(raw_trajectory_log_file_);
+      raw_trajectory_log_file_ = nullptr;
+    }
+    if(smoothed_trajectory_log_file_ != nullptr){
+      fclose(smoothed_trajectory_log_file_);
+      smoothed_trajectory_log_file_ = nullptr;
+    }
+  }
 }
 
 const std::pair<int, bool> OpenSpaceTrajectoryOptimizer::current_partition(){return current_partition_;}
@@ -115,6 +183,9 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
 //  if(previous_frame->open_space_info().fallback_flag()){
 //    is_first_ = true;
 //  }
+
+  SimpleTrajectoryDebug *debug;
+  debug->Clear();
 
   if(previous_frame->check_end() && !is_first_){
 //  if(previous_frame->open_space_info().fallback_flag() && !is_first_){
@@ -221,6 +292,19 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
      }
 
      LoadTrajectory(state_result_d, control_result_d, time_result_d);
+  
+    for(unsigned int i = 0; i < optimized_trajectory_.size(); ++i){
+      debug->set_x(optimized_trajectory_[i].path_point().x());
+      debug->set_y(optimized_trajectory_[i].path_point().y());
+      debug->set_phi(optimized_trajectory_[i].path_point().theta());
+      debug->set_v(optimized_trajectory_[i].v());
+      debug->set_a(optimized_trajectory_[i].a());
+      debug->set_steer(optimized_trajectory_[i].steer());
+      debug->set_accumulated_s(optimized_trajectory_[i].path_point().s());
+      if(FLAGS_enable_csv_debug && smoothed_trajectory_log_file_ != nullptr){
+        ProcessLogs(debug, true);
+      }
+    } 
 
      const auto end_timestamp = std::chrono::system_clock::now();
      std::chrono::duration<double> diff = end_timestamp - start_timestamp;
@@ -254,6 +338,20 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
                         &result)) {
 //    start_node_collision_ = false;
     ADEBUG << "State warm start problem solved successfully!";
+    
+    for(unsigned int i = 0; i < result.x.size(); ++i){
+      debug->set_x(result.x[i]);
+      debug->set_y(result.y[i]);
+      debug->set_phi(result.phi[i]);
+      debug->set_v(result.v[i]);
+      debug->set_a(result.a[i]);
+      debug->set_steer(result.steer[i]);
+      debug->set_accumulated_s(result.accumulated_s[i]);
+      if(FLAGS_enable_csv_debug && raw_trajectory_log_file_ != nullptr){
+        ProcessLogs(debug, true);
+      }
+    } 
+
   } else {
     ADEBUG << "State warm start problem failed to solve";
 //    if(warm_start_->IsStartNodeCollision()){
@@ -496,6 +594,19 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
   }
 
   LoadTrajectory(state_result_ds, control_result_ds, time_result_ds);
+
+  for(unsigned int i = 0; i < optimized_trajectory_.size(); ++i){
+    debug->set_x(optimized_trajectory_[i].path_point().x());
+    debug->set_y(optimized_trajectory_[i].path_point().y());
+    debug->set_phi(optimized_trajectory_[i].path_point().theta());
+    debug->set_v(optimized_trajectory_[i].v());
+    debug->set_a(optimized_trajectory_[i].a());
+    debug->set_steer(optimized_trajectory_[i].steer());
+    debug->set_accumulated_s(optimized_trajectory_[i].path_point().s());
+    if(FLAGS_enable_csv_debug && smoothed_trajectory_log_file_ != nullptr){
+      ProcessLogs(debug, true);
+    }
+  } 
 
   const auto end_timestamp = std::chrono::system_clock::now();
   std::chrono::duration<double> diff = end_timestamp - start_timestamp;

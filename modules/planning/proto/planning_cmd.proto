@@ -1,0 +1,12 @@
+syntax = "proto2";
+package jmc_auto.planning;
+
+message SimpleTrajectoryDebug {
+  optional double x = 1;
+  optional double y = 2;
+  optional double phi = 3;
+  optional double v = 4;
+  optional double a = 5;
+  optional double steer = 6;
+  optional double accumulated_s = 7;
+};
