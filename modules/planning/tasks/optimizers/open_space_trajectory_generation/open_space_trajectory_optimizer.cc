@@ -53,15 +53,21 @@ OpenSpaceTrajectoryOptimizer::OpenSpaceTrajectoryOptimizer(
   if(FLAGS_enable_csv_debug){   //FLAGS_enable_csv_debug
     ADEBUG << "printf trajectory csv log.";
     time_t raw_time;
-    char name_buffer[80];
+    char name_buffer1[80];
+    char name_buffer2[80];
     std::time(&raw_time);
-    std::strftime(name_buffer, 80, "data/log/planning_raw_trajectory_log_%F_%H%H%S.csv", localtime(&raw_time));
-    raw_trajectory_log_file_ = fopen(name_buffer, "W");
+    strftime(name_buffer1, 80, "planning_csv/planning_raw_trajectory_log_%F_%H%H%S.csv", localtime(&raw_time));
+    raw_trajectory_log_file_ = fopen(name_buffer1, "w");
 
-    std::strftime(name_buffer, 80, "data/log/planning_smoothed_trajectory_log_%F_%H%H%S.csv", localtime(&raw_time));
-    smoothed_trajectory_log_file_ = fopen(name_buffer, "W");
+    strftime(name_buffer2, 80, "planning_csv/planning_smoothed_trajectory_log_%F_%H%H%S.csv", localtime(&raw_time));
+    smoothed_trajectory_log_file_ = fopen(name_buffer2, "w");
     if((raw_trajectory_log_file_ == nullptr) || (smoothed_trajectory_log_file_ == nullptr)){
-      AERROR << "Fail to open trajectory log file." << name_buffer;
+      if(raw_trajectory_log_file_ == nullptr){
+        AERROR << "Fail to open raw trajectory log file. " << name_buffer1;
+      }
+      if(smoothed_trajectory_log_file_ == nullptr){
+        AERROR << "Fail to open smoothed trajectory log file. " << name_buffer2;
+      }
       FLAGS_enable_csv_debug = false;
     }else{
       ADEBUG << "trajectory log file open success.";
@@ -184,7 +190,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
 //    is_first_ = true;
 //  }
 
-  SimpleTrajectoryDebug debug;
+  planning::SimpleTrajectoryDebug debug;
   //debug->Clear();
 
   if(previous_frame->check_end() && !is_first_){
@@ -285,10 +291,11 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
 
      //打印csv数据
      size_t traj_size = state_result_d.cols();
+     ADEBUG << "csv smoothed d size: " << state_result_d.cols() << " " << control_result_d.cols(); 
      double traj_relative_s = 0.0;
      Vec2d last_traj_point(state_result_d(0, 0), state_result_d(1, 0));
      for(size_t i = 0; i < traj_size; ++i){
-       debug.Clear();
+       //debug.Clear();
        debug.set_x(state_result_d(0, i));
        debug.set_y(state_result_d(1, i));
        debug.set_phi(state_result_d(2, i));
@@ -350,15 +357,16 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
     
     //打印csv数据
     size_t traj_size = result.x.size();
+    ADEBUG << "csv raw size: " << result.x.size() << " " << result.y.size() << " " <<result.phi.size() << " " << result.v.size() << " " << result.a.size() << " " << result.steer.size() << " " << result.accumulated_s.size(); 
     for(size_t i = 0; i < traj_size; ++i){
-      debug.Clear();
+      //debug.Clear();
       debug.set_x(result.x[i]);
       debug.set_y(result.y[i]);
       debug.set_phi(result.phi[i]);
       debug.set_v(result.v[i]);
       debug.set_a(result.a[i]);
       debug.set_steer(result.steer[i]);
-      debug.set_accumulated_s(result.accumulated_s[i]);
+      //debug.set_accumulated_s(result.accumulated_s[i]);
       if(FLAGS_enable_csv_debug && raw_trajectory_log_file_ != nullptr){
         ProcessLogs(&debug, true);
       }
@@ -599,10 +607,11 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
 
    //打印csv数据
    size_t traj_size = state_result_ds.cols();
+    ADEBUG << "csv smoothed ds size: " << state_result_ds.cols() << " " << control_result_ds.cols(); 
    double traj_relative_s = 0.0;
    Vec2d last_traj_point(state_result_ds(0, 0), state_result_ds(1, 0));
    for(size_t i = 0; i < traj_size; ++i){
-     debug.Clear();
+     //debug.Clear();
      debug.set_x(state_result_ds(0, i));
      debug.set_y(state_result_ds(1, i));
      debug.set_phi(state_result_ds(2, i));

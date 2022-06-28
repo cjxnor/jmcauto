@@ -22,10 +22,12 @@
 
 #include <memory>
 #include <vector>
+#include <fstream>
 
 #include "Eigen/Eigen"
 #include "modules/common/configs/proto/vehicle_config.pb.h"
 #include "modules/common/math/vec2d.h"
+#include "modules/common/time/time.h"
 #include "modules/common/vehicle_state/proto/vehicle_state.pb.h"
 #include "modules/planning/common/trajectory/discretized_trajectory.h"
 #include "modules/planning/open_space/coarse_trajectory_generator/hybrid_a_star.h"

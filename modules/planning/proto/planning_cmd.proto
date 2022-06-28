@@ -9,4 +9,4 @@ message SimpleTrajectoryDebug {
   optional double a = 5;
   optional double steer = 6;
   optional double accumulated_s = 7;
-};
+}
