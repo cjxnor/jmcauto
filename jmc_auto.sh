@@ -86,7 +86,7 @@ function generate_build_targets() {
           ISFAIL=1
         fi
         shift
-    else BUILD_TARGETS=`bazel query //modules/...`
+    else BUILD_TARGETS=`bazel query //modules/...  except //modules/drivers/gnss/... except //modules/drivers/lidar_velodyne/... except //modules/drivers/radar/conti_radar/... except //modules/remotecontrol/... except //modules/third_party_perception/... except //modules/map/relative_map/...`
         if [ $? -ne 0 ]; then
           ISFAIL=1
         fi
@@ -248,11 +248,12 @@ function release() {
   # Other
   for path in "${OTHER[@]}"; do
     mkdir -p $JMCAUTO_RELEASE_DIR/$path
-    rsync -a $path/* $JMCAUTO_RELEASE_DIR/$path
+    rsync -a --exclude traffic_light $path/* $JMCAUTO_RELEASE_DIR/$path
   done
 
   # dreamview frontend
-  cp -a modules/dreamview/frontend $JMCAUTO_RELEASE_DIR/modules/dreamview
+  #cp -a modules/dreamview/frontend $JMCAUTO_RELEASE_DIR/modules/dreamview
+  rsync -a --exclude node_modules modules/dreamview/frontend $JMCAUTO_RELEASE_DIR/modules/dreamview
 
   # remove all pyc file in modules/
   find modules/ -name "*.pyc" | xargs -I {} rm {}
