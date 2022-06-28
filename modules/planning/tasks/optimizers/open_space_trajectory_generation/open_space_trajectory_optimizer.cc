@@ -184,8 +184,8 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
 //    is_first_ = true;
 //  }
 
-  SimpleTrajectoryDebug *debug;
-  debug->Clear();
+  SimpleTrajectoryDebug debug;
+  //debug->Clear();
 
   if(previous_frame->check_end() && !is_first_){
 //  if(previous_frame->open_space_info().fallback_flag() && !is_first_){
@@ -283,6 +283,28 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
                     time_result_d, XYbounds, obstacles_vertices_vec);
      }
 
+     //打印csv数据
+     size_t traj_size = state_result_d.cols();
+     double traj_relative_s = 0.0;
+     Vec2d last_traj_point(state_result_d(0, 0), state_result_d(1, 0));
+     for(size_t i = 0; i < traj_size; ++i){
+       debug.Clear();
+       debug.set_x(state_result_d(0, i));
+       debug.set_y(state_result_d(1, i));
+       debug.set_phi(state_result_d(2, i));
+       debug.set_v(state_result_d(3, i));
+       debug.set_a(control_result_d(1, i));
+       debug.set_steer(control_result_d(0, i));
+       Vec2d cur_traj_point(state_result_d(0, i), state_result_d(1, i));
+       traj_relative_s += cur_traj_point.DistanceTo(last_traj_point);
+       debug.set_accumulated_s(traj_relative_s);
+       if(FLAGS_enable_csv_debug && smoothed_trajectory_log_file_ != nullptr){
+         ProcessLogs(&debug, false);
+       }
+
+       last_traj_point = cur_traj_point;
+     } 
+
      // rescale the states to the world frame
      size_t state_size = state_result_d.cols();
      for (size_t i = 0; i < state_size; ++i) {
@@ -292,19 +314,6 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
      }
 
      LoadTrajectory(state_result_d, control_result_d, time_result_d);
-  
-    for(unsigned int i = 0; i < optimized_trajectory_.size(); ++i){
-      debug->set_x(optimized_trajectory_[i].path_point().x());
-      debug->set_y(optimized_trajectory_[i].path_point().y());
-      debug->set_phi(optimized_trajectory_[i].path_point().theta());
-      debug->set_v(optimized_trajectory_[i].v());
-      debug->set_a(optimized_trajectory_[i].a());
-      debug->set_steer(optimized_trajectory_[i].steer());
-      debug->set_accumulated_s(optimized_trajectory_[i].path_point().s());
-      if(FLAGS_enable_csv_debug && smoothed_trajectory_log_file_ != nullptr){
-        ProcessLogs(debug, true);
-      }
-    } 
 
      const auto end_timestamp = std::chrono::system_clock::now();
      std::chrono::duration<double> diff = end_timestamp - start_timestamp;
@@ -339,16 +348,19 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
 //    start_node_collision_ = false;
     ADEBUG << "State warm start problem solved successfully!";
     
-    for(unsigned int i = 0; i < result.x.size(); ++i){
-      debug->set_x(result.x[i]);
-      debug->set_y(result.y[i]);
-      debug->set_phi(result.phi[i]);
-      debug->set_v(result.v[i]);
-      debug->set_a(result.a[i]);
-      debug->set_steer(result.steer[i]);
-      debug->set_accumulated_s(result.accumulated_s[i]);
+    //打印csv数据
+    size_t traj_size = result.x.size();
+    for(size_t i = 0; i < traj_size; ++i){
+      debug.Clear();
+      debug.set_x(result.x[i]);
+      debug.set_y(result.y[i]);
+      debug.set_phi(result.phi[i]);
+      debug.set_v(result.v[i]);
+      debug.set_a(result.a[i]);
+      debug.set_steer(result.steer[i]);
+      debug.set_accumulated_s(result.accumulated_s[i]);
       if(FLAGS_enable_csv_debug && raw_trajectory_log_file_ != nullptr){
-        ProcessLogs(debug, true);
+        ProcessLogs(&debug, true);
       }
     } 
 
@@ -585,6 +597,28 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
                     time_result_ds, XYbounds, obstacles_vertices_vec);
   }
 
+   //打印csv数据
+   size_t traj_size = state_result_ds.cols();
+   double traj_relative_s = 0.0;
+   Vec2d last_traj_point(state_result_ds(0, 0), state_result_ds(1, 0));
+   for(size_t i = 0; i < traj_size; ++i){
+     debug.Clear();
+     debug.set_x(state_result_ds(0, i));
+     debug.set_y(state_result_ds(1, i));
+     debug.set_phi(state_result_ds(2, i));
+     debug.set_v(state_result_ds(3, i));
+     debug.set_a(control_result_ds(1, i));
+     debug.set_steer(control_result_ds(0, i));
+     Vec2d cur_traj_point(state_result_ds(0, i), state_result_ds(1, i));
+     traj_relative_s += cur_traj_point.DistanceTo(last_traj_point);
+     debug.set_accumulated_s(traj_relative_s);
+     if(FLAGS_enable_csv_debug && smoothed_trajectory_log_file_ != nullptr){
+       ProcessLogs(&debug, false);
+     }
+
+     last_traj_point = cur_traj_point;
+   } 
+
   // rescale the states to the world frame
   size_t state_size = state_result_ds.cols();
   for (size_t i = 0; i < state_size; ++i) {
@@ -594,19 +628,6 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
   }
 
   LoadTrajectory(state_result_ds, control_result_ds, time_result_ds);
-
-  for(unsigned int i = 0; i < optimized_trajectory_.size(); ++i){
-    debug->set_x(optimized_trajectory_[i].path_point().x());
-    debug->set_y(optimized_trajectory_[i].path_point().y());
-    debug->set_phi(optimized_trajectory_[i].path_point().theta());
-    debug->set_v(optimized_trajectory_[i].v());
-    debug->set_a(optimized_trajectory_[i].a());
-    debug->set_steer(optimized_trajectory_[i].steer());
-    debug->set_accumulated_s(optimized_trajectory_[i].path_point().s());
-    if(FLAGS_enable_csv_debug && smoothed_trajectory_log_file_ != nullptr){
-      ProcessLogs(debug, true);
-    }
-  } 
 
   const auto end_timestamp = std::chrono::system_clock::now();
   std::chrono::duration<double> diff = end_timestamp - start_timestamp;
