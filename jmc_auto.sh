@@ -229,8 +229,10 @@ function release() {
 #  done
 
   # modules data and conf
-  CONFS=$(find modules/ -name "conf")
-  DATAS=$(find modules/ -name "data")
+  CONFS=$(find modules/ \( -path modules/dreamview/frontend/node_modules \
+    -o -path modules/perception/model/traffic_light \) -prune -o -name "conf" -print)
+  DATAS=$(find modules/ \( -path modules/dreamview/frontend/node_modules \
+    -o -path modules/perception/model/traffic_light \) -prune -o -name "data" -print)
   OTHER=("modules/tools"
          "modules/perception/model"
          "modules/perception/obstacle/camera/detector/yolo_camera_detector/jmc_model")
@@ -241,9 +243,7 @@ function release() {
   done
   for data in $DATAS; do
     mkdir -p $JMCAUTO_RELEASE_DIR/$data
-#    if [ $data != "modules/map/data" ]; then
-      rsync -a $data/* $JMCAUTO_RELEASE_DIR/$data
-#    fi
+    rsync -a $data/* $JMCAUTO_RELEASE_DIR/$data
   done
   # Other
   for path in "${OTHER[@]}"; do
