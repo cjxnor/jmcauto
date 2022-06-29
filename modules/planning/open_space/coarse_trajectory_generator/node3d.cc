@@ -39,13 +39,13 @@ Node3d::Node3d(double x, double y, double phi,
   CHECK_EQ(XYbounds.size(), 4)
       << "XYbounds size is not 4, but" << XYbounds.size();
 
-  x_ = x;
+  x_ = x;   //x_,y_,phi_就是一串点的最后一个
   y_ = y;
   phi_ = phi;
 
   x_grid_ = static_cast<int>(
       (x_ - XYbounds[0]) /
-      open_space_conf.warm_start_config().xy_grid_resolution());
+      open_space_conf.warm_start_config().xy_grid_resolution());    //网格的大小 0.3?
   y_grid_ = static_cast<int>(
       (y_ - XYbounds[2]) /
       open_space_conf.warm_start_config().xy_grid_resolution());
@@ -57,7 +57,8 @@ Node3d::Node3d(double x, double y, double phi,
   traversed_y_.push_back(y);
   traversed_phi_.push_back(phi);
 
-  index_ = ComputeStringIndex(x_grid_, y_grid_, phi_grid_);
+  //ComputeStringIndex实现字符串拼接
+  index_ = ComputeStringIndex(x_grid_, y_grid_, phi_grid_);   //Node3d::GetIndex()返回index_
 }
 
 //1个grid包换1个Node3d，1个Node3d包含了以(x_,y_,phi_)为终点，同在1个grid内、一串路径点的集合
@@ -71,7 +72,7 @@ Node3d::Node3d(const std::vector<double>& traversed_x,
   CHECK_EQ(traversed_x.size(), traversed_y.size());
   CHECK_EQ(traversed_x.size(), traversed_phi.size());
 
-  x_ = traversed_x.back();      //(x_,y_,phi_)是一串点的最后一个，这些点都是在一个grid中的
+  x_ = traversed_x.back();      //(x_,y_,phi_)是一串点的最后一个，这些点都是在一个grid中的，1个grid包含一个node3d，1个node3d包含了以(x_,y_,phi_)为终点，同在1个grid内的，一串路径点的集合信息。
   y_ = traversed_y.back();
   phi_ = traversed_phi.back();
 
@@ -111,6 +112,8 @@ bool Node3d::operator==(const Node3d& right) const {
 }
 
 std::string Node3d::ComputeStringIndex(int x_grid, int y_grid, int phi_grid) {
+  //absl是谷歌开源出来的一个C++标准库的扩充
+  //absl::StrCat实现字符串的拼接，性能比std::string::operator+性能高，特别是str1+str2+str3...这种连加场景
   return absl::StrCat(x_grid, "_", y_grid, "_", phi_grid);
 }
 

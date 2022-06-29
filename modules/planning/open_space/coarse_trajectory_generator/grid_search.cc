@@ -219,7 +219,8 @@ bool GridSearch::GenerateDpMap(   //在hybrid_a_star.cc/Plan()中被调用
     const std::string current_id = open_pq.top().first;
     open_pq.pop();
     std::shared_ptr<Node2d> current_node = open_set[current_id];
-    dp_map_.emplace(current_node->GetIndex(), current_node);
+    //graph和cost信息保存在了dp_map_中
+    dp_map_.emplace(current_node->GetIndex(), current_node);  //std::unordered_map<std::string, std::shared_ptr<Node2d>> dp_map_;
     std::vector<std::shared_ptr<Node2d>> next_nodes =
         std::move(GenerateNextNodes(current_node));
     for (auto& next_node : next_nodes) {

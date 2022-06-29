@@ -31,8 +31,8 @@
 
 namespace jmc_auto {
 namespace planning {
-
-class Node3d {
+//参考知乎用户：慢慢悠悠小马车
+class Node3d {  //节点类，A*中的node单纯指一个节点或一个状态，一般是(x,y)坐标。这里的node3d不同，除了包含一个点的坐标(x_,y_,phi_)之外，还包含了一串这样的坐标集合。
  public:
   Node3d(const double x, const double y, const double phi);
   Node3d(const double x, const double y, const double phi,
@@ -75,11 +75,11 @@ class Node3d {
   static std::string ComputeStringIndex(int x_grid, int y_grid, int phi_grid);
 
  private:
-  double x_ = 0.0;
+  double x_ = 0.0;   //x_,y_,phi_就是这一串点的最后一个
   double y_ = 0.0;
   double phi_ = 0.0;
-  size_t step_size_ = 1;
-  std::vector<double> traversed_x_;
+  size_t step_size_ = 1;    //是一段路径（如Reed-Shepp曲线）所包含的路径点数，而该node就是这段路径的终点
+  std::vector<double> traversed_x_;       //traversed_x_ traversed_y_ traversed_phi_是node连接的一串点的坐标集合
   std::vector<double> traversed_y_;
   std::vector<double> traversed_phi_;
   int x_grid_ = 0;

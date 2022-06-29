@@ -57,23 +57,25 @@ HybridAStar::HybridAStar(const PlannerOpenSpaceConfig& open_space_conf) {
                                    .traj_steer_change_penalty();
 }
 
-//是对搜索的加速，应该是借鉴了《Path Planning for Autonomous Vehicles in Unknown Semi-Structured Environments》中的技巧。
+//是对搜索的加速，应该是借鉴了《Path Planning for Autonomous Vehicles in Unknown Semi-Structured Environments》中的技巧。参考知乎用户：慢慢悠悠小马车
 //一旦ReedShepp曲线段连接了当前节点和终点，并且通过了安全检测，本轮次的规划结束。
 bool HybridAStar::AnalyticExpansion(std::shared_ptr<Node3d> current_node, const bool gear) {
   std::shared_ptr<ReedSheppPath> reeds_shepp_to_check =
       std::make_shared<ReedSheppPath>();
-  if (!reed_shepp_generator_->ShortestRSP(current_node, end_node_,
+  //ReedShepp曲线都是从当前点到终点的
+  if (!reed_shepp_generator_->ShortestRSP(current_node, end_node_,  //std::unique_ptr<ReedShepp> reed_shepp_generator_;
                                           reeds_shepp_to_check, gear)) {
     ADEBUG << "ShortestRSP failed";
     return false;
   }
-
+  //ReedShepp曲线段的碰撞检测和越界检测
   if (!RSPCheck(reeds_shepp_to_check)) {
     return false;
   }
 
   ADEBUG << "Reach the end configuration with Reed Sharp";
   // load the whole RSP as nodes and add to the close set
+  //将连接到目标点的一段ReedShepp曲线封装成node，放入Hybrid A*集合中
   final_node_ = LoadRSPinCS(reeds_shepp_to_check, current_node);
   ADEBUG << "pre_final node x:" << current_node->GetX() << " y:" << current_node->GetY() << " phi:" << current_node->GetPhi();
   return true;
@@ -97,7 +99,7 @@ bool HybridAStar::ValidityCheck(std::shared_ptr<Node3d> node) {
   }
 
   size_t node_step_size = node->GetStepSize();
-  const auto& traversed_x = node->GetXs();
+  const auto& traversed_x = node->GetXs();  //返回std::vector<double>&
   const auto& traversed_y = node->GetYs();
   const auto& traversed_phi = node->GetPhis();
 
@@ -107,7 +109,7 @@ bool HybridAStar::ValidityCheck(std::shared_ptr<Node3d> node) {
   if (node_step_size == 1) {
     check_start_index = 0;
   } else {
-    check_start_index = 1;
+    check_start_index = 1;  //node_step_size > 1时，第0个点在上一个node被检测了？
   }
 
   for (size_t i = check_start_index; i < node_step_size; ++i) {
@@ -682,7 +684,7 @@ bool HybridAStar::GetTemporalProfile(HybridAStartResult* result) {
 
 //apllo有两个地方用到了A*，一个在这里，另一个在routing/strategy/a_star_strtegy.cc/Search()
 bool HybridAStar::Plan(   //在open_space_trajectory_optimizer.cc/Plan()中被调用
-    //形参：车辆当前位置（相对坐标）x、y、heading，end_pose_x、end_pose_y、end_pose_heading
+    //形参：车辆当前位置（相对坐标）start_x、start_y、start_heading，end_pose_x、end_pose_y、end_pose_heading
     double sx, double sy, double sphi, double ex, double ey, double ephi,
     const std::vector<double>& XYbounds,
     const std::vector<std::vector<common::math::Vec2d>>& obstacles_vertices_vec, const bool gear,
@@ -711,7 +713,7 @@ bool HybridAStar::Plan(   //在open_space_trajectory_optimizer.cc/Plan()中被�
 
   // load XYbounds
   XYbounds_ = XYbounds;
-  // load nodes and obstacles
+  // load nodes and obstacles  构造规划的起点和终点，并检查其有效性
   start_node_.reset(    //std::shared_ptr<Node3d> start_node_;
       new Node3d({sx}, {sy}, {sphi}, XYbounds_, planner_open_space_config_));//open_space_conf配置文件应该是planning/conf/planning_config.pb.txt
   end_node_.reset(      //std::shared_ptr<Node3d> end_node_;
@@ -728,8 +730,9 @@ bool HybridAStar::Plan(   //在open_space_trajectory_optimizer.cc/Plan()中被�
     return false;
   }
   double map_time = Clock::NowInSeconds();
-  //用动态规划来计算目标点到某点的启发代价，即A*中的H，std::unique_ptr<GridSearch> grid_a_star_heuristic_generator_;
-  grid_a_star_heuristic_generator_->GenerateDpMap(ex, ey, XYbounds_,
+  //用动态规划来计算目标点到某点的启发代价（以目标点为DP的起点），即A*中的H，std::unique_ptr<GridSearch> grid_a_star_heuristic_generator_;
+  //生成graph的同时，获得了目标点到图中任何一点的cost，作为缓存，这就是DPMap的用处
+  grid_a_star_heuristic_generator_->GenerateDpMap(ex, ey, XYbounds_,  //graph和cost信息保存在了GridSearch/dp_map_中
                                                   obstacles_linesegments_vec_);
   ADEBUG << "map time " << Clock::NowInSeconds() - map_time;
   // load open set, pq
@@ -750,6 +753,8 @@ bool HybridAStar::Plan(   //在open_space_trajectory_optimizer.cc/Plan()中被�
     // configuration to the end configuration without collision. if so, search
     // ends.
     const double rs_start_time = Clock::NowInSeconds();
+    //true:如果生成了一条从当前点到目标点的ReedShepp曲线，就找到了最短路径
+    //false:否则，继续Hybrid A*扩展节点
     if (AnalyticExpansion(current_node, gear)) {  //gear是什么？
       break;
     }
@@ -772,6 +777,8 @@ bool HybridAStar::Plan(   //在open_space_trajectory_optimizer.cc/Plan()中被�
   //  }
 
     for (size_t i = 0; i < next_node_num_; ++i) {
+      //一个grid内的最后一个路径点角node，该grid内可以由多个路径点
+      //该node的next_node一定在相邻的其他grid内
       std::shared_ptr<Node3d> next_node = Next_node_generator(current_node, i, gear);
       // boundary check failure handle
       if (next_node == nullptr) {
