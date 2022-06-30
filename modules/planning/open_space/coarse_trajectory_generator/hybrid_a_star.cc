@@ -113,10 +113,10 @@ bool HybridAStar::ValidityCheck(std::shared_ptr<Node3d> node) {
     }
     Box2d bounding_box = Node3d::GetBoundingBox(
         vehicle_param_, traversed_x[i], traversed_y[i], traversed_phi[i]);
-    ADEBUG << std::setprecision(9) << "ego collision: bounding_box point0 { " << bounding_box.GetAllCorners()[0].x() << "," << bounding_box.GetAllCorners()[0].y() << " }";
-    ADEBUG << std::setprecision(9) << "ego collision: bounding_box point1 { " << bounding_box.GetAllCorners()[1].x() << "," << bounding_box.GetAllCorners()[1].y() << " }";
-    ADEBUG << std::setprecision(9) << "ego collision: bounding_box point2 { " << bounding_box.GetAllCorners()[2].x() << "," << bounding_box.GetAllCorners()[2].y() << " }";
-    ADEBUG << std::setprecision(9) << "ego collision: bounding_box point3 { " << bounding_box.GetAllCorners()[3].x() << "," << bounding_box.GetAllCorners()[3].y() << " }";
+    //ADEBUG << std::setprecision(9) << "ego collision: bounding_box point0 { " << bounding_box.GetAllCorners()[0].x() << "," << bounding_box.GetAllCorners()[0].y() << " }";
+    //ADEBUG << std::setprecision(9) << "ego collision: bounding_box point1 { " << bounding_box.GetAllCorners()[1].x() << "," << bounding_box.GetAllCorners()[1].y() << " }";
+    //ADEBUG << std::setprecision(9) << "ego collision: bounding_box point2 { " << bounding_box.GetAllCorners()[2].x() << "," << bounding_box.GetAllCorners()[2].y() << " }";
+    //ADEBUG << std::setprecision(9) << "ego collision: bounding_box point3 { " << bounding_box.GetAllCorners()[3].x() << "," << bounding_box.GetAllCorners()[3].y() << " }";
     for (const auto& obstacle_linesegments : obstacles_linesegments_vec_) {
       for (const common::math::LineSegment2d& linesegment :
            obstacle_linesegments) {
