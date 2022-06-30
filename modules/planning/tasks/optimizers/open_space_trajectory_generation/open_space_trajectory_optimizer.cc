@@ -56,10 +56,10 @@ OpenSpaceTrajectoryOptimizer::OpenSpaceTrajectoryOptimizer(
     char name_buffer1[80];
     char name_buffer2[80];
     std::time(&raw_time);
-    strftime(name_buffer1, 80, "planning_csv/planning_raw_trajectory_log_%F_%H%H%S.csv", localtime(&raw_time));
+    strftime(name_buffer1, 80, "planning_csv/planning_raw_trajectory_log_%F_%H%M%S.csv", localtime(&raw_time));
     raw_trajectory_log_file_ = fopen(name_buffer1, "w");
 
-    strftime(name_buffer2, 80, "planning_csv/planning_smoothed_trajectory_log_%F_%H%H%S.csv", localtime(&raw_time));
+    strftime(name_buffer2, 80, "planning_csv/planning_smoothed_trajectory_log_%F_%H%M%S.csv", localtime(&raw_time));
     smoothed_trajectory_log_file_ = fopen(name_buffer2, "w");
     if((raw_trajectory_log_file_ == nullptr) || (smoothed_trajectory_log_file_ == nullptr)){
       if(raw_trajectory_log_file_ == nullptr){
