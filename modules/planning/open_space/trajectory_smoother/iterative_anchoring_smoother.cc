@@ -53,7 +53,7 @@ IterativeAnchoringSmoother::IterativeAnchoringSmoother(
   planner_open_space_config_ = planner_open_space_config;
 }
 
-bool IterativeAnchoringSmoother::Smooth(
+bool IterativeAnchoringSmoother::Smooth(  //在open_space_trajectory_optimizer.cc/GenerateDecoupledTraj()中被调用
     const Eigen::MatrixXd& xWS, const double init_a, const double init_v,
     const std::vector<std::vector<Vec2d>>& obstacles_vertices_vec,
     DiscretizedTrajectory* discretized_trajectory) {
@@ -65,7 +65,7 @@ bool IterativeAnchoringSmoother::Smooth(
   const auto start_timestamp = std::chrono::system_clock::now();
 
   // Set gear of the trajectory
-  gear_ = CheckGear(xWS);   //
+  gear_ = CheckGear(xWS);   //判断是前进还是后退
 
   // Set obstacle in form of linesegments
   std::vector<std::vector<LineSegment2d>> obstacles_linesegments_vec;
@@ -87,20 +87,20 @@ bool IterativeAnchoringSmoother::Smooth(
   double accumulated_s = 0.0;
   Vec2d last_path_point(xWS(0, 0), xWS(1, 0));
   for (size_t i = 0; i < xWS_size; ++i) {
-    Vec2d cur_path_point(xWS(0, i), xWS(1, i));
+    Vec2d cur_path_point(xWS(0, i), xWS(1, i)); //x,y
     accumulated_s += cur_path_point.DistanceTo(last_path_point);
     PathPoint path_point;
-    path_point.set_x(xWS(0, i));
-    path_point.set_y(xWS(1, i));
-    path_point.set_theta(xWS(2, i));
-    path_point.set_s(accumulated_s);
+    path_point.set_x(xWS(0, i));  //x
+    path_point.set_y(xWS(1, i));  //y
+    path_point.set_theta(xWS(2, i));  //phi
+    path_point.set_s(accumulated_s);  //s
     warm_start_path.push_back(std::move(path_point));
     last_path_point = cur_path_point;
   }
 
   const double interpolated_delta_s =
       planner_open_space_config_.iterative_anchoring_smoother_config()
-          .interpolated_delta_s();
+          .interpolated_delta_s();    //interpolated_delta_s: 0.1
   std::vector<std::pair<double, double>> interpolated_warm_start_point2ds;
   double path_length = warm_start_path.Length();
   double delta_s = path_length / std::ceil(path_length / interpolated_delta_s);
@@ -123,12 +123,12 @@ bool IterativeAnchoringSmoother::Smooth(
     enforce_initial_kappa_ = true;
   }
 
-  // Adjust heading to ensure heading continuity
-  AdjustStartEndHeading(xWS, &interpolated_warm_start_point2ds);
+  // Adjust heading to ensure heading continuity  坐标变换？
+  AdjustStartEndHeading(xWS, &interpolated_warm_start_point2ds);  //interpolated_warm_start_point2ds包含的是插值后的x,y信息
 
   // Reset path profile by discrete point heading and curvature estimation
   DiscretizedPath interpolated_warm_start_path;
-  if (!SetPathProfile(interpolated_warm_start_point2ds,
+  if (!SetPathProfile(interpolated_warm_start_point2ds,   //通过x,y坐标计算heading,s,kappa,dkappa等
                       &interpolated_warm_start_path)) {
     AERROR << "Set path profile fails";
     return false;
@@ -228,7 +228,7 @@ void IterativeAnchoringSmoother::AdjustStartEndHeading(
   const double first_to_second_s =
       std::sqrt(first_to_second_dx * first_to_second_dx +
                 first_to_second_dy * first_to_second_dy);
-  Vec2d first_point(point2d->at(0).first, point2d->at(0).second);
+  Vec2d first_point(point2d->at(0).first, point2d->at(0).second); //第一个点的x,y
   Vec2d initial_vec(first_to_second_s, 0);
   initial_vec.SelfRotate(gear_ ? initial_heading
                                : NormalizeAngle(initial_heading + M_PI));
@@ -387,13 +387,13 @@ bool IterativeAnchoringSmoother::GenerateInitialBounds(
 
   const bool estimate_bound =
       planner_open_space_config_.iterative_anchoring_smoother_config()
-          .estimate_bound();
+          .estimate_bound();    //false
   const double default_bound =
       planner_open_space_config_.iterative_anchoring_smoother_config()
-          .default_bound();
+          .default_bound();   //default_bound: 2.0
   const double vehicle_shortest_dimension =
       planner_open_space_config_.iterative_anchoring_smoother_config()
-          .vehicle_shortest_dimension();
+          .vehicle_shortest_dimension();  //vehicle_shortest_dimension: 1.04
   const double kEpislon = 1e-8;
 
   if (!estimate_bound) {
@@ -592,11 +592,11 @@ bool IterativeAnchoringSmoother::SetPathProfile(
   return true;
 }
 
-bool IterativeAnchoringSmoother::CheckGear(const Eigen::MatrixXd& xWS) {
+bool IterativeAnchoringSmoother::CheckGear(const Eigen::MatrixXd& xWS) {  //判断车辆是前进还是后退
   CHECK_GT(xWS.size(), 1);
-  double init_heading_angle = xWS(2, 0);
-  const Vec2d init_tracking_vector(xWS(0, 1) - xWS(0, 0),
-                                   xWS(1, 1) - xWS(1, 0));
+  double init_heading_angle = xWS(2, 0);  //phi
+  const Vec2d init_tracking_vector(xWS(0, 1) - xWS(0, 0),   //x
+                                   xWS(1, 1) - xWS(1, 0));  //y
   double init_tracking_angle = init_tracking_vector.Angle();
   return std::abs(NormalizeAngle(init_tracking_angle - init_heading_angle)) <
          M_PI_2;

@@ -43,7 +43,7 @@ HybridAStar::HybridAStar(const PlannerOpenSpaceConfig& open_space_conf) {
       vehicle_param_.max_steer_angle() / vehicle_param_.steer_ratio();  //max_steer_angle: 8.2 / steer_ratio: 15.9 = 0.5157 弧度？最大车轮转角？
   step_size_ = planner_open_space_config_.warm_start_config().step_size();  //step_size: 0.25
   xy_grid_resolution_ =
-      planner_open_space_config_.warm_start_config().xy_grid_resolution();
+      planner_open_space_config_.warm_start_config().xy_grid_resolution();  //xy_grid_resolution: 0.3
   delta_t_ = planner_open_space_config_.delta_t();  //delta_t : 0.5？
   traj_forward_penalty_ =
       planner_open_space_config_.warm_start_config().traj_forward_penalty();
@@ -152,15 +152,15 @@ std::shared_ptr<Node3d> HybridAStar::Next_node_generator(
     std::shared_ptr<Node3d> current_node, size_t next_node_index, const bool gear) {
   double steering = 0.0;
   double traveled_distance = 0.0;
-  if (next_node_index < static_cast<double>(next_node_num_) / 2) {  //next_node_num_ : 20
+  if (next_node_index < static_cast<double>(next_node_num_) / 2) {  //next_node_num_ : 20，取一半前进的，一半后退的
 //    if(gear){
 //      return nullptr;
 //    }
-    steering =
+    steering =    //steer取值是[-max_steer_angle_,max_steer_angle]，将这个区间分成(next_node_num_/2)-1份
         -max_steer_angle_ +
         (2 * max_steer_angle_ / (static_cast<double>(next_node_num_) / 2 - 1)) *
             static_cast<double>(next_node_index);
-    traveled_distance = step_size_;
+    traveled_distance = step_size_;   //step_size: 0.25
   } else {
 //    if(!gear){
 //      return nullptr;
@@ -174,7 +174,7 @@ std::shared_ptr<Node3d> HybridAStar::Next_node_generator(
   }
   // take above motion primitive to generate a curve driving the car to a
   // different grid
-  double arc = std::sqrt(2) * xy_grid_resolution_;
+  double arc = std::sqrt(2) * xy_grid_resolution_;  //xy_grid_resolution: 0.3
   std::vector<double> intermediate_x;
   std::vector<double> intermediate_y;
   std::vector<double> intermediate_phi;

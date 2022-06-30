@@ -49,7 +49,7 @@ PathPoint DiscretizedPath::Evaluate(const double path_s) const {
   if (it_lower == end()) {
     return back();
   }
-  return common::math::InterpolateUsingLinearApproximation(*(it_lower - 1),
+  return common::math::InterpolateUsingLinearApproximation(*(it_lower - 1), //在modules/common/math/linear_interpolation.cc中
                                                            *it_lower, path_s);
 }
 
