@@ -317,12 +317,12 @@ Status OpenSpaceTrajectoryProvider::Process() {
 
       //处理短距离泊出
       DealWithShortSummon(trajectory_data);
-      //新增打印
-      for(const auto& p : *trajectory_data)
+      //新增短距离泊出轨迹点打印
+      /*for(const auto& p : *trajectory_data)
       {
         ADEBUG << "test short_summon. DiscretizedTrajectory after cut : ";
         ADEBUG << p.DebugString();
-      }
+      }*/
       ADEBUG << "short summon. end pose : " << end_pose[0] << " " << end_pose[1] << " " << end_pose[2] << " " << end_pose[3];
       return status;
     } else {
