@@ -92,7 +92,7 @@ bool ReedShepp::ShortestRSP(const std::shared_ptr<Node3d> start_node,
 //    }
 //  }
 
-  for (size_t i = 0; i < paths_size; ++i) {
+  for (size_t i = 0; i < paths_size; ++i) {   //选出最短的路径？
     if (all_possible_paths.at(i).total_length > 0 &&
         all_possible_paths.at(i).total_length < optimal_path_length) {
       optimal_path_index = i;
@@ -126,7 +126,7 @@ bool ReedShepp::ShortestRSP(const std::shared_ptr<Node3d> start_node,
            << end_node->GetY() << ", " << end_node->GetPhi();
     return false;
   }
-  (*optimal_path).x = all_possible_paths[optimal_path_index].x;
+  (*optimal_path).x = all_possible_paths[optimal_path_index].x;   //std::vector<double> x;
   (*optimal_path).y = all_possible_paths[optimal_path_index].y;
   (*optimal_path).phi = all_possible_paths[optimal_path_index].phi;
   (*optimal_path).gear = all_possible_paths[optimal_path_index].gear;
@@ -142,7 +142,7 @@ bool ReedShepp::ShortestRSP(const std::shared_ptr<Node3d> start_node,
 bool ReedShepp::GenerateRSPs(const std::shared_ptr<Node3d> start_node,
                              const std::shared_ptr<Node3d> end_node,
                              std::vector<ReedSheppPath>* all_possible_paths) {
-  if (FLAGS_enable_parallel_hybrid_a) {
+  if (FLAGS_enable_parallel_hybrid_a) {   //--enable_parallel_hybrid_a=true
     // AINFO << "parallel hybrid a*";
     if (!GenerateRSPPar(start_node, end_node, all_possible_paths)) {
       ADEBUG << "Fail to generate general profile of different RSPs";
@@ -1101,7 +1101,7 @@ bool ReedShepp::GenerateRSPPar(const std::shared_ptr<Node3d> start_node,
   double c = std::cos(start_node->GetPhi());
   double s = std::sin(start_node->GetPhi());
   // normalize the initial point to (0,0,0)
-  double x = (c * dx + s * dy) * this->max_kappa_;
+  double x = (c * dx + s * dy) * this->max_kappa_;  //max_kappa_车辆最大曲率
   double y = (-s * dx + c * dy) * this->max_kappa_;
   // backward
   double xb = x * std::cos(dphi) + y * std::sin(dphi);

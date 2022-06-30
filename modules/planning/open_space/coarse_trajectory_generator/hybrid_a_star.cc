@@ -38,9 +38,9 @@ HybridAStar::HybridAStar(const PlannerOpenSpaceConfig& open_space_conf) {
   grid_a_star_heuristic_generator_ =
       std::make_unique<GridSearch>(planner_open_space_config_);
   next_node_num_ =
-      planner_open_space_config_.warm_start_config().next_node_num();
+      planner_open_space_config_.warm_start_config().next_node_num(); //next_node_num: 20
   max_steer_angle_ =
-      vehicle_param_.max_steer_angle() / vehicle_param_.steer_ratio();
+      vehicle_param_.max_steer_angle() / vehicle_param_.steer_ratio();  //max_steer_angle: 8.2 / steer_ratio: 15.9 = 0.5157 弧度？最大车轮转角？
   step_size_ = planner_open_space_config_.warm_start_config().step_size();  //step_size: 0.25
   xy_grid_resolution_ =
       planner_open_space_config_.warm_start_config().xy_grid_resolution();
@@ -152,7 +152,7 @@ std::shared_ptr<Node3d> HybridAStar::Next_node_generator(
     std::shared_ptr<Node3d> current_node, size_t next_node_index, const bool gear) {
   double steering = 0.0;
   double traveled_distance = 0.0;
-  if (next_node_index < static_cast<double>(next_node_num_) / 2) {
+  if (next_node_index < static_cast<double>(next_node_num_) / 2) {  //next_node_num_ : 20
 //    if(gear){
 //      return nullptr;
 //    }
@@ -686,7 +686,7 @@ bool HybridAStar::GetTemporalProfile(HybridAStartResult* result) {
 bool HybridAStar::Plan(   //在open_space_trajectory_optimizer.cc/Plan()中被调用
     //形参：车辆当前位置（相对坐标）start_x、start_y、start_heading，end_pose_x、end_pose_y、end_pose_heading
     double sx, double sy, double sphi, double ex, double ey, double ephi,
-    const std::vector<double>& XYbounds,
+    const std::vector<double>& XYbounds,  //gear : (frame_->local_view().pad_msg->appmode() == 4)是否是泊出模式
     const std::vector<std::vector<common::math::Vec2d>>& obstacles_vertices_vec, const bool gear,
     HybridAStartResult* result) {
   // clear containers
@@ -755,7 +755,7 @@ bool HybridAStar::Plan(   //在open_space_trajectory_optimizer.cc/Plan()中被�
     const double rs_start_time = Clock::NowInSeconds();
     //true:如果生成了一条从当前点到目标点的ReedShepp曲线，就找到了最短路径
     //false:否则，继续Hybrid A*扩展节点
-    if (AnalyticExpansion(current_node, gear)) {  //gear是什么？
+    if (AnalyticExpansion(current_node, gear)) {  //gear : (frame_->local_view().pad_msg->appmode() == 4)是否是泊出模式
       break;
     }
     const double rs_end_time = Clock::NowInSeconds();
@@ -776,7 +776,7 @@ bool HybridAStar::Plan(   //在open_space_trajectory_optimizer.cc/Plan()中被�
  //     continue;
   //  }
 
-    for (size_t i = 0; i < next_node_num_; ++i) {
+    for (size_t i = 0; i < next_node_num_; ++i) {   //next_node_num_ = 20
       //一个grid内的最后一个路径点角node，该grid内可以由多个路径点
       //该node的next_node一定在相邻的其他grid内
       std::shared_ptr<Node3d> next_node = Next_node_generator(current_node, i, gear);

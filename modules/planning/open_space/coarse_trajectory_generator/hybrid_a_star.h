@@ -95,7 +95,7 @@ class HybridAStar {
 
  private:
   PlannerOpenSpaceConfig planner_open_space_config_;
-  common::VehicleParam vehicle_param_ =
+  common::VehicleParam vehicle_param_ = //在modules/common/data/vehicle_config.pb.txt中
       common::VehicleConfigHelper::GetConfig().vehicle_param();
   size_t next_node_num_ = 0;
   double max_steer_angle_ = 0.0;
@@ -129,8 +129,8 @@ class HybridAStar {
   };
   std::priority_queue<std::pair<std::string, double>,
                       std::vector<std::pair<std::string, double>>, cmp>
-      open_pq_;
-  std::unordered_map<std::string, std::shared_ptr<Node3d>> open_set_;
+      open_pq_;   //用于push 和 pop，按照cost从小到大排序
+  std::unordered_map<std::string, std::shared_ptr<Node3d>> open_set_;   //用于查询
   std::unordered_map<std::string, std::shared_ptr<Node3d>> close_set_;
   std::unique_ptr<ReedShepp> reed_shepp_generator_;
   std::unique_ptr<GridSearch> grid_a_star_heuristic_generator_;
