@@ -451,7 +451,7 @@ bool IterativeAnchoringSmoother::SmoothPath(
 
     std::vector<double> opt_x;
     std::vector<double> opt_y;
-    if (!fem_pos_smoother.Solve(raw_point2d, flexible_bounds, &opt_x, &opt_y)) {
+    if (!fem_pos_smoother.Solve(raw_point2d, flexible_bounds, &opt_x, &opt_y)) {  //只平滑x,y坐标，modules/planning/math/discretized_points_smoothing/fem_pos_deviation_smoother.cc
       AERROR << "Smoothing path fails";
       return false;
     }
@@ -469,7 +469,7 @@ bool IterativeAnchoringSmoother::SmoothPath(
       smoothed_point2d.emplace_back(opt_x[i], opt_y[i]);
     }
 
-    if (!SetPathProfile(smoothed_point2d, smoothed_path_points)) {
+    if (!SetPathProfile(smoothed_point2d, smoothed_path_points)) {  //通过平滑后的x,y坐标，计算phi,kappa,dkappa等信息
       AERROR << "Set path profile fails";
       return false;
     }
@@ -568,7 +568,7 @@ bool IterativeAnchoringSmoother::SetPathProfile(
   std::vector<double> kappas;
   std::vector<double> dkappas;
   std::vector<double> accumulated_s;
-  if (!DiscretePointsMath::ComputePathProfile(
+  if (!DiscretePointsMath::ComputePathProfile(  //在modules/common/math/discrete_points_math.cc/ComputePathProfile()
           point2d, &headings, &accumulated_s, &kappas, &dkappas)) {
     return false;
   }

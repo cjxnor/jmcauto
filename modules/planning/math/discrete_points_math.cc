@@ -51,7 +51,7 @@ bool DiscretePointsMath::ComputePathProfile(
 
   // Get finite difference approximated dx and dy for heading and kappa
   // calculation
-  std::size_t points_size = xy_points.size();
+  std::size_t points_size = xy_points.size();   //xy_points包含x,y坐标
   for (std::size_t i = 0; i < points_size; ++i) {
     double x_delta = 0.0;
     double y_delta = 0.0;
@@ -71,7 +71,7 @@ bool DiscretePointsMath::ComputePathProfile(
 
   // Heading calculation
   for (std::size_t i = 0; i < points_size; ++i) {
-    headings->push_back(std::atan2(dys[i], dxs[i]));
+    headings->push_back(std::atan2(dys[i], dxs[i]));  //通过x,y坐标计算heading
   }
 
   // Get linear interpolated s for dkappa calculation

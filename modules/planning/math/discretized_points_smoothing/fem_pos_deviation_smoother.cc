@@ -39,8 +39,8 @@ bool FemPosDeviationSmoother::Solve(
     const std::vector<std::pair<double, double>>& raw_point2d,
     const std::vector<double>& bounds, std::vector<double>* opt_x,
     std::vector<double>* opt_y) {
-  if (config_.apply_curvature_constraint()) {
-    if (config_.use_sqp()) {
+  if (config_.apply_curvature_constraint()) { //apply_curvature_constraint: true
+    if (config_.use_sqp()) {  //配置文件中好像没有这一项
       return SqpWithOsqp(raw_point2d, bounds, opt_x, opt_y);
     } else {
       return NlpWithIpopt(raw_point2d, bounds, opt_x, opt_y);
