@@ -290,7 +290,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
      }
 
      //打印csv数据
-     size_t traj_size = state_result_d.cols();
+     size_t traj_size = std::min(state_result_d.cols(), control_result_d.cols());
      ADEBUG << "csv smoothed d size: " << state_result_d.cols() << " " << control_result_d.cols(); 
      double traj_relative_s = 0.0;
      Vec2d last_traj_point(state_result_d(0, 0), state_result_d(1, 0));
@@ -606,7 +606,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
   }
 
    //打印csv数据
-   size_t traj_size = state_result_ds.cols();
+   size_t traj_size = std::min(state_result_ds.cols(), control_result_ds.cols());
     ADEBUG << "csv smoothed ds size: " << state_result_ds.cols() << " " << control_result_ds.cols(); 
    double traj_relative_s = 0.0;
    Vec2d last_traj_point(state_result_ds(0, 0), state_result_ds(1, 0));
