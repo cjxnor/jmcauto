@@ -362,10 +362,10 @@ Status LatController::ComputeControlCommand(
 	{
 	  //-----一段式泊车参数选择----------//
 	  preview_window_ = 133 ;
-	  feedforward_coeff = 1.0 ;
-	  matrix_q_(0,0) =0.4 ;
+	  feedforward_coeff = 0.75 ;
+	  matrix_q_(0,0) =0.08 ;
 	  matrix_q_(1,1) = 0.0 ;
-	  matrix_q_(2,2) = 1.8128 ;
+	  matrix_q_(2,2) = 2.0 ;
 	  matrix_q_(3,3) = 0.0 ;
 	  AINFO << "VERTICAL && ONE PARKING TRAJECTORY";
 	}else
@@ -472,7 +472,7 @@ Status LatController::ComputeControlCommand(
     {
       ADEBUG << "SUMMON MODE" ;
       //将轨迹点转化到质心
-//	preview_window_ = 60 ;
+  	preview_window_ = 100 ;
 //        trajectory_analyzer_.TrajectoryTransformToCOM(lr_);
         //Q矩阵
           //读取参数
@@ -493,9 +493,9 @@ Status LatController::ComputeControlCommand(
           matrix_a_coeff_(0,2) = 0.0 ;
           cf_ = control_conf_->lat_controller_conf().cf();
           cr_ = control_conf_->lat_controller_conf().cr();
-          matrix_q_(0,0) = 1.0 ;
+          matrix_q_(0,0) = 0.4 ;
           matrix_q_(1,1) = 0.0 ;
-	  matrix_q_(2,2) = 2.0 ;
+	  matrix_q_(2,2) = 1.0 ;
 	  matrix_q_(3,3) = 0.0 ;
           ADEBUG << "Q(0,0) " << matrix_q_(0, 0) ;
         }
