@@ -26,6 +26,7 @@
 namespace jmc_auto {
 namespace planning {
 
+//参考CSDN  https://blog.csdn.net/weixin_44201317/article/details/105547643
 FemPosDeviationIpoptInterface::FemPosDeviationIpoptInterface(
     std::vector<std::pair<double, double>> points, std::vector<double> bounds) {
   CHECK_GT(points.size(), 1);
@@ -77,6 +78,7 @@ bool FemPosDeviationIpoptInterface::get_nlp_info(int& n, int& m, int& nnz_jac_g,
   return true;
 }
 
+//设置约束的上下界
 bool FemPosDeviationIpoptInterface::get_bounds_info(int n, double* x_l,
                                                     double* x_u, int m,
                                                     double* g_l, double* g_u) {
@@ -113,7 +115,7 @@ bool FemPosDeviationIpoptInterface::get_bounds_info(int n, double* x_l,
     g_u[index + 1] = ref_points_[i].second + bounds_around_refs_[i];
   }
 
-  // b. curvature constraints
+  // b. curvature constraints   没有下界
   double ref_total_length = 0.0;
   auto pre_point = ref_points_.front();
   for (size_t i = 1; i < num_of_points_; ++i) {
@@ -269,7 +271,7 @@ template <class T>
 bool FemPosDeviationIpoptInterface::eval_obj(int n, const T* x, T* obj_value) {
   *obj_value = 0.0;
 
-  // Distance to refs
+  // Distance to refs   平滑后的点不能距离参考点太远
   for (size_t i = 0; i < num_of_points_; ++i) {
     size_t index = i * 2;
     *obj_value +=
@@ -279,7 +281,9 @@ bool FemPosDeviationIpoptInterface::eval_obj(int n, const T* x, T* obj_value) {
              (x[index + 1] - ref_points_[i].second));
   }
 
-  // Fem_pos_deviation
+  // Fem_pos_deviation  cost(fem) = (x0 + x2 - 2x1)^2 + (y0 + y2 -2y1)^2
+  //可以理解为从中间点到第一个点的向量 和 从中间点到第二个点的向量 的矢量和的模的平方。
+  //如果这三个点在一条直线上，那么这个值最小，三个点越弯曲，那么这个值越大。
   for (size_t i = 0; i + 2 < num_of_points_; ++i) {
     size_t findex = i * 2;
     size_t mindex = findex + 2;
@@ -292,7 +296,7 @@ bool FemPosDeviationIpoptInterface::eval_obj(int n, const T* x, T* obj_value) {
                        ((x[findex + 1] + x[lindex + 1]) - 2.0 * x[mindex + 1]));
   }
 
-  // Total length
+  // Total length   平滑后曲线总长度
   for (size_t i = 0; i + 1 < num_of_points_; ++i) {
     size_t findex = i * 2;
     size_t nindex = findex + 2;
@@ -314,14 +318,14 @@ bool FemPosDeviationIpoptInterface::eval_obj(int n, const T* x, T* obj_value) {
 template <class T>
 bool FemPosDeviationIpoptInterface::eval_constraints(int n, const T* x, int m,
                                                      T* g) {
-  // a. positional deviation constraints
+  // a. positional deviation constraints  对anchor point位置的约束
   for (size_t i = 0; i < num_of_points_; ++i) {
     size_t index = i * 2;
     g[index] = x[index];
     g[index + 1] = x[index + 1];
   }
 
-  // b. curvature constraints
+  // b. curvature constraints   对曲率的约束
   for (size_t i = 0; i + 2 < num_of_points_; ++i) {
     size_t findex = i * 2;
     size_t mindex = findex + 2;
@@ -334,7 +338,7 @@ bool FemPosDeviationIpoptInterface::eval_constraints(int n, const T* x, int m,
         x[slack_var_start_index_ + i];
   }
 
-  // c. slack var constraints
+  // c. slack var constraints   对松弛变量的约束
   size_t slack_var_index = 0;
   for (size_t i = slack_constr_start_index_; i < slack_constr_end_index_; ++i) {
     g[i] = x[slack_var_start_index_ + slack_var_index];

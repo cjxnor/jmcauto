@@ -217,10 +217,10 @@ std::shared_ptr<Node3d> HybridAStar::Next_node_generator(
 void HybridAStar::CalculateNodeCost(std::shared_ptr<Node3d> current_node,
                                     std::shared_ptr<Node3d> next_node) {
   next_node->SetTrajCost(current_node->GetTrajCost() +
-                         TrajCost(current_node, next_node));
+                         TrajCost(current_node, next_node));  //节点搜索的代价值
   // evaluate heuristic cost
   double optimal_path_cost = 0.0;
-  optimal_path_cost += HoloObstacleHeuristic(next_node);
+  optimal_path_cost += HoloObstacleHeuristic(next_node);  //栅格搜索的代价值
   next_node->SetHeuCost(optimal_path_cost);
 }
 
@@ -721,7 +721,7 @@ bool HybridAStar::Plan(   //在open_space_trajectory_optimizer.cc/Plan()中被�
   
 //  start_node_collision_ = false;
   if (!ValidityCheck(start_node_)) {
-//    start_node_collision_ = true;
+//    start_node_collision_ = true;`
     ADEBUG << "start_node in collision with obstacles";
     return false;
   }
