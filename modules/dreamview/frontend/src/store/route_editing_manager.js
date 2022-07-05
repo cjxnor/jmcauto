@@ -1,7 +1,7 @@
 import { observable, action } from "mobx";
 
 import RENDERER from "renderer";
-import MAP_NAVIGATOR from "components/Navigation/MapNavigator";
+//import MAP_NAVIGATOR from "components/Navigation/MapNavigator";
 
 export default class RouteEditingManager {
 
@@ -36,7 +36,7 @@ export default class RouteEditingManager {
         this.currentPOI = poiName;
 
         if (inNavigationMode) {
-            MAP_NAVIGATOR.addDefaultEndPoint(this.defaultRoutingEndPoint[poiName]);
+            //MAP_NAVIGATOR.addDefaultEndPoint(this.defaultRoutingEndPoint[poiName]);
         } else {
             RENDERER.addDefaultEndPoint(this.defaultRoutingEndPoint[poiName]);
         }
@@ -66,7 +66,7 @@ export default class RouteEditingManager {
             }
             return success;
         } else {
-            return MAP_NAVIGATOR.sendRoutingRequest();
+            //return MAP_NAVIGATOR.sendRoutingRequest();
         }
     }
 
@@ -78,7 +78,7 @@ export default class RouteEditingManager {
             }
             return success;
         } else {
-            return MAP_NAVIGATOR.sendRoutingRequest();
+            //return MAP_NAVIGATOR.sendRoutingRequest();
         }
     }
 
@@ -90,7 +90,7 @@ export default class RouteEditingManager {
             }
             return success;
         } else {
-            return MAP_NAVIGATOR.sendRoutingRequest();
+            //return MAP_NAVIGATOR.sendRoutingRequest();
         }
     }
 }

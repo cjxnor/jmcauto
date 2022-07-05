@@ -1,6 +1,6 @@
 import PARAMETERS from "store/config/parameters.yml";
 
-import OfflinePlaybackWebSocketEndpoint from "store/websocket/websocket_offline";
+//import OfflinePlaybackWebSocketEndpoint from "store/websocket/websocket_offline";
 import RealtimeWebSocketEndpoint from "store/websocket/websocket_realtime";
 import MapDataWebSocketEndpoint from "store/websocket/websocket_map";
 //import PointCloudWebSocketEndpoint from "store/websocket/websocket_point_cloud";
@@ -25,7 +25,8 @@ function deduceWebsocketServerAddr(type) {
 //            path = "pointcloud";
 //            break;
         case "sim_world":
-            path = OFFLINE_PLAYBACK ? "RosPlayBack" : "websocket";
+            //path = OFFLINE_PLAYBACK ? "RosPlayBack" : "websocket";
+            path = "websocket";
             break;
     }
     return `${protocol}://${link.hostname}:${port}/${path}`;
@@ -35,9 +36,10 @@ function deduceWebsocketServerAddr(type) {
 // invoked in production mode ("-p"). We rely on this to determine which
 // websocket server to use.
 const simWorldServerAddr = deduceWebsocketServerAddr("sim_world");
-const WS = OFFLINE_PLAYBACK
-    ? new OfflinePlaybackWebSocketEndpoint(simWorldServerAddr)
-    : new RealtimeWebSocketEndpoint(simWorldServerAddr);
+//const WS = OFFLINE_PLAYBACK
+//    ? new OfflinePlaybackWebSocketEndpoint(simWorldServerAddr)
+//    : new RealtimeWebSocketEndpoint(simWorldServerAddr);
+const WS = new RealtimeWebSocketEndpoint(simWorldServerAddr);
 export default WS;
 
 const mapServerAddr = deduceWebsocketServerAddr("map");

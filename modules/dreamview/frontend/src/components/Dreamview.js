@@ -7,7 +7,7 @@ import MainView from "components/Layouts/MainView";
 import ToolView from "components/Layouts/ToolView";
 import PNCMonitor from "components/PNCMonitor";
 import SideBar from "components/SideBar";
-import VoiceCommand from "components/VoiceCommand";
+//import VoiceCommand from "components/VoiceCommand";
 
 import HOTKEYS_CONFIG from "store/config/hotkeys.yml";
 import WS, {MAP_WS} from "store/websocket";
@@ -35,7 +35,7 @@ export default class Dreamview extends React.Component {
         const { options, enableHMIButtonsOnly, hmi } = this.props.store;
 
         const optionName = HOTKEYS_CONFIG[event.key];
-        if (!optionName || options.showDataRecorder) {
+        if (!optionName /*|| options.showDataRecorder*/) {
             return;
         }
 
@@ -89,9 +89,9 @@ export default class Dreamview extends React.Component {
                         </div>
                     </SplitPane>
                 </div>
-                <div className="hidden">
-                    {options.enableVoiceCommand && <VoiceCommand />}
-                </div>
+                //<div className="hidden">
+                //    {options.enableVoiceCommand && <VoiceCommand />}
+                //</div>
             </div>
         );
     }
