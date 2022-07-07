@@ -55,7 +55,7 @@ namespace jmc_auto
       return false;
       }
       AINFO << "Init shared data successfully, data: " << slot_share_data_->name();
-
+      OutFile.open("./roundview_timestamp.txt");
       // slot_share_data_ = dynamic_cast<SlotSharedData *>(
       // shared_data_manager_->GetSharedData("SlotSharedData"));
       // if (slot_share_data_ == nullptr) {
@@ -143,6 +143,11 @@ namespace jmc_auto
       clock_t startTime,endTime;
       // clock_t startTime,endTime,startTime1,endTime1,startTime2,endTime2,startTime3,endTime3,startTime4,endTime4,startTime5,endTime5,startTime6,endTime6;
       
+      //把环视时间戳存进txt
+      double txt_timestamp = msg.header.stamp.toSec();
+      // std::ofstream OutFile;
+      OutFile<<txt_timestamp<<"\n";
+    
       startTime=clock();
       //跳帧识别，每3帧跳2帧
       if(frame.data && count%3==0)

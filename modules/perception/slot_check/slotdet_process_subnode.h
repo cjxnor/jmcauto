@@ -23,6 +23,8 @@
 #include <utility>
 #include <vector>
 #include <queue>
+#include <iostream>
+#include <fstream>
 
 #include "Eigen/Core"
 #include "Eigen/Geometry"
@@ -130,7 +132,8 @@ namespace jmc_auto
 
       std::vector<jmc_auto::perception::ValidMapSlot> valid_slots; 
       jmc_auto::perception::ValidMapSlot slot; 
-        
+      //将环视时间戳写进txt进行分析
+      std::ofstream OutFile;
     };
 
     REGISTER_SUBNODE(SlotDetProcessSubnode);
