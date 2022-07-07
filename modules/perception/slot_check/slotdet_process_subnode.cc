@@ -146,7 +146,7 @@ namespace jmc_auto
       //把环视时间戳存进txt
       double txt_timestamp = msg.header.stamp.toSec();
       // std::ofstream OutFile;
-      OutFile<<txt_timestamp<<"\n";
+      OutFile<<std::setprecision(20)<<txt_timestamp<<"\n";
     
       startTime=clock();
       //跳帧识别，每3帧跳2帧
