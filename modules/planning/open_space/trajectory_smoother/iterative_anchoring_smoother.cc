@@ -85,8 +85,8 @@ bool IterativeAnchoringSmoother::Smooth(  //在open_space_trajectory_optimizer.c
   DiscretizedPath warm_start_path;
   size_t xWS_size = xWS.cols();
   double accumulated_s = 0.0;
-  Vec2d last_path_point(xWS(0, 0), xWS(1, 0));
-  for (size_t i = 0; i < xWS_size; ++i) {
+  Vec2d last_path_point(xWS(0, 0), xWS(1, 0));  //x,y
+  for (size_t i = 0; i < xWS_size; ++i) {   //把xWs中的每个x,y初始化为一个point并保存到DiscretizedPath中
     Vec2d cur_path_point(xWS(0, i), xWS(1, i)); //x,y
     accumulated_s += cur_path_point.DistanceTo(last_path_point);
     PathPoint path_point;
@@ -102,12 +102,12 @@ bool IterativeAnchoringSmoother::Smooth(  //在open_space_trajectory_optimizer.c
       planner_open_space_config_.iterative_anchoring_smoother_config()
           .interpolated_delta_s();    //interpolated_delta_s: 0.1
   std::vector<std::pair<double, double>> interpolated_warm_start_point2ds;
-  double path_length = warm_start_path.Length();
+  double path_length = warm_start_path.Length();    //DiscretizedPath的长度
   double delta_s = path_length / std::ceil(path_length / interpolated_delta_s);
   path_length += delta_s * 1.0e-6;
   for (double s = 0; s < path_length; s += delta_s) {
-    const auto point2d = warm_start_path.Evaluate(s);
-    interpolated_warm_start_point2ds.emplace_back(point2d.x(), point2d.y());
+    const auto point2d = warm_start_path.Evaluate(s);   //modules/planning/common/path/discretized_path.cc/Evaluate()，线性插值返回PathPoint类型
+    interpolated_warm_start_point2ds.emplace_back(point2d.x(), point2d.y());  //插值得到的x,y坐标
   }
 
   const size_t interpolated_size = interpolated_warm_start_point2ds.size();
@@ -171,7 +171,7 @@ bool IterativeAnchoringSmoother::Smooth(  //在open_space_trajectory_optimizer.c
   const auto speed_smooth_start_timestamp = std::chrono::system_clock::now();
 
   // Smooth speed to have smoothed v and a
-  SpeedData smoothed_speeds;
+  SpeedData smoothed_speeds;  //SpeedData定义在modules/planning/common/speed/speed_data/h中
   if (!SmoothSpeed(init_a, init_v, smoothed_path_points.Length(),
                    &smoothed_speeds)) {
     return false;
@@ -207,7 +207,7 @@ bool IterativeAnchoringSmoother::Smooth(  //在open_space_trajectory_optimizer.c
   return true;
 }
 
-void IterativeAnchoringSmoother::AdjustStartEndHeading(
+void IterativeAnchoringSmoother::AdjustStartEndHeading(   //作用？
     const Eigen::MatrixXd& xWS,
     std::vector<std::pair<double, double>>* const point2d) {
   // Sanity check
@@ -216,14 +216,14 @@ void IterativeAnchoringSmoother::AdjustStartEndHeading(
   CHECK_GT(point2d->size(), 3);
 
   // Set initial heading and bounds
-  const double initial_heading = xWS(2, 0);
+  const double initial_heading = xWS(2, 0);   //xWS包含x,y,phi,v
   const double end_heading = xWS(2, xWS.cols() - 1);
 
   // Adjust the point position to have heading by finite element difference of
   // the point and the other point equal to the given warm start initial or end
   // heading
-  const double first_to_second_dx = point2d->at(1).first - point2d->at(0).first;
-  const double first_to_second_dy =
+  const double first_to_second_dx = point2d->at(1).first - point2d->at(0).first;  //xWS是插值前的数据，point2d是线性插值后的点
+  const double first_to_second_dy =   //线性插值后的点，第0个和第1个的x,y的差值
       point2d->at(1).second - point2d->at(0).second;
   const double first_to_second_s =
       std::sqrt(first_to_second_dx * first_to_second_dx +
@@ -615,13 +615,13 @@ bool IterativeAnchoringSmoother::SmoothSpeed(const double init_a,
   const double max_forward_acc =
       planner_open_space_config_.iterative_anchoring_smoother_config()
           .max_forward_acc();
-  const double max_reverse_acc =
+  const double max_reverse_acc =    //max_reverse_acc: 1.0
       planner_open_space_config_.iterative_anchoring_smoother_config()
           .max_reverse_acc();
   const double max_acc_jerk =
       planner_open_space_config_.iterative_anchoring_smoother_config()
           .max_acc_jerk();
-  const double delta_t =
+  const double delta_t =    //delta_t: 0.2
       planner_open_space_config_.iterative_anchoring_smoother_config()
           .delta_t();
 
@@ -684,7 +684,7 @@ bool IterativeAnchoringSmoother::SmoothSpeed(const double init_a,
              << total_t;
       return false;
     }
-    smoothed_speeds->AppendSpeedPoint(s[i], delta_t * static_cast<double>(i),
+    smoothed_speeds->AppendSpeedPoint(s[i], delta_t * static_cast<double>(i), //s,time,v,a,da
                                       ds[i], dds[i],
                                       (dds[i] - dds[i - 1]) / delta_t);
     // Cut the speed data when it is about to meet end condition

@@ -28,7 +28,7 @@
 namespace jmc_auto {
 namespace planning {
 
-bool DiscretePointsMath::ComputePathProfile(
+bool DiscretePointsMath::ComputePathProfile(  //在IterativeAnchoringSmoother::SetPathProfile()中被调用
     const std::vector<std::pair<double, double>>& xy_points,
     std::vector<double>* headings, std::vector<double>* accumulated_s,
     std::vector<double>* kappas, std::vector<double>* dkappas) {

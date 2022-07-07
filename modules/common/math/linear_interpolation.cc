@@ -55,8 +55,8 @@ SLPoint InterpolateUsingLinearApproximation(const SLPoint &p0,
   return p;
 }
 
-PathPoint InterpolateUsingLinearApproximation(const PathPoint &p0,
-                                              const PathPoint &p1,
+PathPoint InterpolateUsingLinearApproximation(const PathPoint &p0,  //在modules/planning/common/path/discretized_path.cc/Evaluate()中被调用
+                                              const PathPoint &p1,  //线性插值
                                               const double s) {
   double s0 = p0.s();
   double s1 = p1.s();

@@ -27,7 +27,7 @@
 namespace jmc_auto {
 namespace planning {
 
-class SpeedData : public std::vector<common::SpeedPoint> {
+class SpeedData : public std::vector<common::SpeedPoint> {  //SpeedPoint定义在modules/common/proto/pnc_point.pb.h中
  public:
   SpeedData() = default;
 

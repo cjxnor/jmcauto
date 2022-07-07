@@ -427,7 +427,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(  //在open_space_trajectory_provider.
              << state_result_ds_vec[i].cols();
     }
 
-    // Retrive the trajectory in one piece
+    // Retrive the trajectory in one piece  将分段轨迹简单的组合成一个轨迹，没有做其他处理
     CombineTrajectories(xWS_vec, uWS_vec, state_result_ds_vec,
                         control_result_ds_vec, time_result_ds_vec,
                         l_warm_up_vec, n_warm_up_vec, dual_l_result_ds_vec,
@@ -1062,7 +1062,7 @@ void OpenSpaceTrajectoryOptimizer::CombineTrajectories(
   *dual_n_result_ds = std::move(dual_n_result_ds_);
 }
 
-bool OpenSpaceTrajectoryOptimizer::GenerateDecoupledTraj(
+bool OpenSpaceTrajectoryOptimizer::GenerateDecoupledTraj(   //平滑轨迹点
     const Eigen::MatrixXd& xWS, const double init_a, const double init_v,
     const std::vector<std::vector<Vec2d>>& obstacles_vertices_vec,
     Eigen::MatrixXd* state_result_dc, Eigen::MatrixXd* control_result_dc,

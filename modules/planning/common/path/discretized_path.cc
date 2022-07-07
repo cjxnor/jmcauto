@@ -42,14 +42,14 @@ double DiscretizedPath::Length() const {
 
 PathPoint DiscretizedPath::Evaluate(const double path_s) const {
   ACHECK(!empty());
-  auto it_lower = QueryLowerBound(path_s);
+  auto it_lower = QueryLowerBound(path_s);  //返回std::vector<PathPoint>::const_iterator 迭代器
   if (it_lower == begin()) {
     return front();
   }
   if (it_lower == end()) {
     return back();
   }
-  return common::math::InterpolateUsingLinearApproximation(*(it_lower - 1), //在modules/common/math/linear_interpolation.cc中
+  return common::math::InterpolateUsingLinearApproximation(*(it_lower - 1), //在modules/common/math/linear_interpolation.cc中，线性插值
                                                            *it_lower, path_s);
 }
 
