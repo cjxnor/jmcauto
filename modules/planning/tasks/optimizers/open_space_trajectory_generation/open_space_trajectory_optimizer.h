@@ -44,7 +44,7 @@ class OpenSpaceTrajectoryOptimizer {
   OpenSpaceTrajectoryOptimizer(
       const OpenSpaceTrajectoryOptimizerConfig& config);
 
-  virtual ~OpenSpaceTrajectoryOptimizer() { CloseLogFile(); };
+  virtual ~OpenSpaceTrajectoryOptimizer() = default;
 
   common::Status Plan(
       const std::vector<common::TrajectoryPoint>& stitching_trajectory,
@@ -163,8 +163,8 @@ class OpenSpaceTrajectoryOptimizer {
       Eigen::MatrixXd* n_warm_up, Eigen::MatrixXd* dual_l_result_ds,
       Eigen::MatrixXd* dual_n_result_ds);
 
-  void ProcessLogs(const SimpleTrajectoryDebug *debug, bool is_raw_trajectory);
-  void CloseLogFile();
+  FILE* PrintCsvLogs(FILE* file, std::string name, const SimpleTrajectoryDebug *debug);
+  FILE* CloseCsvLogs(FILE* file);
  private:
   OpenSpaceTrajectoryOptimizerConfig config_;
 
