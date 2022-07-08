@@ -388,6 +388,8 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
         debug.set_steer(part_result.steer[i]);
         debug.set_accumulated_s(traj_relative_s);
         file = PrintCsvLogs(file, file_name, &debug);
+
+        last_traj_point = cur_traj_point;
       }
       file = CloseCsvLogs(file);
     }
