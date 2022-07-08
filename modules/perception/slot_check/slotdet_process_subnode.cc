@@ -142,7 +142,7 @@ namespace jmc_auto
       MessageToMat(msg, &frame);
       clock_t startTime,endTime;
       // clock_t startTime,endTime,startTime1,endTime1,startTime2,endTime2,startTime3,endTime3,startTime4,endTime4,startTime5,endTime5,startTime6,endTime6;
-      
+      clock_t run_startTime,run_endTime,det_startTime,det_endTime;
       //把环视时间戳存进txt
       double txt_timestamp = msg.header.stamp.toSec();
       // std::ofstream OutFile;
@@ -152,14 +152,20 @@ namespace jmc_auto
       //跳帧识别，每3帧跳2帧
       if(frame.data && count%3==0)
       {
+
+        run_startTime=clock();
         avm_inst_->Run(frame,0,dst);
+
+        run_endTime=clock();
+        OutFile<<"run_time:"<<(double)(run_endTime-run_startTime)/CLOCKS_PER_SEC<<"\n";
 
         std::vector<jmc_auto::perception::tJmcPsinfo> psinfos;
 
-        // startTime1=clock();
+        det_startTime=clock();
         psdet_inst_->Detect(dst,0,psinfos);
         ADEBUG<<"psinfo size:"<<psinfos.size();//需要验证识别后的vector的y坐标是否和python一样由小增大
-        // endTime1=clock();
+        det_endTime=clock();
+        OutFile<<"det_time:"<<(double)(det_endTime-det_startTime)/CLOCKS_PER_SEC<<"\n";
         // ADEBUG<<"(Time1)The run time of Detect is "<<(double)(endTime1-startTime1)/CLOCKS_PER_SEC<<" s.";
 
         // std::vector<jmc_auto::perception::tslotPoint> slotPointInfos;
@@ -481,7 +487,8 @@ namespace jmc_auto
 
       }
 
-      //endTime=clock();
+      endTime=clock();
+      OutFile<<"all_time:"<<(double)(endTime-startTime)/CLOCKS_PER_SEC<<"\n";
       //ADEBUG<<"The run time is "<<(double)(endTime-startTime)/CLOCKS_PER_SEC<<" s.";
       PERF_BLOCK_END("OnAVMProcess End");
 
