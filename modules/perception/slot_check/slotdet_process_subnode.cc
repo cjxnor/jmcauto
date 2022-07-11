@@ -144,14 +144,29 @@ namespace jmc_auto
       // clock_t startTime,endTime,startTime1,endTime1,startTime2,endTime2,startTime3,endTime3,startTime4,endTime4,startTime5,endTime5,startTime6,endTime6;
       clock_t run_startTime,run_endTime,det_startTime,det_endTime;
       //把环视时间戳存进txt
-      double txt_timestamp = msg.header.stamp.toSec();
+      double roundview_timestamp = msg.header.stamp.toSec();
       // std::ofstream OutFile;
-      OutFile<<std::setprecision(20)<<txt_timestamp<<"\n";
-    
+      OutFile<<std::setprecision(20)<<roundview_timestamp<<"\n";
+      if (count==0)
+      {
+        roundview_timestamp_judge =true;
+      }else{
+        double diff_time = roundview_timestamp-roundview_timestamp_last;
+        if (diff_time>0.5)
+        {
+          roundview_timestamp_judge = false;
+          ADEBUG<<"diff_time is "<<diff_time;
+        }else
+        {
+          roundview_timestamp_judge = true;
+        }
+      }
+      roundview_timestamp_last=roundview_timestamp;
+
       startTime=clock();
       //跳帧识别，每3帧跳2帧
       // if(frame.data && count%3==0)
-      if(0)
+      if(frame.data && count%3==0 && roundview_timestamp_judge)
       {
 
         run_startTime=clock();

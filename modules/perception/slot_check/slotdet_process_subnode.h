@@ -124,6 +124,8 @@ namespace jmc_auto
       } //车辆坐标系点直接转换成大地坐标系的坐标
       int count;
       bool inited_ = false;
+      bool roundview_timestamp_judge = true; //判断是否需要屏蔽该帧数据（当环视宕机时，该参数为false）
+      double roundview_timestamp_last ;
       std::shared_ptr<jmc_auto::perception::JmcAvm> avm_inst_{nullptr};
       std::shared_ptr<jmc_auto::perception::JmcPsDetector> psdet_inst_{nullptr};
 
