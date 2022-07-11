@@ -150,7 +150,8 @@ namespace jmc_auto
     
       startTime=clock();
       //跳帧识别，每3帧跳2帧
-      if(frame.data && count%3==0)
+      // if(frame.data && count%3==0)
+      if(0)
       {
 
         run_startTime=clock();
