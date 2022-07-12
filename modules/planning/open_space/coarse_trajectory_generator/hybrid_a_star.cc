@@ -70,9 +70,29 @@ bool HybridAStar::AnalyticExpansion(std::shared_ptr<Node3d> current_node, const 
   }
 
   ADEBUG << "Reach the end configuration with Reed Sharp";
+  
+  //cjx 计算current_node到上边界的距离
+  Box2d bounding_box = Node3d::GetBoundingBox(vehicle_param_, current_node->GetX(), current_node->GetY(), current_node->GetPhi());
+  double min_dis0 = std::numeric_limits<double>::infinity();
+  double min_dis1 = std::numeric_limits<double>::infinity();
+  for(const auto& obstacle_linesegments : obstacles_linesegments_vec_){
+    for(const common::math::LineSegment2d& linesegment : obstacle_linesegments){
+      double dis0 = linesegment.DistanceTo(bounding_box.GetAllCorners().at(0));
+      double dis1 = linesegment.DistanceTo(bounding_box.GetAllCorners().at(1));
+
+      if(dis0 < min_dis0){
+        min_dis0 = dis0;
+      }
+      if(dis1 < min_dis1){
+        min_dis1 = dis1;
+      }
+    }
+  }
+  
   // load the whole RSP as nodes and add to the close set
   final_node_ = LoadRSPinCS(reeds_shepp_to_check, current_node);
   ADEBUG << "pre_final node x:" << current_node->GetX() << " y:" << current_node->GetY() << " phi:" << current_node->GetPhi();
+  ADEBUG << "min dis0 = " << min_dis0 << " min dis1 = " << min_dis1;
   return true;
 }
 

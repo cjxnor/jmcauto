@@ -291,7 +291,10 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
        last_traj_point = cur_traj_point;
      } 
      file = CloseCsvLogs(file);
-     
+     if(1 == current_indix){
+       ADEBUG << "smoothed second path length : " << traj_relative_s;
+     }
+
      // rescale the states to the world frame
      size_t state_size = state_result_d.cols();
      for (size_t i = 0; i < state_size; ++i) {
