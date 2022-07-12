@@ -27,9 +27,9 @@ ReedShepp::ReedShepp(const common::VehicleParam& vehicle_param,
                      const PlannerOpenSpaceConfig& open_space_conf)
     : vehicle_param_(vehicle_param),
       planner_open_space_config_(open_space_conf) {
-  max_kappa_ = std::tan(vehicle_param_.max_steer_angle() /
-                        vehicle_param_.steer_ratio()) /
-               vehicle_param_.wheel_base();
+  max_kappa_ = std::tan(vehicle_param_.max_steer_angle() /  //max_steer_angle: 8.2  tan(8.2/15.9) = 0.5669
+                        vehicle_param_.steer_ratio()) /     //steer_ratio: 15.9
+               vehicle_param_.wheel_base();   //wheel_base: 2.8   max_kappa_ = 0.2024
   AINFO_IF(FLAGS_enable_parallel_hybrid_a) << "parallel REEDShepp";
 }
 
@@ -1095,14 +1095,16 @@ bool ReedShepp::SetRSPPar(const int size, const double* lengths,
 bool ReedShepp::GenerateRSPPar(const std::shared_ptr<Node3d> start_node,
                                const std::shared_ptr<Node3d> end_node,
                                std::vector<ReedSheppPath>* all_possible_paths) {
-  double dx = end_node->GetX() - start_node->GetX();
-  double dy = end_node->GetY() - start_node->GetY();
-  double dphi = end_node->GetPhi() - start_node->GetPhi();
+  //计算前要将车辆的位姿归一化成起始姿态(0,0,0)，目标姿态(x,y,phi)，车辆的转弯半径为1
+  //即将起点和终点坐标转换到以起点为原点，起点的phi为x轴正方向的坐标系中
+  double dx = end_node->GetX() - start_node->GetX();  
+  double dy = end_node->GetY() - start_node->GetY();  //
+  double dphi = end_node->GetPhi() - start_node->GetPhi();  //目标位姿phi
   double c = std::cos(start_node->GetPhi());
   double s = std::sin(start_node->GetPhi());
   // normalize the initial point to (0,0,0)
-  double x = (c * dx + s * dy) * this->max_kappa_;  //max_kappa_车辆最大曲率
-  double y = (-s * dx + c * dy) * this->max_kappa_;
+  double x = (c * dx + s * dy) * this->max_kappa_;  //max_kappa_车辆最大曲率，计算目标位姿x，乘kappa是将转弯半径归一化为1
+  double y = (-s * dx + c * dy) * this->max_kappa_; //计算目标位姿y
   // backward
   double xb = x * std::cos(dphi) + y * std::sin(dphi);
   double yb = x * std::sin(dphi) - y * std::cos(dphi);

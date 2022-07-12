@@ -279,7 +279,7 @@ bool HybridAStar::GetResult(HybridAStartResult* result) {
     hybrid_a_phi.insert(hybrid_a_phi.end(), phi.begin(), phi.end());
     current_node = current_node->GetPreNode();
   }
-  hybrid_a_x.push_back(current_node->GetX());
+  hybrid_a_x.push_back(current_node->GetX());   //GetX()返回的是一串点的最后一个点的X
   hybrid_a_y.push_back(current_node->GetY());
   hybrid_a_phi.push_back(current_node->GetPhi());
   std::reverse(hybrid_a_x.begin(), hybrid_a_x.end());
