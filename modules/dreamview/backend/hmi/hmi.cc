@@ -71,20 +71,20 @@ void HMI::RegisterMessageHandlers() {
       });
 
   // HMI client sends voice data.
-  websocket_->RegisterMessageHandler(
-      "VoicePiece",
-      [this](const Json &json, WebSocketHandler::Connection *conn) {
-        // json should contain {data: "<base64 encoded audio/wav piece>"}.
-        std::string data;
-        if (JsonUtil::GetStringFromJson(json, "data", &data)) {
-          VoiceDetectionRequest request;
-          request.set_id(reinterpret_cast<uint64_t>(conn));
-          request.set_wav_stream(jmc_auto::common::util::Base64Decode(data));
-          AdapterManager::PublishVoiceDetectionRequest(request);
-        } else {
-          AERROR << "Truncated voice piece.";
-        }
-      });
+  //websocket_->RegisterMessageHandler(
+  //    "VoicePiece",
+  //    [this](const Json &json, WebSocketHandler::Connection *conn) {
+  //      // json should contain {data: "<base64 encoded audio/wav piece>"}.
+  //      std::string data;
+  //      if (JsonUtil::GetStringFromJson(json, "data", &data)) {
+  //        VoiceDetectionRequest request;
+  //        request.set_id(reinterpret_cast<uint64_t>(conn));
+  //        request.set_wav_stream(jmc_auto::common::util::Base64Decode(data));
+  //        AdapterManager::PublishVoiceDetectionRequest(request);
+  //      } else {
+  //        AERROR << "Truncated voice piece.";
+  //      }
+  //    });
 
   // HMI client asks for executing module command.
   websocket_->RegisterMessageHandler(
@@ -282,13 +282,13 @@ void HMI::RegisterMessageHandlers() {
       });
 
   // Received VoiceDetection response.
-  AdapterManager::AddVoiceDetectionResponseCallback(
-      [this](const VoiceDetectionResponse &response) {
-        jmc_auto::common::monitor::MonitorLogBuffer log_buffer(&logger_);
-        log_buffer.INFO() << "Triggered action by voice: "
-                          << HMIAction_Name(response.action());
-        HMIWorker::instance()->Trigger(response.action());
-      });
+  //AdapterManager::AddVoiceDetectionResponseCallback(
+  //    [this](const VoiceDetectionResponse &response) {
+  //      jmc_auto::common::monitor::MonitorLogBuffer log_buffer(&logger_);
+  //      log_buffer.INFO() << "Triggered action by voice: "
+  //                        << HMIAction_Name(response.action());
+  //      HMIWorker::instance()->Trigger(response.action());
+  //    });
 }
 
 void HMI::StartBroadcastHMIStatusThread() {

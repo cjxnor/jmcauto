@@ -32,7 +32,7 @@
 #include "modules/control/proto/control_cmd.pb.h"
 #include "modules/control/proto/pad_msg.pb.h"
 #include "modules/data/proto/static_info.pb.h"
-#include "modules/dreamview/proto/voice_detection.pb.h"
+//#include "modules/dreamview/proto/voice_detection.pb.h"
 #include "modules/drivers/gnss/proto/gnss_best_pose.pb.h"
 #include "modules/drivers/gnss/proto/gnss_raw_observation.pb.h"
 #include "modules/drivers/gnss/proto/gnss_status.pb.h"
@@ -49,7 +49,7 @@
 #include "modules/localization/proto/imu.pb.h"
 #include "modules/localization/proto/localization.pb.h"
 #include "modules/localization/proto/sins_pva.pb.h"
-#include "modules/map/relative_map/proto/navigation.pb.h"
+//#include "modules/map/relative_map/proto/navigation.pb.h"
 #include "modules/monitor/proto/system_status.pb.h"
 #include "modules/perception/proto/perception_obstacle.pb.h"
 #include "modules/perception/proto/traffic_light_detection.pb.h"
@@ -125,11 +125,11 @@ using LocalizationMsfSinsPvaAdapter =
 using LocalizationMsfStatusAdapter =
     Adapter<jmc_auto::localization::LocalizationStatus>;
 using RelativeMapAdapter = Adapter<jmc_auto::relative_map::MapMsg>;
-using NavigationAdapter = Adapter<jmc_auto::relative_map::NavigationInfo>;
-using VoiceDetectionRequestAdapter =
-    Adapter<jmc_auto::dreamview::VoiceDetectionRequest>;
-using VoiceDetectionResponseAdapter =
-    Adapter<jmc_auto::dreamview::VoiceDetectionResponse>;
+//using NavigationAdapter = Adapter<jmc_auto::relative_map::NavigationInfo>;
+//using VoiceDetectionRequestAdapter =
+//    Adapter<jmc_auto::dreamview::VoiceDetectionRequest>;
+//using VoiceDetectionResponseAdapter =
+//    Adapter<jmc_auto::dreamview::VoiceDetectionResponse>;
 // for pandora
 using PandoraPointCloudAdapter = Adapter<::sensor_msgs::PointCloud2>;
 using PandoraCameraFrontColorAdapter = Adapter<::sensor_msgs::Image>;

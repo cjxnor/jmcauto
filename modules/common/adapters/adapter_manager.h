@@ -290,9 +290,9 @@ class AdapterManager {
   REGISTER_ADAPTER(LocalizationMsfStatus);
   REGISTER_ADAPTER(DriveEvent);
   REGISTER_ADAPTER(RelativeMap);
-  REGISTER_ADAPTER(Navigation);
-  REGISTER_ADAPTER(VoiceDetectionRequest);
-  REGISTER_ADAPTER(VoiceDetectionResponse);
+  //REGISTER_ADAPTER(Navigation);
+  //REGISTER_ADAPTER(VoiceDetectionRequest);
+  //REGISTER_ADAPTER(VoiceDetectionResponse);
   // for pandora
   REGISTER_ADAPTER(PandoraPointCloud);
   REGISTER_ADAPTER(PandoraCameraFrontColor);
