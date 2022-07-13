@@ -46,15 +46,15 @@ HybridAStar::HybridAStar(const PlannerOpenSpaceConfig& open_space_conf) {
       planner_open_space_config_.warm_start_config().xy_grid_resolution();  //xy_grid_resolution: 0.3
   delta_t_ = planner_open_space_config_.delta_t();  //delta_t : 0.5？
   traj_forward_penalty_ =
-      planner_open_space_config_.warm_start_config().traj_forward_penalty();
+      planner_open_space_config_.warm_start_config().traj_forward_penalty();  //traj_forward_penalty: 1.0
   traj_back_penalty_ =
-      planner_open_space_config_.warm_start_config().traj_back_penalty();
+      planner_open_space_config_.warm_start_config().traj_back_penalty();   //traj_back_penalty: 1.0
   traj_gear_switch_penalty_ =
-      planner_open_space_config_.warm_start_config().traj_gear_switch_penalty();
+      planner_open_space_config_.warm_start_config().traj_gear_switch_penalty();  //traj_gear_switch_penalty: 10.0
   traj_steer_penalty_ =
-      planner_open_space_config_.warm_start_config().traj_steer_penalty();
+      planner_open_space_config_.warm_start_config().traj_steer_penalty();    //traj_steer_penalty: 0.0
   traj_steer_change_penalty_ = planner_open_space_config_.warm_start_config()
-                                   .traj_steer_change_penalty();
+                                   .traj_steer_change_penalty();    //traj_steer_change_penalty: 0.0
 }
 
 //是对搜索的加速，应该是借鉴了《Path Planning for Autonomous Vehicles in Unknown Semi-Structured Environments》中的技巧。参考知乎用户：慢慢悠悠小马车
@@ -208,7 +208,7 @@ std::shared_ptr<Node3d> HybridAStar::Next_node_generator(
       new Node3d(intermediate_x, intermediate_y, intermediate_phi, XYbounds_,
                  planner_open_space_config_));
   next_node->SetPre(current_node);
-  next_node->SetDirec(traveled_distance > 0.0);
+  next_node->SetDirec(traveled_distance > 0.0); // true for moving forward and false for moving backward
   next_node->SetSteer(steering);
   return next_node;
 }
@@ -216,7 +216,7 @@ std::shared_ptr<Node3d> HybridAStar::Next_node_generator(
 //分别计算路径代价和启发代价，就是A*中的G和H。这里计算启发代价的方法很巧妙，用了DP，请参看 grid_a_star_heuristic_generator_->GenerateDpMap() 处的注释。
 void HybridAStar::CalculateNodeCost(std::shared_ptr<Node3d> current_node,
                                     std::shared_ptr<Node3d> next_node) {
-  next_node->SetTrajCost(current_node->GetTrajCost() +
+  next_node->SetTrajCost(current_node->GetTrajCost() +  //第一个node的TrajCost是0.0
                          TrajCost(current_node, next_node));  //节点搜索的代价值
   // evaluate heuristic cost
   double optimal_path_cost = 0.0;
@@ -228,18 +228,18 @@ double HybridAStar::TrajCost(std::shared_ptr<Node3d> current_node,
                              std::shared_ptr<Node3d> next_node) {
   // evaluate cost on the trajectory and add current cost
   double piecewise_cost = 0.0;
-  if (next_node->GetDirec()) {
-    piecewise_cost += static_cast<double>(next_node->GetStepSize() - 1) *
-                      step_size_ * traj_forward_penalty_;
+  if (next_node->GetDirec()) {  //direction : true for moving forward and false for moving backward
+    piecewise_cost += static_cast<double>(next_node->GetStepSize() - 1) * //step_size_是一段路径包含的点数
+                      step_size_ * traj_forward_penalty_; //step_size: 0.25   //traj_forward_penalty: 1.0
   } else {
     piecewise_cost += static_cast<double>(next_node->GetStepSize() - 1) *
                       step_size_ * traj_back_penalty_;
   }
-  if (current_node->GetDirec() != next_node->GetDirec()) {
+  if (current_node->GetDirec() != next_node->GetDirec()) {  //两个node方向不同
     piecewise_cost += traj_gear_switch_penalty_;
   }
-  piecewise_cost += traj_steer_penalty_ * std::abs(next_node->GetSteer());
-  piecewise_cost += traj_steer_change_penalty_ *
+  piecewise_cost += traj_steer_penalty_ * std::abs(next_node->GetSteer());  //方向盘转动
+  piecewise_cost += traj_steer_change_penalty_ *    //方向盘转动变化
                     std::abs(next_node->GetSteer() - current_node->GetSteer());
   return piecewise_cost;
 }
