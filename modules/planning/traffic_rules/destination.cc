@@ -45,7 +45,7 @@ Status Destination::ApplyRule(Frame* frame,
   CHECK_NOTNULL(frame);
   CHECK_NOTNULL(reference_line_info);
   if(!frame->local_view().parkingspace_id.empty() && !frame->parking_out()){
-    MakeParkingDecisions(frame, reference_line_info);   //泊车场景应该是进入这里执行
+    MakeParkingDecisions(frame, reference_line_info);   //固定车位泊车应该是进入这里执行，流动泊车时检测到了车位也进入这里
   }else{
     MakeDecisions(frame, reference_line_info);  //行车场景应该是进入这里执行
   }
@@ -145,7 +145,7 @@ bool Destination::CheckParkingSpotPreStop(
 }
 
 bool Destination::SetParkingSpotStopFence(
-    const double target_s, Frame* const frame,
+    const double target_s, Frame* const frame,  //target_s：目标车位左上点和右上点中点的在参考线上的s
     ReferenceLineInfo* const reference_line_info) {
   const auto& nearby_path = reference_line_info->reference_line().map_path();
   const double adc_front_edge_s = reference_line_info->AdcSlBoundary().end_s();
@@ -175,7 +175,7 @@ bool Destination::SetParkingSpotStopFence(
     }
     //stop_line_s = adc_front_edge_s;
   } else if (target_vehicle_offset < -stop_distance_to_target) {
-    if (!frame->open_space_info().pre_stop_rightaway_flag()) {
+    if (!frame->open_space_info().pre_stop_rightaway_flag()) {  //pre_stop_rightaway_flag初始值为false，在197行被赋值true
       // TODO(Jinyun) Use constant comfortable deacceleration rather than
       // distance by config to set stop fence
       if(frame->local_view().pad_msg->appmode() == 2){
@@ -334,7 +334,7 @@ int Destination::MakeParkingDecisions(Frame* frame,
   //ADEBUG << "is_near_parking: " << is_near_parking_;
   if(is_new_target_parking_spot_id || !previous_frame->is_parking_destination()){
     double target_s = 0.0;
-    if (!CheckParkingSpotPreStop(frame, reference_line_info, &target_s)) {
+    if (!CheckParkingSpotPreStop(frame, reference_line_info, &target_s)) {  //返回的target_s是目标车位左上点和右上点的中点，在参考线上的s
       const std::string msg = "Checking parking spot pre stop fails";
       AERROR << "Checking parking spot pre stop fails";
       MakeDecisions(frame, reference_line_info);

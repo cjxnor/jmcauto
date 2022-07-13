@@ -43,7 +43,7 @@ Node3d::Node3d(double x, double y, double phi,
   y_ = y;
   phi_ = phi;
 
-  x_grid_ = static_cast<int>(
+  x_grid_ = static_cast<int>(       //int x_grid_ = 0;
       (x_ - XYbounds[0]) /
       open_space_conf.warm_start_config().xy_grid_resolution());    //网格的大小 0.3?
   y_grid_ = static_cast<int>(

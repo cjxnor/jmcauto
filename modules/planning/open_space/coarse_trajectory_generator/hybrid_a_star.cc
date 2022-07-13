@@ -174,7 +174,7 @@ std::shared_ptr<Node3d> HybridAStar::Next_node_generator(
   }
   // take above motion primitive to generate a curve driving the car to a
   // different grid
-  double arc = std::sqrt(2) * xy_grid_resolution_;  //xy_grid_resolution: 0.3
+  double arc = std::sqrt(2) * xy_grid_resolution_;  //xy_grid_resolution: 0.3，一个grid的对角线长度
   std::vector<double> intermediate_x;
   std::vector<double> intermediate_y;
   std::vector<double> intermediate_phi;
@@ -184,7 +184,7 @@ std::shared_ptr<Node3d> HybridAStar::Next_node_generator(
   intermediate_x.push_back(last_x);
   intermediate_y.push_back(last_y);
   intermediate_phi.push_back(last_phi);
-  for (size_t i = 0; i < arc / step_size_; ++i) {
+  for (size_t i = 0; i < arc / step_size_; ++i) {   //计算一个Node包含的一串点的x,y,phi，取arc/step_size个点，由于arc是一个grid对角线的长度，这样能保证终点落在另一个grid内
     const double next_x = last_x + traveled_distance * std::cos(last_phi);
     const double next_y = last_y + traveled_distance * std::sin(last_phi);
     const double next_phi = common::math::NormalizeAngle(
