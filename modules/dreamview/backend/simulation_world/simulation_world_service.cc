@@ -644,13 +644,14 @@ void SimulationWorldService::UpdatePlanningTrajectory(
 
   if (trajectory.has_parking_status()) {
     world_.set_parking_status(ParkingStatus_Name(trajectory.parking_status()));
+    AINFO << "the ParkingStatus is: " << world_.parking_status();
   }
   else{
     world_.clear_parking_status();
   }
   if (world_.parking_status() == "SUCCEED"
   || world_.parking_status() == "FAILED"){
-    if (preStatus_num == 5){
+    if (preStatus_num == 4){
       hmi_worker_ -> ChangeToDrivingMode(Chassis::COMPLETE_MANUAL);
       AINFO << "backend to manual";
     }
@@ -661,7 +662,6 @@ void SimulationWorldService::UpdatePlanningTrajectory(
   }else {
     preStatus_num = 0;
   }
-  ADEBUG << "the ParkingStatus is: " << world_.parking_status();
 }
 
 

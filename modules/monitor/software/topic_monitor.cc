@@ -61,8 +61,8 @@ AdapterBase *GetAdapterByMessageType(const AdapterConfig::MessageType type) {
       return CHECK_NOTNULL(AdapterManager::GetContiRadar());
     case AdapterConfig::TTE_CONTI_RADAR:
       return CHECK_NOTNULL(AdapterManager::GetTteContiRadar());
-    case AdapterConfig::RELATIVE_MAP:
-      return CHECK_NOTNULL(AdapterManager::GetRelativeMap());
+    //case AdapterConfig::RELATIVE_MAP:
+    //  return CHECK_NOTNULL(AdapterManager::GetRelativeMap());
     default:
       break;
   }

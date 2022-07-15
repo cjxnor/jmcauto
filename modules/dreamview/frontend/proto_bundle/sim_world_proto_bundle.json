@@ -5692,63 +5692,38 @@
                 "PARKING_TO_PARKING": 5
               }
             },
-            "PointENU": {
-              "fields": {
-                "x": {
-                  "type": "double",
-                  "id": 1,
-                  "options": {
-                    "default": null
-                  }
-                },
-                "y": {
-                  "type": "double",
-                  "id": 2,
-                  "options": {
-                    "default": null
-                  }
-                },
-                "z": {
-                  "type": "double",
-                  "id": 3,
-                  "options": {
-                    "default": 0
-                  }
-                }
-              }
-            },
             "SEPoint": {
               "fields": {
                 "start": {
-                  "type": "PointENU",
+                  "type": "jmc_auto.common.PointENU",
                   "id": 1
                 },
                 "end": {
-                  "type": "PointENU",
+                  "type": "jmc_auto.common.PointENU",
                   "id": 2
                 }
               }
             },
-            "ParkingSpace_info": {
+            "ParkingSpaceInfo": {
               "fields": {
                 "id": {
                   "type": "string",
                   "id": 1
                 },
                 "pointLeftUp": {
-                  "type": "PointENU",
+                  "type": "jmc_auto.common.PointENU",
                   "id": 2
                 },
                 "pointLeftDown": {
-                  "type": "PointENU",
+                  "type": "jmc_auto.common.PointENU",
                   "id": 3
                 },
                 "pointRightDown": {
-                  "type": "PointENU",
+                  "type": "jmc_auto.common.PointENU",
                   "id": 4
                 },
                 "pointRightUp": {
-                  "type": "PointENU",
+                  "type": "jmc_auto.common.PointENU",
                   "id": 5
                 }
               }
@@ -5767,16 +5742,16 @@
                   "type": "SEPoint",
                   "id": 3
                 },
-                "parkingspaceInfo": {
-                  "type": "ParkingSpace_info",
+                "parkingSpaceInfo": {
+                  "type": "ParkingSpaceInfo",
                   "id": 4
                 },
                 "appmode": {
                   "type": "AppMode",
                   "id": 5
                 },
-                "toparkingspaceInfo": {
-                  "type": "ParkingSpace_info",
+                "toParkingSpaceInfo": {
+                  "type": "ParkingSpaceInfo",
                   "id": 6
                 }
               }
@@ -6915,6 +6890,38 @@
                     "SPEED_FALLBACK": 3,
                     "PATH_REUSED": 4
                   }
+                }
+              }
+            },
+            "SimpleTrajectoryDebug": {
+              "fields": {
+                "x": {
+                  "type": "double",
+                  "id": 1
+                },
+                "y": {
+                  "type": "double",
+                  "id": 2
+                },
+                "phi": {
+                  "type": "double",
+                  "id": 3
+                },
+                "v": {
+                  "type": "double",
+                  "id": 4
+                },
+                "a": {
+                  "type": "double",
+                  "id": 5
+                },
+                "steer": {
+                  "type": "double",
+                  "id": 6
+                },
+                "accumulatedS": {
+                  "type": "double",
+                  "id": 7
                 }
               }
             },
