@@ -139,7 +139,7 @@ std::shared_ptr<Node3d> HybridAStar::LoadRSPinCS(
     const std::shared_ptr<ReedSheppPath> reeds_shepp_to_end,
     std::shared_ptr<Node3d> current_node) {
   std::shared_ptr<Node3d> end_node = std::shared_ptr<Node3d>(new Node3d(
-      reeds_shepp_to_end->x, reeds_shepp_to_end->y, reeds_shepp_to_end->phi,
+      reeds_shepp_to_end->x, reeds_shepp_to_end->y, reeds_shepp_to_end->phi,  //reeds_shepp_to_end->x返回std::vector<double> x类型
       XYbounds_, planner_open_space_config_));
   end_node->SetPre(current_node);
   close_set_.emplace(end_node->GetIndex(), end_node);
@@ -709,7 +709,7 @@ bool HybridAStar::Plan(   //在open_space_trajectory_optimizer.cc/Plan()中被�
     }
     obstacles_linesegments_vec.emplace_back(obstacle_linesegments);
   }
-  obstacles_linesegments_vec_ = std::move(obstacles_linesegments_vec);
+  obstacles_linesegments_vec_ = std::move(obstacles_linesegments_vec);  //std::vector<std::vector<common::math::LineSegment2d>>
 
   // load XYbounds
   XYbounds_ = XYbounds;
@@ -795,7 +795,7 @@ bool HybridAStar::Plan(   //在open_space_trajectory_optimizer.cc/Plan()中被�
       if (open_set_.find(next_node->GetIndex()) == open_set_.end()) {
         explored_node_num++;
         const double start_time = Clock::NowInSeconds();
-        CalculateNodeCost(current_node, next_node);
+        CalculateNodeCost(current_node, next_node);   //计算next_node节点的代价，包括两部分
         const double end_time = Clock::NowInSeconds();
         heuristic_time += end_time - start_time;
         open_set_.emplace(next_node->GetIndex(), next_node);

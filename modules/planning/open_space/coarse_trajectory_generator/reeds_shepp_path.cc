@@ -100,7 +100,7 @@ bool ReedShepp::ShortestRSP(const std::shared_ptr<Node3d> start_node,
     }
   }
 
-  if (!GenerateLocalConfigurations(start_node, end_node,
+  if (!GenerateLocalConfigurations(start_node, end_node,  //插值生成曲线的x,y,phi
                                    &(all_possible_paths[optimal_path_index]))) {
     ADEBUG << "Fail to generate local configurations(x, y, phi) in SetRSP";
     return false;
@@ -111,7 +111,7 @@ bool ReedShepp::ShortestRSP(const std::shared_ptr<Node3d> start_node,
       std::abs(all_possible_paths[optimal_path_index].y.back() -
                end_node->GetY()) > 1e-2 ||
       std::abs(all_possible_paths[optimal_path_index].phi.back() -
-               end_node->GetPhi()) > 1e-2) {
+               end_node->GetPhi()) > 1e-2) {  //与终点有误差时打印
     ADEBUG << "RSP end position not right";
     for (size_t i = 0;
          i < all_possible_paths[optimal_path_index].segs_types.size(); ++i) {
@@ -142,7 +142,7 @@ bool ReedShepp::ShortestRSP(const std::shared_ptr<Node3d> start_node,
 bool ReedShepp::GenerateRSPs(const std::shared_ptr<Node3d> start_node,
                              const std::shared_ptr<Node3d> end_node,
                              std::vector<ReedSheppPath>* all_possible_paths) {
-  if (FLAGS_enable_parallel_hybrid_a) {   //--enable_parallel_hybrid_a=true
+  if (FLAGS_enable_parallel_hybrid_a) {   //--enable_parallel_hybrid_a=true，被注释掉了
     // AINFO << "parallel hybrid a*";
     if (!GenerateRSPPar(start_node, end_node, all_possible_paths)) {
       ADEBUG << "Fail to generate general profile of different RSPs";
@@ -159,15 +159,15 @@ bool ReedShepp::GenerateRSPs(const std::shared_ptr<Node3d> start_node,
 
 bool ReedShepp::GenerateRSP(const std::shared_ptr<Node3d> start_node,
                             const std::shared_ptr<Node3d> end_node,
-                            std::vector<ReedSheppPath>* all_possible_paths) {
+                            std::vector<ReedSheppPath>* all_possible_paths) { //返回的all_possible_paths包括各段长度，总长，和曲线类型，x,y,phi还没赋值
   double dx = end_node->GetX() - start_node->GetX();
   double dy = end_node->GetY() - start_node->GetY();
   double dphi = end_node->GetPhi() - start_node->GetPhi();
   double c = std::cos(start_node->GetPhi());
   double s = std::sin(start_node->GetPhi());
   // normalize the initial point to (0,0,0)
-  double x = (c * dx + s * dy) * max_kappa_;
-  double y = (-s * dx + c * dy) * max_kappa_;
+  double x = (c * dx + s * dy) * max_kappa_;  //将起点归一化到(0,0,0)后的终点x坐标
+  double y = (-s * dx + c * dy) * max_kappa_; //将起点归一化到(0,0,0)后的终点y坐标
 //  if (!SCS(x, y, dphi, all_possible_paths)) {
 //    ADEBUG << "Fail at SCS";
 //  }
@@ -193,14 +193,14 @@ bool ReedShepp::GenerateRSP(const std::shared_ptr<Node3d> start_node,
   return true;
 }
 
-bool ReedShepp::SCS(const double x, const double y, const double phi,
-                    std::vector<ReedSheppPath>* all_possible_paths) {
+bool ReedShepp::SCS(const double x, const double y, const double phi,   //x,y,phi是归一化后的终点坐标
+                    std::vector<ReedSheppPath>* all_possible_paths) {   //返回的all_possible_paths包括各段长度，总长，和曲线类型，x,y,phi还没赋值
   RSPParam SLS_param;
   SLS(x, y, phi, &SLS_param);
-  double SLS_lengths[3] = {SLS_param.t, SLS_param.u, SLS_param.v};
+  double SLS_lengths[3] = {SLS_param.t, SLS_param.u, SLS_param.v};  //三段曲线的长度
   char SLS_types[] = "SLS";
   if (SLS_param.flag &&
-      !SetRSP(3, SLS_lengths, SLS_types, all_possible_paths)) {
+      !SetRSP(3, SLS_lengths, SLS_types, all_possible_paths)) { //3是size，
     ADEBUG << "Fail at SetRSP with SLS_param";
     return false;
   }
@@ -921,16 +921,16 @@ void ReedShepp::LRSLR(const double x, const double y, const double phi,
   }
 }
 
-bool ReedShepp::SetRSP(const int size, const double* lengths, const char* types,
+bool ReedShepp::SetRSP(const int size, const double* lengths, const char* types,  //lengths是各段曲线的长度，size是有几段曲线
                        std::vector<ReedSheppPath>* all_possible_paths) {
   ReedSheppPath path;
-  std::vector<double> length_vec(lengths, lengths + size);
+  std::vector<double> length_vec(lengths, lengths + size);  //把lengths矩阵赋值给vector
   std::vector<char> type_vec(types, types + size);
   path.segs_lengths = length_vec;
   path.segs_types = type_vec;
   double sum = 0.0;
   for (int i = 0; i < size; ++i) {
-    sum += std::abs(lengths[i]);
+    sum += std::abs(lengths[i]);  //曲线总长
   }
   path.total_length = sum;
   if (path.total_length <= 0.0) {
@@ -942,11 +942,11 @@ bool ReedShepp::SetRSP(const int size, const double* lengths, const char* types,
 }
 
 // TODO(Jinyun) : reformulate GenerateLocalConfigurations.
-bool ReedShepp::GenerateLocalConfigurations(
+bool ReedShepp::GenerateLocalConfigurations(  //插值生成曲线的x,y,phi
     const std::shared_ptr<Node3d> start_node,
     const std::shared_ptr<Node3d> end_node, ReedSheppPath* shortest_path) {
   double step_scaled =
-      planner_open_space_config_.warm_start_config().step_size() * max_kappa_;
+      planner_open_space_config_.warm_start_config().step_size() * max_kappa_;  //step_size: 0.25
 
 //NEW ADD
   ADEBUG << "RS CHOICE IS:";
@@ -974,33 +974,33 @@ bool ReedShepp::GenerateLocalConfigurations(
     d = -step_scaled;
   }
   pd = d;
-  for (size_t i = 0; i < shortest_path->segs_types.size(); ++i) {
-    char m = shortest_path->segs_types.at(i);
-    double l = shortest_path->segs_lengths.at(i);
+  for (size_t i = 0; i < shortest_path->segs_types.size(); ++i) { //遍历每一段曲线
+    char m = shortest_path->segs_types.at(i);   //每一段曲线的类型
+    double l = shortest_path->segs_lengths.at(i); //每一段曲线的长度
     if (l > 0.0) {
       d = step_scaled;
     } else {
       d = -step_scaled;
     }
-    double ox = px.at(index);
-    double oy = py.at(index);
+    double ox = px.at(index);   //0.0
+    double oy = py.at(index);   //0.0
     double ophi = pphi.at(index);
     index--;
     if (i >= 1 && shortest_path->segs_lengths.at(i - 1) *
-                          shortest_path->segs_lengths.at(i) >
+                          shortest_path->segs_lengths.at(i) >   //判断当前段和前一段是否是同一行驶方向？
                       0) {
       pd = -d - ll;
     } else {
       pd = d - ll;
     }
-    while (std::abs(pd) <= std::abs(l)) {
+    while (std::abs(pd) <= std::abs(l)) {   //l是每一段曲线的长度
       index++;
-      Interpolation(index, pd, m, ox, oy, ophi, &px, &py, &pphi, &pgear);
-      pd += d;
+      Interpolation(index, pd, m, ox, oy, ophi, &px, &py, &pphi, &pgear); //每隔pd=0.25计算一个点
+      pd += d;  //d是步长？
     }
     ll = l - pd - d;
     index++;
-    Interpolation(index, l, m, ox, oy, ophi, &px, &py, &pphi, &pgear);
+    Interpolation(index, l, m, ox, oy, ophi, &px, &py, &pphi, &pgear);  //到最后可能不够0.25，就计算l（即终点）处的点
   }
   double epsilon = 1e-15;
   while (std::fabs(px.back()) < epsilon && std::fabs(py.back()) < epsilon &&
@@ -1029,7 +1029,7 @@ bool ReedShepp::GenerateLocalConfigurations(
   return true;
 }
 
-void ReedShepp::Interpolation(const int index, const double pd, const char m,
+void ReedShepp::Interpolation(const int index, const double pd, const char m,   //m表示曲线类型，直线还是转弯，pd是插值点？
                               const double ox, const double oy,
                               const double ophi, std::vector<double>* px,
                               std ::vector<double>* py,
@@ -1039,9 +1039,9 @@ void ReedShepp::Interpolation(const int index, const double pd, const char m,
   double ldy = 0.0;
   double gdx = 0.0;
   double gdy = 0.0;
-  if (m == 'S') {
-    px->at(index) = ox + pd / max_kappa_ * std::cos(ophi);
-    py->at(index) = oy + pd / max_kappa_ * std::sin(ophi);
+  if (m == 'S') {   //在GenerateRSP()中归一化时乘了max_kappa_，所以这里除max_kappa_？
+    px->at(index) = ox + pd / max_kappa_ * std::cos(ophi);  //直线行驶计算下一个点的x
+    py->at(index) = oy + pd / max_kappa_ * std::sin(ophi);  //直线行驶计算下一个点的y
     pphi->at(index) = ophi;
   } else {
     ldx = std::sin(pd) / max_kappa_;
@@ -1109,12 +1109,16 @@ bool ReedShepp::GenerateRSPPar(const std::shared_ptr<Node3d> start_node,
   double xb = x * std::cos(dphi) + y * std::sin(dphi);
   double yb = x * std::sin(dphi) - y * std::cos(dphi);
 
-  int RSP_nums = 46;
+  int RSP_nums = 46;  //RS曲线是从46条曲线中选出最短的一条，参考CSDN 作者：robinvista 文章：Reeds-Shepp和Dubins曲线简介
   all_possible_paths->resize(RSP_nums);
   bool succ = true;
-#pragma omp parallel for schedule(dynamic, 2) num_threads(8)
+  
+  //参考 ： https://610yilingliu.github.io/2020/07/15/ScheduleinOpenMP/
+  //不带schedul(dynamic,2)等价于schedul(static,1)
+  //OpenMP will still split task into iter_size/chunk_size chunks, but distribute trunks to threads dynamically without any specific order.
+#pragma omp parallel for schedule(dynamic, 2) num_threads(8)  //#pragma omp parallel for的意思是多个线程同时运行一个for循环
   for (int i = 0; i < RSP_nums; ++i) {
-    RSPParam RSP_param;
+    RSPParam RSP_param;   //flag, t, u, v
     int tmp_length = 0;
     double RSP_lengths[5] = {0.0, 0.0, 0.0, 0.0, 0.0};
     double x_param = 1.0;
@@ -1132,7 +1136,7 @@ bool ReedShepp::GenerateRSPPar(const std::shared_ptr<Node3d> start_node,
       if (i == 1) {
         y_param = -1.0;
         rd_type = "SRS";
-      } else {
+      } else {  //i == 0
         rd_type = "SLS";
       }
       SLS(x, y_param * y, y_param * dphi, &RSP_param);

@@ -54,8 +54,8 @@ struct ReedSheppPath {
 };
 
 struct RSPParam {
-  bool flag = false;
-  double t = 0.0;
+  bool flag = false;  //flag代表前进还是后退？
+  double t = 0.0;   //t,u,v代表每一段的长度？
   double u = 0.0;
   double v = 0.0;
 };

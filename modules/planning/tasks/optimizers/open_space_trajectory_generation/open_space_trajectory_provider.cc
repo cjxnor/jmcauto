@@ -281,7 +281,7 @@ Status OpenSpaceTrajectoryProvider::Process() { //上一个task是open space roi
     const auto& obstacles_A = open_space_info.obstacles_A();
     const auto& obstacles_b = open_space_info.obstacles_b();
     const auto& obstacles_vertices_vec =
-        open_space_info.obstacles_vertices_vec();
+        open_space_info.obstacles_vertices_vec();   //在OpenSpaceRoiDecider::LoadObstacleInVertices()中被赋值
     const auto& XYbounds = open_space_info.ROI_xy_boundary();
 
     // Check vehicle state
