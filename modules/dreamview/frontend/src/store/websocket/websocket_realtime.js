@@ -77,7 +77,6 @@ export default class RosWebSocketEndpoint {
                     break;
                 case "SimWorldUpdate":
                     this.checkMessage(message);
-/*暂时关闭弹窗
                     if (message.parkingStatus === "SUCCEED"
                     && message.parkingStatus !== this.preStatus) {
                         this.changeDrivingMode("COMPLETE_MANUAL");
@@ -91,7 +90,6 @@ export default class RosWebSocketEndpoint {
                         alert("MISSION FAILED");
                     }
                     this.preStatus = message.parkingStatus;
-*/
 
                    // console.log("the preStatus is: ");
                    // console.log(this.preStatus);
