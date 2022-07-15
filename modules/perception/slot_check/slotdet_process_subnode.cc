@@ -55,7 +55,7 @@ namespace jmc_auto
       return false;
       }
       AINFO << "Init shared data successfully, data: " << slot_share_data_->name();
-
+      OutFile.open("./roundview_timestamp.txt");
       // slot_share_data_ = dynamic_cast<SlotSharedData *>(
       // shared_data_manager_->GetSharedData("SlotSharedData"));
       // if (slot_share_data_ == nullptr) {
@@ -142,19 +142,46 @@ namespace jmc_auto
       MessageToMat(msg, &frame);
       clock_t startTime,endTime;
       // clock_t startTime,endTime,startTime1,endTime1,startTime2,endTime2,startTime3,endTime3,startTime4,endTime4,startTime5,endTime5,startTime6,endTime6;
-      
+      clock_t run_startTime,run_endTime,det_startTime,det_endTime;
+      //把环视时间戳存进txt
+      double roundview_timestamp = msg.header.stamp.toSec();
+      // std::ofstream OutFile;
+      OutFile<<std::setprecision(20)<<roundview_timestamp<<"\n";
+      if (count==0)
+      {
+        roundview_timestamp_judge =true;
+      }else{
+        double diff_time = roundview_timestamp-roundview_timestamp_last;
+        if (diff_time>0.5)
+        {
+          roundview_timestamp_judge = false;
+          ADEBUG<<"diff_time is "<<diff_time;
+        }else
+        {
+          roundview_timestamp_judge = true;
+        }
+      }
+      roundview_timestamp_last=roundview_timestamp;
+
       startTime=clock();
       //跳帧识别，每3帧跳2帧
-      if(frame.data && count%3==0)
+      // if(frame.data && count%3==0)
+      if(frame.data && count%3==0 && roundview_timestamp_judge)
       {
+
+        run_startTime=clock();
         avm_inst_->Run(frame,0,dst);
+
+        run_endTime=clock();
+        OutFile<<"run_time:"<<(double)(run_endTime-run_startTime)/CLOCKS_PER_SEC<<"\n";
 
         std::vector<jmc_auto::perception::tJmcPsinfo> psinfos;
 
-        // startTime1=clock();
+        det_startTime=clock();
         psdet_inst_->Detect(dst,0,psinfos);
         ADEBUG<<"psinfo size:"<<psinfos.size();//需要验证识别后的vector的y坐标是否和python一样由小增大
-        // endTime1=clock();
+        det_endTime=clock();
+        OutFile<<"det_time:"<<(double)(det_endTime-det_startTime)/CLOCKS_PER_SEC<<"\n";
         // ADEBUG<<"(Time1)The run time of Detect is "<<(double)(endTime1-startTime1)/CLOCKS_PER_SEC<<" s.";
 
         // std::vector<jmc_auto::perception::tslotPoint> slotPointInfos;
@@ -476,7 +503,8 @@ namespace jmc_auto
 
       }
 
-      //endTime=clock();
+      endTime=clock();
+      OutFile<<"all_time:"<<(double)(endTime-startTime)/CLOCKS_PER_SEC<<"\n";
       //ADEBUG<<"The run time is "<<(double)(endTime-startTime)/CLOCKS_PER_SEC<<" s.";
       PERF_BLOCK_END("OnAVMProcess End");
 

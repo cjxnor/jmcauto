@@ -283,3 +283,5 @@ DECLARE_double(safedistance_normal);
 DECLARE_double(safedistance_parking);
 
 DECLARE_bool(enable_parking_valid);
+
+DECLARE_bool(enable_csv_debug);

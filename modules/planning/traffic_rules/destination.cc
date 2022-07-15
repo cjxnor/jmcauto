@@ -89,10 +89,10 @@ bool Destination::CheckParkingSpotPreStop(
 //      (frame->local_view().pad_msg->parkingspace_info().point_right_down().x(),
 //                 frame->local_view().pad_msg->parkingspace_info().point_right_up().y());
 //      if(frame->local_view().pad_msg->appmode() != 2){
-        left_bottom_point.set_x(frame->local_view().pad_msg->parkingspace_info().point_left_up().x());
-        left_bottom_point.set_y(frame->local_view().pad_msg->parkingspace_info().point_left_up().y());
-        right_bottom_point.set_x(frame->local_view().pad_msg->parkingspace_info().point_right_up().x());
-        right_bottom_point.set_y(frame->local_view().pad_msg->parkingspace_info().point_right_up().y());
+        left_bottom_point.set_x(frame->local_view().pad_msg->parking_space_info().point_left_up().x());
+        left_bottom_point.set_y(frame->local_view().pad_msg->parking_space_info().point_left_up().y());
+        right_bottom_point.set_x(frame->local_view().pad_msg->parking_space_info().point_right_up().x());
+        right_bottom_point.set_y(frame->local_view().pad_msg->parking_space_info().point_right_up().y());
 //      }else{
 //        for(auto slot : frame->local_view().valid_slots->slotsum()){
 //          if(target_parking_spot_id_ == slot.id_v().id()){

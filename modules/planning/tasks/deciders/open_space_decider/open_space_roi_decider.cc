@@ -178,8 +178,8 @@ Status OpenSpaceRoiDecider::Process(Frame *frame) {
 void OpenSpaceRoiDecider::CheckParkingType(Frame *const frame, const std::array<common::math::Vec2d, 4> &vertices){
     LaneInfoConstPtr nearest_lane;
     common::PointENU point;
-    point.set_x(frame->local_view().pad_msg->parkingspace_info().point_left_up().x());
-    point.set_y(frame->local_view().pad_msg->parkingspace_info().point_left_up().y());
+    point.set_x(frame->local_view().pad_msg->parking_space_info().point_left_up().x());
+    point.set_y(frame->local_view().pad_msg->parking_space_info().point_left_up().y());
     double s = 0.0;
     double l = 0.0;
     int status = hdmap_->GetNearestLane(point, &nearest_lane, &s, &l);
@@ -222,8 +222,8 @@ void OpenSpaceRoiDecider::CheckNeedTruncate(Frame *const frame){
     summon_point.SelfRotate(-origin_heading);
 
     jmc_auto::common::PointENU start_point;
-    start_point.set_x(frame->local_view().pad_msg->parkingspace_info().point_left_up().x());
-    start_point.set_y(frame->local_view().pad_msg->parkingspace_info().point_left_up().y());
+    start_point.set_x(frame->local_view().pad_msg->parking_space_info().point_left_up().x());
+    start_point.set_y(frame->local_view().pad_msg->parking_space_info().point_left_up().y());
 
     double s = 0.0;
     double l = 0.0;
@@ -1825,10 +1825,10 @@ bool OpenSpaceRoiDecider::GetParkingSpot(Frame *const frame,
 //    }
       if(frame->local_view().pad_msg->appmode() == 4){
         common::PointENU summon_point;
-        summon_point.set_x((frame->local_view().pad_msg->parkingspace_info().point_left_up().x()
-                            + frame->local_view().pad_msg->parkingspace_info().point_right_up().x())/2);
-        summon_point.set_y((frame->local_view().pad_msg->parkingspace_info().point_left_up().y()
-                            + frame->local_view().pad_msg->parkingspace_info().point_right_up().y())/2);
+        summon_point.set_x((frame->local_view().pad_msg->parking_space_info().point_left_up().x()
+                            + frame->local_view().pad_msg->parking_space_info().point_right_up().x())/2);
+        summon_point.set_y((frame->local_view().pad_msg->parking_space_info().point_left_up().y()
+                            + frame->local_view().pad_msg->parking_space_info().point_right_up().y())/2);
         double summon_s = 0.0;
         double summon_l = 0.0;
         int statu = HDMapUtil::BaseMap().GetNearestLane(summon_point, &nearest_lane, &summon_s, &summon_l);
@@ -1968,14 +1968,14 @@ bool OpenSpaceRoiDecider::GetParkingSpot(Frame *const frame,
    Vec2d right_down;
    Vec2d right_top;
 //  if(frame->local_view().pad_msg->appmode() != 2){
-    left_top.set_x(frame->local_view().pad_msg->parkingspace_info().point_left_up().x());
-    left_top.set_y(frame->local_view().pad_msg->parkingspace_info().point_left_up().y());
-    left_down.set_x(frame->local_view().pad_msg->parkingspace_info().point_left_down().x());
-    left_down.set_y(frame->local_view().pad_msg->parkingspace_info().point_left_down().y());
-    right_down.set_x(frame->local_view().pad_msg->parkingspace_info().point_right_down().x());
-    right_down.set_y(frame->local_view().pad_msg->parkingspace_info().point_right_down().y());
-    right_top.set_x(frame->local_view().pad_msg->parkingspace_info().point_right_up().x());
-    right_top.set_y(frame->local_view().pad_msg->parkingspace_info().point_right_up().y());
+    left_top.set_x(frame->local_view().pad_msg->parking_space_info().point_left_up().x());
+    left_top.set_y(frame->local_view().pad_msg->parking_space_info().point_left_up().y());
+    left_down.set_x(frame->local_view().pad_msg->parking_space_info().point_left_down().x());
+    left_down.set_y(frame->local_view().pad_msg->parking_space_info().point_left_down().y());
+    right_down.set_x(frame->local_view().pad_msg->parking_space_info().point_right_down().x());
+    right_down.set_y(frame->local_view().pad_msg->parking_space_info().point_right_down().y());
+    right_top.set_x(frame->local_view().pad_msg->parking_space_info().point_right_up().x());
+    right_top.set_y(frame->local_view().pad_msg->parking_space_info().point_right_up().y());
     ADEBUG << "Slot_det_parking";
     ADEBUG << "target_parking_spot_id_:" << target_parking_spot_id_;
     ADEBUG << std::setprecision(10)<<"LEFT top X:" << left_top.x();

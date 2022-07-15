@@ -630,7 +630,9 @@ void LonController::ComputeLongitudinalErrors( const TrajectoryAnalyzer *traject
       ADEBUG << "前后挡位不相等，上一帧挡位：" << previous_gear;
       ADEBUG << "前后挡位不相等，当前挡位：" << chassis->gear_location();
       total_passed_distance_by_esp = 0;
-    }
+
+   // debug->set_heading(vehicle_state->heading());
+   }
   //利用esp四个轮速脉冲计算车辆行驶的距离
     double esp_wheelPulse_fl = chassis -> esp_wheelpulse_fl();
     double esp_wheelPulse_fr = chassis -> esp_wheelpulse_fr();

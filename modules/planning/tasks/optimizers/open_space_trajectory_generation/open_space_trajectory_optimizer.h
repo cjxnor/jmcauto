@@ -22,10 +22,12 @@
 
 #include <memory>
 #include <vector>
+#include <fstream>
 
 #include "Eigen/Eigen"
 #include "modules/common/configs/proto/vehicle_config.pb.h"
 #include "modules/common/math/vec2d.h"
+#include "modules/common/time/time.h"
 #include "modules/common/vehicle_state/proto/vehicle_state.pb.h"
 #include "modules/planning/common/trajectory/discretized_trajectory.h"
 #include "modules/planning/open_space/coarse_trajectory_generator/hybrid_a_star.h"
@@ -33,6 +35,7 @@
 #include "modules/planning/open_space/trajectory_smoother/dual_variable_warm_start_problem.h"
 #include "modules/planning/open_space/trajectory_smoother/iterative_anchoring_smoother.h"
 #include "modules/planning/proto/open_space_trajectory_provider_config.pb.h"
+#include "modules/planning/proto/planning_cmd.pb.h"
 
 namespace jmc_auto {
 namespace planning {
@@ -160,6 +163,8 @@ class OpenSpaceTrajectoryOptimizer {
       Eigen::MatrixXd* n_warm_up, Eigen::MatrixXd* dual_l_result_ds,
       Eigen::MatrixXd* dual_n_result_ds);
 
+  FILE* PrintCsvLogs(FILE* file, std::string name, const SimpleTrajectoryDebug *debug);
+  FILE* CloseCsvLogs(FILE* file);
  private:
   OpenSpaceTrajectoryOptimizerConfig config_;
 
@@ -178,6 +183,9 @@ class OpenSpaceTrajectoryOptimizer {
   std::vector<HybridAStartResult> partition_trajectories_;
 //  bool start_node_collision_ = false;
   bool is_destination_replan_ = false;
+
+  FILE *raw_trajectory_log_file_ = nullptr;
+  FILE *smoothed_trajectory_log_file_ = nullptr;
 };
 }  // namespace planning
 }  // namespace jmc_auto

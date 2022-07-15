@@ -293,6 +293,7 @@ Status LatController::ComputeControlCommand(
     chassis_ = chassis;
     trajectory_analyzer_ =
       std::move(TrajectoryAnalyzer(planning_published_trajectory));
+    trajectory_message_ = planning_published_trajectory ;
     SimpleLateralDebug *debug = cmd->mutable_debug()->mutable_simple_lat_debug();
     debug->Clear();
     int q_param_size = control_conf_->lat_controller_conf().matrix_q_size();
@@ -361,23 +362,39 @@ Status LatController::ComputeControlCommand(
 	{
 	  //-----一段式泊车参数选择----------//
 	  preview_window_ = 133 ;
-	  feedforward_coeff = 1.0 ;
-	  matrix_q_(0,0) =0.4 ;
+	  feedforward_coeff = 0.75 ;
+	  matrix_q_(0,0) =0.08 ;
 	  matrix_q_(1,1) = 0.0 ;
-	  matrix_q_(2,2) = 1.8128 ;
+	  matrix_q_(2,2) = 2.0 ;
 	  matrix_q_(3,3) = 0.0 ;
 	  AINFO << "VERTICAL && ONE PARKING TRAJECTORY";
 	}else
 	{
+          UpdateState(debug);
+          GetPathRemain(debug);
+          ADEBUG << "path remain : " << debug->path_remain();
+          
 	  //-----多段式泊车R档-------------//
 	  if(vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE)
        	  {
 	    feedforward_coeff = 1.0;
 	    preview_window_ = 350;
-	    for (int i = 0; i < q_param_size ; i++)
+            if(debug->path_remain() > 1)
+	    {
+		matrix_q_(0,0) = 1.0 ;
+                matrix_q_(1,1) = 0 ;
+                matrix_q_(2,2) = 0.5 ;
+                matrix_q_(3,3) = 0 ; 
+            }else
             {
-             	matrix_q_(i,i) = control_conf_->lat_controller_conf().reverse_matrix_q(i) ;
-            }
+		matrix_q_(0,0) = 0 ;
+                matrix_q_(1,1) = 0 ;
+                matrix_q_(2,2) = 2.8 ;
+                matrix_q_(3,3) = 0 ;	    }
+	//    for (int i = 0; i < q_param_size ; i++)
+        //    {
+        //     	matrix_q_(i,i) = control_conf_->lat_controller_conf().reverse_matrix_q(i) ;
+        //    }
       	  }else
       	  {
             //垂直或斜列车位多段式泊车-D档下Q矩阵参数
@@ -404,11 +421,7 @@ Status LatController::ComputeControlCommand(
         //更新航向，倒车时要+pi
         UpdateDrivingOrientation();
         //更新X
-        double  x_start_time = Clock::NowInSeconds();
         UpdateState(debug);
-        double x_end_time = Clock::NowInSeconds();
-        ADEBUG << "x compute time " << (x_end_time - x_start_time) *1000 ;
-
         //更新A
         UpdateMatrix(debug);
         //A离散
@@ -459,7 +472,7 @@ Status LatController::ComputeControlCommand(
     {
       ADEBUG << "SUMMON MODE" ;
       //将轨迹点转化到质心
-//	preview_window_ = 60 ;
+  	preview_window_ = 100 ;
 //        trajectory_analyzer_.TrajectoryTransformToCOM(lr_);
         //Q矩阵
           //读取参数
@@ -480,9 +493,9 @@ Status LatController::ComputeControlCommand(
           matrix_a_coeff_(0,2) = 0.0 ;
           cf_ = control_conf_->lat_controller_conf().cf();
           cr_ = control_conf_->lat_controller_conf().cr();
-          matrix_q_(0,0) = 1.0 ;
+          matrix_q_(0,0) = 0.4 ;
           matrix_q_(1,1) = 0.0 ;
-	  matrix_q_(2,2) = 2.0 ;
+	  matrix_q_(2,2) = 1.0 ;
 	  matrix_q_(3,3) = 0.0 ;
           ADEBUG << "Q(0,0) " << matrix_q_(0, 0) ;
         }
@@ -610,7 +623,6 @@ Status LatController::ComputeControlCommand(
     debug->set_steering_angle_lateral_rate_contribution(steer_angle_lateral_rate_contribution);
     debug->set_steering_angle_heading_contribution(steer_angle_heading_contribution);
     debug->set_steering_angle_heading_rate_contribution(steer_angle_heading_rate_contribution);
-    debug->set_heading(vehicle_state->heading());
     debug->set_steering_angle_feedforward(steering_angle_feedforward);
     debug->set_steering_angle_feedback(steering_angle_feedback);
     debug->set_steering_position(chassis->steering_percentage());
@@ -784,6 +796,7 @@ void LatController::ComputeLateralErrors(
     debug->set_vehicle_y(y);
     debug->set_heading(theta);
     debug->set_match_curvature(match_nearest_point.path_point().kappa());
+    debug->set_current_station(match_nearest_point.path_point().s());
     /*********************************/
 
     ADEBUG << "target point " << target_point.ShortDebugString() ;
@@ -864,9 +877,7 @@ void LatController::UpdateDrivingOrientation() {
 
 void LatController::ComputeSteeringAngle(double & steering_angle_)
 {
-  // steering_angle = feedback + feedforward ;
    //限制在方向盘最大转角内
- //  steering_angle = common::math::Clamp(steering_angle,-steering_max_degree_,steering_max_degree_);
    ADEBUG << "origin steering_angle" << steering_angle_ ;
    //数字滤波
 //   steering_angle_ = digital_filter_.Filter(steering_angle);
@@ -954,8 +965,19 @@ void LatController::ComputeLateralErrorsUsePretime(const double x,const double y
     debug->set_heading_error_rate(debug->heading_rate() - debug->ref_heading_rate());
 
     return ;
-
 }
+
+ void LatController::GetPathRemain(SimpleLateralDebug *debug) {
+    int stop_index = trajectory_message_->trajectory_point_size() - 1; //---------------轨迹最后一个点下标;
+    debug->set_path_remain(std::fabs( trajectory_message_->trajectory_point(stop_index).path_point().s() - debug->current_station()));
+    ADEBUG << "stop index " << stop_index ;
+    ADEBUG << "trajectory point size" << trajectory_message_->trajectory_point_size() ;
+    ADEBUG << "last trajectory point station " << trajectory_message_->trajectory_point(stop_index).path_point().s() ;
+    ADEBUG << "current station " << debug->current_station() ;
+    ADEBUG << "path remain " << debug->path_remain() ;
+    return ;
+  }
+
 
 }  // namespace control
 }  // namespace jmc_auto

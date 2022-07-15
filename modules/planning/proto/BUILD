@@ -627,6 +627,7 @@ proto_library(
     srcs = ["pad_msg.proto"],
     deps = [
         "//modules/common/proto:header_proto_lib",
+        "//modules/common/proto:common_proto_lib",
     ],
 )
 
@@ -634,5 +635,17 @@ cc_proto_library(
     name = "pad_msg_proto",
     deps = [
         ":pad_msg_proto_lib",
+    ],
+)
+
+proto_library(
+    name = "planning_cmd_proto_lib",
+    srcs = ["planning_cmd.proto"],
+)
+
+cc_proto_library(
+    name = "planning_cmd_proto",
+    deps = [
+        ":planning_cmd_proto_lib",
     ],
 )
