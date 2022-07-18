@@ -369,15 +369,6 @@ Status LatController::ComputeControlCommand(
 	  matrix_q_(3,3) = 0.0 ;
 	}
 	
-      //  UpdateState(debug);
-      //  GetPathRemain(debug);
-      //  if(debug->path_remain()>1)
-      //  {
-      //          feedforward_coeff = 1.0 ;
-      //  }else
-      //  {
-      //          feedforward_coeff = 0 ;
-      //  }
         /*******end***********************************/
       }else
       {
