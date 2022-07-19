@@ -124,7 +124,7 @@ bool IterativeAnchoringSmoother::Smooth(
   }
 
   // Adjust heading to ensure heading continuity
-  AdjustStartEndHeading(xWS, &interpolated_warm_start_point2ds);
+  //AdjustStartEndHeading(xWS, &interpolated_warm_start_point2ds);
 
   // Reset path profile by discrete point heading and curvature estimation
   DiscretizedPath interpolated_warm_start_path;
