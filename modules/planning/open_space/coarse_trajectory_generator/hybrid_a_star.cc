@@ -384,7 +384,7 @@ bool HybridAStar::GenerateSpeedAcceleration(HybridAStartResult* result) {
 
 //在该函数调用前，result只赋值了x, y, phi
 //求动态信息的第一种方式：QP优化，与参考线平滑是一个道理。
-bool HybridAStar::GenerateSCurveSpeedAcceleration(HybridAStartResult* result) { //result是分段后的每一段
+bool HybridAStar::GenerateSCurveSpeedAcceleration(HybridAStartResult* result) { //result是分段后的每一段，计算v,a,steer
   // sanity check   合理性检验
   CHECK_NOTNULL(result);
   if (result->x.size() < 2 || result->y.size() < 2 || result->phi.size() < 2) {

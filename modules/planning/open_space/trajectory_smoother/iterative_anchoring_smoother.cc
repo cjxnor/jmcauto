@@ -54,7 +54,7 @@ IterativeAnchoringSmoother::IterativeAnchoringSmoother(
 }
 
 bool IterativeAnchoringSmoother::Smooth(  //在open_space_trajectory_optimizer.cc/GenerateDecoupledTraj()中被调用
-    const Eigen::MatrixXd& xWS, const double init_a, const double init_v,
+    const Eigen::MatrixXd& xWS, const double init_a, const double init_v,   //xWS包含x,y,phi,v
     const std::vector<std::vector<Vec2d>>& obstacles_vertices_vec,
     DiscretizedTrajectory* discretized_trajectory) {
   if (xWS.cols() < 2) {
@@ -136,16 +136,16 @@ bool IterativeAnchoringSmoother::Smooth(  //在open_space_trajectory_optimizer.c
 
   // Generate feasible bounds for each path point
   std::vector<double> bounds;
-  if (!GenerateInitialBounds(interpolated_warm_start_path, &bounds)) {
+  if (!GenerateInitialBounds(interpolated_warm_start_path, &bounds)) {  //interpolated_warm_start_path包含x,y,heading,s,kappa,dkappa等信息
     AERROR << "Generate initial bounds failed, path point to close to obstacle";
     return false;
   }
 
   // Check initial path collision avoidance, if it fails, smoother assumption
-  // fails. Try reanchoring
+  // fails. Try reanchoring，检测interpolated_warm_start_path是否与边界发生碰撞，有碰撞返回false，无碰撞返回true
   input_colliding_point_index_.clear();
-  if (!CheckCollisionAvoidance(interpolated_warm_start_path,
-                               &input_colliding_point_index_)) {
+  if (!CheckCollisionAvoidance(interpolated_warm_start_path,  //interpolated_warm_start_path包含x,y,heading,s,kappa,dkappa等信息
+                               &input_colliding_point_index_)) {  //std::vector<size_t> input_colliding_point_index_;
     AERROR << "Interpolated input path points colliding with obstacle";
     // if (!ReAnchoring(colliding_point_index, &interpolated_warm_start_path)) {
     //   AERROR << "Fail to reanchor colliding input path points";
@@ -157,7 +157,7 @@ bool IterativeAnchoringSmoother::Smooth(  //在open_space_trajectory_optimizer.c
 
   // Smooth path to have smoothed x, y, phi, kappa and s
   DiscretizedPath smoothed_path_points;
-  if (!SmoothPath(interpolated_warm_start_path, bounds,
+  if (!SmoothPath(interpolated_warm_start_path, bounds, //interpolated_warm_start_path包含x,y,heading,s,kappa,dkappa等信息
                   &smoothed_path_points)) {
     return false;
   }
@@ -207,6 +207,7 @@ bool IterativeAnchoringSmoother::Smooth(  //在open_space_trajectory_optimizer.c
   return true;
 }
 
+//将调整前后的x,y坐标打印出来后，发现调整量在厘米级别
 void IterativeAnchoringSmoother::AdjustStartEndHeading(   //作用？
     const Eigen::MatrixXd& xWS,
     std::vector<std::pair<double, double>>* const point2d) {
@@ -396,7 +397,7 @@ bool IterativeAnchoringSmoother::GenerateInitialBounds(
           .vehicle_shortest_dimension();  //vehicle_shortest_dimension: 1.04
   const double kEpislon = 1e-8;
 
-  if (!estimate_bound) {
+  if (!estimate_bound) {  //estimate_bound : false
     std::vector<double> default_bounds(path_points.size(), default_bound);
     *initial_bounds = std::move(default_bounds);
     return true;
@@ -425,9 +426,9 @@ bool IterativeAnchoringSmoother::SmoothPath(
   std::vector<std::pair<double, double>> raw_point2d;
   std::vector<double> flexible_bounds;
   for (const auto& path_point : raw_path_points) {
-    raw_point2d.emplace_back(path_point.x(), path_point.y());
+    raw_point2d.emplace_back(path_point.x(), path_point.y()); //只提取path_point中的x,y
   }
-  flexible_bounds = bounds;
+  flexible_bounds = bounds; //bounds在本文件中的GenerateInitialBounds()设置
 
   FemPosDeviationSmoother fem_pos_smoother(
       planner_open_space_config_.iterative_anchoring_smoother_config()
@@ -437,7 +438,7 @@ bool IterativeAnchoringSmoother::SmoothPath(
   const size_t max_iteration_num = 50;
 
   bool is_collision_free = false;
-  std::vector<size_t> colliding_point_index;
+  std::vector<size_t> colliding_point_index;  //应该是表示有碰撞的点的index
   std::vector<std::pair<double, double>> smoothed_point2d;
   size_t counter = 0;
 
@@ -477,14 +478,14 @@ bool IterativeAnchoringSmoother::SmoothPath(
     is_collision_free =
         CheckCollisionAvoidance(*smoothed_path_points, &colliding_point_index);
 
-    ADEBUG << "loop iteration number is " << counter;
+    ADEBUG << "loop iteration number is " << counter;   //根据日志打印看出，一般counter=0
     ++counter;
   }
   return true;
 }
 
 bool IterativeAnchoringSmoother::CheckCollisionAvoidance(
-    const DiscretizedPath& path_points,
+    const DiscretizedPath& path_points, //path_points包含x,y,heading,s,kappa,dkappa等信息
     std::vector<size_t>* colliding_point_index) {
   CHECK_NOTNULL(colliding_point_index);
 
@@ -506,7 +507,7 @@ bool IterativeAnchoringSmoother::CheckCollisionAvoidance(
     const double heading = gear_
                                ? path_points[i].theta()
                                : NormalizeAngle(path_points[i].theta() + M_PI);
-    Box2d ego_box(
+    Box2d ego_box(  //对每一个path_point建立一个Box
         {path_points[i].x() + center_shift_distance_ * std::cos(heading),
          path_points[i].y() + center_shift_distance_ * std::sin(heading)},
         heading, ego_length_, ego_width_);
@@ -535,11 +536,11 @@ bool IterativeAnchoringSmoother::CheckCollisionAvoidance(
 }
 
 void IterativeAnchoringSmoother::AdjustPathBounds(
-    const std::vector<size_t>& colliding_point_index,
+    const std::vector<size_t>& colliding_point_index, //colliding_point_index应该是表示有碰撞点的index
     std::vector<double>* bounds) {
   CHECK_NOTNULL(bounds);
 
-  const double collision_decrease_ratio =
+  const double collision_decrease_ratio =   //0.0
       planner_open_space_config_.iterative_anchoring_smoother_config()
           .collision_decrease_ratio();
 
@@ -553,7 +554,7 @@ void IterativeAnchoringSmoother::AdjustPathBounds(
   bounds->at(1) = 0.0;
   bounds->at(bounds->size() - 1) = 0.0;
   bounds->at(bounds->size() - 2) = 0.0;
-  if (enforce_initial_kappa_) {
+  if (enforce_initial_kappa_) {   //正常情况应该是true
     bounds->at(2) = 0.0;
   }
 }
