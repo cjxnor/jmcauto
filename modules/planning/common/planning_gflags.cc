@@ -567,3 +567,6 @@ DEFINE_double(safedistance_parking, 0.2,
 DEFINE_bool(enable_parking_valid, true, "check parking vaild");
 
 DEFINE_bool(enable_csv_debug, false, "print csv debug file.");
+
+DEFINE_double(vertical_type_change_end_node_distance, 1.5,
+              "vertical slot type change the end node y axis.");

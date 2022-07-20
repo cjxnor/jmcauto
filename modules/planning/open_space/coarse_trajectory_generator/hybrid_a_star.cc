@@ -298,6 +298,33 @@ bool HybridAStar::GetResult(HybridAStartResult* result) {
   std::reverse(hybrid_a_x.begin(), hybrid_a_x.end());
   std::reverse(hybrid_a_y.begin(), hybrid_a_y.end());
   std::reverse(hybrid_a_phi.begin(), hybrid_a_phi.end());
+
+  //cjx New add 移动end node后补全轨迹
+  if(need_change_end_node_){
+    ADEBUG << "change end node trajectory stitching..";
+    //TODO 
+    double last_x = hybrid_a_x.back();
+    double last_y = hybrid_a_y.back();
+    double last_phi = hybrid_a_phi.back();
+    double traveled_distance = step_size_;
+    size_t traj_nums = FLAGS_vertical_type_change_end_node_distance / step_size_;
+    for(size_t i = 0; i < traj_nums; ++i){
+      const double next_x = last_x + traveled_distance * std::cos(last_phi);
+      const double next_y = last_y + traveled_distance * std::sin(last_phi);
+      hybrid_a_x.push_back(next_x);
+      hybrid_a_y.push_back(next_y);
+      hybrid_a_phi.push_back(last_phi);
+
+      last_x = next_x;
+      last_y = next_y;
+    }
+    double remain_distance = FLAGS_vertical_type_change_end_node_distance - traveled_distance * traj_nums;
+    hybrid_a_x.push_back(last_x + remain_distance * std::cos(last_phi));
+    hybrid_a_y.push_back(last_y + remain_distance * std::sin(last_phi));
+    hybrid_a_phi.push_back(last_phi);
+    ADEBUG << "change end node last point x= " << hybrid_a_x.back() << " y= " << hybrid_a_y.back() << " phi= " << hybrid_a_phi.back();
+  }
+
   (*result).x = hybrid_a_x;
   (*result).y = hybrid_a_y;
   (*result).phi = hybrid_a_phi;
@@ -718,9 +745,24 @@ bool HybridAStar::Plan(
   // load nodes and obstacles
   start_node_.reset(
       new Node3d({sx}, {sy}, {sphi}, XYbounds_, planner_open_space_config_));
-  end_node_.reset(
-      new Node3d({ex}, {ey}, {ephi}, XYbounds_, planner_open_space_config_));
-  
+
+  //cjx New add 垂直车位移动end node的y坐标
+  if(need_change_end_node_){
+    if(ephi > 0){
+      end_node_.reset(
+          new Node3d({ex}, {ey + FLAGS_vertical_type_change_end_node_distance}, {ephi}, XYbounds_, planner_open_space_config_));
+      ADEBUG << "change end node after: ex= " << ex << " ey= " << ey << " + " << FLAGS_vertical_type_change_end_node_distance << " = " << ey + FLAGS_vertical_type_change_end_node_distance << " ephi= " << ephi;
+    }else{
+      end_node_.reset(
+          new Node3d({ex}, {ey - 1.5}, {ephi}, XYbounds_, planner_open_space_config_));
+      ADEBUG << "change end node after: ex= " << ex << " ey= " << ey << " - " << FLAGS_vertical_type_change_end_node_distance << " = " << ey - FLAGS_vertical_type_change_end_node_distance << " ephi= " << ephi;
+    }
+  }else{
+    end_node_.reset(
+        new Node3d({ex}, {ey}, {ephi}, XYbounds_, planner_open_space_config_));
+    ADEBUG << "change end node no: ex= " << ex << " ey= " << ey << " ephi= " << ephi;
+  }
+
 //  start_node_collision_ = false;
   if (!ValidityCheck(start_node_)) {
 //    start_node_collision_ = true;

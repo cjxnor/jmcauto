@@ -305,6 +305,13 @@ Status OpenSpaceTrajectoryProvider::Process() {
 
     // Generate Trajectory;
     double time_latency;
+    //cjx New add
+    if(frame_->local_view().pad_msg->appmode() == planning::PARKING){
+        open_space_trajectory_optimizer_->set_vertical_parking_type(frame_->parking_type() == planning::Parking_Type::VERTICAL);
+    }else{
+        open_space_trajectory_optimizer_->set_vertical_parking_type(false);
+    }
+
     Status status = open_space_trajectory_optimizer_->Plan(
         stitching_trajectory, end_pose, XYbounds, rotate_angle,
         translate_origin, obstacles_edges_num, obstacles_A, obstacles_b,
