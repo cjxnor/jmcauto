@@ -309,8 +309,8 @@ bool HybridAStar::GetResult(HybridAStartResult* result) {
     double traveled_distance = step_size_;
     size_t traj_nums = FLAGS_vertical_type_change_end_node_distance / step_size_;
     for(size_t i = 0; i < traj_nums; ++i){
-      const double next_x = last_x + traveled_distance * std::cos(last_phi);
-      const double next_y = last_y + traveled_distance * std::sin(last_phi);
+      const double next_x = last_x - traveled_distance * std::cos(last_phi);
+      const double next_y = last_y - traveled_distance * std::sin(last_phi);
       hybrid_a_x.push_back(next_x);
       hybrid_a_y.push_back(next_y);
       hybrid_a_phi.push_back(last_phi);
@@ -319,8 +319,8 @@ bool HybridAStar::GetResult(HybridAStartResult* result) {
       last_y = next_y;
     }
     double remain_distance = FLAGS_vertical_type_change_end_node_distance - traveled_distance * traj_nums;
-    hybrid_a_x.push_back(last_x + remain_distance * std::cos(last_phi));
-    hybrid_a_y.push_back(last_y + remain_distance * std::sin(last_phi));
+    hybrid_a_x.push_back(last_x - remain_distance * std::cos(last_phi));
+    hybrid_a_y.push_back(last_y - remain_distance * std::sin(last_phi));
     hybrid_a_phi.push_back(last_phi);
     ADEBUG << "change end node last point x= " << hybrid_a_x.back() << " y= " << hybrid_a_y.back() << " phi= " << hybrid_a_phi.back();
   }
