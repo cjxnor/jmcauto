@@ -50,7 +50,7 @@ void LocalizationBase::PublishPoseBroadcastTF(
   AINFO << "localization tf2_msg transXYZ:" <<tf2_msg.transform.translation.x << " " <<tf2_msg.transform.translation.y
                                              << " " <<tf2_msg.transform.translation.z <<"\n";
   AINFO << "localization tf2_msg rotationXYZW:" << tf2_msg.transform.rotation.x << " " << tf2_msg.transform.rotation.y
-                                              << " " << tf2_msg.transform.rotation.z <<" "<< tf2_msg.transform.rotation.w <<"\n";                                 
+                                              << " " << tf2_msg.transform.rotation.z <<" "<< tf2_msg.transform.rotation.w <<"\n";
 
 
   //导远设备发送 frame_id: "world"  child_frame_id: "novatel"
@@ -68,7 +68,7 @@ void LocalizationBase::PublishPoseBroadcastTF(
   tf1_msg.transform.rotation.y = localization.pose().orientation().qy();
   tf1_msg.transform.rotation.z = localization.pose().orientation().qz();
   tf1_msg.transform.rotation.w = localization.pose().orientation().qw();
-   
+
 
   tf2_broadcaster_->sendTransform(tf1_msg);
   //tf2_broadcaster_->sendTransform(tf2_msg);
