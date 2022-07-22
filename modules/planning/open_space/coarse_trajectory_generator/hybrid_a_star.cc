@@ -754,7 +754,7 @@ bool HybridAStar::Plan(
       ADEBUG << "change end node after: ex= " << ex << " ey= " << ey << " + " << FLAGS_vertical_type_change_end_node_distance << " = " << ey + FLAGS_vertical_type_change_end_node_distance << " ephi= " << ephi;
     }else{
       end_node_.reset(
-          new Node3d({ex}, {ey - 1.5}, {ephi}, XYbounds_, planner_open_space_config_));
+          new Node3d({ex}, {ey - FLAGS_vertical_type_change_end_node_distance}, {ephi}, XYbounds_, planner_open_space_config_));
       ADEBUG << "change end node after: ex= " << ex << " ey= " << ey << " - " << FLAGS_vertical_type_change_end_node_distance << " = " << ey - FLAGS_vertical_type_change_end_node_distance << " ephi= " << ephi;
     }
   }else{

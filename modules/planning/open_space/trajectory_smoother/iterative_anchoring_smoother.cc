@@ -153,6 +153,18 @@ bool IterativeAnchoringSmoother::Smooth(
     // }
   }
 
+  //cjx Newadd enfore rear straight
+  enforce_rear_straight_count_ = 0;
+  auto last_point_phi = interpolated_warm_start_path.back().theta();
+  for(auto it = interpolated_warm_start_path.rbegin(); it != interpolated_warm_start_path.rend(); ++it){
+    if(std::fabs(it->theta() - last_point_phi) < 1e-4){
+      ++enforce_rear_straight_count_;
+    }else{
+      break;
+    }
+  }
+  ADEBUG << "change end node : enforce rear straight count : " << enforce_rear_straight_count_;
+
   const auto path_smooth_start_timestamp = std::chrono::system_clock::now();
 
   // Smooth path to have smoothed x, y, phi, kappa and s
@@ -555,6 +567,14 @@ void IterativeAnchoringSmoother::AdjustPathBounds(
   bounds->at(bounds->size() - 2) = 0.0;
   if (enforce_initial_kappa_) {
     bounds->at(2) = 0.0;
+  }
+
+  //cjx Newadd enforce rear straight
+  if(enforce_rear_straight_count_ > 10){
+    for(size_t i = 1; i < enforce_rear_straight_count_ * 0.8; ++i){
+      bounds->at(bounds->size() - i) = 0.0;
+    }
+    enforce_rear_straight_count_ = 0;
   }
 }
 

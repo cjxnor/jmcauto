@@ -89,7 +89,7 @@ namespace jmc_auto
     // void SlotCheckProcessSubnode::OnPad(const jmc_auto::control::PadMessage &pad_msg){
     //   if(pad_msg.has_point() && (pad_msg.appmode() == jmc_auto::control::PARKING || pad_msg.appmode() == jmc_auto::control::PARKING_NOID)){
     void SlotCheckProcessSubnode::OnPad(const jmc_auto::planning::PadMessage &pad_msg){
-      if(pad_msg.has_point() && (pad_msg.appmode() == jmc_auto::planning::PARKING || pad_msg.appmode() == jmc_auto::planning::PARKING_NOID)){
+      if(pad_msg.has_point() && (pad_msg.appmode() == jmc_auto::planning::PARKING || pad_msg.appmode() == jmc_auto::planning::PARKING_NOID||pad_msg.appmode() == jmc_auto::planning::PARKING_TO_PARKING)){
         slots_.clear();
         unvalid_slots_.clear();
 
@@ -445,7 +445,7 @@ namespace jmc_auto
 			{
 				if(unvalid_slots_.size() > 15)
 				{
-					unvalid_slots_.erase(unvalid_slots_.begin());
+					unvalid_slots_.erase(unvalid_slots_.end());
 				}
         ADEBUG << "the unvalidunvalid_slots_ id : " << slot_to_check.id_v().id();
         ADEBUG << "unvalid_slots_.size(): " << unvalid_slots_.size();
@@ -488,7 +488,7 @@ namespace jmc_auto
 
           if(slots_.size() >= 10)
           {
-            slots_.erase(slots_.begin());
+            slots_.erase(slots_.end());
           }
           slots_.emplace(slot_to_check.id_v().id(), slot);
           slots_to_check_.erase(slot_to_check.id_v().id());
@@ -516,7 +516,7 @@ namespace jmc_auto
             {//将ID加入到无效车位unvalid_slots_中
               if(unvalid_slots_.size() > 15)
               {
-                unvalid_slots_.erase(unvalid_slots_.begin());
+                unvalid_slots_.erase(unvalid_slots_.end());
               }
               ADEBUG << "the not map slot is unvalid , id : " << slot_to_check.id_v().id();
               ADEBUG << "unvalid_slots_.size(): " << unvalid_slots_.size();
@@ -555,7 +555,7 @@ namespace jmc_auto
           slot.set_slottype(ValidMapSlot::VSLOT);
           if(slots_.size() >= 10)
           {
-            slots_.erase(slots_.begin());
+            slots_.erase(slots_.end());
           }
           slots_.emplace(slot_to_check.id_v().id(), slot);
           ADEBUG<<"Perception add slots_(det):"<<slot_to_check.id_v().id();
@@ -814,7 +814,7 @@ namespace jmc_auto
             if(a>0.0001 && b>0.0001 && c>0.0001 && d>0.0001)// 满足则说明该障碍物在该库位里
             {
               if(unvalid_slots_.size() >=15){
-                unvalid_slots_.erase(unvalid_slots_.begin());
+                unvalid_slots_.erase(unvalid_slots_.end());
               }
               ADEBUG << "Map-perception obstacle search unvalid parking id:" << parking->id().id();
               unvalid_slots_.push_back(parking->id().id());
@@ -953,7 +953,7 @@ namespace jmc_auto
           // if((slots_.find(parking->id().id()) == slots_.end()) && 
           //    (std::find(unvalid_slots_.begin(), unvalid_slots_.end(), parking->id().id()) == unvalid_slots_.end())){
           if(slots_.size() >= 10){
-            slots_.erase(slots_.begin());
+            slots_.erase(slots_.end());
           }
           slots_.emplace(parking->id().id(), slot);
           if(iter!=slots_to_check_.end())//用的是感知的坐标
@@ -1135,13 +1135,17 @@ namespace jmc_auto
     void SlotCheckProcessSubnode::PublishValidSlot(void)
     {
       MulvalidSlot mulvalidslot;
-      ADEBUG << "public q1.size  " << slots_.size();
+      ADEBUG << "public slots_.size  " << slots_.size();
 
       // for (size_t i = 0; i < slots_.size(); i++)
       // {
       //   auto *a = mulvalidslot.add_slotsum();
       //   a->CopyFrom(slots_[i].second);
       // }
+
+      for(auto& slot : slots_){
+        ADEBUG<<slot.first;
+      }
 
       for(auto& slot : slots_){
         auto *a = mulvalidslot.add_slotsum();
