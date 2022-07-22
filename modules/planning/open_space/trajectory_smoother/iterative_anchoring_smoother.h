@@ -111,6 +111,8 @@ class IterativeAnchoringSmoother {
   bool gear_ = false;
 
   PlannerOpenSpaceConfig planner_open_space_config_;
+  
+  size_t enforce_rear_straight_count_ = 0;
 };
 }  // namespace planning
 }  // namespace jmc_auto
