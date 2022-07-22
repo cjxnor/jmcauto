@@ -70,7 +70,7 @@ namespace jmc_auto
     // void MapSlotCheckProcessSubnode::OnPad(const jmc_auto::control::PadMessage &pad_msg){
     //   if(pad_msg.has_point() && (pad_msg.appmode() == jmc_auto::control::PARKING || pad_msg.appmode() == jmc_auto::control::PARKING_NOID)){
     void MapSlotCheckProcessSubnode::OnPad(const jmc_auto::planning::PadMessage &pad_msg){
-      if(pad_msg.has_point() && (pad_msg.appmode() == jmc_auto::planning::PARKING || pad_msg.appmode() == jmc_auto::planning::PARKING_NOID)){
+      if(pad_msg.has_point() && (pad_msg.appmode() == jmc_auto::planning::PARKING || pad_msg.appmode() == jmc_auto::planning::PARKING_NOID ||pad_msg.appmode() == jmc_auto::planning::PARKING_TO_PARKING)){
 
         slots_.clear();
         unvalid_slots_.clear();
@@ -479,7 +479,7 @@ namespace jmc_auto
             jmc_auto::common::math::Box2d search_box = jmc_auto::common::math::Box2d::CreateAABox(search_box_corner, search_box_opposite_corner);
             if(search_box.IsPointIn(center_point)){
               if(unvalid_slots_.size() > 10){
-                unvalid_slots_.erase(unvalid_slots_.begin());
+                unvalid_slots_.erase(unvalid_slots_.end());
               }
               ADEBUG << "TTE obstacle search unvalid parking id:" << parking->id().id();
               unvalid_slots_.push_back(parking->id().id());
@@ -557,7 +557,7 @@ namespace jmc_auto
           // if((slots_.find(parking->id().id()) == slots_.end()) && 
           //    (std::find(unvalid_slots_.begin(), unvalid_slots_.end(), parking->id().id()) == unvalid_slots_.end())){
             if(slots_.size() > 10){
-              slots_.erase(slots_.begin());
+              slots_.erase(slots_.end());
             }
             slots_.emplace(parking->id().id(), slot);
 //          }
@@ -594,13 +594,18 @@ namespace jmc_auto
     void MapSlotCheckProcessSubnode::PublishValidSlot(void)
     {
       MulvalidSlot mulvalidslot;
-      ADEBUG << "public q1.size  " << slots_.size();
+      ADEBUG << "public slots_.size  " << slots_.size();
 
       // for (size_t i = 0; i < slots_.size(); i++)
       // {
       //   auto *a = mulvalidslot.add_slotsum();
       //   a->CopyFrom(slots_[i].second);
       // }
+
+      for(auto& slot : slots_){
+        ADEBUG<<slot.first;
+      }
+
 
       for(auto& slot : slots_){
         auto *a = mulvalidslot.add_slotsum();
