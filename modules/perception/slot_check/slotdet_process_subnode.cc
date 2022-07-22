@@ -55,7 +55,7 @@ namespace jmc_auto
       return false;
       }
       AINFO << "Init shared data successfully, data: " << slot_share_data_->name();
-      OutFile.open("./roundview_timestamp.txt");
+      OutFile.open("/data/csv/roundview_timestamp.txt");
       // slot_share_data_ = dynamic_cast<SlotSharedData *>(
       // shared_data_manager_->GetSharedData("SlotSharedData"));
       // if (slot_share_data_ == nullptr) {
@@ -109,7 +109,7 @@ namespace jmc_auto
     }
 
     void SlotDetProcessSubnode::OnPad(const jmc_auto::planning::PadMessage &pad_msg){
-      if(pad_msg.has_point() && (pad_msg.appmode() == jmc_auto::planning::PARKING || pad_msg.appmode() == jmc_auto::planning::PARKING_NOID)){
+      if(pad_msg.has_point() && (pad_msg.appmode() == jmc_auto::planning::PARKING || pad_msg.appmode() == jmc_auto::planning::PARKING_NOID ||pad_msg.appmode() == jmc_auto::planning::PARKING_TO_PARKING)){
         slotPointInfos.clear();
         ADEBUG<<"slotPointInfos clean";
         }
