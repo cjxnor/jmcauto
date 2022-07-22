@@ -275,8 +275,10 @@ bool Destination::CheckParkingValid(Frame *const frame, ReferenceLineInfo* const
 //  int count = 0;
   for(auto slot : frame->local_view().valid_slots->slotsum()){
       //count++;
+      ADEBUG << "check parking : id : " << slot.id_v().id();
       if(target_parking_spot_id_ == slot.id_v().id()){
         if(target_parking_spot_id_ != frame->local_view().valid_slots->slotsum(0).id_v().id()){
+          ADEBUG << "check parking : near id : " << frame->local_view().valid_slots->slotsum(0).id_v().id();
           const auto& reference_line = reference_line_info->reference_line();
           common::SLPoint target_sl;
           common::SLPoint near_sl;
