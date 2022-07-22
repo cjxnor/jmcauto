@@ -339,21 +339,36 @@ Status LatController::ComputeControlCommand(
       if(planning_published_trajectory->decision().main_decision().parking().parking_type()== planning::Parking_Type::HORIZONTAL)  //水平车位参数
       {
 	/********水平车位参数配置*********************/
+
+        UpdateState(debug);
+        GetPathRemain(debug);
+        if(debug->path_remain()>1)
+        {
+                preview_window_ = 200 ;
+        }else
+        {
+                preview_window_ = 10 ;
+        }
+
 	if(vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE)
 	{
-	  preview_window_ = 180 ;  //-------------------水平车位预瞄
+        //  preview_window_ = 180 ;  //-------------------水平车位预瞄
           for (int i = 0; i < q_param_size ; i++)
           {
-             matrix_q_(i,i) = control_conf_->lat_controller_conf().reverse_matrix_q(i) ;
+		matrix_q_(0,0) = 0.2 ;
+		matrix_q_(1,1) = 0 ;
+		matrix_q_(2,2) = 1.0 ; 
+		matrix_q_(3,3) = 0 ;
           }
 	}else
 	{
 	  preview_window_ = 10 ;
-	  matrix_q_(0,0) = 0.5 ;
+	  matrix_q_(0,0) = 0 ;
 	  matrix_q_(1,1) = 0.0 ;
 	  matrix_q_(2,2) = 2.5 ;
 	  matrix_q_(3,3) = 0.0 ;
 	}
+	
         /*******end***********************************/
       }else
       {
@@ -379,18 +394,22 @@ Status LatController::ComputeControlCommand(
        	  {
 	    feedforward_coeff = 1.0;
 	    preview_window_ = 350;
-            if(debug->path_remain() > 1)
+            if(debug->path_remain() > 1.5)
 	    {
 		matrix_q_(0,0) = 1.0 ;
                 matrix_q_(1,1) = 0 ;
                 matrix_q_(2,2) = 0.5 ;
                 matrix_q_(3,3) = 0 ; 
+                ADEBUG << "parking coeff 1";
             }else
             {
+                feedforward_coeff = 0 ;
 		matrix_q_(0,0) = 0 ;
                 matrix_q_(1,1) = 0 ;
                 matrix_q_(2,2) = 2.8 ;
-                matrix_q_(3,3) = 0 ;	    }
+                matrix_q_(3,3) = 0 ;
+                ADEBUG << "parking coeff 2" ;	  
+             }
 	//    for (int i = 0; i < q_param_size ; i++)
         //    {
         //     	matrix_q_(i,i) = control_conf_->lat_controller_conf().reverse_matrix_q(i) ;

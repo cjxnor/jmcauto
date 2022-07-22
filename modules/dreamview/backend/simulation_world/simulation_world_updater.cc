@@ -82,31 +82,31 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
         }
       });
 
-  map_ws_->RegisterMessageHandler(
-      "RetrieveRelativeMapData",
-      [this](const Json &json, WebSocketHandler::Connection *conn) {
-        std::string to_send;
-        {
-          boost::shared_lock<boost::shared_mutex> reader_lock(mutex_);
-          to_send = relative_map_string_;
-        }
-        map_ws_->SendBinaryData(conn, to_send, true);
-      });
+//  map_ws_->RegisterMessageHandler(
+//      "RetrieveRelativeMapData",
+//      [this](const Json &json, WebSocketHandler::Connection *conn) {
+//        std::string to_send;
+//        {
+//          boost::shared_lock<boost::shared_mutex> reader_lock(mutex_);
+//          to_send = relative_map_string_;
+//        }
+//        map_ws_->SendBinaryData(conn, to_send, true);
+//      });
 
-  websocket_->RegisterMessageHandler(
-      "Binary",
-      [this](const std::string &data, WebSocketHandler::Connection *conn) {
-        // Navigation info in binary format
-        jmc_auto::relative_map::NavigationInfo navigation_info;
-        if (navigation_info.ParseFromString(data)) {
-          AdapterManager::FillNavigationHeader(FLAGS_dreamview_module_name,
-                                               &navigation_info);
-          AdapterManager::PublishNavigation(navigation_info);
-        } else {
-          AERROR << "Failed to parse navigation info from string. String size: "
-                 << data.size();
-        }
-      });
+//  websocket_->RegisterMessageHandler(
+//      "Binary",
+//      [this](const std::string &data, WebSocketHandler::Connection *conn) {
+//        // Navigation info in binary format
+//        jmc_auto::relative_map::NavigationInfo navigation_info;
+//        if (navigation_info.ParseFromString(data)) {
+//          AdapterManager::FillNavigationHeader(FLAGS_dreamview_module_name,
+//                                               &navigation_info);
+//          AdapterManager::PublishNavigation(navigation_info);
+//        } else {
+//          AERROR << "Failed to parse navigation info from string. String size: "
+//                 << data.size();
+//        }
+//      });
 
   websocket_->RegisterMessageHandler(
       "RetrieveMapElementIdsByRadius",
@@ -164,7 +164,7 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
       "SendSummonRequest",
       [this](const Json &json, WebSocketHandler::Connection *conn) {
         auto start = json["start"];
-        auto end = json["end"];        
+        auto end = json["end"];
         planning::PadMessage pad;
         jmc_auto::common::PointENU point;
         std::string id = "";
@@ -201,7 +201,7 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
       "SendParkingRequest",
       [this](const Json &json, WebSocketHandler::Connection *conn) {
         auto start = json["start"];
-        auto end = json["end"];        
+        auto end = json["end"];
         planning::PadMessage pad;
         jmc_auto::common::PointENU point;
         std::string id = "";
@@ -259,7 +259,7 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
           pad.set_appmode(AppMode::PARKING_NOID);
         }
 
-            
+
             pad.mutable_point() -> mutable_start() -> set_x(start["x"]);
             pad.mutable_point() -> mutable_start() -> set_y(start["y"]);
             if(pad.appmode() == AppMode::PARKING_TO_PARKING){
@@ -283,7 +283,7 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
             //如果点在车位内，将ID和坐标位置传给pad消息；点不在车位内，不作处理。
             AINFO << "send parking Pad Msg:" << pad.DebugString();
             AdapterManager::FillPlanningPadHeader("HMI", &pad);
-            AdapterManager::PublishPlanningPad(pad);        
+            AdapterManager::PublishPlanningPad(pad);
         return;
       });
 
@@ -293,9 +293,9 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
       [this](const Json &json, WebSocketHandler::Connection *conn) {
         AINFO << "i am in app_parking";
         auto start = json["start"];
-        auto end = json["end"]; 
+        auto end = json["end"];
         auto parking_id = json["parking_id"];
-        std::vector<jmc_auto::common::PointENU> points;      
+        std::vector<jmc_auto::common::PointENU> points;
         planning::PadMessage pad;
         AINFO << "the parking_id is: " << parking_id;
         if(map_service_ -> getParkingspaceBy_id(parking_id, points)){
@@ -365,7 +365,7 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
       "SendParking_NOIDRequest",
       [this](const Json &json, WebSocketHandler::Connection *conn) {
         auto start = json["start"];
-        auto end = json["end"];         
+        auto end = json["end"];
         planning::PadMessage pad;
         pad.set_appmode(AppMode::PARKING_NOID);
         pad.mutable_point() -> mutable_start() -> set_x(start["x"]);
@@ -378,7 +378,7 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
         AdapterManager::PublishPlanningPad(pad);
         AINFO << "send Parking_NOID Pad Msg:" << pad.DebugString();
         return;
-      });    
+      });
 
   websocket_->RegisterMessageHandler(
       "RequestSimulationWorld",
@@ -469,8 +469,8 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
         DumpMessage(AdapterManager::GetControlCommand(), "Control");
         DumpMessage(AdapterManager::GetPerceptionObstacles(), "Perception");
         DumpMessage(AdapterManager::GetTrafficLightDetection(), "TrafficLight");
-        DumpMessage(AdapterManager::GetRelativeMap(), "RelativeMap");
-        DumpMessage(AdapterManager::GetNavigation(), "Navigation");
+        //DumpMessage(AdapterManager::GetRelativeMap(), "RelativeMap");
+        //DumpMessage(AdapterManager::GetNavigation(), "Navigation");
         DumpMessage(AdapterManager::GetContiRadar(), "ContiRadar");
         DumpMessage(AdapterManager::GetMobileye(), "Mobileye");
       });
@@ -596,8 +596,8 @@ void SimulationWorldUpdater::OnTimer(const ros::TimerEvent &event) {
     sim_world_service_.GetWireFormatString(
         FLAGS_sim_map_radius, &simulation_world_,
         &simulation_world_with_planning_data_);
-    sim_world_service_.GetRelativeMap().SerializeToString(
-        &relative_map_string_);
+    //sim_world_service_.GetRelativeMap().SerializeToString(
+    //    &relative_map_string_);
   }
 }
 
