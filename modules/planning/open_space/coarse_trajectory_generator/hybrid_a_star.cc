@@ -301,13 +301,12 @@ bool HybridAStar::GetResult(HybridAStartResult* result) {
 
   //cjx New add 移动end node后补全轨迹
   if(need_change_end_node_){
-    ADEBUG << "change end node trajectory stitching..";
-    //TODO 
     double last_x = hybrid_a_x.back();
     double last_y = hybrid_a_y.back();
     double last_phi = hybrid_a_phi.back();
     double traveled_distance = step_size_;
     size_t traj_nums = FLAGS_vertical_type_change_end_node_distance / step_size_;
+    ADEBUG << std::setprecision(9) << "change end node trajectory stitching.. x:" << last_x << " y:" << last_y << " phi:" << last_phi << " num:" << traj_nums;
     for(size_t i = 0; i < traj_nums; ++i){
       const double next_x = last_x - traveled_distance * std::cos(last_phi);
       const double next_y = last_y - traveled_distance * std::sin(last_phi);

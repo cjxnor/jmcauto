@@ -445,7 +445,14 @@ namespace jmc_auto
 			{
 				if(unvalid_slots_.size() > 15)
 				{
-					unvalid_slots_.erase(unvalid_slots_.end());
+          // auto unvalid_slots_end = unvalid_slots_.end();
+          // unvalid_slots_end--;
+          // std::string delete_unvalid_slots_id;
+          // for (auto iter = unvalid_slots_.begin();iter!=unvalid_slots_.end();++iter){
+          //   delete_unvalid_slots_id = iter->first;
+          // }
+
+					unvalid_slots_.erase(unvalid_slots_.begin());
 				}
         ADEBUG << "the unvalidunvalid_slots_ id : " << slot_to_check.id_v().id();
         ADEBUG << "unvalid_slots_.size(): " << unvalid_slots_.size();
@@ -488,7 +495,11 @@ namespace jmc_auto
 
           if(slots_.size() >= 10)
           {
-            slots_.erase(slots_.end());
+            std::string delete_slots_id;
+            for (auto iter = slots_.begin();iter!=slots_.end();++iter){
+              delete_slots_id = iter->first;
+            }
+            slots_.erase(delete_slots_id);
           }
           slots_.emplace(slot_to_check.id_v().id(), slot);
           slots_to_check_.erase(slot_to_check.id_v().id());
@@ -516,7 +527,14 @@ namespace jmc_auto
             {//将ID加入到无效车位unvalid_slots_中
               if(unvalid_slots_.size() > 15)
               {
-                unvalid_slots_.erase(unvalid_slots_.end());
+                // auto unvalid_slots_end = unvalid_slots_.end();
+                // unvalid_slots_end--;
+                // std::string delete_unvalid_slots_id;
+                // for (auto iter = unvalid_slots_.begin();iter!=unvalid_slots_.end();++iter){
+                //   delete_unvalid_slots_id = iter->first;
+                // }
+
+                unvalid_slots_.erase(unvalid_slots_.begin());
               }
               ADEBUG << "the not map slot is unvalid , id : " << slot_to_check.id_v().id();
               ADEBUG << "unvalid_slots_.size(): " << unvalid_slots_.size();
@@ -555,7 +573,14 @@ namespace jmc_auto
           slot.set_slottype(ValidMapSlot::VSLOT);
           if(slots_.size() >= 10)
           {
-            slots_.erase(slots_.end());
+            // auto slots_end = slots_.end();
+            // slots_end--;
+            std::string delete_slots_id;
+            for (auto iter = slots_.begin();iter!=slots_.end();++iter){
+              delete_slots_id = iter->first;
+            }
+
+            slots_.erase(delete_slots_id);
           }
           slots_.emplace(slot_to_check.id_v().id(), slot);
           ADEBUG<<"Perception add slots_(det):"<<slot_to_check.id_v().id();
@@ -814,7 +839,13 @@ namespace jmc_auto
             if(a>0.0001 && b>0.0001 && c>0.0001 && d>0.0001)// 满足则说明该障碍物在该库位里
             {
               if(unvalid_slots_.size() >=15){
-                unvalid_slots_.erase(unvalid_slots_.end());
+                // auto unvalid_slots_end = unvalid_slots_.end();
+                // unvalid_slots_end--;
+                // std::string delete_unvalid_slots_id;
+                // for (auto iter = unvalid_slots_.begin();iter!=unvalid_slots_.end();++iter){
+                //   delete_unvalid_slots_id = iter->first;
+                // }
+                unvalid_slots_.erase(unvalid_slots_.begin());
               }
               ADEBUG << "Map-perception obstacle search unvalid parking id:" << parking->id().id();
               unvalid_slots_.push_back(parking->id().id());
@@ -953,7 +984,13 @@ namespace jmc_auto
           // if((slots_.find(parking->id().id()) == slots_.end()) && 
           //    (std::find(unvalid_slots_.begin(), unvalid_slots_.end(), parking->id().id()) == unvalid_slots_.end())){
           if(slots_.size() >= 10){
-            slots_.erase(slots_.end());
+            // auto slots_end = slots_.end();
+            // slots_end--;
+            std::string delete_slots_id;
+            for (auto iter = slots_.begin();iter!=slots_.end();++iter){
+              delete_slots_id = iter->first;
+            }
+            slots_.erase(delete_slots_id);
           }
           slots_.emplace(parking->id().id(), slot);
           if(iter!=slots_to_check_.end())//用的是感知的坐标
