@@ -419,9 +419,6 @@ bool OpenSpaceTrajectoryProvider::IsVehicleNearDestination(   //根据距离偏�
     const std::vector<double>& end_pose, double rotate_angle,   //end_pose是相对坐标？（好像是），end_pose的角度隐含了左泊出还是右泊出信息
     const Vec2d& translate_origin, std::vector<double>* end_pose_to_world) {
   CHECK_EQ(end_pose.size(), 4);
-<<<<<<< HEAD
-  Vec2d end_pose_to_world_frame = Vec2d(end_pose[0], end_pose[1]);  //四个值依次是：x, y, heading and speed
-=======
   if(frame_->local_view().pad_msg->appmode() == planning::SUMMON_INPARKING)
   {
     auto summon_x = frame_->local_view().pad_msg->point().end().x();
@@ -491,8 +488,7 @@ bool OpenSpaceTrajectoryProvider::IsVehicleNearDestination(   //根据距离偏�
     }
   }
 
-  Vec2d end_pose_to_world_frame = Vec2d(end_pose[0], end_pose[1]);
->>>>>>> jchen_shortSummon
+  Vec2d end_pose_to_world_frame = Vec2d(end_pose[0], end_pose[1]);  //四个值依次是：x, y, heading and speed
 
   //把end pose从相对坐标转换到大地坐标系下
   end_pose_to_world_frame.SelfRotate(rotate_angle); //open_space_info.origin_heading()

@@ -1800,7 +1800,7 @@ bool OpenSpaceRoiDecider::GetParkAndGoBoundary(
 }
 
 bool OpenSpaceRoiDecider::GetParkingSpot(Frame *const frame,
-                                         std::array<Vec2d, 4> *vertices,  //获取车位的顶点坐标，及可行驶的Path
+                                         std::array<Vec2d, 4> *vertices,  //获取车位的顶点坐标，并构建可行驶的Path
                                          Path *nearby_path) {
   if (frame == nullptr) {
     AERROR << "Invalid frame, fail to GetParkingSpotFromMap from frame. ";
@@ -1825,7 +1825,7 @@ bool OpenSpaceRoiDecider::GetParkingSpot(Frame *const frame,
       previous_open_space_info.target_parking_spot_id() ==
           frame->open_space_info().target_parking_spot_id()) {
     nearest_lane = previous_open_space_info.target_parking_lane();
-  } else {
+  } else {  //获取车辆最近的lane
 //    int status = HDMapUtil::BaseMap().GetNearestLaneWithHeading(
 //        point, 10.0, vehicle_state_.heading(), M_PI / 1.5, &nearest_lane,
 //        &vehicle_lane_s, &vehicle_lane_l);
@@ -1896,7 +1896,7 @@ bool OpenSpaceRoiDecider::GetParkingSpot(Frame *const frame,
                             pre_lane->accumulate_s().back());
         if(pre_lane->lane().turn() == 1){ //NO_TURN = 1;LEFT_TURN = 2;RIGHT_TURN = 3;U_TURN = 4; 应该是不添加弯道的LaneSegment
           //segments_vector.push_back(pre_lanesegment);
-          if(pre_lane->lane().left_neighbor_reverse_lane_id().empty()){ //??
+          if(pre_lane->lane().left_neighbor_reverse_lane_id().empty()){ //前继车道不是弯道，且没有对向车道？
             auto pre_pre_lane_id = pre_lane->lane().predecessor_id(0);
             auto pre_pre_lane = hdmap_->GetLaneById(pre_pre_lane_id);
             LaneSegment pre_pre_lanesegment =
@@ -1905,12 +1905,12 @@ bool OpenSpaceRoiDecider::GetParkingSpot(Frame *const frame,
             segments_vector.push_back(pre_pre_lanesegment);
             //break;
           }
-          segments_vector.push_back(pre_lanesegment);
+          segments_vector.push_back(pre_lanesegment);   //前继车道不是弯道，则保存
 //          pre_nearest_lane = pre_lane;
 //          distance +=  pre_lane->accumulate_s().back();
           break;
         }else if(i == pre_lanes_num - 1){
-          segments_vector.push_back(pre_lanesegment);
+          segments_vector.push_back(pre_lanesegment);   //前继车道都是弯道，则保存最后一条
         }
       }
     }
@@ -1924,15 +1924,15 @@ bool OpenSpaceRoiDecider::GetParkingSpot(Frame *const frame,
 
   int next_lanes_num = nearest_lane->lane().successor_id_size();  //后继车道处理
   if (next_lanes_num != 0) {
-    for (int i = 0; i < next_lanes_num; ++i) {
+    for (int i = 0; i < next_lanes_num; ++i) {  //处理每一条后继车道
       auto next_lane_id = nearest_lane->lane().successor_id(i);
       segments_vector.push_back(nearest_lanesegment);       //保存nearest_lane的LaneSegment，获取到有效的后继车道就break了，所以不会多次添加
       auto next_lane = hdmap_->GetLaneById(next_lane_id);
       LaneSegment next_lanesegment =
           LaneSegment(next_lane, next_lane->accumulate_s().front(),
                       next_lane->accumulate_s().back());
-      segments_vector.push_back(next_lanesegment);
-      if(next_lane->total_length() < 18){
+      segments_vector.push_back(next_lanesegment);  //添加了第一条next lane
+      if(next_lane->total_length() < 18){   //next lane长度小于18，则再添加next next lane
         auto next_next_lane_id = next_lane->lane().successor_id(0);
         auto next_next_lane = hdmap_->GetLaneById(next_next_lane_id);
         LaneSegment next_next_lanesegment =
