@@ -302,12 +302,30 @@ bool HybridAStar::GetResult(HybridAStartResult* result) {
   //cjx New add 移动end node后补全轨迹
   if(need_change_end_node_){
     ADEBUG << "change end node trajectory stitching..";
-    //TODO 
     double last_x = hybrid_a_x.back();
     double last_y = hybrid_a_y.back();
+    Vec2d last_point(last_x, last_y);
+    Vec2d last_last_point(hybrid_a_x.at(hybrid_a_x.size() - 2), hybrid_a_y.at(hybrid_a_y.size() -2));
+    double last_point_dis = last_point.DistanceTo(last_last_point);
     double last_phi = hybrid_a_phi.back();
     double traveled_distance = step_size_;
-    size_t traj_nums = FLAGS_vertical_type_change_end_node_distance / step_size_;
+    
+    double remain_distance = FLAGS_vertical_type_change_end_node_distance;
+    if((traveled_distance > last_point_dis) && (last_point_dis > 1e-4)){
+      remain_distance = FLAGS_vertical_type_change_end_node_distance - last_point_dis;
+      double last_point_append_dis = traveled_distance - last_point_dis;
+      
+      const double next_x = last_x - last_point_append_dis * std::cos(last_phi);
+      const double next_y = last_y - last_point_append_dis * std::sin(last_phi);
+      hybrid_a_x.push_back(next_x);
+      hybrid_a_y.push_back(next_y);
+      hybrid_a_phi.push_back(last_phi);
+
+      last_x = next_x;
+      last_y = next_y;
+    }
+
+    size_t traj_nums = remain_distance / traveled_distance;
     for(size_t i = 0; i < traj_nums; ++i){
       const double next_x = last_x - traveled_distance * std::cos(last_phi);
       const double next_y = last_y - traveled_distance * std::sin(last_phi);
@@ -318,10 +336,13 @@ bool HybridAStar::GetResult(HybridAStartResult* result) {
       last_x = next_x;
       last_y = next_y;
     }
-    double remain_distance = FLAGS_vertical_type_change_end_node_distance - traveled_distance * traj_nums;
-    hybrid_a_x.push_back(last_x - remain_distance * std::cos(last_phi));
-    hybrid_a_y.push_back(last_y - remain_distance * std::sin(last_phi));
-    hybrid_a_phi.push_back(last_phi);
+    remain_distance -= traveled_distance * traj_nums;
+
+    if(remain_distance > 1e-4){
+      hybrid_a_x.push_back(last_x - remain_distance * std::cos(last_phi));
+      hybrid_a_y.push_back(last_y - remain_distance * std::sin(last_phi));
+      hybrid_a_phi.push_back(last_phi);
+    }
     ADEBUG << "change end node last point x= " << hybrid_a_x.back() << " y= " << hybrid_a_y.back() << " phi= " << hybrid_a_phi.back();
   }
 
