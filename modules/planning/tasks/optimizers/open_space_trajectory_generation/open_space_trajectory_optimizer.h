@@ -70,8 +70,8 @@ class OpenSpaceTrajectoryOptimizer {
   bool is_last(){return is_last_;}
   const std::pair<int, bool> current_partition();
   bool destination_replan() {return is_destination_replan_;}
-  bool vertical_parking_type() {return is_vertical_parking_type_;}
-  void set_vertical_parking_type(const bool flag) {is_vertical_parking_type_ = flag;}
+  bool need_change_end_node() {return need_change_end_node_;}
+  void set_need_change_end_node(const bool flag) {need_change_end_node_ = flag;}
 
   void RecordDebugInfo(
       const common::TrajectoryPoint& trajectory_stitching_point,
@@ -189,7 +189,7 @@ class OpenSpaceTrajectoryOptimizer {
   FILE *raw_trajectory_log_file_ = nullptr;
   FILE *smoothed_trajectory_log_file_ = nullptr;
 
-  bool is_vertical_parking_type_ = false;
+  bool need_change_end_node_ = false;
 };
 }  // namespace planning
 }  // namespace jmc_auto

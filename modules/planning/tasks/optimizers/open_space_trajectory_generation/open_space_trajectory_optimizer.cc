@@ -333,7 +333,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
   HybridAStartResult result;
 
   //cjx New add
-  if(!is_destination_replan_ && vertical_parking_type()){
+  if(!is_destination_replan_ && need_change_end_node()){
     warm_start_->SetNeedChangeEndNode(true);
   }else{
     warm_start_->SetNeedChangeEndNode(false);
