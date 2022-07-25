@@ -140,7 +140,7 @@ class SimulationWorldService {
 
   void GetMapElementIds(double radius, MapElementIds *ids) const;
 
-  const jmc_auto::hdmap::Map &GetRelativeMap() const;
+  //const jmc_auto::hdmap::Map &GetRelativeMap() const;
 
   nlohmann::json GetRoutePathAsJson() const;
 
@@ -275,7 +275,7 @@ class SimulationWorldService {
   bool to_clear_ = false;
 
   // Relative map used/retrieved in navigation mode
-  jmc_auto::hdmap::Map relative_map_;
+  //jmc_auto::hdmap::Map relative_map_;
 
   // Whether the sim_world is ready to push to frontend
   std::atomic<bool> ready_to_push_;

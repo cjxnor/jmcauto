@@ -479,7 +479,14 @@ namespace jmc_auto
             jmc_auto::common::math::Box2d search_box = jmc_auto::common::math::Box2d::CreateAABox(search_box_corner, search_box_opposite_corner);
             if(search_box.IsPointIn(center_point)){
               if(unvalid_slots_.size() > 10){
-                unvalid_slots_.erase(unvalid_slots_.end());
+                // auto unvalid_slots_end = unvalid_slots_.end();
+                // unvalid_slots_end--;
+              // std::string delete_unvalid_slots_id;
+              // for (auto iter = unvalid_slots_.begin();iter!=unvalid_slots_.end();++iter){
+              //   delete_unvalid_slots_id = iter->first;
+              // }
+
+                unvalid_slots_.erase(unvalid_slots_.begin());
               }
               ADEBUG << "TTE obstacle search unvalid parking id:" << parking->id().id();
               unvalid_slots_.push_back(parking->id().id());
@@ -557,7 +564,15 @@ namespace jmc_auto
           // if((slots_.find(parking->id().id()) == slots_.end()) && 
           //    (std::find(unvalid_slots_.begin(), unvalid_slots_.end(), parking->id().id()) == unvalid_slots_.end())){
             if(slots_.size() > 10){
-              slots_.erase(slots_.end());
+              // std::unordered_map<std::string, jmc_auto::perception::ValidMapSlot>::iterator slots_end = slots_.end();
+              // slots_end--;
+              // slots_.erase(slots_end);
+
+              std::string delete_slots_id;
+              for (auto iter = slots_.begin();iter!=slots_.end();++iter){
+                delete_slots_id = iter->first;
+              }
+              slots_.erase(delete_slots_id);
             }
             slots_.emplace(parking->id().id(), slot);
 //          }

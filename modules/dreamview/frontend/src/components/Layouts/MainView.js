@@ -9,12 +9,12 @@ import Scene from "components/Scene";
 import Loader from "components/common/Loader";
 import PlaybackControls from "components/PlaybackControls";
 
-const Navigation = Loadable({
-    loader: () => import("components/Navigation"),
-    loading() {
-      return <div>Loading...</div>;
-    }
-});
+//const Navigation = Loadable({
+//    loader: () => import("components/Navigation"),
+//    loading() {
+//      return <div>Loading...</div>;
+//    }
+//});
 
 
 class SensorCamera extends React.Component {
@@ -43,7 +43,7 @@ class SceneView extends React.Component {
                     ? <RouteEditingBar />
                     : <StatusBar meters={meters}
                                  trafficSignal={trafficSignal}
-                                 showNotification={!options.showTasks && !options.showRemote5G}
+                                 showNotification={!options.showTasks /*&& !options.showRemote5G*/}
                                  monitor={monitor} />}
                 {options.showVideo && <SensorCamera />}
                 {OFFLINE_PLAYBACK && <PlaybackControls />}

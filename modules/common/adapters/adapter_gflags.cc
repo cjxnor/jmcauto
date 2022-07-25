@@ -118,13 +118,13 @@ DEFINE_string(localization_sins_pva_topic, "/jmc_auto/localization/msf_sins_pva"
 DEFINE_string(localization_msf_status, "/jmc_auto/localization/msf_status",
               "msf localization status");
 DEFINE_string(relative_map_topic, "/jmc_auto/relative_map", "relative map");
-DEFINE_string(navigation_topic, "/jmc_auto/navigation", "navigation");
-DEFINE_string(voice_detection_request_topic,
-              "/jmc_auto/hmi/voice_detection_request",
-              "Voice detetection request topic name.");
-DEFINE_string(voice_detection_response_topic,
-              "/jmc_auto/hmi/voice_detection_response",
-              "Voice detetection response topic name.");
+//DEFINE_string(navigation_topic, "/jmc_auto/navigation", "navigation");
+//DEFINE_string(voice_detection_request_topic,
+//              "/jmc_auto/hmi/voice_detection_request",
+//              "Voice detetection request topic name.");
+//DEFINE_string(voice_detection_response_topic,
+//              "/jmc_auto/hmi/voice_detection_response",
+//              "Voice detetection response topic name.");
 // For pandora.
 DEFINE_string(pandora_pointcloud_topic,
               "/jmc_auto/sensor/pandora/hesai40/PointCloud2",
@@ -155,7 +155,7 @@ DEFINE_string(rtcm_data_topic, "/jmc_auto/sensor/gnss/rtcm_data",
               "gnss rtcm data topic name");
 DEFINE_string(remote_control_topic, "/jmc_auto/remote/remote_control", "REMOTE CONTROL topic name");
 
-DEFINE_string(localization_dy_topic, "/jmc_auto/localization_dy/pose", "localization_dy topic name");
+//DEFINE_string(localization_dy_topic, "/jmc_auto/localization_dy/pose", "localization_dy topic name");
 DEFINE_string(ros_imu_topic, "/jmc_auto/imu", "imu topic name");
 
 //for valid slot

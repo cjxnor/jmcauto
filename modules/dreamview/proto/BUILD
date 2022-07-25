@@ -58,20 +58,20 @@ proto_library(
     ],
 )
 
-cc_proto_library(
-    name = "voice_detection_proto",
-    deps = [
-        ":voice_detection_proto_lib",
-    ],
-)
-
-proto_library(
-    name = "voice_detection_proto_lib",
-    srcs = ["voice_detection.proto"],
-    deps = [
-        ":hmi_config_proto_lib",
-    ],
-)
+#cc_proto_library(
+#    name = "voice_detection_proto",
+#    deps = [
+#        ":voice_detection_proto_lib",
+#    ],
+#)
+#
+#proto_library(
+#    name = "voice_detection_proto_lib",
+#    srcs = ["voice_detection.proto"],
+#    deps = [
+#        ":hmi_config_proto_lib",
+#    ],
+#)
 
 
 cc_proto_library(

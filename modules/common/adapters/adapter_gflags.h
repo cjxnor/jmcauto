@@ -72,9 +72,9 @@ DECLARE_string(localization_lidar_topic);
 DECLARE_string(localization_sins_pva_topic);
 DECLARE_string(localization_msf_status);
 DECLARE_string(relative_map_topic);
-DECLARE_string(navigation_topic);
-DECLARE_string(voice_detection_request_topic);
-DECLARE_string(voice_detection_response_topic);
+//DECLARE_string(navigation_topic);
+//DECLARE_string(voice_detection_request_topic);
+//DECLARE_string(voice_detection_response_topic);
 // For pandora.
 DECLARE_string(pandora_pointcloud_topic);
 DECLARE_string(pandora_camera_front_color_topic);
@@ -93,7 +93,7 @@ DECLARE_string(guardian_topic);
 //for remotecontrol
 DECLARE_string(remote_control_topic);
 
-DECLARE_string(localization_dy_topic);
+//DECLARE_string(localization_dy_topic);
 DECLARE_string(tte_conti_radar_topic);
 DECLARE_string(ros_imu_topic);
 

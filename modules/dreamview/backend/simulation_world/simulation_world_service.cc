@@ -74,8 +74,8 @@ using jmc_auto::planning::StopReasonCode;
 using jmc_auto::planning_internal::PlanningData;
 using jmc_auto::prediction::PredictionObstacle;
 using jmc_auto::prediction::PredictionObstacles;
-using jmc_auto::relative_map::MapMsg;
-using jmc_auto::relative_map::NavigationInfo;
+//using jmc_auto::relative_map::MapMsg;
+//using jmc_auto::relative_map::NavigationInfo;
 using jmc_auto::routing::RoutingResponse;
 
 using Json = nlohmann::json;
@@ -98,7 +98,7 @@ std::string GetLogFileName() {
 void WriteHeaders(std::ofstream &file_stream) {
   file_stream << "timestamp_sec,"
               << "x,"
-              << "y" 
+              << "y"
               <<std::endl;
 
 }
@@ -285,7 +285,7 @@ SimulationWorldService::SimulationWorldService(const MapService *map_service,
 SimulationWorldService::~SimulationWorldService() { CloseLogFile(); }
 void SimulationWorldService::CloseLogFile()
 {
-  if (FLAGS_enable_csv_dvlog && dv_localization_log_file_.is_open()) 
+  if (FLAGS_enable_csv_dvlog && dv_localization_log_file_.is_open())
   {
     dv_localization_log_file_.close();
   }
@@ -336,10 +336,10 @@ void SimulationWorldService::Update() {
   UpdateWithLatestObserved("Planning", AdapterManager::GetPlanning());
   UpdateWithLatestObserved("ControlCommand",
                            AdapterManager::GetControlCommand());
-  UpdateWithLatestObserved("Navigation", AdapterManager::GetNavigation(),
-                           FLAGS_use_navigation_mode);
-  UpdateWithLatestObserved("RelativeMap", AdapterManager::GetRelativeMap(),
-                           FLAGS_use_navigation_mode);
+  //UpdateWithLatestObserved("Navigation", AdapterManager::GetNavigation(),
+  //                         FLAGS_use_navigation_mode);
+  //UpdateWithLatestObserved("RelativeMap", AdapterManager::GetRelativeMap(),
+  //                         FLAGS_use_navigation_mode);
 
   for (const auto &kv : obj_map_) {
     *world_.add_object() = kv.second;
@@ -408,9 +408,9 @@ void SimulationWorldService::PopulateMapInfo(double radius) {
   world_.set_map_radius(radius);
 }
 
-const Map &SimulationWorldService::GetRelativeMap() const {
-  return relative_map_;
-}
+//const Map &SimulationWorldService::GetRelativeMap() const {
+//  return relative_map_;
+//}
 
 template <>
 void SimulationWorldService::UpdateSimulationWorld(
@@ -454,9 +454,9 @@ void SimulationWorldService::UpdateSimulationWorld(
   // message header. It is done on both the SimulationWorld object
   // itself and its auto_driving_car() field.
   auto_driving_car->set_timestamp_sec(localization.header().timestamp_sec());
-  
+
   if (FLAGS_enable_csv_dvlog) {
-       dv_localization_log_file_ << localization.header().timestamp_sec() << "," << localization.pose().position().x() 
+       dv_localization_log_file_ << localization.header().timestamp_sec() << "," << localization.pose().position().x()
                             << "," << localization.pose().position().y() <<"\n";
             }
   ready_to_push_.store(true);
@@ -641,16 +641,17 @@ void SimulationWorldService::UpdatePlanningTrajectory(
     }
     AINFO << "the ParkingStatus is: " << world_.parking_status();
   }*/
-  
+
   if (trajectory.has_parking_status()) {
     world_.set_parking_status(ParkingStatus_Name(trajectory.parking_status()));
+    AINFO << "the ParkingStatus is: " << world_.parking_status();
   }
   else{
     world_.clear_parking_status();
   }
-  if (world_.parking_status() == "SUCCEED" 
+  if (world_.parking_status() == "SUCCEED"
   || world_.parking_status() == "FAILED"){
-    if (preStatus_num == 5){
+    if (preStatus_num == 4){
       hmi_worker_ -> ChangeToDrivingMode(Chassis::COMPLETE_MANUAL);
       AINFO << "backend to manual";
     }
@@ -661,7 +662,6 @@ void SimulationWorldService::UpdatePlanningTrajectory(
   }else {
     preStatus_num = 0;
   }
-  AINFO << "the ParkingStatus is: " << world_.parking_status();
 }
 
 
@@ -1096,34 +1096,34 @@ void SimulationWorldService::UpdateSimulationWorld(
   }
 }
 
-template <>
-void SimulationWorldService::UpdateSimulationWorld(
-    const NavigationInfo &navigation_info) {
-  world_.clear_navigation_path();
-  for (auto &navigation_path : navigation_info.navigation_path()) {
-    if (navigation_path.has_path()) {
-      DownsamplePath(navigation_path.path(), world_.add_navigation_path());
-    }
-  }
-}
+//template <>
+//void SimulationWorldService::UpdateSimulationWorld(
+//    const NavigationInfo &navigation_info) {
+//  world_.clear_navigation_path();
+//  for (auto &navigation_path : navigation_info.navigation_path()) {
+//    if (navigation_path.has_path()) {
+//      DownsamplePath(navigation_path.path(), world_.add_navigation_path());
+//    }
+//  }
+//}
 
-template <>
-void SimulationWorldService::UpdateSimulationWorld(const MapMsg &map_msg) {
-  if (map_msg.has_hdmap()) {
-    relative_map_.CopyFrom(map_msg.hdmap());
-    for (int i = 0; i < relative_map_.lane_size(); ++i) {
-      auto *lane = relative_map_.mutable_lane(i);
-      lane->clear_left_sample();
-      lane->clear_right_sample();
-      lane->clear_left_road_sample();
-      lane->clear_right_road_sample();
-
-      DownsampleCurve(lane->mutable_central_curve());
-      DownsampleCurve(lane->mutable_left_boundary()->mutable_curve());
-      DownsampleCurve(lane->mutable_right_boundary()->mutable_curve());
-    }
-  }
-}
+//template <>
+//void SimulationWorldService::UpdateSimulationWorld(const MapMsg &map_msg) {
+//  if (map_msg.has_hdmap()) {
+//    relative_map_.CopyFrom(map_msg.hdmap());
+//    for (int i = 0; i < relative_map_.lane_size(); ++i) {
+//      auto *lane = relative_map_.mutable_lane(i);
+//      lane->clear_left_sample();
+//      lane->clear_right_sample();
+//      lane->clear_left_road_sample();
+//      lane->clear_right_road_sample();
+//
+//      DownsampleCurve(lane->mutable_central_curve());
+//      DownsampleCurve(lane->mutable_left_boundary()->mutable_curve());
+//      DownsampleCurve(lane->mutable_right_boundary()->mutable_curve());
+//    }
+//  }
+//}
 
 }  // namespace dreamview
 }  // namespace jmc_auto

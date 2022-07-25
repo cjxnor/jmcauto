@@ -343,7 +343,7 @@ bool HybridAStar::GetResult(HybridAStartResult* result) {
       hybrid_a_y.push_back(last_y - remain_distance * std::sin(last_phi));
       hybrid_a_phi.push_back(last_phi);
     }
-    ADEBUG << "change end node last point x= " << hybrid_a_x.back() << " y= " << hybrid_a_y.back() << " phi= " << hybrid_a_phi.back();
+    ADEBUG << std::setprecision(9) << "change end node last point x= " << hybrid_a_x.back() << " y= " << hybrid_a_y.back() << " phi= " << hybrid_a_phi.back();
   }
 
   (*result).x = hybrid_a_x;

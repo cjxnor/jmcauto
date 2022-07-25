@@ -308,7 +308,7 @@ Status LonController::ComputeControlCommand(
 
     if(std::fabs(debug -> path_remain()) < 3)
     {
-      speed_cmd = 0.3;
+      speed_cmd = 0.5;
     }
 
     if ( std::fabs(debug -> path_remain()) < 0.6)
