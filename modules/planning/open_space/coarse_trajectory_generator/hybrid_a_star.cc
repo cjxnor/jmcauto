@@ -40,7 +40,7 @@ HybridAStar::HybridAStar(const PlannerOpenSpaceConfig& open_space_conf) {
   next_node_num_ =
       planner_open_space_config_.warm_start_config().next_node_num(); //next_node_num: 20
   max_steer_angle_ =
-      vehicle_param_.max_steer_angle() / vehicle_param_.steer_ratio();  //max_steer_angle: 8.2 / steer_ratio: 15.9 = 0.5157 弧度？最大车轮转角？
+      vehicle_param_.max_steer_angle() / vehicle_param_.steer_ratio() - 0.02;  //max_steer_angle: 8.2 / steer_ratio: 15.9 = 0.5157 弧度？最大车轮转角？
   step_size_ = planner_open_space_config_.warm_start_config().step_size();  //step_size: 0.25
   xy_grid_resolution_ =
       planner_open_space_config_.warm_start_config().xy_grid_resolution();  //xy_grid_resolution: 0.3
@@ -74,10 +74,30 @@ bool HybridAStar::AnalyticExpansion(std::shared_ptr<Node3d> current_node, const 
   }
 
   ADEBUG << "Reach the end configuration with Reed Sharp";
+  
+  //cjx 计算current_node到上边界的距离
+  /*Box2d bounding_box = Node3d::GetBoundingBox(vehicle_param_, current_node->GetX(), current_node->GetY(), current_node->GetPhi());
+  double min_dis0 = std::numeric_limits<double>::infinity();
+  double min_dis1 = std::numeric_limits<double>::infinity();
+  for(const auto& obstacle_linesegments : obstacles_linesegments_vec_){
+    for(const common::math::LineSegment2d& linesegment : obstacle_linesegments){
+      double dis0 = linesegment.DistanceTo(bounding_box.GetAllCorners().at(0));
+      double dis1 = linesegment.DistanceTo(bounding_box.GetAllCorners().at(1));
+
+      if(dis0 < min_dis0){
+        min_dis0 = dis0;
+      }
+      if(dis1 < min_dis1){
+        min_dis1 = dis1;
+      }
+    }
+  }*/
+  
   // load the whole RSP as nodes and add to the close set
   //将连接到目标点的一段ReedShepp曲线封装成node，放入Hybrid A*集合中
   final_node_ = LoadRSPinCS(reeds_shepp_to_check, current_node);
   ADEBUG << "pre_final node x:" << current_node->GetX() << " y:" << current_node->GetY() << " phi:" << current_node->GetPhi();
+  //ADEBUG << "min dis0 = " << min_dis0 << " min dis1 = " << min_dis1;
   return true;
 }
 
@@ -119,6 +139,10 @@ bool HybridAStar::ValidityCheck(std::shared_ptr<Node3d> node) {
     }
     Box2d bounding_box = Node3d::GetBoundingBox(
         vehicle_param_, traversed_x[i], traversed_y[i], traversed_phi[i]);
+    //ADEBUG << std::setprecision(9) << "ego collision: bounding_box point0 { " << bounding_box.GetAllCorners()[0].x() << "," << bounding_box.GetAllCorners()[0].y() << " }";
+    //ADEBUG << std::setprecision(9) << "ego collision: bounding_box point1 { " << bounding_box.GetAllCorners()[1].x() << "," << bounding_box.GetAllCorners()[1].y() << " }";
+    //ADEBUG << std::setprecision(9) << "ego collision: bounding_box point2 { " << bounding_box.GetAllCorners()[2].x() << "," << bounding_box.GetAllCorners()[2].y() << " }";
+    //ADEBUG << std::setprecision(9) << "ego collision: bounding_box point3 { " << bounding_box.GetAllCorners()[3].x() << "," << bounding_box.GetAllCorners()[3].y() << " }";
     for (const auto& obstacle_linesegments : obstacles_linesegments_vec_) {
       for (const common::math::LineSegment2d& linesegment :
            obstacle_linesegments) {
@@ -285,6 +309,54 @@ bool HybridAStar::GetResult(HybridAStartResult* result) {
   std::reverse(hybrid_a_x.begin(), hybrid_a_x.end());
   std::reverse(hybrid_a_y.begin(), hybrid_a_y.end());
   std::reverse(hybrid_a_phi.begin(), hybrid_a_phi.end());
+
+  //cjx New add 移动end node后补全轨迹
+  if(need_change_end_node_){
+    ADEBUG << "change end node trajectory stitching..";
+    double last_x = hybrid_a_x.back();
+    double last_y = hybrid_a_y.back();
+    Vec2d last_point(last_x, last_y);
+    Vec2d last_last_point(hybrid_a_x.at(hybrid_a_x.size() - 2), hybrid_a_y.at(hybrid_a_y.size() -2));
+    double last_point_dis = last_point.DistanceTo(last_last_point);
+    double last_phi = hybrid_a_phi.back();
+    double traveled_distance = step_size_;
+    
+    double remain_distance = FLAGS_vertical_type_change_end_node_distance;
+    if((traveled_distance > last_point_dis) && (last_point_dis > 1e-4)){
+      remain_distance = FLAGS_vertical_type_change_end_node_distance - last_point_dis;
+      double last_point_append_dis = traveled_distance - last_point_dis;
+      
+      const double next_x = last_x - last_point_append_dis * std::cos(last_phi);
+      const double next_y = last_y - last_point_append_dis * std::sin(last_phi);
+      hybrid_a_x.push_back(next_x);
+      hybrid_a_y.push_back(next_y);
+      hybrid_a_phi.push_back(last_phi);
+
+      last_x = next_x;
+      last_y = next_y;
+    }
+
+    size_t traj_nums = remain_distance / traveled_distance;
+    for(size_t i = 0; i < traj_nums; ++i){
+      const double next_x = last_x - traveled_distance * std::cos(last_phi);
+      const double next_y = last_y - traveled_distance * std::sin(last_phi);
+      hybrid_a_x.push_back(next_x);
+      hybrid_a_y.push_back(next_y);
+      hybrid_a_phi.push_back(last_phi);
+
+      last_x = next_x;
+      last_y = next_y;
+    }
+    remain_distance -= traveled_distance * traj_nums;
+
+    if(remain_distance > 1e-4){
+      hybrid_a_x.push_back(last_x - remain_distance * std::cos(last_phi));
+      hybrid_a_y.push_back(last_y - remain_distance * std::sin(last_phi));
+      hybrid_a_phi.push_back(last_phi);
+    }
+    ADEBUG << std::setprecision(9) << "change end node last point x= " << hybrid_a_x.back() << " y= " << hybrid_a_y.back() << " phi= " << hybrid_a_phi.back();
+  }
+
   (*result).x = hybrid_a_x;
   (*result).y = hybrid_a_y;
   (*result).phi = hybrid_a_phi;
@@ -716,9 +788,24 @@ bool HybridAStar::Plan(   //在open_space_trajectory_optimizer.cc/Plan()中被�
   // load nodes and obstacles  构造规划的起点和终点，并检查其有效性
   start_node_.reset(    //std::shared_ptr<Node3d> start_node_;
       new Node3d({sx}, {sy}, {sphi}, XYbounds_, planner_open_space_config_));//open_space_conf配置文件应该是planning/conf/planning_config.pb.txt
-  end_node_.reset(      //std::shared_ptr<Node3d> end_node_;
-      new Node3d({ex}, {ey}, {ephi}, XYbounds_, planner_open_space_config_));
-  
+
+  //cjx New add 垂直车位移动end node的y坐标
+  if(need_change_end_node_){
+    if(ephi > 0){
+      end_node_.reset(      //std::shared_ptr<Node3d> end_node_;
+          new Node3d({ex}, {ey + FLAGS_vertical_type_change_end_node_distance}, {ephi}, XYbounds_, planner_open_space_config_));
+      ADEBUG << "change end node after: ex= " << ex << " ey= " << ey << " + " << FLAGS_vertical_type_change_end_node_distance << " = " << ey + FLAGS_vertical_type_change_end_node_distance << " ephi= " << ephi;
+    }else{
+      end_node_.reset(
+          new Node3d({ex}, {ey - FLAGS_vertical_type_change_end_node_distance}, {ephi}, XYbounds_, planner_open_space_config_));
+      ADEBUG << "change end node after: ex= " << ex << " ey= " << ey << " - " << FLAGS_vertical_type_change_end_node_distance << " = " << ey - FLAGS_vertical_type_change_end_node_distance << " ephi= " << ephi;
+    }
+  }else{
+    end_node_.reset(
+        new Node3d({ex}, {ey}, {ephi}, XYbounds_, planner_open_space_config_));
+    ADEBUG << "change end node no: ex= " << ex << " ey= " << ey << " ephi= " << ephi;
+  }
+
 //  start_node_collision_ = false;
   if (!ValidityCheck(start_node_)) {
 //    start_node_collision_ = true;`

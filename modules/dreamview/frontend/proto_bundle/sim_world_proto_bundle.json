@@ -572,10 +572,6 @@
                 "parkingStatus": {
                   "type": "string",
                   "id": 26
-                },
-                "test": {
-                  "type": "double",
-                  "id": 27
                 }
               }
             },
@@ -799,6 +795,7 @@
                 "CONTROL_ERROR": 1000,
                 "CONTROL_INIT_ERROR": 1001,
                 "CONTROL_COMPUTE_ERROR": 1002,
+                "CONTROL_RECEIVE_MESSAGE_ERROR": 1003,
                 "CANBUS_ERROR": 2000,
                 "CAN_CLIENT_ERROR_BASE": 2100,
                 "CAN_CLIENT_ERROR_OPEN_DEVICE_FAILED": 2101,
@@ -976,6 +973,22 @@
                   "rule": "repeated",
                   "type": "Point3D",
                   "id": 1
+                }
+              }
+            },
+            "Size": {
+              "fields": {
+                "length": {
+                  "type": "double",
+                  "id": 1
+                },
+                "width": {
+                  "type": "double",
+                  "id": 2
+                },
+                "height": {
+                  "type": "double",
+                  "id": 3
                 }
               }
             },
@@ -2281,6 +2294,14 @@
                 "espVlcapaAvailable": {
                   "type": "int32",
                   "id": 87
+                },
+                "epsEpspamsts": {
+                  "type": "int32",
+                  "id": 89
+                },
+                "epsEpspaminh": {
+                  "type": "int32",
+                  "id": 90
                 },
                 "espEpbstatus": {
                   "type": "int32",
@@ -3602,17 +3623,47 @@
                 }
               }
             },
+            "Parking_Type": {
+              "values": {
+                "VERTICAL": 0,
+                "HORIZONTAL": 1,
+                "OBLIQUE": 2
+              }
+            },
             "MainParking": {
               "fields": {
                 "status": {
                   "type": "ParkingStatus",
                   "id": 1
+                },
+                "parkingType": {
+                  "type": "Parking_Type",
+                  "id": 2,
+                  "options": {
+                    "default": "VERTICAL"
+                  }
                 }
               },
               "nested": {
                 "ParkingStatus": {
                   "values": {
-                    "IN_PARKING": 1
+                    "IN_PARKING": 1,
+                    "ONE_PARKING": 2
+                  }
+                }
+              }
+            },
+            "MainSummon": {
+              "fields": {
+                "status": {
+                  "type": "SummonStatus",
+                  "id": 1
+                }
+              },
+              "nested": {
+                "SummonStatus": {
+                  "values": {
+                    "SUMMON": 1
                   }
                 }
               }
@@ -3627,7 +3678,8 @@
                     "changeLane",
                     "missionComplete",
                     "notReady",
-                    "parking"
+                    "parking",
+                    "summon"
                   ]
                 }
               },
@@ -3662,6 +3714,10 @@
                 "parking": {
                   "type": "MainParking",
                   "id": 8
+                },
+                "summon": {
+                  "type": "MainSummon",
+                  "id": 9
                 },
                 "targetLane": {
                   "rule": "repeated",
@@ -5626,6 +5682,52 @@
                 "RESUME_CRUISE": 5
               }
             },
+            "AppMode": {
+              "values": {
+                "NORMAL": 0,
+                "PARKING": 1,
+                "PARKING_NOID": 2,
+                "SUMMON": 3,
+                "SUMMON_INPARKING": 4,
+                "PARKING_TO_PARKING": 5
+              }
+            },
+            "SEPoint": {
+              "fields": {
+                "start": {
+                  "type": "jmc_auto.common.PointENU",
+                  "id": 1
+                },
+                "end": {
+                  "type": "jmc_auto.common.PointENU",
+                  "id": 2
+                }
+              }
+            },
+            "ParkingSpaceInfo": {
+              "fields": {
+                "id": {
+                  "type": "string",
+                  "id": 1
+                },
+                "pointLeftUp": {
+                  "type": "jmc_auto.common.PointENU",
+                  "id": 2
+                },
+                "pointLeftDown": {
+                  "type": "jmc_auto.common.PointENU",
+                  "id": 3
+                },
+                "pointRightDown": {
+                  "type": "jmc_auto.common.PointENU",
+                  "id": 4
+                },
+                "pointRightUp": {
+                  "type": "jmc_auto.common.PointENU",
+                  "id": 5
+                }
+              }
+            },
             "PadMessage": {
               "fields": {
                 "header": {
@@ -5635,6 +5737,22 @@
                 "action": {
                   "type": "DrivingAction",
                   "id": 2
+                },
+                "point": {
+                  "type": "SEPoint",
+                  "id": 3
+                },
+                "parkingSpaceInfo": {
+                  "type": "ParkingSpaceInfo",
+                  "id": 4
+                },
+                "appmode": {
+                  "type": "AppMode",
+                  "id": 5
+                },
+                "toParkingSpaceInfo": {
+                  "type": "ParkingSpaceInfo",
+                  "id": 6
                 }
               }
             },
@@ -6583,6 +6701,14 @@
                 }
               }
             },
+            "ParkingStatus": {
+              "values": {
+                "IS_ON": 0,
+                "SUCCEED": 1,
+                "FAILED": 2,
+                "NO_ACTIVATION": 3
+              }
+            },
             "LatencyStats": {
               "fields": {
                 "totalTimeMs": {
@@ -6764,14 +6890,38 @@
                     "SPEED_FALLBACK": 3,
                     "PATH_REUSED": 4
                   }
+                }
+              }
+            },
+            "SimpleTrajectoryDebug": {
+              "fields": {
+                "x": {
+                  "type": "double",
+                  "id": 1
                 },
-                "ParkingStatus": {
-                  "values": {
-                    "IS_ON": 0,
-                    "SUCCEED": 1,
-                    "FAILED": 2,
-                    "NO_ACTIVATION": 3
-                  }
+                "y": {
+                  "type": "double",
+                  "id": 2
+                },
+                "phi": {
+                  "type": "double",
+                  "id": 3
+                },
+                "v": {
+                  "type": "double",
+                  "id": 4
+                },
+                "a": {
+                  "type": "double",
+                  "id": 5
+                },
+                "steer": {
+                  "type": "double",
+                  "id": 6
+                },
+                "accumulatedS": {
+                  "type": "double",
+                  "id": 7
                 }
               }
             },
@@ -10350,6 +10500,26 @@
                 }
               }
             },
+            "Offset": {
+              "fields": {
+                "x": {
+                  "type": "double",
+                  "id": 1
+                },
+                "y": {
+                  "type": "double",
+                  "id": 2
+                },
+                "z": {
+                  "type": "double",
+                  "id": 3
+                },
+                "hdg": {
+                  "type": "double",
+                  "id": 4
+                }
+              }
+            },
             "Header": {
               "fields": {
                 "version": {
@@ -10399,6 +10569,10 @@
                 "vendor": {
                   "type": "bytes",
                   "id": 12
+                },
+                "offset": {
+                  "type": "Offset",
+                  "id": 21
                 }
               }
             },
@@ -10462,6 +10636,31 @@
                   "rule": "repeated",
                   "type": "ParkingSpace",
                   "id": 12
+                },
+                "pncJunction": {
+                  "rule": "repeated",
+                  "type": "PNCJunction",
+                  "id": 13
+                },
+                "markPoint": {
+                  "rule": "repeated",
+                  "type": "MarkPoint",
+                  "id": 21
+                },
+                "remark": {
+                  "rule": "repeated",
+                  "type": "Remark",
+                  "id": 22
+                },
+                "markPolygon": {
+                  "rule": "repeated",
+                  "type": "MarkPolygon",
+                  "id": 23
+                },
+                "markLine": {
+                  "rule": "repeated",
+                  "type": "MarkLine",
+                  "id": 24
                 }
               }
             },
@@ -10579,36 +10778,6 @@
                   "rule": "repeated",
                   "type": "Id",
                   "id": 3
-                },
-                "crosswalkId": {
-                  "rule": "repeated",
-                  "type": "Id",
-                  "id": 4
-                },
-                "numRoadSegments": {
-                  "type": "int32",
-                  "id": 5,
-                  "options": {
-                    "default": 4
-                  }
-                },
-                "laneId": {
-                  "rule": "repeated",
-                  "type": "Id",
-                  "id": 6
-                },
-                "type": {
-                  "type": "Type",
-                  "id": 7
-                }
-              },
-              "nested": {
-                "Type": {
-                  "values": {
-                    "UNKNOWN": 0,
-                    "IN_ROAD": 1,
-                    "CROSS_ROAD": 2
-                  }
                 }
               }
             },
@@ -10659,23 +10828,6 @@
                   "rule": "repeated",
                   "type": "LaneBoundaryType",
                   "id": 4
-                },
-                "type": {
-                  "type": "Type",
-                  "id": 5
-                }
-              },
-              "nested": {
-                "Type": {
-                  "values": {
-                    "UNKNOWN": 0,
-                    "DOTTED_YELLOW": 1,
-                    "DOTTED_WHITE": 2,
-                    "SOLID_YELLOW": 3,
-                    "SOLID_WHITE": 4,
-                    "DOUBLE_YELLOW": 5,
-                    "CURB": 6
-                  }
                 }
               }
             },
@@ -10692,6 +10844,13 @@
               }
             },
             "Lane": {
+              "oneofs": {
+                "subType": {
+                  "oneof": [
+                    "cityDrivingLaneType"
+                  ]
+                }
+              },
               "fields": {
                 "id": {
                   "type": "Id",
@@ -10716,6 +10875,10 @@
                 "speedLimit": {
                   "type": "double",
                   "id": 6
+                },
+                "emptySpeedLimit": {
+                  "type": "double",
+                  "id": 30
                 },
                 "overlapId": {
                   "rule": "repeated",
@@ -10788,62 +10951,43 @@
                   "type": "LaneSampleAssociation",
                   "id": 21
                 },
-                "width": {
-                  "type": "double",
-                  "id": 22
-                },
-                "stopSignId": {
-                  "rule": "repeated",
-                  "type": "Id",
-                  "id": 23
-                },
-                "crosswalkId": {
-                  "rule": "repeated",
-                  "type": "Id",
-                  "id": 24
-                },
-                "yieldSignId": {
-                  "rule": "repeated",
-                  "type": "Id",
-                  "id": 25
-                },
-                "clearAreaId": {
-                  "rule": "repeated",
-                  "type": "Id",
-                  "id": 26
-                },
-                "turnTypePlan": {
-                  "type": "LaneTurnTypePlan",
-                  "id": 27
-                },
-                "isBackup": {
-                  "type": "bool",
-                  "id": 28
-                },
-                "roadId": {
-                  "type": "Id",
-                  "id": 29
-                },
-                "centralCurvature": {
-                  "type": "double",
-                  "id": 30
-                },
                 "selfReverseLaneId": {
                   "rule": "repeated",
                   "type": "Id",
-                  "id": 31
+                  "id": 22
                 },
-                "multipleType": {
-                  "rule": "repeated",
-                  "type": "LaneType",
-                  "id": 32,
+                "definedType": {
+                  "type": "DefinedType",
+                  "id": 23
+                },
+                "slope": {
+                  "type": "double",
+                  "id": 24
+                },
+                "closeStatus": {
+                  "type": "bool",
+                  "id": 25,
                   "options": {
-                    "packed": false
+                    "default": false
                   }
                 },
-                "defaultReversibleLane": {
-                  "type": "bool",
-                  "id": 33
+                "path": {
+                  "type": "jmc_auto.common.Path",
+                  "id": 100
+                },
+                "reviewStatus": {
+                  "type": "ReviewStatus",
+                  "id": 101,
+                  "options": {
+                    "default": "NOT_REVIEWED"
+                  }
+                },
+                "cityDrivingLaneType": {
+                  "type": "CityDrivingLaneType",
+                  "id": 102,
+                  "options": {
+                    "default": "DEFAULT"
+                  }
                 }
               },
               "nested": {
@@ -10853,7 +10997,12 @@
                     "CITY_DRIVING": 2,
                     "BIKING": 3,
                     "SIDEWALK": 4,
-                    "PARKING": 5
+                    "PARKING": 5,
+                    "SHOULDER": 6,
+                    "OFF_RAMP": 31,
+                    "ON_RAMP": 32,
+                    "CONNECTING_RAMP": 33,
+                    "TUNNEL": 34
                   }
                 },
                 "LaneTurn": {
@@ -10871,18 +11020,134 @@
                     "BIDIRECTION": 3
                   }
                 },
-                "LaneTurnTypePlan": {
+                "DefinedType": {
                   "values": {
-                    "TTP_NO_TURN": 1,
-                    "TTP_LEFT_TURN": 2,
-                    "TTP_RIGHT_TURN": 3,
-                    "TTP_U_TURN": 4,
-                    "TTP_LEFT_AND_NO_TURN": 5,
-                    "TTP_LEFT_AND_U_TURN": 6,
-                    "TTP_U_AND_NO_TURN": 7,
-                    "TTP_RIGHT_AND_NO_TURN": 8,
-                    "TTP_LEFT_AND_U_AND_NO_TURN": 9,
-                    "TTP_UNKNOWN": 10
+                    "DEFINED": 1,
+                    "UNDEFINED": 2
+                  }
+                },
+                "ReviewStatus": {
+                  "values": {
+                    "NOT_REVIEWED": 1,
+                    "REVIEWED": 2,
+                    "NEIGHBOR_FORWARD_REVIEWED": 3,
+                    "SUCCESSOR_REVIEWED": 4,
+                    "RELATIONSHIP_REVIEWED": 5,
+                    "SIMULATED": 6
+                  }
+                },
+                "CityDrivingLaneType": {
+                  "values": {
+                    "DEFAULT": 1,
+                    "RAMP": 2,
+                    "RAMPLINK": 3
+                  }
+                }
+              }
+            },
+            "MarkLine": {
+              "fields": {
+                "id": {
+                  "type": "Id",
+                  "id": 1
+                },
+                "overlapId": {
+                  "rule": "repeated",
+                  "type": "Id",
+                  "id": 2
+                },
+                "line": {
+                  "rule": "repeated",
+                  "type": "Curve",
+                  "id": 3
+                },
+                "type": {
+                  "type": "Type",
+                  "id": 4
+                },
+                "size": {
+                  "type": "jmc_auto.common.Size",
+                  "id": 5
+                },
+                "info": {
+                  "type": "string",
+                  "id": 6
+                }
+              },
+              "nested": {
+                "Type": {
+                  "values": {
+                    "UNKNOWN": 0,
+                    "BARRIER": 1,
+                    "GANTRY": 2,
+                    "QUEUING": 3
+                  }
+                }
+              }
+            },
+            "MarkPoint": {
+              "fields": {
+                "id": {
+                  "type": "Id",
+                  "id": 1
+                },
+                "type": {
+                  "type": "Type",
+                  "id": 2
+                },
+                "position": {
+                  "type": "jmc_auto.common.PointENU",
+                  "id": 3
+                },
+                "overlapId": {
+                  "rule": "repeated",
+                  "type": "Id",
+                  "id": 4
+                }
+              },
+              "nested": {
+                "Type": {
+                  "values": {
+                    "ENTRANCE_RAMP": 1,
+                    "TOLL_GATE_IN": 2,
+                    "TOLL_GATE_OUT": 3,
+                    "TUNNEL_IN": 4,
+                    "TUNNEL_OUT": 5,
+                    "RAMP_ENTRY_POINT": 6
+                  }
+                }
+              }
+            },
+            "MarkPolygon": {
+              "fields": {
+                "id": {
+                  "type": "Id",
+                  "id": 1
+                },
+                "polygon": {
+                  "type": "Polygon",
+                  "id": 2
+                },
+                "overlapId": {
+                  "rule": "repeated",
+                  "type": "Id",
+                  "id": 3
+                },
+                "type": {
+                  "type": "Type",
+                  "id": 4
+                }
+              },
+              "nested": {
+                "Type": {
+                  "values": {
+                    "BRIDGE_ABOVE": 1,
+                    "DOWNHILL": 2,
+                    "UPHILL": 3,
+                    "TOLL_STATION": 4,
+                    "BUS_STATION": 5,
+                    "EMERGENCY_PARKING_STRIP": 6,
+                    "FREE_AREA": 28
                   }
                 }
               }
@@ -10901,13 +11166,9 @@
                   "type": "bool",
                   "id": 3
                 },
-                "hasPrecedence": {
-                  "type": "bool",
-                  "id": 4
-                },
                 "regionOverlapId": {
                   "type": "Id",
-                  "id": 5
+                  "id": 4
                 }
               }
             },
@@ -10940,6 +11201,37 @@
             "ParkingSpaceOverlapInfo": {
               "fields": {}
             },
+            "PNCJunctionOverlapInfo": {
+              "fields": {}
+            },
+            "RegionOverlapInfo": {
+              "fields": {
+                "id": {
+                  "type": "Id",
+                  "id": 1
+                },
+                "polygon": {
+                  "rule": "repeated",
+                  "type": "Polygon",
+                  "id": 2
+                }
+              }
+            },
+            "MarkPointOverlapInfo": {
+              "fields": {}
+            },
+            "RemarkOverlapInfo": {
+              "fields": {}
+            },
+            "MarkPolygonOverlapInfo": {
+              "fields": {}
+            },
+            "MarkLineOverlapInfo": {
+              "fields": {}
+            },
+            "LocationOverlapInfo": {
+              "fields": {}
+            },
             "ObjectOverlapInfo": {
               "oneofs": {
                 "overlapInfo": {
@@ -10952,7 +11244,13 @@
                     "yieldSignOverlapInfo",
                     "clearAreaOverlapInfo",
                     "speedBumpOverlapInfo",
-                    "parkingSpaceOverlapInfo"
+                    "parkingSpaceOverlapInfo",
+                    "pncJunctionOverlapInfo",
+                    "markPointOverlapInfo",
+                    "remarkOverlapInfo",
+                    "markPolygonOverlapInfo",
+                    "locationOverlapInfo",
+                    "markLineOverlapInfo"
                   ]
                 }
               },
@@ -10996,19 +11294,30 @@
                 "parkingSpaceOverlapInfo": {
                   "type": "ParkingSpaceOverlapInfo",
                   "id": 11
-                }
-              }
-            },
-            "RegionOverlapInfo": {
-              "fields": {
-                "regionOverlapId": {
-                  "type": "Id",
-                  "id": 1
                 },
-                "polygon": {
-                  "rule": "repeated",
-                  "type": "Polygon",
-                  "id": 2
+                "pncJunctionOverlapInfo": {
+                  "type": "PNCJunctionOverlapInfo",
+                  "id": 12
+                },
+                "markPointOverlapInfo": {
+                  "type": "MarkPointOverlapInfo",
+                  "id": 21
+                },
+                "remarkOverlapInfo": {
+                  "type": "RemarkOverlapInfo",
+                  "id": 22
+                },
+                "markPolygonOverlapInfo": {
+                  "type": "MarkPolygonOverlapInfo",
+                  "id": 23
+                },
+                "locationOverlapInfo": {
+                  "type": "LocationOverlapInfo",
+                  "id": 24
+                },
+                "markLineOverlapInfo": {
+                  "type": "MarkLineOverlapInfo",
+                  "id": 25
                 }
               }
             },
@@ -11023,10 +11332,14 @@
                   "type": "ObjectOverlapInfo",
                   "id": 2
                 },
-                "regionOverlapInfo": {
+                "regionOverlap": {
                   "rule": "repeated",
                   "type": "RegionOverlapInfo",
                   "id": 3
+                },
+                "point": {
+                  "type": "jmc_auto.common.PointENU",
+                  "id": 4
                 }
               }
             },
@@ -11048,6 +11361,34 @@
                 "heading": {
                   "type": "double",
                   "id": 4
+                },
+                "type": {
+                  "type": "Type",
+                  "id": 100,
+                  "options": {
+                    "default": "ALL"
+                  }
+                },
+                "name": {
+                  "type": "string",
+                  "id": 101
+                }
+              },
+              "nested": {
+                "Type": {
+                  "values": {
+                    "ALL": 1,
+                    "CAR": 2,
+                    "WOMEN": 3,
+                    "HANDICAPPED": 4,
+                    "BUS": 5,
+                    "TRUCK": 6,
+                    "ELECTRIC": 7,
+                    "RESIDENTS": 8,
+                    "BUS_STATION": 9,
+                    "PLATFORM": 51,
+                    "LOADING": 52
+                  }
                 }
               }
             },
@@ -11141,6 +11482,42 @@
                   "rule": "repeated",
                   "type": "PassageGroup",
                   "id": 4
+                }
+              }
+            },
+            "Remark": {
+              "fields": {
+                "id": {
+                  "type": "Id",
+                  "id": 1
+                },
+                "type": {
+                  "type": "Type",
+                  "id": 2
+                },
+                "position": {
+                  "type": "jmc_auto.common.PointENU",
+                  "id": 3
+                },
+                "msg": {
+                  "type": "string",
+                  "id": 4
+                },
+                "overlapId": {
+                  "rule": "repeated",
+                  "type": "Id",
+                  "id": 5
+                }
+              },
+              "nested": {
+                "Type": {
+                  "values": {
+                    "OTHER": 0,
+                    "URGENCY_PARKING_STRIP": 1,
+                    "EMERGENCY_LANE_WIDTH": 2,
+                    "LANE_NUM": 3,
+                    "BYPASS_COLLECTION": 4
+                  }
                 }
               }
             },
@@ -11244,7 +11621,8 @@
                     "UNKNOWN": 0,
                     "HIGHWAY": 1,
                     "CITY_ROAD": 2,
-                    "PARK": 3
+                    "PARK": 3,
+                    "MINE": 4
                   }
                 }
               }
@@ -11279,6 +11657,22 @@
                 }
               }
             },
+            "SignInfo": {
+              "fields": {
+                "type": {
+                  "type": "Type",
+                  "id": 1
+                }
+              },
+              "nested": {
+                "Type": {
+                  "values": {
+                    "None": 0,
+                    "NO_RIGHT_TURN_ON_RED": 1
+                  }
+                }
+              }
+            },
             "Signal": {
               "fields": {
                 "id": {
@@ -11307,6 +11701,11 @@
                   "rule": "repeated",
                   "type": "Curve",
                   "id": 6
+                },
+                "signInfo": {
+                  "rule": "repeated",
+                  "type": "SignInfo",
+                  "id": 7
                 }
               },
               "nested": {
@@ -11414,10 +11813,6 @@
                   "rule": "repeated",
                   "type": "Id",
                   "id": 3
-                },
-                "location": {
-                  "type": "jmc_auto.common.PointENU",
-                  "id": 4
                 }
               }
             }

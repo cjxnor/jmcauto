@@ -69,6 +69,8 @@ class HybridAStar {
   bool TrajectoryPartition(const HybridAStartResult& result,
                            std::vector<HybridAStartResult>* partitioned_result);
 
+  //cjx New add
+  void SetNeedChangeEndNode(bool need_change_end_node) {need_change_end_node_ = need_change_end_node;}
 //  bool IsStartNodeCollision(){return start_node_collision_;}
 
  private:
@@ -134,6 +136,9 @@ class HybridAStar {
   std::unordered_map<std::string, std::shared_ptr<Node3d>> close_set_;
   std::unique_ptr<ReedShepp> reed_shepp_generator_;
   std::unique_ptr<GridSearch> grid_a_star_heuristic_generator_;
+
+  //cjx New add
+  bool need_change_end_node_ = false;
 };
 
 }  // namespace planning

@@ -1,6 +1,6 @@
 import STORE from "store";
 import RENDERER from "renderer";
-import MAP_NAVIGATOR from "components/Navigation/MapNavigator";
+//import MAP_NAVIGATOR from "components/Navigation/MapNavigator";
 import Worker from 'utils/webworker.js';
 import { UTMToWGS84 } from "utils/coordinate_converter";
 import { WGS84ToUTM } from "utils/coordinate_converter";
@@ -18,7 +18,7 @@ export default class RosWebSocketEndpoint {
         this.routingTime = undefined;
         this.currentMode = null;
         this.worker = new Worker();
-        this.preStatus = "";
+        //this.preStatus = "";
         //开子线程
     }
 
@@ -77,17 +77,8 @@ export default class RosWebSocketEndpoint {
                     break;
                 case "SimWorldUpdate":
                     this.checkMessage(message);
-                    //console.log("转向角百分比：",  message.autoDrivingCar.steeringPercentage);
-                   // console.log("the now status is: ");
-                   // console.log(message.parkingStatus);
-                   // console.log("ggggg");
-
                     if (message.parkingStatus === "SUCCEED"
                     && message.parkingStatus !== this.preStatus) {
-                     //   console.log("message.parkingStatus !== preStatus is: ");
-                      //  console.log(!message.parkingStatus === this.preStatus);
-                       // console.log(typeof(this.preStatus));
-                       // console.log(typeof(message.parkingStatus));
                         this.changeDrivingMode("COMPLETE_MANUAL");
                         console.log("Willing to change to manual");
                         alert("MISSION COMPLETED!");
@@ -98,14 +89,14 @@ export default class RosWebSocketEndpoint {
                         console.log("Willing to change to manual");
                         alert("MISSION FAILED");
                     }
-
                     this.preStatus = message.parkingStatus;
+
                    // console.log("the preStatus is: ");
                    // console.log(this.preStatus);
                    // console.log(typeof(this.preStatus));
                    // console.log(typeof(message.parkingStatus));
 
-
+                    /*
                     if (message.parkingStatus === "SUCCEED"
                     && message.parkingStatus !== this.preStatus) {
                         this.changeDrivingMode("COMPLETE_MANUAL");
@@ -117,10 +108,15 @@ export default class RosWebSocketEndpoint {
                         this.changeDrivingMode("COMPLETE_MANUAL");
                         console.log("Willing to change to manual");
                         alert("MISSION FAILED");
+                    }else if(message.parkingStatus === "SHORT_SUMMON_SUCCEED"
+                    && message.parkingStatus !== this.preStatus) {
+                        this.changeDrivingMode("COMPLETE_MANUAL");
+                        console.log("Willing to change to manual");
+                        alert("short summon succeed!");
                     }
 
                     this.preStatus = message.parkingStatus;
-
+                    */
 
                     const updateCoordination = (this.currentMode !== STORE.hmi.currentMode);
                     this.currentMode = STORE.hmi.currentMode;
@@ -128,9 +124,9 @@ export default class RosWebSocketEndpoint {
                         // In navigation mode, relative map is set and the relative position
                         // of auto driving car is (0, 0). Absolute position of the car
                         // only needed in MAP_NAVIGATOR.
-                        if (MAP_NAVIGATOR.isInitialized()) {
-                            MAP_NAVIGATOR.update(message);
-                        }
+                        //if (MAP_NAVIGATOR.isInitialized()) {
+                        //    MAP_NAVIGATOR.update(message);
+                        //}
                         message.autoDrivingCar.positionX = 0;
                         message.autoDrivingCar.positionY = 0;
                         message.autoDrivingCar.heading = 0;
@@ -379,12 +375,12 @@ export default class RosWebSocketEndpoint {
         }));
     }
 
-    sendVoicePiece(data) {
-        this.websocket.send(JSON.stringify({
-            type: "VoicePiece",
-            data: btoa(String.fromCharCode(...data)),
-        }));
-    }
+    //sendVoicePiece(data) {
+    //    this.websocket.send(JSON.stringify({
+    //        type: "VoicePiece",
+    //        data: btoa(String.fromCharCode(...data)),
+    //    }));
+    //}
 
     toggleSimControl(enable) {
         this.websocket.send(JSON.stringify({
@@ -399,7 +395,7 @@ export default class RosWebSocketEndpoint {
         }));
     }
 
-    publishNavigationInfo(data) {
-        this.websocket.send(data);
-    }
+    //publishNavigationInfo(data) {
+    //    this.websocket.send(data);
+    //}
 }

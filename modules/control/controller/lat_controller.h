@@ -138,6 +138,7 @@ class LatController : public Controller {
   void ProcessLogs(const SimpleLateralDebug *debug,
                    const canbus::Chassis *chassis);
   void LoadSteerCalibrationTable(const LatControllerConf &lat_controller_conf) ;
+  void GetPathRemain(SimpleLateralDebug *debug);
   void CloseLogFile();
   void ComputeSteeringAngle(double & steering_angle_);
   // vehicle parameter
@@ -147,6 +148,7 @@ class LatController : public Controller {
 
   // a proxy to analyze the planning trajectory
   TrajectoryAnalyzer trajectory_analyzer_;
+  const planning::ADCTrajectory *trajectory_message_ = nullptr ;
   const canbus::Chassis *chassis_ = nullptr;
   // the following parameters are vehicle physics related.
   const double rad_to_deg = 180 /M_PI ;
@@ -247,7 +249,7 @@ class LatController : public Controller {
   double last_steering_angle_cmd = 0.0 ;
   double last_kappa = 0.0 ;
 //  int gear_change_num = 0 ;
-  canbus::Chassis::GearPosition preGear;
+//  canbus::Chassis::GearPosition preGear;
 
   //double init_vehicle_heading_ = 0.0;
 };

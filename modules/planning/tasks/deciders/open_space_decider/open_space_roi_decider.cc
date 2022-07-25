@@ -26,6 +26,7 @@
 #include "modules/common/util/point_factory.h"
 #include "modules/planning/common/planning_context.h"
 #include "modules/routing/core/navigator.h"
+//#include "modules/planning/proto/decision.pb.h"
 
 namespace jmc_auto {
 namespace planning {
@@ -104,6 +105,8 @@ Status OpenSpaceRoiDecider::Process(Frame *frame) {   //下一个 OPEN_SPACE_TRA
 
     CheckParkingType(frame, spot_vertices);
 
+    CheckNeedTruncate(frame);
+    
     SetParkingSpotEndPose(frame, spot_vertices);  //设置车辆在终点时的位置信息，分情况讨论：PARKING, SUMMON_INPARKING等,包括x,y,heading,speed
 
     if (!GetParkingBoundary(frame, spot_vertices, nearby_path, &roi_boundary)) {
@@ -176,8 +179,8 @@ Status OpenSpaceRoiDecider::Process(Frame *frame) {   //下一个 OPEN_SPACE_TRA
 void OpenSpaceRoiDecider::CheckParkingType(Frame *const frame, const std::array<common::math::Vec2d, 4> &vertices){
     LaneInfoConstPtr nearest_lane;
     common::PointENU point;
-    point.set_x(frame->local_view().pad_msg->parkingspace_info().point_left_up().x());
-    point.set_y(frame->local_view().pad_msg->parkingspace_info().point_left_up().y());
+    point.set_x(frame->local_view().pad_msg->parking_space_info().point_left_up().x());
+    point.set_y(frame->local_view().pad_msg->parking_space_info().point_left_up().y());
     double s = 0.0;
     double l = 0.0;
     int status = hdmap_->GetNearestLane(point, &nearest_lane, &s, &l);
@@ -192,11 +195,82 @@ void OpenSpaceRoiDecider::CheckParkingType(Frame *const frame, const std::array<
     if(heading_diff < 0.2){
       ADEBUG << "HORIZONTAL";
       parking_type_ = HORIZONTAL;
+      frame->set_parking_type(planning::Parking_Type::HORIZONTAL);
     }else if(heading_diff > 1.2){
       parking_type_ = VERTICAL;
+      frame->set_parking_type(planning::Parking_Type::VERTICAL);
     }else{
       parking_type_ = OBLIQUE;
+      frame->set_parking_type(planning::Parking_Type::OBLIQUE);
     }
+}
+
+void OpenSpaceRoiDecider::CheckNeedTruncate(Frame *const frame){
+    if(frame->local_view().pad_msg->appmode() != planning::SUMMON_INPARKING){
+      return;
+    }
+
+    jmc_auto::common::math::Vec2d summon_point;
+    auto end_x_enu = frame->local_view().pad_msg->point().end().x();
+    auto end_y_enu = frame->local_view().pad_msg->point().end().y();
+    summon_point.set_x(end_x_enu);
+    summon_point.set_y(end_y_enu);
+
+    const auto &origin_point = frame->open_space_info().origin_point();
+    const auto &origin_heading = frame->open_space_info().origin_heading();
+
+    summon_point -= origin_point;
+    summon_point.SelfRotate(-origin_heading);
+
+    jmc_auto::common::PointENU start_point;
+    start_point.set_x(frame->local_view().pad_msg->parking_space_info().point_left_up().x());
+    start_point.set_y(frame->local_view().pad_msg->parking_space_info().point_left_up().y());
+
+    double s = 0.0;
+    double l = 0.0;
+    LaneInfoConstPtr nearest_lane;
+    int status = hdmap_->GetNearestLane(start_point, &nearest_lane, &s, &l);
+    if(status != 0){
+      ADEBUG << "short summon. failed to find nearest lane.";
+      return;
+    }
+
+    jmc_auto::common::math::Box2d judge_box;
+    
+    if(parking_type_ == HORIZONTAL){
+    
+      auto box_width = nearest_lane->GetWidth(s);
+      judge_box = jmc_auto::common::math::Box2d::CreateAABox({0.0, -0.3}, {-box_width, 5.0});
+    
+    }else if((parking_type_ == VERTICAL) || ( parking_type_ == OBLIQUE)){
+      
+      if(summon_direction_ == RIGHT_SUMMON){
+
+        auto box_width = nearest_lane->GetWidth(s);
+        judge_box = jmc_auto::common::math::Box2d::CreateAABox({0.0, 0.0}, {10.0, box_width});
+      
+      }else if(summon_direction_ == LEFT_SUMMON){
+      
+        auto box_width = nearest_lane->GetRoadWidth(s);
+        judge_box = jmc_auto::common::math::Box2d::CreateAABox({2.7, 0.0}, {-10.0, box_width});
+      
+      }else{
+        ADEBUG << "short summon. unknown summon direction.";
+        return;
+      }
+    
+    }else{
+      ADEBUG << "short summon. unknown parking type.";
+      return;
+    }
+
+    auto is_point_in = judge_box.IsPointIn(summon_point);
+    ADEBUG << "short summon. parking type : " << parking_type_ << " summon direction : " << summon_direction_ << " is point in : " << is_point_in;
+
+    if(is_point_in){
+      frame->mutable_open_space_info()->set_need_truncate(true);
+    }
+
 }
 
 //确定车位内Summon方向：RIGHT_SUMMON,LEFT_SUMMON，原则是哪条路径短选哪条
@@ -211,8 +285,9 @@ void OpenSpaceRoiDecider::SummonDirection(Frame *const frame, const std::array<c
     double rightsummon_s = 0.0;
     double rightsummon_l = 0.0;
     hdmap::LaneInfoConstPtr rightsummon_lane;
+    Vec2d heading_vec = vertices[0] - vertices[1];
     if (hdmap_->GetNearestLaneWithHeading(
-            rightsummon_point, 10.0, vehicle_state_.heading(), M_PI / 1.5, &rightsummon_lane,   //120°范围内搜索
+            rightsummon_point, 10.0, heading_vec.Angle(), M_PI / 1.5, &rightsummon_lane,     //120°范围内搜索
             &rightsummon_s, &rightsummon_l) == 0) {
     //  std::cout << "111";
       if(rightsummon_lane->lane().turn() != 1){ //NO_TURN = 1;
@@ -1094,7 +1169,7 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
 
 
   const auto &origin_point = frame->open_space_info().origin_point(); //在SetOrigin()设置，车位的左上点
-  ADEBUG << "origin_point: " << origin_point.x() << ", " << origin_point.y();
+  ADEBUG << std::setprecision(9) << "origin_point: " << origin_point.x() << ", " << origin_point.y();
   const auto &origin_heading = frame->open_space_info().origin_heading(); //在SetOrigin()设置，左上点指向右上点向量的角度
 
   //NEW ADD 解决泊车压角问题
@@ -1130,49 +1205,72 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
 
 //解决压线不能泊出问题
   //SUMMON_INPARKING = 4;borrow_parking在destination.cc中被设置
-  if(parking_type_ != HORIZONTAL && (frame->local_view().pad_msg->appmode() == 4 || frame->borrow_parking())){
+  if(parking_type_ != HORIZONTAL && (frame->local_view().pad_msg->appmode() == 4 || frame->borrow_parking() || frame->destination_replan())){
 //    left_top.set_x(left_top.x() - 0.3);
 //    left_down.set_x(left_down.x() - 0.3);
     double buff = 1.5;
     double offset = std::fabs(vehicle_state_.x() - origin_point.x()); //车辆后轴中心与车位左上点x方向上的差值，origin_point是大地坐标系
+    ADEBUG << std::setprecision(9) << "ego collision: offset = " << vehicle_state_.x() << " - " << origin_point.x() << " = " << offset;
     if(offset <= 1){    //车辆整体偏左
       left_top.set_x(left_top.x() + offset - buff); //不是-offset-buff？
       left_down.set_x(left_down.x() + offset - buff);
+      ADEBUG << "ego collision: left side collides. <<<";
     }else if(offset >= 1.6){  //车辆整体偏右
       right_top.set_x(right_top.x() + offset + buff);
       right_down.set_x(right_down.x() + offset + buff);
+      ADEBUG << "ego collision: right side collides. >>>";
     }
     else{   //车辆是斜的
       double ego_length = vehicle_params_.length();
       double ego_width = vehicle_params_.width();
       double shift_distance =
            ego_length / 2.0 - vehicle_params_.back_edge_to_center();  //车辆中心点到后轴中心的距离
+      
+      common::math::Vec2d vehicle_state_ref(vehicle_state_.x(), vehicle_state_.y());
+      vehicle_state_ref -= origin_point;
+      vehicle_state_ref.SelfRotate(-origin_heading); 
+      double phi_ref = common::math::NormalizeAngle(vehicle_state_.heading() - origin_heading);
       Box2d ego_box(    //建立车辆Box，Box的center在车辆的中心，车辆Box是建立在大地坐标系下的，不是相对origin点的坐标系
-         {vehicle_state_.x() + shift_distance * std::cos(vehicle_state_.heading()), vehicle_state_.y() + shift_distance * std::sin(vehicle_state_.heading())}, vehicle_state_.heading(), ego_length, ego_width);
+         {vehicle_state_ref.x() + shift_distance * std::cos(phi_ref), vehicle_state_ref.y() + shift_distance * std::sin(phi_ref)}, phi_ref, ego_length, ego_width);
+      ADEBUG << std::setprecision(9) << "ego collision: ego_center { " << ego_box.center_x() << "," << ego_box.center_y() << " }";
+      ADEBUG << std::setprecision(9) << "ego collision: ego heading : " << ego_box.heading();
+      ADEBUG << std::setprecision(9) << "ego collision: shift distance : " << shift_distance;
+      ADEBUG << std::setprecision(9) << "ego collision: ego_box point0 { " << ego_box.GetAllCorners()[0].x() << "," << ego_box.GetAllCorners()[0].y() << " }"; 
+      ADEBUG << std::setprecision(9) << "ego collision: ego_box point1 { " << ego_box.GetAllCorners()[1].x() << "," << ego_box.GetAllCorners()[1].y() << " }"; 
+      ADEBUG << std::setprecision(9) << "ego collision: ego_box point2 { " << ego_box.GetAllCorners()[2].x() << "," << ego_box.GetAllCorners()[2].y() << " }"; 
+      ADEBUG << std::setprecision(9) << "ego collision: ego_box point3 { " << ego_box.GetAllCorners()[3].x() << "," << ego_box.GetAllCorners()[3].y() << " }"; 
+      ADEBUG << std::setprecision(9) << "ego collision: left top { " << left_top.x() << "," << left_top.y() << " }";
+      ADEBUG << std::setprecision(9) << "ego collision: left down { " << left_down.x() << "," << left_down.y() << " }";
      // common::math::Vec2d ego_position(vehicle_state_.x(), vehicle_state_.y());
      // Box2d ego_box(ego_position, vehicle_state_.heading(), ego_length, ego_width);
       //偏左压角
-      if(origin_point.x() >= ego_box.min_x() && origin_point.x() <= ego_box.max_x()){
-        ADEBUG << "left ego is collision with the parking line";
-        double off_set = std::min(std::fabs(origin_point.x() - ego_box.max_x()), std::fabs(origin_point.x() - ego_box.min_x()));
+      common::math::LineSegment2d left_bound(left_top, left_down);
+      if(ego_box.HasOverlap(left_bound)){
+        ADEBUG << std::setprecision(9) << "ego collision: left top { " << left_top.x() << "," << left_top.y() << " }";
+        ADEBUG << std::setprecision(9) << "ego collision: left down { " << left_down.x() << "," << left_down.y() << " }";
+        ADEBUG << "ego collision: left side corner collides with the parking line. <<<<<";
+        double off_set = std::min(std::fabs(left_top.x() - ego_box.max_x()), std::fabs(left_top.x() - ego_box.min_x()));
         left_top.set_x(left_top.x() - off_set - 0.5);
         left_down.set_x(left_down.x() - off_set - 0.5);
       }
       else{
         //偏右压角
-        common::math::Vec2d right_top_point(right_top.x(), right_top.y());
-        right_top_point.SelfRotate(origin_heading); //因为是和ego_box比较，所以要旋转回去，应为车辆Box是建立在大地坐标系下的
-        right_top_point += origin_point;
-        if(right_top_point.x() >= ego_box.min_x() && right_top_point.x() <= ego_box.max_x()){
-          ADEBUG << "left ego is collision with the parking line";
-          double off_set = std::min(std::fabs(right_top_point.x() - ego_box.max_x()), std::fabs(right_top_point.x() - ego_box.min_x()));
+        common::math::LineSegment2d right_bound(right_top, right_down);
+        //common::math::Vec2d right_top_point(right_top.x(), right_top.y());
+        //right_top_point.SelfRotate(origin_heading);
+        //right_top_point += origin_point;
+        if(ego_box.HasOverlap(right_bound)){
+          ADEBUG << std::setprecision(9) << "ego collision: right top { " << right_top.x() << "," << right_top.y() << " }";
+          ADEBUG << std::setprecision(9) << "ego collision: right down { " << right_down.x() << "," << right_down.y() << " }";
+          ADEBUG << "ego collision: right side corner collides with the parking line. >>>>>";
+          double off_set = std::min(std::fabs(right_top.x() - ego_box.max_x()), std::fabs(right_top.x() - ego_box.min_x()));
           right_top.set_x(right_top.x() + off_set + 0.5);
           right_down.set_x(right_down.x() + off_set + 0.5);
         }
       }
     }
-    left_down.set_y(left_down.y() - 1);
-    right_down.set_y(right_down.y() - 1);
+    //left_down.set_y(left_down.y() - 1);
+    //right_down.set_y(right_down.y() - 1);
    // ADEBUG << "COLLISION:" << left_down.x() << " " << left_down.y();
   }
 
@@ -1738,10 +1836,10 @@ bool OpenSpaceRoiDecider::GetParkingSpot(Frame *const frame,
 //    }
       if(frame->local_view().pad_msg->appmode() == 4){  //SUMMON_INPARKING = 4;
         common::PointENU summon_point;
-        summon_point.set_x((frame->local_view().pad_msg->parkingspace_info().point_left_up().x()  //召唤点设为左上和右上的中点
-                            + frame->local_view().pad_msg->parkingspace_info().point_right_up().x())/2);
-        summon_point.set_y((frame->local_view().pad_msg->parkingspace_info().point_left_up().y()
-                            + frame->local_view().pad_msg->parkingspace_info().point_right_up().y())/2);
+        summon_point.set_x((frame->local_view().pad_msg->parking_space_info().point_left_up().x()  //召唤点设为左上和右上的中点
+                            + frame->local_view().pad_msg->parking_space_info().point_right_up().x())/2);
+        summon_point.set_y((frame->local_view().pad_msg->parking_space_info().point_left_up().y()
+                            + frame->local_view().pad_msg->parking_space_info().point_right_up().y())/2);
         double summon_s = 0.0;
         double summon_l = 0.0;
         int statu = HDMapUtil::BaseMap().GetNearestLane(summon_point, &nearest_lane, &summon_s, &summon_l); //获取离召唤点最近的Lane
@@ -1881,15 +1979,25 @@ bool OpenSpaceRoiDecider::GetParkingSpot(Frame *const frame,
    Vec2d right_down;
    Vec2d right_top;
 //  if(frame->local_view().pad_msg->appmode() != 2){  //NORMAL = 0;PARKING = 1;PARKING_NOID = 2;SUMMON = 3;SUMMON_INPARKING = 4;
-    left_top.set_x(frame->local_view().pad_msg->parkingspace_info().point_left_up().x());
-    left_top.set_y(frame->local_view().pad_msg->parkingspace_info().point_left_up().y());
-    left_down.set_x(frame->local_view().pad_msg->parkingspace_info().point_left_down().x());
-    left_down.set_y(frame->local_view().pad_msg->parkingspace_info().point_left_down().y());
-    right_down.set_x(frame->local_view().pad_msg->parkingspace_info().point_right_down().x());
-    right_down.set_y(frame->local_view().pad_msg->parkingspace_info().point_right_down().y());
-    right_top.set_x(frame->local_view().pad_msg->parkingspace_info().point_right_up().x());
-    right_top.set_y(frame->local_view().pad_msg->parkingspace_info().point_right_up().y());
-//  }else{
+    left_top.set_x(frame->local_view().pad_msg->parking_space_info().point_left_up().x());
+    left_top.set_y(frame->local_view().pad_msg->parking_space_info().point_left_up().y());
+    left_down.set_x(frame->local_view().pad_msg->parking_space_info().point_left_down().x());
+    left_down.set_y(frame->local_view().pad_msg->parking_space_info().point_left_down().y());
+    right_down.set_x(frame->local_view().pad_msg->parking_space_info().point_right_down().x());
+    right_down.set_y(frame->local_view().pad_msg->parking_space_info().point_right_down().y());
+    right_top.set_x(frame->local_view().pad_msg->parking_space_info().point_right_up().x());
+    right_top.set_y(frame->local_view().pad_msg->parking_space_info().point_right_up().y());
+    ADEBUG << "Slot_det_parking";
+    ADEBUG << "target_parking_spot_id_:" << target_parking_spot_id_;
+    ADEBUG << std::setprecision(10)<<"LEFT top X:" << left_top.x();
+    ADEBUG << std::setprecision(10)<<"LEFT top Y:" << left_top.y();
+    ADEBUG << std::setprecision(10)<<"LEFT down X:" << left_down.x();
+    ADEBUG << std::setprecision(10)<<"LEFT down Y:" << left_down.y();
+    ADEBUG << std::setprecision(10)<<"RIGHT down X:" << right_down.x();
+    ADEBUG << std::setprecision(10)<<"RIGHT down Y:" << right_down.y();
+    ADEBUG << std::setprecision(10)<<"RIGHT top X:" << right_top.x();
+    ADEBUG << std::setprecision(10)<<"RIGHT top Y:" << right_top.y();
+    //  }else{
 //    for(auto slot : frame->local_view().valid_slots->slotsum()){
 //      if(target_parking_spot_id_ == slot.id_v().id()){
 //        left_top.set_x(slot.polygon_v().point(0).x());

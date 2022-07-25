@@ -30,8 +30,15 @@ ssh登录时会提示JMC_AUTO最近三天是否有更新,请根据提示判断�
 
 ```shell
 cd jmcauto #一定要进入该git文件夹
-git checkout <模块名> #带-b参数时为新建分支
+git checkout <分支名> #带-b参数时为新建分支
 ```
+## 删除分支
+
+```shell
+git branch -d <分支名> #带-D则为强制删除
+git push origin --delete <分支名> #删除github远程分支
+```
+
 ## 提交修改
 
 ```shell

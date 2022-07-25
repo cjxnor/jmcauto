@@ -86,7 +86,7 @@ function generate_build_targets() {
           ISFAIL=1
         fi
         shift
-    else BUILD_TARGETS=`bazel query //modules/...`
+    else BUILD_TARGETS=`bazel query //modules/...  except //modules/drivers/gnss/... except //modules/drivers/lidar_velodyne/... except //modules/drivers/radar/conti_radar/... except //modules/remotecontrol/... except //modules/third_party_perception/... except //modules/map/relative_map/...`
         if [ $? -ne 0 ]; then
           ISFAIL=1
         fi
@@ -229,8 +229,10 @@ function release() {
 #  done
 
   # modules data and conf
-  CONFS=$(find modules/ -name "conf")
-  DATAS=$(find modules/ -name "data")
+  CONFS=$(find modules/ \( -path modules/dreamview/frontend/node_modules \
+    -o -path modules/perception/model/traffic_light \) -prune -o -name "conf" -print)
+  DATAS=$(find modules/ \( -path modules/dreamview/frontend/node_modules \
+    -o -path modules/perception/model/traffic_light \) -prune -o -name "data" -print)
   OTHER=("modules/tools"
          "modules/perception/model"
          "modules/perception/obstacle/camera/detector/yolo_camera_detector/jmc_model")
@@ -241,18 +243,17 @@ function release() {
   done
   for data in $DATAS; do
     mkdir -p $JMCAUTO_RELEASE_DIR/$data
-#    if [ $data != "modules/map/data" ]; then
-      rsync -a $data/* $JMCAUTO_RELEASE_DIR/$data
-#    fi
+    rsync -a $data/* $JMCAUTO_RELEASE_DIR/$data
   done
   # Other
   for path in "${OTHER[@]}"; do
     mkdir -p $JMCAUTO_RELEASE_DIR/$path
-    rsync -a $path/* $JMCAUTO_RELEASE_DIR/$path
+    rsync -a --exclude traffic_light $path/* $JMCAUTO_RELEASE_DIR/$path
   done
 
   # dreamview frontend
-  cp -a modules/dreamview/frontend $JMCAUTO_RELEASE_DIR/modules/dreamview
+  #cp -a modules/dreamview/frontend $JMCAUTO_RELEASE_DIR/modules/dreamview
+  rsync -a --exclude node_modules modules/dreamview/frontend $JMCAUTO_RELEASE_DIR/modules/dreamview
 
   # remove all pyc file in modules/
   find modules/ -name "*.pyc" | xargs -I {} rm {}
@@ -273,7 +274,7 @@ function release() {
   fi
 
   # doc
-  #cp -r docs "${JMCAUTO_RELEASE_DIR}"
+  cp -r docs "${JMCAUTO_RELEASE_DIR}"
   #cp LICENSE "${JMCAUTO_RELEASE_DIR}"
   #cp third_party/ACKNOWLEDGEMENT.txt "${JMCAUTO_RELEASE_DIR}"
 

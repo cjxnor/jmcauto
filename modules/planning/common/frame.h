@@ -178,7 +178,7 @@ class Frame {
 
   const bool parking_out() const { return parking_out_; }
 
-  void set_parking_out(bool type){ parking_out_ = type; }//在on_lane_planning.cc中被设置
+  void set_parking_out(bool type){ ADEBUG << "20220523 parking out : " << type; parking_out_ = type; }//在on_lane_planning.cc中被设置
 
   const bool rerouting_status() const { return rerouting_status_; }
 
@@ -192,6 +192,10 @@ class Frame {
 
   void set_parking_status(ParkingStatus type){ parking_status_ = type; }
 
+  const planning::Parking_Type parking_type() const { return parking_type_; }
+
+  void set_parking_type(planning::Parking_Type type){ parking_type_ = type; }
+
 //  const bool parking_start_collision() const { return parking_start_collision_; }
 
 //  void set_parking_start_collision(bool type){ parking_start_collision_ = type; }
@@ -200,6 +204,9 @@ class Frame {
 
   void set_find_parking_rerouting(bool type){ find_parking_rerouting_ = type; }
 
+  const bool destination_replan() const { return is_destination_replan_;}
+
+  void set_destination_replan(bool type){ is_destination_replan_ = type;}
   /**
    * @brief Adjust reference line priority according to actual road conditions
    * @id_to_priority lane id and reference line priority mapping relationship
@@ -277,9 +284,15 @@ class Frame {
   bool borrow_parking_ = false; //借道泊入
 //  bool parking_start_collision_ = false;
   bool find_parking_rerouting_ = false;
+  bool is_destination_replan_ = false;
   std::pair<int, bool> current_partitioned_;
+<<<<<<< HEAD
   ParkingStatus parking_status_;  //定义在planning/proto/planning.proto中
   
+=======
+  ParkingStatus parking_status_;
+  planning::Parking_Type parking_type_;  
+>>>>>>> jchen_shortSummon
   /**
    * the reference line info that the vehicle finally choose to drive on
    **/

@@ -31,7 +31,7 @@ namespace util {
 using jmc_auto::common::VehicleState;
 using jmc_auto::hdmap::PathOverlap;
 using jmc_auto::routing::RoutingResponse;
-using jmc_auto::control::PadMessage;
+//using jmc_auto::planning::PadMessage;
 
 bool IsVehicleStateValid(const VehicleState& vehicle_state) {
   if (std::isnan(vehicle_state.x()) || std::isnan(vehicle_state.y()) ||
@@ -52,10 +52,10 @@ bool IsDifferentRouting(const RoutingResponse& first,
   return true;
 }
 
-bool IsDifferentPadMessage(const PadMessage& first,
-                        const PadMessage& second) {
+bool IsDifferentPadMessage(const planning::PadMessage& first,
+                        const planning::PadMessage& second) {
   if (first.has_header() && second.has_header()) {
-    return first.header().sequence_num() != second.header().sequence_num();
+    return (first.header().sequence_num() != second.header().sequence_num());
   }
   return true;
 }

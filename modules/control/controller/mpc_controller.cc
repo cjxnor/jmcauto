@@ -24,7 +24,7 @@
 
 #include "Eigen/LU"
 
-#include "modules/common/log.h"                                                                    
+#include "modules/common/log.h"
 #include "modules/common/configs/vehicle_config_helper.h"
 #include "modules/common/math/math_utils.h"
 #include "modules/common/math/mpc_solver.h"
@@ -33,7 +33,7 @@
 #include "modules/control/common/control_gflags.h"
 #include "modules/localization/common/localization_gflags.h"
 
-namespace jmc_auto {                                                                                              
+namespace jmc_auto {
 namespace control {
 
 using jmc_auto::common::ErrorCode;
@@ -48,7 +48,7 @@ using Matrix = Eigen::MatrixXd;
 void MPCController::ProcessLogs(const SimpleMPCDebug *debug,
                                 const canbus::Chassis *chassis) {
    fprintf(mpc_log_file_,
-         "%.6f , %.6f , %.6f , %.6f , %.6f , %.6f ,%.6f ,%.6f ,%.6f ,%.6f ,%.6f ,%.6f ," 
+         "%.6f , %.6f , %.6f , %.6f , %.6f , %.6f ,%.6f ,%.6f ,%.6f ,%.6f ,%.6f ,%.6f ,"
          " %.6f , %.6f , %.6f ,%.6f ,%.6f ,%.6f ,%.6f ,%.6f ,%.6f ,%.6f ,%.6f ,\r\n",
           debug->lateral_error(), debug->heading_error(),
           debug->x_error(),debug->y_error(),
@@ -61,7 +61,7 @@ void MPCController::ProcessLogs(const SimpleMPCDebug *debug,
           debug->speed_reference(),debug->acceleration_reference(),
           debug->current_station(),debug->vehicle_speed(),
           debug->speed_feedback_closeloop(),debug->speed_real(),
-          debug->vehicle_acceleration());     
+          debug->vehicle_acceleration());
   return ;
   //ADEBUG << "Mpc_Control_Detail: " << log_str;
 }
@@ -73,13 +73,13 @@ MPCController::MPCController() : name_("MPC Controller") {
   time_t raw_time;
   char name_buffer[80];
   std::time(&raw_time);
-  strftime(name_buffer, 80, "mpc_log_%F_%H%M%S.csv",
+  strftime(name_buffer, 80, "data/csv/mpc_log_%F_%H%M%S.csv",
            localtime(&raw_time));
   mpc_log_file_ = fopen(name_buffer,"w");
   if (mpc_log_file_ == nullptr)
   {
     AERROR << "Fail to open file:" << name_buffer ;
-    FLAGS_enable_csv_debug = false ; 
+    FLAGS_enable_csv_debug = false ;
   }else{
     ADEBUG << "mpc_log_file not empty" ;
     fprintf(mpc_log_file_,
@@ -114,7 +114,7 @@ MPCController::MPCController() : name_("MPC Controller") {
 }
 void MPCController::CloseLogFile() {
   if (FLAGS_enable_csv_debug ) {
-    if (mpc_log_file_ != nullptr) 
+    if (mpc_log_file_ != nullptr)
     {
       fclose(mpc_log_file_);
       mpc_log_file_ = nullptr;
@@ -131,7 +131,7 @@ bool MPCController::LoadControlConf(const ControlConf *control_conf) {
     AERROR << "[MPCController] control_conf == nullptr";
     return false;
   }
-  const auto &vehicle_param_ = 
+  vehicle_param_ =
              common::VehicleConfigHelper::instance()->GetConfig().vehicle_param();
   ts_ = control_conf->mpc_controller_conf().ts();
   CHECK_GT(ts_, 0.0) << "[MPCController] Invalid control update interval.";
@@ -205,6 +205,8 @@ Status MPCController::Init(const ControlConf *control_conf) {
     return Status(ErrorCode::CONTROL_COMPUTE_ERROR,
                   "failed to load control_conf");
   }
+  speed_controller_input_limit = control_conf -> lon_controller_conf().speed_controller_input_limit();
+  speed_pid_controller_.Init(control_conf -> lon_controller_conf().low_speed_pid_conf());
   // Matrix init operations.
   matrix_a_ = Matrix::Zero(basic_state_size_, basic_state_size_);
   matrix_ad_ = Matrix::Zero(basic_state_size_, basic_state_size_);
@@ -242,7 +244,7 @@ Status MPCController::Init(const ControlConf *control_conf) {
 
   matrix_q_ = Matrix::Zero(basic_state_size_, basic_state_size_);
   int r_param_size = control_conf->mpc_controller_conf().matrix_r_size();
-  
+
   for (int i = 0; i < r_param_size; ++i) {
     matrix_r_(i, i) = control_conf->mpc_controller_conf().matrix_r(i);
   }
@@ -292,7 +294,7 @@ Status MPCController::ComputeControlCommand(
   SimpleMPCDebug *debug = cmd->mutable_debug()->mutable_simple_mpc_debug();
   debug->Clear();
   // 泊车、召唤模式传给debug
-  debug->set_is_parking_mode(planning_published_trajectory->decision().main_decision().has_parking()); 
+  debug->set_is_parking_mode(planning_published_trajectory->decision().main_decision().has_parking());
   debug->set_is_summon_mode(planning_published_trajectory->decision().main_decision().has_summon());
   ADEBUG << "parking mode" << debug->is_parking_mode();
   ADEBUG << "summon mode" << debug->is_summon_mode();
@@ -382,7 +384,7 @@ Status MPCController::ComputeControlCommand(
     AERROR << "MPC solver failed";
   } else {
     ADEBUG << "MPC problem solved! ";
-    steer_angle_feedback = Wheel2SteerToSteerAngle(control[0](0, 0)); 
+    steer_angle_feedback = Wheel2SteerToSteerAngle(control[0](0, 0));
     speed_feedback = control[0](1, 0);
   }
   double mpc_end_timestamp = Clock::NowInSeconds();
@@ -460,6 +462,9 @@ Status MPCController::ComputeControlCommand(
   //double steer_angle_feedback = 0.0;
   //double acc_feedback = 0.0;
   double speed_feedback = 0.0;//不考虑位置环，将station_error的权重置为0
+  double speed_controller_offset = 0.0;
+  double speed_controller_input = 0.0;
+
   if (common::math::SolveLinearMPC(
           matrix_ad_, matrix_bd_, matrix_cd_, matrix_q_updated_,
           matrix_r_updated_, lower_bound, upper_bound, matrix_state_, reference,
@@ -467,7 +472,7 @@ Status MPCController::ComputeControlCommand(
     AERROR << "MPC solver failed";
   } else {
     ADEBUG << "MPC problem solved! ";
-    steer_angle_feedback = Wheel2SteerToSteerAngle(control[0](0, 0)); 
+    steer_angle_feedback = Wheel2SteerToSteerAngle(control[0](0, 0));
     speed_feedback = control[0](1, 0);
   }
 
@@ -483,49 +488,168 @@ Status MPCController::ComputeControlCommand(
   // 此处删除了高速工况下对方向盘转角的转向约束的设计逻辑
   // 计算纵向控制量：只考虑速度环，纵向控制量=纵向速度反馈值+参考速度
   debug->set_speed_feedback_closeloop(speed_feedback);
-  speed_cmd = speed_feedback + debug->speed_reference();
+  speed_controller_input = debug->speed_error();
+  speed_controller_input = common::math::Clamp(speed_controller_input, -speed_controller_input_limit, speed_controller_input_limit);
+
+  ADEBUG << "speed_controller_input: "<< speed_controller_input;
+
+  if (!planning_published_trajectory -> decision().main_decision().has_parking()
+  && !planning_published_trajectory -> decision().main_decision().has_summon()
+  && chassis_->speed_mps() > 1.7){
+    double acc_k = 0.4;  //SN-2-F软件版本参数为0.4
+    speed_controller_offset = speed_pid_controller_.Control(speed_controller_input, ts_) - VehicleStateProvider::instance()->linear_acceleration() * acc_k;
+  }
+  AINFO << "speed_controller_offset = "<< speed_controller_offset;
+
+  speed_cmd = speed_feedback + debug->speed_reference() + speed_controller_offset;
 }
 
   // 纵向停车逻辑，还待一一核实
   // TODO(QiL): add pitch angle feed forward to accommodate for 3D control
   debug->set_is_full_stop(false);
   GetPathRemain(debug);
-  ADEBUG << "path remain " << debug->path_remain() ;
-  ADEBUG << "speed_reference " << debug->speed_reference();
-  //判断是否到达终点
-  if (std::fabs(debug->speed_reference())<FLAGS_max_abs_speed_when_stopped &&
-      std::fabs(debug->path_remain()) <=FLAGS_stop_path_remain) { 
-      speed_cmd = 0.0 ;
-      debug->set_path_remain(0);
-      AINFO << "Stop location reached";
-      debug->set_is_full_stop(true);
-  } else {
-    AINFO << "NOT reached Stop location" ;
-    debug->set_path_remain(std::fabs(debug->path_remain())*100);
-    debug->set_is_full_stop(false) ;
+
+
+  ADEBUG << "path remain 1: " << debug->path_remain();
+  if( chassis->gear_location() == previous_gear && previous_stop_distance < 0.05
+  && std::abs(debug -> path_remain()) < 0.15)
+  {
+    debug -> set_path_remain(0);
+    ADEBUG << "path_remain set to 0";
   }
 
-  if (trajectory_message_->gear() == canbus::Chassis::GEAR_REVERSE && (!debug->is_full_stop())) {
-     if(chassis->speed_mps() == 0){
-      speed_cmd = common::math::Clamp(speed_cmd,0.2,3.0);
-    }else{
-      speed_cmd = common::math::Clamp(speed_cmd,0.1,0.5);
+  ADEBUG << "path remain 2: " << debug->path_remain() ;
+  ADEBUG << "speed_reference " << debug->speed_reference();
+
+  //行车刹车逻辑改变
+  //到1米时，不再用规划的距离和速度，将速度降为0.5m/s，距离每帧下降0.005
+
+
+//  if(!trajectory_message_ -> decision().main_decision().has_parking() &&
+//  !trajectory_message_ -> decision().main_decision().has_summon())
+//  {
+//    ADEBUG << "enter the driving mode";
+  GetPassedDistanceByEsp(debug, chassis_);
+
+  ADEBUG << "是否含召出模式：" << trajectory_message_ -> decision().main_decision().has_summon();
+  ADEBUG << "两帧距离差值：" << previous_stop_distance - debug -> path_remain();
+
+  if(std::abs(debug -> path_remain()) > 10)
+  {
+    if(debug -> path_remain() < 0)
+    {
+      debug -> set_path_remain(-10);
     }
-  } else if(trajectory_message_->gear() == canbus::Chassis::GEAR_DRIVE &&(!debug->is_full_stop())){
-    if(chassis->speed_mps() == 0){
-      speed_cmd = common::math::Clamp(speed_cmd,0.2,3.0);
-    }else{
-      speed_cmd = common::math::Clamp(speed_cmd,0.1,3.0);
+    else
+    {
+      debug -> set_path_remain(10);
     }
   }
+
+  if( !trajectory_message_ -> decision().main_decision().has_parking()
+&& !trajectory_message_ -> decision().main_decision().has_summon() && std::abs(debug -> path_remain()) < 8)
+  {
+    speed_cmd = 0.8;
+  }
+
+  if(std::abs(debug -> path_remain()) < 3)
+  {
+    speed_cmd = 0.3;
+  }
+
+  if ( std::fabs(debug -> path_remain()) < 0.6)
+  {
+    ADEBUG << "enter the 60cm mode";
+    ADEBUG << "driving mode, esp passed distance is:" << debug -> passed_distance_by_esp();
+    speed_cmd = 0.15;
+
+    if(trajectory_message_ -> decision().main_decision().has_parking() || trajectory_message_ -> decision().main_decision().has_summon())
+    {
+      ADEBUG << "enter the parking mode";
+      speed_cmd = 0.15;
+    }
+/*      else if(trajectory_message_ -> decision().main_decision().has_summon())
+    {
+      ADEBUG << "enter the summon mode";
+      speed_cmd = 0.3;
+    }
+*/
+    ADEBUG << "driving mode,the previous_stop_distance is: " << previous_stop_distance;
+//      if (!(std::fabs(debug -> path_remain() - previous_stop_distance) > 0.3)){
+    if (previous_stop_distance != 0)
+    {
+      if (chassis->gear_location() == canbus::Chassis::GEAR_DRIVE)
+      {
+        debug->set_path_remain(previous_stop_distance - debug -> passed_distance_by_esp());
+
+        if (debug -> path_remain() < 0)
+        {
+          debug -> set_path_remain(0);
+        }
+      }
+
+      if (chassis->gear_location() == canbus::Chassis::GEAR_REVERSE)
+      {
+        debug->set_path_remain(-(previous_stop_distance - debug -> passed_distance_by_esp()));
+
+        if (debug -> path_remain() > 0)
+        {
+          debug -> set_path_remain(0);
+        }
+      }
+
+    }
+//      debug->set_path_remain(previous_stop_distance - 0.005);
+    ADEBUG << "The maintain remain_path is: " << debug -> path_remain();
+//      }
+  }
+  else
+  {
+    total_passed_distance_by_esp = 0;
+  }
+
+  if( std::abs(debug -> path_remain()) < FLAGS_stop_path_remain
+  || debug -> path_remain() < 0 && chassis->gear_location() == canbus::Chassis::GEAR_DRIVE
+  || debug -> path_remain() > 0 && chassis->gear_location() == canbus::Chassis::GEAR_REVERSE)
+  {
+    speed_cmd = 0;
+    debug->set_path_remain(0);
+    debug->set_is_full_stop(true);
+//    esp_pulse_num = 0;
+//    total_passed_distance_by_esp = 0;
+    ADEBUG << "2cm stop" << debug -> path_remain();
+  }
+
+  //判断是否到达终点
+  //添加剩余路径判断
+  if (std::fabs(debug->speed_reference())<FLAGS_max_abs_speed_when_stopped
+    && std::fabs(debug -> path_remain()) < FLAGS_stop_path_remain)
+  {
+    debug->set_path_remain(0);
+    speed_cmd = 0.0 ;
+    AINFO << "Stop location reached";
+    debug->set_is_full_stop(true);
+//    esp_pulse_num = 0;
+//    total_passed_distance_by_esp = 0;
+  } else {
+    AINFO << "NOT reached Stop location" ;
+    debug->set_is_full_stop(false);
+  }
+
+  if (!debug->is_full_stop())
+  {
+    speed_cmd = common::math::Clamp(speed_cmd,0.15,2.5);
+  }
+
   //档位控制，只有停车状态或者空档状态下才能换档
   if (chassis->gear_location() != trajectory_message_->gear()){
     ADEBUG << "Planning change gear,send stop command!";
-    speed_cmd = 0; 
+    speed_cmd = 0;
     debug->set_path_remain(0);
   }
 
   ADEBUG << "car speed"<<vehicle_state->linear_velocity();
+
   if (std::fabs(vehicle_state->linear_velocity()) <=FLAGS_max_abs_speed_when_stopped ||
       chassis->gear_location() == trajectory_message_->gear() ||
       chassis->gear_location() == canbus::Chassis::GEAR_NEUTRAL) {
@@ -537,7 +661,7 @@ Status MPCController::ComputeControlCommand(
   }
   ADEBUG << "planning gear " << trajectory_message_->gear() ;
   ADEBUG << "chassis gear " << chassis->gear_location();
-  ADEBUG << "control gear " <<cmd->gear_location() ; 
+  ADEBUG << "control gear " <<cmd->gear_location() ;
   //previous_speed_cmd = speed_cmd ;
   cmd->set_speed(speed_cmd*3.6);
   cmd->set_pam_esp_stop_distance(std::fabs(debug->path_remain()));
@@ -547,7 +671,7 @@ Status MPCController::ComputeControlCommand(
   // 纵向debug信息
   debug->set_speed_real(chassis_->speed_mps());
   debug->set_speed_cmd(speed_cmd);
- 
+
   cmd->set_steering_rate(FLAGS_steer_angle_rate);
   // 横向debug信息
   debug->set_heading(vehicle_state->heading());
@@ -559,7 +683,7 @@ Status MPCController::ComputeControlCommand(
   ADEBUG << "steering_position:" << debug->steering_position();
   ADEBUG << "steering_angle :" << steering_angle ;
   debug->set_steering_angle_cmd(steering_angle);
-  
+
   // 处理日志文件，将debug和chassis信息写入csv文件中
   ProcessLogs(debug, chassis);
   return Status::OK();
@@ -569,6 +693,7 @@ Status MPCController::ComputeControlCommand(
 Status MPCController::Reset() {
   previous_heading_error_ = 0.0;
   previous_lateral_error_ = 0.0;
+  speed_pid_controller_.Reset();
   return Status::OK();
 }
 
@@ -627,7 +752,7 @@ void MPCController::UpdateState(SimpleMPCDebug *debug) {
   ADEBUG << "heading_error " <<debug->heading_error();
   ADEBUG << "heading_error_rate " <<debug->heading_error_rate();
   ADEBUG << "station_error " <<debug->station_error();
-  ADEBUG << "speed_error " <<debug->speed_error(); 
+  ADEBUG << "speed_error " <<debug->speed_error();
   AINFO << "Update state X succeed!";
 }
 
@@ -662,14 +787,14 @@ void MPCController::UpdateMatrix(SimpleMPCDebug *debug) {
 /**********计算前馈控制量，考虑曲率**********/
 void MPCController::FeedforwardUpdate(SimpleMPCDebug *debug) {
   steer_angle_feedforwardterm_ =
-      Wheel2SteerToSteerAngle(wheelbase_ * debug->curvature());    
+      Wheel2SteerToSteerAngle(wheelbase_ * debug->curvature());
 }
 
 /**********计算最后的经过滤波和限幅的方向盘转角**********/
-void MPCController::ComputeSteeringAngle(double & steering_angle_) 
+void MPCController::ComputeSteeringAngle(double & steering_angle_)
 {
   // steering_angle = feedback + feedforward ;
- //限制在方向盘最大转角内 
+ //限制在方向盘最大转角内
  //  steering_angle = common::math::Clamp(steering_angle,-steering_max_degree_,steering_max_degree_);
    ADEBUG << "origin steering_angle" << steering_angle_ ;
   //数字滤波
@@ -684,7 +809,7 @@ void MPCController::ComputeSteeringAngle(double & steering_angle_)
   // steering_angle_ = mean_filter.Update(steering_angle_);
   //限制角度防止底盘执行超调
    steering_angle = common::math::Clamp(steering_angle_,-482.0,482.0) ;
-   return ;   
+   return ;
 }
 
 /**********计算横向误差**********/
@@ -694,7 +819,7 @@ void MPCController::ComputeLateralErrors(
     SimpleMPCDebug *debug) {
   // 找车辆当前点距离参考轨迹最近的匹配点
   const auto matched_point = trajectory_analyzer.QueryMatchedPathPoint(x,y);
-  double match_theta = matched_point.theta() ; 
+  double match_theta = matched_point.theta() ;
   const double x_error = x - matched_point.x();
   const double y_error = y - matched_point.y();
   if (VehicleStateProvider::instance()->gear() == canbus::Chassis::GEAR_REVERSE) {
@@ -758,7 +883,7 @@ void MPCController::ComputeLongitudinalErrors(
       vehicle_state->heading(),
       vehicle_state->linear_velocity(), matched_point,
       &s_matched, &s_dot_matched, &d_matched, &d_dot_matched);
-  
+
   // 根据当前的控制时间来找最近点
   const double current_control_time = Clock::NowInSeconds();
   TrajectoryPoint reference_point =
@@ -807,6 +932,127 @@ void MPCController::GetPathRemain(SimpleMPCDebug *debug) {
   ADEBUG << "last trajectory point station " << trajectory_message_->trajectory_point(stop_index).path_point().s() ;
   return ;
 }
+
+  void MPCController::GetPassedDistanceByEsp(SimpleMPCDebug *debug, const canbus::Chassis *chassis)
+  {
+    if(chassis -> driving_mode() != jmc_auto::canbus::Chassis::COMPLETE_AUTO_DRIVE)
+    {
+      total_passed_distance_by_esp = 0;
+//      esp_pulse_num = 0;
+      return;
+    }
+
+    if((chassis->gear_location() != previous_gear))
+    {
+//      esp_pulse_num = 0;
+      ADEBUG << "前后挡位不相等，上一帧挡位：" << previous_gear;
+      ADEBUG << "前后挡位不相等，当前挡位：" << chassis->gear_location();
+      total_passed_distance_by_esp = 0;
+    }
+  //利用esp四个轮速脉冲计算车辆行驶的距离
+    double esp_wheelPulse_fl = chassis -> esp_wheelpulse_fl();
+    double esp_wheelPulse_fr = chassis -> esp_wheelpulse_fr();
+    double esp_wheelPulse_rl = chassis -> esp_wheelpulse_rl();
+    double esp_wheelPulse_rr = chassis -> esp_wheelpulse_rr();
+    double wheel_rolling_radius = vehicle_param_.wheel_rolling_radius();
+    double inc_esp_wheelPulse_fl = 0.0;
+    double inc_esp_wheelPulse_fr = 0.0;
+    double inc_esp_wheelPulse_rl = 0.0;
+    double inc_esp_wheelPulse_rr = 0.0;
+    double per_passed_distance_by_esp = 0.0;
+
+    ADEBUG << "车轮滚动半径为：" << wheel_rolling_radius;
+
+  //轮速脉冲值最大为255
+    if(std::abs(esp_wheelPulse_fl - previous_esp_wheelPulse_fl) > 100)
+    {
+      inc_esp_wheelPulse_fl = 255 - std::abs(esp_wheelPulse_fl - previous_esp_wheelPulse_fl);
+    }
+    else
+    {
+      inc_esp_wheelPulse_fl = std::abs(esp_wheelPulse_fl - previous_esp_wheelPulse_fl);
+    }
+
+    if(std::abs(esp_wheelPulse_fr - previous_esp_wheelPulse_fr) > 100)
+    {
+      inc_esp_wheelPulse_fr = 255 - std::abs(esp_wheelPulse_fr - previous_esp_wheelPulse_fr);
+    }
+    else
+    {
+      inc_esp_wheelPulse_fr = std::abs(esp_wheelPulse_fr - previous_esp_wheelPulse_fr);
+    }
+
+    if(std::abs(esp_wheelPulse_rl - previous_esp_wheelPulse_rl) > 100)
+    {
+      inc_esp_wheelPulse_rl = 255 - std::abs(esp_wheelPulse_rl - previous_esp_wheelPulse_rl);
+    }
+    else
+    {
+      inc_esp_wheelPulse_rl = std::abs(esp_wheelPulse_rl - previous_esp_wheelPulse_rl);
+    }
+
+    if(std::abs(esp_wheelPulse_rr - previous_esp_wheelPulse_rr) > 100)
+    {
+      inc_esp_wheelPulse_rr = 255 - std::abs(esp_wheelPulse_rr - previous_esp_wheelPulse_rr);
+    }
+    else
+    {
+      inc_esp_wheelPulse_rr = std::abs(esp_wheelPulse_rr - previous_esp_wheelPulse_rr);
+    }
+
+    double inc_esp_wheelPulse = (inc_esp_wheelPulse_fl + inc_esp_wheelPulse_fr + inc_esp_wheelPulse_rl +
+    inc_esp_wheelPulse_rr) / 4;
+
+    if( inc_esp_wheelPulse > 2)
+    {
+      //ADEBUG << "esp_pulse_num is: " << esp_pulse_num;
+      ADEBUG << "previous_esp_wheelPulse_fl脉冲值为：" << previous_esp_wheelPulse_fl;
+      ADEBUG << "previous_esp_wheelPulse_fr脉冲值为：" << previous_esp_wheelPulse_fr;
+      ADEBUG << "previous_esp_wheelPulse_rl脉冲值为：" << previous_esp_wheelPulse_rl;
+      ADEBUG << "previous_esp_wheelPulse_rr脉冲值为：" << previous_esp_wheelPulse_rr;
+      ADEBUG << "esp_wheelPulse_fl脉冲值为：" << esp_wheelPulse_fl;
+      ADEBUG << "esp_wheelPulse_fr脉冲值为：" << esp_wheelPulse_fr;
+      ADEBUG << "esp_wheelPulse_rl脉冲值为：" << esp_wheelPulse_rl;
+      ADEBUG << "esp_wheelPulse_rr脉冲值为：" << esp_wheelPulse_rr;
+      ADEBUG << " inc_esp_wheelPulse > 2,is :" <<  inc_esp_wheelPulse;
+      inc_esp_wheelPulse = 0;
+    }
+
+    per_passed_distance_by_esp = 2 * M_PI * wheel_rolling_radius * inc_esp_wheelPulse / 48 * 0.472 / 0.35 * 0.9;
+
+    /*
+    if (esp_pulse_num == 0)
+    {
+        per_passed_distance_by_esp = 0;
+    }
+    */
+
+    total_passed_distance_by_esp = total_passed_distance_by_esp + per_passed_distance_by_esp;  //单位为m
+
+    ADEBUG << "111total_passed_distance_by_esp为：" << total_passed_distance_by_esp;
+
+  //  if (esp_pulse_num > 1){
+  //    esp_pulse_num = 1;
+  //  }
+    debug -> set_passed_distance_by_esp(per_passed_distance_by_esp);
+
+
+    previous_esp_wheelPulse_fl = esp_wheelPulse_fl;
+    previous_esp_wheelPulse_fr = esp_wheelPulse_fr;
+    previous_esp_wheelPulse_rl = esp_wheelPulse_rl;
+    previous_esp_wheelPulse_rr = esp_wheelPulse_rr;
+
+    ADEBUG << "均值脉冲值为：" << inc_esp_wheelPulse;
+    ADEBUG << "per_passed_distance_by_esp为：" << debug -> passed_distance_by_esp();
+
+
+
+
+
+    previous_gear = chassis->gear_location();
+  //  esp_pulse_num ++;
+  //  ADEBUG << "esp_pulse_num is:" << esp_pulse_num;
+  }
 
 }  // namespace control
 }  // namespace jmc_auto

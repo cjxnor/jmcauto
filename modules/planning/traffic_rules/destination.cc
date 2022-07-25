@@ -89,10 +89,10 @@ bool Destination::CheckParkingSpotPreStop(
 //      (frame->local_view().pad_msg->parkingspace_info().point_right_down().x(),
 //                 frame->local_view().pad_msg->parkingspace_info().point_right_up().y());
 //      if(frame->local_view().pad_msg->appmode() != 2){
-        left_bottom_point.set_x(frame->local_view().pad_msg->parkingspace_info().point_left_up().x());//车位的左上点？
-        left_bottom_point.set_y(frame->local_view().pad_msg->parkingspace_info().point_left_up().y());
-        right_bottom_point.set_x(frame->local_view().pad_msg->parkingspace_info().point_right_up().x());//车位的右上点？
-        right_bottom_point.set_y(frame->local_view().pad_msg->parkingspace_info().point_right_up().y());
+        left_bottom_point.set_x(frame->local_view().pad_msg->parking_space_info().point_left_up().x());//车位的左上点？
+        left_bottom_point.set_y(frame->local_view().pad_msg->parking_space_info().point_left_up().y());
+        right_bottom_point.set_x(frame->local_view().pad_msg->parking_space_info().point_right_up().x());//车位的右上点？
+        right_bottom_point.set_y(frame->local_view().pad_msg->parking_space_info().point_right_up().y());
 //      }else{
 //        for(auto slot : frame->local_view().valid_slots->slotsum()){
 //          if(target_parking_spot_id_ == slot.id_v().id()){
@@ -254,7 +254,9 @@ bool Destination::CheckADCStop(const Frame& frame) {
 
 bool Destination::CheckParkingValid(Frame *const frame, ReferenceLineInfo* const reference_line_info)
 {
-  //return true;
+  if(!FLAGS_enable_parking_valid){
+    return true;
+  }
 //  const auto &reference_line_info = frame.reference_line_info().front();
   if(frame->local_view().pad_msg->appmode() == 4){
 //    count_ = 0;
@@ -273,8 +275,10 @@ bool Destination::CheckParkingValid(Frame *const frame, ReferenceLineInfo* const
 //  int count = 0;
   for(auto slot : frame->local_view().valid_slots->slotsum()){  //遍历每一个可用车位
       //count++;
+      ADEBUG << "check parking : id : " << slot.id_v().id();
       if(target_parking_spot_id_ == slot.id_v().id()){
         if(target_parking_spot_id_ != frame->local_view().valid_slots->slotsum(0).id_v().id()){
+          ADEBUG << "check parking : near id : " << frame->local_view().valid_slots->slotsum(0).id_v().id();
           const auto& reference_line = reference_line_info->reference_line();
           common::SLPoint target_sl;
           common::SLPoint near_sl;
@@ -310,8 +314,9 @@ int Destination::MakeParkingDecisions(Frame* frame,
   CHECK_NOTNULL(frame);
   CHECK_NOTNULL(reference_line_info);
 
-  if(frame->local_view().pad_msg->appmode() == control::SUMMON_INPARKING){
+  if(frame->local_view().pad_msg->appmode() == planning::SUMMON_INPARKING){
     frame->set_parking_destination(true);     //是SUMMON_INPARKING模式则设置为true，不然会退出VALET_PARKING场景
+    ADEBUG << "20220523 destination true.";
     return 0;
   }
 
@@ -324,8 +329,8 @@ int Destination::MakeParkingDecisions(Frame* frame,
   if(previous_frame == nullptr){
     is_new_target_parking_spot_id = true;
   }
-  else if(target_parking_spot_num_ != previous_frame->local_view().pad_msg->header().sequence_num()){
-//  else if(target_parking_spot_id_ != previous_frame->open_space_info().target_parking_spot_id()){
+  else if(target_parking_spot_num_ != previous_frame->local_view().pad_msg->header().sequence_num()
+          || target_parking_spot_id_ != previous_frame->open_space_info().target_parking_spot_id()){
     //target_parking_spot_id_ = target_parking_spot_id;
     is_new_target_parking_spot_id = true;
     //previous_frame->set_parking_destination(false);
@@ -347,6 +352,7 @@ int Destination::MakeParkingDecisions(Frame* frame,
     if(CheckADCStop(*frame) && CheckParkingValid(frame, reference_line_info)){
       //is_near_parking_ = true;
       frame->set_parking_destination(true);
+      ADEBUG << "20220523 destination true.";
     }else{
       frame->set_parking_destination(false);
     }
@@ -354,6 +360,7 @@ int Destination::MakeParkingDecisions(Frame* frame,
   }else{
       frame->set_second_parking(previous_frame->second_parking());  //second parking ?? cjxtodo
       frame->set_parking_destination(true);
+      ADEBUG << "20220523 destination true.";
       frame->set_borrow_parking(previous_frame->borrow_parking());
   }
   return 0;
@@ -435,7 +442,7 @@ int Destination::MakeDecisions(Frame* frame,
  // if(frame->local_view().pad_msg->appmode() == control::SUMMON_INPARKING || frame->local_view().pad_msg->appmode() == control::SUMMON){
       const double adc_speed = common::VehicleStateProvider::instance()->linear_velocity();
       double distance = dest_sl.s() - adc_sl.start_s(); //目标waypoint的s到车辆当前s的差值？
-      if(frame->local_view().pad_msg->appmode() == control::PARKING_NOID && distance < 10){ //distance
+      if(frame->local_view().pad_msg->appmode() == planning::PARKING_NOID && distance < 10){ //distance
         double dis = std::pow(routing_end.pose().x() - frame->local_view().localization_estimate->pose().position().x(), 2)
                      + std::pow(routing_end.pose().y() - frame->local_view().localization_estimate->pose().position().y(), 2);
        if(dis < 200){
@@ -450,11 +457,11 @@ int Destination::MakeDecisions(Frame* frame,
 
 //      ADEBUG << "remain:" << distance << " " << adc_speed;
       if(adc_speed < 0.01 && distance < 6 && std::abs(dest_sl.l()) < 7){
-         if((frame->local_view().pad_msg->appmode() == control::SUMMON_INPARKING ||
-             frame->local_view().pad_msg->appmode() == control::SUMMON)){
+         if((frame->local_view().pad_msg->appmode() == planning::SUMMON_INPARKING ||
+             frame->local_view().pad_msg->appmode() == planning::SUMMON)){
            ADEBUG << "SUMMON SUCCEED";
            frame->set_parking_status(planning::SUCCEED);
-         }else if(frame->local_view().pad_msg->appmode() == control::PARKING_NOID){
+         }else if(frame->local_view().pad_msg->appmode() == planning::PARKING_NOID){
            ADEBUG << "Find Parking Failed";
            frame->set_parking_status(planning::FAILED);
          }

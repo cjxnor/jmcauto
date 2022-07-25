@@ -27,6 +27,7 @@
 #include "Eigen/Core"
 #include "Eigen/Geometry"
 
+#include "modules/perception/lib/base/mutex.h"
 #include "modules/common/adapters/adapter_manager.h"
 #include "modules/localization/proto/localization.pb.h"
 #include "modules/perception/proto/slotcheck_Info.pb.h"
@@ -36,7 +37,11 @@
 #include "modules/perception/onboard/subnode.h"
 #include "modules/map/hdmap/hdmap_common.h"
 #include "modules/perception/proto/perception_obstacle.pb.h"
-#include "modules/control/proto/pad_msg.pb.h"
+// #include "modules/control/proto/pad_msg.pb.h"
+#include "modules/planning/proto/pad_msg.pb.h"
+#include "modules/common/math/vec2d.h"
+#include "modules/common/math/line_segment2d.h"
+#include "modules/perception/slot_check/slot_shared_data.h"
 
 namespace jmc_auto {
 namespace perception {
@@ -47,22 +52,28 @@ class SlotCheckProcessSubnode : public Subnode
  SlotCheckProcessSubnode() = default;
  ~SlotCheckProcessSubnode() = default;
 
- jmc_auto::common::Status ProcEvents() override 
-  {return jmc_auto::common::Status::OK();}
+ jmc_auto::common::Status ProcEvents() override;
 
- void OnPad(const jmc_auto::control::PadMessage &pad_msg);
+//  void OnPad(const jmc_auto::control::PadMessage &pad_msg);
+ void OnPad(const jmc_auto::planning::PadMessage &pad_msg);
  void SearchUnvalidParkingSpace();
 
- private:
- //typedef std::pair<double, jmc_auto::localization::LocalizationEstimate> LocalizationPair;
+protected:
  bool InitInternal(void) override;
+ 
+private:
+ //typedef std::pair<double, jmc_auto::localization::LocalizationEstimate> LocalizationPair;
  void PublishValidSlot(void); 
  void OnTimer(const ros::TimerEvent&);
  bool CheckRrsObstacle(double rrs_distance);
  double CalculateaAbDistance(const Eigen::Vector3d &point_a, const Eigen::Vector3d &point_b);
  Eigen::Vector3d PointAPositionEstimate(double distance, bool obstacle_appear);
  void SlotJudge(const std::vector<jmc_auto::hdmap::ParkingSpaceInfoConstPtr> &parking_spaces, const Eigen::Vector3d &point_a, const Eigen::Vector3d &point_b, const Eigen::Vector3d &point_c, const Eigen::Vector3d &point_d);
-
+//  bool FindRightSideSlot(const jmc_auto::perception::MulvalidSlot& mulvalidslot, unsigned int* choosen_index);
+ bool GetSharedData(const Event &event, std::shared_ptr<SlotObjects> *slots);
+ bool InitOutputStream();
+ bool SubscribeEvents(const EventMeta &event_meta,
+                      std::vector<Event> *event) const;
 
  ros::Timer timer_;
  const jmc_auto::hdmap::HDMap *hdmap_ = nullptr; 
@@ -71,18 +82,19 @@ class SlotCheckProcessSubnode : public Subnode
  jmc_auto::localization::LocalizationEstimate localization_;
  jmc_auto::perception::PerceptionObstacles perception_obstacles_;
 // jmc_auto::common::Quaternion quaternion;
- //jmc_auto::perception::ValidMapSlot slot_;   //在package jmc_auto::perception目录下，自动在proto内搜寻匹配的message名字
+ std::unordered_map<std::string, jmc_auto::perception::ValidMapSlot> slots_to_check_;   //待检测障碍物的车位,std::unordered_map是无序
  //jmc_auto::hdmap::ParkingSpaceInfoConstPtr parking_spaces;
  common::ErrorCode error_code_ = common::OK;
  std::unordered_map<std::string, jmc_auto::perception::ValidMapSlot> slots_;//有效车位
  std::vector<std::string> unvalid_slots_;//无效车位
+ std::vector<jmc_auto::perception::PerceptionObstacles> perception_obstacles_vector_;
  //std::vector<jmc_auto::perception::ValidMapSlot> slots_;//将q1设置为Vector类型，而不是队列形式。
 
  //const double PI = 3.1415926535897932;
  bool Need_Check_ = false; // 是否需要检测车位
  double last_distance_; // 上一帧障碍物距离
  int obs_count_;  //超声波障碍物检测次数
- 
+ long perception_obstacles_count_=0; //环视障碍物检测次数
 // bool initialized_ = false;
 
 // Eigen::Vector3d vehicle_pose;
@@ -114,6 +126,14 @@ class SlotCheckProcessSubnode : public Subnode
   Eigen::Vector3d m1_pointC_enu_;
   Eigen::Vector3d m1_pointA_enu_;
   Eigen::Vector3d m1_pointD_enu_;
+
+  // Mutex slot_mutex_; 
+
+  SlotSharedData *slot_shared_data_ = nullptr;
+
+  EventID slot_event_id_;
+
+  std::shared_ptr<SlotObjects> roundview_slots_;
 };
 
 REGISTER_SUBNODE(SlotCheckProcessSubnode);

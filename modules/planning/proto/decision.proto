@@ -200,13 +200,23 @@ message MainNotReady {
   optional string reason = 1;
 }
 
+
+enum Parking_Type {
+    VERTICAL = 0;
+    HORIZONTAL = 1;
+    OBLIQUE = 2;
+}
+
+
 message MainParking {
   enum ParkingStatus {
     // TODO(QiL): implement and expand to more enums
     IN_PARKING = 1;
     ONE_PARKING = 2;
   }
+
   optional ParkingStatus status = 1;
+  optional Parking_Type parking_type = 2 [default = VERTICAL];
 }
 
 message MainSummon {

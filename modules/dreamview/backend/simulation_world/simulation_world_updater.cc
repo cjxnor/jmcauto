@@ -38,7 +38,7 @@ using google::protobuf::util::MessageToJsonString;
 using jmc_auto::common::PointENU;
 using jmc_auto::control::DrivingAction;
 using jmc_auto::hdmap::ParkingSpaceInfoConstPtr;
-using jmc_auto::control::AppMode;
+using jmc_auto::planning::AppMode;
 
 SimulationWorldUpdater::SimulationWorldUpdater(WebSocketHandler *websocket,
                                                WebSocketHandler *map_ws,
@@ -82,31 +82,31 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
         }
       });
 
-  map_ws_->RegisterMessageHandler(
-      "RetrieveRelativeMapData",
-      [this](const Json &json, WebSocketHandler::Connection *conn) {
-        std::string to_send;
-        {
-          boost::shared_lock<boost::shared_mutex> reader_lock(mutex_);
-          to_send = relative_map_string_;
-        }
-        map_ws_->SendBinaryData(conn, to_send, true);
-      });
+//  map_ws_->RegisterMessageHandler(
+//      "RetrieveRelativeMapData",
+//      [this](const Json &json, WebSocketHandler::Connection *conn) {
+//        std::string to_send;
+//        {
+//          boost::shared_lock<boost::shared_mutex> reader_lock(mutex_);
+//          to_send = relative_map_string_;
+//        }
+//        map_ws_->SendBinaryData(conn, to_send, true);
+//      });
 
-  websocket_->RegisterMessageHandler(
-      "Binary",
-      [this](const std::string &data, WebSocketHandler::Connection *conn) {
-        // Navigation info in binary format
-        jmc_auto::relative_map::NavigationInfo navigation_info;
-        if (navigation_info.ParseFromString(data)) {
-          AdapterManager::FillNavigationHeader(FLAGS_dreamview_module_name,
-                                               &navigation_info);
-          AdapterManager::PublishNavigation(navigation_info);
-        } else {
-          AERROR << "Failed to parse navigation info from string. String size: "
-                 << data.size();
-        }
-      });
+//  websocket_->RegisterMessageHandler(
+//      "Binary",
+//      [this](const std::string &data, WebSocketHandler::Connection *conn) {
+//        // Navigation info in binary format
+//        jmc_auto::relative_map::NavigationInfo navigation_info;
+//        if (navigation_info.ParseFromString(data)) {
+//          AdapterManager::FillNavigationHeader(FLAGS_dreamview_module_name,
+//                                               &navigation_info);
+//          AdapterManager::PublishNavigation(navigation_info);
+//        } else {
+//          AERROR << "Failed to parse navigation info from string. String size: "
+//                 << data.size();
+//        }
+//      });
 
   websocket_->RegisterMessageHandler(
       "RetrieveMapElementIdsByRadius",
@@ -164,8 +164,8 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
       "SendSummonRequest",
       [this](const Json &json, WebSocketHandler::Connection *conn) {
         auto start = json["start"];
-        auto end = json["end"];        
-        control::PadMessage pad;
+        auto end = json["end"];
+        planning::PadMessage pad;
         jmc_auto::common::PointENU point;
         std::string id = "";
         std::vector<jmc_auto::common::PointENU> points;
@@ -180,18 +180,18 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
         //如果点在车位内，将ID和坐标位置传给pad消息；点不在车位内，不作处理。
         if(map_service_ -> CheckPointInParkingSpace(point, id, points)){
             pad.set_appmode(AppMode::SUMMON_INPARKING);
-            pad.mutable_parkingspace_info() -> set_id(id);
-            pad.mutable_parkingspace_info() -> mutable_point_left_up() -> set_x(points[0].x());
-            pad.mutable_parkingspace_info() -> mutable_point_left_up() -> set_y(points[0].y());
-            pad.mutable_parkingspace_info() -> mutable_point_left_down() -> set_x(points[1].x());
-            pad.mutable_parkingspace_info() -> mutable_point_left_down() -> set_y(points[1].y());
-            pad.mutable_parkingspace_info() -> mutable_point_right_down() -> set_x(points[2].x());
-            pad.mutable_parkingspace_info() -> mutable_point_right_down() -> set_y(points[2].y());
-            pad.mutable_parkingspace_info() -> mutable_point_right_up() -> set_x(points[3].x());
-            pad.mutable_parkingspace_info() -> mutable_point_right_up() -> set_y(points[3].y());
+            pad.mutable_parking_space_info() -> set_id(id);
+            pad.mutable_parking_space_info() -> mutable_point_left_up() -> set_x(points[0].x());
+            pad.mutable_parking_space_info() -> mutable_point_left_up() -> set_y(points[0].y());
+            pad.mutable_parking_space_info() -> mutable_point_left_down() -> set_x(points[1].x());
+            pad.mutable_parking_space_info() -> mutable_point_left_down() -> set_y(points[1].y());
+            pad.mutable_parking_space_info() -> mutable_point_right_down() -> set_x(points[2].x());
+            pad.mutable_parking_space_info() -> mutable_point_right_down() -> set_y(points[2].y());
+            pad.mutable_parking_space_info() -> mutable_point_right_up() -> set_x(points[3].x());
+            pad.mutable_parking_space_info() -> mutable_point_right_up() -> set_y(points[3].y());
         }
-        AdapterManager::FillPadHeader("HMI", &pad);
-        AdapterManager::PublishPad(pad);
+        AdapterManager::FillPlanningPadHeader("HMI", &pad);
+        AdapterManager::PublishPlanningPad(pad);
         AINFO << "send Pad summon Msg:" << pad.DebugString();
         return;
       });
@@ -201,8 +201,8 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
       "SendParkingRequest",
       [this](const Json &json, WebSocketHandler::Connection *conn) {
         auto start = json["start"];
-        auto end = json["end"];        
-        control::PadMessage pad;
+        auto end = json["end"];
+        planning::PadMessage pad;
         jmc_auto::common::PointENU point;
         std::string id = "";
         std::vector<jmc_auto::common::PointENU> points;
@@ -222,31 +222,68 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
             response["end"] = end;
  //           response["parking_id"] = id;
             websocket_->SendData(conn, response.dump());
-            pad.set_appmode(AppMode::PARKING);
-            pad.mutable_parkingspace_info() -> set_id(id);
-            pad.mutable_parkingspace_info() -> mutable_point_left_up() -> set_x(points[0].x());
-            pad.mutable_parkingspace_info() -> mutable_point_left_up() -> set_y(points[0].y());
-            pad.mutable_parkingspace_info() -> mutable_point_left_down() -> set_x(points[1].x());
-            pad.mutable_parkingspace_info() -> mutable_point_left_down() -> set_y(points[1].y());
-            pad.mutable_parkingspace_info() -> mutable_point_right_down() -> set_x(points[2].x());
-            pad.mutable_parkingspace_info() -> mutable_point_right_down() -> set_y(points[2].y());
-            pad.mutable_parkingspace_info() -> mutable_point_right_up() -> set_x(points[3].x());
-            pad.mutable_parkingspace_info() -> mutable_point_right_up() -> set_y(points[3].y());
+            //pad.set_appmode(AppMode::PARKING);
+            pad.mutable_parking_space_info() -> set_id(id);
+            pad.mutable_parking_space_info() -> mutable_point_left_up() -> set_x(points[0].x());
+            pad.mutable_parking_space_info() -> mutable_point_left_up() -> set_y(points[0].y());
+            pad.mutable_parking_space_info() -> mutable_point_left_down() -> set_x(points[1].x());
+            pad.mutable_parking_space_info() -> mutable_point_left_down() -> set_y(points[1].y());
+            pad.mutable_parking_space_info() -> mutable_point_right_down() -> set_x(points[2].x());
+            pad.mutable_parking_space_info() -> mutable_point_right_down() -> set_y(points[2].y());
+            pad.mutable_parking_space_info() -> mutable_point_right_up() -> set_x(points[3].x());
+            pad.mutable_parking_space_info() -> mutable_point_right_up() -> set_y(points[3].y());
+
+            jmc_auto::common::PointENU start_point;
+            std::string start_id = "";
+            std::vector<jmc_auto::common::PointENU> start_points;
+            start_point.set_x(start["x"]);
+            start_point.set_y(start["y"]);
+            if(map_service_ -> CheckPointInParkingSpace(start_point, start_id, start_points)){
+              pad.set_appmode(AppMode::PARKING_TO_PARKING);
+              pad.mutable_to_parking_space_info() -> set_id(start_id);
+              pad.mutable_to_parking_space_info() -> mutable_point_left_up() -> set_x(start_points[0].x());
+              pad.mutable_to_parking_space_info() -> mutable_point_left_up() -> set_y(start_points[0].y());
+              pad.mutable_to_parking_space_info() -> mutable_point_left_down() -> set_x(start_points[1].x());
+              pad.mutable_to_parking_space_info() -> mutable_point_left_down() -> set_y(start_points[1].y());
+              pad.mutable_to_parking_space_info() -> mutable_point_right_down() -> set_x(start_points[2].x());
+              pad.mutable_to_parking_space_info() -> mutable_point_right_down() -> set_y(start_points[2].y());
+              pad.mutable_to_parking_space_info() -> mutable_point_right_up() -> set_x(start_points[3].x());
+              pad.mutable_to_parking_space_info() -> mutable_point_right_up() -> set_y(start_points[3].y());
+            }else{
+              pad.set_appmode(AppMode::PARKING);
+            }
 
         }
         else{
           websocket_->SendData(conn, response.dump());
           pad.set_appmode(AppMode::PARKING_NOID);
         }
+
+
             pad.mutable_point() -> mutable_start() -> set_x(start["x"]);
             pad.mutable_point() -> mutable_start() -> set_y(start["y"]);
-            pad.mutable_point() -> mutable_end() -> set_x(end["x"]);
-            pad.mutable_point() -> mutable_end() -> set_y(end["y"]);
+            if(pad.appmode() == AppMode::PARKING_TO_PARKING){
+              routing::LaneWaypoint laneWayPoint;
+               if (map_service_->ConstructLaneWayPoint(end["x"], end["y"],
+                                          &laneWayPoint, 1)){
+                 pad.mutable_point() -> mutable_end() -> set_x(laneWayPoint.pose().x());
+                  pad.mutable_point() -> mutable_end() -> set_y(laneWayPoint.pose().y());
+                }else{
+                  AERROR << "cannot locate end point on map";
+                  pad.mutable_point() -> mutable_end() -> set_x(end["x"]);
+                  pad.mutable_point() -> mutable_end() -> set_y(end["y"]);
+                }
+            }else{
+              pad.mutable_point() -> mutable_end() -> set_x(end["x"]);
+              pad.mutable_point() -> mutable_end() -> set_y(end["y"]);
+            }
+            // pad.mutable_point() -> mutable_end() -> set_x(end["x"]);
+            // pad.mutable_point() -> mutable_end() -> set_y(end["y"]);
             //AWARN << "your ids is: " << ids.DebugString();
             //如果点在车位内，将ID和坐标位置传给pad消息；点不在车位内，不作处理。
             AINFO << "send parking Pad Msg:" << pad.DebugString();
-            AdapterManager::FillPadHeader("HMI", &pad);
-            AdapterManager::PublishPad(pad);        
+            AdapterManager::FillPlanningPadHeader("HMI", &pad);
+            AdapterManager::PublishPlanningPad(pad);
         return;
       });
 
@@ -256,31 +293,66 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
       [this](const Json &json, WebSocketHandler::Connection *conn) {
         AINFO << "i am in app_parking";
         auto start = json["start"];
-        auto end = json["end"]; 
+        auto end = json["end"];
         auto parking_id = json["parking_id"];
-        std::vector<jmc_auto::common::PointENU> points;      
-        control::PadMessage pad;
+        std::vector<jmc_auto::common::PointENU> points;
+        planning::PadMessage pad;
         AINFO << "the parking_id is: " << parking_id;
         if(map_service_ -> getParkingspaceBy_id(parking_id, points)){
-          pad.set_appmode(AppMode::PARKING);
-          pad.mutable_parkingspace_info() -> set_id(parking_id);
-          pad.mutable_parkingspace_info() -> mutable_point_left_up() -> set_x(points[0].x());
-          pad.mutable_parkingspace_info() -> mutable_point_left_up() -> set_y(points[0].y());
-          pad.mutable_parkingspace_info() -> mutable_point_left_down() -> set_x(points[1].x());
-          pad.mutable_parkingspace_info() -> mutable_point_left_down() -> set_y(points[1].y());
-          pad.mutable_parkingspace_info() -> mutable_point_right_down() -> set_x(points[2].x());
-          pad.mutable_parkingspace_info() -> mutable_point_right_down() -> set_y(points[2].y());
-          pad.mutable_parkingspace_info() -> mutable_point_right_up() -> set_x(points[3].x());
-          pad.mutable_parkingspace_info() -> mutable_point_right_up() -> set_y(points[3].y());
+          //pad.set_appmode(AppMode::PARKING);
+          pad.mutable_parking_space_info() -> set_id(parking_id);
+          pad.mutable_parking_space_info() -> mutable_point_left_up() -> set_x(points[0].x());
+          pad.mutable_parking_space_info() -> mutable_point_left_up() -> set_y(points[0].y());
+          pad.mutable_parking_space_info() -> mutable_point_left_down() -> set_x(points[1].x());
+          pad.mutable_parking_space_info() -> mutable_point_left_down() -> set_y(points[1].y());
+          pad.mutable_parking_space_info() -> mutable_point_right_down() -> set_x(points[2].x());
+          pad.mutable_parking_space_info() -> mutable_point_right_down() -> set_y(points[2].y());
+          pad.mutable_parking_space_info() -> mutable_point_right_up() -> set_x(points[3].x());
+          pad.mutable_parking_space_info() -> mutable_point_right_up() -> set_y(points[3].y());
+
+          jmc_auto::common::PointENU start_point;
+          std::string start_id = "";
+          std::vector<jmc_auto::common::PointENU> start_points;
+          start_point.set_x(start["x"]);
+          start_point.set_y(start["y"]);
+          if(map_service_ -> CheckPointInParkingSpace(start_point, start_id, start_points)){
+            pad.set_appmode(AppMode::PARKING_TO_PARKING);
+            pad.mutable_to_parking_space_info() -> set_id(start_id);
+            pad.mutable_to_parking_space_info() -> mutable_point_left_up() -> set_x(start_points[0].x());
+            pad.mutable_to_parking_space_info() -> mutable_point_left_up() -> set_y(start_points[0].y());
+            pad.mutable_to_parking_space_info() -> mutable_point_left_down() -> set_x(start_points[1].x());
+            pad.mutable_to_parking_space_info() -> mutable_point_left_down() -> set_y(start_points[1].y());
+            pad.mutable_to_parking_space_info() -> mutable_point_right_down() -> set_x(start_points[2].x());
+            pad.mutable_to_parking_space_info() -> mutable_point_right_down() -> set_y(start_points[2].y());
+            pad.mutable_to_parking_space_info() -> mutable_point_right_up() -> set_x(start_points[3].x());
+            pad.mutable_to_parking_space_info() -> mutable_point_right_up() -> set_y(start_points[3].y());
+          }else{
+            pad.set_appmode(AppMode::PARKING);
+          }
           pad.mutable_point() -> mutable_start() -> set_x(start["x"]);
           pad.mutable_point() -> mutable_start() -> set_y(start["y"]);
-          pad.mutable_point() -> mutable_end() -> set_x(end["x"]);
-          pad.mutable_point() -> mutable_end() -> set_y(end["y"]);
+          // pad.mutable_point() -> mutable_end() -> set_x(end["x"]);
+          // pad.mutable_point() -> mutable_end() -> set_y(end["y"]);
+          if(pad.appmode() == AppMode::PARKING_TO_PARKING){
+            routing::LaneWaypoint laneWayPoint;
+            if (map_service_->ConstructLaneWayPoint(end["x"], end["y"],
+                                      &laneWayPoint, 1)){
+              pad.mutable_point() -> mutable_end() -> set_x(laneWayPoint.pose().x());
+              pad.mutable_point() -> mutable_end() -> set_y(laneWayPoint.pose().y());
+            }else{
+              AERROR << "cannot locate end point on map";
+              pad.mutable_point() -> mutable_end() -> set_x(end["x"]);
+              pad.mutable_point() -> mutable_end() -> set_y(end["y"]);
+            }
+          }else{
+            pad.mutable_point() -> mutable_end() -> set_x(end["x"]);
+            pad.mutable_point() -> mutable_end() -> set_y(end["y"]);
+          }
           //AWARN << "your ids is: " << ids.DebugString();
           //如果点在车位内，将ID和坐标位置传给pad消息；点不在车位内，不作处理。
           AINFO << "send app_parking Pad Msg:" << pad.DebugString();
-          AdapterManager::FillPadHeader("HMI", &pad);
-          AdapterManager::PublishPad(pad);
+          AdapterManager::FillPlanningPadHeader("HMI", &pad);
+          AdapterManager::PublishPlanningPad(pad);
         }
         else{
           AWARN << "the parking_id dose not exist!" << parking_id;
@@ -293,8 +365,8 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
       "SendParking_NOIDRequest",
       [this](const Json &json, WebSocketHandler::Connection *conn) {
         auto start = json["start"];
-        auto end = json["end"];         
-        control::PadMessage pad;
+        auto end = json["end"];
+        planning::PadMessage pad;
         pad.set_appmode(AppMode::PARKING_NOID);
         pad.mutable_point() -> mutable_start() -> set_x(start["x"]);
         pad.mutable_point() -> mutable_start() -> set_y(start["y"]);
@@ -302,11 +374,11 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
         pad.mutable_point() -> mutable_end() -> set_y(end["y"]);
         //AWARN << "your ids is: " << ids.DebugString();
         //如果点在车位内，将ID和坐标位置传给pad消息；点不在车位内，不作处理。
-        AdapterManager::FillPadHeader("HMI", &pad);
-        AdapterManager::PublishPad(pad);
+        AdapterManager::FillPlanningPadHeader("HMI", &pad);
+        AdapterManager::PublishPlanningPad(pad);
         AINFO << "send Parking_NOID Pad Msg:" << pad.DebugString();
         return;
-      });    
+      });
 
   websocket_->RegisterMessageHandler(
       "RequestSimulationWorld",
@@ -397,8 +469,8 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
         DumpMessage(AdapterManager::GetControlCommand(), "Control");
         DumpMessage(AdapterManager::GetPerceptionObstacles(), "Perception");
         DumpMessage(AdapterManager::GetTrafficLightDetection(), "TrafficLight");
-        DumpMessage(AdapterManager::GetRelativeMap(), "RelativeMap");
-        DumpMessage(AdapterManager::GetNavigation(), "Navigation");
+        //DumpMessage(AdapterManager::GetRelativeMap(), "RelativeMap");
+        //DumpMessage(AdapterManager::GetNavigation(), "Navigation");
         DumpMessage(AdapterManager::GetContiRadar(), "ContiRadar");
         DumpMessage(AdapterManager::GetMobileye(), "Mobileye");
       });
@@ -524,8 +596,8 @@ void SimulationWorldUpdater::OnTimer(const ros::TimerEvent &event) {
     sim_world_service_.GetWireFormatString(
         FLAGS_sim_map_radius, &simulation_world_,
         &simulation_world_with_planning_data_);
-    sim_world_service_.GetRelativeMap().SerializeToString(
-        &relative_map_string_);
+    //sim_world_service_.GetRelativeMap().SerializeToString(
+    //    &relative_map_string_);
   }
 }
 

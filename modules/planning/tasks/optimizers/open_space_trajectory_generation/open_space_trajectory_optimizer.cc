@@ -19,6 +19,7 @@
  **/
 
 #include "modules/planning/tasks/optimizers/open_space_trajectory_generation/open_space_trajectory_optimizer.h"
+#include "absl/strings/str_cat.h"
 
 #include <utility>
 
@@ -49,6 +50,57 @@ OpenSpaceTrajectoryOptimizer::OpenSpaceTrajectoryOptimizer(
   // Initialize iterative anchoring smoother config class pointer
   iterative_anchoring_smoother_.reset(
       new IterativeAnchoringSmoother(config.planner_open_space_config()));
+}
+
+FILE* OpenSpaceTrajectoryOptimizer::PrintCsvLogs(FILE *file, std::string name, const SimpleTrajectoryDebug *debug){
+  if(FLAGS_enable_csv_debug && (file == nullptr)){
+    time_t raw_time;
+    char name_buffer[80];
+    std::time(&raw_time);
+    std::string name_temp = absl::StrCat("planning_csv/planning_log_%F_%H%M%S_", name, ".csv");
+    strftime(name_buffer, 80, name_temp.c_str(), localtime(&raw_time));
+    file = fopen(name_buffer, "w");
+
+    if(file == nullptr){
+      AERROR << "Fail to open trajectory log file. " << name_buffer;
+      FLAGS_enable_csv_debug = false;
+    }else{
+      ADEBUG << "trajectory log file open success. " << name_buffer;
+      fprintf(file,
+          "timestamp, "
+          "x, "
+          "y, "
+          "phi, "
+          "v, "
+          "a, "
+          "steer, "
+          "accumulated_s, "
+          "\r\n");
+      fflush(file);    
+    }  
+  }
+
+  if(file == nullptr){
+    return nullptr;
+  }
+  
+  double current_time = jmc_auto::common::time::Clock::NowInSeconds();
+  fprintf(file,
+          "%.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, \r\n", 
+          current_time, 
+          debug->x(), debug->y(), debug->phi(), debug->v(), debug->a(), debug->steer(), debug->accumulated_s());
+  fflush(file);
+  return file;
+}
+
+FILE* OpenSpaceTrajectoryOptimizer::CloseCsvLogs(FILE* file){
+  if(FLAGS_enable_csv_debug){
+    if(file != nullptr){
+      fclose(file);
+      file = nullptr;
+    }
+  }
+  return file;
 }
 
 const std::pair<int, bool> OpenSpaceTrajectoryOptimizer::current_partition(){return current_partition_;}
@@ -125,8 +177,11 @@ Status OpenSpaceTrajectoryOptimizer::Plan(  //在open_space_trajectory_provider.
      current_partition_.second = false;
      if(current_indix  > partition_trajectories_.size() - 1){   //std::vector<HybridAStartResult> partition_trajectories_;
        current_indix = partition_trajectories_.size() - 1;
+       is_first_ = true;
+       is_destination_replan_ = true;
+       ADEBUG << "dest replan: triggered......";
      }
-     ADEBUG << "current_indix:" << current_indix << " sum size:" << partition_trajectories_.size();   //partition_trajectories_的大小对应几段泊车
+     ADEBUG << "dest replan: current_indix:" << current_indix << " sum size:" << partition_trajectories_.size();   //partition_trajectories_的大小对应几段泊车
      Eigen::MatrixXd xW;
      Eigen::MatrixXd uW;
      Eigen::MatrixXd state_result_d;
@@ -211,6 +266,36 @@ Status OpenSpaceTrajectoryOptimizer::Plan(  //在open_space_trajectory_provider.
                     time_result_d, XYbounds, obstacles_vertices_vec);
      }
 
+     //分段打印平滑后csv数据
+     FILE* file = nullptr;
+     std::string file_name = absl::StrCat("smoothed_", current_indix);
+     size_t traj_size = std::min(state_result_d.cols(), control_result_d.cols());
+     ADEBUG << "csv smoothed d, size : " << state_result_d.cols() << " " << control_result_d.cols(); 
+     double traj_relative_s = 0.0;
+     planning::SimpleTrajectoryDebug debug;
+     Vec2d last_traj_point(state_result_d(0, 0), state_result_d(1, 0));
+     for(size_t j = 0; j < traj_size; ++j){
+       //debug.Clear();
+       debug.set_x(state_result_d(0, j));
+       debug.set_y(state_result_d(1, j));
+       debug.set_phi(state_result_d(2, j));
+       debug.set_v(state_result_d(3, j));
+       debug.set_a(control_result_d(1, j));
+       Vec2d cur_traj_point(state_result_d(0, j), state_result_d(1, j));
+       double dis = cur_traj_point.DistanceTo(last_traj_point);
+          
+       traj_relative_s += dis;
+       debug.set_steer(control_result_d(0, j));
+       debug.set_accumulated_s(traj_relative_s);
+       file = PrintCsvLogs(file, file_name, &debug);
+
+       last_traj_point = cur_traj_point;
+     } 
+     file = CloseCsvLogs(file);
+     if(1 == current_indix){
+       ADEBUG << "smoothed second path length : " << traj_relative_s;
+     }
+
      // rescale the states to the world frame
      size_t state_size = state_result_d.cols();
      for (size_t i = 0; i < state_size; ++i) {
@@ -240,21 +325,29 @@ Status OpenSpaceTrajectoryOptimizer::Plan(  //在open_space_trajectory_provider.
   ADEBUG << "origin y: " << std::setprecision(9) << translate_origin.y();
   ADEBUG << "init_x: " << std::setprecision(9) << init_x;
   ADEBUG << "init_y: " << std::setprecision(9) << init_y;
-
+  ADEBUG << std::setprecision(9) << "ego collision: ref_x: " << init_x - translate_origin.x()<< " ref_y: " << init_y - translate_origin.y() << " phi: " << init_phi;
   // Rotate and scale the state，rotate_angle、translate_origin对应open_space_roi_decider.cc中的origin_heading和origin_point
   PathPointNormalizing(rotate_angle, translate_origin, &init_x, &init_y,  //这是将大地坐标系转换到相对坐标系？
                        &init_phi);
-
+  ADEBUG << std::setprecision(9) << "ego collision. after norm x: " << init_x << " y: " << init_y << " phi: " << init_phi;
   // Result container for warm start (initial velocity is assumed to be 0 for
   // now)
   HybridAStartResult result;
 
-  //std::unique_ptr<HybridAStar> warm_start_;
+  //cjx New add
+  if(!is_destination_replan_ && vertical_parking_type()){
+    warm_start_->SetNeedChangeEndNode(true);
+  }else{
+    warm_start_->SetNeedChangeEndNode(false);
+  }
+
   if (warm_start_->Plan(init_x, init_y, init_phi, end_pose[0], end_pose[1],
                         end_pose[2], XYbounds, obstacles_vertices_vec, mode,
                         &result)) {
 //    start_node_collision_ = false;
     ADEBUG << "State warm start problem solved successfully!";
+    
+
   } else {
     ADEBUG << "State warm start problem failed to solve";
 //    if(warm_start_->IsStartNodeCollision()){
@@ -282,8 +375,39 @@ Status OpenSpaceTrajectoryOptimizer::Plan(  //在open_space_trajectory_provider.
     if (!warm_start_->TrajectoryPartition(result, &partition_trajectories_)) {  //将得到的轨迹进行分段
       return Status(ErrorCode::PLANNING_ERROR, "Hybrid Astar partition failed");
     }
+
+    //分段打印平滑前csv数据
+    ADEBUG << "csv raw size: " << result.x.size() << " " << result.y.size() << " " <<result.phi.size() << " " << result.v.size() << " " << result.a.size() << " " << result.steer.size() << " " << result.accumulated_s.size(); 
+    for(size_t j = 0; j < partition_trajectories_.size(); ++j){
+      auto part_result = partition_trajectories_.at(j);
+      size_t traj_size = part_result.x.size();
+      Vec2d last_traj_point(part_result.x[0], part_result.y[0]);
+      planning::SimpleTrajectoryDebug debug;
+      double traj_relative_s = 0.0;
+
+      std::string file_name = absl::StrCat("raw_", j);
+      FILE* file = nullptr;
+      
+      for(size_t i = 0; i < traj_size; ++i){
+        debug.set_x(part_result.x[i]);
+        debug.set_y(part_result.y[i]);
+        debug.set_phi(part_result.phi[i]);
+        debug.set_v(part_result.v[i]);
+        debug.set_a(part_result.a[i]);
+        Vec2d cur_traj_point(part_result.x[i], part_result.y[i]);
+        double dis = cur_traj_point.DistanceTo(last_traj_point);
+        traj_relative_s += dis;
+        debug.set_steer(part_result.steer[i]);
+        debug.set_accumulated_s(traj_relative_s);
+        file = PrintCsvLogs(file, file_name, &debug);
+
+        last_traj_point = cur_traj_point;
+      }
+      file = CloseCsvLogs(file);
+    }
+
     size_t size = partition_trajectories_.size();   //std::vector<HybridAStartResult> partition_trajectories_;
-    ADEBUG << "SUM_TRA_SIZE: " << size;   //这个打印的应该是分段的数量，只会打印一次？
+    ADEBUG << "dest replan SUM_TRA_SIZE: " << size;   //这个打印的应该是分段的数量，只会打印一次？
     //if(size == 1){
     //  is_last_ = true;
     //}
@@ -302,6 +426,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(  //在open_space_trajectory_provider.
     if(is_first_){
 //       size = 1;
        is_first_ = false;      
+       is_destination_replan_ = false;
     }
 //else if(size > 2){
 //      size = 2;
@@ -425,8 +550,35 @@ Status OpenSpaceTrajectoryOptimizer::Plan(  //在open_space_trajectory_provider.
       ADEBUG << "The " << i << "th trajectory pre-smoothing size is "
              << xWS_vec[i].cols() << "; post-smoothing size is "
              << state_result_ds_vec[i].cols();
-    }
+    
+      //分段打印平滑后csv数据
+      FILE* file = nullptr;
+      std::string file_name = absl::StrCat("smoothed_", i);
+      size_t traj_size = std::min(state_result_ds_vec[i].cols(), control_result_ds_vec[i].cols());
+      ADEBUG << "csv smoothed ds, i = " << i << " size : " << state_result_ds_vec[i].cols() << " " << control_result_ds_vec[i].cols(); 
+      double traj_relative_s = 0.0;
+      planning::SimpleTrajectoryDebug debug;
+      Vec2d last_traj_point(state_result_ds_vec[i](0, 0), state_result_ds_vec[i](1, 0));
+      for(size_t j = 0; j < traj_size; ++j){
+        //debug.Clear();
+        debug.set_x(state_result_ds_vec[i](0, j));
+        debug.set_y(state_result_ds_vec[i](1, j));
+        debug.set_phi(state_result_ds_vec[i](2, j));
+        debug.set_v(state_result_ds_vec[i](3, j));
+        debug.set_a(control_result_ds_vec[i](1, j));
+        Vec2d cur_traj_point(state_result_ds_vec[i](0, j), state_result_ds_vec[i](1, j));
+        double dis = cur_traj_point.DistanceTo(last_traj_point);
+  
+        traj_relative_s += dis;
+        debug.set_steer(control_result_ds_vec[i](0, j));
+        debug.set_accumulated_s(traj_relative_s);
+        file = PrintCsvLogs(file, file_name, &debug);
 
+        last_traj_point = cur_traj_point;
+      } 
+      file = CloseCsvLogs(file);
+    
+    }
     // Retrive the trajectory in one piece  将分段轨迹简单的组合成一个轨迹，没有做其他处理
     CombineTrajectories(xWS_vec, uWS_vec, state_result_ds_vec,
                         control_result_ds_vec, time_result_ds_vec,
@@ -487,6 +639,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(  //在open_space_trajectory_provider.
                     dual_n_result_ds, state_result_ds, control_result_ds,
                     time_result_ds, XYbounds, obstacles_vertices_vec);
   }
+
 
   // rescale the states to the world frame
   size_t state_size = state_result_ds.cols();

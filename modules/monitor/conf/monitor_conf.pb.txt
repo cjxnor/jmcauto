@@ -11,6 +11,12 @@ modules {
   }
 }
 modules {
+  name: "round_cam"
+  process_conf {
+    process_cmd_keywords: "rtsp_cam_node"
+  }
+}
+modules {
   name: "canbus"
   process_conf {
     process_cmd_keywords: "modules/canbus/canbus"
@@ -32,42 +38,12 @@ modules {
   }
 }
 modules {
-  name: "navigation_camera"
-  process_conf {
-    process_cmd_keywords: "camera_nodelet_manager"
-  }
-}
-modules {
-  name: "navigation_control"
-  process_conf {
-    process_cmd_keywords: "modules/control/control"
-  }
-  topic_conf {
-    type: CONTROL_COMMAND
-  }
-}
-modules {
   name: "localization"
   process_conf {
     process_cmd_keywords: "modules/localization/localization"
   }
   topic_conf {
     type: LOCALIZATION
-  }
-}
-modules {
-  name: "navigation_localization"
-  process_conf {
-    process_cmd_keywords: "modules/localization/localization"
-  }
-  topic_conf {
-    type: LOCALIZATION
-  }
-}
-modules {
-  name: "navigation_routing"
-  process_conf {
-    process_cmd_keywords: "modules/tools/navigation/routing/navigation_routing.py"
   }
 }
 modules {
@@ -80,7 +56,16 @@ modules {
   }
 }
 modules {
-  name: "navigation_perception"
+  name: "perception_lowcost"
+  process_conf {
+    process_cmd_keywords: "modules/perception/perception"
+  }
+  topic_conf {
+    type: PERCEPTION_OBSTACLES
+  }
+}
+modules {
+  name: "perception_slot"
   process_conf {
     process_cmd_keywords: "modules/perception/perception"
   }
@@ -90,15 +75,6 @@ modules {
 }
 modules {
   name: "planning"
-  process_conf {
-    process_cmd_keywords: "modules/planning/planning"
-  }
-  topic_conf {
-    type: PLANNING_TRAJECTORY
-  }
-}
-modules {
-  name: "navigation_planning"
   process_conf {
     process_cmd_keywords: "modules/planning/planning"
   }
@@ -122,15 +98,6 @@ modules {
   }
 }
 modules {
-  name: "navigation_prediction"
-  process_conf {
-    process_cmd_keywords: "modules/prediction/prediction"
-  }
-  topic_conf {
-    type: PREDICTION
-  }
-}
-modules {
   name: "radar"
   process_conf {
     process_cmd_keywords: "modules/drivers/radar/conti_radar/conti_radar"
@@ -140,18 +107,18 @@ modules {
   }
 }
 modules {
-  name: "record_bag"
+  name: "tte_conti_radar"
   process_conf {
-    process_cmd_keywords: "rosbag/record"
+    process_cmd_keywords: "modules/drivers/radar/tte_conti_radar/tte_conti_radar"
+  }
+  topic_conf {
+    type: TTE_CONTI_RADAR
   }
 }
 modules {
-  name: "relative_map"
+  name: "record_bag"
   process_conf {
-    process_cmd_keywords: "modules/map/relative_map/relative_map"
-  }
-  topic_conf {
-    type: RELATIVE_MAP
+    process_cmd_keywords: "rosbag/record"
   }
 }
 modules {
@@ -197,5 +164,17 @@ hardware {
   name: "camera_short"
   topic_conf {
     type: IMAGE_SHORT
+  }
+}
+hardware {
+  name: "camera_obstacle"
+  topic_conf {
+    type: IMAGE_FRONT
+  }
+}
+hardware {
+  name: "camera_round"
+  topic_conf {
+    type: IMAGE_ROUNDVIEW
   }
 }

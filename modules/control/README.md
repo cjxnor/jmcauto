@@ -19,7 +19,18 @@
 # Output
   control command (steering, throttle, brake) to chassis.
 *******
-## jmcauto_3.0
-*******
-删除暂时还没用到的MPC控制器以及没用到的函数
-*******
+
+#控制版本记录
+ 
+--2022年6月22日   
+--版本号：CV2.6.0 
+--commit号：control分支  3e3ba 
+
+--2022年7月13日
+--版本号：CV2.6.2
+
+##释放2.7.0控制版本
+--2022年7月18日
+--版本号：CV2.7.0
+--commit:24857b
+

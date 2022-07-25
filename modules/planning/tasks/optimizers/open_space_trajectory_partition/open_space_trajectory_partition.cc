@@ -277,7 +277,7 @@ Status OpenSpaceTrajectoryPartition::Process() {  //上一个是 open_space_traj
 // if(frame_->second_parking() && previous_frame->current_partitioned().second){
     frame_->set_current_partitioned(previous_frame->current_partitioned().first + 1, false);
  }
- ADEBUG << "current_part_num: " << frame_->current_partitioned().first << " traj bool: " << frame_->current_partitioned().second;
+ ADEBUG << "dest replan: current_part_num: " << frame_->current_partitioned().first << " traj bool: " << frame_->current_partitioned().second;
 
 
   if (FLAGS_use_gear_shift_trajectory) {
@@ -594,7 +594,7 @@ ADEBUG << "end_theta:" << path_end_point_theta << " traj_direction" << traj_end_
         *current_trajectory_index = trajectories_index + 1;
         *current_trajectory_point_index = 0;
       }
-      ADEBUG << "Reach the end of a trajectory, switching to next one";
+      ADEBUG << "dest replan: Reach the end of a trajectory, switching to next one";
       frame_->set_check_end(true);
       //frame_->set_current_partitioned(1);
       return true;

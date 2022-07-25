@@ -15,28 +15,28 @@ cc_library(
         "//modules/common/adapters:adapter_manager",
         "//modules/dreamview/backend/common:dreamview_gflags",
         "//modules/dreamview/backend/map:map_service",
-        "//modules/map/relative_map/proto:navigation_proto",
-        "@gtest//:gtest",
+        #"//modules/map/relative_map/proto:navigation_proto",
+        #"@gtest//:gtest",
     ],
 )
 
-cc_test(
-    name = "sim_control_test",
-    size = "small",
-    srcs = [
-        "sim_control_test.cc",
-    ],
-    data = [
-        "//modules/dreamview/backend/testdata",
-    ],
-    deps = [
-        ":sim_control",
-        "//modules/common/adapters:adapter_manager",
-        "//modules/common/adapters/proto:adapter_config_proto",
-        "//modules/common/time",
-        "@gtest//:main",
-        "@ros//:ros_common",
-    ],
-)
+#cc_test(
+#    name = "sim_control_test",
+#    size = "small",
+#    srcs = [
+#        "sim_control_test.cc",
+#    ],
+#    data = [
+#        "//modules/dreamview/backend/testdata",
+#    ],
+#    deps = [
+#        ":sim_control",
+#        "//modules/common/adapters:adapter_manager",
+#        "//modules/common/adapters/proto:adapter_config_proto",
+#        "//modules/common/time",
+#        "@gtest//:main",
+#        "@ros//:ros_common",
+#    ],
+#)
 
 cpplint()

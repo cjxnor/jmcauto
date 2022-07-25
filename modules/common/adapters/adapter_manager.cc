@@ -211,17 +211,17 @@ void AdapterManager::Init(const AdapterManagerConfig &configs) {
       case AdapterConfig::RELATIVE_MAP:
         EnableRelativeMap(FLAGS_relative_map_topic, config);
         break;
-      case AdapterConfig::NAVIGATION:
-        EnableNavigation(FLAGS_navigation_topic, config);
-        break;
-      case AdapterConfig::VOICE_DETECTION_REQUEST:
-        EnableVoiceDetectionRequest(FLAGS_voice_detection_request_topic,
-                                    config);
-        break;
-      case AdapterConfig::VOICE_DETECTION_RESPONSE:
-        EnableVoiceDetectionResponse(FLAGS_voice_detection_response_topic,
-                                     config);
-        break;
+      //case AdapterConfig::NAVIGATION:
+      //  EnableNavigation(FLAGS_navigation_topic, config);
+      //  break;
+      //case AdapterConfig::VOICE_DETECTION_REQUEST:
+      //  EnableVoiceDetectionRequest(FLAGS_voice_detection_request_topic,
+      //                              config);
+      //  break;
+      //case AdapterConfig::VOICE_DETECTION_RESPONSE:
+      //  EnableVoiceDetectionResponse(FLAGS_voice_detection_response_topic,
+      //                               config);
+      //  break;
       // For pandora.
       case AdapterConfig::PANDORA_POINT_CLOUD:
         EnablePandoraPointCloud(FLAGS_pandora_pointcloud_topic, config);
@@ -263,9 +263,9 @@ void AdapterManager::Init(const AdapterManagerConfig &configs) {
       case AdapterConfig::REMOTE_CONTROL:
         EnableRemoteControl(FLAGS_remote_control_topic, config);
         break;
-      case AdapterConfig::LOCALIZATION_DY:
-        EnableLocalizationdy(FLAGS_localization_dy_topic, config);
-        break;
+      //case AdapterConfig::LOCALIZATION_DY:
+      //  EnableLocalizationdy(FLAGS_localization_dy_topic, config);
+      //  break;
       case AdapterConfig::TTE_CONTI_RADAR:
         EnableTteContiRadar(FLAGS_tte_conti_radar_topic, config);
         break;
@@ -278,6 +278,9 @@ void AdapterManager::Init(const AdapterManagerConfig &configs) {
         break;
       case AdapterConfig::INS:
         EnableIns(FLAGS_ins_topic, config);
+        break;
+      case AdapterConfig::PLANNING_PAD:
+        EnablePlanningPad(FLAGS_planning_pad_topic, config);
         break;
       default:
         AERROR << "Unknown adapter config type!";

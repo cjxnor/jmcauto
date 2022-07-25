@@ -55,8 +55,8 @@ void Dreamview::CheckAdapters() {
   CHECK(AdapterManager::GetLocalization())
       << "LocalizationAdapter is not initialized.";
   CHECK(AdapterManager::GetMonitor()) << "MonitorAdapter is not initialized.";
-  CHECK(AdapterManager::GetNavigation())
-      << "NavigationAdapter is not initialized.";
+  //CHECK(AdapterManager::GetNavigation())
+  //    << "NavigationAdapter is not initialized.";
   CHECK(AdapterManager::GetPad()) << "PadAdapter is not initialized.";
   CHECK(AdapterManager::GetPrediction())
       << "PredictionAdapter is not initialized.";
@@ -76,8 +76,8 @@ void Dreamview::CheckAdapters() {
       << "ImageShortAdapter is not initialized.";
 //  CHECK(AdapterManager::GetPointCloud())
 //      << "PointCloudAdapter is not initialized.";
-  CHECK(AdapterManager::GetRelativeMap())
-      << "RelativeMapAdapter is not initialized.";
+//  CHECK(AdapterManager::GetRelativeMap())
+//      << "RelativeMapAdapter is not initialized.";
 }
 
 Status Dreamview::Init() {

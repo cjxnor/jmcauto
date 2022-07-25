@@ -42,6 +42,7 @@ cc_library(
         "//modules/planning/open_space/trajectory_smoother:dual_variable_warm_start_problem",
         "//modules/planning/open_space/trajectory_smoother:iterative_anchoring_smoother",
         "//modules/planning/proto:planning_config_proto",
+        "//modules/planning/proto:planning_cmd_proto",
         "//external:gflags",
         "@eigen",
     ],

@@ -98,7 +98,7 @@ Status OnLanePlanning::Init(const PlanningConfig& config) {
 
   // initialize planning thread pool
   PlanningThreadPool::instance()->Init();
-  
+
   // clear planning history
   History::Instance()->Clear();
 
@@ -120,7 +120,7 @@ Status OnLanePlanning::Init(const PlanningConfig& config) {
         ErrorCode::PLANNING_ERROR,
         "planning is not initialized with config : " + config_.DebugString());
   }
-  
+
 //  last_padmsg_.mutable_point()->mutable_end()->set_x(0);
 
   start_time_ = Clock::NowInSeconds();
@@ -145,7 +145,7 @@ Status OnLanePlanning::InitFrame(const uint32_t sequence_num,       //每个plan
     return Status(ErrorCode::PLANNING_ERROR, msg);
   }
   DCHECK_EQ(reference_lines.size(), segments.size());
-  //NEW 
+  //NEW
 //  auto ref = reference_lines.begin();
 //  ADEBUG << "reference_lines.length:" << ref->Length();
 //  if(reference_lines.get(0).empty()){
@@ -385,7 +385,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
 
 //callback change current status
 //  auto* previous_frame = FrameHistory::Instance()->Latest();
-  if(local_view_.pad_msg->appmode() != control::NORMAL && previous_frame != nullptr){
+  if(local_view_.pad_msg->appmode() != planning::NORMAL && previous_frame != nullptr){
     if(previous_frame->pad_rerouting()){
       frame_->set_pad_rerouting(true);
     }
@@ -398,6 +398,9 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
     //frame_->set_parking_callback(previous_frame->parking_callback());
     //frame_->set_callback_rerouting(previous_frame->callback_rerouting());
     newrouting = previous_frame->rerouting_status();
+    
+    frame_->set_destination_replan(previous_frame->destination_replan());
+    ADEBUG << "dest replan: destination replan : " << frame_->destination_replan();
   }
 
 
@@ -411,7 +414,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
       ADEBUG << "Not Referenceinfo so using last traj";
       const uint32_t n = frame_->SequenceNum();
       FrameHistory::Instance()->Add(n, std::move(frame_));
-      return; 
+      return;
     }
     if (FLAGS_publish_estop) {//publish_estop = false
       // "estop" signal check in function "Control::ProduceControlCommand()"
@@ -464,8 +467,8 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
      // if(local_view_.pad_msg->appmode() == control::SUMMON_INPARKING){
        // frame_->set_parking_out(true);
      // }
-   // }else 
-    if(frame_->parking_out() && local_view_.pad_msg->appmode() != control::SUMMON){//appmode:NORMAL, PARKING, PARKING_NOID, SUMMON_INPARKING
+   // }else
+    if(frame_->parking_out() && local_view_.pad_msg->appmode() != planning::SUMMON){//appmode:NORMAL, PARKING, PARKING_NOID, SUMMON_INPARKING
       frame_->set_parking_out(false);
       if(frame_->is_parking_destination()){
         frame_->set_parking_destination(false);
@@ -475,7 +478,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
 //        && frame_->parking_out()){
 //        frame_->set_parking_out(false);
 //    }
-    if(local_view_.pad_msg->appmode() == control::SUMMON_INPARKING){  //从车位内召唤
+    if(local_view_.pad_msg->appmode() == planning::SUMMON_INPARKING){  //从车位内召唤
        frame_->set_pad_rerouting(true);
        summoning_ = true;
     }
@@ -483,11 +486,12 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
   }
   if(frame_->pad_rerouting() && newrouting && !failed_to_update_reference_line){
     frame_->set_pad_rerouting(false);
-    if(local_view_.pad_msg->appmode() == control::SUMMON_INPARKING){
+    if(local_view_.pad_msg->appmode() == planning::SUMMON_INPARKING){
       frame_->set_parking_out(true);
-      frame_->set_parking_destination(false);
+      //frame_->set_parking_destination(false);
       ADEBUG << "SUMMON_INPARKING update complete";
     }
+    frame_->set_parking_destination(false);
     ADEBUG << "rerouting update complete";
   }
 
@@ -521,8 +525,21 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
   }
 //NEW ADD
   need_referenceline = frame_->is_parking_destination();
-  
+
   status = Plan(start_timestamp, stitching_trajectory, ptr_trajectory_pb);
+
+
+     if(vehicle_state.driving_mode() !=
+        Chassis::DrivingMode::Chassis_DrivingMode_COMPLETE_AUTO_DRIVE){
+          AERROR << "Not AUTO_DRIVE status, so stop";
+          ptr_trajectory_pb->set_gear(canbus::Chassis::GEAR_DRIVE);
+          FillPlanningPb(start_timestamp, ptr_trajectory_pb);
+          GenerateStopTrajectory(ptr_trajectory_pb);
+          frame_->set_current_frame_planned_trajectory(*ptr_trajectory_pb);
+          const uint32_t num = frame_->SequenceNum();
+          FrameHistory::Instance()->Add(num, std::move(frame_));
+          return;
+    }
 
   //ptr_trajectory_pb->trajectory_point_size()大小在达到终点前一直是144，快要到达终点时开始减小，
   //直到92，92维持一段时间后开始增大，增量在118左右，一直增大。
@@ -620,6 +637,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
   }else if(parking_status_send_count_ > 0){
     //frame_->set_parking_destination(false);
     ptr_trajectory_pb->set_parking_status(frame_->parking_status());
+    ADEBUG << "short summon. SEND STATUS:" << ptr_trajectory_pb->parking_status() << " " << frame_->parking_status() << " count:" << parking_status_send_count_;
     parking_status_send_count_--;
   }
 //else{
@@ -757,14 +775,24 @@ Status OnLanePlanning::Plan(    //本文件第525行被调用
           ->mutable_main_decision()
           ->mutable_parking()
           ->set_status(MainParking::ONE_PARKING);
+
+        ptr_trajectory_pb->mutable_decision()
+          ->mutable_main_decision()
+          ->mutable_parking()
+          ->set_parking_type(frame_->parking_type());
     }else{
       ptr_trajectory_pb->mutable_decision()
           ->mutable_main_decision()
           ->mutable_parking()
           ->set_status(MainParking::IN_PARKING);
+
+        ptr_trajectory_pb->mutable_decision()
+          ->mutable_main_decision()
+          ->mutable_parking()
+          ->set_parking_type(frame_->parking_type());
     }
 
-    if(local_view_.pad_msg->appmode() == control::SUMMON_INPARKING){
+    if(local_view_.pad_msg->appmode() == planning::SUMMON_INPARKING){
       ptr_trajectory_pb->mutable_decision()
         ->mutable_main_decision()
         ->mutable_summon()
@@ -797,13 +825,13 @@ Status OnLanePlanning::Plan(    //本文件第525行被调用
     }
 
     //if((best_ref_info->trajectory_type() != ADCTrajectory::NORMAL) && local_view_.pad_msg->appmode() == control::SUMMON_INPARKING){
-    //  ADEBUG << "泊出等待正常轨迹生成"; 
+    //  ADEBUG << "泊出等待正常轨迹生成";
     //  summoning_ = true;
    //` }
 
     //行车轨迹正常,泊出部分完成
     if(summoning_ && (best_ref_info->trajectory_type() == ADCTrajectory::NORMAL)){
-      ADEBUG << "泊出部分完成"; 
+      ADEBUG << "泊出部分完成";
       summoning_ = false;
     }
     // Store current frame stitched path for possible speed fallback in next

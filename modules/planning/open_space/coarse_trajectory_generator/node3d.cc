@@ -104,6 +104,9 @@ Box2d Node3d::GetBoundingBox(const common::VehicleParam& vehicle_param_,
   Box2d ego_box(
       {x + shift_distance * std::cos(phi), y + shift_distance * std::sin(phi)},
       phi, ego_length, ego_width);
+  //ADEBUG << std::setprecision(9) << "ego collision: ego state { " << x << "," << y << " }";
+  //ADEBUG << std::setprecision(9) << "ego collision: ego heading : " << phi;
+  //ADEBUG << std::setprecision(9) << "ego collision: shift distance : " << shift_distance;
   return ego_box;
 }
 

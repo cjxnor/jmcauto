@@ -6,12 +6,12 @@ import MENU_DATA from 'store/config/MenuData';
 export default class Options {
     // Side Bar options
     @observable showModuleController = PARAMETERS.options.defaults.showModuleController;
-    @observable showRemote5G = PARAMETERS.options.defaults.showRemote5G;//曾体伟
+    //@observable showRemote5G = PARAMETERS.options.defaults.showRemote5G;//曾体伟
     @observable showMenu = PARAMETERS.options.defaults.showMenu;
     @observable showRouteEditingBar = PARAMETERS.options.defaults.showRouteEditingBar;
     @observable showPOI = PARAMETERS.options.defaults.showPOI;
     // @observable enableVoiceCommand = PARAMETERS.options.defaults.enableVoiceCommand;
-    @observable showDataRecorder = PARAMETERS.options.defaults.showDataRecorder;
+    //@observable showDataRecorder = PARAMETERS.options.defaults.showDataRecorder;
     @observable showVideo = PARAMETERS.options.defaults.showVideo;
     @observable showTasks =
         OFFLINE_PLAYBACK ? false : PARAMETERS.options.defaults.showTasks;
@@ -79,16 +79,16 @@ export default class Options {
 
     cameraAngleNames = null;
     mainSideBarOptions = ['showTasks', 'showModuleController',
-        'showMenu', 'showRouteEditingBar', 'showDataRecorder','showRemote5G'];//曾体伟
+        'showMenu', 'showRouteEditingBar'/*, 'showDataRecorder','showRemote5G'*/];//曾体伟
     // secondarySideBarOptions = ['showPOI', 'enableVoiceCommand'];
     secondarySideBarOptions = ['showPOI'];
     @computed get showTools() {
         return this.showTasks ||
                this.showModuleController ||
-               this.showRemote5G||//曾体伟
+               //this.showRemote5G||//曾体伟
                this.showMenu ||
-               this.showPOI ||
-               this.showDataRecorder;
+               this.showPOI;
+               //this.showDataRecorder;
     }
 
     @computed get showGeo() {
@@ -157,8 +157,8 @@ export default class Options {
         this.cameraAngle = angleName;
     }
     //曾体伟
-    BatchAddToBasket() {
-        alert("diaoyongchenggong");
+    //BatchAddToBasket() {
+    //    alert("diaoyongchenggong");
         // let questionNums = '';
         // const checkboxs = document.getElementsByName('question');
         // for (let i = 0; i < checkboxs.length; i++) {
@@ -182,20 +182,20 @@ export default class Options {
         //     }
         // }
         // alert('选项id：' + questionNums);
-    }
+    //}
 
-    SelectAll(obj) {
-        alert("diaoyongchenggong");
-        if (obj.checked) {
-            const checkboxs = document.getElementsByName('question');
-            for (let i = 0; i < checkboxs.length; i++) {
-                checkboxs[i].checked = true;
-            }
-        } else {
-            const checkboxs = document.getElementsByName('question');
-            for (let i = 0; i < checkboxs.length; i++) {
-                checkboxs[i].checked = false;
-            }
-        }
-    }
+    //SelectAll(obj) {
+    //    alert("diaoyongchenggong");
+    //    if (obj.checked) {
+    //        const checkboxs = document.getElementsByName('question');
+    //        for (let i = 0; i < checkboxs.length; i++) {
+    //            checkboxs[i].checked = true;
+    //        }
+    //    } else {
+    //        const checkboxs = document.getElementsByName('question');
+    //        for (let i = 0; i < checkboxs.length; i++) {
+    //            checkboxs[i].checked = false;
+    //        }
+    //    }
+    //}
 }

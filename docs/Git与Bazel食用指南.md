@@ -62,7 +62,7 @@ remote: Please see https://github.blog/2020-12-15-token-authentication-requireme
   git clone https://<令牌>@github.com/JmcAuto/<仓库名>.git
   ```
 
-## Git仓库内操作步骤见[README.md](./README.md)
+## Git仓库内操作步骤见[README.md](../README.md)
 
 ## 主菜-Bazel编译方式介绍
 
@@ -174,8 +174,8 @@ Docker是一个应用容器引擎，其中需要了解的有两个东西：
        ![image-20211105131410000](https://tva1.sinaimg.cn/large/008i3skNgy1gw476p0j0dj30t8021jrq.jpg)
     
     2. 输入`docker commit <ID号> <镜像名，一般为jmcauto>:<版本号，不输入则默认为latest>`
-  - 导出镜像：`docker save -o <压缩文件名>.tar.gz <镜像名>`（不建议使用docker import命令，该命令不会导出镜像的标签信息）
-  - 导入镜像：`docker load -i <压缩文件名>.tar.gz`（不建议使用docker load命令，该命令不会导入镜像的标签信息）
+  - 导出镜像：`docker save -o <压缩文件名>.tar.gz <镜像名>`（不建议使用docker export命令，该命令不会导出镜像的标签信息）
+  - 导入镜像：`docker load -i <压缩文件名>.tar.gz`（不建议使用docker import命令，该命令不会导入镜像的标签信息）
   
 - container容器，docker创建一个用于存放镜像的空间，启动容器需要镜像文件。***不同容器之间进程不独立***，但是每个进程都有一个对应的容器的父进程ID。jmcauto中模块进程管理是通过进程名来区分而非进程ID，所以无法同时使用多个容器运行相同程序。
 

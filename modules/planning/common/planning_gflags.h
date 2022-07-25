@@ -281,3 +281,9 @@ DECLARE_bool(use_road_boundary_from_map);
 
 DECLARE_double(safedistance_normal);
 DECLARE_double(safedistance_parking);
+
+DECLARE_bool(enable_parking_valid);
+
+DECLARE_bool(enable_csv_debug);
+
+DECLARE_double(vertical_type_change_end_node_distance);

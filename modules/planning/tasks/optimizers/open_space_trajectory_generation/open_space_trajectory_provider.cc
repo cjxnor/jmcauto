@@ -156,7 +156,7 @@ Status OpenSpaceTrajectoryProvider::Process() { //上一个task是open space roi
 
     //NEW ADD
      std::vector<double> end_pose_to_world;
-    // double parking_depth = std::abs(frame_->local_view().pad_msg->parkingspace_info().point_left_up().y() - frame_->local_view().pad_msg->parkingspace_info().point_left_down().y());
+    // double parking_depth = std::abs(frame_->local_view().pad_msg->parking_space_info().point_left_up().y() - frame_->local_view().pad_msg->parking_space_info().point_left_down().y());
 
 
   if (FLAGS_enable_open_space_planner_thread) { //enable_open_space_planner_thread : gflag:false, planning_conf:true
@@ -204,7 +204,7 @@ Status OpenSpaceTrajectoryProvider::Process() { //上一个task是open space roi
             open_space_info.origin_heading(), open_space_info.origin_point(),
             &end_pose_to_world)) {
       GenerateStopTrajectory(trajectory_data);
-      if(frame_->local_view().pad_msg->appmode() != control::SUMMON_INPARKING &&vehicle_state.linear_velocity() < 0.01){
+      if(frame_->local_view().pad_msg->appmode() != planning::SUMMON_INPARKING &&vehicle_state.linear_velocity() < 0.01){
         frame_->set_parking_status(planning::SUCCEED);
         ADEBUG << "SUCCEED";
       }
@@ -229,6 +229,16 @@ Status OpenSpaceTrajectoryProvider::Process() { //上一个task是open space roi
     if (trajectory_updated_) {    //在OpenSpaceTrajectoryProvider::GenerateTrajectoryThread()中被设为true
       std::lock_guard<std::mutex> lock(open_space_mutex_);
       LoadResult(trajectory_data);  //trajectory_data是DiscretizedTrajectory类型的引用
+      
+      //新增打印
+      for(const auto& p : *trajectory_data)
+      {
+        ADEBUG << "test DiscretizedTrajectory : ";
+        ADEBUG << p.DebugString();
+      }
+      //处理短距离泊出
+
+
       if (FLAGS_enable_record_debug) {    //enable_record_debug : false 
         // call merge debug ptr, open_space_trajectory_optimizer_
         auto* ptr_debug = frame_->mutable_open_space_info()->mutable_debug();
@@ -288,16 +298,28 @@ Status OpenSpaceTrajectoryProvider::Process() { //上一个task是open space roi
     if (IsVehicleNearDestination(vehicle_state, end_pose, rotate_angle,
                                  translate_origin, &end_pose_to_world)) {
       GenerateStopTrajectory(trajectory_data);
+      ADEBUG << "dest replan: vehicle reach destination.";
       //下面的if应该是用在泊入的情况下
-      if(frame_->local_view().pad_msg->appmode() != control::SUMMON_INPARKING && vehicle_state.linear_velocity() < 0.01){
+      if(frame_->local_view().pad_msg->appmode() != planning::SUMMON_INPARKING && vehicle_state.linear_velocity() < 0.01){
         frame_->set_parking_status(planning::SUCCEED);
         ADEBUG << "SUCCEED";
-      }
+      }else if((frame_->local_view().pad_msg->appmode() == planning::SUMMON_INPARKING) && (vehicle_state.linear_velocity() < 0.01))
+      {
+        frame_->set_parking_status(planning::SUCCEED);
+        ADEBUG << "short summon. SUCCEED";
+      }else{}
       return Status(ErrorCode::OK, "Vehicle is near to destination");
     }
 
     // Generate Trajectory;
     double time_latency;
+    //cjx New add
+    if(frame_->local_view().pad_msg->appmode() == planning::PARKING){
+        open_space_trajectory_optimizer_->set_vertical_parking_type(frame_->parking_type() == planning::Parking_Type::VERTICAL);
+    }else{
+        open_space_trajectory_optimizer_->set_vertical_parking_type(false);
+    }
+
     //上面，using jmc_auto::common::Status; modules/common/status/status.h
     Status status = open_space_trajectory_optimizer_->Plan(   //std::unique_ptr<OpenSpaceTrajectoryOptimizer>
         stitching_trajectory, end_pose, XYbounds, rotate_angle,
@@ -308,11 +330,22 @@ Status OpenSpaceTrajectoryProvider::Process() { //上一个task是open space roi
     // If status is OK, update vehicle trajectory;
     if (status == Status::OK()) {   //Status::OK()是返回了一个默认值是ErrorCode::OK的Status
       LoadResult(trajectory_data);
+
+      //处理短距离泊出
+      DealWithShortSummon(trajectory_data);
+      //新增短距离泊出轨迹点打印
+      /*for(const auto& p : *trajectory_data)
+      {
+        ADEBUG << "test short_summon. DiscretizedTrajectory after cut : ";
+        ADEBUG << p.DebugString();
+      }*/
+      ADEBUG << "short summon. end pose : " << end_pose[0] << " " << end_pose[1] << " " << end_pose[2] << " " << end_pose[3];
       return status;
     } else {
 //      if(open_space_trajectory_optimizer_->IsStartNodeCollison()){
 //        frame_->set_parking_start_collision(true);
 //      }
+      ADEBUG << "short summon. else branch.";
       LoadResult(trajectory_data);
       return status;
     }
@@ -386,7 +419,80 @@ bool OpenSpaceTrajectoryProvider::IsVehicleNearDestination(   //根据距离偏�
     const std::vector<double>& end_pose, double rotate_angle,   //end_pose是相对坐标？（好像是），end_pose的角度隐含了左泊出还是右泊出信息
     const Vec2d& translate_origin, std::vector<double>* end_pose_to_world) {
   CHECK_EQ(end_pose.size(), 4);
+<<<<<<< HEAD
   Vec2d end_pose_to_world_frame = Vec2d(end_pose[0], end_pose[1]);  //四个值依次是：x, y, heading and speed
+=======
+  if(frame_->local_view().pad_msg->appmode() == planning::SUMMON_INPARKING)
+  {
+    auto summon_x = frame_->local_view().pad_msg->point().end().x();
+    auto summon_y = frame_->local_view().pad_msg->point().end().y();
+    
+    //Vec2d summon_point_ref = Vec2d(summon_x, summon_y);
+    //summon_point_ref -= translate_origin;
+    //summon_point_ref.SelfRotate(-rotate_angle);
+
+    //Vec2d vehicle_point_ref = Vec2d(vehicle_state.x(), vehicle_state.y());
+    //vehicle_point_ref -= translate_origin;
+    //vehicle_point_ref.SelfRotate(-rotate_angle);
+ 
+    //bool is_horizontal = (std::abs(rotate_angle) > (M_PI / 2.5)) && (std::abs(rotate_angle) < (M_PI / 1.8));
+    //double short_summon_distance_to_vehicle =
+    //    std::sqrt((vehicle_state.x() - summon_x) * (vehicle_state.x() - summon_x) +
+    //            (vehicle_state.y() - summon_y) * (vehicle_state.y() - summon_y));
+    //double rest_len = 0.0;
+    //if(is_horizontal)
+    //{
+      //rest_len = std::fabs(summon_point_ref.y() - vehicle_point_ref.y() - 3.88);
+    //}else
+    //{
+      //rest_len = std::fabs(summon_point_ref.x() - vehicle_point_ref.x());
+    //}
+
+    auto* previous_frame = FrameHistory::Instance()->Latest();
+    if(!previous_frame)
+    {
+      return false;
+    }
+    auto previous_trajectory = previous_frame->open_space_info().stitched_trajectory_result();
+    if(previous_trajectory.size() == 0)
+    {
+      return false;
+    }
+    auto trajectory_last_point = previous_trajectory.back();
+    auto last_point_x = trajectory_last_point.path_point().x();
+    auto last_point_y = trajectory_last_point.path_point().y();
+    double short_summon_distance_to_vehicle =
+                 std::sqrt((vehicle_state.x() - last_point_x) * (vehicle_state.x() - last_point_x) +
+                (vehicle_state.y() - last_point_y) * (vehicle_state.y() - last_point_y));
+
+    ADEBUG << "short summon. summon_x : " << std::setprecision(9) << summon_x << " summon_y : " << summon_y;
+    ADEBUG << "short summon. vehicle_x : " << std::setprecision(9) << vehicle_state.x() << " vehicle_y : " << vehicle_state.y();
+    //ADEBUG << "short summon. ABS delx: " << std::setprecision(9) << summon_x - vehicle_state.x() << " dely : " << summon_y - vehicle_state.y();
+    //ADEBUG << "short summon. REF delx: " << std::setprecision(9) << summon_point_ref.x() - vehicle_point_ref.x() << " dely : " << summon_point_ref.y() - vehicle_point_ref.y();
+    ADEBUG << "short summon. trajectory last x : " << std::setprecision(9) << last_point_x << " last y : " << last_point_y << " distance : " << short_summon_distance_to_vehicle;
+    //ADEBUG << "short summon. short_summon_distance_to_vehicle: " << short_summon_distance_to_vehicle;
+    ADEBUG << "short summon. vehicle speed : " << vehicle_state.linear_velocity() << " truncated : " << is_trajectory_truncated_;
+   
+    /*
+    if(std::fabs(summon_point_ref.x() - vehicle_point_ref.x()) < config_.open_space_trajectory_provider_config()
+                                .open_space_trajectory_optimizer_config()
+                                .planner_open_space_config()
+                                .is_near_destination_threshold())
+    */
+    if(short_summon_distance_to_vehicle < config_.open_space_trajectory_provider_config()
+                  .open_space_trajectory_optimizer_config()
+                  .planner_open_space_config()
+                  .is_near_destination_threshold() && vehicle_state.linear_velocity() < 0.01 && is_trajectory_truncated_)
+    
+    {
+      ADEBUG << "short summon. vehicle reach end point.";
+      frame_->mutable_open_space_info()->set_destination_reached(true);
+      return true;
+    }
+  }
+
+  Vec2d end_pose_to_world_frame = Vec2d(end_pose[0], end_pose[1]);
+>>>>>>> jchen_shortSummon
 
   //把end pose从相对坐标转换到大地坐标系下
   end_pose_to_world_frame.SelfRotate(rotate_angle); //open_space_info.origin_heading()
@@ -443,6 +549,10 @@ ADEBUG << "distance_to_vehicle: " << distance_to_vehicle;
     frame_->mutable_open_space_info()->set_destination_reached(true);
  //   frame_->set_parking_callback(false);
     frame_->set_second_parking(true);
+
+    if(frame_->destination_replan()){
+      frame_->set_destination_replan(false);
+    }
     return true;
   }
 //NEW ADD
@@ -617,6 +727,9 @@ void OpenSpaceTrajectoryProvider::LoadResult(
   if(open_space_trajectory_optimizer_->current_partition().second){
     frame_->set_current_partitioned(open_space_trajectory_optimizer_->current_partition().first, open_space_trajectory_optimizer_->current_partition().second);
   }
+  if(open_space_trajectory_optimizer_->destination_replan()){
+    frame_->set_destination_replan(true);
+  }
   //frame_->set_current_partitioned(open_space_trajectory_optimizer_->current_partition().first, open_space_trajectory_optimizer_->current_partition().second);
   frame_->set_check_end(false); //check_end()在每次planning循环到这里都会被赋false，在随后的open_space_trajectory_partition.cc中可能被赋true
 }
@@ -636,6 +749,157 @@ void OpenSpaceTrajectoryProvider::ReuseLastFrameDebug(const Frame* last_frame) {
           .debug_instance()
           .planning_data()
           .open_space());
+}
+
+void OpenSpaceTrajectoryProvider::DealWithShortSummon(DiscretizedTrajectory* const trajectory_data)
+{
+  is_trajectory_truncated_ = false;
+  if(frame_->local_view().pad_msg->appmode() != planning::SUMMON_INPARKING)
+  {
+    ADEBUG << "vehicle not in SUMMON_INPARKING.";
+    return;
+  }
+  if(!frame_->open_space_info().need_truncate()){
+    return;
+  }
+
+  auto vehicle_x = frame_->vehicle_state().x();
+  auto vehicle_y = frame_->vehicle_state().y();
+  auto last_point_x = trajectory_data->back().path_point().x();
+  auto last_point_y = trajectory_data->back().path_point().y();
+  if(((vehicle_x - last_point_x) * (vehicle_x - last_point_x) + (vehicle_y - last_point_y) * (vehicle_y - last_point_y)) < 15.2)
+  {
+    ADEBUG << "short summon. trajectory is too short. skip.";
+    return;
+  }
+
+  //const auto& open_space_info = frame_->open_space_info();
+  //确定左右泊出
+  //double end_pose_theta = open_space_info.open_space_end_pose().at(2);
+  //bool is_right_summon = std::abs(end_pose_theta) < (M_PI / 2.0);
+  //bool is_horizontal = (std::abs(open_space_info.origin_heading()) > (M_PI / 2.5)) && (std::abs(open_space_info.origin_heading()) < (M_PI / 1.8));
+  //std::string summon_direction = is_right_summon ? "right summon." : "left summon.";
+  //std::string slot_type = is_horizontal ? "horizontal type." : "vertical type or oblique type.";
+  //ADEBUG << "short summon. direction : " << summon_direction << " slot type : " << slot_type << " end pose theta : " << end_pose_theta;
+  //jmc_auto::common::math::Box2d judge_box;
+  
+  jmc_auto::common::math::Vec2d summon_point_enu;
+  auto end_x_enu = frame_->local_view().pad_msg->point().end().x();
+  auto end_y_enu = frame_->local_view().pad_msg->point().end().y();
+  summon_point_enu.set_x(end_x_enu);
+  summon_point_enu.set_y(end_y_enu);
+
+  auto min_comp = [&summon_point_enu](const TrajectoryPoint& tp1, const TrajectoryPoint& tp2){
+    return ((summon_point_enu.x() - tp1.path_point().x()) * (summon_point_enu.x() - tp1.path_point().x()) + 
+            (summon_point_enu.y() - tp1.path_point().y()) * (summon_point_enu.y() - tp1.path_point().y())) < 
+            ((summon_point_enu.x() - tp2.path_point().x()) * (summon_point_enu.x() - tp2.path_point().x()) +
+            (summon_point_enu.y() - tp2.path_point().y()) * (summon_point_enu.y() - tp2.path_point().y())); 
+  };
+  auto min_iter = std::min_element(trajectory_data->begin(), trajectory_data->end(), min_comp);
+  
+  jmc_auto::common::math::Vec2d target_point_enu;
+  target_point_enu.set_x(min_iter->path_point().x());
+  target_point_enu.set_y(min_iter->path_point().y());
+  ADEBUG << std::setprecision(9) << "short summon. target point x = " << target_point_enu.x() << " y = " << target_point_enu.y();
+
+  auto find_func = [&target_point_enu](const TrajectoryPoint& p){
+    double x = p.path_point().x();
+    double y = p.path_point().y();
+    double theta = p.path_point().theta();
+    jmc_auto::common::math::Vec2d center(x + 1.44 * std::cos(theta), y + 1.44 * std::sin(theta));
+    jmc_auto::common::math::Box2d vehicle_box(center, theta, 4.89, 1.93);
+    return vehicle_box.IsPointIn(target_point_enu);
+  };
+  auto bound_iter = std::find_if(trajectory_data->begin(), trajectory_data->end(), find_func);
+  ADEBUG << "short summon. trajectory size : " << trajectory_data->size() << " erase from : " << bound_iter - trajectory_data->begin() << " to end.";
+
+  is_trajectory_truncated_ = true;
+  if((bound_iter - trajectory_data->begin()) < 2)
+  {
+    trajectory_data->erase(trajectory_data->begin() + 2, trajectory_data->end());
+  }else
+  {
+    trajectory_data->erase(bound_iter, trajectory_data->end()); 
+  }
+
+/*
+  if(is_right_summon)
+  {
+    if(is_horizontal)
+    {
+      judge_box = jmc_auto::common::math::Box2d::CreateAABox({0.0, -5.5}, {-4.0, 5.0});
+    }else
+    {
+      judge_box = jmc_auto::common::math::Box2d::CreateAABox({-0.2, 0.0}, {6.0, 5.0});
+    }
+  }else
+  {
+    judge_box = jmc_auto::common::math::Box2d::CreateAABox({-6.0, 5.0}, {2.8, 0.0});
+  }
+  jmc_auto::common::math::Vec2d summon_point_ref;
+
+  auto end_x = frame_->local_view().pad_msg->point().end().x();
+  auto origin_x = open_space_info.origin_point().x();
+  auto end_y = frame_->local_view().pad_msg->point().end().y();
+  auto origin_y = open_space_info.origin_point().y();
+  summon_point_ref.set_x(end_x - origin_x);
+  summon_point_ref.set_y(end_y - origin_y);
+  summon_point_ref.SelfRotate(-open_space_info.origin_heading());
+
+  bool is_point_in = judge_box.IsPointIn(summon_point_ref);
+  ADEBUG << "short summon. point in : " << is_point_in << " x=" << summon_point_ref.x() << " y=" << summon_point_ref.y() << " origin heading=" << open_space_info.origin_heading();
+  
+  if(is_point_in)
+  {
+    
+    //auto comp = [&origin_x](const TrajectoryPoint& tp, const double x){
+    //  return tp.path_point().x() < (x + origin_x);
+    //};
+    
+
+    common::math::Vec2d origin_point(origin_x, origin_y);
+    unsigned int count = 0;
+    for(const auto& p : *trajectory_data)
+    {
+      common::math::Vec2d raw_p(p.path_point().x(), p.path_point().y());
+      raw_p -= origin_point;
+      raw_p.SelfRotate(-open_space_info.origin_heading());
+      if(is_right_summon)
+      {      
+        if(is_horizontal)
+        {
+          if(raw_p.y() + 3.88 > summon_point_ref.y())
+          {
+            break;
+          }
+        }else
+        {
+          if(raw_p.x() > summon_point_ref.x())
+          {
+            break;
+          }
+        }
+      }else
+      {
+        if(raw_p.x() < summon_point_ref.x())
+        {
+          break;
+        }
+      }
+      ++count;
+    }
+    //auto it_lower = std::lower_bound(trajectory_data->begin(), trajectory_data->end(), summon_point_ref.x(), comp);
+    ADEBUG << "short summon. trajectory size : " << trajectory_data->size() << " erase from : " << count << " to end.";
+    if(0 == count)
+    {
+      trajectory_data->erase(trajectory_data->begin() + 1, trajectory_data->end());
+    }else
+    {
+      trajectory_data->erase(trajectory_data->begin() + count, trajectory_data->end());
+    }
+    trajectory_data->back().set_v(0.0);
+    trajectory_data->back().set_a(0.0);
+  }*/
 }
 
 }  // namespace planning

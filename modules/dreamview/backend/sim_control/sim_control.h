@@ -25,7 +25,7 @@
 
 #include "gtest/gtest_prod.h"
 
-#include "modules/map/relative_map/proto/navigation.pb.h"
+//#include "modules/map/relative_map/proto/navigation.pb.h"
 
 #include "modules/common/adapters/adapter_manager.h"
 #include "modules/dreamview/backend/common/dreamview_gflags.h"
@@ -83,8 +83,8 @@ class SimControl : SimControlInterface {
  private:
   void OnPlanning(const jmc_auto::planning::ADCTrajectory &trajectory);
   void OnRoutingResponse(const jmc_auto::routing::RoutingResponse &routing);
-  void OnReceiveNavigationInfo(
-      const relative_map::NavigationInfo &navigation_info);
+  //void OnReceiveNavigationInfo(
+  //    const relative_map::NavigationInfo &navigation_info);
 
   /**
    * @brief Predict the next trajectory point using perfect control model
@@ -146,7 +146,7 @@ class SimControl : SimControlInterface {
 
   static constexpr int kPlanningCountToStart = 5;
 
-  relative_map::NavigationInfo navigation_info_;
+  //relative_map::NavigationInfo navigation_info_;
 
   FRIEND_TEST(SimControlTest, Test);
 };

@@ -216,6 +216,8 @@ bool PncMap::UpdateVehicleState(const VehicleState &vehicle_state) {
   ADEBUG << "GetWaypointIndex = " << route_index;
   if (route_index < 0 ||
       route_index >= static_cast<int>(route_indices_.size())) {
+    AERROR<<"route_index "<<route_index;
+    AERROR<<"static_cast<int>(route_indices_.size()) "<<static_cast<int>(route_indices_.size());
     AERROR << "Could not find waypoint " << adc_waypoint_.DebugString();
     return false;
   }

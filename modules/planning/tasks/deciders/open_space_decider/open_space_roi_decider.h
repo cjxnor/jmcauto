@@ -42,6 +42,7 @@
 #include "modules/planning/common/obstacle.h"
 #include "modules/planning/common/planning_gflags.h"
 #include "modules/planning/tasks/deciders/decider.h"
+#include "modules/planning/proto/decision.pb.h"
 
 namespace jmc_auto {
 namespace planning {
@@ -52,11 +53,11 @@ enum SummonType{
     RIGHT_SUMMON = 2,
 };
 
-enum ParkingType{
-    VERTICAL = 0,
-    HORIZONTAL = 1,
-    OBLIQUE = 2,
-};
+//enum ParkingType{
+//    VERTICAL = 0,
+//    HORIZONTAL = 1,
+//    OBLIQUE = 2,
+//};
 
 
 
@@ -92,6 +93,8 @@ class OpenSpaceRoiDecider : public Decider {
   void SummonDirection(Frame *const frame, const std::array<common::math::Vec2d, 4> &vertices);
 //NEW ADD  HORIZONTAL PARKING
   void CheckParkingType(Frame *const frame, const std::array<common::math::Vec2d, 4> &vertices);
+  //NEW ADD CHECK NEED TRUNCATE
+  void CheckNeedTruncate(Frame *const frame);
 
   // @brief Get road boundaries of both sides
   void GetRoadBoundary(
@@ -231,7 +234,7 @@ class OpenSpaceRoiDecider : public Decider {
 
   common::VehicleState vehicle_state_;
   SummonType summon_direction_ = UNKNOW;
-  ParkingType parking_type_;
+  Parking_Type parking_type_;
 //  bool start_collision_ = false;
 };
 

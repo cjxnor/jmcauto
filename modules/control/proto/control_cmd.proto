@@ -169,6 +169,9 @@ message SimpleLateralDebug {
   // pure controller
   optional double alpha = 49 ;//-------车辆当前点（后轴中心坐标）和预瞄点的连线的航向角与车辆航向角的差值，用于纯跟踪算法计算前轮转角
   optional double v_pre_point_distance = 50 ;//-------车辆当前点（后轴中心坐标）与预瞄点的连线距离，用于纯跟踪算法计算前轮转角
+  optional double match_curvature = 51 ; //-----------匹配最近点曲率
+  optional double path_remain =52 ;
+  optional double current_station = 53 ;
 }
 
 message SimpleMPCDebug {                                                                                                //1
@@ -216,6 +219,7 @@ message SimpleMPCDebug {                                                        
   optional double x_error = 42 ;//-------世界坐标系，x误差
   optional double y_error = 43 ;//-------世界坐标系，y误差
   optional double vehicle_acceleration = 44;
+  optional double passed_distance_by_esp = 45;
 }
 
 

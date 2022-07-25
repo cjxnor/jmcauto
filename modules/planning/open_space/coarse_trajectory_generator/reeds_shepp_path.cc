@@ -29,7 +29,7 @@ ReedShepp::ReedShepp(const common::VehicleParam& vehicle_param,
       planner_open_space_config_(open_space_conf) {
   max_kappa_ = std::tan(vehicle_param_.max_steer_angle() /  //max_steer_angle: 8.2  tan(8.2/15.9) = 0.5669
                         vehicle_param_.steer_ratio()) /     //steer_ratio: 15.9
-               vehicle_param_.wheel_base();   //wheel_base: 2.8   max_kappa_ = 0.2024
+               vehicle_param_.wheel_base() - 0.01;   //wheel_base: 2.8   max_kappa_ = 0.2024
   AINFO_IF(FLAGS_enable_parallel_hybrid_a) << "parallel REEDShepp";
 }
 
