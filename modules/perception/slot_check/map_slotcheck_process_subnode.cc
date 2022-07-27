@@ -583,11 +583,11 @@ namespace jmc_auto
               //   delete_slots_id = iter->first;
               // }
               // slots_.erase(delete_slots_id);
-              slots_.erase(slots_.begin());
+              slots_.pop_back();
 
             }
             // slots_.emplace(parking->id().id(), slot);
-            slots_.push_back(std::make_pair(parking->id().id(), slot));
+            slots_.insert(slots_.begin(),std::make_pair(parking->id().id(), slot));
 //          }
           // if (slots.size() == 0) //vector数组为0 需要size前面程序就进行压入设置
           // {

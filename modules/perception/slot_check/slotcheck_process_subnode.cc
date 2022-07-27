@@ -535,10 +535,10 @@ namespace jmc_auto
             //   delete_slots_id = iter->first;
             // }
             // slots_.erase(delete_slots_id);
-            slots_.erase(slots_.begin());
+            slots_.pop_back();
           }
           // slots_.emplace(slot_to_check.id_v().id(), slot);
-          slots_.push_back(std::make_pair(slot_to_check.id_v().id(), slot));
+          slots_.insert(slots_.begin(),std::make_pair(slot_to_check.id_v().id(), slot));
           // slots_to_check_.erase(slot_to_check.id_v().id());
           slots_to_check_ = Delete_vector_pair_id(slots_to_check_,slot_to_check.id_v().id());
           ADEBUG<<"TTE yes ,roundview Obstacles yes,id: "<<slot_to_check.id_v().id();
@@ -620,10 +620,10 @@ namespace jmc_auto
             // }
 
             // slots_.erase(delete_slots_id);
-            slots_.erase(slots_.begin());
+            slots_.pop_back();
           }
           // slots_.emplace(slot_to_check.id_v().id(), slot);
-          slots_.push_back(std::make_pair(slot_to_check.id_v().id(), slot));
+          slots_.insert(slots_.begin(),std::make_pair(slot_to_check.id_v().id(), slot));
           ADEBUG<<"Perception add slots_(det):"<<slot_to_check.id_v().id();
           ADEBUG<<std::setprecision(10)<<"valid_slot_id:"<<slot_to_check.id_v().id()<<"x0:"<<point_0_x<<"y0:"<<point_0_y<<"x1:"<<point_1_x<<"y1:"<<point_1_y<<"x2:"<<point_2_x<<"y2:"<<point_2_y<<"x3:"<<point_3_x<<"y3:"<<point_3_y;
           // slots_to_check_.erase(slot_to_check.id_v().id());
@@ -1068,10 +1068,10 @@ namespace jmc_auto
             //   delete_slots_id = iter->first;
             // }
             // slots_.erase(delete_slots_id);
-            slots_.erase(slots_.begin());
+            slots_.pop_back();
           }
           // slots_.emplace(parking->id().id(), slot);
-          slots_.push_back(std::make_pair(parking->id().id(),slot));
+          slots_.insert(slots_.begin(),std::make_pair(parking->id().id(),slot));
           if(slot_to_check_bool)//用的是感知的坐标
           {
             ADEBUG<<"SlotJudge add slots_(det):"<<parking->id().id();
