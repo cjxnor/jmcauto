@@ -65,6 +65,7 @@ class MapSlotCheckProcessSubnode : public Subnode
  Eigen::Vector3d PointAPositionEstimate(double distance, bool obstacle_appear);
  void SlotJudge(const std::vector<jmc_auto::hdmap::ParkingSpaceInfoConstPtr> &parking_spaces, const Eigen::Vector3d &point_a, const Eigen::Vector3d &point_b, const Eigen::Vector3d &point_c, const Eigen::Vector3d &point_d);
 
+bool Judge_vector_pair_id(std::vector<std::pair<std::string, jmc_auto::perception::ValidMapSlot>> vector_pair,std::string find_id);
 
  ros::Timer timer_;
  const jmc_auto::hdmap::HDMap *hdmap_ = nullptr; 
@@ -76,7 +77,8 @@ class MapSlotCheckProcessSubnode : public Subnode
  //jmc_auto::perception::ValidMapSlot slot_;   //在package jmc_auto::perception目录下，自动在proto内搜寻匹配的message名字
  //jmc_auto::hdmap::ParkingSpaceInfoConstPtr parking_spaces;
  common::ErrorCode error_code_ = common::OK;
- std::unordered_map<std::string, jmc_auto::perception::ValidMapSlot> slots_;//有效车位
+//  std::unordered_map<std::string, jmc_auto::perception::ValidMapSlot> slots_;//有效车位
+ std::vector<std::pair<std::string, jmc_auto::perception::ValidMapSlot>> slots_;//有效车位
  std::vector<std::string> unvalid_slots_;//无效车位
  //std::vector<jmc_auto::perception::ValidMapSlot> slots_;//将q1设置为Vector类型，而不是队列形式。
 
