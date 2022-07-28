@@ -627,6 +627,11 @@ double Path::GetSFromIndex(const InterpolatedIndex& index) const {
 }
 
 InterpolatedIndex Path::GetIndexFromS(double s) const {
+  ADEBUG << "test core20220719 s = " << s;
+  for(const auto lane_seg : lane_segments_){
+    ADEBUG << "lane id : " << lane_seg.lane->id().id() << " start s : " << lane_seg.start_s << " end s : " << lane_seg.end_s;
+  }
+
   if (s <= 0.0) {
     return {0, 0.0};
   }
