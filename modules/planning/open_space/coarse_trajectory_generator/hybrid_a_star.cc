@@ -890,7 +890,7 @@ bool HybridAStar::Plan(   //在open_space_trajectory_optimizer.cc/Plan()中被�
       }
     }
   }
-  if (final_node_ == nullptr) {
+  if (final_node_ == nullptr) { //final_node_在AnalyticExpansion()中被赋值
     ADEBUG << "Hybrid A searching return null ptr(open_set ran out)";
     return false;
   }

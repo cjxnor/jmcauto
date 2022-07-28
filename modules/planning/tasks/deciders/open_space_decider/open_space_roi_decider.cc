@@ -815,13 +815,13 @@ void OpenSpaceRoiDecider::GetRoadBoundary(
                                                      is_center_lane_heading_change) : 
                                                      (check_point_s == start_s || check_point_s == end_s);
 
-    // Add key points to the left-half boundary
-    AddBoundaryKeyPoint(frame, nearby_path, check_point_s, start_s, end_s,
+    // Add key points to the left-half boundary，只构建了起点和终点，以及curb变化比较大的点？
+    AddBoundaryKeyPoint(frame, nearby_path, check_point_s, start_s, end_s,  //构建左边界点
                         is_anchor_point, true, center_lane_boundary_left,
-                        left_lane_boundary, center_lane_s_left,
-                        left_lane_road_width);
+                        left_lane_boundary, center_lane_s_left, //borrow_parking为true时，left_lane_boundary只包含in_anchor_point为true的点（即起点和终点），以及curb变化大的点（应该没有吧）
+                        left_lane_road_width);  //borrow_paring为false时，就包括起点终点和中间的一些点
     // Add key points to the right-half boundary
-    AddBoundaryKeyPoint(frame, nearby_path, check_point_s, start_s, end_s,
+    AddBoundaryKeyPoint(frame, nearby_path, check_point_s, start_s, end_s,  //构建右边界点
                         is_anchor_point, false, center_lane_boundary_right,
                         right_lane_boundary, center_lane_s_right,
                         right_lane_road_width);
@@ -1065,7 +1065,7 @@ void OpenSpaceRoiDecider::AddBoundaryKeyPoint(
 //NEW ADD   不是anchor_point情况
   double previous_road_width;
   double next_road_width;
-  if(CheckIsinJunctionByS(nearby_path, (check_point_s - previous_distance_s))){
+  if(CheckIsinJunctionByS(nearby_path, (check_point_s - previous_distance_s))){ //检查check_point_s前一个点的情况
     previous_road_width =   //在路口情况
       is_left_curb ? nearby_path.GetRoadLeftWidth(check_point_s - previous_distance_s)*2 +
                      nearby_path.GetRoadRightWidth(check_point_s - previous_distance_s)
@@ -1076,7 +1076,7 @@ void OpenSpaceRoiDecider::AddBoundaryKeyPoint(
                    : nearby_path.GetRoadRightWidth(check_point_s - previous_distance_s);
   }
 
-  if(CheckIsinJunctionByS(nearby_path, (check_point_s + next_distance_s))){
+  if(CheckIsinJunctionByS(nearby_path, (check_point_s + next_distance_s))){ //检查check_point_s后一个点的情况
     next_road_width =
       is_left_curb ? nearby_path.GetRoadLeftWidth(check_point_s + next_distance_s)*2 +
                      nearby_path.GetRoadRightWidth(check_point_s + next_distance_s)
@@ -1106,8 +1106,8 @@ void OpenSpaceRoiDecider::AddBoundaryKeyPoint(
   // segment is large (near a curb corner), then add current curb_lane_point
   // as a key point.
   if (!frame->borrow_parking() || std::abs(current_curb_point_delta_theta) >
-      config_.open_space_roi_decider_config()
-          .curb_heading_tangent_change_upper_limit()) {
+      config_.open_space_roi_decider_config()   //borrow_parking为false时会进入
+          .curb_heading_tangent_change_upper_limit()) { //curb_heading_tangent_change_upper_limit: 0.15
     double point_vec_cos =
         is_left_curb ? std::cos(current_check_point_heading + M_PI / 2.0)
                      : std::cos(current_check_point_heading - M_PI / 2.0);
@@ -1150,7 +1150,7 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
 
 //NEW ADD  HORIZONTAL PARKING
   if(parking_type_ == HORIZONTAL){
-    left_top = vertices[1];
+    left_top = vertices[1];   //vertices[]是在本文件的GetParkingSpot()中被赋值的
     left_down = vertices[2];
     right_down = vertices[3];
     right_top = vertices[0];
@@ -1327,6 +1327,7 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
                   &center_lane_boundary_left, &center_lane_boundary_right,
                   &center_lane_s_left, &center_lane_s_right,
                   &left_lane_road_width, &right_lane_road_width);
+  //运行完GetRoadBoundary后，left_lane_boundary和right_lane_boundary都是相对坐标
 
   // If smaller than zero, the parking spot is on the right of the lane
   // Left, right, down or opposite of the boundary is decided when viewing the
@@ -1345,7 +1346,7 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
     if(parking_type_ == HORIZONTAL){
       size_t point_size = right_lane_boundary.size();
       for (size_t i = 0; i < point_size; i++) {
-        right_lane_boundary[i].set_x(right_lane_boundary[i].x() + buff);
+        right_lane_boundary[i].set_x(right_lane_boundary[i].x() + buff);  //double buff = 1;
       }
     }
 
@@ -1979,7 +1980,7 @@ bool OpenSpaceRoiDecider::GetParkingSpot(Frame *const frame,
    Vec2d right_down;
    Vec2d right_top;
 //  if(frame->local_view().pad_msg->appmode() != 2){  //NORMAL = 0;PARKING = 1;PARKING_NOID = 2;SUMMON = 3;SUMMON_INPARKING = 4;
-    left_top.set_x(frame->local_view().pad_msg->parking_space_info().point_left_up().x());
+    left_top.set_x(frame->local_view().pad_msg->parking_space_info().point_left_up().x());  //流动泊车找到车位前，parking_space_info有信息吗？
     left_top.set_y(frame->local_view().pad_msg->parking_space_info().point_left_up().y());
     left_down.set_x(frame->local_view().pad_msg->parking_space_info().point_left_down().x());
     left_down.set_y(frame->local_view().pad_msg->parking_space_info().point_left_down().y());

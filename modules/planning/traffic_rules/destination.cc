@@ -89,7 +89,7 @@ bool Destination::CheckParkingSpotPreStop(
 //      (frame->local_view().pad_msg->parkingspace_info().point_right_down().x(),
 //                 frame->local_view().pad_msg->parkingspace_info().point_right_up().y());
 //      if(frame->local_view().pad_msg->appmode() != 2){
-        left_bottom_point.set_x(frame->local_view().pad_msg->parking_space_info().point_left_up().x());//车位的左上点？
+        left_bottom_point.set_x(frame->local_view().pad_msg->parking_space_info().point_left_up().x());//车位的左上点？对水平车位而言，是车位的右上点
         left_bottom_point.set_y(frame->local_view().pad_msg->parking_space_info().point_left_up().y());
         right_bottom_point.set_x(frame->local_view().pad_msg->parking_space_info().point_right_up().x());//车位的右上点？
         right_bottom_point.set_y(frame->local_view().pad_msg->parking_space_info().point_right_up().y());
@@ -121,7 +121,7 @@ bool Destination::CheckParkingSpotPreStop(
         ADEBUG << "parking is not in reference_line";
         return false;
       }
-      target_area_center_s = (left_bottom_point_s + right_bottom_point_s) / 2.0;
+      target_area_center_s = (left_bottom_point_s + right_bottom_point_s) / 2.0;  //垂直车位是左上点和右上点的中点，水平车位是右边两个点的平均值
 //      const auto& routing = frame->local_view().routing;
 //      const auto& routing_end = *(routing->routing_request().waypoint().rbegin());
 //      ADEBUG << "ROUTING_S: " << routing_end.s() << " " << target_area_center_s;
@@ -145,7 +145,7 @@ bool Destination::CheckParkingSpotPreStop(
 }
 
 bool Destination::SetParkingSpotStopFence(
-    const double target_s, Frame* const frame,  //target_s：目标车位左上点和右上点中点的在参考线上的s
+    const double target_s, Frame* const frame,  //target_s：是目标车位左上点和右上点的中点（垂直车位），在参考线上的s，水平车位是右边两个点的平均值
     ReferenceLineInfo* const reference_line_info) {
   const auto& nearby_path = reference_line_info->reference_line().map_path();
   const double adc_front_edge_s = reference_line_info->AdcSlBoundary().end_s();
@@ -159,7 +159,7 @@ bool Destination::SetParkingSpotStopFence(
   //   return false;
   // }
   double buff = 1;
-  if (target_vehicle_offset > stop_distance_to_target) {
+  if (target_vehicle_offset > stop_distance_to_target) {  //stop_distance_to_target = 8.0;
     if(frame->local_view().pad_msg->appmode() == 2){  //parking noid
       ADEBUG << "STOP 1";
       stop_line_s = target_s + stop_distance_to_target + buff;
@@ -240,7 +240,7 @@ bool Destination::CheckADCStop(const Frame& frame) {
   // check stop close enough to stop line of the stop_sign
   const double adc_front_edge_s = reference_line_info.AdcSlBoundary().end_s();
   const double stop_fence_start_s =
-      frame.open_space_info().open_space_pre_stop_fence_s();
+      frame.open_space_info().open_space_pre_stop_fence_s();  //在本文件210行设置
   const double distance_stop_line_to_adc_front_edge =
       stop_fence_start_s - adc_front_edge_s;
 
@@ -339,7 +339,7 @@ int Destination::MakeParkingDecisions(Frame* frame,
   //ADEBUG << "is_near_parking: " << is_near_parking_;
   if(is_new_target_parking_spot_id || !previous_frame->is_parking_destination()){
     double target_s = 0.0;
-    if (!CheckParkingSpotPreStop(frame, reference_line_info, &target_s)) {  //返回的target_s是目标车位左上点和右上点的中点，在参考线上的s
+    if (!CheckParkingSpotPreStop(frame, reference_line_info, &target_s)) {  //返回的target_s是目标车位左上点和右上点的中点（垂直车位），在参考线上的s，水平车位是右边两个点的平均值
       const std::string msg = "Checking parking spot pre stop fails";
       AERROR << "Checking parking spot pre stop fails";
       MakeDecisions(frame, reference_line_info);
@@ -351,7 +351,7 @@ int Destination::MakeParkingDecisions(Frame* frame,
     }
     if(CheckADCStop(*frame) && CheckParkingValid(frame, reference_line_info)){
       //is_near_parking_ = true;
-      frame->set_parking_destination(true);
+      frame->set_parking_destination(true);   //true，表示场景要由行车场景切换为泊车场景了
       ADEBUG << "20220523 destination true.";
     }else{
       frame->set_parking_destination(false);

@@ -181,7 +181,7 @@ std::vector<TrajectoryPoint> TrajectoryStitcher::ComputeStitchingTrajectory(  //
       prev_trajectory->TrajectoryPointAt(
           static_cast<uint32_t>(position_matched_index)));  //s是相对于该点的距离再加上该点的s
 
-  if (replan_by_offset) {   //false ，lon_diff 和 lat_diff
+  if (replan_by_offset) {   //true ，lon_diff 和 lat_diff
     auto lon_diff = time_matched_point.path_point().s() - frenet_sd.first;
     auto lat_diff = frenet_sd.second;
 

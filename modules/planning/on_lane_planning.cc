@@ -128,7 +128,7 @@ Status OnLanePlanning::Init(const PlanningConfig& config) {
 }
 
 Status OnLanePlanning::InitFrame(const uint32_t sequence_num,       //每个planning循环开始时，都会创建和初始化一个新的Frame，Frame初始化时会创建ReferenceLineInfo，在Frame::Init()中创建
-                                 const TrajectoryPoint& planning_start_point,
+                                 const TrajectoryPoint& planning_start_point, //planning_start_point是车辆的当前位置
                                  const VehicleState& vehicle_state) {
   frame_.reset(new Frame(sequence_num, local_view_, planning_start_point, //unique_ptr<Frame> frame_
                          vehicle_state, reference_line_provider_.get())); //unique_ptr<ReferenceLineProvider> reference_line_provider_
@@ -362,13 +362,13 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
   std::string replan_reason;
   std::vector<TrajectoryPoint> stitching_trajectory =
       TrajectoryStitcher::ComputeStitchingTrajectory(
-          vehicle_state, start_timestamp, planning_cycle_time,
-          FLAGS_trajectory_stitching_preserved_length, true,  //trajectory_stitching_preserved_length = 20
+          vehicle_state, start_timestamp, planning_cycle_time,  //start_timestamp是当前时间
+          FLAGS_trajectory_stitching_preserved_length, true,  //trajectory_stitching_preserved_length = 20，replan_by_offset:true
           last_publishable_trajectory_.get(), &replan_reason);  //std::unique_ptr<PublishableTrajectory>类型
 
   EgoInfo::Instance()->Update(stitching_trajectory.back(), vehicle_state);//创建当前车辆Box2d
   const uint32_t frame_num = static_cast<uint32_t>(seq_num_++); //seq_num_初始值为0,应该是planning每执行一次seq_num加一
-  status = InitFrame(frame_num, stitching_trajectory.back(), vehicle_state);
+  status = InitFrame(frame_num, stitching_trajectory.back(), vehicle_state);  //初始化frame，为frame_赋值
 
   auto* previous_frame = FrameHistory::Instance()->Latest();
 
@@ -526,6 +526,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
 //NEW ADD
   need_referenceline = frame_->is_parking_destination();
 
+  ////start_timestamp是当前时间，stitching_trajectory是从历史轨迹中截取的一段轨迹
   status = Plan(start_timestamp, stitching_trajectory, ptr_trajectory_pb);
 
 
