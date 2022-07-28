@@ -301,7 +301,6 @@ bool HybridAStar::GetResult(HybridAStartResult* result) {
 
   //cjx New add 移动end node后补全轨迹
   if(need_change_end_node_){
-    ADEBUG << "change end node trajectory stitching..";
     double last_x = hybrid_a_x.back();
     double last_y = hybrid_a_y.back();
     Vec2d last_point(last_x, last_y);
@@ -309,14 +308,21 @@ bool HybridAStar::GetResult(HybridAStartResult* result) {
     double last_point_dis = last_point.DistanceTo(last_last_point);
     double last_phi = hybrid_a_phi.back();
     double traveled_distance = step_size_;
+    ADEBUG << "change end node trajectory stitching.. last x:" << last_x << " last y:" << last_y << " last phi:" << last_phi;
     
     double remain_distance = FLAGS_vertical_type_change_end_node_distance;
     if((traveled_distance > last_point_dis) && (last_point_dis > 1e-4)){
-      remain_distance = FLAGS_vertical_type_change_end_node_distance - last_point_dis;
       double last_point_append_dis = traveled_distance - last_point_dis;
+      remain_distance = FLAGS_vertical_type_change_end_node_distance - last_point_append_dis;
       
       const double next_x = last_x - last_point_append_dis * std::cos(last_phi);
       const double next_y = last_y - last_point_append_dis * std::sin(last_phi);
+
+      //pop back
+      hybrid_a_x.pop_back();
+      hybrid_a_y.pop_back();
+      hybrid_a_phi.pop_back();
+
       hybrid_a_x.push_back(next_x);
       hybrid_a_y.push_back(next_y);
       hybrid_a_phi.push_back(last_phi);
