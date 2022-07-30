@@ -39,13 +39,13 @@ bool PathReuseDecider::path_reusable_ = false;
 PathReuseDecider::PathReuseDecider(const TaskConfig& config)
     : Decider(config) {}
 
-Status PathReuseDecider::Process(Frame* const frame,
+Status PathReuseDecider::Process(Frame* const frame,  //上一个是lane_change_decider.cc，下一个是path_lane_borrow_decider.cc
                                  ReferenceLineInfo* const reference_line_info) {
   // Sanity checks.
   CHECK_NOTNULL(frame);
   CHECK_NOTNULL(reference_line_info);
 
-  if (!Decider::config_.path_reuse_decider_config().reuse_path()) {
+  if (!Decider::config_.path_reuse_decider_config().reuse_path()) {   //reuse_path: false
     ADEBUG << "skipping reusing path: conf";
     reference_line_info->set_path_reusable(false);
     return Status::OK();

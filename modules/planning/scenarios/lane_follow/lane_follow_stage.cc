@@ -178,7 +178,7 @@ Status LaneFollowStage::PlanOnReferenceLine(
          << reference_line_info->IsChangeLanePath();
 
   auto ret = Status::OK();
-  for (auto* optimizer : task_list_) {
+  for (auto* optimizer : task_list_) {  //task_list_定义在stage.h中，std::vector<Task*> task_list_;
     const double start_timestamp = Clock::NowInSeconds();
     ret = optimizer->Execute(frame, reference_line_info);   //调用path_optimizer.cc/Execute()
     if (!ret.ok()) {

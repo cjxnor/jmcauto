@@ -73,7 +73,7 @@ Scenario::ScenarioStatus Scenario::Process(
     scenario_status_ = STATUS_DONE;
     return scenario_status_;
   }
-  auto ret = current_stage_->Process(planning_init_point, frame); //应该是调用stage_parking.cc/Process()
+  auto ret = current_stage_->Process(planning_init_point, frame); //泊车场景应该是调用stage_parking.cc/Process(),行车场景应该是调用lane_follow_stage.cc/Process()
   switch (ret) {
     case Stage::ERROR: {
       AERROR << "Stage '" << current_stage_->Name() << "' returns error";

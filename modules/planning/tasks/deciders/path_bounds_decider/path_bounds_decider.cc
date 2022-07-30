@@ -51,7 +51,7 @@ using ObstacleEdge = std::tuple<int, double, double, double, std::string>;
 PathBoundsDecider::PathBoundsDecider(const TaskConfig& config)
     : Decider(config) {}
 
-Status PathBoundsDecider::Process(    //下一个是PIECEWISE_JERK_PATH_OPTIMIZER
+Status PathBoundsDecider::Process(    //上一个是path_lane_borrow_decider.cc，下一个是PIECEWISE_JERK_PATH_OPTIMIZER
     Frame* const frame, ReferenceLineInfo* const reference_line_info) {
   // Sanity checks.
   CHECK_NOTNULL(frame);
@@ -62,7 +62,7 @@ Status PathBoundsDecider::Process(    //下一个是PIECEWISE_JERK_PATH_OPTIMIZE
     return Status::OK();
   }
 
-  std::vector<PathBoundary> candidate_path_boundaries;
+  std::vector<PathBoundary> candidate_path_boundaries;  //PathBoundary定义在planning/common/path_boundary.h中
   // const TaskConfig& config = Decider::config_;
 
   // Initialization.
@@ -530,7 +530,7 @@ Status PathBoundsDecider::GeneratePullOverPathBound(
 Status PathBoundsDecider::GenerateFallbackPathBound(
     const ReferenceLineInfo& reference_line_info, PathBound* const path_bound) {
   // 1. Initialize the path boundaries to be an indefinitely large area.
-  if (!InitPathBoundary(reference_line_info, path_bound)) {   //把boundary初始化为了{s, 负无穷大, 正无穷大}
+  if (!InitPathBoundary(reference_line_info, path_bound)) {   //从车辆当前点开始，每隔0.5m设定一个点，并把boundary初始化为{s, 负无穷大, 正无穷大}
     const std::string msg = "Failed to initialize fallback path boundaries.";
     AERROR << msg;
     return Status(ErrorCode::PLANNING_ERROR, msg);
@@ -540,7 +540,7 @@ Status PathBoundsDecider::GenerateFallbackPathBound(
   // 2. Decide a rough boundary based on lane info and ADC's position
   std::string dummy_borrow_lane_type;
   if (!GetBoundaryFromLanesAndADC(reference_line_info,
-                                  LaneBorrowInfo::LEFT_BORROW, 0.1, path_bound,
+                                  LaneBorrowInfo::LEFT_BORROW, 0.1, path_bound, //ADC_buffer : 0.1
                                   &dummy_borrow_lane_type)) {
     const std::string msg =
         "Failed to decide a rough fallback boundary based on "
@@ -905,7 +905,7 @@ bool PathBoundsDecider::InitPathBoundary(
 
   // Starting from ADC's current position, increment until the horizon, and
   // set lateral bounds to be infinite at every spot.
-  for (double curr_s = adc_frenet_s_;   //adc_frenet_s_ : 车辆起点的s，将车辆起点进行frenet坐标变换后得到的s
+  for (double curr_s = adc_frenet_s_;   //adc_frenet_s_ : 车辆起点的s，将车辆起点进行frenet坐标变换后得到的s，在286行被赋值
        curr_s < std::fmin(adc_frenet_s_ +
                               std::fmax(kPathBoundsDeciderHorizon,  //constexpr double kPathBoundsDeciderHorizon = 100.0;
                                         reference_line_info.GetCruiseSpeed() *    //default_cruise_speed : 5.0
@@ -1136,23 +1136,23 @@ bool PathBoundsDecider::GetBoundaryFromLanesAndADC(
     } else {
       double offset_to_lane_center = 0.0;
       reference_line.GetOffsetToMap(curr_s, &offset_to_lane_center);  //经测试，reference line在Lane右侧是负，在左是正
-      curr_lane_left_width += offset_to_lane_center;    //得到的是道路Lane的左侧宽度
-      curr_lane_right_width -= offset_to_lane_center;
+      curr_lane_left_width += offset_to_lane_center;    //得到的是道路Lane的左侧宽度，不应该是-吗？
+      curr_lane_right_width -= offset_to_lane_center;   //不应该是+吗？
       past_lane_left_width = curr_lane_left_width;
       past_lane_right_width = curr_lane_right_width;
     }
 
     // 2. Get the neighbor lane widths at the current point.
     double curr_neighbor_lane_width = 0.0;
-    if (CheckLaneBoundaryType(reference_line_info, curr_s, lane_borrow_info)) {
+    if (CheckLaneBoundaryType(reference_line_info, curr_s, lane_borrow_info)) { //lane_borrow_info : LEFT_BORROW
       hdmap::Id neighbor_lane_id;
       if (lane_borrow_info == LaneBorrowInfo::LEFT_BORROW) {
         // Borrowing left neighbor lane.
-        if (reference_line_info.GetNeighborLaneInfo(
+        if (reference_line_info.GetNeighborLaneInfo(  //左侧同向车道
                 ReferenceLineInfo::LaneType::LeftForward, curr_s,
                 &neighbor_lane_id, &curr_neighbor_lane_width)) {
           ADEBUG << "Borrow left forward neighbor lane.";
-        } else if (reference_line_info.GetNeighborLaneInfo(
+        } else if (reference_line_info.GetNeighborLaneInfo(   //左侧反向车道
                        ReferenceLineInfo::LaneType::LeftReverse, curr_s,
                        &neighbor_lane_id, &curr_neighbor_lane_width)) {
           borrowing_reverse_lane = true;
@@ -1838,7 +1838,7 @@ void PathBoundsDecider::PathBoundsDebugString(
   }
 }
 
-bool PathBoundsDecider::CheckLaneBoundaryType(
+bool PathBoundsDecider::CheckLaneBoundaryType(  //根据左侧BoundaryType判断是否可以借道？false表示不能，true表示可以
     const ReferenceLineInfo& reference_line_info, const double check_s,
     const LaneBorrowInfo& lane_borrow_info) {   //lane_borrow_info : LEFT_BORROW
   if (lane_borrow_info == LaneBorrowInfo::NO_BORROW) {
@@ -1852,7 +1852,7 @@ bool PathBoundsDecider::CheckLaneBoundaryType(
   }
 
   const auto waypoint = ref_point.lane_waypoints().front();
-  hdmap::LaneBoundaryType::Type lane_boundary_type =
+  hdmap::LaneBoundaryType::Type lane_boundary_type =  //LaneBoundaryType定义在modules/map/proto/map_lane.proto中
       hdmap::LaneBoundaryType::UNKNOWN;
   if (lane_borrow_info == LaneBorrowInfo::LEFT_BORROW) {
     lane_boundary_type = hdmap::LeftBoundaryType(waypoint);

@@ -485,7 +485,7 @@ bool ReferenceLine::GetOffsetToMap(const double s, double* l_offset) const {    
   if (ref_point.lane_waypoints().empty()) {
     return false;
   }
-  *l_offset = ref_point.lane_waypoints().front().l; //ref_point的lane_waypoints定义在reference_point.h中
+  *l_offset = ref_point.lane_waypoints().front().l; //ref_point的lane_waypoints定义在reference_point.h中，应该是参考线上的点到Lane中心线的横向距离，在Lane左侧为正，在Lane右侧为负
   return true;
 }
 

@@ -725,7 +725,7 @@ Status OnLanePlanning::Plan(    //本文件第525行被调用
     const std::vector<TrajectoryPoint>& stitching_trajectory,
     ADCTrajectory* const ptr_trajectory_pb) {
   auto* ptr_debug = ptr_trajectory_pb->mutable_debug();
-  if (FLAGS_enable_record_debug) {
+  if (FLAGS_enable_record_debug) {    //enable_record_debug=false
     ptr_debug->mutable_planning_data()->mutable_init_point()->CopyFrom(
         stitching_trajectory.back());
     frame_->mutable_open_space_info()->set_debug(ptr_debug);

@@ -34,14 +34,14 @@ constexpr double kJunctionClearanceDist = 15.0;
 PathLaneBorrowDecider::PathLaneBorrowDecider(const TaskConfig& config)
     : Decider(config) {}
 
-Status PathLaneBorrowDecider::Process(
+Status PathLaneBorrowDecider::Process(  //上一个是path_reuse_decider.cc，下一个是path_bounds_decider.cc
     Frame* const frame, ReferenceLineInfo* const reference_line_info) {
   // Sanity checks.
   CHECK_NOTNULL(frame);
   CHECK_NOTNULL(reference_line_info);
 
   // skip path_lane_borrow_decider if reused path
-  if (FLAGS_enable_skip_path_tasks && reference_line_info->path_reusable()) {
+  if (FLAGS_enable_skip_path_tasks && reference_line_info->path_reusable()) { //enable_skip_path_tasks:false
     // for debug
     AINFO << "skip due to reusing path";
     return Status::OK();
@@ -51,7 +51,7 @@ Status PathLaneBorrowDecider::Process(
   reference_line_info->set_is_path_lane_borrow(false);
   // Check if lane-borrowing is needed, if so, borrow lane.
   if (Decider::config_.path_lane_borrow_decider_config()
-          .allow_lane_borrowing() &&
+          .allow_lane_borrowing() &&  //lane_follow_config.pb/allow_lane_borrowing: true
       IsNecessaryToBorrowLane(*frame, *reference_line_info)) {
     reference_line_info->set_is_path_lane_borrow(true);
   }
@@ -62,8 +62,8 @@ bool PathLaneBorrowDecider::IsNecessaryToBorrowLane(
     const Frame& frame, const ReferenceLineInfo& reference_line_info) {
   auto* mutable_path_decider_status = PlanningContext::Instance()
                                           ->mutable_planning_status()
-                                          ->mutable_path_decider();
-  if (mutable_path_decider_status->is_in_path_lane_borrow_scenario()) {
+                                          ->mutable_path_decider(); //PathDeciderStatus定义在planning/proto/planning_status.proto中
+  if (mutable_path_decider_status->is_in_path_lane_borrow_scenario()) { //default = false
     // If originally borrowing neighbor lane:
     if (mutable_path_decider_status->able_to_use_self_lane_counter() >= 6) {
       // If have been able to use self-lane for some time, then switch to
@@ -77,7 +77,7 @@ bool PathLaneBorrowDecider::IsNecessaryToBorrowLane(
     ADEBUG << "Blocking obstacle ID["
            << mutable_path_decider_status->front_static_obstacle_id() << "]";
     // ADC requirements check for lane-borrowing:
-    if (!HasSingleReferenceLine(frame)) {
+    if (!HasSingleReferenceLine(frame)) {   //参考线数量是否是1
       return false;
     }
     if (!IsWithinSidePassingSpeedADC(frame)) {
@@ -136,7 +136,7 @@ bool PathLaneBorrowDecider::HasSingleReferenceLine(const Frame& frame) {
 }
 
 bool PathLaneBorrowDecider::IsWithinSidePassingSpeedADC(const Frame& frame) {
-  return frame.PlanningStartPoint().v() < FLAGS_lane_borrow_max_speed;
+  return frame.PlanningStartPoint().v() < FLAGS_lane_borrow_max_speed;  //lane_borrow_max_speed:5.0
 }
 
 bool PathLaneBorrowDecider::IsLongTermBlockingObstacle() {
@@ -144,7 +144,7 @@ bool PathLaneBorrowDecider::IsLongTermBlockingObstacle() {
           ->planning_status()
           .path_decider()
           .front_static_obstacle_cycle_counter() >=
-      FLAGS_long_term_blocking_obstacle_cycle_threshold) {
+      FLAGS_long_term_blocking_obstacle_cycle_threshold) {  //long_term_blocking_obstacle_cycle_threshold:3
     ADEBUG << "The blocking obstacle is long-term existing.";
     return true;
   } else {

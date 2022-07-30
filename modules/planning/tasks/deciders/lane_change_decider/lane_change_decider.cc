@@ -37,7 +37,7 @@ LaneChangeDecider::LaneChangeDecider(const TaskConfig& config)
 }
 
 // added a dummy parameter to enable this task in ExecuteTaskOnReferenceLine
-Status LaneChangeDecider::Process(
+Status LaneChangeDecider::Process(  //应该是在LaneFollowStage::PlanOnReferenceLine()中被调用，下一个task是path_reuse_decider
     Frame* frame, ReferenceLineInfo* const current_reference_line_info) {
   // Sanity checks.
   CHECK_NOTNULL(frame);
@@ -52,14 +52,14 @@ Status LaneChangeDecider::Process(
     return Status(ErrorCode::PLANNING_ERROR, msg);
   }
 
-  if (lane_change_decider_config.reckless_change_lane()) {
+  if (lane_change_decider_config.reckless_change_lane()) {  //reckless_change_lane: false
     PrioritizeChangeLane(true, reference_line_info);
     return Status::OK();
   }
 
   auto* prev_status = PlanningContext::Instance()
-                          ->mutable_planning_status()
-                          ->mutable_change_lane();
+                          ->mutable_planning_status() //planning status定义在planning/proto/planning_status.proto中
+                          ->mutable_change_lane();  //ChangeLaneStatus定义在planning/proto/planning_status.proto中
   double now = Clock::NowInSeconds();
 
   prev_status->set_is_clear_to_change_lane(false);
@@ -68,16 +68,16 @@ Status LaneChangeDecider::Process(
         IsClearToChangeLane(current_reference_line_info));
   }
 
-  if (!prev_status->has_status()) {
+  if (!prev_status->has_status()) {   //prev_status/status是表示change lane状态的变量
     UpdateStatus(now, ChangeLaneStatus::CHANGE_LANE_FINISHED,
                  GetCurrentPathId(*reference_line_info));
     prev_status->set_last_succeed_timestamp(now);
     return Status::OK();
   }
 
-  bool has_change_lane = reference_line_info->size() > 1;
+  bool has_change_lane = reference_line_info->size() > 1;   //size>1表示需要change lane？
   ADEBUG << "has_change_lane: " << has_change_lane;
-  if (!has_change_lane) {
+  if (!has_change_lane) { //不需要change lane
     const auto& path_id = reference_line_info->front().Lanes().Id();
     if (prev_status->status() == ChangeLaneStatus::CHANGE_LANE_FINISHED) {
     } else if (prev_status->status() == ChangeLaneStatus::IN_CHANGE_LANE) {
