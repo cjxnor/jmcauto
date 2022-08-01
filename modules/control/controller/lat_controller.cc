@@ -339,20 +339,21 @@ Status LatController::ComputeControlCommand(
       if(planning_published_trajectory->decision().main_decision().parking().parking_type()== planning::Parking_Type::HORIZONTAL)  //水平车位参数
       {
 	/********水平车位参数配置*********************/
-
-        UpdateState(debug);
-        GetPathRemain(debug);
-        if(debug->path_remain()>1)
-        {
-                preview_window_ = 200 ;
-        }else
-        {
-                preview_window_ = 10 ;
-        }
+        ADBUG << "水平车位泊车" ;
+//TODO:按照剩余距离调试参数，待测试，先删除     
+ //  UpdateState(debug);
+      //  GetPathRemain(debug);
+      //  if(debug->path_remain()>1)
+      //  {
+      //          preview_window_ = 200 ;
+      //  }else
+      //  {
+      //          preview_window_ = 10 ;
+      //  }
 
 	if(vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE)
 	{
-        //  preview_window_ = 180 ;  //-------------------水平车位预瞄
+          preview_window_ = 180 ;  //-------------------水平车位预瞄
           for (int i = 0; i < q_param_size ; i++)
           {
 		matrix_q_(0,0) = 0.2 ;
@@ -362,10 +363,10 @@ Status LatController::ComputeControlCommand(
           }
 	}else
 	{
-	  preview_window_ = 10 ;
+	  preview_window_ = 180 ;
 	  matrix_q_(0,0) = 0 ;
 	  matrix_q_(1,1) = 0.0 ;
-	  matrix_q_(2,2) = 2.5 ;
+	  matrix_q_(2,2) = 1.0 ;
 	  matrix_q_(3,3) = 0.0 ;
 	}
 	
