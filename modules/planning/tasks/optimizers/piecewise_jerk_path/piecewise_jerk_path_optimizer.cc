@@ -40,12 +40,12 @@ PiecewiseJerkPathOptimizer::PiecewiseJerkPathOptimizer(const TaskConfig& config)
   ACHECK(config_.has_piecewise_jerk_path_config());
 }
 
-common::Status PiecewiseJerkPathOptimizer::Process(   //前一个是PATH_BOUNDS_DECIDER, 在path_optimizer.cc/Execute()中被调用
-    const SpeedData& speed_data, const ReferenceLine& reference_line,
+common::Status PiecewiseJerkPathOptimizer::Process(   //前一个是PATH_BOUNDS_DECIDER, 在path_optimizer.cc/Execute()中被调用，下一个是PATH_ASSESSMENT_DECIDER
+    const SpeedData& speed_data, const ReferenceLine& reference_line, //这个task的输出保存在ReferenceLineInfo/SetCandidatePathData()中
     const common::TrajectoryPoint& init_point, const bool path_reusable,
-    PathData* const final_path_data) {
+    PathData* const final_path_data) {  //查看path_optimizer.cc/Execute()发现，final_path_data也保存在ReferenceLineInfo/mutable_path_data()中
   // skip piecewise_jerk_path_optimizer if reused path
-  if (FLAGS_enable_skip_path_tasks && path_reusable) {
+  if (FLAGS_enable_skip_path_tasks && path_reusable) {  //enable_skip_path_tasks, false
     return Status::OK();
   }
   ADEBUG << "Plan at the starting point: x = " << init_point.path_point().x()
@@ -56,7 +56,7 @@ common::Status PiecewiseJerkPathOptimizer::Process(   //前一个是PATH_BOUNDS_
     planning_start_point =
         InferFrontAxeCenterFromRearAxeCenter(planning_start_point);
   }
-  const auto init_frenet_state =    //返回std::pair<std::array<double, 3>, std::array<double, 3>>，应该是s, s', s'' 和l, l', l''
+  const auto init_frenet_state =    //返回std::pair<std::array<double, 3>, std::array<double, 3>>，应该是s, ds/dt, d2s/d2t 和l, dl/ds, d2l/d2s
       reference_line.ToFrenetFrame(planning_start_point);
 
   // Choose lane_change_path_config for lane-change cases
@@ -74,14 +74,15 @@ common::Status PiecewiseJerkPathOptimizer::Process(   //前一个是PATH_BOUNDS_
       piecewise_jerk_path_config.ddl_weight(),  //ddl_weight : 1000.0
       piecewise_jerk_path_config.dddl_weight(), 0.0};   //dddl_weight : 50000.0
 
-  const auto& path_boundaries =
+  const auto& path_boundaries =   //上一个task即path_bounds_decider的输出值
       reference_line_info_->GetCandidatePathBoundaries(); //返回类型：std::vector<PathBoundary>   class PathBoundary
   ADEBUG << "There are " << path_boundaries.size() << " path boundaries.";
 
   std::vector<PathData> candidate_path_data;
-  for (const auto& path_boundary : path_boundaries) { //path_boundaries 有几个元素？
+  for (const auto& path_boundary : path_boundaries) { //path_boundaries 有几个元素？path_bounds_decider中只添加了一个元素，label是fallback
     // if the path_boundary is normal, it is possible to have less than 2 points
     // skip path boundary of this kind
+    //path_boundary的默认值是“regular”，最后一个path_boundary的label在path_bounds_decider中被赋值为fallback
     if (path_boundary.label().find("regular") != std::string::npos && //npos usually used to indicate no matches.
         path_boundary.boundary().size() < 2) {
       continue;
@@ -106,7 +107,7 @@ common::Status PiecewiseJerkPathOptimizer::Process(   //前一个是PATH_BOUNDS_
       // set end lateral to be at the desired pull over destination
       const auto& pull_over_status =
           PlanningContext::Instance()->planning_status().pull_over();
-      if (pull_over_status.has_position() &&
+      if (pull_over_status.has_position() &&  //position在哪里设置的？
           pull_over_status.position().has_x() &&
           pull_over_status.position().has_y() &&
           path_boundary.label().find("pullover") != std::string::npos) {
@@ -118,12 +119,12 @@ common::Status PiecewiseJerkPathOptimizer::Process(   //前一个是PATH_BOUNDS_
 
     const auto& veh_param =
         common::VehicleConfigHelper::GetConfig().vehicle_param();
-    const double lat_acc_bound =      //这里计算的是车辆最大的kappa
+    const double lat_acc_bound =      //这里计算的是车辆最大的kappa：0.202
         std::tan(veh_param.max_steer_angle() / veh_param.steer_ratio()) /   //8.2 / 15.9 / 2.8  steer ratio : 转向比, 8.2/15.9是车辆最大转向角（弧度）
         veh_param.wheel_base();   //wheel base : 轴距
     std::vector<std::pair<double, double>> ddl_bounds;
-    for (size_t i = 0; i < path_boundary.boundary().size(); ++i) {
-      double s = static_cast<double>(i) * path_boundary.delta_s() +
+    for (size_t i = 0; i < path_boundary.boundary().size(); ++i) {  //path_boundary.boundary()返回std::vector<std::pair<double, double>>&类型
+      double s = static_cast<double>(i) * path_boundary.delta_s() +   //delta_s : 0.5
                  path_boundary.start_s();
       double kappa = reference_line.GetNearestReferencePoint(s).kappa();  //经过测试，kappa左转是正，右转是负
       ddl_bounds.emplace_back(-lat_acc_bound - kappa, lat_acc_bound - kappa);
@@ -139,18 +140,18 @@ common::Status PiecewiseJerkPathOptimizer::Process(   //前一个是PATH_BOUNDS_
 
     if (res_opt) {
       for (size_t i = 0; i < path_boundary.boundary().size(); i += 4) {
-        ADEBUG << "for s[" << static_cast<double>(i) * path_boundary.delta_s()
+        ADEBUG << "for s[" << static_cast<double>(i) * path_boundary.delta_s()  //delta_s:0.5
                << "], l = " << opt_l[i] << ", dl = " << opt_dl[i];
       }
       auto frenet_frame_path =          //返回 FrenetFramePath 类型 class FrenetFramePath : public std::vector<common::FrenetFramePoint>
-          ToPiecewiseJerkPath(opt_l, opt_dl, opt_ddl, path_boundary.delta_s(),
-                              path_boundary.start_s());
+          ToPiecewiseJerkPath(opt_l, opt_dl, opt_ddl, path_boundary.delta_s(),  //将s从0开始的点变为从start_s开始，并将间隔为0.5的点变为间隔为1.0的点
+                              path_boundary.start_s()); //日志中path_data.cc/194行有打印点的信息，打印由path_data.SetFrenetPath()触发
 
       // TODO(all): double-check this;
       // final_path_data might carry info from upper stream
-      PathData path_data = *final_path_data;
+      PathData path_data = *final_path_data;  //final_path_data保存在ReferenceLineInfo/mutable_path_data()中
       path_data.SetReferenceLine(&reference_line);
-      path_data.SetFrenetPath(std::move(frenet_frame_path));
+      path_data.SetFrenetPath(std::move(frenet_frame_path));  //该函数内执行了由frenet坐标系转换到笛卡尔坐标系操作
       if (FLAGS_use_front_axe_center_in_path_planning) {  //use_front_axe_center_in_path_planning : false
         auto discretized_path = DiscretizedPath(
             ConvertPathPointRefFromFrontAxeToRearAxe(path_data));
@@ -158,7 +159,7 @@ common::Status PiecewiseJerkPathOptimizer::Process(   //前一个是PATH_BOUNDS_
         path_data.SetReferenceLine(&reference_line);
         path_data.SetDiscretizedPath(discretized_path);
       }
-      path_data.set_path_label(path_boundary.label());
+      path_data.set_path_label(path_boundary.label());  //label:fallback
       path_data.set_blocking_obstacle_id(path_boundary.blocking_obstacle_id());
       candidate_path_data.push_back(std::move(path_data));
     }
@@ -204,8 +205,8 @@ PiecewiseJerkPathOptimizer::ConvertPathPointRefFromFrontAxeToRearAxe(
 }
 
 bool PiecewiseJerkPathOptimizer::OptimizePath(
-    const std::array<double, 3>& init_state,
-    const std::array<double, 3>& end_state, const double delta_s,
+    const std::array<double, 3>& init_state,  //init_state是起始点的l,dl/ds,d2l/d2s
+    const std::array<double, 3>& end_state, const double delta_s, //end_state:{0.0, 0.0, 0.0}   delta_s:0.5
     const std::vector<std::pair<double, double>>& lat_boundaries,
     const std::vector<std::pair<double, double>>& ddl_bounds,
     const std::array<double, 5>& w, std::vector<double>* x,
@@ -214,7 +215,7 @@ bool PiecewiseJerkPathOptimizer::OptimizePath(
                                                   delta_s, init_state);
 
   // TODO(Hongyi): update end_state settings
-  piecewise_jerk_problem.set_end_state_ref({1000.0, 0.0, 0.0}, end_state);
+  piecewise_jerk_problem.set_end_state_ref({1000.0, 0.0, 0.0}, end_state);  //应该是end_state三个量的权重
   if (end_state[0] != 0) {
     std::vector<double> x_ref(lat_boundaries.size(), end_state[0]);
     const auto& pull_over_type = PlanningContext::Instance()
@@ -226,12 +227,12 @@ bool PiecewiseJerkPathOptimizer::OptimizePath(
     piecewise_jerk_problem.set_x_ref(weight_x_ref, x_ref);
   }
 
-  piecewise_jerk_problem.set_weight_x(w[0]);
-  piecewise_jerk_problem.set_weight_dx(w[1]);
-  piecewise_jerk_problem.set_weight_ddx(w[2]);
+  piecewise_jerk_problem.set_weight_x(w[0]);  //即l的权重   该问题中的x指的是frenet坐标系中的l，frenet坐标系中的s在该问题中还是s
+  piecewise_jerk_problem.set_weight_dx(w[1]); //dl/ds的权重
+  piecewise_jerk_problem.set_weight_ddx(w[2]);  //d2l/d2s的权重
   piecewise_jerk_problem.set_weight_dddx(w[3]);
 
-  piecewise_jerk_problem.set_scale_factor({1.0, 10.0, 100.0});
+  piecewise_jerk_problem.set_scale_factor({1.0, 10.0, 100.0});  //作用？
 
   auto start_time = std::chrono::system_clock::now();
 
@@ -244,10 +245,10 @@ bool PiecewiseJerkPathOptimizer::OptimizePath(
   // Estimate lat_acc and jerk boundary from vehicle_params
   const auto& veh_param =
       common::VehicleConfigHelper::GetConfig().vehicle_param();
-  const double axis_distance = veh_param.wheel_base();
-  const double max_yaw_rate =
-      veh_param.max_steer_angle_rate() / veh_param.steer_ratio() / 2.0;
-  const double jerk_bound = EstimateJerkBoundary(std::fmax(init_state[1], 1.0),
+  const double axis_distance = veh_param.wheel_base();  //wheel_base: 2.8
+  const double max_yaw_rate = //0.2194
+      veh_param.max_steer_angle_rate() / veh_param.steer_ratio() / 2.0; //max_steer_angle_rate:6.98   steer_ratio: 15.9
+  const double jerk_bound = EstimateJerkBoundary(std::fmax(init_state[1], 1.0), //init_state[1]为dl/ds
                                                  axis_distance, max_yaw_rate);
   //NEW ADD
   piecewise_jerk_problem.set_dddx_bound(8);
@@ -270,9 +271,9 @@ bool PiecewiseJerkPathOptimizer::OptimizePath(
   return true;
 }
 
-FrenetFramePath PiecewiseJerkPathOptimizer::ToPiecewiseJerkPath(
+FrenetFramePath PiecewiseJerkPathOptimizer::ToPiecewiseJerkPath(  //将s从0开始的点变为从start_s开始，并将间隔为0.5的点变为间隔为1.0的点
     const std::vector<double>& x, const std::vector<double>& dx,
-    const std::vector<double>& ddx, const double delta_s,
+    const std::vector<double>& ddx, const double delta_s,   //delta_s:0.5
     const double start_s) const {
   ACHECK(!x.empty());
   ACHECK(!dx.empty());
@@ -288,7 +289,7 @@ FrenetFramePath PiecewiseJerkPathOptimizer::ToPiecewiseJerkPath(
 
   std::vector<common::FrenetFramePoint> frenet_frame_path;
   double accumulated_s = 0.0;
-  while (accumulated_s < piecewise_jerk_traj.ParamLength()) {
+  while (accumulated_s < piecewise_jerk_traj.ParamLength()) {   //将间隔为0.5的点，转换为间隔为1.0的点？
     double l = piecewise_jerk_traj.Evaluate(0, accumulated_s);
     double dl = piecewise_jerk_traj.Evaluate(1, accumulated_s);
     double ddl = piecewise_jerk_traj.Evaluate(2, accumulated_s);
@@ -300,7 +301,7 @@ FrenetFramePath PiecewiseJerkPathOptimizer::ToPiecewiseJerkPath(
     frenet_frame_point.set_ddl(ddl);
     frenet_frame_path.push_back(std::move(frenet_frame_point));
 
-    accumulated_s += FLAGS_trajectory_space_resolution;
+    accumulated_s += FLAGS_trajectory_space_resolution;   //trajectory_space_resolution, 1.0
   }
 
   return FrenetFramePath(std::move(frenet_frame_path));

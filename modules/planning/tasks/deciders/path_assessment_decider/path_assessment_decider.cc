@@ -45,7 +45,7 @@ constexpr double kMinObstacleArea = 1e-4;
 PathAssessmentDecider::PathAssessmentDecider(const TaskConfig& config)
     : Decider(config) {}
 
-Status PathAssessmentDecider::Process(  //前一个是PIECEWISE_JERK_PATH_OPTIMIZER
+Status PathAssessmentDecider::Process(  //前一个是PIECEWISE_JERK_PATH_OPTIMIZER，后一个是PATH_DECIDER
     Frame* const frame, ReferenceLineInfo* const reference_line_info) {
   // Sanity checks.
   CHECK_NOTNULL(frame);
@@ -55,7 +55,7 @@ Status PathAssessmentDecider::Process(  //前一个是PIECEWISE_JERK_PATH_OPTIMI
     return Status::OK();
   }
 
-  const auto& candidate_path_data = reference_line_info->GetCandidatePathData();  //这应该是上一个task的输出，std::vector<PathData>&类型
+  const auto& candidate_path_data = reference_line_info->GetCandidatePathData();  //这是上一个task的输出，std::vector<PathData>&类型，vector的长度应该为1
 
   if (candidate_path_data.empty()) {
     ADEBUG << "Candidate path data is empty.";
@@ -66,15 +66,15 @@ Status PathAssessmentDecider::Process(  //前一个是PIECEWISE_JERK_PATH_OPTIMI
 
   // 1. Remove invalid path.
   std::vector<PathData> valid_path_data;
-  for (const auto& curr_path_data : candidate_path_data) {
+  for (const auto& curr_path_data : candidate_path_data) {  //candidate_path_data长度应该是1
     // RecordDebugInfo(curr_path_data, curr_path_data.path_label(),
     //                 reference_line_info);
-    if (curr_path_data.path_label().find("fallback") != std::string::npos) {
-      if (IsValidFallbackPath(*reference_line_info, curr_path_data)) {
+    if (curr_path_data.path_label().find("fallback") != std::string::npos) {  //candidate_path_data中的label应该是fallback
+      if (IsValidFallbackPath(*reference_line_info, curr_path_data)) {  //依据是离参考线太远或离道路太远
         valid_path_data.push_back(curr_path_data);
       }
     } else {
-      if (IsValidRegularPath(*reference_line_info, curr_path_data)) {
+      if (IsValidRegularPath(*reference_line_info, curr_path_data)) {   //依据是离参考线太远或离道路太远和障碍物是否有碰撞
         valid_path_data.push_back(curr_path_data);
       }
     }
@@ -87,13 +87,13 @@ Status PathAssessmentDecider::Process(  //前一个是PIECEWISE_JERK_PATH_OPTIMI
   // 2. Analyze and add important info for speed decider to use
   size_t cnt = 0;
   const Obstacle* blocking_obstacle_on_selflane = nullptr;
-  for (size_t i = 0; i != valid_path_data.size(); ++i) {
-    auto& curr_path_data = valid_path_data[i];
-    if (curr_path_data.path_label().find("fallback") != std::string::npos) {
+  for (size_t i = 0; i != valid_path_data.size(); ++i) {  //valid_path_data.size()应该是1
+    auto& curr_path_data = valid_path_data[i];  //PathData类型
+    if (curr_path_data.path_label().find("fallback") != std::string::npos) {  //curr_path_data中的label应该是fallback
       // remove empty path_data.
       if (!curr_path_data.Empty()) {
         if (cnt != i) {
-          valid_path_data[cnt] = curr_path_data;
+          valid_path_data[cnt] = curr_path_data;  //这是把空的删除了，把非空的往前移
         }
         ++cnt;
       }
@@ -339,7 +339,7 @@ bool ComparePathData(const PathData& lhs, const PathData& rhs,
   return false;
 }
 
-bool PathAssessmentDecider::IsValidRegularPath(
+bool PathAssessmentDecider::IsValidRegularPath(  //依据是离参考线太远或离道路太远和障碍物是否有碰撞
     const ReferenceLineInfo& reference_line_info, const PathData& path_data) {
   // Basic sanity checks.
   if (path_data.Empty()) {
@@ -370,7 +370,7 @@ bool PathAssessmentDecider::IsValidRegularPath(
   return true;
 }
 
-bool PathAssessmentDecider::IsValidFallbackPath(
+bool PathAssessmentDecider::IsValidFallbackPath(  //依据是离参考线太远或离道路太远
     const ReferenceLineInfo& reference_line_info, const PathData& path_data) {
   // Basic sanity checks.
   if (path_data.Empty()) {
@@ -453,7 +453,7 @@ void PathAssessmentDecider::TrimTailingOutLanePoints(
 bool PathAssessmentDecider::IsGreatlyOffReferenceLine(
     const PathData& path_data) {
   static constexpr double kOffReferenceLineThreshold = 20.0;
-  const auto& frenet_path = path_data.frenet_frame_path();
+  const auto& frenet_path = path_data.frenet_frame_path();  //FrenetFramePath类型
   for (const auto& frenet_path_point : frenet_path) {
     if (std::fabs(frenet_path_point.l()) > kOffReferenceLineThreshold) {
       ADEBUG << "Greatly off reference line at s = " << frenet_path_point.s()
@@ -467,7 +467,7 @@ bool PathAssessmentDecider::IsGreatlyOffReferenceLine(
 bool PathAssessmentDecider::IsGreatlyOffRoad(
     const ReferenceLineInfo& reference_line_info, const PathData& path_data) {
   static constexpr double kOffRoadThreshold = 10.0;
-  const auto& frenet_path = path_data.frenet_frame_path();
+  const auto& frenet_path = path_data.frenet_frame_path();  //FrenetFramePath类型
   for (const auto& frenet_path_point : frenet_path) {
     double road_left_width = 0.0;
     double road_right_width = 0.0;

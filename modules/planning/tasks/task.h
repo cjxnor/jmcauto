@@ -31,7 +31,7 @@
 namespace jmc_auto {
 namespace planning {
 
-class Task {
+class Task {  //子类有PathOptimizer，Decider等
  public:
   explicit Task(const TaskConfig& config);
 

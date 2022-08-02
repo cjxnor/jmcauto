@@ -28,7 +28,7 @@
 namespace jmc_auto {
 namespace planning {
 
-class PathOptimizer : public Task {
+class PathOptimizer : public Task {  //子类有piecewise_jerk_path_optimizer等
  public:
   explicit PathOptimizer(const TaskConfig &config);
   virtual ~PathOptimizer() = default;

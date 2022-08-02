@@ -54,14 +54,14 @@ bool PathData::SetDiscretizedPath(DiscretizedPath path) {
   return true;
 }
 
-bool PathData::SetFrenetPath(FrenetFramePath frenet_path) {
+bool PathData::SetFrenetPath(FrenetFramePath frenet_path) { //执行了由frenet坐标系转换到笛卡尔坐标系
   if (reference_line_ == nullptr) {
     AERROR << "Should NOT set frenet path when reference line is nullptr. "
               "Please set reference line first.";
     return false;
   }
   frenet_path_ = std::move(frenet_path);
-  if (!SLToXY(frenet_path_, &discretized_path_)) {
+  if (!SLToXY(frenet_path_, &discretized_path_)) {  //由frenet坐标系转换到笛卡尔坐标系
     AERROR << "Fail to transfer frenet path to discretized path.";
     return false;
   }

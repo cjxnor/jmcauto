@@ -52,7 +52,7 @@ PathBoundsDecider::PathBoundsDecider(const TaskConfig& config)
     : Decider(config) {}
 
 Status PathBoundsDecider::Process(    //上一个是path_lane_borrow_decider.cc，下一个是PIECEWISE_JERK_PATH_OPTIMIZER
-    Frame* const frame, ReferenceLineInfo* const reference_line_info) {
+    Frame* const frame, ReferenceLineInfo* const reference_line_info) {   //该task的输出保存在reference_line_info中
   // Sanity checks.
   CHECK_NOTNULL(frame);
   CHECK_NOTNULL(reference_line_info);
@@ -69,7 +69,7 @@ Status PathBoundsDecider::Process(    //上一个是path_lane_borrow_decider.cc�
   InitPathBoundsDecider(*frame, *reference_line_info);  //得到起点处的Lane宽度
 
   // Generate the fallback path boundary.
-  PathBound fallback_path_bound;  //using PathBound = std::vector<PathBoundPoint>;
+  PathBound fallback_path_bound;  //using PathBound = std::vector<PathBoundPoint>;  using PathBoundPoint = std::tuple<double, double, double>;
   Status ret =
       GenerateFallbackPathBound(*reference_line_info, &fallback_path_bound);
   if (!ret.ok()) {
@@ -91,10 +91,11 @@ Status PathBoundsDecider::Process(    //上一个是path_lane_borrow_decider.cc�
     fallback_path_bound_pair.emplace_back(std::get<1>(fallback_path_bound[i]),
                                           std::get<2>(fallback_path_bound[i]));
   }
+  //std::vector<PathBoundary> candidate_path_boundaries;  std::get<0>(fallback_path_bound[0])得到的是第0个点的s，candidate_path_boundaries只在这里添加了一个元素，其他地方都注释了
   candidate_path_boundaries.emplace_back(std::get<0>(fallback_path_bound[0]),   //对应PathBoundary构造函数的三个参数(start_s, delta_s, std::vector<std::pair<double, double>> path_boundary)
-                                         kPathBoundsDeciderResolution,  //kPathBoundsDeciderResolution = 0.5
+                                         kPathBoundsDeciderResolution,  //kPathBoundsDeciderResolution = 0.5，fallback_path_bound每个点的距离也是0.5
                                          fallback_path_bound_pair);
-  candidate_path_boundaries.back().set_label("fallback");
+  candidate_path_boundaries.back().set_label("fallback"); //label默认值是“regular”
 
 //  // If pull-over is requested, generate pull-over path boundary.
 //  auto* pull_over_status = PlanningContext::Instance()
@@ -183,11 +184,11 @@ Status PathBoundsDecider::Process(    //上一个是path_lane_borrow_decider.cc�
   std::vector<LaneBorrowInfo> lane_borrow_info_list;
   lane_borrow_info_list.push_back(LaneBorrowInfo::LEFT_BORROW);
 
-  if (reference_line_info->is_path_lane_borrow()) {
+  if (reference_line_info->is_path_lane_borrow()) {  //该参数在path_lane_borrow_decider.cc中被赋值
     const auto& path_decider_status =
         PlanningContext::Instance()->planning_status().path_decider();
     for (const auto& lane_borrow_direction :
-         path_decider_status.decided_side_pass_direction()) {
+         path_decider_status.decided_side_pass_direction()) { //decided_side_pass_direction在path_lane_borrow_decider.cc中被赋值
       if (lane_borrow_direction == PathDeciderStatus::LEFT_BORROW) {
         lane_borrow_info_list.push_back(LaneBorrowInfo::LEFT_BORROW);
       } else if (lane_borrow_direction == PathDeciderStatus::RIGHT_BORROW) {
@@ -261,7 +262,7 @@ Status PathBoundsDecider::Process(    //上一个是path_lane_borrow_decider.cc�
 
 
   // Success
-  reference_line_info->SetCandidatePathBoundaries(
+  reference_line_info->SetCandidatePathBoundaries(  //该task的输出保存在reference_line_info中
       std::move(candidate_path_boundaries));  //candidate_path_boundary类型 : std::vector<PathBoundary>
   ADEBUG << "Completed regular and fallback path boundaries generation.";
   return Status::OK();
@@ -541,7 +542,7 @@ Status PathBoundsDecider::GenerateFallbackPathBound(
   std::string dummy_borrow_lane_type;
   if (!GetBoundaryFromLanesAndADC(reference_line_info,
                                   LaneBorrowInfo::LEFT_BORROW, 0.1, path_bound, //ADC_buffer : 0.1
-                                  &dummy_borrow_lane_type)) {
+                                  &dummy_borrow_lane_type)) { //dummy_borrow_lane_type:表示借道的车道是同向车道"forward",反向车道"reverse",还是不借道""
     const std::string msg =
         "Failed to decide a rough fallback boundary based on "
         "road information.";
@@ -1111,7 +1112,7 @@ bool PathBoundsDecider::GetBoundaryFromADC(
 bool PathBoundsDecider::GetBoundaryFromLanesAndADC(
     const ReferenceLineInfo& reference_line_info,
     const LaneBorrowInfo& lane_borrow_info, double ADC_buffer,  //lane_borrow_info : LEFT_BORROW ADC_buffer : 0.1
-    PathBound* const path_bound, std::string* const borrow_lane_type) { //using PathBound = std::vector<PathBoundPoint>
+    PathBound* const path_bound, std::string* const borrow_lane_type) { //using PathBound = std::vector<PathBoundPoint>，borrow_lane_type表示借道的车道是同向车道"forward",反向车道"reverse",还是不借道""
   // Sanity checks.
   CHECK_NOTNULL(path_bound);
   ACHECK(!path_bound->empty());
@@ -1181,7 +1182,7 @@ bool PathBoundsDecider::GetBoundaryFromLanesAndADC(
     //    and ADC's velocity.
     static constexpr double kMaxLateralAccelerations = 1.5;
     double offset_to_map = 0.0;
-    reference_line.GetOffsetToMap(curr_s, &offset_to_map);
+    reference_line.GetOffsetToMap(curr_s, &offset_to_map);  //计算参考线到Lane中心线的偏差
 
     double ADC_speed_buffer = (adc_frenet_ld_ > 0 ? 1.0 : -1.0) *   //adc_frenet_ld_ : dl/dt
                               adc_frenet_ld_ * adc_frenet_ld_ /
@@ -1203,7 +1204,7 @@ bool PathBoundsDecider::GetBoundaryFromLanesAndADC(
         (lane_borrow_info == LaneBorrowInfo::RIGHT_BORROW
              ? curr_neighbor_lane_width
              : 0.0);
-    double curr_right_bound_adc =
+    double curr_right_bound_adc =   //这个值在车辆偏离目标Lane较远时会用到
         std::fmin(adc_l_to_lane_center_,
                   adc_l_to_lane_center_ + ADC_speed_buffer) -
         GetBufferBetweenADCCenterAndEdge() - ADC_buffer;  //GetBufferBetweenADCCenterAndEdge返回车宽的一半
@@ -1221,15 +1222,15 @@ bool PathBoundsDecider::GetBoundaryFromLanesAndADC(
 
     // 4. Update the boundary.
     if (!UpdatePathBoundaryWithBuffer(i, curr_left_bound, curr_right_bound,   //加入了车辆宽度的一半，curr_left_bound减车宽一半，curr_right_bound加车宽一半
-                                      path_bound)) {
-      path_blocked_idx = static_cast<int>(i);
+                                      path_bound)) {  //path_bound是实际的输出，返回false:表示某个idx处，右边界大于等于左边界，正常是左边界大于右边界
+      path_blocked_idx = static_cast<int>(i);   //i是path_bound中的每一个点
     }
-    if (path_blocked_idx != -1) {
+    if (path_blocked_idx != -1) {//!= -1 表示某个idx处，右边界大于等于左边界，正常是左边界大于右边界
       break;
     }
-  }
+  }   //for loop
 
-  TrimPathBounds(path_blocked_idx, path_bound);
+  TrimPathBounds(path_blocked_idx, path_bound); //!= -1时才处理，删除右边界大于等于左边界之后的所有点
 
   if (lane_borrow_info == LaneBorrowInfo::NO_BORROW) {
     *borrow_lane_type = "";
@@ -1760,7 +1761,7 @@ double PathBoundsDecider::GetBufferBetweenADCCenterAndEdge() {
   return (adc_half_width + kAdcEdgeBuffer);
 }
 
-bool PathBoundsDecider::UpdatePathBoundaryWithBuffer(
+bool PathBoundsDecider::UpdatePathBoundaryWithBuffer(   //false:表示某个idx处，右边界大于等于左边界，正常是左边界大于右边界
     size_t idx, double left_bound, double right_bound,
     PathBound* const path_boundaries) {   //PathBound : vector<tuple<s, lmin, lmax>>
   // Update the right bound (l_min):
@@ -1818,7 +1819,7 @@ bool PathBoundsDecider::UpdatePathBoundary(size_t idx, double left_bound,
 
 void PathBoundsDecider::TrimPathBounds(const int path_blocked_idx,
                                        PathBound* const path_boundaries) {
-  if (path_blocked_idx != -1) {
+  if (path_blocked_idx != -1) { //!= -1 表示某个idx处，右边界大于等于左边界，正常是左边界大于右边界
     if (path_blocked_idx == 0) {
       ADEBUG << "Completely blocked. Cannot move at all.";
     }

@@ -220,8 +220,8 @@ ReferenceLine::ToFrenetFrame(const common::TrajectoryPoint& traj_point) const { 
   common::SLPoint sl_point;
   XYToSL(traj_point.path_point(), &sl_point);
 
-  std::array<double, 3> s_condition;
-  std::array<double, 3> l_condition;
+  std::array<double, 3> s_condition;  //s,ds/dt,d2s/d2t
+  std::array<double, 3> l_condition;  //计算的l是dl/dt还是dl/ds？看代码好像是dl/ds
   ReferencePoint ref_point = GetReferencePoint(sl_point.s());
   CartesianFrenetConverter::cartesian_to_frenet(
       sl_point.s(), ref_point.x(), ref_point.y(), ref_point.heading(),

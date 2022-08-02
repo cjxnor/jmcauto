@@ -108,7 +108,7 @@ void LaneFollowStage::RecordDebugInfo(ReferenceLineInfo* reference_line_info,
   ptr_stats->set_time_ms(time_diff_ms);
 }
 
-Stage::StageStatus LaneFollowStage::Process(
+Stage::StageStatus LaneFollowStage::Process(  //在哪里被调用？
     const TrajectoryPoint& planning_start_point, Frame* frame) {
   bool has_drivable_reference_line = false;
 
@@ -180,7 +180,7 @@ Status LaneFollowStage::PlanOnReferenceLine(
   auto ret = Status::OK();
   for (auto* optimizer : task_list_) {  //task_list_定义在stage.h中，std::vector<Task*> task_list_;
     const double start_timestamp = Clock::NowInSeconds();
-    ret = optimizer->Execute(frame, reference_line_info);   //调用path_optimizer.cc/Execute()
+    ret = optimizer->Execute(frame, reference_line_info);   //调用Task::Execute()，Task的子类有PathOptimizer和Decider等，分别调用子类的Execute()
     if (!ret.ok()) {
       AERROR << "Failed to run tasks[" << optimizer->Name()
              << "], Error message: " << ret.error_message();
