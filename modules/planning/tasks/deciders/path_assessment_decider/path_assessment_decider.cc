@@ -149,7 +149,7 @@ Status PathAssessmentDecider::Process(  //前一个是PIECEWISE_JERK_PATH_OPTIMI
       std::string::npos) {
     FLAGS_static_obstacle_nudge_l_buffer = 0.8;
   }
-  *(reference_line_info->mutable_path_data()) = valid_path_data.front();
+  *(reference_line_info->mutable_path_data()) = valid_path_data.front();  //修改referencelineinfo中的path_data
   reference_line_info->SetBlockingObstacle(
       valid_path_data.front().blocking_obstacle_id());
   const auto& end_time3 = std::chrono::system_clock::now();
@@ -157,11 +157,11 @@ Status PathAssessmentDecider::Process(  //前一个是PIECEWISE_JERK_PATH_OPTIMI
   ADEBUG << "Time for optimal path selection: " << diff.count() * 1000
          << " msec.";
 
-  reference_line_info->SetCandidatePathData(std::move(valid_path_data));
+  reference_line_info->SetCandidatePathData(std::move(valid_path_data));  //reference_line_info中的candidata path data被替换成了valid_path_data
 
   // 4. Update necessary info for lane-borrow decider's future uses.
   // Update front static obstacle's info.
-  auto* mutable_path_decider_status = PlanningContext::Instance()
+  auto* mutable_path_decider_status = PlanningContext::Instance()   //更新PlanningContext
                                           ->mutable_planning_status()
                                           ->mutable_path_decider();
   if (reference_line_info->GetBlockingObstacle() != nullptr) {
@@ -390,21 +390,21 @@ bool PathAssessmentDecider::IsValidFallbackPath(  //依据是离参考线太远�
   return true;
 }
 
-void PathAssessmentDecider::SetPathInfo(
+void PathAssessmentDecider::SetPathInfo(  //设置PathData中的PathPointDecision
     const ReferenceLineInfo& reference_line_info, PathData* const path_data) {
   // Go through every path_point, and label its:
   //  - in-lane/out-of-lane info (side-pass or lane-change)
   //  - distance to the closest obstacle.
-  std::vector<PathPointDecision> path_decision;
+  std::vector<PathPointDecision> path_decision; //PathPointDecision定义在41行
 
   // 0. Initialize the path info.
-  InitPathPointDecision(*path_data, &path_decision);
+  InitPathPointDecision(*path_data, &path_decision);  //为每个点初始化path_decision
 
   // 1. Label caution types, differently for side-pass or lane-change.
   if (reference_line_info.IsChangeLanePath()) {
     // If lane-change, then label the lane-changing part to
     // be out-on-forward lane.
-    SetPathPointType(reference_line_info, *path_data, true, &path_decision);
+    SetPathPointType(reference_line_info, *path_data, true, &path_decision);  //设置path_decision中的PathPointType
   } else {
     // Otherwise, only do the label for borrow-lane generated paths.
     if (path_data->path_label().find("fallback") == std::string::npos &&
@@ -413,7 +413,7 @@ void PathAssessmentDecider::SetPathInfo(
     }
   }
 
-  // SetObstacleDistance(reference_line_info, *path_data, &path_decision);
+  // SetObstacleDistance(reference_line_info, *path_data, &path_decision);  //设置path_decision中与障碍物的距离被注释掉了
   path_data->SetPathPointDecisionGuide(std::move(path_decision));
 }
 
@@ -626,14 +626,14 @@ void PathAssessmentDecider::InitPathPointDecision(
 
   // Go through every path point in path data, and initialize a
   // corresponding path point decision.
-  for (const auto& frenet_path_point : path_data.frenet_frame_path()) {
-    path_point_decision->emplace_back(frenet_path_point.s(),
-                                      PathData::PathPointType::UNKNOWN,
+  for (const auto& frenet_path_point : path_data.frenet_frame_path()) { //path_data.frenet_frame_path()返回FrenetFramePath类型
+    path_point_decision->emplace_back(frenet_path_point.s(),  //这里的s是否是从0开始
+                                      PathData::PathPointType::UNKNOWN, //PathPointType定义在path_data.h中
                                       std::numeric_limits<double>::max());
   }
 }
 
-void PathAssessmentDecider::SetPathPointType(
+void PathAssessmentDecider::SetPathPointType(   //设置path_decision中的PathPointType
     const ReferenceLineInfo& reference_line_info, const PathData& path_data,
     const bool is_lane_change_path,
     std::vector<PathPointDecision>* const path_point_decision) {
@@ -641,27 +641,27 @@ void PathAssessmentDecider::SetPathPointType(
   CHECK_NOTNULL(path_point_decision);
 
   // Go through every path_point, and add in-lane/out-of-lane info.
-  const auto& discrete_path = path_data.discretized_path();
+  const auto& discrete_path = path_data.discretized_path();   //返回DiscretizedPath类型
   const auto& vehicle_config =
       common::VehicleConfigHelper::instance()->GetConfig();
-  const double ego_length = vehicle_config.vehicle_param().length();
-  const double ego_width = vehicle_config.vehicle_param().width();
+  const double ego_length = vehicle_config.vehicle_param().length();  //length: 4.886
+  const double ego_width = vehicle_config.vehicle_param().width();  //width: 1.930
   const double ego_back_to_center =
-      vehicle_config.vehicle_param().back_edge_to_center();
+      vehicle_config.vehicle_param().back_edge_to_center();   //back_edge_to_center: 0.9
   const double ego_center_shift_distance =
-      ego_length / 2.0 - ego_back_to_center;
+      ego_length / 2.0 - ego_back_to_center;  //1.543   从车辆后轴中心到车辆中心的长度
 
   bool is_prev_point_out_lane = false;
   for (size_t i = 0; i < discrete_path.size(); ++i) {
-    const auto& rear_center_path_point = discrete_path[i];
+    const auto& rear_center_path_point = discrete_path[i];  //返回common::PathPoint类型
     const double ego_theta = rear_center_path_point.theta();
     Box2d ego_box({rear_center_path_point.x(), rear_center_path_point.y()},
-                  ego_theta, ego_length, ego_width);
+                  ego_theta, ego_length, ego_width);  //构建车辆Box
     Vec2d shift_vec{ego_center_shift_distance * std::cos(ego_theta),
                     ego_center_shift_distance * std::sin(ego_theta)};
-    ego_box.Shift(shift_vec);
-    SLBoundary ego_sl_boundary;
-    if (!reference_line_info.reference_line().GetSLBoundary(ego_box,
+    ego_box.Shift(shift_vec);   //将以车辆后轴中心为center建立的Box转为以车辆中心为center建立的Box
+    SLBoundary ego_sl_boundary;   //SLBoundary定义在planning/proto/sl_boundary.proto中
+    if (!reference_line_info.reference_line().GetSLBoundary(ego_box,  //计算ego_box四个角点或四个角点的中点的sl的范围及对应的SLPoint
                                                             &ego_sl_boundary)) {
       ADEBUG << "Unable to get SL-boundary of ego-vehicle.";
       continue;
@@ -669,7 +669,7 @@ void PathAssessmentDecider::SetPathPointType(
     double lane_left_width = 0.0;
     double lane_right_width = 0.0;
     double middle_s =
-        (ego_sl_boundary.start_s() + ego_sl_boundary.end_s()) / 2.0;
+        (ego_sl_boundary.start_s() + ego_sl_boundary.end_s()) / 2.0;  //start_s是ego_box四个角点最小的s，end_s是ego_box四个角点最大的s
     if (reference_line_info.reference_line().GetLaneWidth(
             middle_s, &lane_left_width, &lane_right_width)) {
       // Rough sl boundary estimate using single point lane width

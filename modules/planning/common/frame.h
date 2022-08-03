@@ -286,13 +286,8 @@ class Frame {
   bool find_parking_rerouting_ = false;
   bool is_destination_replan_ = false;
   std::pair<int, bool> current_partitioned_;
-<<<<<<< HEAD
   ParkingStatus parking_status_;  //定义在planning/proto/planning.proto中
-  
-=======
-  ParkingStatus parking_status_;
   planning::Parking_Type parking_type_;  
->>>>>>> jchen_shortSummon
   /**
    * the reference line info that the vehicle finally choose to drive on
    **/

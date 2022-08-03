@@ -800,7 +800,7 @@ Status OnLanePlanning::Plan(    //本文件第525行被调用
         ->set_status(MainSummon::SUMMON);
     }
 
-    if (FLAGS_enable_record_debug) {
+    if (FLAGS_enable_record_debug) {  //enable_record_debug=false
       // ptr_debug->MergeFrom(frame_->open_space_info().debug_instance());
       frame_->mutable_open_space_info()->RecordDebug(ptr_debug);
       ADEBUG << "Open space debug information added!";
@@ -814,7 +814,7 @@ Status OnLanePlanning::Plan(    //本文件第525行被调用
 //      FrameHistory::Instance()->Add(num, std::move(frame_));
 //    }
   } else {  //frame_->open_space_info().is_on_open_space_trajectory() : false
-    const auto* best_ref_info = frame_->FindDriveReferenceLineInfo();   //返回ReferenceLineInfo类型
+    const auto* best_ref_info = frame_->FindDriveReferenceLineInfo();   //返回ReferenceLineInfo类型，返回一条代价最小可行驶的ref info
     const auto* target_ref_info = frame_->FindTargetReferenceLineInfo();
     if (!best_ref_info) {
       std::string msg("planner failed to make a driving plan");
@@ -920,7 +920,7 @@ Status OnLanePlanning::Plan(    //本文件第525行被调用
         std::vector<TrajectoryPoint>(stitching_trajectory.begin(),
                                      stitching_trajectory.end() - 1));
 
-    last_publishable_trajectory_->PopulateTrajectoryProtobuf(ptr_trajectory_pb);
+    last_publishable_trajectory_->PopulateTrajectoryProtobuf(ptr_trajectory_pb);  //ADCTrajectory被赋值
 
     best_ref_info->ExportEngageAdvice(
         ptr_trajectory_pb->mutable_engage_advice());

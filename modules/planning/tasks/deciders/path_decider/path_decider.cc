@@ -43,7 +43,7 @@ Status PathDecider::Execute(Frame *frame,
 }
 
 Status PathDecider::Process(const ReferenceLineInfo *reference_line_info,
-                            const PathData &path_data,
+                            const PathData &path_data,  //前一个是path_assessment_decider，后一个是ST_BOUNDS_DECIDER
                             PathDecision *const path_decision) {
   // skip path_decider if reused path
   if (FLAGS_enable_skip_path_tasks && reference_line_info->path_reusable()) {
@@ -78,7 +78,7 @@ bool PathDecider::MakeObjectDecision(const PathData &path_data,
 // still works well for now.
 bool PathDecider::MakeStaticObstacleDecision(
     const PathData &path_data, const std::string &blocking_obstacle_id,
-    PathDecision *const path_decision) {
+    PathDecision *const path_decision) {      //主要作用是添加障碍物信息？
   // Sanity checks and get important values.
   ACHECK(path_decision);
   const auto &frenet_path = path_data.frenet_frame_path();
@@ -87,15 +87,15 @@ bool PathDecider::MakeStaticObstacleDecision(
     return false;
   }
   const double half_width =
-      common::VehicleConfigHelper::GetConfig().vehicle_param().width() / 2.0;
-  const double lateral_radius = half_width + FLAGS_lateral_ignore_buffer;
+      common::VehicleConfigHelper::GetConfig().vehicle_param().width() / 2.0;   //width: 1.930
+  const double lateral_radius = half_width + FLAGS_lateral_ignore_buffer;   //lateral_ignore_buffer, 3.0
 
   // Go through every obstacle and make decisions.
   int count = 0;
-  for (const auto *obstacle : path_decision->obstacles().Items()) {
+  for (const auto *obstacle : path_decision->obstacles().Items()) {  //path_decision->obstacles().Items()返回std::vector<const Obstacle*>类型
     const std::string &obstacle_id = obstacle->Id();
     const std::string obstacle_type_name =
-        PerceptionObstacle_Type_Name(obstacle->Perception().type());
+        PerceptionObstacle_Type_Name(obstacle->Perception().type());  //perception/proto/perception_obstacle.proto
     ADEBUG << "obstacle_id[<< " << obstacle_id << "] type["
            << obstacle_type_name << "]";
     if(obstacle->IsVirtual()){
@@ -105,8 +105,8 @@ bool PathDecider::MakeStaticObstacleDecision(
     if (!obstacle->IsStatic()) {
       //NEW ADD
       if(obstacle->speed() >= 0.11){
-      const auto& adc_sl = reference_line_info_->AdcSlBoundary();
-      double dis = obstacle->PerceptionSLBoundary().start_s() - adc_sl.end_s();
+      const auto& adc_sl = reference_line_info_->AdcSlBoundary();   //计算车辆Box在reference line上的sl范围
+      double dis = obstacle->PerceptionSLBoundary().start_s() - adc_sl.end_s();   //end_s是车辆Box在参考线上投影s的最大值
       ADEBUG << "dis:" << dis << " obs_sl:" << obstacle->PerceptionSLBoundary().start_l() << " adc_sl:" << adc_sl.start_l(); 
       if(dis <= 6 && dis >= -0.3){
         if(!(obstacle->PerceptionSLBoundary().start_l() > adc_sl.end_l() || obstacle->PerceptionSLBoundary().end_l() < adc_sl.start_l())){
@@ -165,8 +165,8 @@ bool PathDecider::MakeStaticObstacleDecision(
     // 0. IGNORE by default and if obstacle is not in path s at all.
     ObjectDecisionType object_decision;
     object_decision.mutable_ignore();
-    const auto &sl_boundary = obstacle->PerceptionSLBoundary();
-    if (sl_boundary.end_s() < frenet_path.front().s() ||
+    const auto &sl_boundary = obstacle->PerceptionSLBoundary();   //返回SLBoundary类型
+    if (sl_boundary.end_s() < frenet_path.front().s() ||  //障碍物不在路线上
         sl_boundary.start_s() > frenet_path.back().s()) {
       path_decision->AddLongitudinalDecision("PathDecider/not-in-s",
                                              obstacle->Id(), object_decision);

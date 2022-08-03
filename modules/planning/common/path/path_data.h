@@ -87,7 +87,7 @@ class PathData {
 
   const std::string &path_label() const;
 
-  void set_blocking_obstacle_id(const std::string &obs_id) {
+  void set_blocking_obstacle_id(const std::string &obs_id) {  //在piecewise_jerk_path_optimizer.cc中被调用
     blocking_obstacle_id_ = obs_id;
   }
   const std::string &blocking_obstacle_id() const {

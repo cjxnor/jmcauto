@@ -659,7 +659,7 @@ bool ReferenceLine::GetApproximateSLBoundary(
   return true;
 }
 
-bool ReferenceLine::GetSLBoundary(const common::math::Box2d& box,   //在ReferenceLineInfo::Init()中被调用
+bool ReferenceLine::GetSLBoundary(const common::math::Box2d& box,   //在ReferenceLineInfo::Init()中被调用，在path_assesssment_decider.cc/SetPathPointType()中被调用
                                   SLBoundary* const sl_boundary) const {
   double start_s(std::numeric_limits<double>::max());
   double end_s(std::numeric_limits<double>::lowest());
@@ -703,7 +703,7 @@ bool ReferenceLine::GetSLBoundary(const common::math::Box2d& box,   //在Referen
     *sl_boundary->add_boundary_point() = sl_corners[index0];
 
     // sl_point is outside of polygon; add to the vertex list
-    if (v0.CrossProd(v1) < 0.0) {   //??
+    if (v0.CrossProd(v1) < 0.0) {   //??  意思是v0和v1不在一条直线且v0在v1左侧？
       *sl_boundary->add_boundary_point() = sl_point_mid;
     }
   }
@@ -715,8 +715,8 @@ bool ReferenceLine::GetSLBoundary(const common::math::Box2d& box,   //在Referen
     end_l = std::fmax(end_l, sl_point.l());
   }
 
-  sl_boundary->set_start_s(start_s);
-  sl_boundary->set_end_s(end_s);
+  sl_boundary->set_start_s(start_s);  //start_s是最小的s
+  sl_boundary->set_end_s(end_s);  //end_s是最大的s
   sl_boundary->set_start_l(start_l);
   sl_boundary->set_end_l(end_l);
   return true;

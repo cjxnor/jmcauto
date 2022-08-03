@@ -910,7 +910,7 @@ const ReferenceLineInfo *Frame::FindDriveReferenceLineInfo() {
   drive_reference_line_info_ = nullptr;
   for (const auto &reference_line_info : reference_line_info_) {
     if (reference_line_info.IsDrivable() &&
-        reference_line_info.Cost() < min_cost) {
+        reference_line_info.Cost() < min_cost) {  //找一条代价最小的
       drive_reference_line_info_ = &reference_line_info;
       min_cost = reference_line_info.Cost();
     }

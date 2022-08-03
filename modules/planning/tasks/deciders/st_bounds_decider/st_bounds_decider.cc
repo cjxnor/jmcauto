@@ -43,7 +43,7 @@ STBoundsDecider::STBoundsDecider(const TaskConfig& config) : Decider(config) {
   st_bounds_config_ = config.st_bounds_decider_config();
 }
 
-Status STBoundsDecider::Process(Frame* const frame,
+Status STBoundsDecider::Process(Frame* const frame,   //上一个是path_decider,下一个是SPEED_BOUNDS_PRIORI_DECIDER
                                 ReferenceLineInfo* const reference_line_info) {
   // Initialize the related helper classes.
   InitSTBoundsDecider(*frame, reference_line_info);
