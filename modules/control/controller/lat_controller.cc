@@ -339,7 +339,7 @@ Status LatController::ComputeControlCommand(
       if(planning_published_trajectory->decision().main_decision().parking().parking_type()== planning::Parking_Type::HORIZONTAL)  //水平车位参数
       {
 	/********水平车位参数配置*********************/
-        ADBUG << "水平车位泊车" ;
+        ADEBUG << "水平车位泊车" ;
 //TODO:按照剩余距离调试参数，待测试，先删除     
  //  UpdateState(debug);
       //  GetPathRemain(debug);
