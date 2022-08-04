@@ -148,7 +148,7 @@ bool Destination::SetParkingSpotStopFence(
     const double target_s, Frame* const frame,  //target_s：是目标车位左上点和右上点的中点（垂直车位），在参考线上的s，水平车位是右边两个点的平均值
     ReferenceLineInfo* const reference_line_info) {
   const auto& nearby_path = reference_line_info->reference_line().map_path();
-  const double adc_front_edge_s = reference_line_info->AdcSlBoundary().end_s();
+  const double adc_front_edge_s = reference_line_info->AdcSlBoundary().end_s();  //是车辆Box的四个角点在参考线上s的最大值
   const VehicleState& vehicle_state = frame->vehicle_state();
   double stop_line_s = 0.0;
   double stop_distance_to_target = 8.0;
@@ -188,7 +188,7 @@ bool Destination::SetParkingSpotStopFence(
 //target_s + stop_distance_to_target;
 //          adc_front_edge_s + 1;
       if (std::abs(vehicle_state.linear_velocity()) <
-          static_linear_velocity_epsilon) {
+          static_linear_velocity_epsilon) {   //1.0e-2
         stop_line_s = target_s + stop_distance_to_target;
       //adc_front_edge_s;
       }
