@@ -310,6 +310,7 @@ bool HybridAStar::GetResult(HybridAStartResult* result) {
     double traveled_distance = step_size_;
     ADEBUG << "change end node trajectory stitching.. last x:" << last_x << " last y:" << last_y << " last phi:" << last_phi;
     
+    size_t points_count = 0;
     double remain_distance = FLAGS_vertical_type_change_end_node_distance;
     if((traveled_distance > last_point_dis) && (last_point_dis > 1e-4)){
       double last_point_append_dis = traveled_distance - last_point_dis;
@@ -329,6 +330,8 @@ bool HybridAStar::GetResult(HybridAStartResult* result) {
 
       last_x = next_x;
       last_y = next_y;
+
+      ++points_count;
     }
 
     size_t traj_nums = remain_distance / traveled_distance;
@@ -341,6 +344,8 @@ bool HybridAStar::GetResult(HybridAStartResult* result) {
 
       last_x = next_x;
       last_y = next_y;
+
+      ++points_count;
     }
     remain_distance -= traveled_distance * traj_nums;
 
@@ -348,8 +353,10 @@ bool HybridAStar::GetResult(HybridAStartResult* result) {
       hybrid_a_x.push_back(last_x - remain_distance * std::cos(last_phi));
       hybrid_a_y.push_back(last_y - remain_distance * std::sin(last_phi));
       hybrid_a_phi.push_back(last_phi);
+
+      ++points_count;
     }
-    ADEBUG << std::setprecision(9) << "change end node last point x= " << hybrid_a_x.back() << " y= " << hybrid_a_y.back() << " phi= " << hybrid_a_phi.back();
+    ADEBUG << std::setprecision(9) << "change end node end x= " << hybrid_a_x.back() << " y= " << hybrid_a_y.back() << " phi= " << hybrid_a_phi.back() << " add " << points_count << " points.";
   }
 
   (*result).x = hybrid_a_x;

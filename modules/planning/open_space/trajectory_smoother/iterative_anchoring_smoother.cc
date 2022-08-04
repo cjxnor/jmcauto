@@ -571,6 +571,7 @@ void IterativeAnchoringSmoother::AdjustPathBounds(
 
   //cjx Newadd enforce rear straight
   if(enforce_rear_straight_count_ > 10){
+    ADEBUG << "change end node : " << enforce_rear_straight_count_ * 0.8 << " points will be enforced.";
     for(size_t i = 1; i < enforce_rear_straight_count_ * 0.8; ++i){
       bounds->at(bounds->size() - i) = 0.0;
     }
