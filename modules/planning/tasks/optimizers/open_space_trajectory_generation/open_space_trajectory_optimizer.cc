@@ -57,10 +57,19 @@ FILE* OpenSpaceTrajectoryOptimizer::PrintCsvLogs(FILE *file, std::string name, c
     time_t raw_time;
     char name_buffer[80];
     std::time(&raw_time);
-    std::string name_temp = absl::StrCat("planning_csv/planning_log_%F_%H%M%S_", name, ".csv");
+    std::string name_temp = absl::StrCat("data/csv/planning_csv/planning_log_%F_%H%M%S_", name, ".csv");
     strftime(name_buffer, 80, name_temp.c_str(), localtime(&raw_time));
-    file = fopen(name_buffer, "w");
 
+    //判断目录是否存在，若否则创建
+    boost::filesystem::path path_file("data/csv/planning_csv/");
+    if(!boost::filesystem::exists(path_file)){
+      ADEBUG << "data/csv/planning_csv/ does not exists.";
+      if(!boost::filesystem::create_directory(path_file)){
+        ADEBUG << "failed to create path : data/csv/planning_csv/";
+      }
+    }
+
+    file = fopen(name_buffer, "w");
     if(file == nullptr){
       AERROR << "Fail to open trajectory log file. " << name_buffer;
       FLAGS_enable_csv_debug = false;

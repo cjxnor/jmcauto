@@ -23,6 +23,7 @@
 #include <memory>
 #include <vector>
 #include <fstream>
+#include <boost/filesystem.hpp>
 
 #include "Eigen/Eigen"
 #include "modules/common/configs/proto/vehicle_config.pb.h"
