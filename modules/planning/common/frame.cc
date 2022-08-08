@@ -546,7 +546,7 @@ void Frame::UpdateReferenceLinePriority(
   }
 }
 
-bool Frame::CreateReferenceLineInfo(
+bool Frame::CreateReferenceLineInfo(  //在721行被调用
     const std::list<ReferenceLine> &reference_lines,
     const std::list<hdmap::RouteSegments> &segments) {
   reference_line_info_.clear();
@@ -580,8 +580,8 @@ bool Frame::CreateReferenceLineInfo(
   }
   //ReferenceLineInfo 初始化
   bool has_valid_reference_line = false;
-  for (auto &ref_info : reference_line_info_) {
-    if (!ref_info.Init(obstacles())) {
+  for (auto &ref_info : reference_line_info_) { //std::list<ReferenceLineInfo> reference_line_info_;
+    if (!ref_info.Init(obstacles())) {  //根据障碍物信息初始化参考线
       AERROR << "Failed to init reference line";
     } else {
       has_valid_reference_line = true;
@@ -596,21 +596,21 @@ bool Frame::CreateReferenceLineInfo(
  */
 const Obstacle *Frame::CreateStopObstacle(
     ReferenceLineInfo *const reference_line_info,
-    const std::string &obstacle_id, const double obstacle_s) {
+    const std::string &obstacle_id, const double obstacle_s) {  //在/common/util/common.cc/BuildStopDecision()中被调用，obstacle_id:DEST
   if (reference_line_info == nullptr) {
     AERROR << "reference_line_info nullptr";
     return nullptr;
   }
 
   const auto &reference_line = reference_line_info->reference_line();
-  const double box_center_s = obstacle_s + FLAGS_virtual_stop_wall_length / 2.0;
-  auto box_center = reference_line.GetReferencePoint(box_center_s);
+  const double box_center_s = obstacle_s + FLAGS_virtual_stop_wall_length / 2.0;  //virtual_stop_wall_length, 0.1
+  auto box_center = reference_line.GetReferencePoint(box_center_s); //返回ReferencePoint类型
   double heading = reference_line.GetReferencePoint(obstacle_s).heading();
   static constexpr double kStopWallWidth = 4.0;
-  Box2d stop_wall_box{box_center, heading, FLAGS_virtual_stop_wall_length,
+  Box2d stop_wall_box{box_center, heading, FLAGS_virtual_stop_wall_length,  //virtual_stop_wall_length, 0.1
                       kStopWallWidth};
 
-  return CreateStaticVirtualObstacle(obstacle_id, stop_wall_box);
+  return CreateStaticVirtualObstacle(obstacle_id, stop_wall_box); //创建的障碍物保存到了frame.h/obstacles_中
 }
 
 /**
@@ -695,13 +695,13 @@ const Obstacle *Frame::CreateStaticObstacle(
 
 const Obstacle *Frame::CreateStaticVirtualObstacle(const std::string &id,
                                                    const Box2d &box) {
-  const auto *object = obstacles_.Find(id);
+  const auto *object = obstacles_.Find(id); //ThreadSafeIndexedObstacles obstacles_;  返回Obstacle*类型
   if (object) {
     AWARN << "obstacle " << id << " already exist.";
     return object;
   }
   auto *ptr =
-      obstacles_.Add(id, *Obstacle::CreateStaticVirtualObstacles(id, box));
+      obstacles_.Add(id, *Obstacle::CreateStaticVirtualObstacles(id, box)); //定义在planning/common/obstacle.cc中，该Obstacle的is_virtual=true
   if (!ptr) {
     AERROR << "Failed to create virtual obstacle " << id;
   }
@@ -944,7 +944,7 @@ const ReferenceLineInfo *Frame::DriveReferenceLineInfo() const {
   return drive_reference_line_info_;
 }
 
-const std::vector<const Obstacle *> Frame::obstacles() const {
+const std::vector<const Obstacle *> Frame::obstacles() const {  //在本文件584行被调用
   return obstacles_.Items();
 }
 

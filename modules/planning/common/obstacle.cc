@@ -68,7 +68,7 @@ Obstacle::Obstacle(const std::string& id,
     : id_(id),
       perception_id_(perception_obstacle.id()),
       perception_obstacle_(perception_obstacle),
-      perception_bounding_box_({perception_obstacle_.position().x(),
+      perception_bounding_box_({perception_obstacle_.position().x(),  //common::math::Box2d perception_bounding_box_;
                                 perception_obstacle_.position().y()},
                                perception_obstacle_.theta(),
                                perception_obstacle_.length(),
@@ -90,7 +90,7 @@ Obstacle::Obstacle(const std::string& id,
       << "object[" << id << "] polygon is not a valid convex hull.\n"
       << perception_obstacle.DebugString();
 
-  is_static_ = (is_static || obstacle_priority == ObstaclePriority::IGNORE);
+  is_static_ = (is_static || obstacle_priority == ObstaclePriority::IGNORE);  //is_static在274行设为true，即DEST的is_static_为true
   is_virtual_ = (perception_obstacle.id() < 0);
   speed_ = std::hypot(perception_obstacle.velocity().x(),
                       perception_obstacle.velocity().y());
@@ -242,7 +242,7 @@ std::list<std::unique_ptr<Obstacle>> Obstacle::CreateObstacles(
   return obstacles;
 }
 
-std::unique_ptr<Obstacle> Obstacle::CreateStaticVirtualObstacles(
+std::unique_ptr<Obstacle> Obstacle::CreateStaticVirtualObstacles( //在frame.cc/CreateStaticVirtualObstacle()中被调用
     const std::string& id, const common::math::Box2d& obstacle_box) {
   // create a "virtual" perception_obstacle
   perception::PerceptionObstacle perception_obstacle;
@@ -258,7 +258,7 @@ std::unique_ptr<Obstacle> Obstacle::CreateStaticVirtualObstacles(
   perception_obstacle.mutable_velocity()->set_y(0);
   perception_obstacle.set_length(obstacle_box.length());
   perception_obstacle.set_width(obstacle_box.width());
-  perception_obstacle.set_height(FLAGS_virtual_stop_wall_height);
+  perception_obstacle.set_height(FLAGS_virtual_stop_wall_height); //virtual_stop_wall_height, 2.0
   perception_obstacle.set_type(
       perception::PerceptionObstacle::UNKNOWN_UNMOVABLE);
   perception_obstacle.set_tracking_time(1.0);
@@ -272,7 +272,7 @@ std::unique_ptr<Obstacle> Obstacle::CreateStaticVirtualObstacles(
   }
   auto* obstacle =
       new Obstacle(id, perception_obstacle, ObstaclePriority::NORMAL, true);
-  obstacle->is_virtual_ = true;
+  obstacle->is_virtual_ = true;   //DEST类型的障碍物is_virtual_是true
   return std::unique_ptr<Obstacle>(obstacle);
 }
 
@@ -287,7 +287,7 @@ bool Obstacle::IsValidTrajectoryPoint(const common::TrajectoryPoint& point) {
            std::isnan(point.a()) || std::isnan(point.relative_time()));
 }
 
-void Obstacle::SetPerceptionSlBoundary(const SLBoundary& sl_boundary) {
+void Obstacle::SetPerceptionSlBoundary(const SLBoundary& sl_boundary) {   //在ReferenceLineInfo::AddObstacle()第382行被调用
   sl_boundary_ = sl_boundary;
 }
 
@@ -314,26 +314,26 @@ double Obstacle::MinRadiusStopDistance(
   return stop_distance;
 }
 
-void Obstacle::BuildReferenceLineStBoundary(const ReferenceLine& reference_line,
+void Obstacle::BuildReferenceLineStBoundary(const ReferenceLine& reference_line,  //在ReferenceLineInfo::AddObstacle()第400行被调用
                                             const double adc_start_s) {
   const auto& adc_param =
       VehicleConfigHelper::instance()->GetConfig().vehicle_param();
   const double adc_width = adc_param.width();
-  if (is_static_ || trajectory_.trajectory_point().empty()) {
-    std::vector<std::pair<STPoint, STPoint>> point_pairs;
-    double start_s = sl_boundary_.start_s();
+  if (is_static_ || trajectory_.trajectory_point().empty()) {   //DEST的is_static_为true
+    std::vector<std::pair<STPoint, STPoint>> point_pairs;   //STPoint定义在/planning/common/speed/st_point.h中
+    double start_s = sl_boundary_.start_s();  //sl_boundary_在ReferenceLineInfo::AddObstacle()第382行被赋值
     double end_s = sl_boundary_.end_s();
-    if (end_s - start_s < kStBoundaryDeltaS) {
+    if (end_s - start_s < kStBoundaryDeltaS) {  //const double kStBoundaryDeltaS = 0.2;// meters，墙的end_s-start_s应该是0.1？在Frame::CreateStopObstacle()设置的障碍物Box
       end_s = start_s + kStBoundaryDeltaS;
     }
     if (!reference_line.IsBlockRoad(perception_bounding_box_, adc_width)) {
       return;
     }
-    point_pairs.emplace_back(STPoint(start_s - adc_start_s, 0.0),
-                             STPoint(end_s - adc_start_s, 0.0));
-    point_pairs.emplace_back(STPoint(start_s - adc_start_s, FLAGS_st_max_t),
-                             STPoint(end_s - adc_start_s, FLAGS_st_max_t));
-    reference_line_st_boundary_ = STBoundary(point_pairs);
+    point_pairs.emplace_back(STPoint(start_s - adc_start_s, 0.0),   //障碍物Box的start_s - 车辆Box的start_s，第一个参数是s，第二个参数是t
+                             STPoint(end_s - adc_start_s, 0.0));    //障碍物Box的end_s - 车辆Box的start_s，车长4.88
+    point_pairs.emplace_back(STPoint(start_s - adc_start_s, FLAGS_st_max_t),  //st_max_t, 8
+                             STPoint(end_s - adc_start_s, FLAGS_st_max_t));   //end_s - start_s = 0.2
+    reference_line_st_boundary_ = STBoundary(point_pairs);  //STBoundary reference_line_st_boundary_;
   } else {
     if (BuildTrajectoryStBoundary(reference_line, adc_start_s,
                                   &reference_line_st_boundary_)) {

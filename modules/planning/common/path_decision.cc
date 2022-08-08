@@ -29,7 +29,7 @@ namespace jmc_auto {
 namespace planning {
 
 Obstacle *PathDecision::AddObstacle(const Obstacle &obstacle) {
-  return obstacles_.Add(obstacle.Id(), obstacle);
+  return obstacles_.Add(obstacle.Id(), obstacle);   //IndexedList<std::string, Obstacle> obstacles_;
 }
 
 const IndexedObstacles &PathDecision::obstacles() const { return obstacles_; }

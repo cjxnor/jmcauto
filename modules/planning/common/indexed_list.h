@@ -106,7 +106,7 @@ class IndexedList {
 };
 
 template <typename I, typename T>
-class ThreadSafeIndexedList : public IndexedList<I, T> {
+class ThreadSafeIndexedList : public IndexedList<I, T> {  //IndexedList<>定义在上面
  public:
   T* Add(const I id, const T& object) {
     boost::unique_lock<boost::shared_mutex> writer_lock(mutex_);

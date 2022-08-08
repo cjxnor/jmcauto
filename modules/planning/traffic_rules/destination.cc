@@ -207,9 +207,9 @@ bool Destination::SetParkingSpotStopFence(
 
   const std::string stop_wall_id = FLAGS_destination_obstacle_id; //"DEST"
   std::vector<std::string> wait_for_obstacles;
-  frame->mutable_open_space_info()->set_open_space_pre_stop_fence_s(
+  frame->mutable_open_space_info()->set_open_space_pre_stop_fence_s(  //在本文件243行被使用
       stop_line_s);
-  util::BuildStopDecision(stop_wall_id, stop_line_s, 0.0,
+  util::BuildStopDecision(stop_wall_id, stop_line_s, 0.0,   //planning/common/util/common.cc中
                           StopReasonCode::STOP_REASON_DESTINATION,
                           wait_for_obstacles, "ParkingSpaceStopDecider", frame,
                           reference_line_info);

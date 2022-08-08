@@ -584,7 +584,7 @@ bool ReferenceLine::IsOnLane(const SLPoint& sl_point) const {
 
 bool ReferenceLine::IsBlockRoad(const common::math::Box2d& box2d,
                                 double gap) const {
-  return map_path_.OverlapWith(box2d, gap);
+  return map_path_.OverlapWith(box2d, gap);   //hdmap::Path map_path_;
 }
 
 bool ReferenceLine::IsOnRoad(const common::math::Vec2d& vec2d_point) const {

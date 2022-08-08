@@ -63,18 +63,18 @@ ReferenceLineInfo::ReferenceLineInfo(const common::VehicleState& vehicle_state, 
 bool ReferenceLineInfo::Init(const std::vector<const Obstacle*>& obstacles) { //好像是在在frame.cc/CreateReferenceLineInfo()中被调用
   const auto& param = VehicleConfigHelper::GetConfig().vehicle_param();
   // stitching point
-  const auto& path_point = adc_planning_point_.path_point();
+  const auto& path_point = adc_planning_point_.path_point();  //const common::TrajectoryPoint adc_planning_point_;
   Vec2d position(path_point.x(), path_point.y());
-  Vec2d vec_to_center(
+  Vec2d vec_to_center(  //车辆后轴中心到车辆中心的Vec2d
       (param.front_edge_to_center() - param.back_edge_to_center()) / 2.0,
       (param.left_edge_to_center() - param.right_edge_to_center()) / 2.0);
   Vec2d center(position + vec_to_center.rotate(path_point.theta()));
   Box2d box(center, path_point.theta(), param.length(), param.width()); //box 和 vehicle_box 有什么区别？
   // realtime vehicle position
-  Vec2d vehicle_position(vehicle_state_.x(), vehicle_state_.y());
+  Vec2d vehicle_position(vehicle_state_.x(), vehicle_state_.y());   //const common::VehicleState vehicle_state_;
   Vec2d vehicle_center(vehicle_position +
                        vec_to_center.rotate(vehicle_state_.heading()));
-  Box2d vehicle_box(vehicle_center, vehicle_state_.heading(), param.length(),
+  Box2d vehicle_box(vehicle_center, vehicle_state_.heading(), param.length(),   //vehicle_box没有用到？
                     param.width());
 
   if (!reference_line_.GetSLBoundary(box, &adc_sl_boundary_)) {   //是计算一个Box在reference line上的SL范围？
@@ -82,7 +82,7 @@ bool ReferenceLineInfo::Init(const std::vector<const Obstacle*>& obstacles) { //
     return false;
   }
 
-  InitFirstOverlaps();
+  InitFirstOverlaps();  //作用？
 
   if (adc_sl_boundary_.end_s() < 0 ||
       adc_sl_boundary_.start_s() > reference_line_.Length()) {
@@ -97,7 +97,7 @@ bool ReferenceLineInfo::Init(const std::vector<const Obstacle*>& obstacles) { //
     return false;
   }
   is_on_reference_line_ = reference_line_.IsOnLane(adc_sl_boundary_);
-  if (!AddObstacles(obstacles)) {
+  if (!AddObstacles(obstacles)) {   //调用第412行
     AERROR << "Failed to add obstacles to reference line";
     return false;
   }
@@ -362,32 +362,32 @@ void ReferenceLineInfo::AddObstacleHelper(const Obstacle* obstacle, int* ret) {
 }
 
 // AddObstacle is thread safe
-Obstacle* ReferenceLineInfo::AddObstacle(const Obstacle* obstacle) {
+Obstacle* ReferenceLineInfo::AddObstacle(const Obstacle* obstacle) {  //在438行被调用
   if (!obstacle) {
     AERROR << "The provided obstacle is empty";
     return nullptr;
   }
-  auto* mutable_obstacle = path_decision_.AddObstacle(*obstacle);
+  auto* mutable_obstacle = path_decision_.AddObstacle(*obstacle);   //PathDecision path_decision_; PathDecision定义在/planning/common/path_decision.h中
   if (!mutable_obstacle) {
     AERROR << "failed to add obstacle " << obstacle->Id();
     return nullptr;
   }
 
   SLBoundary perception_sl;
-  if (!reference_line_.GetSLBoundary(obstacle->PerceptionBoundingBox(),
-                                     &perception_sl)) {
+  if (!reference_line_.GetSLBoundary(obstacle->PerceptionBoundingBox(), //obstacle->PerceptionBoundingBox()返回的是障碍物的Box
+                                     &perception_sl)) {   //计算的是障碍物Box在参考线上的最大最小S和L
     AERROR << "Failed to get sl boundary for obstacle: " << obstacle->Id();
     return mutable_obstacle;
   }
   mutable_obstacle->SetPerceptionSlBoundary(perception_sl);
   mutable_obstacle->CheckLaneBlocking(reference_line_);
-  if (mutable_obstacle->IsLaneBlocking()) {
+  if (mutable_obstacle->IsLaneBlocking()) {   //"DEST" IsLaneBlocking()返回true
     ADEBUG << "obstacle [" << obstacle->Id() << "] is lane blocking.";
   } else {
     ADEBUG << "obstacle [" << obstacle->Id() << "] is NOT lane blocking.";
   }
 
-  if (IsIrrelevantObstacle(*mutable_obstacle)) {
+  if (IsIrrelevantObstacle(*mutable_obstacle)) {  //"DEST" IsIrrelevantObstacle()返回false
     ObjectDecisionType ignore;
     ignore.mutable_ignore();
     path_decision_.AddLateralDecision("reference_line_filter", obstacle->Id(),
@@ -409,9 +409,9 @@ Obstacle* ReferenceLineInfo::AddObstacle(const Obstacle* obstacle) {
   return mutable_obstacle;
 }
 
-bool ReferenceLineInfo::AddObstacles(
+bool ReferenceLineInfo::AddObstacles(   //被第100行调用
     const std::vector<const Obstacle*>& obstacles) {
-  if (FLAGS_use_multi_thread_to_add_obstacles) {
+  if (FLAGS_use_multi_thread_to_add_obstacles) {  //use_multi_thread_to_add_obstacles, false
     //std::vector<std::future<Obstacle*>> results;
     std::vector<int> ret(obstacles.size(), 0);
     for (size_t i = 0; i < obstacles.size(); ++i) {
@@ -435,7 +435,7 @@ bool ReferenceLineInfo::AddObstacles(
     // }
   } else {
     for (const auto* obstacle : obstacles) {
-      if (!AddObstacle(obstacle)) {
+      if (!AddObstacle(obstacle)) {   //调用第365行
         AERROR << "Failed to add obstacle " << obstacle->Id();
         return false;
       }

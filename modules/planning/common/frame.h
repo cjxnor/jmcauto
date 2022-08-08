@@ -216,7 +216,7 @@ class Frame {
 
   const LocalView &local_view() const { return local_view_; }
 
-  ThreadSafeIndexedObstacles *GetObstacleList() { return &obstacles_; }
+  ThreadSafeIndexedObstacles *GetObstacleList() { return &obstacles_; } //在open_space_roi_decider.cc中被调用
 
   const OpenSpaceInfo &open_space_info() const { return open_space_info_; }
 

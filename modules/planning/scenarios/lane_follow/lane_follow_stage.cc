@@ -224,10 +224,10 @@ Status LaneFollowStage::PlanOnReferenceLine(
   double dest_stop_s = -1.0;
   for (const auto* obstacle :
        reference_line_info->path_decision()->obstacles().Items()) {
-    if (obstacle->LongitudinalDecision().has_stop() &&
+    if (obstacle->LongitudinalDecision().has_stop() &&  //stop在/common/util/common.cc/BuildStopDecision()中添加
         obstacle->LongitudinalDecision().stop().reason_code() ==
             STOP_REASON_DESTINATION) {
-      SLPoint dest_sl = GetStopSL(obstacle->LongitudinalDecision().stop(),
+      SLPoint dest_sl = GetStopSL(obstacle->LongitudinalDecision().stop(),  //stop()的SL坐标
                                   reference_line_info->reference_line());
       dest_stop_s = dest_sl.s();
     }
@@ -393,7 +393,7 @@ bool LaneFollowStage::RetrieveLastFramePathProfile(
 SLPoint LaneFollowStage::GetStopSL(const ObjectStop& stop_decision,
                                    const ReferenceLine& reference_line) const {
   SLPoint sl_point;
-  reference_line.XYToSL(stop_decision.stop_point(), &sl_point);
+  reference_line.XYToSL(stop_decision.stop_point(), &sl_point);   //将stop_point由笛卡尔坐标系转换到SL坐标系？
   return sl_point;
 }
 
