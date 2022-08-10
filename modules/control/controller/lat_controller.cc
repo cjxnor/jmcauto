@@ -612,7 +612,7 @@ Status LatController::ComputeControlCommand(
     double steering_angle_cmd_diff = steering_angle - last_steering_angle_cmd ;
 	if(debug->is_parking_mode())
 	{
-		steering_angle_cmd_diff = common::math::Clamp(steering_angle_cmd_diff,-10.0,10.0);
+		steering_angle_cmd_diff = common::math::Clamp(steering_angle_cmd_diff,-4.0,4.0);
 	}else
 	{
 		steering_angle_cmd_diff = common::math::Clamp(steering_angle_cmd_diff,-3.0,3.0);
