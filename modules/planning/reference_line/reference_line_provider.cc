@@ -116,7 +116,7 @@ void ReferenceLineProvider::UpdateVehicleState(
   vehicle_state_ = vehicle_state;
 }
 
-bool ReferenceLineProvider::Start() {
+bool ReferenceLineProvider::Start() {   //在OnLanePlanning::Init()中被调用
   if (FLAGS_use_navigation_mode) {    //false
     return true;
   }

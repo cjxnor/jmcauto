@@ -88,11 +88,11 @@ Status STObstaclesProcessor::MapObstaclesToSTBoundaries(
     const std::string msg = "Number of path points is too few.";
     return Status(ErrorCode::PLANNING_ERROR, msg);
   }
-  obs_id_to_st_boundary_.clear();
+  obs_id_to_st_boundary_.clear();   //std::unordered_map<std::string, STBoundary> obs_id_to_st_boundary_;
 
   // Some preprocessing to save the adc_low_road_right segments.
   bool is_adc_low_road_right_beginning = true;
-  for (const auto& path_pt_info : path_data_.path_point_decision_guide()) {
+  for (const auto& path_pt_info : path_data_.path_point_decision_guide()) {  //std::vector<std::tuple<double, PathPointType, double>>类型
     double path_pt_s = 0.0;
     PathData::PathPointType path_pt_type;
     std::tie(path_pt_s, path_pt_type, std::ignore) = path_pt_info;

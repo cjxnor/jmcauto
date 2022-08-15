@@ -288,7 +288,7 @@ class ReferenceLineInfo {       //ReferenceLine主要是静态数据（路径点
 
   bool is_drivable_ = true;
 
-  PathDecision path_decision_;          //包含了障碍物的决策信息，障碍物在planning模块中通过apollo::planning::Obstacle描述，modules/planning/common/obstacle.h
+  PathDecision path_decision_;  //包含了障碍物的决策信息，障碍物在planning模块中通过apollo::planning::Obstacle描述，modules/planning/common/obstacle.h
 
   Obstacle* blocking_obstacle_;
 
