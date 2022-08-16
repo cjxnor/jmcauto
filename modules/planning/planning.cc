@@ -234,10 +234,10 @@ void Planning::OnTimer(const ros::TimerEvent&) {
   local_view_.chassis = std::make_shared<canbus::Chassis>(chassis_);
   local_view_.localization_estimate = std::make_shared<localization::LocalizationEstimate>(localization_);
   //routing_ = AdapterManager::GetRoutingResponse()->GetLatestObservedStdPtr();
-  auto prediction_adapter = AdapterManager::GetPrediction();
+  auto prediction_adapter = AdapterManager::GetPrediction();  //planning通过Prediction获取障碍物信息？Predicton通过GetPerceptionObstacle()获取障碍物信息
   if (!prediction_adapter->Empty()){
     prediction_obstacles_ = prediction_adapter->GetLatestObserved();
-    local_view_.prediction_obstacles = std::make_shared<prediction::PredictionObstacles>(prediction_obstacles_);
+    local_view_.prediction_obstacles = std::make_shared<prediction::PredictionObstacles>(prediction_obstacles_);  //在frame.cc/prediction_obstacles()中被使用
 //    if(prediction_obstacles_.prediction_obstacle().size() > 0){
 //      ADEBUG << "PREDICTION OBSTACLES";
 //    }

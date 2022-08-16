@@ -328,7 +328,7 @@ int Destination::MakeParkingDecisions(Frame* frame,
   *(frame->mutable_open_space_info()->mutable_target_parking_spot_id()) = target_parking_spot_id_;
   if(previous_frame == nullptr){
     is_new_target_parking_spot_id = true;
-  }
+  }   //local_view()的pad_msg在planning接收到pad msg消息后会变化，不然就保持。见planning.cc/290行
   else if(target_parking_spot_num_ != previous_frame->local_view().pad_msg->header().sequence_num()
           || target_parking_spot_id_ != previous_frame->open_space_info().target_parking_spot_id()){
     //target_parking_spot_id_ = target_parking_spot_id;

@@ -40,7 +40,7 @@ PathReuseDecider::PathReuseDecider(const TaskConfig& config)
     : Decider(config) {}
 
 Status PathReuseDecider::Process(Frame* const frame,  //上一个是lane_change_decider.cc，下一个是path_lane_borrow_decider.cc
-                                 ReferenceLineInfo* const reference_line_info) {
+                                 ReferenceLineInfo* const reference_line_info) {  //这个task也是直接返回Status::OK()了
   // Sanity checks.
   CHECK_NOTNULL(frame);
   CHECK_NOTNULL(reference_line_info);

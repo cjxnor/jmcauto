@@ -32,7 +32,7 @@ Obstacle *PathDecision::AddObstacle(const Obstacle &obstacle) {
   return obstacles_.Add(obstacle.Id(), obstacle);   //IndexedList<std::string, Obstacle> obstacles_;
 }
 
-const IndexedObstacles &PathDecision::obstacles() const { return obstacles_; }
+const IndexedObstacles &PathDecision::obstacles() const { return obstacles_; }  //obstacles_包括lati和longi类型的
 
 Obstacle *PathDecision::Find(const std::string &object_id) {
   return obstacles_.Find(object_id);
@@ -84,15 +84,15 @@ void PathDecision::EraseStBoundaries() {
   }
 }
 
-bool PathDecision::AddLongitudinalDecision(const std::string &tag,
+bool PathDecision::AddLongitudinalDecision(const std::string &tag,  //在planning/common/util/common.cc/77行被调用
                                            const std::string &object_id,
                                            const ObjectDecisionType &decision) {
-  auto *obstacle = obstacles_.Find(object_id);
+  auto *obstacle = obstacles_.Find(object_id);  //返回Obstacle *类型，为避免找不到，调用AddLongitudinalDecision()函数前要先调用本文件的AddObstacle()
   if (!obstacle) {
     AERROR << "failed to find obstacle";
     return false;
   }
-  obstacle->AddLongitudinalDecision(tag, decision);
+  obstacle->AddLongitudinalDecision(tag, decision);   //planning/common/obstacle.cc
   return true;
 }
 

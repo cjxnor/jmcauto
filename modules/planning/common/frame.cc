@@ -581,7 +581,7 @@ bool Frame::CreateReferenceLineInfo(  //在721行被调用
   //ReferenceLineInfo 初始化
   bool has_valid_reference_line = false;
   for (auto &ref_info : reference_line_info_) { //std::list<ReferenceLineInfo> reference_line_info_;
-    if (!ref_info.Init(obstacles())) {  //根据障碍物信息初始化参考线
+    if (!ref_info.Init(obstacles())) {  //第947行，根据障碍物信息初始化参考线，障碍物被添加到了参考线中
       AERROR << "Failed to init reference line";
     } else {
       has_valid_reference_line = true;
@@ -700,7 +700,7 @@ const Obstacle *Frame::CreateStaticVirtualObstacle(const std::string &id,
     AWARN << "obstacle " << id << " already exist.";
     return object;
   }
-  auto *ptr =
+  auto *ptr =   //返回Obstacle *类型
       obstacles_.Add(id, *Obstacle::CreateStaticVirtualObstacles(id, box)); //定义在planning/common/obstacle.cc中，该Obstacle的is_virtual=true
   if (!ptr) {
     AERROR << "Failed to create virtual obstacle " << id;
@@ -749,7 +749,7 @@ Status Frame::InitFrameData() {
   //预测注释
   if(local_view_.prediction_obstacles != nullptr){
   for (auto &ptr :
-        Obstacle::CreateObstacles(*local_view_.prediction_obstacles)) {
+        Obstacle::CreateObstacles(*local_view_.prediction_obstacles)) {   //prediction_obstacles在planning.cc/240行被赋值
     AddObstacle(*ptr);
   }
   }
@@ -855,7 +855,7 @@ void Frame::AlignPredictionTime(const double planning_start_time,
 
 Obstacle *Frame::Find(const std::string &id) { return obstacles_.Find(id); }
 
-void Frame::AddObstacle(const Obstacle &obstacle) {
+void Frame::AddObstacle(const Obstacle &obstacle) {   //在753行被调用
   obstacles_.Add(obstacle.Id(), obstacle);
 }
 
@@ -945,7 +945,7 @@ const ReferenceLineInfo *Frame::DriveReferenceLineInfo() const {
 }
 
 const std::vector<const Obstacle *> Frame::obstacles() const {  //在本文件584行被调用
-  return obstacles_.Items();
+  return obstacles_.Items();  //obstacles_中包含了CreateStopObstacle()中添加的，和通过预测模块添加的障碍物（第753行）
 }
 
 }  // namespace planning

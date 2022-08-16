@@ -243,7 +243,7 @@ std::list<std::unique_ptr<Obstacle>> Obstacle::CreateObstacles(
 }
 
 std::unique_ptr<Obstacle> Obstacle::CreateStaticVirtualObstacles( //在frame.cc/CreateStaticVirtualObstacle()中被调用
-    const std::string& id, const common::math::Box2d& obstacle_box) {
+    const std::string& id, const common::math::Box2d& obstacle_box) {   //这个函数创建的Obstacle的is_static:true，is_virtual:true
   // create a "virtual" perception_obstacle
   perception::PerceptionObstacle perception_obstacle;
   // simulator needs a valid integer
@@ -271,7 +271,7 @@ std::unique_ptr<Obstacle> Obstacle::CreateStaticVirtualObstacles( //在frame.cc/
     point->set_y(corner_point.y());
   }
   auto* obstacle =
-      new Obstacle(id, perception_obstacle, ObstaclePriority::NORMAL, true);
+      new Obstacle(id, perception_obstacle, ObstaclePriority::NORMAL, true);  //is_static:true
   obstacle->is_virtual_ = true;   //DEST类型的障碍物is_virtual_是true
   return std::unique_ptr<Obstacle>(obstacle);
 }

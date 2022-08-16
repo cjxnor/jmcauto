@@ -43,7 +43,7 @@ int BuildStopDecision(const std::string& stop_wall_id, const double stop_line_s,
 
   // create virtual stop wall
   const auto* obstacle =  //返回Obstacle *类型
-      frame->CreateStopObstacle(reference_line_info, stop_wall_id, stop_line_s);  //stop_wall_id:DEST
+      frame->CreateStopObstacle(reference_line_info, stop_wall_id, stop_line_s);  //stop_wall_id:DEST,创建的Obstacle的is_static:true，is_virtual:true
   if (!obstacle) {
     AERROR << "Failed to create obstacle [" << stop_wall_id << "]";
     return -1;
@@ -73,7 +73,7 @@ int BuildStopDecision(const std::string& stop_wall_id, const double stop_line_s,
     stop_decision->add_wait_for_obstacle(wait_for_obstacles[i]);
   }
 
-  auto* path_decision = reference_line_info->path_decision();
+  auto* path_decision = reference_line_info->path_decision();   //先调用reference_line_info->AddObstacle()，再调用path_decision->AddLongitudinalDecision()
   path_decision->AddLongitudinalDecision(decision_tag, stop_wall->Id(), stop);  //在/planning/scenarios/lane_follow/lane_follow_stage.cc/PlanOnReferenceLine()中被使用
 
   return 0;

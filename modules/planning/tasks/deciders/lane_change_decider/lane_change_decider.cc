@@ -38,7 +38,7 @@ LaneChangeDecider::LaneChangeDecider(const TaskConfig& config)
 
 // added a dummy parameter to enable this task in ExecuteTaskOnReferenceLine
 Status LaneChangeDecider::Process(  //应该是在LaneFollowStage::PlanOnReferenceLine()中被调用，下一个task是path_reuse_decider
-    Frame* frame, ReferenceLineInfo* const current_reference_line_info) {
+    Frame* frame, ReferenceLineInfo* const current_reference_line_info) {   //这个task似乎没做什么处理，直接返回Status::OK()了
   // Sanity checks.
   CHECK_NOTNULL(frame);
 
@@ -68,7 +68,7 @@ Status LaneChangeDecider::Process(  //应该是在LaneFollowStage::PlanOnReferen
         IsClearToChangeLane(current_reference_line_info));
   }
 
-  if (!prev_status->has_status()) {   //prev_status/status是表示change lane状态的变量
+  if (!prev_status->has_status()) {   //prev_status/status是表示change lane状态的变量，第一帧has_status()为false，之后都为true
     UpdateStatus(now, ChangeLaneStatus::CHANGE_LANE_FINISHED,
                  GetCurrentPathId(*reference_line_info));
     prev_status->set_last_succeed_timestamp(now);
@@ -76,7 +76,7 @@ Status LaneChangeDecider::Process(  //应该是在LaneFollowStage::PlanOnReferen
   }
 
   bool has_change_lane = reference_line_info->size() > 1;   //size>1表示需要change lane？
-  ADEBUG << "has_change_lane: " << has_change_lane;
+  ADEBUG << "has_change_lane: " << has_change_lane;   //一般为false
   if (!has_change_lane) { //不需要change lane
     const auto& path_id = reference_line_info->front().Lanes().Id();
     if (prev_status->status() == ChangeLaneStatus::CHANGE_LANE_FINISHED) {

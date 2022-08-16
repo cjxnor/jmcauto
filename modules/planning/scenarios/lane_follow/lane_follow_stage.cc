@@ -225,7 +225,7 @@ Status LaneFollowStage::PlanOnReferenceLine(
   for (const auto* obstacle :
        reference_line_info->path_decision()->obstacles().Items()) {
     if (obstacle->LongitudinalDecision().has_stop() &&  //stop在/common/util/common.cc/BuildStopDecision()中添加
-        obstacle->LongitudinalDecision().stop().reason_code() ==
+        obstacle->LongitudinalDecision().stop().reason_code() ==  //应该是终点墙
             STOP_REASON_DESTINATION) {
       SLPoint dest_sl = GetStopSL(obstacle->LongitudinalDecision().stop(),  //stop()的SL坐标
                                   reference_line_info->reference_line());
@@ -392,7 +392,7 @@ bool LaneFollowStage::RetrieveLastFramePathProfile(
 
 SLPoint LaneFollowStage::GetStopSL(const ObjectStop& stop_decision,
                                    const ReferenceLine& reference_line) const {
-  SLPoint sl_point;
+  SLPoint sl_point;   //stop_point在planning/common/util/common.cc/63行添加
   reference_line.XYToSL(stop_decision.stop_point(), &sl_point);   //将stop_point由笛卡尔坐标系转换到SL坐标系？
   return sl_point;
 }

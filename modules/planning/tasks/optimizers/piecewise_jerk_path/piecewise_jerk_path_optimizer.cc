@@ -42,13 +42,13 @@ PiecewiseJerkPathOptimizer::PiecewiseJerkPathOptimizer(const TaskConfig& config)
 
 common::Status PiecewiseJerkPathOptimizer::Process(   //前一个是PATH_BOUNDS_DECIDER, 在path_optimizer.cc/Execute()中被调用，下一个是PATH_ASSESSMENT_DECIDER
     const SpeedData& speed_data, const ReferenceLine& reference_line, //这个task的输出保存在ReferenceLineInfo/SetCandidatePathData()中
-    const common::TrajectoryPoint& init_point, const bool path_reusable,
+    const common::TrajectoryPoint& init_point, const bool path_reusable,  //path_reusable:false
     PathData* const final_path_data) {  //查看path_optimizer.cc/Execute()发现，final_path_data也保存在ReferenceLineInfo/mutable_path_data()中
   // skip piecewise_jerk_path_optimizer if reused path
   if (FLAGS_enable_skip_path_tasks && path_reusable) {  //enable_skip_path_tasks, false
     return Status::OK();
   }
-  ADEBUG << "Plan at the starting point: x = " << init_point.path_point().x()
+  ADEBUG << "Plan at the starting point: x = " << init_point.path_point().x()   //这个点随着车辆的行驶在不断变化
          << ", y = " << init_point.path_point().y()
          << ", and angle = " << init_point.path_point().theta();
   common::TrajectoryPoint planning_start_point = init_point;
@@ -62,7 +62,7 @@ common::Status PiecewiseJerkPathOptimizer::Process(   //前一个是PATH_BOUNDS_
   // Choose lane_change_path_config for lane-change cases
   // Otherwise, choose default_path_config for normal path planning
   const auto& piecewise_jerk_path_config =
-      reference_line_info_->IsChangeLanePath()
+      reference_line_info_->IsChangeLanePath()  //输出false
           ? config_.piecewise_jerk_path_config().lane_change_path_config()
           : config_.piecewise_jerk_path_config().default_path_config();
 
@@ -76,7 +76,7 @@ common::Status PiecewiseJerkPathOptimizer::Process(   //前一个是PATH_BOUNDS_
 
   const auto& path_boundaries =   //上一个task即path_bounds_decider的输出值
       reference_line_info_->GetCandidatePathBoundaries(); //返回类型：std::vector<PathBoundary>   class PathBoundary
-  ADEBUG << "There are " << path_boundaries.size() << " path boundaries.";
+  ADEBUG << "There are " << path_boundaries.size() << " path boundaries.";  //1
 
   std::vector<PathData> candidate_path_data;
   for (const auto& path_boundary : path_boundaries) { //path_boundaries 有几个元素？path_bounds_decider中只添加了一个元素，label是fallback
@@ -110,7 +110,7 @@ common::Status PiecewiseJerkPathOptimizer::Process(   //前一个是PATH_BOUNDS_
       if (pull_over_status.has_position() &&  //position在哪里设置的？
           pull_over_status.position().has_x() &&
           pull_over_status.position().has_y() &&
-          path_boundary.label().find("pullover") != std::string::npos) {
+          path_boundary.label().find("pullover") != std::string::npos) {  //这个if应该没有进入
         common::SLPoint pull_over_sl;
         reference_line.XYToSL(pull_over_status.position(), &pull_over_sl);
         end_state[0] = pull_over_sl.l();

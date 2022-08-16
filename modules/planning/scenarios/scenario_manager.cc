@@ -833,7 +833,7 @@ void ScenarioManager::ScenarioDispatch(const common::TrajectoryPoint& ego_point,
           scenario_type = ScenarioConfig::VALET_PARKING;
           //scenario_type = default_scenario_type_;
         }else{
-          scenario_type = default_scenario_type_;
+          scenario_type = default_scenario_type_;   //default_scenario_type_ = ScenarioConfig::LANE_FOLLOW;
         }
         break;
       case ScenarioConfig::YIELD_SIGN:

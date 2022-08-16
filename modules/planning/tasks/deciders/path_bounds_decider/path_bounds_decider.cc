@@ -57,7 +57,7 @@ Status PathBoundsDecider::Process(    //上一个是path_lane_borrow_decider.cc�
   CHECK_NOTNULL(frame);
   CHECK_NOTNULL(reference_line_info);
 
-  // Skip the path boundary decision if reusing the path.
+  // Skip the path boundary decision if reusing the path.   path_reusable()在path_reuse_decider.cc中设置，false
   if (FLAGS_enable_skip_path_tasks && reference_line_info->path_reusable()) { //enable_skip_path_tasks : false
     return Status::OK();
   }

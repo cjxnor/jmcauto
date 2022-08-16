@@ -88,7 +88,7 @@ bool PathLaneBorrowDecider::IsNecessaryToBorrowLane(
     if (!IsBlockingObstacleFarFromIntersection(reference_line_info)) {
       return false;
     }
-    if (!IsLongTermBlockingObstacle()) {
+    if (!IsLongTermBlockingObstacle()) {  //返回IsLongTermBlockingObstacle()false
       return false;
     }
     if (!IsBlockingObstacleWithinDestination(reference_line_info)) {
