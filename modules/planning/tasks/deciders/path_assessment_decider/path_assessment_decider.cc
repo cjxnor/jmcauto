@@ -45,13 +45,15 @@ constexpr double kMinObstacleArea = 1e-4;
 PathAssessmentDecider::PathAssessmentDecider(const TaskConfig& config)
     : Decider(config) {}
 
+//作用1：选出之前的规划备用路径中最靠前的路径---参考：CSDN-自动驾驶Player
+//作用2：添加一些必要信息到路径中，提供给速度决策器
 Status PathAssessmentDecider::Process(  //前一个是PIECEWISE_JERK_PATH_OPTIMIZER，后一个是PATH_DECIDER
     Frame* const frame, ReferenceLineInfo* const reference_line_info) {
   // Sanity checks.
   CHECK_NOTNULL(frame);
   CHECK_NOTNULL(reference_line_info);
-  // skip path_assessment_decider if reused path
-  if (FLAGS_enable_skip_path_tasks && reference_line_info->path_reusable()) {
+  // skip path_assessment_decider if reused path    enable_skip_path_tasks, false
+  if (FLAGS_enable_skip_path_tasks && reference_line_info->path_reusable()) { //path_reuse_decider.cc中设为false
     return Status::OK();
   }
 
@@ -64,7 +66,7 @@ Status PathAssessmentDecider::Process(  //前一个是PIECEWISE_JERK_PATH_OPTIMI
   }
   const auto& end_time0 = std::chrono::system_clock::now();
 
-  // 1. Remove invalid path.
+  // 1. Remove invalid path.  去掉无效路径，对fallback路径和其他路径（包括pullover,lanechange,regular，见path_bounds_decider.cc/101行）分开处理
   std::vector<PathData> valid_path_data;
   for (const auto& curr_path_data : candidate_path_data) {  //candidate_path_data长度应该是1
     // RecordDebugInfo(curr_path_data, curr_path_data.path_label(),
@@ -74,7 +76,7 @@ Status PathAssessmentDecider::Process(  //前一个是PIECEWISE_JERK_PATH_OPTIMI
         valid_path_data.push_back(curr_path_data);
       }
     } else {
-      if (IsValidRegularPath(*reference_line_info, curr_path_data)) {   //依据是离参考线太远或离道路太远和障碍物是否有碰撞
+      if (IsValidRegularPath(*reference_line_info, curr_path_data)) {   //依据是离参考线太远或离道路太远和障碍物是否有碰撞和停在相邻的逆向车道
         valid_path_data.push_back(curr_path_data);
       }
     }
@@ -101,7 +103,7 @@ Status PathAssessmentDecider::Process(  //前一个是PIECEWISE_JERK_PATH_OPTIMI
     }
     SetPathInfo(*reference_line_info, &curr_path_data);
     // Trim all the lane-borrowing paths so that it ends with an in-lane
-    // position.
+    // position.  修剪所有借道路径，使得能够以in-lane结尾
     if (curr_path_data.path_label().find("pullover") == std::string::npos) {
       TrimTailingOutLanePoints(&curr_path_data);
     }
@@ -627,7 +629,7 @@ void PathAssessmentDecider::InitPathPointDecision(
   // Go through every path point in path data, and initialize a
   // corresponding path point decision.
   for (const auto& frenet_path_point : path_data.frenet_frame_path()) { //path_data.frenet_frame_path()返回FrenetFramePath类型
-    path_point_decision->emplace_back(frenet_path_point.s(),  //这里的s是否是从0开始
+    path_point_decision->emplace_back(frenet_path_point.s(),  //这里的s是否是从0开始，应该不是从0开始
                                       PathData::PathPointType::UNKNOWN, //PathPointType定义在path_data.h中
                                       std::numeric_limits<double>::max());
   }

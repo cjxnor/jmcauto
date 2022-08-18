@@ -60,7 +60,7 @@ common::Status PiecewiseJerkPathOptimizer::Process(   //前一个是PATH_BOUNDS_
       reference_line.ToFrenetFrame(planning_start_point);
 
   // Choose lane_change_path_config for lane-change cases
-  // Otherwise, choose default_path_config for normal path planning
+  // Otherwise, choose default_path_config for normal path planning   根据是否处于变道场景选择不同的配置
   const auto& piecewise_jerk_path_config =
       reference_line_info_->IsChangeLanePath()  //输出false
           ? config_.piecewise_jerk_path_config().lane_change_path_config()
@@ -102,6 +102,7 @@ common::Status PiecewiseJerkPathOptimizer::Process(   //前一个是PATH_BOUNDS_
 
     std::array<double, 3> end_state = {0.0, 0.0, 0.0};  //l,l',l'' ？
 
+    //判断是否处于pullover场景，如果是，则调整end_state
     if (!FLAGS_enable_force_pull_over_open_space_parking_test) {  //enable_force_pull_over_open_space_parking_test : false
       // pull over scenario
       // set end lateral to be at the desired pull over destination
@@ -134,7 +135,7 @@ common::Status PiecewiseJerkPathOptimizer::Process(   //前一个是PATH_BOUNDS_
     }
 
     bool res_opt =
-        OptimizePath(init_frenet_state.second, end_state,  //起始点信息：l, l' ,l''
+        OptimizePath(init_frenet_state.second, end_state,  //起始点信息：l, dl/ds ,d2l/d2s，end_state应该也是l,dl/ds,d2l/d2s
                      path_boundary.delta_s(), path_boundary.boundary(), //path_boundary由reference_line_info_->GetCandidatePathBoundaries()给出
                      ddl_bounds, w, &opt_l, &opt_dl, &opt_ddl, max_iter);
 
@@ -160,7 +161,7 @@ common::Status PiecewiseJerkPathOptimizer::Process(   //前一个是PATH_BOUNDS_
         path_data.SetDiscretizedPath(discretized_path);
       }
       path_data.set_path_label(path_boundary.label());  //label:fallback
-      path_data.set_blocking_obstacle_id(path_boundary.blocking_obstacle_id());
+      path_data.set_blocking_obstacle_id(path_boundary.blocking_obstacle_id()); //set_blocking_obstacle_id在path_bound_decider.cc中被注释掉了
       candidate_path_data.push_back(std::move(path_data));
     }
   }
@@ -208,7 +209,7 @@ bool PiecewiseJerkPathOptimizer::OptimizePath(
     const std::array<double, 3>& init_state,  //init_state是起始点的l,dl/ds,d2l/d2s
     const std::array<double, 3>& end_state, const double delta_s, //end_state:{0.0, 0.0, 0.0}   delta_s:0.5
     const std::vector<std::pair<double, double>>& lat_boundaries,
-    const std::vector<std::pair<double, double>>& ddl_bounds,
+    const std::vector<std::pair<double, double>>& ddl_bounds,   //ddl_bounds:kappa上下限
     const std::array<double, 5>& w, std::vector<double>* x,
     std::vector<double>* dx, std::vector<double>* ddx, const int max_iter) {
   PiecewiseJerkPathProblem piecewise_jerk_problem(lat_boundaries.size(),  //PiecewiseJerkPathProblem继承自PiecewiseJerkProblem
@@ -249,7 +250,7 @@ bool PiecewiseJerkPathOptimizer::OptimizePath(
   const double max_yaw_rate = //0.2194
       veh_param.max_steer_angle_rate() / veh_param.steer_ratio() / 2.0; //max_steer_angle_rate:6.98   steer_ratio: 15.9
   const double jerk_bound = EstimateJerkBoundary(std::fmax(init_state[1], 1.0), //init_state[1]为dl/ds
-                                                 axis_distance, max_yaw_rate);
+                                                 axis_distance, max_yaw_rate);  //这个变量没用到
   //NEW ADD
   piecewise_jerk_problem.set_dddx_bound(8);
 

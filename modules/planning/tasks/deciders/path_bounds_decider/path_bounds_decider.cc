@@ -70,8 +70,8 @@ Status PathBoundsDecider::Process(    //上一个是path_lane_borrow_decider.cc�
 
   // Generate the fallback path boundary.
   PathBound fallback_path_bound;  //using PathBound = std::vector<PathBoundPoint>;  using PathBoundPoint = std::tuple<double, double, double>;
-  Status ret =
-      GenerateFallbackPathBound(*reference_line_info, &fallback_path_bound);
+  Status ret =    //不考虑障碍物边界，仅使用道路边界，并考虑借道信息来计算
+      GenerateFallbackPathBound(*reference_line_info, &fallback_path_bound);  //备用的path_bound
   if (!ret.ok()) {
     ADEBUG << "Cannot generate a fallback path bound.";
     return Status(ErrorCode::PLANNING_ERROR, ret.error_message());
@@ -97,6 +97,8 @@ Status PathBoundsDecider::Process(    //上一个是path_lane_borrow_decider.cc�
                                          fallback_path_bound_pair);
   candidate_path_boundaries.back().set_label("fallback"); //label默认值是“regular”
 
+//以下是根据场景生成另一条path_bound
+//依次判断是否处于pull_over,lane_change,regular，当处于其中一个场景时，计算对应的path_bound，并返回结果（有一个场景满足计算完即返回）
 //  // If pull-over is requested, generate pull-over path boundary.
 //  auto* pull_over_status = PlanningContext::Instance()
 //                               ->mutable_planning_status()
