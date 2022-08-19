@@ -50,14 +50,14 @@ using ObsTEdge = std::tuple<int, double, double, double, std::string>;
 }  // namespace
 
 void STObstaclesProcessor::Init(const double planning_distance,
-                                const double planning_time,
+                                const double planning_time,   //8.0
                                 const PathData& path_data,
                                 PathDecision* const path_decision) {
   planning_time_ = planning_time;
   planning_distance_ = planning_distance;
   path_data_ = path_data;
   vehicle_param_ = common::VehicleConfigHelper::GetConfig().vehicle_param();
-  adc_path_init_s_ = path_data_.discretized_path().front().s();
+  adc_path_init_s_ = path_data_.discretized_path().front().s();   //第一个s是0.0，见path_data.cc/SLToXY()
   path_decision_ = path_decision;
 
   obs_t_edges_.clear();
@@ -76,11 +76,11 @@ Status STObstaclesProcessor::MapObstaclesToSTBoundaries(
     const std::string msg = "path_decision is nullptr";
     return Status(ErrorCode::PLANNING_ERROR, msg);
   }
-  if (planning_time_ < 0.0) {
+  if (planning_time_ < 0.0) {   //8.0  在Init()中赋值
     const std::string msg = "Negative planning time.";
     return Status(ErrorCode::PLANNING_ERROR, msg);
   }
-  if (planning_distance_ < 0.0) {
+  if (planning_distance_ < 0.0) { //在Init()中赋值
     const std::string msg = "Negative planning distance.";
     return Status(ErrorCode::PLANNING_ERROR, msg);
   }
@@ -90,8 +90,8 @@ Status STObstaclesProcessor::MapObstaclesToSTBoundaries(
   }
   obs_id_to_st_boundary_.clear();   //std::unordered_map<std::string, STBoundary> obs_id_to_st_boundary_;
 
-  // Some preprocessing to save the adc_low_road_right segments.
-  bool is_adc_low_road_right_beginning = true;
+  // Some preprocessing to save the adc_low_road_right segments.  更新低路权区域
+  bool is_adc_low_road_right_beginning = true;  //path_point_decision_guide()在path_assessment_decider.cc中被设置，但是当前程序不会运行到那，所以为空
   for (const auto& path_pt_info : path_data_.path_point_decision_guide()) {  //std::vector<std::tuple<double, PathPointType, double>>类型
     double path_pt_s = 0.0;
     PathData::PathPointType path_pt_type;
@@ -116,7 +116,8 @@ Status STObstaclesProcessor::MapObstaclesToSTBoundaries(
   std::unordered_set<std::string> non_ignore_obstacles;
   std::tuple<std::string, STBoundary, Obstacle*> closest_stop_obstacle;
   std::get<0>(closest_stop_obstacle) = "NULL";
-  for (const auto* obs_item_ptr : path_decision->obstacles().Items()) {
+  //遍历每一个障碍物，计算器st_boundary，该模块计算出的lower_points和upper_points分辨率较粗，碰撞校验不精确
+  for (const auto* obs_item_ptr : path_decision->obstacles().Items()) {   //有终点障碍物，id:DEST
     // Sanity checks.
     Obstacle* obs_ptr = path_decision->Find(obs_item_ptr->Id());
     if (obs_ptr == nullptr) {
@@ -226,7 +227,7 @@ Status STObstaclesProcessor::MapObstaclesToSTBoundaries(
   }
 
   // Set IGNORE decision for those that are not in ST-graph:
-  for (const auto* obs_item_ptr : path_decision->obstacles().Items()) {
+  for (const auto* obs_item_ptr : path_decision->obstacles().Items()) {   //终点障碍物不算在内，因此为空
     Obstacle* obs_ptr = path_decision->Find(obs_item_ptr->Id());
     if (non_ignore_obstacles.count(obs_ptr->Id()) == 0) {
       ObjectDecisionType ignore_decision;
@@ -243,7 +244,7 @@ Status STObstaclesProcessor::MapObstaclesToSTBoundaries(
 
   // Preprocess the obstacles for sweep-line algorithms.
   // Fetch every obstacle's beginning end ending t-edges only.
-  for (const auto& it : obs_id_to_st_boundary_) {
+  for (const auto& it : obs_id_to_st_boundary_) {   //只有终点障碍物时为空，不进入for
     obs_t_edges_.emplace_back(true, it.second.min_t(),
                               it.second.bottom_left_point().s(),
                               it.second.upper_left_point().s(), it.first);

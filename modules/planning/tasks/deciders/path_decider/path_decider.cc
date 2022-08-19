@@ -42,17 +42,18 @@ Status PathDecider::Execute(Frame *frame,
                  reference_line_info->path_decision());
 }
 
+//上一个task获得了最优路径，该task作用是根据静态障碍物做出自车的决策，对于前方的障碍物是忽略，stop还是nudge
 Status PathDecider::Process(const ReferenceLineInfo *reference_line_info,
                             const PathData &path_data,  //前一个是path_assessment_decider，后一个是ST_BOUNDS_DECIDER
                             PathDecision *const path_decision) {
-  // skip path_decider if reused path
-  if (FLAGS_enable_skip_path_tasks && reference_line_info->path_reusable()) {
+  // skip path_decider if reused path   enable_skip_path_tasks, false
+  if (FLAGS_enable_skip_path_tasks && reference_line_info->path_reusable()) {   //path_reuse_decider.cc中设为false
     return Status::OK();
   }
 
 
   std::string blocking_obstacle_id;
-  if (reference_line_info->GetBlockingObstacle() != nullptr) {
+  if (reference_line_info->GetBlockingObstacle() != nullptr) {  //blocking obstacle为空，不进入if内部
     blocking_obstacle_id = reference_line_info->GetBlockingObstacle()->Id();
   }
   if (!MakeObjectDecision(path_data, blocking_obstacle_id, path_decision)) {
@@ -96,9 +97,9 @@ bool PathDecider::MakeStaticObstacleDecision(
     const std::string &obstacle_id = obstacle->Id();
     const std::string obstacle_type_name =
         PerceptionObstacle_Type_Name(obstacle->Perception().type());  //perception/proto/perception_obstacle.proto
-    ADEBUG << "obstacle_id[<< " << obstacle_id << "] type["
+    ADEBUG << "obstacle_id[<< " << obstacle_id << "] type["   //终点有障碍物 obstale_id:DEST  type:UNKNOWN_UNMOVABLE
            << obstacle_type_name << "]";
-    if(obstacle->IsVirtual()){
+    if(obstacle->IsVirtual()){  //终点障碍物是virtual，所以if后面也不会被执行了
       continue;
     }
     count++;

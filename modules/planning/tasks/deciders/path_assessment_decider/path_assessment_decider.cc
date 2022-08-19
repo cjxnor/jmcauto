@@ -91,7 +91,7 @@ Status PathAssessmentDecider::Process(  //前一个是PIECEWISE_JERK_PATH_OPTIMI
   const Obstacle* blocking_obstacle_on_selflane = nullptr;
   for (size_t i = 0; i != valid_path_data.size(); ++i) {  //valid_path_data.size()应该是1
     auto& curr_path_data = valid_path_data[i];  //PathData类型
-    if (curr_path_data.path_label().find("fallback") != std::string::npos) {  //curr_path_data中的label应该是fallback
+    if (curr_path_data.path_label().find("fallback") != std::string::npos) {  //curr_path_data中的label应该是fallback，返回npos表示没找到
       // remove empty path_data.
       if (!curr_path_data.Empty()) {
         if (cnt != i) {
@@ -100,7 +100,7 @@ Status PathAssessmentDecider::Process(  //前一个是PIECEWISE_JERK_PATH_OPTIMI
         ++cnt;
       }
       continue;
-    }
+    }   //由于只有1条轨迹，以及上面使用了continue，所以，下面for范围内的代码不会被执行
     SetPathInfo(*reference_line_info, &curr_path_data);
     // Trim all the lane-borrowing paths so that it ends with an in-lane
     // position.  修剪所有借道路径，使得能够以in-lane结尾
@@ -142,7 +142,7 @@ Status PathAssessmentDecider::Process(  //前一个是PIECEWISE_JERK_PATH_OPTIMI
 
   // 3. Pick the optimal path.
 //  std::sort(valid_path_data.begin(), valid_path_data.end(),
-//            std::bind(ComparePathData, std::placeholders::_1,
+//            std::bind(ComparePathData, std::placeholders::_1,   //bind()将有三个参数的函数ComparePathData()，转化为只有两个参数
 //                      std::placeholders::_2, blocking_obstacle_on_selflane));
 
   ADEBUG << "Using '" << valid_path_data.front().path_label()
@@ -151,7 +151,7 @@ Status PathAssessmentDecider::Process(  //前一个是PIECEWISE_JERK_PATH_OPTIMI
       std::string::npos) {
     FLAGS_static_obstacle_nudge_l_buffer = 0.8;
   }
-  *(reference_line_info->mutable_path_data()) = valid_path_data.front();  //修改referencelineinfo中的path_data
+  *(reference_line_info->mutable_path_data()) = valid_path_data.front();  //修改referencelineinfo中的path_data，path_data在这里被赋值
   reference_line_info->SetBlockingObstacle(
       valid_path_data.front().blocking_obstacle_id());
   const auto& end_time3 = std::chrono::system_clock::now();
@@ -166,7 +166,7 @@ Status PathAssessmentDecider::Process(  //前一个是PIECEWISE_JERK_PATH_OPTIMI
   auto* mutable_path_decider_status = PlanningContext::Instance()   //更新PlanningContext
                                           ->mutable_planning_status()
                                           ->mutable_path_decider();
-  if (reference_line_info->GetBlockingObstacle() != nullptr) {
+  if (reference_line_info->GetBlockingObstacle() != nullptr) {  //BolckingObstacle的设置在本文件第155行
     int front_static_obstacle_cycle_counter =
         mutable_path_decider_status->front_static_obstacle_cycle_counter();
     mutable_path_decider_status->set_front_static_obstacle_cycle_counter(
@@ -175,7 +175,7 @@ Status PathAssessmentDecider::Process(  //前一个是PIECEWISE_JERK_PATH_OPTIMI
         std::min(front_static_obstacle_cycle_counter + 1, 10));
     mutable_path_decider_status->set_front_static_obstacle_id(
         reference_line_info->GetBlockingObstacle()->Id());
-  } else {
+  } else {  //应该是进入下面，没有blocking obstacle
     int front_static_obstacle_cycle_counter =
         mutable_path_decider_status->front_static_obstacle_cycle_counter();
     mutable_path_decider_status->set_front_static_obstacle_cycle_counter(
@@ -198,7 +198,7 @@ Status PathAssessmentDecider::Process(  //前一个是PIECEWISE_JERK_PATH_OPTIMI
     }
     mutable_path_decider_status->set_able_to_use_self_lane_counter(
         std::min(able_to_use_self_lane_counter + 1, 10));
-  } else {
+  } else {  //应该是进入下面，没有self
     mutable_path_decider_status->set_able_to_use_self_lane_counter(0);
   }
 

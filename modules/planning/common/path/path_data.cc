@@ -169,13 +169,13 @@ std::string PathData::DebugString() const {
 
   return absl::StrCat(
       "[\n",
-      absl::StrJoin(discretized_path_.begin(),
+      absl::StrJoin(discretized_path_.begin(),    //打印的是discretized_path_信息
                     discretized_path_.begin() + limit, ",\n",
                     jmc_auto::common::util::DebugStringFormatter()),
       "]\n");
 }
 
-bool PathData::SLToXY(const FrenetFramePath &frenet_path,
+bool PathData::SLToXY(const FrenetFramePath &frenet_path,   //输入的frenet_path的s不是从0开始的，输出的discretized_path的s从0开始
                       DiscretizedPath *const discretized_path) {
   std::vector<common::PathPoint> path_points;
   for (const common::FrenetFramePoint &frenet_point : frenet_path) {
@@ -204,8 +204,8 @@ bool PathData::SLToXY(const FrenetFramePath &frenet_path,
       s = path_points.back().s() + distance;
       dkappa = (kappa - path_points.back().kappa()) / distance;
     }
-    path_points.push_back(PointFactory::ToPathPoint(cartesian_point.x(),
-                                                    cartesian_point.y(), 0.0, s,
+    path_points.push_back(PointFactory::ToPathPoint(cartesian_point.x(),  //x,y,z,s,theta,kappa,dkappa
+                                                    cartesian_point.y(), 0.0, s,  //第一个点的s是0.0，输入的frenet_path的s不是从0开始的
                                                     theta, kappa, dkappa));
   }
   *discretized_path = DiscretizedPath(std::move(path_points));
