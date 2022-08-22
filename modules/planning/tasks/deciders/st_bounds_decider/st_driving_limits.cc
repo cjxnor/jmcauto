@@ -38,9 +38,9 @@ void STDrivingLimits::Init(const double max_acc, const double max_dec,
 
 std::pair<double, double> STDrivingLimits::GetVehicleDynamicsLimits(
     const double t) const {
-  std::pair<double, double> dynamic_limits;
+  std::pair<double, double> dynamic_limits; //保存s_lower,s_upper
   // Process lower bound: (constant deceleration)
-  double dec_time = lower_v0_ / max_dec_;
+  double dec_time = lower_v0_ / max_dec_;   //lower_v0_在Init()中赋值为车辆当前速度
   ADEBUG << "T: " << t << " lower-v: " << lower_v0_;
   if (t - lower_t0_ < dec_time) {
     dynamic_limits.first =

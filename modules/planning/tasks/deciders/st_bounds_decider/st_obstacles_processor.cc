@@ -130,7 +130,7 @@ Status STObstaclesProcessor::MapObstaclesToSTBoundaries(
     std::vector<STPoint> upper_points;
     bool is_caution_obstacle = false;
     double obs_caution_end_t = 0.0;
-    if (!ComputeObstacleSTBoundary(*obs_ptr, &lower_points, &upper_points,
+    if (!ComputeObstacleSTBoundary(*obs_ptr, &lower_points, &upper_points,  //终点障碍物情况下ComputeObstacleSTBoundary()返回false
                                    &is_caution_obstacle, &obs_caution_end_t)) {
       // Obstacle doesn't appear on ST-Graph.
       continue;
@@ -227,16 +227,16 @@ Status STObstaclesProcessor::MapObstaclesToSTBoundaries(
   }
 
   // Set IGNORE decision for those that are not in ST-graph:
-  for (const auto* obs_item_ptr : path_decision->obstacles().Items()) {   //终点障碍物不算在内，因此为空
+  for (const auto* obs_item_ptr : path_decision->obstacles().Items()) {   //终点障碍物id:DEST
     Obstacle* obs_ptr = path_decision->Find(obs_item_ptr->Id());
     if (non_ignore_obstacles.count(obs_ptr->Id()) == 0) {
       ObjectDecisionType ignore_decision;
       ignore_decision.mutable_ignore();       
-      if (!obs_ptr->HasLongitudinalDecision()) {
+      if (!obs_ptr->HasLongitudinalDecision()) {  //有终点障碍物时，HasLongitudianlDecision()一直为true
         obs_ptr->AddLongitudinalDecision("st_obstacle_processor",
                                          ignore_decision);
       }
-      if (!obs_ptr->HasLateralDecision()) {
+      if (!obs_ptr->HasLateralDecision()) {   //有终点障碍物时，HasLateralDecision()先为true，后为false
         obs_ptr->AddLateralDecision("st_obstacle_processor", ignore_decision);
       }
     }
@@ -313,7 +313,7 @@ bool STObstaclesProcessor::GetSBoundsFromDecisions(
   available_obs_decisions->clear();
 
   // Gather any possible change in st-boundary situations.
-  ADEBUG << "There are " << obs_t_edges_.size() << " t-edges.";
+  ADEBUG << "There are " << obs_t_edges_.size() << " t-edges.";   //只有终点障碍物时为0
   std::vector<ObsTEdge> new_t_edges;
   while (obs_t_edges_idx_ < static_cast<int>(obs_t_edges_.size()) &&
          std::get<1>(obs_t_edges_[obs_t_edges_idx_]) <= t) {
@@ -328,7 +328,7 @@ bool STObstaclesProcessor::GetSBoundsFromDecisions(
   }
 
   // For st-boundaries that disappeared before t, remove them.
-  for (const auto& obs_t_edge : new_t_edges) {
+  for (const auto& obs_t_edge : new_t_edges) {  //只有终点障碍物时为空
     if (std::get<0>(obs_t_edge) == 0) {
       ADEBUG << "Obstacle id: " << std::get<4>(obs_t_edge)
              << " is leaving st-graph.";
@@ -474,7 +474,7 @@ bool STObstaclesProcessor::ComputeObstacleSTBoundary(
   upper_points->clear();
   *is_caution_obstacle = false;
   const auto& adc_path_points = path_data_.discretized_path();
-  const auto& obs_trajectory = obstacle.Trajectory();
+  const auto& obs_trajectory = obstacle.Trajectory(); //返回prediction::Trajectory& 类型，终点障碍物id:DEST，static:true，virtual:true，trajectory()为空
 
   if (obs_trajectory.trajectory_point().empty()) {
     // Processing a static obstacle.
@@ -487,7 +487,7 @@ bool STObstaclesProcessor::ComputeObstacleSTBoundary(
     // Get the overlapping s between ADC path and obstacle's perception box.
     const Box2d& obs_box = obstacle.PerceptionBoundingBox();
     std::pair<double, double> overlapping_s;
-    if (GetOverlappingS(adc_path_points, obs_box, kADCSafetyLBuffer,
+    if (GetOverlappingS(adc_path_points, obs_box, kADCSafetyLBuffer,  //constexpr double kADCSafetyLBuffer = 0.1;  GetOverlappingS直接返回了false
                         &overlapping_s)) {
       lower_points->emplace_back(overlapping_s.first, 0.0);
       lower_points->emplace_back(overlapping_s.first, planning_time_);
@@ -495,7 +495,7 @@ bool STObstaclesProcessor::ComputeObstacleSTBoundary(
       upper_points->emplace_back(overlapping_s.second, planning_time_);
     }
     *is_caution_obstacle = true;
-    *obs_caution_end_t = planning_time_;
+    *obs_caution_end_t = planning_time_;  //8.0
   } else {
     // Processing a dynamic obstacle.
     // Go through every occurrence of the obstacle at all timesteps, and
@@ -539,7 +539,7 @@ bool STObstaclesProcessor::ComputeObstacleSTBoundary(
     }
   }
 
-  return (!lower_points->empty() && !upper_points->empty());
+  return (!lower_points->empty() && !upper_points->empty());  //lower_points和upper_points应该都是空
 }
 
 bool STObstaclesProcessor::GetOverlappingS(
@@ -548,7 +548,7 @@ bool STObstaclesProcessor::GetOverlappingS(
     std::pair<double, double>* const overlapping_s) {
   // Locate the possible range to search in details.
   int pt_before_idx = GetSBoundingPathPointIndex(
-      adc_path_points, obstacle_instance, vehicle_param_.front_edge_to_center(),
+      adc_path_points, obstacle_instance, vehicle_param_.front_edge_to_center(),  //front_edge_to_center: 3.886
       true, 0, static_cast<int>(adc_path_points.size()) - 2);
   ADEBUG << "The index before is " << pt_before_idx;
   int pt_after_idx = GetSBoundingPathPointIndex(
@@ -586,7 +586,7 @@ bool STObstaclesProcessor::GetOverlappingS(
     // }
   }
   if (!has_overlapping) {
-    return false;
+    return false;   //到这里直接返回了
   }
   for (int i = pt_after_idx; i >= pt_before_idx; --i) {
     ADEBUG << "At ADC path index = " << i << " :";
@@ -602,8 +602,8 @@ bool STObstaclesProcessor::GetOverlappingS(
 
 int STObstaclesProcessor::GetSBoundingPathPointIndex(
     const std::vector<PathPoint>& adc_path_points,
-    const Box2d& obstacle_instance, const double s_thresh, const bool is_before,
-    const int start_idx, const int end_idx) {
+    const Box2d& obstacle_instance, const double s_thresh, const bool is_before,  //s_thresh:车头或车位到后轴中心的距离   is_before:true
+    const int start_idx, const int end_idx) {   //start_idx:0，end_idx:size() - 2
   if (start_idx == end_idx) {
     if (IsPathPointAwayFromObstacle(adc_path_points[start_idx],
                                     adc_path_points[start_idx + 1],
@@ -619,7 +619,7 @@ int STObstaclesProcessor::GetSBoundingPathPointIndex(
     if (IsPathPointAwayFromObstacle(adc_path_points[mid_idx],
                                     adc_path_points[mid_idx + 1],
                                     obstacle_instance, s_thresh, is_before)) {
-      return GetSBoundingPathPointIndex(adc_path_points, obstacle_instance,
+      return GetSBoundingPathPointIndex(adc_path_points, obstacle_instance,   //递归调用
                                         s_thresh, is_before, mid_idx, end_idx);
     } else {
       return GetSBoundingPathPointIndex(adc_path_points, obstacle_instance,
@@ -642,13 +642,14 @@ int STObstaclesProcessor::GetSBoundingPathPointIndex(
   }
 }
 
-bool STObstaclesProcessor::IsPathPointAwayFromObstacle(
-    const PathPoint& path_point, const PathPoint& direction_point,
+//参考：https://blog.csdn.net/xl_courage/article/details/121652943?spm=1001.2014.3001.5502
+bool STObstaclesProcessor::IsPathPointAwayFromObstacle(   //返回false：车辆与障碍物有碰撞，true：车辆与障碍物无碰撞
+    const PathPoint& path_point, const PathPoint& direction_point,  //direction_point是path_point的后一个点，用来计算方向
     const Box2d& obs_box, const double s_thresh, const bool is_before) {
   Vec2d path_pt(path_point.x(), path_point.y());
   Vec2d dir_pt(direction_point.x(), direction_point.y());
   LineSegment2d path_dir_lineseg(path_pt, dir_pt);
-  LineSegment2d normal_line_seg(path_pt, path_dir_lineseg.rotate(M_PI_2));
+  LineSegment2d normal_line_seg(path_pt, path_dir_lineseg.rotate(M_PI_2));  //lineSegment2d旋转后返回一个Vec2d，这是与path_dir垂直的linesegment?
 
   auto corner_points = obs_box.GetAllCorners();
   for (const auto& corner_pt : corner_points) {

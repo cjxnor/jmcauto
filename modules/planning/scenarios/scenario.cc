@@ -86,7 +86,7 @@ Scenario::ScenarioStatus Scenario::Process(
     }
     case Stage::FINISHED: {   //valet parking场景下，哪里设置Stage::FINISHED？
       auto next_stage = current_stage_->NextStage();
-      if (next_stage != current_stage_->stage_type()) {
+      if (next_stage != current_stage_->stage_type()) {   //stage_type() : LANE_FOLLOW_DEFAULT_STAGE
         AINFO << "switch stage from " << current_stage_->Name() << " to "
               << ScenarioConfig::StageType_Name(next_stage);
         if (next_stage == ScenarioConfig::NO_STAGE) {

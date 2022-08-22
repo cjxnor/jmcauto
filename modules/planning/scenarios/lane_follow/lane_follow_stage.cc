@@ -108,7 +108,7 @@ void LaneFollowStage::RecordDebugInfo(ReferenceLineInfo* reference_line_info,
   ptr_stats->set_time_ms(time_diff_ms);
 }
 
-Stage::StageStatus LaneFollowStage::Process(  //在哪里被调用？
+Stage::StageStatus LaneFollowStage::Process(  //在scenario.cc/Process()中被调用
     const TrajectoryPoint& planning_start_point, Frame* frame) {
   bool has_drivable_reference_line = false;
 

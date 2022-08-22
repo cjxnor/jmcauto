@@ -43,13 +43,14 @@ STBoundsDecider::STBoundsDecider(const TaskConfig& config) : Decider(config) {
   st_bounds_config_ = config.st_bounds_decider_config();
 }
 
-Status STBoundsDecider::Process(Frame* const frame,   //上一个是path_decider,下一个是SPEED_BOUNDS_PRIORI_DECIDER
+//上一个是path_decider,下一个是SPEED_BOUNDS_PRIORI_DECIDER（调用的是SpeedBoundsDecider，见/planning/task/task_factory.cc/Init()）
+Status STBoundsDecider::Process(Frame* const frame,
                                 ReferenceLineInfo* const reference_line_info) {
   // Initialize the related helper classes.
   InitSTBoundsDecider(*frame, reference_line_info);
 
   // Sweep the t-axis, and determine the s-boundaries step by step.
-  STBound regular_st_bound;
+  STBound regular_st_bound;   //using STBound = std::vector<STBoundPoint>;
   STBound regular_vt_bound;
   Status ret = GenerateRegularSTBound(&regular_st_bound, &regular_vt_bound);
   if (!ret.ok()) {
@@ -70,7 +71,7 @@ Status STBoundsDecider::Process(Frame* const frame,   //上一个是path_decider
   for (const auto& st_boundary : all_st_boundaries) {
     st_boundaries.push_back(st_boundary.second);
   }
-  ADEBUG << "Total ST boundaries = " << st_boundaries.size();
+  ADEBUG << "Total ST boundaries = " << st_boundaries.size();   //打印为0
   STGraphDebug* st_graph_debug = reference_line_info->mutable_debug()
                                      ->mutable_planning_data()
                                      ->add_st_graph();
@@ -97,19 +98,19 @@ void STBoundsDecider::InitSTBoundsDecider(
 
   // Initialize Guide-Line and Driving-Limits.
   static constexpr double desired_speed = 5;
-  st_guide_line_.Init(desired_speed);
-  static constexpr double max_acc = 2.5;
-  static constexpr double max_dec = 3.0;
-  static constexpr double max_v = desired_speed * 1.5;
-  st_driving_limits_.Init(max_acc, max_dec, max_v,
-                          frame.PlanningStartPoint().v());
+  st_guide_line_.Init(desired_speed);   //初始化启发式st曲线
+  static constexpr double max_acc = 2.5;  //最大加速度
+  static constexpr double max_dec = 3.0;  //最大减速度
+  static constexpr double max_v = desired_speed * 1.5;  //7.5
+  st_driving_limits_.Init(max_acc, max_dec, max_v,  //初始化自车运动学约束边界
+                          frame.PlanningStartPoint().v());  //start point在初始化Frame时设置
 }
 
 Status STBoundsDecider::GenerateFallbackSTBound(STBound* const st_bound,
                                                 STBound* const vt_bound) {
   // Initialize st-boundary.
-  for (double curr_t = 0.0; curr_t <= st_bounds_config_.total_time();
-       curr_t += kSTBoundsDeciderResolution) {
+  for (double curr_t = 0.0; curr_t <= st_bounds_config_.total_time();   //total_time: 8.0
+       curr_t += kSTBoundsDeciderResolution) {  //constexpr double kSTBoundsDeciderResolution = 0.1;
     st_bound->emplace_back(curr_t, std::numeric_limits<double>::lowest(),
                            std::numeric_limits<double>::max());
     vt_bound->emplace_back(curr_t, std::numeric_limits<double>::lowest(),
@@ -119,7 +120,7 @@ Status STBoundsDecider::GenerateFallbackSTBound(STBound* const st_bound,
   // Sweep-line to get detailed ST-boundary.
   for (size_t i = 0; i < st_bound->size(); ++i) {
     double t, s_lower, s_upper, lower_obs_v, upper_obs_v;
-    std::tie(t, s_lower, s_upper) = st_bound->at(i);
+    std::tie(t, s_lower, s_upper) = st_bound->at(i);  //tie读取tuple的三个元素
     std::tie(t, lower_obs_v, upper_obs_v) = vt_bound->at(i);
     ADEBUG << "Processing st-boundary at t = " << t;
 
@@ -211,8 +212,8 @@ Status STBoundsDecider::GenerateFallbackSTBound(STBound* const st_bound,
 Status STBoundsDecider::GenerateRegularSTBound(STBound* const st_bound,
                                                STBound* const vt_bound) {
   // Initialize st-boundary.
-  for (double curr_t = 0.0; curr_t <= st_bounds_config_.total_time();
-       curr_t += kSTBoundsDeciderResolution) {
+  for (double curr_t = 0.0; curr_t <= st_bounds_config_.total_time();  //total_time: 8.0
+       curr_t += kSTBoundsDeciderResolution) {  //constexpr double kSTBoundsDeciderResolution = 0.1;
     st_bound->emplace_back(curr_t, std::numeric_limits<double>::lowest(),
                            std::numeric_limits<double>::max());
     vt_bound->emplace_back(curr_t, std::numeric_limits<double>::lowest(),
@@ -226,8 +227,8 @@ Status STBoundsDecider::GenerateRegularSTBound(STBound* const st_bound,
     std::tie(t, lower_obs_v, upper_obs_v) = vt_bound->at(i);
     ADEBUG << "Processing st-boundary at t = " << t;
 
-    // Get Boundary due to driving limits
-    auto driving_limits_bound = st_driving_limits_.GetVehicleDynamicsLimits(t);
+    // Get Boundary due to driving limits   st_driving_limits_在InitSTBoundsDecider()中初始化
+    auto driving_limits_bound = st_driving_limits_.GetVehicleDynamicsLimits(t);   //返回std::pair<double, double>类型
     s_lower = std::fmax(s_lower, driving_limits_bound.first);
     s_upper = std::fmin(s_upper, driving_limits_bound.second);
     ADEBUG << "Bounds for s due to driving limits are "
@@ -245,7 +246,7 @@ Status STBoundsDecider::GenerateRegularSTBound(STBound* const st_bound,
     }
     std::vector<std::pair<STBoundPoint, ObsDecSet>> available_choices;
     ADEBUG << "Available choices are:";
-    for (int j = 0; j < static_cast<int>(available_s_bounds.size()); ++j) {
+    for (int j = 0; j < static_cast<int>(available_s_bounds.size()); ++j) {   //available_s_bounds.size() = 1
       ADEBUG << "  (" << available_s_bounds[j].first << ", "
              << available_s_bounds[j].second << ")";
       available_choices.emplace_back(
@@ -257,7 +258,7 @@ Status STBoundsDecider::GenerateRegularSTBound(STBound* const st_bound,
 
     if (!available_choices.empty()) {
       ADEBUG << "One decision needs to be made among "
-             << available_choices.size() << " choices.";
+             << available_choices.size() << " choices.";  //available_choices.size() = 1
       RankDecisions(st_guide_line_.GetGuideSFromT(t), driving_limits_bound,
                     &available_choices);
       // Select the top decision.
@@ -301,7 +302,7 @@ Status STBoundsDecider::GenerateRegularSTBound(STBound* const st_bound,
 
     // Update into st_bound
     st_bound->at(i) = std::make_tuple(t, s_lower, s_upper);
-    vt_bound->at(i) = std::make_tuple(t, lower_obs_v, upper_obs_v);
+    vt_bound->at(i) = std::make_tuple(t, lower_obs_v, upper_obs_v); //从打印上看vt_bound没被赋值，还是std::numeric_limits<>
   }
 
   return Status::OK();
@@ -312,7 +313,7 @@ void STBoundsDecider::RemoveInvalidDecisions(
     std::vector<std::pair<STBoundPoint, ObsDecSet>>* available_choices) {
   // Remove those choices that don't even fall within driving-limits.
   size_t i = 0;
-  while (i < available_choices->size()) {
+  while (i < available_choices->size()) {   //size() = 1
     double s_lower = 0.0;
     double s_upper = 0.0;
     std::tie(std::ignore, s_lower, s_upper) = available_choices->at(i).first;

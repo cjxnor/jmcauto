@@ -75,7 +75,7 @@ Status STBoundaryMapper::ComputeSTBoundary(PathDecision* path_decision) const {
   Obstacle* stop_obstacle = nullptr;
   ObjectDecisionType stop_decision;
   double min_stop_s = std::numeric_limits<double>::max();
-  for (const auto* ptr_obstacle_item : path_decision->obstacles().Items()) {
+  for (const auto* ptr_obstacle_item : path_decision->obstacles().Items()) {  //有一个终点障碍物id:DEST，HasLongitudinalDecision():true，HasLateralDecision():true
     Obstacle* ptr_obstacle = path_decision->Find(ptr_obstacle_item->Id());
     ACHECK(ptr_obstacle != nullptr);
 

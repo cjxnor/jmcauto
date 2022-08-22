@@ -37,7 +37,7 @@ message Intent {
 
 message Trajectory {
   optional double probability = 1;  // probability of this trajectory
-  repeated jmc_auto.common.TrajectoryPoint trajectory_point = 2;
+  repeated jmc_auto.common.TrajectoryPoint trajectory_point = 2;  //定义在modules/common/proto/pnc_point.proto中
 }
 
 message PredictionObstacle {

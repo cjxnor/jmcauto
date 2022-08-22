@@ -245,7 +245,7 @@ class Obstacle {              //障碍物分为横向障碍物和纵向障碍物
 
   bool path_st_boundary_initialized_ = false;
 
-  prediction::Trajectory trajectory_;
+  prediction::Trajectory trajectory_;   //定义在/prediction/proto/prediction_obstacle.proto中
   perception::PerceptionObstacle perception_obstacle_;
   common::math::Box2d perception_bounding_box_;
   common::math::Polygon2d perception_polygon_;

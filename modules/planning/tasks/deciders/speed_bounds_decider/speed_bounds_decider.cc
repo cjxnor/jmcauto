@@ -45,6 +45,7 @@ SpeedBoundsDecider::SpeedBoundsDecider(const TaskConfig &config)
   speed_bounds_config_ = config.speed_bounds_decider_config();
 }
 
+//上一个是st_bounds_decider.cc，下一个是DP_ST_SPEED_OPTIMIZER（调用的是PathTimeHeuristicOptimizer，见/planning/task/task_factory.cc/Init()）
 Status SpeedBoundsDecider::Process(
     Frame *const frame, ReferenceLineInfo *const reference_line_info) {
   // retrieve data from frame and reference_line_info
@@ -57,9 +58,9 @@ Status SpeedBoundsDecider::Process(
   auto time1 = std::chrono::system_clock::now();
   STBoundaryMapper boundary_mapper(
       speed_bounds_config_, reference_line, path_data,
-      path_data.discretized_path().Length(), speed_bounds_config_.total_time());
+      path_data.discretized_path().Length(), speed_bounds_config_.total_time());  //total_time: 8.0
 
-  if (!FLAGS_use_st_drivable_boundary) {
+  if (!FLAGS_use_st_drivable_boundary) {  //--use_st_drivable_boundary=true
     path_decision->EraseStBoundaries();
   }
 
