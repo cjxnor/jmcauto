@@ -57,10 +57,10 @@ STBoundaryMapper::STBoundaryMapper(const SpeedBoundsDeciderConfig& config,
       reference_line_(reference_line),
       path_data_(path_data),
       vehicle_param_(common::VehicleConfigHelper::GetConfig().vehicle_param()),
-      planning_max_distance_(planning_distance),
-      planning_max_time_(planning_time) {}
+      planning_max_distance_(planning_distance),  //speed_bounds_decider.cc中传来的planning_distance是path_data.discretized_path().Length()
+      planning_max_time_(planning_time) {}  //planning_time：8.0
 
-Status STBoundaryMapper::ComputeSTBoundary(PathDecision* path_decision) const {
+Status STBoundaryMapper::ComputeSTBoundary(PathDecision* path_decision) const {   //该函数的最终结果应该是保存到path_decision中的obstacles_了
   // Sanity checks.
   CHECK_GT(planning_max_time_, 0.0);
   if (path_data_.discretized_path().size() < 2) {
@@ -73,7 +73,7 @@ Status STBoundaryMapper::ComputeSTBoundary(PathDecision* path_decision) const {
 
   // Go through every obstacle.
   Obstacle* stop_obstacle = nullptr;
-  ObjectDecisionType stop_decision;
+  ObjectDecisionType stop_decision;   //ObjectDecisionType定义在/planning/proto/decision.proto中
   double min_stop_s = std::numeric_limits<double>::max();
   for (const auto* ptr_obstacle_item : path_decision->obstacles().Items()) {  //有一个终点障碍物id:DEST，HasLongitudinalDecision():true，HasLateralDecision():true
     Obstacle* ptr_obstacle = path_decision->Find(ptr_obstacle_item->Id());
@@ -86,12 +86,12 @@ Status STBoundaryMapper::ComputeSTBoundary(PathDecision* path_decision) const {
     }
 
     // If there is a longitudinal decision, then fine-tune boundary.
-    const auto& decision = ptr_obstacle->LongitudinalDecision();
-    if (decision.has_stop()) {
+    const auto& decision = ptr_obstacle->LongitudinalDecision();  //longitudinaldecision在/planning/common/util/common.cc/128行被赋值
+    if (decision.has_stop()) {  //终点障碍物id:DEST，有停止墙是has_stop()应该是true，has_ignore()为false，距离太远没有停止墙时has_stop()为false，has_ignore()为true
       // 1. Store the closest stop fence info.
       // TODO(all): store ref. s value in stop decision; refine the code then.
       common::SLPoint stop_sl_point;
-      reference_line_.XYToSL(decision.stop().stop_point(), &stop_sl_point);
+      reference_line_.XYToSL(decision.stop().stop_point(), &stop_sl_point);  //stop_point在/planning/common/util/common.cc/118行设置，stop_point的位置在障碍物Box靠近车辆的边界处的点
       const double stop_s = stop_sl_point.s();
 
       if (stop_s < min_stop_s) {
@@ -110,7 +110,7 @@ Status STBoundaryMapper::ComputeSTBoundary(PathDecision* path_decision) const {
     }
   }
   if (stop_obstacle) {
-    bool success = MapStopDecision(stop_obstacle, stop_decision);
+    bool success = MapStopDecision(stop_obstacle, stop_decision);   //这个函数最后输出在这里赋值
     if (!success) {
       std::string msg = "Fail to MapStopDecision.";
       AERROR << msg;
@@ -128,15 +128,15 @@ bool STBoundaryMapper::MapStopDecision(
   reference_line_.XYToSL(stop_decision.stop().stop_point(), &stop_sl_point);
 
   double st_stop_s = 0.0;
-  const double stop_ref_s =
-      stop_sl_point.s() - vehicle_param_.front_edge_to_center();
+  const double stop_ref_s =   //车辆后面也有参考线，因此参考线的s应该是包括了车辆后面一段的长度
+      stop_sl_point.s() - vehicle_param_.front_edge_to_center();  //front_edge_to_center: 3.886
 
   if (stop_ref_s > path_data_.frenet_frame_path().back().s()) {
     st_stop_s = path_data_.discretized_path().back().s() +
                 (stop_ref_s - path_data_.frenet_frame_path().back().s());
   } else {
     PathPoint stop_point;
-    if (!path_data_.GetPathPointWithRefS(stop_ref_s, &stop_point)) {
+    if (!path_data_.GetPathPointWithRefS(stop_ref_s, &stop_point)) {  //path_data_计算的s应该是不包括车后一段的长度，因此会比用参考线计算的s要短
       return false;
     }
     st_stop_s = stop_point.s();
@@ -144,24 +144,24 @@ bool STBoundaryMapper::MapStopDecision(
 
   const double s_min = std::fmax(0.0, st_stop_s);
   const double s_max = std::fmax(
-      s_min, std::fmax(planning_max_distance_, reference_line_.Length()));
+      s_min, std::fmax(planning_max_distance_, reference_line_.Length()));  //参考线的长度包括了车前和车后的长度
 
   std::vector<std::pair<STPoint, STPoint>> point_pairs;
   point_pairs.emplace_back(STPoint(s_min, 0.0), STPoint(s_max, 0.0));
   point_pairs.emplace_back(
-      STPoint(s_min, planning_max_time_),
-      STPoint(s_max + speed_bounds_config_.boundary_buffer(),
+      STPoint(s_min, planning_max_time_),   //planning_max_time_：8.0，终点时s_min在0.1左右
+      STPoint(s_max + speed_bounds_config_.boundary_buffer(),   //boundary_buffer: 0.25
               planning_max_time_));
-  auto boundary = STBoundary(point_pairs);
+  auto boundary = STBoundary(point_pairs);  //planning/common/speed/st_boundary.cc/构造函数
   boundary.SetBoundaryType(STBoundary::BoundaryType::STOP);
   boundary.SetCharacteristicLength(speed_bounds_config_.boundary_buffer());
-  boundary.set_id(stop_obstacle->Id());
+  boundary.set_id(stop_obstacle->Id());   //id:DEST
   stop_obstacle->set_path_st_boundary(boundary);
   return true;
 }
 
 void STBoundaryMapper::ComputeSTBoundary(Obstacle* obstacle) const {
-  if (FLAGS_use_st_drivable_boundary) {
+  if (FLAGS_use_st_drivable_boundary) {   //--use_st_drivable_boundary=true
     return;
   }
   std::vector<STPoint> lower_points;

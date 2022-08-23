@@ -78,18 +78,18 @@ Status SpeedBoundsDecider::Process(
   std::vector<const STBoundary *> boundaries;
   for (auto *obstacle : path_decision->obstacles().Items()) {
     const auto &id = obstacle->Id();
-    const auto &st_boundary = obstacle->path_st_boundary();
+    const auto &st_boundary = obstacle->path_st_boundary();   //在st_boundary_mapper.cc/MapStopDecision()中设置
     if (!st_boundary.IsEmpty()) {
       if (st_boundary.boundary_type() == STBoundary::BoundaryType::KEEP_CLEAR) {
         path_decision->Find(id)->SetBlockingObstacle(false);
       } else {
-        path_decision->Find(id)->SetBlockingObstacle(true);
+        path_decision->Find(id)->SetBlockingObstacle(true);   //有终点墙后被设为true?
       }
       boundaries.push_back(&st_boundary);
     }
   }
 
-  const double min_s_on_st_boundaries = SetSpeedFallbackDistance(path_decision);
+  const double min_s_on_st_boundaries = SetSpeedFallbackDistance(path_decision);  //到达终点时最小为0.1左右
 
   // 2. Create speed limit along path
   SpeedLimitDecider speed_limit_decider(speed_bounds_config_, reference_line,
@@ -136,14 +136,14 @@ double SpeedBoundsDecider::SetSpeedFallbackDistance(
   double min_s_reverse = std::numeric_limits<double>::infinity();
 
   for (auto *obstacle : path_decision->obstacles().Items()) {
-    const auto &st_boundary = obstacle->path_st_boundary();
+    const auto &st_boundary = obstacle->path_st_boundary();   //在st_boundary_mapper.cc/MapStopDecision()中设置
 
     if (st_boundary.IsEmpty()) {
       continue;
     }
 
-    const auto left_bottom_point_s = st_boundary.bottom_left_point().s();
-    const auto right_bottom_point_s = st_boundary.bottom_right_point().s();
+    const auto left_bottom_point_s = st_boundary.bottom_left_point().s();  //从打印上看，left_bottom_point_s和right_bottom_point_s是一样大小
+    const auto right_bottom_point_s = st_boundary.bottom_right_point().s(); //到终点时，left/right_bottom_point_s降为0.1左右，与规划发出的轨迹长度一致！
     const auto lowest_s = std::min(left_bottom_point_s, right_bottom_point_s);
 
     if (left_bottom_point_s - right_bottom_point_s > kEpsilon) {
@@ -158,7 +158,7 @@ double SpeedBoundsDecider::SetSpeedFallbackDistance(
   min_s_reverse = std::max(min_s_reverse, 0.0);
   min_s_non_reverse = std::max(min_s_non_reverse, 0.0);
 
-  return min_s_non_reverse > min_s_reverse ? 0.0 : min_s_non_reverse;
+  return min_s_non_reverse > min_s_reverse ? 0.0 : min_s_non_reverse;   //返回的应该是min_s_non_reverse
 }
 
 void SpeedBoundsDecider::RecordSTGraphDebug(

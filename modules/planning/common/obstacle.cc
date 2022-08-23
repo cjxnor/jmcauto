@@ -644,7 +644,7 @@ bool Obstacle::HasNonIgnoreDecision() const {
          (HasLongitudinalDecision() && !IsLongitudinalIgnore());
 }
 
-void Obstacle::AddLongitudinalDecision(const std::string& decider_tag,
+void Obstacle::AddLongitudinalDecision(const std::string& decider_tag,    //在reference_line_info.cc中被调用？
                                        const ObjectDecisionType& decision) {
   DCHECK(IsLongitudinalDecision(decision))
       << "Decision: " << decision.ShortDebugString()

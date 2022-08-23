@@ -79,9 +79,9 @@ int BuildStopDecision(const std::string& stop_wall_id, const double stop_line_s,
   return 0;
 }
 
-int BuildStopDecision(const std::string& stop_wall_id,
+int BuildStopDecision(const std::string& stop_wall_id,    //在destination.cc/435行被调用
                       const std::string& lane_id, const double lane_s,
-                      const double stop_distance,
+                      const double stop_distance,   //stop_distance:0.0
                       const StopReasonCode& stop_reason_code,
                       const std::vector<std::string>& wait_for_obstacles,
                       const std::string& decision_tag, Frame* const frame,
@@ -93,7 +93,7 @@ int BuildStopDecision(const std::string& stop_wall_id,
 
   // create virtual stop wall
   const auto* obstacle =
-      frame->CreateStopObstacle(stop_wall_id, lane_id, lane_s);
+      frame->CreateStopObstacle(stop_wall_id, lane_id, lane_s);   //stop_wall_id:DEST
   if (!obstacle) {
     AERROR << "Failed to create obstacle [" << stop_wall_id << "]";
     return -1;
@@ -113,7 +113,7 @@ int BuildStopDecision(const std::string& stop_wall_id,
 
   // build stop decision
   auto stop_point = reference_line.GetReferencePoint(
-      stop_wall->PerceptionSLBoundary().start_s() - stop_distance);
+      stop_wall->PerceptionSLBoundary().start_s() - stop_distance);   //start_s是障碍物墙的起始s，end_s比start_s大0.1左右
 
   ObjectDecisionType stop;
   auto* stop_decision = stop.mutable_stop();

@@ -617,7 +617,7 @@ const Obstacle *Frame::CreateStopObstacle(
  * @brief: create static virtual object with lane width,
  *         mainly used for virtual stop wall
  */
-const Obstacle *Frame::CreateStopObstacle(const std::string &obstacle_id,
+const Obstacle *Frame::CreateStopObstacle(const std::string &obstacle_id,   //在/planning/common/util/common.cc/96行被调用
                                           const std::string &lane_id,
                                           const double lane_s) {
   if (!hdmap_) {
@@ -631,7 +631,7 @@ const Obstacle *Frame::CreateStopObstacle(const std::string &obstacle_id,
   }
 
   double dest_lane_s = std::max(0.0, lane_s);
-  auto dest_point = lane->GetSmoothPoint(dest_lane_s);
+  auto dest_point = lane->GetSmoothPoint(dest_lane_s);  //返回PointENU类型
 
   double lane_left_width = 0.0;
   double lane_right_width = 0.0;
@@ -639,7 +639,7 @@ const Obstacle *Frame::CreateStopObstacle(const std::string &obstacle_id,
 
   Box2d stop_wall_box{{dest_point.x(), dest_point.y()},
                       lane->Heading(dest_lane_s),
-                      FLAGS_virtual_stop_wall_length,
+                      FLAGS_virtual_stop_wall_length,   //virtual_stop_wall_length:0.1
                       lane_left_width + lane_right_width};
 
   return CreateStaticVirtualObstacle(obstacle_id, stop_wall_box);

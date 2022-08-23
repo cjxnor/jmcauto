@@ -31,8 +31,8 @@ namespace planning {
 using jmc_auto::common::math::LineSegment2d;
 using jmc_auto::common::math::Vec2d;
 
-STBoundary::STBoundary(
-    const std::vector<std::pair<STPoint, STPoint>>& point_pairs,
+STBoundary::STBoundary(   //在/planning/task/deciders/speed_bounds_decider/st_boundary_mapper.cc/155行被调用，在reference_line_info.cc中也会被调用？
+    const std::vector<std::pair<STPoint, STPoint>>& point_pairs,  //point_pairs.size() = 2
     bool is_accurate_boundary) {
   ACHECK(IsValid(point_pairs)) << "The input point_pairs are NOT valid";
 
