@@ -664,7 +664,7 @@ bool ReferenceLineInfo::ReachedDestination() const {
 
 double ReferenceLineInfo::SDistanceToDestination() const {
   double res = std::numeric_limits<double>::max();
-  const auto* dest_ptr = path_decision_.Find(FLAGS_destination_obstacle_id);
+  const auto* dest_ptr = path_decision_.Find(FLAGS_destination_obstacle_id);  //destination_obstacle_id, "DEST"
   if (!dest_ptr) {
     return res;
   }
@@ -675,8 +675,8 @@ double ReferenceLineInfo::SDistanceToDestination() const {
     return res;
   }
   const double stop_s = dest_ptr->PerceptionSLBoundary().start_s() +
-                        dest_ptr->LongitudinalDecision().stop().distance_s();
-  return stop_s - adc_sl_boundary_.end_s();
+                        dest_ptr->LongitudinalDecision().stop().distance_s();   //LongitudinalDecision().stop().distance_s()为0.0
+  return stop_s - adc_sl_boundary_.end_s();   //adc_sl_boundary.end_s()的值稳定在14左右
 }
 
 void ReferenceLineInfo::ExportDecision(DecisionResult* decision_result) const { //在on_lane_planning.cc中被调用

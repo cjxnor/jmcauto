@@ -42,8 +42,8 @@ PathTimeHeuristicOptimizer::PathTimeHeuristicOptimizer(const TaskConfig& config)
 bool PathTimeHeuristicOptimizer::SearchPathTimeGraph(
     SpeedData* speed_data) const {
   GriddedPathTimeGraph st_graph(
-      reference_line_info_->st_graph_data(), dp_st_speed_config_,
-      reference_line_info_->path_decision()->obstacles().Items(), init_point_, reference_line_info_->ReachedDestination());
+      reference_line_info_->st_graph_data(), dp_st_speed_config_, //st_graph_data在上一个task中被赋值
+      reference_line_info_->path_decision()->obstacles().Items(), init_point_, reference_line_info_->ReachedDestination()); //reacheddestination()返回true后规划轨迹突降为0
 
   if (!st_graph.Search(speed_data).ok()) {
     AERROR << "failed to search graph with dynamic programming.";
@@ -52,11 +52,12 @@ bool PathTimeHeuristicOptimizer::SearchPathTimeGraph(
   return true;
 }
 
-Status PathTimeHeuristicOptimizer::Process(
+Status PathTimeHeuristicOptimizer::Process( //上一个task是speed_bounds_decider，下一个是speed_decider
     const PathData& path_data, const common::TrajectoryPoint& init_point,
     SpeedData* const speed_data) {
   init_point_ = init_point;
 
+  //1.根据是否变道配置参数；2.初始化网格化的st图；3.进行动态规划的搜索
   dp_st_speed_config_ = reference_line_info_->IsChangeLanePath()
                             ? speed_heuristic_config_.lane_change_speed_config()
                             : speed_heuristic_config_.default_speed_config();

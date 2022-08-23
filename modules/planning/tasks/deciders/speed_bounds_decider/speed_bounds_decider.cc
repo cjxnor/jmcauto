@@ -45,6 +45,7 @@ SpeedBoundsDecider::SpeedBoundsDecider(const TaskConfig &config)
   speed_bounds_config_ = config.speed_bounds_decider_config();
 }
 
+//1.将规划路径上的障碍物的st bounds加载到路径对应的st图上；2.计算并生成路径上的限速信息
 //上一个是st_bounds_decider.cc，下一个是DP_ST_SPEED_OPTIMIZER（调用的是PathTimeHeuristicOptimizer，见/planning/task/task_factory.cc/Init()）
 Status SpeedBoundsDecider::Process(
     Frame *const frame, ReferenceLineInfo *const reference_line_info) {
@@ -97,7 +98,7 @@ Status SpeedBoundsDecider::Process(
 
   SpeedLimit speed_limit;
   if (!speed_limit_decider
-           .GetSpeedLimits(path_decision->obstacles(), &speed_limit)
+           .GetSpeedLimits(path_decision->obstacles(), &speed_limit)  //将path的每一个s处的速度限制定为2
            .ok()) {
     std::string msg("Getting speed limits failed!");
     AERROR << msg;
@@ -105,10 +106,10 @@ Status SpeedBoundsDecider::Process(
   }
 
   // 3. Get path_length as s axis search bound in st graph
-  const double path_data_length = path_data.discretized_path().Length();
+  const double path_data_length = path_data.discretized_path().Length();  //path_length长度一直在68m左右
 
   // 4. Get time duration as t axis search bound in st graph
-  const double total_time_by_conf = speed_bounds_config_.total_time();
+  const double total_time_by_conf = speed_bounds_config_.total_time();  //total_time: 8.0
 
   // Load generated st graph data back to frame
   StGraphData *st_graph_data = reference_line_info_->mutable_st_graph_data();
@@ -119,8 +120,8 @@ Status SpeedBoundsDecider::Process(
   STGraphDebug *st_graph_debug = debug->mutable_planning_data()->add_st_graph();
 
   st_graph_data->LoadData(boundaries, min_s_on_st_boundaries, init_point,
-                          speed_limit, reference_line_info->GetCruiseSpeed(),
-                          path_data_length, total_time_by_conf, st_graph_debug);
+                          speed_limit, reference_line_info->GetCruiseSpeed(),   //cruise_speed:5.0
+                          path_data_length, total_time_by_conf, st_graph_debug);  //total_time_by_conf:8.0
 
   // Create and record st_graph debug info
   RecordSTGraphDebug(*st_graph_data, st_graph_debug);

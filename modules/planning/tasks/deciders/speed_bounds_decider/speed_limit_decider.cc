@@ -54,8 +54,8 @@ Status SpeedLimitDecider::GetSpeedLimits(
   const auto& frenet_path = path_data_.frenet_frame_path();
 
   for (uint32_t i = 0; i < discretized_path.size(); ++i) {
-    const double path_s = discretized_path.at(i).s();
-    const double reference_line_s = frenet_path.at(i).s();
+    const double path_s = discretized_path.at(i).s();   //path_s的s是从0开始的
+    const double reference_line_s = frenet_path.at(i).s();  //车后还有一段reference line，因此reference_line_s不是从0开始的
     if (reference_line_s > reference_line_.Length()) {
       AWARN << "path w.r.t. reference line at [" << reference_line_s
             << "] is LARGER than reference_line_ length ["
@@ -64,15 +64,15 @@ Status SpeedLimitDecider::GetSpeedLimits(
     }
 
     // (1) speed limit from map
-    double speed_limit_from_reference_line =
+    double speed_limit_from_reference_line =    //一直是0.0
         reference_line_.GetSpeedLimitFromS(reference_line_s);
 
     // (2) speed limit from path curvature
-    //  -- 2.1: limit by centripetal force (acceleration)
+    //  -- 2.1: limit by centripetal force (acceleration)   centripetal:向心的
     const double speed_limit_from_centripetal_acc =
-        std::sqrt(speed_bounds_config_.max_centric_acceleration_limit() /
+        std::sqrt(speed_bounds_config_.max_centric_acceleration_limit() /   //max_centric_acceleration_limit: 0.1
                   std::fmax(std::fabs(discretized_path.at(i).kappa()),
-                            speed_bounds_config_.minimal_kappa()));
+                            speed_bounds_config_.minimal_kappa()));   //minimal_kappa:1e-05
 
     // (3) speed limit from nudge obstacles
     // TODO(all): in future, expand the speed limit not only to obstacles with
@@ -80,8 +80,8 @@ Status SpeedLimitDecider::GetSpeedLimits(
     double speed_limit_from_nearby_obstacles =
         std::numeric_limits<double>::max();
     const double collision_safety_range =
-        speed_bounds_config_.collision_safety_range();
-    for (const auto* ptr_obstacle : obstacles.Items()) {
+        speed_bounds_config_.collision_safety_range();  //[default = 1.0]
+    for (const auto* ptr_obstacle : obstacles.Items()) {  //有一个障碍物id:DEST，is_virtual:true
       if (ptr_obstacle->IsVirtual()) {
         continue;
       }
@@ -148,7 +148,7 @@ Status SpeedLimitDecider::GetSpeedLimits(
     }
 
     double curr_speed_limit = 0.0;
-    if (FLAGS_enable_nudge_slowdown) {
+    if (FLAGS_enable_nudge_slowdown) {  //enable_nudge_slowdown, true
       curr_speed_limit =
           std::fmax(speed_bounds_config_.lowest_speed(),
                     std::min({speed_limit_from_reference_line,
@@ -160,8 +160,8 @@ Status SpeedLimitDecider::GetSpeedLimits(
                     std::min({speed_limit_from_reference_line,
                               speed_limit_from_centripetal_acc}));
     }
-    curr_speed_limit = 2;
-    speed_limit_data->AppendSpeedLimit(path_s, curr_speed_limit);
+    curr_speed_limit = 2;   //速度限制为2
+    speed_limit_data->AppendSpeedLimit(path_s, curr_speed_limit);   //第一个参数表示s，第二个参数表示速度限制
   }
   return Status::OK();
 }
