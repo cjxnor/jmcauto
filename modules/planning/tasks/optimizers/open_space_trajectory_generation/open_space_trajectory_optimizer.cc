@@ -80,10 +80,13 @@ FILE* OpenSpaceTrajectoryOptimizer::PrintCsvLogs(FILE *file, std::string name, c
           "x, "
           "y, "
           "phi, "
+          "d_phi, "
           "v, "
           "a, "
           "steer, "
           "accumulated_s, "
+          "d_s, "
+          "kappa, "
           "\r\n");
       fflush(file);    
     }  
@@ -95,9 +98,9 @@ FILE* OpenSpaceTrajectoryOptimizer::PrintCsvLogs(FILE *file, std::string name, c
   
   double current_time = jmc_auto::common::time::Clock::NowInSeconds();
   fprintf(file,
-          "%.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, \r\n", 
+          "%.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, \r\n", 
           current_time, 
-          debug->x(), debug->y(), debug->phi(), debug->v(), debug->a(), debug->steer(), debug->accumulated_s());
+          debug->x(), debug->y(), debug->phi(), debug->d_phi(), debug->v(), debug->a(), debug->steer(), debug->accumulated_s(), debug->d_s(), debug->kappa());
   fflush(file);
   return file;
 }
@@ -283,6 +286,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
        double traj_relative_s = 0.0;
        planning::SimpleTrajectoryDebug debug;
        Vec2d last_traj_point(state_result_d(0, 0), state_result_d(1, 0));
+       double last_phi = state_result_d(2, 0);
        for(size_t j = 0; j < traj_size; ++j){
          //debug.Clear();
          debug.set_x(state_result_d(0, j));
@@ -296,14 +300,27 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
          traj_relative_s += dis;
          debug.set_steer(control_result_d(0, j));
          debug.set_accumulated_s(traj_relative_s);
+
+         if(0 == j){
+           debug.set_d_phi(0.0);
+           debug.set_d_s(0.0);
+           debug.set_kappa(0.0);
+         }else{
+           double d_phi = state_result_d(2, j) - last_phi;
+           debug.set_d_phi(d_phi);
+           debug.set_d_s(dis);
+           debug.set_kappa(d_phi / dis);
+           last_phi = state_result_d(2, j);
+         }
+
          file = PrintCsvLogs(file, file_name, &debug);
 
          last_traj_point = cur_traj_point;
        } 
        file = CloseCsvLogs(file);
-       if(1 == current_indix){
+       /*if(1 == current_indix){
          ADEBUG << "smoothed second path length : " << traj_relative_s;
-       }
+       }*/
      }
 
      // rescale the states to the world frame
@@ -397,7 +414,8 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
 
         std::string file_name = absl::StrCat("raw_", j);
         FILE* file = nullptr;
-      
+        double last_phi = part_result.phi[0];
+
         for(size_t i = 0; i < traj_size; ++i){
           debug.set_x(part_result.x[i]);
           debug.set_y(part_result.y[i]);
@@ -409,6 +427,19 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
           traj_relative_s += dis;
           debug.set_steer(part_result.steer[i]);
           debug.set_accumulated_s(traj_relative_s);
+
+          if(0 == i){
+            debug.set_d_phi(0.0);
+            debug.set_d_s(0.0);
+            debug.set_kappa(0.0);
+          }else{
+            double d_phi = part_result.phi[i] - last_phi;
+            debug.set_d_phi(d_phi);
+            debug.set_d_s(dis);
+            debug.set_kappa(d_phi / dis);
+            last_phi = part_result.phi[i];
+          }
+
           file = PrintCsvLogs(file, file_name, &debug);
 
           last_traj_point = cur_traj_point;
@@ -572,6 +603,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
         double traj_relative_s = 0.0;
         planning::SimpleTrajectoryDebug debug;
         Vec2d last_traj_point(state_result_ds_vec[i](0, 0), state_result_ds_vec[i](1, 0));
+        double last_phi = state_result_ds_vec[i](2, 0);
         for(size_t j = 0; j < traj_size; ++j){
           //debug.Clear();
           debug.set_x(state_result_ds_vec[i](0, j));
@@ -585,6 +617,19 @@ Status OpenSpaceTrajectoryOptimizer::Plan(
           traj_relative_s += dis;
           debug.set_steer(control_result_ds_vec[i](0, j));
           debug.set_accumulated_s(traj_relative_s);
+          
+          if(0 == j){
+            debug.set_d_phi(0.0);
+            debug.set_d_s(0.0);
+            debug.set_kappa(0.0);
+          }else{
+            double d_phi = state_result_ds_vec[i](2, j) - last_phi;
+            debug.set_d_phi(d_phi);
+            debug.set_d_s(dis);
+            debug.set_kappa(d_phi / dis);
+            last_phi = state_result_ds_vec[i](2, j);
+          }
+
           file = PrintCsvLogs(file, file_name, &debug);
 
           last_traj_point = cur_traj_point;
