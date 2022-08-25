@@ -67,59 +67,59 @@ bool CheckOverlapOnDpStGraph(const std::vector<const STBoundary*>& boundaries,
 }
 }  // namespace
 
-GriddedPathTimeGraph::GriddedPathTimeGraph(
+GriddedPathTimeGraph::GriddedPathTimeGraph(   //在path_time_heuistic_optimizer.cc/44行被调用
     const StGraphData& st_graph_data, const DpStSpeedConfig& dp_config,
     const std::vector<const Obstacle*>& obstacles,
     const common::TrajectoryPoint& init_point, bool reacheddestination)
-    : st_graph_data_(st_graph_data),
+    : st_graph_data_(st_graph_data),  //st_graph_data在speed_bounds_decider.cc中被赋值
       gridded_path_time_graph_config_(dp_config),
       obstacles_(obstacles),
       init_point_(init_point),
-      dp_st_cost_(dp_config, st_graph_data_.total_time_by_conf(),
+      dp_st_cost_(dp_config, st_graph_data_.total_time_by_conf(),   //DpStCost dp_st_cost_;
                   st_graph_data_.path_length(), obstacles,
                   st_graph_data_.st_drivable_boundary(), init_point_),
                  reached_destination_(reacheddestination) {
   total_length_t_ = st_graph_data_.total_time_by_conf();
-  unit_t_ = gridded_path_time_graph_config_.unit_t();
+  unit_t_ = gridded_path_time_graph_config_.unit_t();   //unit_t: 1.0
   total_length_s_ = st_graph_data_.path_length();
-  dense_unit_s_ = gridded_path_time_graph_config_.dense_unit_s();
-  sparse_unit_s_ = gridded_path_time_graph_config_.sparse_unit_s();
-  dense_dimension_s_ = gridded_path_time_graph_config_.dense_dimension_s();
+  dense_unit_s_ = gridded_path_time_graph_config_.dense_unit_s(); //dense_unit_s: 0.1
+  sparse_unit_s_ = gridded_path_time_graph_config_.sparse_unit_s(); //sparse_unit_s: 1.0
+  dense_dimension_s_ = gridded_path_time_graph_config_.dense_dimension_s(); //dense_dimension_s: 61
   // Safety approach preventing unreachable acceleration/deceleration
   max_acceleration_ =
-      std::min(std::abs(vehicle_param_.max_acceleration()),
-               std::abs(gridded_path_time_graph_config_.max_acceleration()));
+      std::min(std::abs(vehicle_param_.max_acceleration()), //max_acceleration: 4.0
+               std::abs(gridded_path_time_graph_config_.max_acceleration())); //max_acceleration: 2
   max_deceleration_ =
       -1.0 *
-      std::min(std::abs(vehicle_param_.max_deceleration()),
-               std::abs(gridded_path_time_graph_config_.max_deceleration()));
+      std::min(std::abs(vehicle_param_.max_deceleration()), //max_deceleration: -6.0
+               std::abs(gridded_path_time_graph_config_.max_deceleration())); //max_deceleration: -2
 }
 
 Status GriddedPathTimeGraph::Search(SpeedData* const speed_data) {
   static constexpr double kBounadryEpsilon = 1e-2;
 
-  if(reached_destination_){
+  if(reached_destination_){   //reached_destination_由reference_line_info_->ReachedDestination()给出
 //  if(false){
-      dimension_t_ = static_cast<uint32_t>(std::ceil(
-                         total_length_t_ / static_cast<double>(unit_t_))) +
+      dimension_t_ = static_cast<uint32_t>(std::ceil( //dimension_t_最小为1？
+                         total_length_t_ / static_cast<double>(unit_t_))) +   //unit_t: 1.0
                      1;
       std::vector<SpeedPoint> speed_profile;
       double t = 0.0;
       for (uint32_t i = 0; i < dimension_t_; ++i, t += unit_t_) {
-        speed_profile.push_back(PointFactory::ToSpeedPoint(0, t));
+        speed_profile.push_back(PointFactory::ToSpeedPoint(0, t));  //s=0,t=t,v=0,a=0,da=0
       }
       *speed_data = SpeedData(speed_profile);
       return Status::OK();
   }
 
-  for (const auto& boundary : st_graph_data_.st_boundaries()) {
+  for (const auto& boundary : st_graph_data_.st_boundaries()) {   //boundary是STBoundary*类型
     // KeepClear obstacles not considered in Dp St decision
-    if (boundary->boundary_type() == STBoundary::BoundaryType::KEEP_CLEAR) {
+    if (boundary->boundary_type() == STBoundary::BoundaryType::KEEP_CLEAR) {  //BoundaryType定义在/planning/common/speed/st_boundary.h中
       continue;
     }
     // If init point in collision with obstacle, return speed fallback
     if (boundary->IsPointInBoundary({0.0, 0.0}) ||
-        (std::fabs(boundary->min_t()) < kBounadryEpsilon &&
+        (std::fabs(boundary->min_t()) < kBounadryEpsilon &&   //static constexpr double kBounadryEpsilon = 1e-2;
          std::fabs(boundary->min_s()) < kBounadryEpsilon)) {
       dimension_t_ = static_cast<uint32_t>(std::ceil(
                          total_length_t_ / static_cast<double>(unit_t_))) +
