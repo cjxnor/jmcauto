@@ -71,7 +71,7 @@ class StGraphPoint {
   double reference_cost_ = 0.0;
   double obstacle_cost_ = 0.0;
   double spatial_potential_cost_ = 0.0;
-  double total_cost_ = std::numeric_limits<double>::infinity();
+  double total_cost_ = std::numeric_limits<double>::infinity(); //初始cost为无穷大
 };
 
 }  // namespace planning

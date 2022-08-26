@@ -118,9 +118,9 @@ Status GriddedPathTimeGraph::Search(SpeedData* const speed_data) {
       continue;
     }
     // If init point in collision with obstacle, return speed fallback
-    if (boundary->IsPointInBoundary({0.0, 0.0}) ||
-        (std::fabs(boundary->min_t()) < kBounadryEpsilon &&   //static constexpr double kBounadryEpsilon = 1e-2;
-         std::fabs(boundary->min_s()) < kBounadryEpsilon)) {
+    if (boundary->IsPointInBoundary({0.0, 0.0}) ||  //fasle
+        (std::fabs(boundary->min_t()) < kBounadryEpsilon &&   //static constexpr double kBounadryEpsilon = 1e-2;  min t = 0
+         std::fabs(boundary->min_s()) < kBounadryEpsilon)) {  //false
       dimension_t_ = static_cast<uint32_t>(std::ceil(
                          total_length_t_ / static_cast<double>(unit_t_))) +
                      1;
@@ -161,40 +161,40 @@ Status GriddedPathTimeGraph::Search(SpeedData* const speed_data) {
 }
 
 Status GriddedPathTimeGraph::InitCostTable() {
-  // Time dimension is homogeneous while Spatial dimension has two resolutions,
-  // dense and sparse with dense resolution coming first in the spatial horizon
+  // Time dimension is homogeneous while Spatial dimension has two resolutions,   //homogeneous：同质，同类的
+  // dense and sparse with dense resolution coming first in the spatial horizon   //靠近自车的空间应该稠密
 
   // Sanity check for numerical stability
-  if (unit_t_ < kDoubleEpsilon) {
+  if (unit_t_ < kDoubleEpsilon) {   //unit_t: 1.0   static constexpr double kDoubleEpsilon = 1.0e-6;
     const std::string msg = "unit_t is smaller than the kDoubleEpsilon.";
     AERROR << msg;
     return Status(ErrorCode::PLANNING_ERROR, msg);
   }
 
   // Sanity check on s dimension setting
-  if (dense_dimension_s_ < 1) {
+  if (dense_dimension_s_ < 1) {   //dense_dimension_s_: 61
     const std::string msg = "dense_dimension_s is at least 1.";
     AERROR << msg;
     return Status(ErrorCode::PLANNING_ERROR, msg);
   }
 
   dimension_t_ = static_cast<uint32_t>(std::ceil(
-                     total_length_t_ / static_cast<double>(unit_t_))) +
+                     total_length_t_ / static_cast<double>(unit_t_))) +   //total_length_t_:8.0
                  1;
   ADEBUG << "total_length_t: " << total_length_t_ << "dimension_t_:" << dimension_t_;
-  double sparse_length_s =
+  double sparse_length_s =    //sparse : 稀疏的，比total_length_s_短6.0
       total_length_s_ -
-      static_cast<double>(dense_dimension_s_ - 1) * dense_unit_s_;
+      static_cast<double>(dense_dimension_s_ - 1) * dense_unit_s_;  //dense_unit_s: 0.1
   sparse_dimension_s_ =
       sparse_length_s > std::numeric_limits<double>::epsilon()
-          ? static_cast<uint32_t>(std::ceil(sparse_length_s / sparse_unit_s_))
+          ? static_cast<uint32_t>(std::ceil(sparse_length_s / sparse_unit_s_))  //sparse_unit_s: 1.0
           : 0;
   dense_dimension_s_ =
       sparse_length_s > std::numeric_limits<double>::epsilon()
           ? dense_dimension_s_
           : static_cast<uint32_t>(std::ceil(total_length_s_ / dense_unit_s_)) +
                 1;
-  dimension_s_ = dense_dimension_s_ + sparse_dimension_s_;
+  dimension_s_ = dense_dimension_s_ + sparse_dimension_s_;  //密集点数（分辨率为0.1） + 稀疏点数（分辨率为1.0），即所有的点数，最后一个点的s等于total_length_s_向上取整值
  
   ADEBUG << "dimension_s_:" << dimension_s_;
 
@@ -205,45 +205,51 @@ Status GriddedPathTimeGraph::InitCostTable() {
     return Status(ErrorCode::PLANNING_ERROR, msg);
   }
 
-  cost_table_ = std::vector<std::vector<StGraphPoint>>(
+  //std::vector<std::vector<StGraphPoint>> cost_table_;   包括s和t两个维度，s的维度和规划出的path长度一致，t的维度为9s
+  cost_table_ = std::vector<std::vector<StGraphPoint>>( //vector初始化，dimension_t个相同的元素
       dimension_t_, std::vector<StGraphPoint>(dimension_s_, StGraphPoint()));
 
+  //1.前dense_dimension_s_（61）个点的分辨率为dense_unit_s_（0.1），从0,0.1,0.2,...,6.0
+  //2.后sparse_dimension_s_个点的分辨率为sparse_unit_s_（1.0）
+  //3.将1.和2.组成一个vector保存在cost_table_[i]中，同样的步骤重复dimension_t_次
   double curr_t = 0.0;
-  for (uint32_t i = 0; i < cost_table_.size(); ++i, curr_t += unit_t_) {
-    auto& cost_table_i = cost_table_[i];
+  for (uint32_t i = 0; i < cost_table_.size(); ++i, curr_t += unit_t_) {  //size() = dimension_t_ = 9   unit_t_: 1.0
+    auto& cost_table_i = cost_table_[i];  //返回vector<STGraphPoint>类型
     double curr_s = 0.0;
-    for (uint32_t j = 0; j < dense_dimension_s_; ++j, curr_s += dense_unit_s_) {
+    for (uint32_t j = 0; j < dense_dimension_s_; ++j, curr_s += dense_unit_s_) {  //dense_dimension_s_: 61    dense_unit_s_: 0.1
       cost_table_i[j].Init(i, j, STPoint(curr_s, curr_t));
     }
     curr_s = static_cast<double>(dense_dimension_s_ - 1) * dense_unit_s_ +
-             sparse_unit_s_;
-    for (uint32_t j = dense_dimension_s_; j < cost_table_i.size();
+             sparse_unit_s_;    //sparse_unit_s_: 1.0
+    for (uint32_t j = dense_dimension_s_; j < cost_table_i.size();  //cost_table_i.size() = dimension_s_
          ++j, curr_s += sparse_unit_s_) {
-      cost_table_i[j].Init(i, j, STPoint(curr_s, curr_t));
+      cost_table_i[j].Init(i, j, STPoint(curr_s, curr_t));  //cost_table_i[j]最后一个STPoint.point().s()是total_length_s_（即路径全长）向上取整值
     }
   }
 
-  const auto& cost_table_0 = cost_table_[0];
-  spatial_distance_by_index_ = std::vector<double>(cost_table_0.size(), 0.0);
+  const auto& cost_table_0 = cost_table_[0];    //保存cost_table_的第0个元素
+  spatial_distance_by_index_ = std::vector<double>(cost_table_0.size(), 0.0);   //std::vector<double> spatial_distance_by_index_;
   for (uint32_t i = 0; i < cost_table_0.size(); ++i) {
     spatial_distance_by_index_[i] = cost_table_0[i].point().s();
   }
   return Status::OK();
 }
 
+//为计算速度相关cost提供一个参考，即当前点的速度越接近当前格的speed_limit则cost越小
 Status GriddedPathTimeGraph::InitSpeedLimitLookUp() {
-  speed_limit_by_index_.clear();
+  speed_limit_by_index_.clear();  //std::vector<double> speed_limit_by_index_;
 
-  speed_limit_by_index_.resize(dimension_s_);
-  const auto& speed_limit = st_graph_data_.speed_limit();
+  speed_limit_by_index_.resize(dimension_s_);   //dimension_s_等于密集点数加稀疏点数
+  const auto& speed_limit = st_graph_data_.speed_limit();   //speed_limit在speed_bounds_decider.cc/101行被赋值，每个s点的限速都是2
 
   for (uint32_t i = 0; i < dimension_s_; ++i) {
-    speed_limit_by_index_[i] =
+    speed_limit_by_index_[i] =    //全是2
         speed_limit.GetSpeedLimitByS(cost_table_[0][i].point().s());
   }
   return Status::OK();
 }
 
+//根据当前点的速度，以最大加速度和最小减速度计算得到下一时刻的s范围，然后对范围内的单元格进行total_cost值的计算。参考知乎用户：steve
 Status GriddedPathTimeGraph::CalculateTotalCost() {
   // col and row are for STGraph
   // t corresponding to col
@@ -251,7 +257,7 @@ Status GriddedPathTimeGraph::CalculateTotalCost() {
   size_t next_highest_row = 0;
   size_t next_lowest_row = 0;
 
-  for (size_t c = 0; c < cost_table_.size(); ++c) {
+  for (size_t c = 0; c < cost_table_.size(); ++c) {   //cost_table_.size() ：9
     size_t highest_row = 0;
     size_t lowest_row = cost_table_.back().size() - 1;
 
@@ -261,7 +267,7 @@ Status GriddedPathTimeGraph::CalculateTotalCost() {
       //std::vector<std::future<void>> results;
       for (size_t r = next_lowest_row; r <= next_highest_row; ++r) {
         auto msg = std::make_shared<StGraphMessage>(c, r);
-        if (FLAGS_enable_multi_thread_in_dp_st_graph) {
+        if (FLAGS_enable_multi_thread_in_dp_st_graph) {   //enable_multi_thread_in_dp_st_graph : true
           PlanningThreadPool::instance()->Push(std::bind(
             &GriddedPathTimeGraph::CalculateCostAt, this, msg));
           // results.push_back(
