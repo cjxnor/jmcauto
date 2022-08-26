@@ -152,7 +152,7 @@ Status GriddedPathTimeGraph::Search(SpeedData* const speed_data) {
     return Status(ErrorCode::PLANNING_ERROR, msg);
   }
 
-  if (!RetrieveSpeedProfile(speed_data).ok()) {
+  if (!RetrieveSpeedProfile(speed_data).ok()) {     //回溯得到速度点集
     const std::string msg = "Retrieve best speed profile failed.";
     AERROR << msg;
     return Status(ErrorCode::PLANNING_ERROR, msg);
@@ -259,7 +259,7 @@ Status GriddedPathTimeGraph::CalculateTotalCost() {
 
   for (size_t c = 0; c < cost_table_.size(); ++c) {   //cost_table_.size() ：9
     size_t highest_row = 0;
-    size_t lowest_row = cost_table_.back().size() - 1;
+    size_t lowest_row = cost_table_.back().size() - 1;  //back()是第9秒的数据
 
     int count = static_cast<int>(next_highest_row) -
                 static_cast<int>(next_lowest_row) + 1;
@@ -269,7 +269,7 @@ Status GriddedPathTimeGraph::CalculateTotalCost() {
         auto msg = std::make_shared<StGraphMessage>(c, r);
         if (FLAGS_enable_multi_thread_in_dp_st_graph) {   //enable_multi_thread_in_dp_st_graph : true
           PlanningThreadPool::instance()->Push(std::bind(
-            &GriddedPathTimeGraph::CalculateCostAt, this, msg));
+            &GriddedPathTimeGraph::CalculateCostAt, this, msg));  //bind函数参数中的this如何理解？
           // results.push_back(
           //     cyber::Async(&GriddedPathTimeGraph::CalculateCostAt, this, msg));
         } else {
@@ -347,39 +347,39 @@ void GriddedPathTimeGraph::GetRowRange(const StGraphPoint& point,
 
 void GriddedPathTimeGraph::CalculateCostAt(
     const std::shared_ptr<StGraphMessage>& msg) {
-  const uint32_t c = msg->c;
-  const uint32_t r = msg->r;
-  auto& cost_cr = cost_table_[c][r];
+  const uint32_t c = msg->c;  //c代表时间t
+  const uint32_t r = msg->r;  //r代表s
+  auto& cost_cr = cost_table_[c][r];  //返回StGraphPoint类型，cost_table_在220行Init()了，t从0到8,每个t包含的s从0开始，刚开始的分辨率是0.1，后面分辨率是1.0
 
-  cost_cr.SetObstacleCost(dp_st_cost_.GetObstacleCost(cost_cr));
+  cost_cr.SetObstacleCost(dp_st_cost_.GetObstacleCost(cost_cr));  //DpStCost dp_st_cost_;dp_st_cost_.GetObstacleCost(cost_cr)返回值都是0
   if (cost_cr.obstacle_cost() > std::numeric_limits<double>::max()) {
     return;
   }
 
-  cost_cr.SetSpatialPotentialCost(dp_st_cost_.GetSpatialPotentialCost(cost_cr));
+  cost_cr.SetSpatialPotentialCost(dp_st_cost_.GetSpatialPotentialCost(cost_cr));  //离终点越近，代价越小
 
   const auto& cost_init = cost_table_[0][0];
-  if (c == 0) {
+  if (c == 0) { //c代表时间t
     DCHECK_EQ(r, 0) << "Incorrect. Row should be 0 with col = 0. row: " << r;
     cost_cr.SetTotalCost(0.0);
     cost_cr.SetOptimalSpeed(init_point_.v());
     return;
   }
 
-  const double speed_limit = speed_limit_by_index_[r];
-  const double cruise_speed = st_graph_data_.cruise_speed();
+  const double speed_limit = speed_limit_by_index_[r];  //在246行被赋值，全是2
+  const double cruise_speed = st_graph_data_.cruise_speed();  //cruise_speed:5.0  在speed_bounds_deicider.cc/123行被赋值
   // The mininal s to model as constant acceleration formula
   // default: 0.25 * 7 = 1.75 m
-  const double min_s_consider_speed = dense_unit_s_ * dimension_t_;
+  const double min_s_consider_speed = dense_unit_s_ * dimension_t_;   //dense_unit_s_: 0.1  dimension_t_ = 9
 
-  if (c == 1) {
+  if (c == 1) { //c代表时间t
     const double acc =
         2 * (cost_cr.point().s() / unit_t_ - init_point_.v()) / unit_t_;
-    if (acc < max_deceleration_ || acc > max_acceleration_) {
+    if (acc < max_deceleration_ || acc > max_acceleration_) {   //max_deceleration: -2    max_acceleration: 2
       return;
     }
 
-    if (init_point_.v() + acc * unit_t_ < -kDoubleEpsilon &&
+    if (init_point_.v() + acc * unit_t_ < -kDoubleEpsilon &&  //static constexpr double kDoubleEpsilon = 1.0e-6;
         cost_cr.point().s() > min_s_consider_speed) {
       return;
     }
@@ -525,7 +525,7 @@ void GriddedPathTimeGraph::CalculateCostAt(
   }
 }
 
-Status GriddedPathTimeGraph::RetrieveSpeedProfile(SpeedData* const speed_data) {
+Status GriddedPathTimeGraph::RetrieveSpeedProfile(SpeedData* const speed_data) {  //回溯得到速度点集
   double min_cost = std::numeric_limits<double>::infinity();
   const StGraphPoint* best_end_point = nullptr;
   for (const StGraphPoint& cur_point : cost_table_.back()) {

@@ -33,7 +33,7 @@ namespace {
 constexpr double kInf = std::numeric_limits<double>::infinity();
 }
 
-DpStCost::DpStCost(const DpStSpeedConfig& config, const double total_t,
+DpStCost::DpStCost(const DpStSpeedConfig& config, const double total_t,   //构造函数在gridded_path_time_graph.cc/78行被调用
                    const double total_s,
                    const std::vector<const Obstacle*>& obstacles,
                    const STDrivableBoundary& st_drivable_boundary,
@@ -46,20 +46,21 @@ DpStCost::DpStCost(const DpStSpeedConfig& config, const double total_t,
       total_s_(total_s) {
   int index = 0;
   for (const auto& obstacle : obstacles) {
-    boundary_map_[obstacle->path_st_boundary().id()] = index++;
+    boundary_map_[obstacle->path_st_boundary().id()] = index++;   //有一个id:DEST，index = 1
   }
 
   AddToKeepClearRange(obstacles);
 
   const auto dimension_t =
-      static_cast<uint32_t>(std::ceil(total_t / static_cast<double>(unit_t_))) +
+      static_cast<uint32_t>(std::ceil(total_t / static_cast<double>(unit_t_))) +  //total_t : 8， unit_t_ : 1
       1;
-  boundary_cost_.resize(obstacles_.size());
+  //只有id:DEST的障碍物时，obstacles_.size()为1
+  boundary_cost_.resize(obstacles_.size());  //std::vector<std::vector<std::pair<double, double>>> boundary_cost_;
   for (auto& vec : boundary_cost_) {
     vec.resize(dimension_t, std::make_pair(-1.0, -1.0));
   }
-  accel_cost_.fill(-1.0);
-  jerk_cost_.fill(-1.0);
+  accel_cost_.fill(-1.0);   //std::array<double, 200> accel_cost_;  全部赋值为-1.0
+  jerk_cost_.fill(-1.0);    //std::array<double, 400> jerk_cost_;
 }
 
 void DpStCost::AddToKeepClearRange(
@@ -72,12 +73,12 @@ void DpStCost::AddToKeepClearRange(
         STBoundary::BoundaryType::KEEP_CLEAR) {
       continue;
     }
-
+    //只有一个id:DEST的障碍物时，代码在之前就返回了，不会往下运行
     double start_s = obstacle->path_st_boundary().min_s();
     double end_s = obstacle->path_st_boundary().max_s();
     keep_clear_range_.emplace_back(start_s, end_s);
   }
-  SortAndMergeRange(&keep_clear_range_);
+  SortAndMergeRange(&keep_clear_range_);  //std::vector<std::pair<double, double>> keep_clear_range_;
 }
 
 void DpStCost::SortAndMergeRange(
@@ -110,30 +111,30 @@ bool DpStCost::InKeepClearRange(double s) const {
   return false;
 }
 
-double DpStCost::GetObstacleCost(const StGraphPoint& st_graph_point) {
+double DpStCost::GetObstacleCost(const StGraphPoint& st_graph_point) {  //在gridded_path_time_graph.cc/354行被调用，应该是返回0
   const double s = st_graph_point.point().s();
   const double t = st_graph_point.point().t();
 
   double cost = 0.0;
 
-  if (FLAGS_use_st_drivable_boundary) {
+  if (FLAGS_use_st_drivable_boundary) {   //--use_st_drivable_boundary=true
     // TODO(Jiancheng): move to configs
     static constexpr double boundary_resolution = 0.1;
     int index = static_cast<int>(t / boundary_resolution);
     const double lower_bound =
-        st_drivable_boundary_.st_boundary(index).s_lower();
+        st_drivable_boundary_.st_boundary(index).s_lower();   //st_drivable_boundary在st_bounds_decider.cc/66行被赋值
     const double upper_bound =
         st_drivable_boundary_.st_boundary(index).s_upper();
 
     if (s > upper_bound || s < lower_bound) {
-      return kInf;
+      return kInf;  //constexpr double kInf = std::numeric_limits<double>::infinity();
     }
   }
 
   for (const auto* obstacle : obstacles_) {
     // Not applying obstacle approaching cost to virtual obstacle like created
     // stop fences
-    if (obstacle->IsVirtual()) {
+    if (obstacle->IsVirtual()) {  //id:DEST障碍物isVirtual = true，下面的代码不会执行，所以该函数应该是返回0
       continue;
     }
 
@@ -188,11 +189,11 @@ double DpStCost::GetObstacleCost(const StGraphPoint& st_graph_point) {
       }
     }
   }
-  return cost * unit_t_;
+  return cost * unit_t_;  //unit_t_ : 1
 }
 
-double DpStCost::GetSpatialPotentialCost(const StGraphPoint& point) {
-  return (total_s_ - point.point().s()) * config_.spatial_potential_penalty();
+double DpStCost::GetSpatialPotentialCost(const StGraphPoint& point) {   //在gridded_path_time_graph.cc/359行被调用，离终点越近，代价越小
+  return (total_s_ - point.point().s()) * config_.spatial_potential_penalty();  //spatial_potential_penalty: 1.0e2
 }
 
 double DpStCost::GetReferenceCost(const STPoint& point,

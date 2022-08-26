@@ -70,7 +70,7 @@ planning_internal::STGraphDebug* StGraphData::mutable_st_graph_debug() {
   return st_graph_debug_;
 }
 
-bool StGraphData::SetSTDrivableBoundary(
+bool StGraphData::SetSTDrivableBoundary(  //在st_bounds_decider.cc中被赋值
     const std::vector<std::tuple<double, double, double>>& s_boundary,
     const std::vector<std::tuple<double, double, double>>& v_obs_info) {
   if (s_boundary.size() != v_obs_info.size()) {
