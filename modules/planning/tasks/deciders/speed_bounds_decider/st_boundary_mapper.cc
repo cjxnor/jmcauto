@@ -125,7 +125,7 @@ bool STBoundaryMapper::MapStopDecision(
     Obstacle* stop_obstacle, const ObjectDecisionType& stop_decision) const {
   DCHECK(stop_decision.has_stop()) << "Must have stop decision";
   common::SLPoint stop_sl_point;
-  reference_line_.XYToSL(stop_decision.stop().stop_point(), &stop_sl_point);
+  reference_line_.XYToSL(stop_decision.stop().stop_point(), &stop_sl_point);  //stop_point在/planning/common/util/common.cc/BuildStopDecision()中被赋值
 
   double st_stop_s = 0.0;
   const double stop_ref_s =   //车辆后面也有参考线，因此参考线的s应该是包括了车辆后面一段的长度
@@ -147,7 +147,7 @@ bool STBoundaryMapper::MapStopDecision(
       s_min, std::fmax(planning_max_distance_, reference_line_.Length()));  //参考线的长度包括了车前和车后的长度
 
   std::vector<std::pair<STPoint, STPoint>> point_pairs;
-  point_pairs.emplace_back(STPoint(s_min, 0.0), STPoint(s_max, 0.0));
+  point_pairs.emplace_back(STPoint(s_min, 0.0), STPoint(s_max, 0.0));   //s和t=0.0
   point_pairs.emplace_back(
       STPoint(s_min, planning_max_time_),   //planning_max_time_：8.0，终点时s_min在0.1左右
       STPoint(s_max + speed_bounds_config_.boundary_buffer(),   //boundary_buffer: 0.25

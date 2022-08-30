@@ -47,7 +47,7 @@ PiecewiseJerkSpeedOptimizer::PiecewiseJerkSpeedOptimizer(
   ACHECK(config_.has_piecewise_jerk_speed_config());
 }
 
-Status PiecewiseJerkSpeedOptimizer::Process(const PathData& path_data,
+Status PiecewiseJerkSpeedOptimizer::Process(const PathData& path_data,  //最后一个task，上一个task是speed_bounds_decider.cc
                                             const TrajectoryPoint& init_point,
                                             SpeedData* const speed_data) {
   if (reference_line_info_->ReachedDestination()) {
@@ -55,14 +55,14 @@ Status PiecewiseJerkSpeedOptimizer::Process(const PathData& path_data,
   }
 
   ACHECK(speed_data != nullptr);
-  SpeedData reference_speed_data = *speed_data;
+  SpeedData reference_speed_data = *speed_data;   //speed_data在path_time_heuristic_optimizer.cc/71行被赋值
 
   if (path_data.discretized_path().empty()) {
     std::string msg("Empty path data");
     AERROR << msg;
     return Status(ErrorCode::PLANNING_ERROR, msg);
   }
-  StGraphData& st_graph_data = *reference_line_info_->mutable_st_graph_data();
+  StGraphData& st_graph_data = *reference_line_info_->mutable_st_graph_data();  //应该是在speed_bounds_decider.cc/123行被赋值
 
   const auto& veh_param =
       common::VehicleConfigHelper::GetConfig().vehicle_param();
@@ -71,7 +71,7 @@ Status PiecewiseJerkSpeedOptimizer::Process(const PathData& path_data,
                                   st_graph_data.init_point().a()};
   double delta_t = 0.1;
   double total_length = st_graph_data.path_length();
-  double total_time = st_graph_data.total_time_by_conf();
+  double total_time = st_graph_data.total_time_by_conf();   //total_time_by_conf:8.0
   int num_of_knots = static_cast<int>(total_time / delta_t) + 1;
 
   PiecewiseJerkSpeedProblem piecewise_jerk_problem(num_of_knots, delta_t,
@@ -80,35 +80,35 @@ Status PiecewiseJerkSpeedOptimizer::Process(const PathData& path_data,
   const auto& piecewise_jerk_speed_config =
       config_.piecewise_jerk_speed_config();
   piecewise_jerk_problem.set_weight_ddx(
-      piecewise_jerk_speed_config.acc_weight());
+      piecewise_jerk_speed_config.acc_weight());  //acc_weight: 1.0
   piecewise_jerk_problem.set_weight_dddx(
-      piecewise_jerk_speed_config.jerk_weight());
+      piecewise_jerk_speed_config.jerk_weight());   //jerk_weight: 3.0
 
   piecewise_jerk_problem.set_x_bounds(0.0, total_length);
   piecewise_jerk_problem.set_dx_bounds(
-      0.0, std::fmax(FLAGS_planning_upper_speed_limit,
+      0.0, std::fmax(FLAGS_planning_upper_speed_limit,  //--planning_upper_speed_limit=5
                      st_graph_data.init_point().v()));
-  piecewise_jerk_problem.set_ddx_bounds(veh_param.max_deceleration(),
-                                        veh_param.max_acceleration());
-  piecewise_jerk_problem.set_dddx_bound(FLAGS_longitudinal_jerk_lower_bound,
-                                        FLAGS_longitudinal_jerk_upper_bound);
+  piecewise_jerk_problem.set_ddx_bounds(veh_param.max_deceleration(),   //max_deceleration: -6.0
+                                        veh_param.max_acceleration());  //max_acceleration: 4.0
+  piecewise_jerk_problem.set_dddx_bound(FLAGS_longitudinal_jerk_lower_bound,  //--longitudinal_jerk_lower_bound=-2.0
+                                        FLAGS_longitudinal_jerk_upper_bound); //longitudinal_jerk_upper_bound, 2.0
 
-  piecewise_jerk_problem.set_dx_ref(piecewise_jerk_speed_config.ref_v_weight(),
+  piecewise_jerk_problem.set_dx_ref(piecewise_jerk_speed_config.ref_v_weight(),   //ref_v_weight: 10.0
                                     reference_line_info_->GetCruiseSpeed());
 
   // Update STBoundary
   std::vector<std::pair<double, double>> s_bounds;
   for (int i = 0; i < num_of_knots; ++i) {
-    double curr_t = i * delta_t;
+    double curr_t = i * delta_t;    //delta_t = 0.1
     double s_lower_bound = 0.0;
     double s_upper_bound = total_length;
-    for (const STBoundary* boundary : st_graph_data.st_boundaries()) {
+    for (const STBoundary* boundary : st_graph_data.st_boundaries()) {  //应该就一个元素
       double s_lower = 0.0;
       double s_upper = 0.0;
       if (!boundary->GetUnblockSRange(curr_t, &s_upper, &s_lower)) {
         continue;
       }
-      switch (boundary->boundary_type()) {
+      switch (boundary->boundary_type()) {  //类型应该是STOP，在/planning/task/deciders/speed_bounds_decider/st_boundary_mapper.cc/156行被设置
         case STBoundary::BoundaryType::STOP:
         case STBoundary::BoundaryType::YIELD:
           s_upper_bound = std::fmin(s_upper_bound, s_upper);
@@ -143,7 +143,7 @@ Status PiecewiseJerkSpeedOptimizer::Process(const PathData& path_data,
     double curr_t = i * delta_t;
     // get path_s
     SpeedPoint sp;
-    reference_speed_data.EvaluateByTime(curr_t, &sp);
+    reference_speed_data.EvaluateByTime(curr_t, &sp);   //reference_speed_data就是上个task输出的speed_data，对speed_data根据时间进行插值
     const double path_s = sp.s();
     x_ref.emplace_back(path_s);
     // get curvature
@@ -156,7 +156,7 @@ Status PiecewiseJerkSpeedOptimizer::Process(const PathData& path_data,
     v_upper_bound = speed_limit.GetSpeedLimitByS(path_s);
     s_dot_bounds.emplace_back(v_lower_bound, std::fmax(v_upper_bound, 0.0));
   }
-  piecewise_jerk_problem.set_x_ref(piecewise_jerk_speed_config.ref_s_weight(),
+  piecewise_jerk_problem.set_x_ref(piecewise_jerk_speed_config.ref_s_weight(),  //ref_s_weight: 10.0
                                    x_ref);
   piecewise_jerk_problem.set_penalty_dx(penalty_dx);
   piecewise_jerk_problem.set_dx_bounds(std::move(s_dot_bounds));

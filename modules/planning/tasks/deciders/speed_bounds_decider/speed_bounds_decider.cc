@@ -47,6 +47,7 @@ SpeedBoundsDecider::SpeedBoundsDecider(const TaskConfig &config)
 
 //1.将规划路径上的障碍物的st bounds加载到路径对应的st图上；2.计算并生成路径上的限速信息
 //上一个是st_bounds_decider.cc，下一个是DP_ST_SPEED_OPTIMIZER（调用的是PathTimeHeuristicOptimizer，见/planning/task/task_factory.cc/Init()）
+//或者上一个task是speed_decider.cc，下一个是PiecewiseJerkSpeedOptimizer
 Status SpeedBoundsDecider::Process(
     Frame *const frame, ReferenceLineInfo *const reference_line_info) {
   // retrieve data from frame and reference_line_info
@@ -79,7 +80,7 @@ Status SpeedBoundsDecider::Process(
   std::vector<const STBoundary *> boundaries;
   for (auto *obstacle : path_decision->obstacles().Items()) {
     const auto &id = obstacle->Id();
-    const auto &st_boundary = obstacle->path_st_boundary();   //在st_boundary_mapper.cc/MapStopDecision()中设置
+    const auto &st_boundary = obstacle->path_st_boundary();   //返回STBoundary类型，在st_boundary_mapper.cc/MapStopDecision()中设置
     if (!st_boundary.IsEmpty()) {
       if (st_boundary.boundary_type() == STBoundary::BoundaryType::KEEP_CLEAR) {
         path_decision->Find(id)->SetBlockingObstacle(false);

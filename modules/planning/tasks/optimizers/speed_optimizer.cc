@@ -53,7 +53,7 @@ void SpeedOptimizer::RecordDebugInfo(const SpeedData& speed_data) {
 
 void SpeedOptimizer::RecordDebugInfo(const SpeedData& speed_data,
                                      STGraphDebug* st_graph_debug) {
-  if (!FLAGS_enable_record_debug || !st_graph_debug) {
+  if (!FLAGS_enable_record_debug || !st_graph_debug) {    //--enable_record_debug=false
     ADEBUG << "Skip record debug info";
     return;
   }

@@ -48,13 +48,13 @@ std::unordered_map<std::string, double> SpeedDecider::pedestrian_stop_timer_;
 
 SpeedDecider::SpeedDecider(const TaskConfig& config) : Task(config) {}
 
-common::Status SpeedDecider::Execute(Frame* frame,
+common::Status SpeedDecider::Execute(Frame* frame,  //上一个task是path_time_heuristic_optimizer.cc，下一个是speed_bounds_final_decider（speed_bounds_decider.cc）
                                      ReferenceLineInfo* reference_line_info) {
   Task::Execute(frame, reference_line_info);
   init_point_ = frame_->PlanningStartPoint();
   adc_sl_boundary_ = reference_line_info_->AdcSlBoundary();
   reference_line_ = &reference_line_info_->reference_line();
-  if (!MakeObjectDecision(reference_line_info->speed_data(),
+  if (!MakeObjectDecision(reference_line_info->speed_data(),  //speed_data在上一个task中被赋值
                           reference_line_info->path_decision())
            .ok()) {
     const std::string msg = "Get object decision by speed profile failed.";

@@ -72,7 +72,7 @@ Status PathTimeHeuristicOptimizer::Process( //上一个task是speed_bounds_decid
     const std::string msg(Name() +
                           ":Failed to search graph with dynamic programming.");
     AERROR << msg;
-    RecordDebugInfo(*speed_data, reference_line_info_->mutable_st_graph_data()
+    RecordDebugInfo(*speed_data, reference_line_info_->mutable_st_graph_data()  //调用父类speed_optimizer.cc/RecordDebugInfo()
                                      ->mutable_st_graph_debug());
     return Status(ErrorCode::PLANNING_ERROR, msg);
   }

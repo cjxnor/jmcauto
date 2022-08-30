@@ -51,7 +51,7 @@ static constexpr double kDoubleEpsilon = 1.0e-6;
 // dynamics
 bool CheckOverlapOnDpStGraph(const std::vector<const STBoundary*>& boundaries,
                              const StGraphPoint& p1, const StGraphPoint& p2) {
-  if (FLAGS_use_st_drivable_boundary) {
+  if (FLAGS_use_st_drivable_boundary) {   //--use_st_drivable_boundary=true
     return false;
   }
   for (const auto* boundary : boundaries) {
@@ -95,7 +95,7 @@ GriddedPathTimeGraph::GriddedPathTimeGraph(   //在path_time_heuistic_optimizer.
                std::abs(gridded_path_time_graph_config_.max_deceleration())); //max_deceleration: -2
 }
 
-Status GriddedPathTimeGraph::Search(SpeedData* const speed_data) {
+Status GriddedPathTimeGraph::Search(SpeedData* const speed_data) {  //在path_time_heuristic_optimizer.cc/48行被调用
   static constexpr double kBounadryEpsilon = 1e-2;
 
   if(reached_destination_){   //reached_destination_由reference_line_info_->ReachedDestination()给出
@@ -227,10 +227,10 @@ Status GriddedPathTimeGraph::InitCostTable() {
     }
   }
 
-  const auto& cost_table_0 = cost_table_[0];    //保存cost_table_的第0个元素
+  const auto& cost_table_0 = cost_table_[0];    //保存cost_table_的第0个元素，t=0
   spatial_distance_by_index_ = std::vector<double>(cost_table_0.size(), 0.0);   //std::vector<double> spatial_distance_by_index_;
   for (uint32_t i = 0; i < cost_table_0.size(); ++i) {
-    spatial_distance_by_index_[i] = cost_table_0[i].point().s();
+    spatial_distance_by_index_[i] = cost_table_0[i].point().s();  //t=0时的s
   }
   return Status::OK();
 }
@@ -257,7 +257,7 @@ Status GriddedPathTimeGraph::CalculateTotalCost() {
   size_t next_highest_row = 0;
   size_t next_lowest_row = 0;
 
-  for (size_t c = 0; c < cost_table_.size(); ++c) {   //cost_table_.size() ：9
+  for (size_t c = 0; c < cost_table_.size(); ++c) {   //cost_table_.size() t ：9
     size_t highest_row = 0;
     size_t lowest_row = cost_table_.back().size() - 1;  //back()是第9秒的数据
 
@@ -284,7 +284,7 @@ Status GriddedPathTimeGraph::CalculateTotalCost() {
       }
     }
 
-    for (size_t r = next_lowest_row; r <= next_highest_row; ++r) {
+    for (size_t r = next_lowest_row; r <= next_highest_row; ++r) {  //r : s
       const auto& cost_cr = cost_table_[c][r];
       if (cost_cr.total_cost() < std::numeric_limits<double>::infinity()) {
         size_t h_r = 0;
@@ -313,7 +313,7 @@ void GriddedPathTimeGraph::GetRowRange(const StGraphPoint& point,
   if (!point.pre_point()) {
     v0 = init_point_.v();
   } else {
-    v0 = point.GetOptimalSpeed();
+    v0 = point.GetOptimalSpeed();   //OptimalSpeed在CalculateCostAt()函数中设置
   }
 
   const auto max_s_size = dimension_s_ - 1;
@@ -345,11 +345,13 @@ void GriddedPathTimeGraph::GetRowRange(const StGraphPoint& point,
   }
 }
 
+//total_cost的计算包含4个部分，1.障碍物相关cost，与障碍物的距离决定；2.距离path终点的cost，与终点越近，cost越小；
+//3.上一时刻的total_cost；4.速度，加速度，加加速度相关cost。
 void GriddedPathTimeGraph::CalculateCostAt(
     const std::shared_ptr<StGraphMessage>& msg) {
   const uint32_t c = msg->c;  //c代表时间t
   const uint32_t r = msg->r;  //r代表s
-  auto& cost_cr = cost_table_[c][r];  //返回StGraphPoint类型，cost_table_在220行Init()了，t从0到8,每个t包含的s从0开始，刚开始的分辨率是0.1，后面分辨率是1.0
+  auto& cost_cr = cost_table_[c][r];  //返回StGraphPoint类型，cost_table_在220行Init()了，t从0到8,每个t包含的s从0开始，刚开始的分辨率是0.1，后面分辨率是1.0，每个STPoint的total_cost初始化为无穷大
 
   cost_cr.SetObstacleCost(dp_st_cost_.GetObstacleCost(cost_cr));  //DpStCost dp_st_cost_;dp_st_cost_.GetObstacleCost(cost_cr)返回值都是0
   if (cost_cr.obstacle_cost() > std::numeric_limits<double>::max()) {
@@ -359,14 +361,14 @@ void GriddedPathTimeGraph::CalculateCostAt(
   cost_cr.SetSpatialPotentialCost(dp_st_cost_.GetSpatialPotentialCost(cost_cr));  //离终点越近，代价越小
 
   const auto& cost_init = cost_table_[0][0];
-  if (c == 0) { //c代表时间t
+  if (c == 0) { //c代表时间t，t=0应该只有一个点，即当前st点
     DCHECK_EQ(r, 0) << "Incorrect. Row should be 0 with col = 0. row: " << r;
-    cost_cr.SetTotalCost(0.0);
+    cost_cr.SetTotalCost(0.0);  //t=0点cost为0，是为了动态规划结束？
     cost_cr.SetOptimalSpeed(init_point_.v());
     return;
   }
 
-  const double speed_limit = speed_limit_by_index_[r];  //在246行被赋值，全是2
+  const double speed_limit = speed_limit_by_index_[r];  //在246行被赋值，全是2，r代表s
   const double cruise_speed = st_graph_data_.cruise_speed();  //cruise_speed:5.0  在speed_bounds_deicider.cc/123行被赋值
   // The mininal s to model as constant acceleration formula
   // default: 0.25 * 7 = 1.75 m
@@ -374,7 +376,7 @@ void GriddedPathTimeGraph::CalculateCostAt(
 
   if (c == 1) { //c代表时间t
     const double acc =
-        2 * (cost_cr.point().s() / unit_t_ - init_point_.v()) / unit_t_;
+        2 * (cost_cr.point().s() / unit_t_ - init_point_.v()) / unit_t_;  //unit_t_: 1.0
     if (acc < max_deceleration_ || acc > max_acceleration_) {   //max_deceleration: -2    max_acceleration: 2
       return;
     }
@@ -391,8 +393,8 @@ void GriddedPathTimeGraph::CalculateCostAt(
     cost_cr.SetTotalCost(
         cost_cr.obstacle_cost() + cost_cr.spatial_potential_cost() +
         cost_init.total_cost() +
-        CalculateEdgeCostForSecondCol(r, speed_limit, cruise_speed));
-    cost_cr.SetPrePoint(cost_init);
+        CalculateEdgeCostForSecondCol(r, speed_limit, cruise_speed));   //计算速度，加速度，加加速度相关cost
+    cost_cr.SetPrePoint(cost_init);   //设置前一个点
     cost_cr.SetOptimalSpeed(init_point_.v() + acc * unit_t_);
     return;
   }
@@ -400,9 +402,9 @@ void GriddedPathTimeGraph::CalculateCostAt(
   static constexpr double kSpeedRangeBuffer = 0.20;
   const double pre_lowest_s =
       cost_cr.point().s() -
-      FLAGS_planning_upper_speed_limit * (1 + kSpeedRangeBuffer) * unit_t_;
+      FLAGS_planning_upper_speed_limit * (1 + kSpeedRangeBuffer) * unit_t_;   //--planning_upper_speed_limit=5
   const auto pre_lowest_itr =
-      std::lower_bound(spatial_distance_by_index_.begin(),
+      std::lower_bound(spatial_distance_by_index_.begin(),  //spatial_distance_by_index_保存的t=0时的s
                        spatial_distance_by_index_.end(), pre_lowest_s);
   uint32_t r_low = 0;
   if (pre_lowest_itr == spatial_distance_by_index_.end()) {
@@ -528,7 +530,7 @@ void GriddedPathTimeGraph::CalculateCostAt(
 Status GriddedPathTimeGraph::RetrieveSpeedProfile(SpeedData* const speed_data) {  //回溯得到速度点集
   double min_cost = std::numeric_limits<double>::infinity();
   const StGraphPoint* best_end_point = nullptr;
-  for (const StGraphPoint& cur_point : cost_table_.back()) {
+  for (const StGraphPoint& cur_point : cost_table_.back()) {  //t=9的所有点
     if (!std::isinf(cur_point.total_cost()) &&
         cur_point.total_cost() < min_cost) {
       best_end_point = &cur_point;
@@ -596,7 +598,7 @@ double GriddedPathTimeGraph::CalculateEdgeCostForSecondCol(
   double init_speed = init_point_.v();
   double init_acc = init_point_.a();
   const STPoint& pre_point = cost_table_[0][0].point();
-  const STPoint& curr_point = cost_table_[1][row].point();
+  const STPoint& curr_point = cost_table_[1][row].point();  //t=1
   return dp_st_cost_.GetSpeedCost(pre_point, curr_point, speed_limit,
                                   cruise_speed) +
          dp_st_cost_.GetAccelCostByTwoPoints(init_speed, pre_point,

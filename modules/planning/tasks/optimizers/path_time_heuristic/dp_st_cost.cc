@@ -214,25 +214,25 @@ double DpStCost::GetSpeedCost(const STPoint& first, const STPoint& second,
   const double max_adc_stop_speed = common::VehicleConfigHelper::instance()
                                         ->GetConfig()
                                         .vehicle_param()
-                                        .max_abs_speed_when_stopped();
+                                        .max_abs_speed_when_stopped();  //max_abs_speed_when_stopped :0.0001
   if (speed < max_adc_stop_speed && InKeepClearRange(second.s())) {
     // first.s in range
-    cost += config_.keep_clear_low_speed_penalty() * unit_t_ *
-            config_.default_speed_cost();
+    cost += config_.keep_clear_low_speed_penalty() * unit_t_ *  //keep_clear_low_speed_penalty: 10.0
+            config_.default_speed_cost();   //default_speed_cost: 1.0e3
   }
 
   double det_speed = (speed - speed_limit) / speed_limit;
   if (det_speed > 0) {
-    cost += config_.exceed_speed_penalty() * config_.default_speed_cost() *
+    cost += config_.exceed_speed_penalty() * config_.default_speed_cost() *   //exceed_speed_penalty: 1.0e3
             (det_speed * det_speed) * unit_t_;
   } else if (det_speed < 0) {
-    cost += config_.low_speed_penalty() * config_.default_speed_cost() *
+    cost += config_.low_speed_penalty() * config_.default_speed_cost() *    //low_speed_penalty: 10.0
             -det_speed * unit_t_;
   }
 
-  if (FLAGS_enable_dp_reference_speed) {
+  if (FLAGS_enable_dp_reference_speed) {  //enable_dp_reference_speed, true
     double diff_speed = speed - cruise_speed;
-    cost += config_.reference_speed_penalty() * config_.default_speed_cost() *
+    cost += config_.reference_speed_penalty() * config_.default_speed_cost() *  //reference_speed_penalty: 10.0
             fabs(diff_speed) * unit_t_;
   }
 
