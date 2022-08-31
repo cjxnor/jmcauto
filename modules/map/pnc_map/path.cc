@@ -293,7 +293,7 @@ Path::Path(std::vector<MapPathPoint>&& path_points)
 Path::Path(const std::vector<LaneSegment>& segments)
     : lane_segments_(segments) {
   for (const auto& segment : lane_segments_) {  //std::vector<LaneSegment> lane_segments_;
-    const auto points = MapPathPoint::GetPointsFromLane(  //从LaneSegment中取出车道中心线的点
+    const auto points = MapPathPoint::GetPointsFromLane(  //从LaneSegment中取出车道中心线的点，返回std::vector<MapPathPoint>类型
         segment.lane, segment.start_s, segment.end_s);
     path_points_.insert(path_points_.end(), points.begin(), points.end());//std::vector<MapPathPoint> path_points_
   }
@@ -359,7 +359,7 @@ void Path::Init() {
 }
 
 void Path::InitPoints() {
-  num_points_ = static_cast<int>(path_points_.size());
+  num_points_ = static_cast<int>(path_points_.size());  //path_points_是在构造函数中初始化的道路中心点
   CHECK_GE(num_points_, 2);
 
   accumulated_s_.clear();

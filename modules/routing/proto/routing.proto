@@ -60,9 +60,9 @@ message RoadSegment {
 
 message RoutingResponse {
   optional jmc_auto.common.Header header = 1;
-  repeated RoadSegment road = 2;
+  repeated RoadSegment road = 2;  //response不包含起点终点信息，只有道路信息
   optional Measurement measurement = 3;
-  optional RoutingRequest routing_request = 4;
+  optional RoutingRequest routing_request = 4;  //request中有routing时的起点终点信息
 
   // the map version which is used to build road graph
   optional bytes map_version = 5;

@@ -88,7 +88,7 @@ class Planning : public jmc_auto::common::JmcAutoApp {
   std::mutex mutex_;
   ros::Timer timer_;
 //  perception::TrafficLightDetection traffic_light_;
-  routing::RoutingResponse routing_;
+  routing::RoutingResponse routing_;    //定义在/routing/proto/routing.proto中
   planning::PadMessage pad_msg_;
   routing::RoutingRequest  routing_request_;
   canbus::Chassis chassis_;

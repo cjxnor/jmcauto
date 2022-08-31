@@ -63,7 +63,7 @@ ReferenceLineProvider::~ReferenceLineProvider() {
   }
 }
 
-ReferenceLineProvider::ReferenceLineProvider(
+ReferenceLineProvider::ReferenceLineProvider(   //在on_lane_planning.cc/113行被调用
     const hdmap::HDMap *base_map,   //base_map = HDMapUtil::BaseMapPtr()
     const std::shared_ptr<relative_map::MapMsg> &relative_map) {
   if (!FLAGS_use_navigation_mode) {   //false
@@ -74,6 +74,7 @@ ReferenceLineProvider::ReferenceLineProvider(
     relative_map_ = relative_map;
   }
 
+  //--smoother_config_filename=/jmcauto/modules/planning/conf/discrete_points_smoother_config.pb.txt
   ACHECK(jmc_auto::common::util::GetProtoFromFile(FLAGS_smoother_config_filename, //"modules/planning/conf/qp_spline_smoother_config.pb.txt"
                                          &smoother_config_))
       << "Failed to load smoother config file "
@@ -82,7 +83,7 @@ ReferenceLineProvider::ReferenceLineProvider(
     smoother_.reset(new QpSplineReferenceLineSmoother(smoother_config_));
   // } else if (smoother_config_.has_spiral()) {
   //   smoother_.reset(new SpiralReferenceLineSmoother(smoother_config_));
-  } else if (smoother_config_.has_discrete_points()) {
+  } else if (smoother_config_.has_discrete_points()) {    //现在用的是这个
     smoother_.reset(new DiscretePointsReferenceLineSmoother(smoother_config_));
   } else {
     ACHECK(false) << "unknown smoother config "
@@ -91,7 +92,7 @@ ReferenceLineProvider::ReferenceLineProvider(
   is_initialized_ = true;
 }
 
-bool ReferenceLineProvider::UpdateRoutingResponse(  //在on_lane_planning.cc中被调用
+bool ReferenceLineProvider::UpdateRoutingResponse(  //在on_lane_planning.cc/325行被调用
     const routing::RoutingResponse &routing) {
   std::lock_guard<std::mutex> routing_lock(routing_mutex_);
   routing_ = routing;
@@ -623,7 +624,7 @@ bool ReferenceLineProvider::CreateReferenceLine(
         ++iter;
       }
     }
-    is_reference_line_updated_ = true;
+    is_reference_line_updated_ = true;  //在on_lane_planning.cc/334行被调用
     return true;
   } else {  // stitching reference line 允许参考线拼接
     for (auto iter = segments->begin(); iter != segments->end();) {

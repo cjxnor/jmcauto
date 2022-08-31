@@ -87,7 +87,7 @@ void RemoveDuplicates(std::vector<MapPathPoint> *points) {
 
 }  // namespace
 
-PncMap::PncMap(const HDMap *hdmap) : hdmap_(hdmap) {}
+PncMap::PncMap(const HDMap *hdmap) : hdmap_(hdmap) {}   //在reference_line_provider.cc/70行被调用
 
 const hdmap::HDMap *PncMap::hdmap() const { return hdmap_; }
 
@@ -179,10 +179,11 @@ void PncMap::UpdateRoutingRange(int adc_index) {//adc_index = -1
     range_lane_ids_.erase(route_indices_[range_start_].segment.lane->id().id());  //把在range_start_之前的segment（对应的id）都删除
     ++range_start_;
   }
+    //route_indices_在273行被赋值
   while (range_end_ < static_cast<int>(route_indices_.size())) {//0 <     把rout_indices_中所有不同的id都加入range_lane_ids_中
     const auto &lane_id = route_indices_[range_end_].segment.lane->id().id();
     if (range_lane_ids_.count(lane_id) == 0) {
-      range_lane_ids_.insert(lane_id);
+      range_lane_ids_.insert(lane_id);  //range_lane_ids_应该是车辆能够走的id集合，就在这里赋值
     } else {
       break;
     }
@@ -255,8 +256,8 @@ bool PncMap::IsNewRouting(const routing::RoutingResponse &prev,
   return !common::util::IsProtoEqual(prev, routing);
 }
 
-//更新路由信息
-bool PncMap::UpdateRoutingResponse(const routing::RoutingResponse &routing) {
+//更新路由信息，只在reference_line_provider.cc/595行被调用
+bool PncMap::UpdateRoutingResponse(const routing::RoutingResponse &routing) {   //RoutingResponse定义在/routing/proto/routing.proto中
   range_lane_ids_.clear();
   route_indices_.clear();//RoutingResponse中所有LaneSegment及其对应的road,passage,segment编号
   all_lane_ids_.clear();//RoutingResponse中所有Lane的id
@@ -280,8 +281,8 @@ bool PncMap::UpdateRoutingResponse(const routing::RoutingResponse &routing) {
     }
   }
 
-  range_start_ = 0;
-  range_end_ = 0;
+  range_start_ = 0;   //应该是车辆能够走的路径范围的起点，在route_indices_中的序号
+  range_end_ = 0;     //应该是车辆能够走的路径范围的终点，在route_indices_中的序号
   adc_route_index_ = -1;
   next_routing_waypoint_index_ = 0;
     ADEBUG << "next_routing_waypoint_index : " << next_routing_waypoint_index_;
@@ -486,7 +487,7 @@ bool PncMap::GetRouteSegments(const VehicleState &vehicle_state,  //在reference
   }
   // vehicle has to be this close to lane center before considering change
   // lane
-  if (!adc_waypoint_.lane || adc_route_index_ < 0 ||
+  if (!adc_waypoint_.lane || adc_route_index_ < 0 ||  //adc_waypoint_在UpdateVehicleState()中被赋值
       adc_route_index_ >= static_cast<int>(route_indices_.size())) {
     AERROR << "Invalid vehicle state in pnc_map, update vehicle state first";
     return false;
