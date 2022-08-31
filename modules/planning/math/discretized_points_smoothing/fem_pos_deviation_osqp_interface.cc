@@ -28,7 +28,7 @@
 namespace jmc_auto {
 namespace planning {
 
-bool FemPosDeviationOsqpInterface::Solve() {
+bool FemPosDeviationOsqpInterface::Solve() {  //参考线平滑算法
   // Sanity Check
   if (ref_points_.empty()) {
     AERROR << "reference points empty, solver early terminates";
@@ -233,7 +233,7 @@ void FemPosDeviationOsqpInterface::CalculateOffset(std::vector<c_float>* q) {
   }
 }
 
-void FemPosDeviationOsqpInterface::CalculateAffineConstraint(
+void FemPosDeviationOsqpInterface::CalculateAffineConstraint( //只有位置约束，代价函数中的关于偏移量的约束是软约束，这里是硬约束，非线性求解器（ipopt）还有曲率约束，参考知乎用户：steve
     std::vector<c_float>* A_data, std::vector<c_int>* A_indices,
     std::vector<c_int>* A_indptr, std::vector<c_float>* lower_bounds,
     std::vector<c_float>* upper_bounds) {

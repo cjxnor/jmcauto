@@ -41,17 +41,17 @@ bool FemPosDeviationSmoother::Solve(
     std::vector<double>* opt_y) {
   if (config_.apply_curvature_constraint()) { //apply_curvature_constraint: true
     if (config_.use_sqp()) {  //配置文件中好像没有这一项，经测试是false
-      return SqpWithOsqp(raw_point2d, bounds, opt_x, opt_y);
+      return SqpWithOsqp(raw_point2d, bounds, opt_x, opt_y);  //考虑曲率约束，将曲率约束线性化，使用线性求解器求解
     } else {
-      return NlpWithIpopt(raw_point2d, bounds, opt_x, opt_y);
+      return NlpWithIpopt(raw_point2d, bounds, opt_x, opt_y); //考虑曲率约束，由于曲率约束是非线性，这个是非线性求解器
     }
   } else {
-    return QpWithOsqp(raw_point2d, bounds, opt_x, opt_y);
+    return QpWithOsqp(raw_point2d, bounds, opt_x, opt_y);   //参考线平滑使用这个，不考虑曲率约束
   }
   return true;
 }
 
-bool FemPosDeviationSmoother::QpWithOsqp(
+bool FemPosDeviationSmoother::QpWithOsqp( //参考线平滑算法
     const std::vector<std::pair<double, double>>& raw_point2d,
     const std::vector<double>& bounds, std::vector<double>* opt_x,
     std::vector<double>* opt_y) {
@@ -62,9 +62,9 @@ bool FemPosDeviationSmoother::QpWithOsqp(
 
   FemPosDeviationOsqpInterface solver;
 
-  solver.set_weight_fem_pos_deviation(config_.weight_fem_pos_deviation());
-  solver.set_weight_path_length(config_.weight_path_length());
-  solver.set_weight_ref_deviation(config_.weight_ref_deviation());
+  solver.set_weight_fem_pos_deviation(config_.weight_fem_pos_deviation());  //weight_fem_pos_deviation: 1e10，应该是平滑度代价
+  solver.set_weight_path_length(config_.weight_path_length());  //weight_path_length: 1.0，长度代价
+  solver.set_weight_ref_deviation(config_.weight_ref_deviation());  //weight_ref_deviation: 1.0，偏离原始点代价
 
   solver.set_max_iter(config_.max_iter());
   solver.set_time_limit(config_.time_limit());

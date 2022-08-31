@@ -47,25 +47,29 @@ bool DiscretePointsReferenceLineSmoother::Smooth(
   for (const auto& anchor_point : anchor_points_) {
     raw_point2d.emplace_back(anchor_point.path_point.x(),
                              anchor_point.path_point.y());
-    anchorpoints_lateralbound.emplace_back(anchor_point.lateral_bound);
+    anchorpoints_lateralbound.emplace_back(anchor_point.lateral_bound);   //除第一个点和最后一个点的bound=1e-6外，其他点bound=0.3，在reference_line_provider.cc/GetAnchorPoints()和GetAnchorPoint()中被赋值
   }
 
   // fix front and back points to avoid end states deviate from the center of
   // road
-  anchorpoints_lateralbound.front() = 0.0;
+  anchorpoints_lateralbound.front() = 0.0;  //应该是限制第一个点和最后一个点的位置不能有变化
   anchorpoints_lateralbound.back() = 0.0;
 
-  NormalizePoints(&raw_point2d);
+  NormalizePoints(&raw_point2d);  //raw_point2d每个点都减去第一个点
 
   const auto solver_start_timestamp = std::chrono::system_clock::now();
 
   bool status = false;
 
-  const auto& smoothing_method = config_.discrete_points().smoothing_method();
+  const auto& smoothing_method = config_.discrete_points().smoothing_method();  //smoothing_method: FEM_POS_DEVIATION_SMOOTHING
   std::vector<std::pair<double, double>> smoothed_point2d;
+  //参考线是在笛卡尔坐标系下进行平滑的，轨迹平滑是在自然坐标系在进行的，因此两者的优化变量是完全不一致的；参考知乎用户：steve
+  //reference_line的优化平滑主要考虑在不偏离原始道路中心线太多的情况下（即约束条件），保证相邻点的连续性（代价函数）；
+  //而path的优化是使得避开障碍物（即约束条件）的同时，让路径收敛至reference_line（即代价函数）；
+  //前者的优化是后者的基础，frenet坐标系是要依靠reference_line的，因此需要对reference_line先进行一次平滑。
   switch (smoothing_method) {
     case DiscretePointsSmootherConfig::COS_THETA_SMOOTHING:
-      status = CosThetaSmooth(raw_point2d, anchorpoints_lateralbound,
+      status = CosThetaSmooth(raw_point2d, anchorpoints_lateralbound,   //根据计算平滑度代价的方法不同，分为cos_theta_smoothing和fem_pos_deviation_smoothing
                               &smoothed_point2d);
       break;
     case DiscretePointsSmootherConfig::FEM_POS_DEVIATION_SMOOTHING:
@@ -88,12 +92,12 @@ bool DiscretePointsReferenceLineSmoother::Smooth(
   ADEBUG << "discrete_points reference line smoother solver time: "
          << solver_diff.count() * 1000.0 << " ms.";
 
-  DeNormalizePoints(&smoothed_point2d);
+  DeNormalizePoints(&smoothed_point2d);   //每个点都加上第一个点的值
 
   std::vector<ReferencePoint> ref_points;
-  GenerateRefPointProfile(raw_reference_line, smoothed_point2d, &ref_points);
+  GenerateRefPointProfile(raw_reference_line, smoothed_point2d, &ref_points);   //平滑后的x,y点生成ReferencePoint
 
-  ReferencePoint::RemoveDuplicates(&ref_points);
+  ReferencePoint::RemoveDuplicates(&ref_points);  //移除一些距离很近的点
 
   if (ref_points.size() < 2) {
     AERROR << "Fail to generate smoothed reference line.";
@@ -200,13 +204,13 @@ void DiscretePointsReferenceLineSmoother::SetAnchorPoints(
 
 void DiscretePointsReferenceLineSmoother::NormalizePoints(
     std::vector<std::pair<double, double>>* xy_points) {
-  zero_x_ = xy_points->front().first;
-  zero_y_ = xy_points->front().second;
-  std::for_each(xy_points->begin(), xy_points->end(),
+  zero_x_ = xy_points->front().first;   //x
+  zero_y_ = xy_points->front().second;  //y
+  std::for_each(xy_points->begin(), xy_points->end(),   //对xy_points中的每个元素执行相同的操作
                 [this](std::pair<double, double>& point) {
                   auto curr_x = point.first;
                   auto curr_y = point.second;
-                  std::pair<double, double> xy(curr_x - zero_x_,
+                  std::pair<double, double> xy(curr_x - zero_x_,  //每个元素都减去第一个元素的值
                                                curr_y - zero_y_);
                   point = std::move(xy);
                 });
@@ -233,7 +237,7 @@ bool DiscretePointsReferenceLineSmoother::GenerateRefPointProfile(
   std::vector<double> kappas;
   std::vector<double> dkappas;
   std::vector<double> accumulated_s;
-  if (!DiscretePointsMath::ComputePathProfile(
+  if (!DiscretePointsMath::ComputePathProfile(  //根据x,y坐标计算heading,accumulated_s,kappa,dkappa信息
           xy_points, &headings, &accumulated_s, &kappas, &dkappas)) {
     return false;
   }
@@ -242,7 +246,7 @@ bool DiscretePointsReferenceLineSmoother::GenerateRefPointProfile(
   size_t points_size = xy_points.size();
   for (size_t i = 0; i < points_size; ++i) {
     common::SLPoint ref_sl_point;
-    if (!raw_reference_line.XYToSL({xy_points[i].first, xy_points[i].second},
+    if (!raw_reference_line.XYToSL({xy_points[i].first, xy_points[i].second},   //将平滑后的点投影到平滑前的参考线上
                                    &ref_sl_point)) {
       return false;
     }
@@ -251,11 +255,11 @@ bool DiscretePointsReferenceLineSmoother::GenerateRefPointProfile(
         ref_sl_point.s() > raw_reference_line.Length()) {
       continue;
     }
-    ref_sl_point.set_s(std::max(ref_sl_point.s(), 0.0));
+    ref_sl_point.set_s(std::max(ref_sl_point.s(), 0.0));  //这是让ref_sl_point的s >= 0.0
     ReferencePoint rlp = raw_reference_line.GetReferencePoint(ref_sl_point.s());
     auto new_lane_waypoints = rlp.lane_waypoints();
     for (auto& lane_waypoint : new_lane_waypoints) {
-      lane_waypoint.l = ref_sl_point.l();
+      lane_waypoint.l = ref_sl_point.l();   //将平滑前参考线lane_waypoint.l改成平滑后的点在平滑前参考线投影的l
     }
     reference_points->emplace_back(ReferencePoint(
         hdmap::MapPathPoint(

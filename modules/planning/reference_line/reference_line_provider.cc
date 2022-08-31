@@ -156,7 +156,7 @@ void ReferenceLineProvider::UpdateReferenceLine(
   }
   std::lock_guard<std::mutex> lock(reference_lines_mutex_);
   if (reference_lines_.size() != reference_lines.size()) {
-    reference_lines_ = reference_lines;
+    reference_lines_ = reference_lines;   //reference_line有变化后，保存变化前的reference_line
     route_segments_ = route_segments;
 
   } else {
@@ -603,6 +603,7 @@ bool ReferenceLineProvider::CreateReferenceLine(
   }
   vehicle_state = common::VehicleStateProvider::instance()->vehicle_state();
 
+  //segments会随着车辆运动向前搜索RouteSegment，向后删除RouteSegment，保证车前70米，车后10米
   if (!CreateRouteSegments(vehicle_state, segments)) {  //如果routing结果需要变道，则segments会是多个，否则是一个（直行情况）
     AERROR << "Failed to create reference line from routing";
     return false;
@@ -620,7 +621,7 @@ bool ReferenceLineProvider::CreateReferenceLine(
           AWARN << "Failed to project point: {" << vehicle_state.x() << ","
                 << vehicle_state.y() << "} to stitched reference line";
         }
-        Shrink(sl, &reference_lines->back(), &(*iter));   //收缩参考线
+        Shrink(sl, &reference_lines->back(), &(*iter));   //收缩参考线，*iter是hdmap::RouteSegments类型
         ++iter;
       }
     }
@@ -642,21 +643,21 @@ bool ReferenceLineProvider::CreateReferenceLine(
   return true;
 }
 
-bool ReferenceLineProvider::ExtendReferenceLine(const VehicleState &state,
+bool ReferenceLineProvider::ExtendReferenceLine(const VehicleState &state,  //参考https://blog.csdn.net/qq_21933647/article/details/104837892
                                                 RouteSegments *segments,
                                                 ReferenceLine *reference_line) {
   RouteSegments segment_properties;
   segment_properties.SetProperties(*segments);
-  auto prev_segment = route_segments_.begin();  //std::list<hdmap::RouteSegments> route_segments_;
-  auto prev_ref = reference_lines_.begin();
+  auto prev_segment = route_segments_.begin();  //std::list<hdmap::RouteSegments> route_segments_;  route_segments_记录的是reference_line变化前的route_segment
+  auto prev_ref = reference_lines_.begin(); //reference_lines_记录的是reference_line变化前的reference_line
   while (prev_segment != route_segments_.end()) {
-    if (prev_segment->IsConnectedSegment(*segments)) {
+    if (prev_segment->IsConnectedSegment(*segments)) {  //segments是新的，prev_segment是历史数据
       break;
     }
     ++prev_segment;
     ++prev_ref;
   }
-  if (prev_segment == route_segments_.end()) {
+  if (prev_segment == route_segments_.end()) {  //表示新的RouteSegments不在历史RouteSegments上，直接平滑
     if (!route_segments_.empty() && segments->IsOnSegment()) {
       AWARN << "Current route segment is not connected with previous route "
                "segment";
@@ -673,7 +674,7 @@ bool ReferenceLineProvider::ExtendReferenceLine(const VehicleState &state,
   }
   const double prev_segment_length = RouteSegments::Length(*prev_segment);  //历史平滑参考线总长度
   const double remain_s = prev_segment_length - sl_point.s();   //历史平滑参考线前方剩下的距离
-  const double look_forward_required_distance =     //前向查询距离
+  const double look_forward_required_distance =     //前向查询距离，70米
       PncMap::LookForwardDistance(state.linear_velocity());
   if (remain_s > look_forward_required_distance) {    //如果剩下的距离足够长，那么直接复用这条历史平滑参考线
     *segments = *prev_segment;
@@ -793,7 +794,7 @@ bool ReferenceLineProvider::IsReferenceLineSmoothValid(
     }
 
     const double diff = std::fabs(sl_new.l());
-    if (diff > FLAGS_smoothed_reference_line_max_diff) {
+    if (diff > FLAGS_smoothed_reference_line_max_diff) {  //smoothed_reference_line_max_diff, 5.0
       AERROR << "Fail to provide reference line because too large diff "
                 "between smoothed and raw reference lines. diff: "
              << diff;
@@ -806,16 +807,16 @@ bool ReferenceLineProvider::IsReferenceLineSmoothValid(
 AnchorPoint ReferenceLineProvider::GetAnchorPoint(
     const ReferenceLine &reference_line, double s) const {  //s 是点在reference line上的累加距离，从0到length()
   AnchorPoint anchor;
-  anchor.longitudinal_bound = smoother_config_.longitudinal_boundary_bound(); //2.0
+  anchor.longitudinal_bound = smoother_config_.longitudinal_boundary_bound(); //longitudinal_boundary_bound : 2.5
   auto ref_point = reference_line.GetReferencePoint(s); //返回ReferencePoint类型
   if (ref_point.lane_waypoints().empty()) {
     anchor.path_point = ref_point.ToPathPoint(s);
-    anchor.lateral_bound = smoother_config_.max_lateral_boundary_bound(); //0.5
+    anchor.lateral_bound = smoother_config_.max_lateral_boundary_bound(); //max_lateral_boundary_bound : 0.3
     return anchor;
   }
   //轨迹点坐标矫正，因为采样点坐标是在道路的中心线上，当道路较宽时，车辆不能一直在中间行驶，要靠右行驶，所以道路过宽时，需要将轨迹点向右或者向左矫正一段距离
   const double adc_width =
-      VehicleConfigHelper::GetConfig().vehicle_param().width();
+      VehicleConfigHelper::GetConfig().vehicle_param().width();   //width: 1.930
   const Vec2d left_vec =
       Vec2d::CreateUnitVec2d(ref_point.heading() + M_PI / 2.0); //指向左侧？
   auto waypoint = ref_point.lane_waypoints().front(); //返回LaneWaypoint类型，定义在path.h中
@@ -882,9 +883,9 @@ AnchorPoint ReferenceLineProvider::GetAnchorPoint(
 
   ref_point += left_vec * center_shift;
   anchor.path_point = ref_point.ToPathPoint(s);
-  anchor.lateral_bound = common::math::Clamp(   //在两个bound之间限幅？
-      effective_width, smoother_config_.min_lateral_boundary_bound(), //min_lateral_boundary_bound : 0.1
-      smoother_config_.max_lateral_boundary_bound());   //max_lateral_boundary_bound : 0.5
+  anchor.lateral_bound = common::math::Clamp(   //在两个bound之间限幅，由于两个bound相等，所以lateral_boundary = 0.3
+      effective_width, smoother_config_.min_lateral_boundary_bound(), //min_lateral_boundary_bound : 0.3
+      smoother_config_.max_lateral_boundary_bound());   //max_lateral_boundary_bound : 0.3
   return anchor;
 }
 
@@ -892,7 +893,7 @@ void ReferenceLineProvider::GetAnchorPoints(  //对路径做一个离散点采�
     const ReferenceLine &reference_line,
     std::vector<AnchorPoint> *anchor_points) const {
   CHECK_NOTNULL(anchor_points);
-  const double interval = smoother_config_.max_constraint_interval(); //5.0，采样间隔，即路径累计距离5m采样一个点
+  const double interval = smoother_config_.max_constraint_interval(); //max_constraint_interval : 0.25，采样间隔，即路径累计距离0.25m采样一个点
   int num_of_anchors =  //路径采样点数量计算
       std::max(2, static_cast<int>(reference_line.Length() / interval + 0.5));
   std::vector<double> anchor_s;
@@ -962,7 +963,7 @@ bool ReferenceLineProvider::SmoothPrefixedReferenceLine(
 
 bool ReferenceLineProvider::SmoothReferenceLine(  //原始的由RouteSegments生成的ReferenceLine不是平滑的
     const ReferenceLine &raw_reference_line, ReferenceLine *reference_line) {
-  if (!FLAGS_enable_smooth_reference_line) {
+  if (!FLAGS_enable_smooth_reference_line) {  //enable_smooth_reference_line, true
     *reference_line = raw_reference_line;
     return true;
   }
@@ -970,7 +971,7 @@ bool ReferenceLineProvider::SmoothReferenceLine(  //原始的由RouteSegments生
   std::vector<AnchorPoint> anchor_points;   //AnchorPoint定义在reference_line_smoother.h中
   GetAnchorPoints(raw_reference_line, &anchor_points);//经过路径点采样和轨迹点矫正，得到这条路径的anchorpoint集合，但还是离散形式
   smoother_->SetAnchorPoints(anchor_points);
-  if (!smoother_->Smooth(raw_reference_line, reference_line)) { //对离散轨迹点进行多项式拟合，QpSplineReferenceLineSmoother::Smooth(
+  if (!smoother_->Smooth(raw_reference_line, reference_line)) { //对离散轨迹点进行多项式拟合，new DiscretePointsReferenceLineSmoother
     AERROR << "Failed to smooth reference line with anchor points";
     return false;
   }

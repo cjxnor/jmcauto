@@ -59,6 +59,7 @@ ReferenceLine::ReferenceLine(       //应该是在referenceline_provider.cc中�
 
 ReferenceLine::ReferenceLine(const MapPath& hdmap_path)   //在ReferenceLineProvider::SmoothRouteSegment()中被调用，using MapPath = hdmap::Path;
     : map_path_(hdmap_path) {
+  //hdmap_path.path_points()是道路的中心点，在Path()构造函数中被赋值
   for (const auto& point : hdmap_path.path_points()) {//返回std::vector<MapPathPoint>，Path内的点，点位于lane/central_curve/line_segment/point
     DCHECK(!point.lane_waypoints().empty());
     const auto& lane_waypoint = point.lane_waypoints()[0];  //MapPathPoint的LaneWaypoint在MapPathPoint::GetPointsFromLane()中初始化，只添加一个LaneWaypoint

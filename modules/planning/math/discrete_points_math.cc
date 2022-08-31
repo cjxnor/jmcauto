@@ -28,7 +28,7 @@
 namespace jmc_auto {
 namespace planning {
 
-bool DiscretePointsMath::ComputePathProfile(  //在IterativeAnchoringSmoother::SetPathProfile()中被调用
+bool DiscretePointsMath::ComputePathProfile(  //在IterativeAnchoringSmoother::SetPathProfile()中被调用，在参考线平滑DiscretePointsReferenceLineSmoother::GenerateRefPointProfile()中被调用
     const std::vector<std::pair<double, double>>& xy_points,
     std::vector<double>* headings, std::vector<double>* accumulated_s,
     std::vector<double>* kappas, std::vector<double>* dkappas) {
@@ -74,7 +74,7 @@ bool DiscretePointsMath::ComputePathProfile(  //在IterativeAnchoringSmoother::S
     headings->push_back(std::atan2(dys[i], dxs[i]));  //通过x,y坐标计算heading
   }
 
-  // Get linear interpolated s for dkappa calculation
+  // Get linear interpolated s for dkappa calculation   计算accumulated_s
   double distance = 0.0;
   accumulated_s->push_back(distance);
   double fx = xy_points[0].first;

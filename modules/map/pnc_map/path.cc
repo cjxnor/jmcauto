@@ -362,11 +362,11 @@ void Path::InitPoints() {
   num_points_ = static_cast<int>(path_points_.size());  //path_points_是在构造函数中初始化的道路中心点
   CHECK_GE(num_points_, 2);
 
-  accumulated_s_.clear();
+  accumulated_s_.clear();   //std::vector<double> accumulated_s_;
   accumulated_s_.reserve(num_points_);
   segments_.clear();      //std::vector<common::math::LineSegment2d> segments_;
-  segments_.reserve(num_points_);
-  unit_directions_.clear();
+  segments_.reserve(num_points_); //更改vector的capacity，使它至少能容纳num_points个元素
+  unit_directions_.clear();   //std::vector<common::math::Vec2d> unit_directions_;
   unit_directions_.reserve(num_points_);
   double s = 0.0;
   for (int i = 0; i < num_points_; ++i) {   //计算ReferencePoint的heading
@@ -385,9 +385,9 @@ void Path::InitPoints() {
     heading.Normalize();
     unit_directions_.push_back(heading);
   }
-  length_ = s;
-  num_sample_points_ = static_cast<int>(length_ / kSampleDistance) + 1;
-  num_segments_ = num_points_ - 1;
+  length_ = s;  //总长
+  num_sample_points_ = static_cast<int>(length_ / kSampleDistance) + 1;   //int num_sample_points_ = 0;   const double kSampleDistance = 0.25;
+  num_segments_ = num_points_ - 1;    //int num_segments_ = 0;
 
   CHECK_EQ(accumulated_s_.size(), num_points_);
   CHECK_EQ(unit_directions_.size(), num_points_);
@@ -395,7 +395,7 @@ void Path::InitPoints() {
 }
 
 void Path::InitLaneSegments() {
-  if (lane_segments_.empty()) {     //std::vector<LaneSegment> lane_segments_;
+  if (lane_segments_.empty()) {     //std::vector<LaneSegment> lane_segments_;  构造函数中初始化了
     for (int i = 0; i + 1 < num_points_; ++i) {
       LaneSegment lane_segment;
       if (FindLaneSegment(path_points_[i], path_points_[i + 1],   //查询首尾两个点是否在同一个段中
@@ -563,7 +563,7 @@ const PathOverlap* Path::NextLaneOverlap(double s) const {
 }
 
 void Path::InitOverlaps() {   //对RouteSegment产生的路径上的覆盖区域，如交叉口车道，停车区域，人行横道等加入到这条路径中
-  GetAllOverlaps(std::bind(&LaneInfo::cross_lanes, _1), &lane_overlaps_);
+  GetAllOverlaps(std::bind(&LaneInfo::cross_lanes, _1), &lane_overlaps_); //函数cross_lanse()无参数，这里bind()的作用是将无参数的函数转为带一个参数的函数，还是用lane_overlaps_初始化LaneInfo后调用其cross_lanes()函数
   GetAllOverlaps(std::bind(&LaneInfo::signals, _1), &signal_overlaps_);
   GetAllOverlaps(std::bind(&LaneInfo::yield_signs, _1), &yield_sign_overlaps_);
   GetAllOverlaps(std::bind(&LaneInfo::stop_signs, _1), &stop_sign_overlaps_);

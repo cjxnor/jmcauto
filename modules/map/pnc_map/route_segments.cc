@@ -158,7 +158,7 @@ bool RouteSegments::IsConnectedSegment(const RouteSegments &other) const {  //�
   if (empty() || other.empty()) {
     return false;
   }
-  if (IsWaypointOnSegment(other.FirstWaypoint())) { //segments整个路径的起点在prev_segment段内
+  if (IsWaypointOnSegment(other.FirstWaypoint())) { //segments整个路径的起点在prev_segment段内，other指的是新RouteSegments，当前的是历史RouteSegments
     return true;
   }
   if (IsWaypointOnSegment(other.LastWaypoint())) {  //segments整个路径的终点在prev_segment段内

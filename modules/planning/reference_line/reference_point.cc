@@ -49,10 +49,10 @@ std::string ReferencePoint::DebugString() const {
                       ", kappa: ", kappa(), ", dkappa: ", dkappa(), "}");
 }
 
-void ReferencePoint::RemoveDuplicates(std::vector<ReferencePoint>* points) {
+void ReferencePoint::RemoveDuplicates(std::vector<ReferencePoint>* points) {  //在参考线平滑DiscretePointsReferenceLineSmoother::Smooth()中被调用
   CHECK_NOTNULL(points);
   int count = 0;
-  const double limit = kDuplicatedPointsEpsilon * kDuplicatedPointsEpsilon;
+  const double limit = kDuplicatedPointsEpsilon * kDuplicatedPointsEpsilon;   //const double kDuplicatedPointsEpsilon = 1e-7;
   for (size_t i = 0; i < points->size(); ++i) {
     if (count == 0 ||
         (*points)[i].DistanceSquareTo((*points)[count - 1]) > limit) {
