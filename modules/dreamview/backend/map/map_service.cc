@@ -451,16 +451,16 @@ bool MapService::ConstructParkingLaneWayPoint(
   auto* laneWayEndPoint = routing_request->add_waypoint();
   auto *pose_end = laneWayEndPoint->mutable_pose();
   if (flag_appmode == 1){
-      s = s + 12;
+      s = s + 12;   //PARKING时routing request的终点在车位中心点往前12米处
 //NEW ADD
       int left_turn = -1;
-      if(s >= lane -> total_length() && lane->lane().successor_id_size() != 0){
+      if(s >= lane -> total_length() && lane->lane().successor_id_size() != 0){   //s+12超过了lane的总长度
         LaneInfoConstPtr next_lane;
         for (int i = 0; i < lane->lane().successor_id_size(); ++i){
           auto next_i_lane_id = lane -> lane().successor_id(i);
           next_lane = HDMap()->GetLaneById(next_i_lane_id);
           if(next_lane -> lane().turn() == 1){ //直行
-            break;
+            break;    //有直行道则选直行，没有直行的选左转车道
           }
           if(next_lane -> lane().turn() == 2) left_turn = i;
         }
@@ -490,7 +490,7 @@ bool MapService::ConstructParkingLaneWayPoint(
   return true;
 }
 
-bool MapService::ConstructLaneWayPoint(
+bool MapService::ConstructLaneWayPoint(   //在simulation_world_updater.cc/506行被调用，flag_appmode = 0
     const double x, const double y, routing::LaneWaypoint *laneWayPoint, const short int flag_appmode) const {
   double s, l;
   LaneInfoConstPtr lane;

@@ -386,7 +386,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
 //callback change current status
 //  auto* previous_frame = FrameHistory::Instance()->Latest();
   if(local_view_.pad_msg->appmode() != planning::NORMAL && previous_frame != nullptr){
-    if(previous_frame->pad_rerouting()){
+    if(previous_frame->pad_rerouting()){  //pad_rerouting初始值是false
       frame_->set_pad_rerouting(true);
     }
     if(previous_frame->parking_out()){

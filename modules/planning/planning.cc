@@ -529,8 +529,8 @@ void Planning::CheckRerouting() {
      return;
    }
    AdapterManager::FillRoutingRequestHeader(Name(), rerouting->mutable_routing_request());
-   rerouting->set_need_rerouting(false);
-   parking_to_parking_status_ = true;
+   rerouting->set_need_rerouting(false);    //在frame.cc中被赋值为true
+   parking_to_parking_status_ = true;   //false为泊出阶段   true为泊入阶段
    AdapterManager::PublishRoutingRequest(rerouting->routing_request()); //DV中也有PublishRoutingRequest()
    ADEBUG << "rerouting publish";
 // rerouting_writer_->Write(rerouting->routing_request());

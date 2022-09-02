@@ -144,7 +144,7 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
 
         bool succeed = ConstructRoutingRequest(json, &routing_request);
         if (succeed) {
-          AdapterManager::FillRoutingRequestHeader(FLAGS_dreamview_module_name,
+          AdapterManager::FillRoutingRequestHeader(FLAGS_dreamview_module_name,   //dreamview_module_name, "dreamview"
                                                    &routing_request);
           AdapterManager::PublishRoutingRequest(routing_request);
         }

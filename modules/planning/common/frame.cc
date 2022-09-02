@@ -169,7 +169,7 @@ bool Frame::PadRerouting() {  //在traffic_rules/rerouting.cc中被调用，确�
 }
 
 //callback FindParking rerouting
-bool Frame::FindParkingRerouting() {
+bool Frame::FindParkingRerouting() {  //在traffic/rerouting.cc/FindParkingRerouting()中被调用
   // if (FLAGS_use_navigation_mode) {
   //   AERROR << "Rerouting not supported in navigation mode";
   //   return false;

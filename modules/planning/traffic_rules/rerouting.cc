@@ -168,7 +168,7 @@ Status Rerouting::ApplyRule(Frame* const frame,   //在哪里被调用？周期�
   frame_ = frame;
   reference_line_info_ = reference_line_info;
 //callback
-  if(frame_->find_parking_rerouting()){   //在Destination::MakeDecisions()中被赋值
+  if(frame_->find_parking_rerouting()){   //在Destination::MakeDecisions()中被赋值，表示流动泊车快接近routing request的终点了，需要重新routing 
     if(FindParkingRerouting()){
       ADEBUG << "callback_rerouting success";
 //      frame->set_rerouting_status(true);

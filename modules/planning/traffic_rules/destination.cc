@@ -44,7 +44,7 @@ Status Destination::ApplyRule(Frame* frame,
                               ReferenceLineInfo* const reference_line_info) {
   CHECK_NOTNULL(frame);
   CHECK_NOTNULL(reference_line_info);
-  if(!frame->local_view().parkingspace_id.empty() && !frame->parking_out()){
+  if(!frame->local_view().parkingspace_id.empty() && !frame->parking_out()){  //parkingspace_id在planning.cc/CheckParkingSpace()中被赋值，车位中泊出时parking_out应该为true，在on_lane_planning.cc中被赋值
     MakeParkingDecisions(frame, reference_line_info);   //固定车位泊车应该是进入这里执行，流动泊车时检测到了车位也进入这里
   }else{
     MakeDecisions(frame, reference_line_info);  //行车场景应该是进入这里执行
@@ -330,7 +330,7 @@ int Destination::MakeParkingDecisions(Frame* frame,
     is_new_target_parking_spot_id = true;
   }   //local_view()的pad_msg在planning接收到pad msg消息后会变化，不然就保持。见planning.cc/290行
   else if(target_parking_spot_num_ != previous_frame->local_view().pad_msg->header().sequence_num()
-          || target_parking_spot_id_ != previous_frame->open_space_info().target_parking_spot_id()){
+          || target_parking_spot_id_ != previous_frame->open_space_info().target_parking_spot_id()){  //target_parking_spot_id在open_space_roi_decider.cc中也会被用到
     //target_parking_spot_id_ = target_parking_spot_id;
     is_new_target_parking_spot_id = true;
     //previous_frame->set_parking_destination(false);
@@ -446,7 +446,7 @@ int Destination::MakeDecisions(Frame* frame,
         double dis = std::pow(routing_end.pose().x() - frame->local_view().localization_estimate->pose().position().x(), 2)
                      + std::pow(routing_end.pose().y() - frame->local_view().localization_estimate->pose().position().y(), 2);
        if(dis < 200){
-          frame->set_find_parking_rerouting(true);  //重新routing
+          frame->set_find_parking_rerouting(true);  //重新routing，在/traffic/routing.cc中被使用，表示流动泊车快接近routing request的终点了，需要重新routing 
           ADEBUG << "Find Parking Failed";
           return 0;
         }

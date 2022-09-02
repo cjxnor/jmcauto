@@ -191,12 +191,12 @@ void PncMap::UpdateRoutingRange(int adc_index) {//adc_index = -1
   }
 }
 
-bool PncMap::UpdateVehicleState(const VehicleState &vehicle_state) {
+bool PncMap::UpdateVehicleState(const VehicleState &vehicle_state) {  //每周期都会被调用
   if (!ValidateRouting(routing_)) {
     AERROR << "The routing is invalid when updatting vehicle state";
     return false;
   }
-  if (!adc_state_.has_x() ||  //应该是adc_state_没赋值前进入
+  if (!adc_state_.has_x() ||  //应该是adc_state_没赋值前进入，adc_state_保存的是上一帧的车辆状态？
       common::util::DistanceXY(adc_state_, vehicle_state) > //勾股定理求距离
           FLAGS_replan_lateral_distance_threshold +   //replan_lateral_distance_threshold = 0.5
               FLAGS_replan_longitudinal_distance_threshold) { //replan_longitudinal_distance_threshold = 2.0
@@ -206,7 +206,7 @@ bool PncMap::UpdateVehicleState(const VehicleState &vehicle_state) {
     stop_for_destination_ = false;
   }
 
-  adc_state_ = vehicle_state;
+  adc_state_ = vehicle_state;                   //LaneWaypoint adc_waypoint_;
   if (!GetNearestPointFromRouting(vehicle_state, &adc_waypoint_)) {//根据车辆当前位置，在可行驶车道中找出一条车道，使得车辆到该车道距离最近，并给出车道上距离车辆最近的点
     AERROR << "Failed to get waypoint from routing with point: "
            << "(" << vehicle_state.x() << ", " << vehicle_state.y() << ", "
