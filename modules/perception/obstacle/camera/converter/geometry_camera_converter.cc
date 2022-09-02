@@ -80,7 +80,7 @@ bool GeometryCameraConverter::Convert(
 
     obj->distance = distance;
     obj->center.x() = (world_distance_x_left + world_distance_x_right)/2;
-    obj->center.y() = world_distance_y + 2.8;
+    obj->center.y() = world_distance_y + 2.7;
     obj->center.z() = 0;
     obj->width = world_distance_x_right - world_distance_x_left;
     ADEBUG<<"obj_width:"<<obj->width;
@@ -191,8 +191,8 @@ bool GeometryCameraConverter::ConvertSingle(
   world_distance_y = camera_height/tan(beta_angle);
   
   if(type ==  ObjectType::PEDESTRIAN || type ==  ObjectType::UNKNOWN || type ==  ObjectType::CAR){
-    if(upper_left.y() < 490){
-    world_distance_y = world_distance_y - 0.035*(490-upper_left.y());
+    if(upper_left.y() < 465){
+    world_distance_y = world_distance_y - 0.028*(465-upper_left.y());
     }
   }
   if(type ==  ObjectType::BUS || type ==  ObjectType::TRUCK){
