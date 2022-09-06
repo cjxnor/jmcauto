@@ -76,7 +76,7 @@ LaneWaypoint LeftNeighborWaypoint(const LaneWaypoint& waypoint);
  */
 LaneWaypoint RightNeighborWaypoint(const LaneWaypoint& waypoint);
 
-struct LaneSegment {
+struct LaneSegment {    //LaneSegment有起止信息，而没有点的信息，MapPathPoint代表点的信息，所以Path是综合点的信息和起止信息？
   LaneSegment() = default;
   LaneSegment(LaneInfoConstPtr lane, const double start_s, const double end_s)
       : lane(CHECK_NOTNULL(lane)), start_s(start_s), end_s(end_s) {}
@@ -105,7 +105,7 @@ struct PathOverlap {
   std::string DebugString() const;
 };
 
-class MapPathPoint : public common::math::Vec2d {
+class MapPathPoint : public common::math::Vec2d {   //MapPathPoint代表点的信息，而没有起止信息，LaneSegment有起止信息，所以Path是综合点的信息和起止信息？
  public:
   MapPathPoint() = default;
   MapPathPoint(const common::math::Vec2d& point, double heading)

@@ -215,8 +215,8 @@ void ReferenceLineProvider::GenerateThread() {  //新线程
       AERROR << "Routing is not ready.";
       continue;
     }
-    std::list<ReferenceLine> reference_lines;
-    std::list<hdmap::RouteSegments> segments;
+    std::list<ReferenceLine> reference_lines;   //有点的信息，没有起止信息
+    std::list<hdmap::RouteSegments> segments;   //有起止信息，没有点的信息
     if (!CreateReferenceLine(&reference_lines, &segments)) {
       is_reference_line_updated_ = false;
       AERROR << "Fail to get reference line";
@@ -551,7 +551,7 @@ bool ReferenceLineProvider::GetNearestWayPointFromNavigationPath(
 
 bool ReferenceLineProvider::CreateRouteSegments(
     const common::VehicleState &vehicle_state,
-    std::list<hdmap::RouteSegments> *segments) {
+    std::list<hdmap::RouteSegments> *segments) {  //RouteSegments对应routing::passage
   {
     std::lock_guard<std::mutex> lock(pnc_map_mutex_);
     //RouteSegments继承自vector<LaneSegment>，获取车辆当前位置周边的RouteSegment，如果routing结果需要变道，则segments会是多个，否则是一个（直行情况），
@@ -569,8 +569,8 @@ bool ReferenceLineProvider::CreateRouteSegments(
 }
 
 bool ReferenceLineProvider::CreateReferenceLine(
-    std::list<ReferenceLine> *reference_lines,
-    std::list<hdmap::RouteSegments> *segments) {  //RouteSegments 继承自 vector<LaneSegment>
+    std::list<ReferenceLine> *reference_lines,  //ReferenceLine只包含一些点的信息，没有起止信息
+    std::list<hdmap::RouteSegments> *segments) {  //RouteSegments 继承自 vector<LaneSegment>，RouteSegments有起止信息，但是没有点的信息
   CHECK_NOTNULL(reference_lines);
   CHECK_NOTNULL(segments);
 

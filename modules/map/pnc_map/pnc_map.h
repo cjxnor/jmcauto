@@ -169,7 +169,7 @@ class PncMap {
 
  private:
   routing::RoutingResponse routing_;
-  struct RouteIndex {
+  struct RouteIndex {   //这是LaneSegment的对应的序号
     LaneSegment segment;    //定义在modules/map/pnc_map/path.h中
     std::array<int, 3> index;   //{road_index, passage_index, segment_index}
   };
@@ -183,8 +183,8 @@ class PncMap {
   /**
    * The routing request waypoints
    */
-  struct WaypointIndex {
-    LaneWaypoint waypoint;
+  struct WaypointIndex {  //这是LaneWaypoint对应的序号？
+    LaneWaypoint waypoint;  //LaneWaypoint定义在path.h中
     int index;
     WaypointIndex(const LaneWaypoint &waypoint, int index)
         : waypoint(waypoint), index(index) {}
@@ -193,7 +193,7 @@ class PncMap {
   // return the segment of an index
   int NextWaypointIndex(int index) const;
 
-  std::vector<WaypointIndex> routing_waypoint_index_;   //存储RequestResponse的每个Waypoint信息{waypoint, waypoint在route_indices_中的索引}
+  std::vector<WaypointIndex> routing_waypoint_index_;   //存储RequestRequest的每个Waypoint信息{waypoint, waypoint在route_indices_中的索引}
   /**
    * The next routing request waypoint index in routing_waypoint_index_
    */
