@@ -290,9 +290,9 @@ Path::Path(std::vector<MapPathPoint>&& path_points)
   Init();
 }
 
-Path::Path(const std::vector<LaneSegment>& segments)
+Path::Path(const std::vector<LaneSegment>& segments)  //在reference_line_provider.cc/916行被调用
     : lane_segments_(segments) {
-  for (const auto& segment : lane_segments_) {  //std::vector<LaneSegment> lane_segments_;
+  for (const auto& segment : lane_segments_) {  //std::vector<LaneSegment> lane_segments_;  lane_segments_有起止信息，但没有点的信息，所以要获取点的信息
     const auto points = MapPathPoint::GetPointsFromLane(  //从LaneSegment中取出车道中心线的点，返回std::vector<MapPathPoint>类型
         segment.lane, segment.start_s, segment.end_s);
     path_points_.insert(path_points_.end(), points.begin(), points.end());//std::vector<MapPathPoint> path_points_

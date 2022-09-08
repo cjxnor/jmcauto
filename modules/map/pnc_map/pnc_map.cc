@@ -400,7 +400,7 @@ bool PncMap::PassageToSegments(routing::Passage passage,
                                RouteSegments *segments) const {
   CHECK_NOTNULL(segments);
   segments->clear();
-  for (const auto &lane : passage.segment()) {
+  for (const auto &lane : passage.segment()) {  //返回routing::LaneSegment类型
     auto lane_ptr = hdmap_->GetLaneById(hdmap::MakeMapId(lane.id()));
     if (!lane_ptr) {
       AERROR << "Failed to find lane : " << lane.id();
@@ -411,7 +411,7 @@ bool PncMap::PassageToSegments(routing::Passage passage,
   }
   return !segments->empty();
 }
-
+//返回的是road中passage的索引
 std::vector<int> PncMap::GetNeighborPassages(const routing::RoadSegment &road,  //查询车辆当前位置下，附近的passage
                                              int start_passage) const {
   CHECK_GE(start_passage, 0);
@@ -426,10 +426,11 @@ std::vector<int> PncMap::GetNeighborPassages(const routing::RoadSegment &road,  
     return result;
   }
   RouteSegments source_segments;
-  if (!PassageToSegments(source_passage, &source_segments)) {
+  if (!PassageToSegments(source_passage, &source_segments)) {   //将routing::Passage类型转为hdmap::RouteSegments类型
     AERROR << "failed to convert passage to segments";
     return result;
   }
+  //next_routing_waypoint_index_，即下一个waypoint在routing_waypoint_index_中的索引，routing_waypoint_index_存储RequestRequest的每个Waypoint信息{waypoint, waypoint在route_indices_中的索引}
   if (next_routing_waypoint_index_ < routing_waypoint_index_.size() &&    //下一个必经waypoint在当前passage中
       source_segments.IsWaypointOnSegment(
           routing_waypoint_index_[next_routing_waypoint_index_].waypoint)) {
@@ -502,14 +503,14 @@ bool PncMap::GetRouteSegments(const VehicleState &vehicle_state,  //在reference
   // raw filter to find all neighboring passages
   auto drive_passages = GetNeighborPassages(road, passage_index);//查询车辆相邻可驶入的passage，返回std::vector<int>类型
   for (const int index : drive_passages) {  //返回的drive_passages包括当前passage
-    const auto &passage = road.passage(index);  //获取该road的其他passage
+    const auto &passage = road.passage(index);  //获取该road的对应的passage
     RouteSegments segments;   //定义在route_segments.h中，class RouteSegments : public std::vector<LaneSegment>
-    if (!PassageToSegments(passage, &segments)) { //把passage中Lane的lane id, start_s, end_s保存到segments中
+    if (!PassageToSegments(passage, &segments)) { //将routing::Passage类型转为hdmap::RouteSegments类型
       ADEBUG << "Failed to convert passage to lane segments.";
       continue;
     }
     PointENU nearest_point =
-        MakePointENU(adc_state_.x(), adc_state_.y(), adc_state_.z());
+        MakePointENU(adc_state_.x(), adc_state_.y(), adc_state_.z());   //adc_state_即车辆的位置
     if (index == passage_index) {
       nearest_point = adc_waypoint_.lane->GetSmoothPoint(adc_waypoint_.s);
     }
@@ -530,7 +531,7 @@ bool PncMap::GetRouteSegments(const VehicleState &vehicle_state,  //在reference
     route_segments->emplace_back();
     const auto last_waypoint = segments.LastWaypoint(); //返回segments的最后一个LaneSegment的LaneWaypoint
     if (!ExtendSegments(segments, sl.s() - backward_length, //sl.s()是投影点在passage段起点的累计距离，非整个Road的累计距离
-                        sl.s() + forward_length, &route_segments->back())) {  //获取向后延伸+向前延伸的涉及到的lane, start_s, end_s
+                        sl.s() + forward_length, &route_segments->back())) {  //向前、向后获取足够的LaneSegment，满足backward_length和forward_length要求
       AERROR << "Failed to extend segments with s=" << sl.s()
              << ", backward: " << backward_length
              << ", forward: " << forward_length;
@@ -686,7 +687,7 @@ bool PncMap::ExtendSegments(const RouteSegments &segments, double start_s,  //se
   }
   const double kRouteEpsilon = 1e-3;
   // Extend the trajectory towards the start of the trajectory.
-  if (start_s < 0) {
+  if (start_s < 0) {  //说明需要搜寻前继车道
     const auto &first_segment = *segments.begin();
     auto lane = first_segment.lane;
     double s = first_segment.start_s;
@@ -715,9 +716,9 @@ bool PncMap::ExtendSegments(const RouteSegments &segments, double start_s,  //se
   for (const auto &lane_segment : segments) {
     //有前置车道时，adjusted_start_s取当前车道lane_segment的star_s，没有时，adjusted_start_s根据lane_segment的长度递增
     const double adjusted_start_s = std::max(
-        start_s - router_s + lane_segment.start_s, lane_segment.start_s);
+        start_s - router_s + lane_segment.start_s, lane_segment.start_s);   //确定起点
     const double adjusted_end_s =
-        std::min(end_s - router_s + lane_segment.start_s, lane_segment.end_s);
+        std::min(end_s - router_s + lane_segment.start_s, lane_segment.end_s);  //确定终点，不够长的话就要用到后置Lane
     if (adjusted_start_s < adjusted_end_s) {
       if (!truncated_segments->empty() &&
           truncated_segments->back().lane->id().id() ==
@@ -736,7 +737,7 @@ bool PncMap::ExtendSegments(const RouteSegments &segments, double start_s,  //se
   // Extend the trajectory towards the end of the trajectory. 进入这里说明当前车道不够长？
   if (router_s < end_s && !truncated_segments->empty()) {
     auto &back = truncated_segments->back();
-    if (back.lane->total_length() > back.end_s) { //代表什么意思？
+    if (back.lane->total_length() > back.end_s) { //代表什么意思？说明当前车道还没截取完，还有剩余？
       double origin_end_s = back.end_s;
       back.end_s =
           std::min(back.end_s + end_s - router_s, back.lane->total_length());
