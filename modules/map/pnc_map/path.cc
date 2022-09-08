@@ -395,7 +395,7 @@ void Path::InitPoints() {
 }
 
 void Path::InitLaneSegments() {
-  if (lane_segments_.empty()) {     //std::vector<LaneSegment> lane_segments_;  构造函数中初始化了
+  if (lane_segments_.empty()) {     //std::vector<LaneSegment> lane_segments_;  Path构造函数中初始化了
     for (int i = 0; i + 1 < num_points_; ++i) {
       LaneSegment lane_segment;
       if (FindLaneSegment(path_points_[i], path_points_[i + 1],   //查询首尾两个点是否在同一个段中
