@@ -147,10 +147,10 @@ bool HybridAStar::ValidityCheck(std::shared_ptr<Node3d> node) {
       for (const common::math::LineSegment2d& linesegment :
            obstacle_linesegments) {
         if (bounding_box.HasOverlap(linesegment)) {
-          ADEBUG << "collision start at x: " << linesegment.start().x();
-          ADEBUG << "collision start at y: " << linesegment.start().y();
-          ADEBUG << "collision end at x: " << linesegment.end().x();
-          ADEBUG << "collision end at y: " << linesegment.end().y();
+          //ADEBUG << "collision start at x: " << linesegment.start().x();
+          //ADEBUG << "collision start at y: " << linesegment.start().y();
+          //ADEBUG << "collision end at x: " << linesegment.end().x();
+          //ADEBUG << "collision end at y: " << linesegment.end().y();
           return false;
         }
       }
@@ -312,7 +312,6 @@ bool HybridAStar::GetResult(HybridAStartResult* result) {
 
   //cjx New add 移动end node后补全轨迹
   if(need_change_end_node_){
-    ADEBUG << "change end node trajectory stitching..";
     double last_x = hybrid_a_x.back();
     double last_y = hybrid_a_y.back();
     Vec2d last_point(last_x, last_y);
@@ -320,20 +319,30 @@ bool HybridAStar::GetResult(HybridAStartResult* result) {
     double last_point_dis = last_point.DistanceTo(last_last_point);
     double last_phi = hybrid_a_phi.back();
     double traveled_distance = step_size_;
+    ADEBUG << "change end node trajectory stitching.. last x:" << last_x << " last y:" << last_y << " last phi:" << last_phi;
     
+    size_t points_count = 0;
     double remain_distance = FLAGS_vertical_type_change_end_node_distance;
     if((traveled_distance > last_point_dis) && (last_point_dis > 1e-4)){
-      remain_distance = FLAGS_vertical_type_change_end_node_distance - last_point_dis;
       double last_point_append_dis = traveled_distance - last_point_dis;
+      remain_distance = FLAGS_vertical_type_change_end_node_distance - last_point_append_dis;
       
       const double next_x = last_x - last_point_append_dis * std::cos(last_phi);
       const double next_y = last_y - last_point_append_dis * std::sin(last_phi);
+
+      //pop back
+      hybrid_a_x.pop_back();
+      hybrid_a_y.pop_back();
+      hybrid_a_phi.pop_back();
+
       hybrid_a_x.push_back(next_x);
       hybrid_a_y.push_back(next_y);
       hybrid_a_phi.push_back(last_phi);
 
       last_x = next_x;
       last_y = next_y;
+
+      ++points_count;
     }
 
     size_t traj_nums = remain_distance / traveled_distance;
@@ -346,6 +355,8 @@ bool HybridAStar::GetResult(HybridAStartResult* result) {
 
       last_x = next_x;
       last_y = next_y;
+
+      ++points_count;
     }
     remain_distance -= traveled_distance * traj_nums;
 
@@ -353,8 +364,10 @@ bool HybridAStar::GetResult(HybridAStartResult* result) {
       hybrid_a_x.push_back(last_x - remain_distance * std::cos(last_phi));
       hybrid_a_y.push_back(last_y - remain_distance * std::sin(last_phi));
       hybrid_a_phi.push_back(last_phi);
+
+      ++points_count;
     }
-    ADEBUG << std::setprecision(9) << "change end node last point x= " << hybrid_a_x.back() << " y= " << hybrid_a_y.back() << " phi= " << hybrid_a_phi.back();
+    ADEBUG << std::setprecision(9) << "change end node end x= " << hybrid_a_x.back() << " y= " << hybrid_a_y.back() << " phi= " << hybrid_a_phi.back() << " add " << points_count << " points.";
   }
 
   (*result).x = hybrid_a_x;

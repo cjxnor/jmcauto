@@ -57,10 +57,19 @@ FILE* OpenSpaceTrajectoryOptimizer::PrintCsvLogs(FILE *file, std::string name, c
     time_t raw_time;
     char name_buffer[80];
     std::time(&raw_time);
-    std::string name_temp = absl::StrCat("planning_csv/planning_log_%F_%H%M%S_", name, ".csv");
+    std::string name_temp = absl::StrCat("data/csv/planning_csv/planning_log_%F_%H%M%S_", name, ".csv");
     strftime(name_buffer, 80, name_temp.c_str(), localtime(&raw_time));
-    file = fopen(name_buffer, "w");
 
+    //判断目录是否存在，若否则创建
+    boost::filesystem::path path_file("data/csv/planning_csv/");
+    if(!boost::filesystem::exists(path_file)){
+      ADEBUG << "data/csv/planning_csv/ does not exists.";
+      if(!boost::filesystem::create_directory(path_file)){
+        ADEBUG << "failed to create path : data/csv/planning_csv/";
+      }
+    }
+
+    file = fopen(name_buffer, "w");
     if(file == nullptr){
       AERROR << "Fail to open trajectory log file. " << name_buffer;
       FLAGS_enable_csv_debug = false;
@@ -71,10 +80,13 @@ FILE* OpenSpaceTrajectoryOptimizer::PrintCsvLogs(FILE *file, std::string name, c
           "x, "
           "y, "
           "phi, "
+          "d_phi, "
           "v, "
           "a, "
           "steer, "
           "accumulated_s, "
+          "d_s, "
+          "kappa, "
           "\r\n");
       fflush(file);    
     }  
@@ -86,9 +98,9 @@ FILE* OpenSpaceTrajectoryOptimizer::PrintCsvLogs(FILE *file, std::string name, c
   
   double current_time = jmc_auto::common::time::Clock::NowInSeconds();
   fprintf(file,
-          "%.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, \r\n", 
+          "%.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, %.6f, \r\n", 
           current_time, 
-          debug->x(), debug->y(), debug->phi(), debug->v(), debug->a(), debug->steer(), debug->accumulated_s());
+          debug->x(), debug->y(), debug->phi(), debug->d_phi(), debug->v(), debug->a(), debug->steer(), debug->accumulated_s(), debug->d_s(), debug->kappa());
   fflush(file);
   return file;
 }
@@ -266,34 +278,50 @@ Status OpenSpaceTrajectoryOptimizer::Plan(  //在open_space_trajectory_provider.
                     time_result_d, XYbounds, obstacles_vertices_vec);
      }
 
-     //分段打印平滑后csv数据
-     FILE* file = nullptr;
-     std::string file_name = absl::StrCat("smoothed_", current_indix);
-     size_t traj_size = std::min(state_result_d.cols(), control_result_d.cols());
-     ADEBUG << "csv smoothed d, size : " << state_result_d.cols() << " " << control_result_d.cols(); 
-     double traj_relative_s = 0.0;
-     planning::SimpleTrajectoryDebug debug;
-     Vec2d last_traj_point(state_result_d(0, 0), state_result_d(1, 0));
-     for(size_t j = 0; j < traj_size; ++j){
-       //debug.Clear();
-       debug.set_x(state_result_d(0, j));
-       debug.set_y(state_result_d(1, j));
-       debug.set_phi(state_result_d(2, j));
-       debug.set_v(state_result_d(3, j));
-       debug.set_a(control_result_d(1, j));
-       Vec2d cur_traj_point(state_result_d(0, j), state_result_d(1, j));
-       double dis = cur_traj_point.DistanceTo(last_traj_point);
+     if(FLAGS_enable_csv_debug){
+       //分段打印平滑后csv数据
+       FILE* file = nullptr;
+       std::string file_name = absl::StrCat("smoothed_", current_indix);
+       size_t traj_size = std::min(state_result_d.cols(), control_result_d.cols());
+       ADEBUG << "csv smoothed d, size : " << state_result_d.cols() << " " << control_result_d.cols(); 
+       double traj_relative_s = 0.0;
+       planning::SimpleTrajectoryDebug debug;
+       Vec2d last_traj_point(state_result_d(0, 0), state_result_d(1, 0));
+       double last_phi = state_result_d(2, 0);
+       for(size_t j = 0; j < traj_size; ++j){
+         //debug.Clear();
+         debug.set_x(state_result_d(0, j));
+         debug.set_y(state_result_d(1, j));
+         debug.set_phi(state_result_d(2, j));
+         debug.set_v(state_result_d(3, j));
+         debug.set_a(control_result_d(1, j));
+         Vec2d cur_traj_point(state_result_d(0, j), state_result_d(1, j));
+         double dis = cur_traj_point.DistanceTo(last_traj_point);
           
-       traj_relative_s += dis;
-       debug.set_steer(control_result_d(0, j));
-       debug.set_accumulated_s(traj_relative_s);
-       file = PrintCsvLogs(file, file_name, &debug);
+         traj_relative_s += dis;
+         debug.set_steer(control_result_d(0, j));
+         debug.set_accumulated_s(traj_relative_s);
 
-       last_traj_point = cur_traj_point;
-     } 
-     file = CloseCsvLogs(file);
-     if(1 == current_indix){
-       ADEBUG << "smoothed second path length : " << traj_relative_s;
+         if(0 == j){
+           debug.set_d_phi(0.0);
+           debug.set_d_s(0.0);
+           debug.set_kappa(0.0);
+         }else{
+           double d_phi = state_result_d(2, j) - last_phi;
+           debug.set_d_phi(d_phi);
+           debug.set_d_s(dis);
+           debug.set_kappa(d_phi / dis);
+           last_phi = state_result_d(2, j);
+         }
+
+         file = PrintCsvLogs(file, file_name, &debug);
+
+         last_traj_point = cur_traj_point;
+       } 
+       file = CloseCsvLogs(file);
+       /*if(1 == current_indix){
+         ADEBUG << "smoothed second path length : " << traj_relative_s;
+       }*/
      }
 
      // rescale the states to the world frame
@@ -335,7 +363,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(  //在open_space_trajectory_provider.
   HybridAStartResult result;
 
   //cjx New add
-  if(!is_destination_replan_ && vertical_parking_type()){
+  if(!is_destination_replan_ && need_change_end_node()){
     warm_start_->SetNeedChangeEndNode(true);
   }else{
     warm_start_->SetNeedChangeEndNode(false);
@@ -376,34 +404,52 @@ Status OpenSpaceTrajectoryOptimizer::Plan(  //在open_space_trajectory_provider.
       return Status(ErrorCode::PLANNING_ERROR, "Hybrid Astar partition failed");
     }
 
-    //分段打印平滑前csv数据
-    ADEBUG << "csv raw size: " << result.x.size() << " " << result.y.size() << " " <<result.phi.size() << " " << result.v.size() << " " << result.a.size() << " " << result.steer.size() << " " << result.accumulated_s.size(); 
-    for(size_t j = 0; j < partition_trajectories_.size(); ++j){
-      auto part_result = partition_trajectories_.at(j);
-      size_t traj_size = part_result.x.size();
-      Vec2d last_traj_point(part_result.x[0], part_result.y[0]);
-      planning::SimpleTrajectoryDebug debug;
-      double traj_relative_s = 0.0;
+    if(FLAGS_enable_csv_debug){
+      //分段打印平滑前csv数据
+      ADEBUG << "csv raw size: " << result.x.size() << " " << result.y.size() << " " <<result.phi.size() << " " << result.v.size() << " " << result.a.size() << " " << result.steer.size() << " " << result.accumulated_s.size(); 
+      for(size_t j = 0; j < partition_trajectories_.size(); ++j){
+        auto part_result = partition_trajectories_.at(j);
+        size_t traj_size = part_result.x.size();
+        Vec2d last_traj_point(part_result.x[0], part_result.y[0]);
+        planning::SimpleTrajectoryDebug debug;
+        double traj_relative_s = 0.0;
 
-      std::string file_name = absl::StrCat("raw_", j);
-      FILE* file = nullptr;
-      
-      for(size_t i = 0; i < traj_size; ++i){
-        debug.set_x(part_result.x[i]);
-        debug.set_y(part_result.y[i]);
-        debug.set_phi(part_result.phi[i]);
-        debug.set_v(part_result.v[i]);
-        debug.set_a(part_result.a[i]);
-        Vec2d cur_traj_point(part_result.x[i], part_result.y[i]);
-        double dis = cur_traj_point.DistanceTo(last_traj_point);
-        traj_relative_s += dis;
-        debug.set_steer(part_result.steer[i]);
-        debug.set_accumulated_s(traj_relative_s);
-        file = PrintCsvLogs(file, file_name, &debug);
+        std::string file_name = absl::StrCat("raw_", j);
+        FILE* file = nullptr;
+        double last_phi = part_result.phi[0];
 
-        last_traj_point = cur_traj_point;
+        for(size_t i = 0; i < traj_size; ++i){
+          debug.set_x(part_result.x[i]);
+          debug.set_y(part_result.y[i]);
+          debug.set_phi(part_result.phi[i]);
+          debug.set_v(part_result.v[i]);
+          debug.set_a(part_result.a[i]);
+          Vec2d cur_traj_point(part_result.x[i], part_result.y[i]);
+          double dis = cur_traj_point.DistanceTo(last_traj_point);
+          traj_relative_s += dis;
+          debug.set_steer(part_result.steer[i]);
+          debug.set_accumulated_s(traj_relative_s);
+
+          if(0 == i){
+            debug.set_d_phi(0.0);
+            debug.set_d_s(0.0);
+            debug.set_kappa(0.0);
+          }else{
+            double d_phi = part_result.phi[i] - last_phi;
+            debug.set_d_phi(d_phi);
+            debug.set_d_s(dis);
+            debug.set_kappa(d_phi / dis);
+            last_phi = part_result.phi[i];
+          }
+
+          file = PrintCsvLogs(file, file_name, &debug);
+
+          last_traj_point = cur_traj_point;
+        }
+        file = CloseCsvLogs(file);
       }
-      file = CloseCsvLogs(file);
+    }else{
+      ADEBUG << "csv print is disabled..";
     }
 
     size_t size = partition_trajectories_.size();   //std::vector<HybridAStartResult> partition_trajectories_;
@@ -551,33 +597,49 @@ Status OpenSpaceTrajectoryOptimizer::Plan(  //在open_space_trajectory_provider.
              << xWS_vec[i].cols() << "; post-smoothing size is "
              << state_result_ds_vec[i].cols();
     
-      //分段打印平滑后csv数据
-      FILE* file = nullptr;
-      std::string file_name = absl::StrCat("smoothed_", i);
-      size_t traj_size = std::min(state_result_ds_vec[i].cols(), control_result_ds_vec[i].cols());
-      ADEBUG << "csv smoothed ds, i = " << i << " size : " << state_result_ds_vec[i].cols() << " " << control_result_ds_vec[i].cols(); 
-      double traj_relative_s = 0.0;
-      planning::SimpleTrajectoryDebug debug;
-      Vec2d last_traj_point(state_result_ds_vec[i](0, 0), state_result_ds_vec[i](1, 0));
-      for(size_t j = 0; j < traj_size; ++j){
-        //debug.Clear();
-        debug.set_x(state_result_ds_vec[i](0, j));
-        debug.set_y(state_result_ds_vec[i](1, j));
-        debug.set_phi(state_result_ds_vec[i](2, j));
-        debug.set_v(state_result_ds_vec[i](3, j));
-        debug.set_a(control_result_ds_vec[i](1, j));
-        Vec2d cur_traj_point(state_result_ds_vec[i](0, j), state_result_ds_vec[i](1, j));
-        double dis = cur_traj_point.DistanceTo(last_traj_point);
+      if(FLAGS_enable_csv_debug){
+        //分段打印平滑后csv数据
+        FILE* file = nullptr;
+        std::string file_name = absl::StrCat("smoothed_", i);
+        size_t traj_size = std::min(state_result_ds_vec[i].cols(), control_result_ds_vec[i].cols());
+        ADEBUG << "csv smoothed ds, i = " << i << " size : " << state_result_ds_vec[i].cols() << " " << control_result_ds_vec[i].cols(); 
+        double traj_relative_s = 0.0;
+        planning::SimpleTrajectoryDebug debug;
+        Vec2d last_traj_point(state_result_ds_vec[i](0, 0), state_result_ds_vec[i](1, 0));
+        double last_phi = state_result_ds_vec[i](2, 0);
+        for(size_t j = 0; j < traj_size; ++j){
+          //debug.Clear();
+          debug.set_x(state_result_ds_vec[i](0, j));
+          debug.set_y(state_result_ds_vec[i](1, j));
+          debug.set_phi(state_result_ds_vec[i](2, j));
+          debug.set_v(state_result_ds_vec[i](3, j));
+          debug.set_a(control_result_ds_vec[i](1, j));
+          Vec2d cur_traj_point(state_result_ds_vec[i](0, j), state_result_ds_vec[i](1, j));
+          double dis = cur_traj_point.DistanceTo(last_traj_point);
   
-        traj_relative_s += dis;
-        debug.set_steer(control_result_ds_vec[i](0, j));
-        debug.set_accumulated_s(traj_relative_s);
-        file = PrintCsvLogs(file, file_name, &debug);
+          traj_relative_s += dis;
+          debug.set_steer(control_result_ds_vec[i](0, j));
+          debug.set_accumulated_s(traj_relative_s);
+          
+          if(0 == j){
+            debug.set_d_phi(0.0);
+            debug.set_d_s(0.0);
+            debug.set_kappa(0.0);
+          }else{
+            double d_phi = state_result_ds_vec[i](2, j) - last_phi;
+            debug.set_d_phi(d_phi);
+            debug.set_d_s(dis);
+            debug.set_kappa(d_phi / dis);
+            last_phi = state_result_ds_vec[i](2, j);
+          }
 
-        last_traj_point = cur_traj_point;
-      } 
-      file = CloseCsvLogs(file);
-    
+          file = PrintCsvLogs(file, file_name, &debug);
+
+          last_traj_point = cur_traj_point;
+        } 
+        file = CloseCsvLogs(file);
+      }
+
     }
     // Retrive the trajectory in one piece  将分段轨迹简单的组合成一个轨迹，没有做其他处理
     CombineTrajectories(xWS_vec, uWS_vec, state_result_ds_vec,

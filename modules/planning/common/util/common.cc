@@ -55,16 +55,18 @@ int BuildStopDecision(const std::string& stop_wall_id, const double stop_line_s,
   }
 
   // build stop decision
-  const double stop_s = stop_line_s - stop_distance;  //destination.cc/stop_distance是0.0
-  const auto& stop_point = reference_line.GetReferencePoint(stop_s);
-  const double stop_heading =
-      reference_line.GetReferencePoint(stop_s).heading();
+  auto stop_point = reference_line.GetReferencePoint(
+       stop_wall->PerceptionSLBoundary().start_s() - stop_distance);    //destination.cc/stop_distance是0.0
+  //const double stop_s = stop_line_s - stop_distance;
+  //const auto& stop_point = reference_line.GetReferencePoint(stop_s);
+  //const double stop_heading =
+  //    reference_line.GetReferencePoint(stop_s).heading();
 
   ObjectDecisionType stop;  //定义在planning/proto/decision.proto中
   auto* stop_decision = stop.mutable_stop();  //返回ObjectStop类型，定义在planning/proto/decision.proto中
   stop_decision->set_reason_code(stop_reason_code); //StopReasonCode::STOP_REASON_DESTINATION
   stop_decision->set_distance_s(-stop_distance);  //0.0   s和stop_point对STOP有什么影响？
-  stop_decision->set_stop_heading(stop_heading);
+  stop_decision->set_stop_heading(stop_point.heading());
   stop_decision->mutable_stop_point()->set_x(stop_point.x());
   stop_decision->mutable_stop_point()->set_y(stop_point.y());
   stop_decision->mutable_stop_point()->set_z(0.0);

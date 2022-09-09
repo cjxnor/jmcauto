@@ -287,12 +287,15 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
       //cv::putText(result_vis,GetObjectName(objects[i]->type),cvPoint(x_min,y_min),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
       //cv::putText(result_vis,std::to_string(objects[i]-> id),cvPoint(x_min,y_min),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
       cv::putText(result_vis,"y:"+std::to_string(converter_->get_real_distance_y(i)),cvPoint(x_min,y_min),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
-      //cv::putText(result_vis,"x:"+std::to_string(converter_->get_real_distance_x(i)),cvPoint(x_min,y_max),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
+      cv::putText(result_vis,"y_min:"+std::to_string(y_min),cvPoint(x_max,y_max),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
     }
-  /*  if (result_vis.data != NULL){
+    /*if (result_vis.data != NULL){
       //show the image
 	    ADEBUG << "start_image_show!";
-      cv::imshow("camera_obstacle_detector", result_vis);
+      cv::Size dsize=cv::Size(960,540);
+      cv::Mat shrink;
+      cv::resize(result_vis,shrink,dsize,0,0,cv::INTER_AREA);
+      cv::imshow("camera_obstacle_detector", shrink);
       // imshow之后必须有waitKey函数，否则显示窗内将一闪而过，不会驻留屏幕
       cv::waitKey(1);
     }*/

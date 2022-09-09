@@ -319,7 +319,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
   if (util::IsDifferentRouting(last_routing_, *local_view_.routing)) {
 //    ADEBUG << "last_routing_:" << last_routing_.ShortDebugString();
     last_routing_ = *local_view_.routing;
-    ADEBUG << "routing is different, now routing : " << last_routing_.ShortDebugString();
+    ADEBUG << "routing is differrent, receive routing :" << last_routing_.DebugString();
     History::Instance()->Clear();
     PlanningContext::Instance()->mutable_planning_status()->Clear();
     reference_line_provider_->UpdateRoutingResponse(*local_view_.routing);  //让ReferenceLineProvider::GenerateThread()跑起来，routing在planning.cc/277行被赋值

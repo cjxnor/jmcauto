@@ -75,6 +75,10 @@ private:
  bool SubscribeEvents(const EventMeta &event_meta,
                       std::vector<Event> *event) const;
 
+std::vector<std::pair<std::string, jmc_auto::perception::ValidMapSlot>> Delete_vector_pair_id(std::vector<std::pair<std::string, jmc_auto::perception::ValidMapSlot>> vector_pair,std::string delete_id);
+bool Judge_vector_pair_id(std::vector<std::pair<std::string, jmc_auto::perception::ValidMapSlot>> vector_pair,std::string find_id);
+
+
  ros::Timer timer_;
  const jmc_auto::hdmap::HDMap *hdmap_ = nullptr; 
  jmc_auto::canbus::Chassis chassis_; 
@@ -82,10 +86,14 @@ private:
  jmc_auto::localization::LocalizationEstimate localization_;
  jmc_auto::perception::PerceptionObstacles perception_obstacles_;
 // jmc_auto::common::Quaternion quaternion;
- std::unordered_map<std::string, jmc_auto::perception::ValidMapSlot> slots_to_check_;   //待检测障碍物的车位,std::unordered_map是无序
+//  std::unordered_map<std::string, jmc_auto::perception::ValidMapSlot> slots_to_check_;   //待检测障碍物的车位,std::unordered_map是无序
+ std::vector<std::pair<std::string, jmc_auto::perception::ValidMapSlot>> slots_to_check_;
+ 
  //jmc_auto::hdmap::ParkingSpaceInfoConstPtr parking_spaces;
  common::ErrorCode error_code_ = common::OK;
- std::unordered_map<std::string, jmc_auto::perception::ValidMapSlot> slots_;//有效车位
+//  std::unordered_map<std::string, jmc_auto::perception::ValidMapSlot> slots_;//有效车位
+ std::vector<std::pair<std::string, jmc_auto::perception::ValidMapSlot>> slots_;//有效车位
+
  std::vector<std::string> unvalid_slots_;//无效车位
  std::vector<jmc_auto::perception::PerceptionObstacles> perception_obstacles_vector_;
  //std::vector<jmc_auto::perception::ValidMapSlot> slots_;//将q1设置为Vector类型，而不是队列形式。

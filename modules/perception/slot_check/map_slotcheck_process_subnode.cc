@@ -90,6 +90,15 @@ namespace jmc_auto
       }
     }
 
+    bool MapSlotCheckProcessSubnode::Judge_vector_pair_id(std::vector<std::pair<std::string, jmc_auto::perception::ValidMapSlot>> vector_pair,std::string find_id){
+      for (auto iter = vector_pair.begin();iter !=vector_pair.end();++iter){
+        if (iter->first==find_id){
+          return true;
+        }
+      }
+      return false;
+    }
+
     void MapSlotCheckProcessSubnode::OnTimer(const ros::TimerEvent&)
     {
 
@@ -507,7 +516,8 @@ namespace jmc_auto
       {
         //跳过有检测结果的车位
         auto it = std::find(unvalid_slots_.begin(), unvalid_slots_.end(), parking->id().id());
-        if((slots_.find(parking->id().id()) != slots_.end()) || it != unvalid_slots_.end()){
+        // if((slots_.find(parking->id().id()) != slots_.end()) || it != unvalid_slots_.end()){
+        if((Judge_vector_pair_id(slots_,parking->id().id())) || it != unvalid_slots_.end()){
           continue;
         }
 
@@ -568,13 +578,16 @@ namespace jmc_auto
               // slots_end--;
               // slots_.erase(slots_end);
 
-              std::string delete_slots_id;
-              for (auto iter = slots_.begin();iter!=slots_.end();++iter){
-                delete_slots_id = iter->first;
-              }
-              slots_.erase(delete_slots_id);
+              // std::string delete_slots_id;
+              // for (auto iter = slots_.begin();iter!=slots_.end();++iter){
+              //   delete_slots_id = iter->first;
+              // }
+              // slots_.erase(delete_slots_id);
+              slots_.pop_back();
+
             }
-            slots_.emplace(parking->id().id(), slot);
+            // slots_.emplace(parking->id().id(), slot);
+            slots_.insert(slots_.begin(),std::make_pair(parking->id().id(), slot));
 //          }
           // if (slots.size() == 0) //vector数组为0 需要size前面程序就进行压入设置
           // {

@@ -658,8 +658,8 @@ void ReferenceLineInfo::ExportVehicleSignal(
 }
 
 bool ReferenceLineInfo::ReachedDestination() const {
-  static constexpr double kDestinationDeltaS = 0.05;
-  return SDistanceToDestination() <= kDestinationDeltaS;
+  static constexpr double kDestinationDeltaS = 0.0;
+  return SDistanceToDestination() < kDestinationDeltaS;
 }
 
 double ReferenceLineInfo::SDistanceToDestination() const {

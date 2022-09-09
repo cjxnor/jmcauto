@@ -949,10 +949,10 @@ bool ReedShepp::GenerateLocalConfigurations(  //插值生成曲线的x,y,phi
       planner_open_space_config_.warm_start_config().step_size() * max_kappa_;  //step_size: 0.25
 
 //NEW ADD
-  ADEBUG << "RS CHOICE IS:";
+  /*ADEBUG << "RS CHOICE IS:";
   for(auto& segs_type:shortest_path->segs_types){
      ADEBUG << segs_type;
-  }
+  }*/
 
   size_t point_num = static_cast<size_t>(
       std::floor(shortest_path->total_length / step_scaled +

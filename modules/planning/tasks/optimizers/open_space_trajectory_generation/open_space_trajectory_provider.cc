@@ -314,10 +314,11 @@ Status OpenSpaceTrajectoryProvider::Process() { //上一个task是open space roi
     // Generate Trajectory;
     double time_latency;
     //cjx New add
-    if(frame_->local_view().pad_msg->appmode() == planning::PARKING){
-        open_space_trajectory_optimizer_->set_vertical_parking_type(frame_->parking_type() == planning::Parking_Type::VERTICAL);
+    if((frame_->borrow_parking() == false) && 
+        ((frame_->local_view().pad_msg->appmode() == planning::PARKING) || (frame_->local_view().pad_msg->appmode() == planning::PARKING_NOID))){
+        open_space_trajectory_optimizer_->set_need_change_end_node(frame_->parking_type() == planning::Parking_Type::VERTICAL);
     }else{
-        open_space_trajectory_optimizer_->set_vertical_parking_type(false);
+        open_space_trajectory_optimizer_->set_need_change_end_node(false);
     }
 
     //上面，using jmc_auto::common::Status; modules/common/status/status.h
