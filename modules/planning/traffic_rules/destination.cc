@@ -205,11 +205,22 @@ bool Destination::SetParkingSpotStopFence(
     }
   }
 
+  //CJX New Add for memory parking 20220909
+  double stop_distance = 0.0;
+  if(reference_line_info->reference_line().Length() - reference_line_info->AdcSlBoundary().end_s() <= config_.reference_line_end().min_reference_line_remain_length()){
+    auto obstacle_start_s = reference_line_info->reference_line().Length() - 2 * FLAGS_virtual_stop_wall_length - config_.reference_line_end().stop_distance();
+    if(stop_line_s > obstacle_start_s){
+      ADEBUG << "Memory Parking Use. stop point exceeds reference line length. stop_line_s = " << stop_line_s << " obstacle_start_s = " << obstacle_start_s;
+      stop_line_s = obstacle_start_s + config_.reference_line_end().stop_distance();
+      stop_distance = config_.reference_line_end().stop_distance();
+    }
+  }
+
   const std::string stop_wall_id = FLAGS_destination_obstacle_id;
   std::vector<std::string> wait_for_obstacles;
   frame->mutable_open_space_info()->set_open_space_pre_stop_fence_s(
       stop_line_s);
-  util::BuildStopDecision(stop_wall_id, stop_line_s, 0.0,
+  util::BuildStopDecision(stop_wall_id, stop_line_s, stop_distance,
                           StopReasonCode::STOP_REASON_DESTINATION,
                           wait_for_obstacles, "ParkingSpaceStopDecider", frame,
                           reference_line_info);
