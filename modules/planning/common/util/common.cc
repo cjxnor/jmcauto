@@ -63,7 +63,7 @@ int BuildStopDecision(const std::string& stop_wall_id, const double stop_line_s,
   ObjectDecisionType stop;  //定义在planning/proto/decision.proto中
   auto* stop_decision = stop.mutable_stop();  //返回ObjectStop类型，定义在planning/proto/decision.proto中
   stop_decision->set_reason_code(stop_reason_code); //StopReasonCode::STOP_REASON_DESTINATION
-  stop_decision->set_distance_s(-stop_distance);  //0.0
+  stop_decision->set_distance_s(-stop_distance);  //0.0   s和stop_point对STOP有什么影响？
   stop_decision->set_stop_heading(stop_heading);
   stop_decision->mutable_stop_point()->set_x(stop_point.x());
   stop_decision->mutable_stop_point()->set_y(stop_point.y());

@@ -82,8 +82,8 @@ Status ReferenceLineEnd::ApplyRule(
   stop_decision->mutable_stop_point()->set_y(stop_point.y());
   stop_decision->mutable_stop_point()->set_z(0.0);
 
-  auto* path_decision = reference_line_info->path_decision();
-  path_decision->AddLongitudinalDecision(
+  auto* path_decision = reference_line_info->path_decision();   //返回PathDecision类型
+  path_decision->AddLongitudinalDecision(   //最终调用Obstacle::AddLongitudinalDecision()
       TrafficRuleConfig::RuleId_Name(config_.rule_id()), stop_wall->Id(), stop);  //rule_id : REFERENCE_LINE_END
 
   return Status::OK();
