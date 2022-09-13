@@ -339,33 +339,34 @@ Status LatController::ComputeControlCommand(
       if(planning_published_trajectory->decision().main_decision().parking().parking_type()== planning::Parking_Type::HORIZONTAL)  //水平车位参数
       {
 	/********水平车位参数配置*********************/
-
-        UpdateState(debug);
-        GetPathRemain(debug);
-        if(debug->path_remain()>1)
-        {
-                preview_window_ = 200 ;
-        }else
-        {
-                preview_window_ = 10 ;
-        }
+        ADEBUG << "水平车位泊车" ;
+//TODO:按照剩余距离调试参数，待测试，先删除     
+       //   UpdateState(debug);
+       //   GetPathRemain(debug);
+       //   if(debug->path_remain()<0.3)
+       //  {
+       //           feedforward_coeff  = 0 ;
+       //   }else
+       //   {
+       //  feedforward_coeff  = 0.9 ;
+       //   }
 
 	if(vehicle_state->gear() == canbus::Chassis::GEAR_REVERSE)
 	{
-        //  preview_window_ = 180 ;  //-------------------水平车位预瞄
+          preview_window_ = 110 ;  //-------------------水平车位预瞄
           for (int i = 0; i < q_param_size ; i++)
           {
-		matrix_q_(0,0) = 0.2 ;
+		matrix_q_(0,0) = 0.1 ;
 		matrix_q_(1,1) = 0 ;
-		matrix_q_(2,2) = 1.0 ; 
+		matrix_q_(2,2) = 1.2 ; 
 		matrix_q_(3,3) = 0 ;
           }
 	}else
 	{
-	  preview_window_ = 10 ;
+	  preview_window_ = 110 ;
 	  matrix_q_(0,0) = 0 ;
 	  matrix_q_(1,1) = 0.0 ;
-	  matrix_q_(2,2) = 2.5 ;
+	  matrix_q_(2,2) = 1.0 ;
 	  matrix_q_(3,3) = 0.0 ;
 	}
 	
@@ -611,7 +612,7 @@ Status LatController::ComputeControlCommand(
     double steering_angle_cmd_diff = steering_angle - last_steering_angle_cmd ;
 	if(debug->is_parking_mode())
 	{
-		steering_angle_cmd_diff = common::math::Clamp(steering_angle_cmd_diff,-10.0,10.0);
+		steering_angle_cmd_diff = common::math::Clamp(steering_angle_cmd_diff,-4.0,4.0);
 	}else
 	{
 		steering_angle_cmd_diff = common::math::Clamp(steering_angle_cmd_diff,-3.0,3.0);

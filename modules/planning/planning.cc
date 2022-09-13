@@ -347,10 +347,11 @@ void Planning::CheckParkingSpace(){
   else if(pad_msg_.appmode() == planning::PARKING_NOID && valid_slots_.slotsum_size() > 0){
 //    bool update_parking = true;
    ADEBUG << "parkingnoid slotsum num : " << valid_slots_.slotsum_size();
-   int count = 0;
+//   int count = 0;
    for(auto slot : valid_slots_.slotsum()){
 //     std::string parking_id = slot.id_v().id();
-     ADEBUG << "parkingnoid slotsum id : " << slot.id_v().id() << " count : " << count;
+//     ADEBUG << "parkingnoid slotsum id : " << slot.id_v().id() << " count : " << count;
+     ADEBUG << "parkingnoid slotsum id : " << slot.id_v().id();
      if(std::abs(parking_position_ - slot.polygon_v().point(0).x()) < 1){
        double distance = ((slot.polygon_v().point(0).x() - localization_.pose().position().x())*(slot.polygon_v().point(0).x() - localization_.pose().position().x()))
                        + ((slot.polygon_v().point(0).y() - localization_.pose().position().y())*(slot.polygon_v().point(0).y() - localization_.pose().position().y()));
@@ -379,7 +380,7 @@ void Planning::CheckParkingSpace(){
       // local_view_.pad_msg->mutable_parking_space_info()->set_allocated_point_right_up(slot.polygon_v().point(3));
        break;
      }
-     ++count;
+//     ++count;
    }
 //    for(auto slot : valid_slots_.slotsum()){
     //  std::string parking_id = slot.id_v().id();
@@ -463,16 +464,16 @@ void Planning::CheckParkingSpace(){
     if(parking_to_parking_status_){
       local_view_.pad_msg->set_appmode(planning::PARKING);
       local_view_.parkingspace_id = pad_msg_.parking_space_info().id();
-      ADEBUG << "to parking summon";
+      ADEBUG << "to parking summon. parking in stage";
     }else{
       local_view_.pad_msg->set_appmode(planning::SUMMON_INPARKING);
       local_view_.parkingspace_id = pad_msg_.to_parking_space_info().id();
       local_view_.pad_msg->mutable_parking_space_info()->CopyFrom(pad_msg_.to_parking_space_info());
-      ADEBUG << "to parking";
+      ADEBUG << "to parking. parking out stage";
     }
   }
   else{
-    ADEBUG << "parkingnoid : else appmode. clear parkingspace id.";
+    ADEBUG << "parkingnoid : else appmode or no slots. clear parkingspace id.";
     local_view_.parkingspace_id = "";
     parking_position_ = -1;
   //  NOID_parking_id_ = false;

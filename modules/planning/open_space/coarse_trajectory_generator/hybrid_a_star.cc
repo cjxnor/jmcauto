@@ -39,7 +39,7 @@ HybridAStar::HybridAStar(const PlannerOpenSpaceConfig& open_space_conf) {
   next_node_num_ =
       planner_open_space_config_.warm_start_config().next_node_num();
   max_steer_angle_ =
-      vehicle_param_.max_steer_angle() / vehicle_param_.steer_ratio();
+      vehicle_param_.max_steer_angle() / vehicle_param_.steer_ratio() - 0.02;
   step_size_ = planner_open_space_config_.warm_start_config().step_size();
   xy_grid_resolution_ =
       planner_open_space_config_.warm_start_config().xy_grid_resolution();
@@ -141,10 +141,10 @@ bool HybridAStar::ValidityCheck(std::shared_ptr<Node3d> node) {
       for (const common::math::LineSegment2d& linesegment :
            obstacle_linesegments) {
         if (bounding_box.HasOverlap(linesegment)) {
-          ADEBUG << "collision start at x: " << linesegment.start().x();
-          ADEBUG << "collision start at y: " << linesegment.start().y();
-          ADEBUG << "collision end at x: " << linesegment.end().x();
-          ADEBUG << "collision end at y: " << linesegment.end().y();
+          //ADEBUG << "collision start at x: " << linesegment.start().x();
+          //ADEBUG << "collision start at y: " << linesegment.start().y();
+          //ADEBUG << "collision end at x: " << linesegment.end().x();
+          //ADEBUG << "collision end at y: " << linesegment.end().y();
           return false;
         }
       }
@@ -298,6 +298,67 @@ bool HybridAStar::GetResult(HybridAStartResult* result) {
   std::reverse(hybrid_a_x.begin(), hybrid_a_x.end());
   std::reverse(hybrid_a_y.begin(), hybrid_a_y.end());
   std::reverse(hybrid_a_phi.begin(), hybrid_a_phi.end());
+
+  //cjx New add 移动end node后补全轨迹
+  if(need_change_end_node_){
+    double last_x = hybrid_a_x.back();
+    double last_y = hybrid_a_y.back();
+    Vec2d last_point(last_x, last_y);
+    Vec2d last_last_point(hybrid_a_x.at(hybrid_a_x.size() - 2), hybrid_a_y.at(hybrid_a_y.size() -2));
+    double last_point_dis = last_point.DistanceTo(last_last_point);
+    double last_phi = hybrid_a_phi.back();
+    double traveled_distance = step_size_;
+    ADEBUG << "change end node trajectory stitching.. last x:" << last_x << " last y:" << last_y << " last phi:" << last_phi;
+    
+    size_t points_count = 0;
+    double remain_distance = FLAGS_vertical_type_change_end_node_distance;
+    if((traveled_distance > last_point_dis) && (last_point_dis > 1e-4)){
+      double last_point_append_dis = traveled_distance - last_point_dis;
+      remain_distance = FLAGS_vertical_type_change_end_node_distance - last_point_append_dis;
+      
+      const double next_x = last_x - last_point_append_dis * std::cos(last_phi);
+      const double next_y = last_y - last_point_append_dis * std::sin(last_phi);
+
+      //pop back
+      hybrid_a_x.pop_back();
+      hybrid_a_y.pop_back();
+      hybrid_a_phi.pop_back();
+
+      hybrid_a_x.push_back(next_x);
+      hybrid_a_y.push_back(next_y);
+      hybrid_a_phi.push_back(last_phi);
+
+      last_x = next_x;
+      last_y = next_y;
+
+      ++points_count;
+    }
+
+    size_t traj_nums = remain_distance / traveled_distance;
+    for(size_t i = 0; i < traj_nums; ++i){
+      const double next_x = last_x - traveled_distance * std::cos(last_phi);
+      const double next_y = last_y - traveled_distance * std::sin(last_phi);
+      hybrid_a_x.push_back(next_x);
+      hybrid_a_y.push_back(next_y);
+      hybrid_a_phi.push_back(last_phi);
+
+      last_x = next_x;
+      last_y = next_y;
+
+      ++points_count;
+    }
+    remain_distance -= traveled_distance * traj_nums;
+
+    if(remain_distance > 1e-4){
+      hybrid_a_x.push_back(last_x - remain_distance * std::cos(last_phi));
+      hybrid_a_y.push_back(last_y - remain_distance * std::sin(last_phi));
+      hybrid_a_phi.push_back(last_phi);
+
+      ++points_count;
+    }
+    ADEBUG << std::setprecision(9) << "change end node end x= " << hybrid_a_x.back() << " y= " << hybrid_a_y.back() << " phi= " << hybrid_a_phi.back() << " add " << points_count << " points.";
+  }
+
   (*result).x = hybrid_a_x;
   (*result).y = hybrid_a_y;
   (*result).phi = hybrid_a_phi;
@@ -718,9 +779,24 @@ bool HybridAStar::Plan(
   // load nodes and obstacles
   start_node_.reset(
       new Node3d({sx}, {sy}, {sphi}, XYbounds_, planner_open_space_config_));
-  end_node_.reset(
-      new Node3d({ex}, {ey}, {ephi}, XYbounds_, planner_open_space_config_));
-  
+
+  //cjx New add 垂直车位移动end node的y坐标
+  if(need_change_end_node_){
+    if(ephi > 0){
+      end_node_.reset(
+          new Node3d({ex}, {ey + FLAGS_vertical_type_change_end_node_distance}, {ephi}, XYbounds_, planner_open_space_config_));
+      ADEBUG << "change end node after: ex= " << ex << " ey= " << ey << " + " << FLAGS_vertical_type_change_end_node_distance << " = " << ey + FLAGS_vertical_type_change_end_node_distance << " ephi= " << ephi;
+    }else{
+      end_node_.reset(
+          new Node3d({ex}, {ey - FLAGS_vertical_type_change_end_node_distance}, {ephi}, XYbounds_, planner_open_space_config_));
+      ADEBUG << "change end node after: ex= " << ex << " ey= " << ey << " - " << FLAGS_vertical_type_change_end_node_distance << " = " << ey - FLAGS_vertical_type_change_end_node_distance << " ephi= " << ephi;
+    }
+  }else{
+    end_node_.reset(
+        new Node3d({ex}, {ey}, {ephi}, XYbounds_, planner_open_space_config_));
+    ADEBUG << "change end node no: ex= " << ex << " ey= " << ey << " ephi= " << ephi;
+  }
+
 //  start_node_collision_ = false;
   if (!ValidityCheck(start_node_)) {
 //    start_node_collision_ = true;

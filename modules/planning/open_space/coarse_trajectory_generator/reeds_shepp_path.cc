@@ -29,7 +29,7 @@ ReedShepp::ReedShepp(const common::VehicleParam& vehicle_param,
       planner_open_space_config_(open_space_conf) {
   max_kappa_ = std::tan(vehicle_param_.max_steer_angle() /
                         vehicle_param_.steer_ratio()) /
-               vehicle_param_.wheel_base();
+               vehicle_param_.wheel_base() - 0.01;
   AINFO_IF(FLAGS_enable_parallel_hybrid_a) << "parallel REEDShepp";
 }
 
@@ -949,10 +949,10 @@ bool ReedShepp::GenerateLocalConfigurations(
       planner_open_space_config_.warm_start_config().step_size() * max_kappa_;
 
 //NEW ADD
-  ADEBUG << "RS CHOICE IS:";
+  /*ADEBUG << "RS CHOICE IS:";
   for(auto& segs_type:shortest_path->segs_types){
      ADEBUG << segs_type;
-  }
+  }*/
 
   size_t point_num = static_cast<size_t>(
       std::floor(shortest_path->total_length / step_scaled +

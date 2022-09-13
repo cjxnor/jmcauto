@@ -70,7 +70,7 @@ namespace jmc_auto
     // void MapSlotCheckProcessSubnode::OnPad(const jmc_auto::control::PadMessage &pad_msg){
     //   if(pad_msg.has_point() && (pad_msg.appmode() == jmc_auto::control::PARKING || pad_msg.appmode() == jmc_auto::control::PARKING_NOID)){
     void MapSlotCheckProcessSubnode::OnPad(const jmc_auto::planning::PadMessage &pad_msg){
-      if(pad_msg.has_point() && (pad_msg.appmode() == jmc_auto::planning::PARKING || pad_msg.appmode() == jmc_auto::planning::PARKING_NOID)){
+      if(pad_msg.has_point() && (pad_msg.appmode() == jmc_auto::planning::PARKING || pad_msg.appmode() == jmc_auto::planning::PARKING_NOID ||pad_msg.appmode() == jmc_auto::planning::PARKING_TO_PARKING)){
 
         slots_.clear();
         unvalid_slots_.clear();
@@ -88,6 +88,15 @@ namespace jmc_auto
       }else{
         Need_Check_ = false;
       }
+    }
+
+    bool MapSlotCheckProcessSubnode::Judge_vector_pair_id(std::vector<std::pair<std::string, jmc_auto::perception::ValidMapSlot>> vector_pair,std::string find_id){
+      for (auto iter = vector_pair.begin();iter !=vector_pair.end();++iter){
+        if (iter->first==find_id){
+          return true;
+        }
+      }
+      return false;
     }
 
     void MapSlotCheckProcessSubnode::OnTimer(const ros::TimerEvent&)
@@ -479,6 +488,13 @@ namespace jmc_auto
             jmc_auto::common::math::Box2d search_box = jmc_auto::common::math::Box2d::CreateAABox(search_box_corner, search_box_opposite_corner);
             if(search_box.IsPointIn(center_point)){
               if(unvalid_slots_.size() > 10){
+                // auto unvalid_slots_end = unvalid_slots_.end();
+                // unvalid_slots_end--;
+              // std::string delete_unvalid_slots_id;
+              // for (auto iter = unvalid_slots_.begin();iter!=unvalid_slots_.end();++iter){
+              //   delete_unvalid_slots_id = iter->first;
+              // }
+
                 unvalid_slots_.erase(unvalid_slots_.begin());
               }
               ADEBUG << "TTE obstacle search unvalid parking id:" << parking->id().id();
@@ -500,7 +516,8 @@ namespace jmc_auto
       {
         //跳过有检测结果的车位
         auto it = std::find(unvalid_slots_.begin(), unvalid_slots_.end(), parking->id().id());
-        if((slots_.find(parking->id().id()) != slots_.end()) || it != unvalid_slots_.end()){
+        // if((slots_.find(parking->id().id()) != slots_.end()) || it != unvalid_slots_.end()){
+        if((Judge_vector_pair_id(slots_,parking->id().id())) || it != unvalid_slots_.end()){
           continue;
         }
 
@@ -557,9 +574,20 @@ namespace jmc_auto
           // if((slots_.find(parking->id().id()) == slots_.end()) && 
           //    (std::find(unvalid_slots_.begin(), unvalid_slots_.end(), parking->id().id()) == unvalid_slots_.end())){
             if(slots_.size() > 10){
-              slots_.erase(slots_.begin());
+              // std::unordered_map<std::string, jmc_auto::perception::ValidMapSlot>::iterator slots_end = slots_.end();
+              // slots_end--;
+              // slots_.erase(slots_end);
+
+              // std::string delete_slots_id;
+              // for (auto iter = slots_.begin();iter!=slots_.end();++iter){
+              //   delete_slots_id = iter->first;
+              // }
+              // slots_.erase(delete_slots_id);
+              slots_.pop_back();
+
             }
-            slots_.emplace(parking->id().id(), slot);
+            // slots_.emplace(parking->id().id(), slot);
+            slots_.insert(slots_.begin(),std::make_pair(parking->id().id(), slot));
 //          }
           // if (slots.size() == 0) //vector数组为0 需要size前面程序就进行压入设置
           // {
@@ -594,13 +622,18 @@ namespace jmc_auto
     void MapSlotCheckProcessSubnode::PublishValidSlot(void)
     {
       MulvalidSlot mulvalidslot;
-      ADEBUG << "public q1.size  " << slots_.size();
+      ADEBUG << "public slots_.size  " << slots_.size();
 
       // for (size_t i = 0; i < slots_.size(); i++)
       // {
       //   auto *a = mulvalidslot.add_slotsum();
       //   a->CopyFrom(slots_[i].second);
       // }
+
+      for(auto& slot : slots_){
+        ADEBUG<<slot.first;
+      }
+
 
       for(auto& slot : slots_){
         auto *a = mulvalidslot.add_slotsum();

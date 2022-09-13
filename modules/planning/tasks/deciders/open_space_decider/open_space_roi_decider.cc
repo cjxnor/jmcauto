@@ -774,6 +774,11 @@ void OpenSpaceRoiDecider::GetRoadBoundary(
   }
 
 
+  ADEBUG << "test core20220719 : start_s = " << start_s;
+  for(const auto lane_seg : nearby_path.lane_segments()){
+    ADEBUG << "test core20220719 lane id : " << lane_seg.lane->id().id() << " start s : " << lane_seg.start_s << " end s : " << lane_seg.end_s;
+  }
+
   hdmap::MapPathPoint start_point = nearby_path.GetSmoothPoint(start_s);
   double last_check_point_heading = start_point.heading();
   double index = 0.0;
@@ -793,7 +798,7 @@ void OpenSpaceRoiDecider::GetRoadBoundary(
     last_check_point_heading = check_point_heading;
 
     ADEBUG << "is is_center_lane_heading_change: "
-           << is_center_lane_heading_change;
+           << is_center_lane_heading_change << " check_point_s = " << check_point_s;
     // Check if the current center-lane checking-point is start point || end
     // point || or point with larger curvature. If yes, mark it as an anchor
     // point.
