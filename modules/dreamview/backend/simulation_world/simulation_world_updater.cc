@@ -173,7 +173,7 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
             response["start"] = start;
 
             if(map_service_ -> getParkingspaceBy_id(parking_id, points)){
-
+		Json end;
                 end["x"] = (points[0].x() +  points[3].x()) / 2;
                 end["y"] = (points[0].y() +  points[3].y()) / 2;
                 response["end"] = end;
