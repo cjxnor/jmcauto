@@ -6,8 +6,9 @@ import EditingTip from "components/RouteEditingBar/EditingTip";
 import removeAllIcon from "assets/images/routing/remove_all.png";
 import removeLastIcon from "assets/images/routing/remove_last.png";
 import sendRouteIcon from "assets/images/routing/send_request.png";
+import sendVPAIcon from "assets/images/routing/send_vpa.png";
 import addPoiIcon from "assets/images/routing/add_poi.png";
-import summonIcon from "assets/images/routing/summon.png";
+//import summonIcon from "assets/images/routing/summon.png";
 
 class RouteEditingButton extends React.Component {
     render() {
@@ -44,6 +45,11 @@ export default class RouteEditingMenu extends React.Component {
                                         icon={removeAllIcon}
                                         onClick={() => {
                                             routeEditingManager.removeAllRoutingPoints();
+                                        }}/>
+                    <RouteEditingButton label="Send VPA Request"
+                                        icon={sendVPAIcon}
+                                        onClick={() => {
+                                            routeEditingManager.sendVPARequest();
                                         }}/>
                     <RouteEditingButton label="Send Routing Request"
                                       icon={sendRouteIcon}

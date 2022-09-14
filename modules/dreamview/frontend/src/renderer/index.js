@@ -274,6 +274,11 @@ class Renderer {
         this.routingEditor.removeLastRoutingPoint(this.scene);
     }
 
+    sendVPARequest() {
+        //添加记忆泊车功能
+        return this.routingEditor.sendRoutingRequest(this.adc.mesh.position);
+    }
+
     sendRoutingRequest() {
         return this.routingEditor.sendRoutingRequest(this.adc.mesh.position,
                                                      this.coordinates);
