@@ -6907,21 +6907,33 @@
                   "type": "double",
                   "id": 3
                 },
-                "v": {
+                "dPhi": {
                   "type": "double",
                   "id": 4
                 },
-                "a": {
+                "v": {
                   "type": "double",
                   "id": 5
                 },
-                "steer": {
+                "a": {
                   "type": "double",
                   "id": 6
                 },
-                "accumulatedS": {
+                "steer": {
                   "type": "double",
                   "id": 7
+                },
+                "accumulatedS": {
+                  "type": "double",
+                  "id": 8
+                },
+                "dS": {
+                  "type": "double",
+                  "id": 9
+                },
+                "kappa": {
+                  "type": "double",
+                  "id": 10
                 }
               }
             },

@@ -276,7 +276,8 @@ class Renderer {
 
     sendVPARequest() {
         //添加记忆泊车功能
-        return this.routingEditor.sendRoutingRequest(this.adc.mesh.position);
+        return this.routingEditor.sendVPARequest(this.adc.mesh.position,
+                                                     this.coordinates);
     }
 
     sendRoutingRequest() {

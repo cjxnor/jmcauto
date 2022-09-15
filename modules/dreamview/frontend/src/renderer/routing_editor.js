@@ -69,7 +69,7 @@ export default class RoutingEditor {
         this.routePoints = [];
     }
 
-    sendVPARequest(carOffsetPosition) {
+    sendVPARequest(carOffsetPosition, coordinates) {
         //const parking_status = 1;
         const start = coordinates.applyOffset(carOffsetPosition, true);
         //const waypoint = [];

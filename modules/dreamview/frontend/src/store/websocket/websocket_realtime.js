@@ -238,7 +238,7 @@ export default class RosWebSocketEndpoint {
         }));
     }
 
-    requestVPA() {
+    requestVPA(start) {
         this.websocket.send(JSON.stringify({
             type: "SendVPARequest",
             start: start,

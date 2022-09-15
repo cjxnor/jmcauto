@@ -200,7 +200,7 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
                 AdapterManager::PublishPlanningPad(pad);
             }
             else{
-                AWARN << "the parking_id dose not exist!" << parking_id;
+                AERROR << "the parking_id \"" << parking_id << "\"dose not exist!";
             }
             return;
     });
