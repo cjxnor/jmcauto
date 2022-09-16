@@ -503,7 +503,7 @@ bool SimulationWorldUpdater::ConstructRoutingRequest(
     AERROR << "Failed to prepare a routing request: invalid start point.";
     return false;
   }
-  if (!map_service_->ConstructLaneWayPoint(start["x"], start["y"],
+  if (!map_service_->ConstructLaneWayPoint(start["x"], start["y"],    //设置起点（即车辆当前点）waypoint
                                            routing_request->add_waypoint(), 0)) {
     AERROR << "Failed to prepare a routing request:"
            << " cannot locate start point on map.";
@@ -540,7 +540,7 @@ bool SimulationWorldUpdater::ConstructRoutingRequest(
     return false;
   }
 
-  if(flag_appmode == 1){
+  if(flag_appmode == 1){  //flag_appmode定义在.h文件中
     if (!map_service_->ConstructParkingLaneWayPoint(end["x"], end["y"],   //这是确定control::PARKING模式下终点坐标？
                                             routing_request, flag_appmode)) {
       AERROR << "Failed to prepare a parking routing request:"
