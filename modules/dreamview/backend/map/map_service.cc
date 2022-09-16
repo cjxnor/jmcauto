@@ -480,6 +480,11 @@ bool MapService::ConstructParkingLaneWayPoint(
         laneWayEndPoint->set_id(next_lane->id().id());
 
       }else{
+        //CJX new add for memory parking in case of s exceeds length of lane.
+        if(s >= lane->total_length()){
+          s = lane->total_length();
+        }
+
         summon_point = lane -> GetSmoothPoint(s);
         laneWayEndPoint->set_id(lane->id().id());
       }
