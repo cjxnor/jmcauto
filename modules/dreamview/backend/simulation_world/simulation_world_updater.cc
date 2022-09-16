@@ -165,7 +165,7 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
             auto start = json["start"];
             //auto end = json["end"];
             planning::PadMessage pad;
-            std::string parking_id = "target_parking";
+            std::string parking_id = "Target_parking_space";
             std::vector<jmc_auto::common::PointENU> points;
 
             Json response;
