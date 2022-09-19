@@ -284,7 +284,7 @@ for x in map.parking_space:
     xr=(x.polygon.point[0].x-endpoint[0])*(x.polygon.point[2].x-endpoint[0])
     yr=(x.polygon.point[0].y-endpoint[1])*(x.polygon.point[2].y-endpoint[1])
     if xr<=0 and yr<=0:
-        x.id.id="Tagert_parking_space"
+        x.id.id="Target_parking_space"
         break
 
 fmap.write(str(map))
