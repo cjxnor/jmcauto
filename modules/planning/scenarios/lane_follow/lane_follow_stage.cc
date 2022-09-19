@@ -117,7 +117,7 @@ Stage::StageStatus LaneFollowStage::Process(  //在scenario.cc/Process()中被�
 
   unsigned int count = 0;
 
-  for (auto& reference_line_info : *frame->mutable_reference_line_info()) {
+  for (auto& reference_line_info : *frame->mutable_reference_line_info()) {   //返回std::list<ReferenceLineInfo> *类型
     // TODO(SHU): need refactor
     if (count++ == frame->mutable_reference_line_info()->size()) {
       break;
@@ -125,7 +125,7 @@ Stage::StageStatus LaneFollowStage::Process(  //在scenario.cc/Process()中被�
     ADEBUG << "No: [" << count << "] Reference Line.";
     ADEBUG << "IsChangeLanePath: " << reference_line_info.IsChangeLanePath();
 
-    if (has_drivable_reference_line) {
+    if (has_drivable_reference_line) {  //初始值为false
       reference_line_info.SetDrivable(false);
       break;
     }
