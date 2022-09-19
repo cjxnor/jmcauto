@@ -69,6 +69,15 @@ export default class RoutingEditor {
         this.routePoints = [];
     }
 
+    sendVPARequest(carOffsetPosition, coordinates) {
+        //const parking_status = 1;
+        const start = coordinates.applyOffset(carOffsetPosition, true);
+        //const waypoint = [];
+        //WS.requestRoute(start, waypoint, start, parking_status);
+        WS.requestVPA(start);
+        return true;
+    }
+
     sendRoutingRequest(carOffsetPosition, coordinates) {
         const parking_status = 0;
         if (this.routePoints.length === 0) {
@@ -123,7 +132,7 @@ export default class RoutingEditor {
             object.position.z = 0;
             return coordinates.applyOffset(object.position, true);
         });
-        const waypoint = [];
+        //const waypoint = [];
         const end      = points[points.length-1];
         WS.requestParking(start, end);
         return true;

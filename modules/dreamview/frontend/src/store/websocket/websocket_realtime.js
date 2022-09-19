@@ -238,6 +238,13 @@ export default class RosWebSocketEndpoint {
         }));
     }
 
+    requestVPA(start) {
+        this.websocket.send(JSON.stringify({
+            type: "SendVPARequest",
+            start: start,
+        }));
+    }
+
     requestRoute(start, waypoint, end, parking_status) {
         this.websocket.send(JSON.stringify({
             type: "SendRoutingRequest",

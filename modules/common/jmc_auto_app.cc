@@ -93,8 +93,8 @@ void jmc_auto_app_sigint_handler(int signal_num) {
     return;
   }
   is_stopping = true;
-  std::cout << "shutdown";
-  AINFO << "shutdown";
+  //std::cout << "shutdown";
+  //AINFO << "shutdown";
   ros::shutdown();
 }
 
