@@ -30,4 +30,4 @@ python modules/tools/record_play/player_path.py [-s speed_multiplier]
 ```
 
 
-python modules/tools/AVP_map/map_gen_single_lane.py data/log/garage.csv  modules/map/data/avp_test/base_map.txt 10
+python modules/tools/AVP_map/map_gen_single_lane.py modules/map/data/avp_test/garage.csv  modules/map/data/avp_test/base_map.txt 10
