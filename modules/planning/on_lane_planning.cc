@@ -297,7 +297,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
         "Update VehicleStateProvider failed "
         "or the vehicle state is out dated.");
     AERROR << msg;
-    ptr_trajectory_pb->mutable_decision()
+    ptr_trajectory_pb->mutable_decision()   //planning::DecisionResult类型，定义在planning/proto/decision.proto
         ->mutable_main_decision()
         ->mutable_not_ready()
         ->set_reason(msg);

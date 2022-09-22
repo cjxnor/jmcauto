@@ -37,7 +37,7 @@ namespace jmc_auto {
 namespace planning {
 
 using jmc_auto::common::VehicleConfigHelper;
-using jmc_auto::common::util::FindOrDie;
+using jmc_auto::common::util::FindOrDie;    //using google::protobuf::FindOrDie;
 using jmc_auto::perception::PerceptionObstacle;
 using jmc_auto::prediction::ObstaclePriority;
 
@@ -549,18 +549,18 @@ ObjectDecisionType Obstacle::MergeLongitudinalDecision(
     return lhs;
   }
   const auto lhs_val =
-      FindOrDie(s_longitudinal_decision_safety_sorter_, lhs.object_tag_case());
+      FindOrDie(s_longitudinal_decision_safety_sorter_, lhs.object_tag_case());   //std::unordered_map
   const auto rhs_val =
       FindOrDie(s_longitudinal_decision_safety_sorter_, rhs.object_tag_case());
   if (lhs_val < rhs_val) {
     return rhs;
   } else if (lhs_val > rhs_val) {
     return lhs;
-  } else {
+  } else {    //lhs_val == rhs_val
     if (lhs.has_ignore()) {
       return rhs;
     } else if (lhs.has_stop()) {
-      return lhs.stop().distance_s() < rhs.stop().distance_s() ? lhs : rhs;
+      return lhs.stop().distance_s() < rhs.stop().distance_s() ? lhs : rhs;   //返回distance_s小的
     } else if (lhs.has_yield()) {
       return lhs.yield().distance_s() < rhs.yield().distance_s() ? lhs : rhs;
     } else if (lhs.has_follow()) {
@@ -644,18 +644,18 @@ bool Obstacle::HasNonIgnoreDecision() const {
          (HasLongitudinalDecision() && !IsLongitudinalIgnore());
 }
 
-void Obstacle::AddLongitudinalDecision(const std::string& decider_tag,    //在reference_line_info.cc中被调用？
+void Obstacle::AddLongitudinalDecision(const std::string& decider_tag,    //"DEST"在common.cc中被调用，"REF_END"在reference_line_end.cc中被调用
                                        const ObjectDecisionType& decision) {
   DCHECK(IsLongitudinalDecision(decision))
       << "Decision: " << decision.ShortDebugString()
       << " is not a longitudinal decision";
   longitudinal_decision_ =
-      MergeLongitudinalDecision(longitudinal_decision_, decision);
+      MergeLongitudinalDecision(longitudinal_decision_, decision);  //ObjectDecisionType longitudinal_decision_;
   ADEBUG << decider_tag << " added obstacle " << Id()
          << " longitudinal decision: " << decision.ShortDebugString()
          << ". The merged decision is: "
          << longitudinal_decision_.ShortDebugString();
-  decisions_.push_back(decision);
+  decisions_.push_back(decision);   //std::vector<ObjectDecisionType> decisions_;
   decider_tags_.push_back(decider_tag);
 }
 

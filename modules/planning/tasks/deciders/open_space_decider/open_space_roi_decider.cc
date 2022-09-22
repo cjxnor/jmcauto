@@ -1549,7 +1549,7 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
     }
   }
 
-  // Fuse line segments into convex contraints  fuse:融合
+  // Fuse line segments into convex contraints  fuse:融合   roi_parking_boundary是本函数的返回值
   if (!FuseLineSegments(roi_parking_boundary)) {  //std::vector<std::vector<common::math::Vec2d>> *const roi_parking_boundary
     AERROR << "FuseLineSegments failed in parking ROI";
     return false;

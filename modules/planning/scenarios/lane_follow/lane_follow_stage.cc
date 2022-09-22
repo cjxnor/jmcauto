@@ -63,7 +63,7 @@ LaneFollowStage::LaneFollowStage(const ScenarioConfig::StageConfig& config)
 
 void LaneFollowStage::RecordObstacleDebugInfo(
     ReferenceLineInfo* reference_line_info) {
-  if (!FLAGS_enable_record_debug) {
+  if (!FLAGS_enable_record_debug) {   //--enable_record_debug=false
     ADEBUG << "Skip record debug info";
     return;
   }

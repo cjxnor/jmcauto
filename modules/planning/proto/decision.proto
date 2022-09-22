@@ -41,7 +41,7 @@ enum StopReasonCode {
 message ObjectStop {
   optional StopReasonCode reason_code = 1;
   optional double distance_s = 2;  // in meters
-  // When stopped, the front center of vehicle should be at this point.
+  // When stopped, the front center of vehicle should be at this point.   //front center?不是车辆最前缘？
   optional jmc_auto.common.PointENU stop_point = 3;
   // When stopped, the heading of the vehicle should be stop_heading.
   optional double stop_heading = 4;

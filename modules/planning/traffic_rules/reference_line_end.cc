@@ -76,7 +76,7 @@ Status ReferenceLineEnd::ApplyRule(
   ObjectDecisionType stop;
   auto stop_decision = stop.mutable_stop();
   stop_decision->set_reason_code(StopReasonCode::STOP_REASON_DESTINATION);
-  stop_decision->set_distance_s(-config_.reference_line_end().stop_distance());
+  stop_decision->set_distance_s(-config_.reference_line_end().stop_distance());   //stop_distance: 0.5
   stop_decision->set_stop_heading(stop_point.heading());
   stop_decision->mutable_stop_point()->set_x(stop_point.x());
   stop_decision->mutable_stop_point()->set_y(stop_point.y());

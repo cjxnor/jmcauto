@@ -258,7 +258,7 @@ class Obstacle {              //障碍物分为横向障碍物和纵向障碍物
   STBoundary path_st_boundary_;
 
   ObjectDecisionType lateral_decision_;
-  ObjectDecisionType longitudinal_decision_;
+  ObjectDecisionType longitudinal_decision_;  //定义在planning/proto/decision.proto中
 
   // for keep_clear usage only
   bool is_blocking_obstacle_ = false;
