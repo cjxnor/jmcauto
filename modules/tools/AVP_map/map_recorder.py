@@ -35,8 +35,10 @@ from logger import Logger
 from modules.canbus.proto import chassis_pb2
 from modules.localization.proto import localization_pb2
 from modules.perception.proto import slotcheck_Info_pb2
+import threading
 
-
+lock_localization = threading.Lock()
+lock_parking = threading.Lock()
 class RtkRecord(object):
     """
     rtk recording class
@@ -152,6 +154,7 @@ class RtkRecord(object):
         if self.startmoving:
             self.cars = self.cars + carspeed * 0.01
             # if self.TCUGear==True:
+            lock_localization.acquire()
             self.write(
                     "%s, %s, %s, %s, %s, %s, %s, %.4f, %s, %s, %s, %s, %s, %s\n" %
                     (carx, cary, carz, carspeed, caracceleration, self.carcurvature,
@@ -159,6 +162,7 @@ class RtkRecord(object):
                     self.cars, self.chassis.throttle_percentage,
                     self.chassis.brake_percentage,
                     self.chassis.steering_percentage))
+            lock_localization.release()
             self.logger.debug(
                 "started moving and write data at time %s" % cartime)
         else:
@@ -189,7 +193,14 @@ class RtkRecord(object):
                     break
                 if valid_park==self.valid_parking[-1]:
                     self.valid_parking.append(park)
-            
+                    lock_parking.acquire()
+                    self.write(
+                    "%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s\n" %
+                    ("parking", park.id_v.id, park.polygon_v.point[0].x, park.polygon_v.point[0].y, park.polygon_v.point[0].z, park.polygon_v.point[1].x,
+                    park.polygon_v.point[1].y, park.polygon_v.point[1].z, park.polygon_v.point[2].x, park.polygon_v.point[2].y,
+                    park.polygon_v.point[2].z, park.polygon_v.point[3].x,park.polygon_v.point[3].y,park.polygon_v.point[3].z,
+                    park.slottype))
+                    lock_parking.release()
             print("park.id_v.id '%s' new_parking_id: %s" % (park.id_v.id, self.valid_parking[-1].id_v.id))
 
             
@@ -200,13 +211,13 @@ class RtkRecord(object):
         shutdown rosnode
         """
         # write parking
-        for park in self.valid_parking:
-             self.write(
-                "%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s\n" %
-                ("parking", park.id_v.id, park.polygon_v.point[0].x, park.polygon_v.point[0].y, park.polygon_v.point[0].z, park.polygon_v.point[1].x,
-                 park.polygon_v.point[1].y, park.polygon_v.point[1].z, park.polygon_v.point[2].x, park.polygon_v.point[2].y,
-                 park.polygon_v.point[2].z, park.polygon_v.point[3].x,park.polygon_v.point[3].y,park.polygon_v.point[3].z,
-                 park.slottype))
+        # for park in self.valid_parking:
+        #      self.write(
+        #         "%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s\n" %
+        #         ("parking", park.id_v.id, park.polygon_v.point[0].x, park.polygon_v.point[0].y, park.polygon_v.point[0].z, park.polygon_v.point[1].x,
+        #          park.polygon_v.point[1].y, park.polygon_v.point[1].z, park.polygon_v.point[2].x, park.polygon_v.point[2].y,
+        #          park.polygon_v.point[2].z, park.polygon_v.point[3].x,park.polygon_v.point[3].y,park.polygon_v.point[3].z,
+        #          park.slottype))
 
         self.terminating = True
         self.logger.info("Shutting Down...")
