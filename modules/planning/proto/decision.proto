@@ -229,9 +229,9 @@ message MainSummon {
 
 
 message MainDecision {
-  oneof task {
+  oneof task {    //泊车时，车辆向行车/泊车切换点行进时，有MainStop，靠近切换点后MainStop消失，MainMissionComplete出现
     MainCruise cruise = 1;
-    MainStop stop = 2;
+    MainStop stop = 2;  //在planning/common/reference_line_info.cc/MakeMainStopDecision()中设置
     MainEmergencyStop estop = 3;
     MainChangeLane change_lane = 4 [deprecated = true];
     MainMissionComplete mission_complete = 6;
@@ -242,7 +242,7 @@ message MainDecision {
   repeated TargetLane target_lane = 5 [deprecated = true];
 }
 
-message DecisionResult {
+message DecisionResult {  //包含在modules/planning/proto/ADCTrajectory中，
   optional MainDecision main_decision = 1;
   optional ObjectDecisions object_decision = 2;
   optional jmc_auto.common.VehicleSignal vehicle_signal = 3;

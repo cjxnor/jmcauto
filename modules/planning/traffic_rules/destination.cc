@@ -205,7 +205,7 @@ bool Destination::SetParkingSpotStopFence(
     }
   }
 
-  //CJX New Add for memory parking 20220909
+  //CJX New Add for memory parking 20220909  保证stop_line_s不会超过reference line的长度，若超过了，就让stop_line_s产生的墙与reference_line_end产生的墙一样
   double stop_distance = 0.0;
   if(reference_line_info->reference_line().Length() - reference_line_info->AdcSlBoundary().end_s() <= config_.reference_line_end().min_reference_line_remain_length()){
     auto obstacle_start_s = reference_line_info->reference_line().Length() - 2 * FLAGS_virtual_stop_wall_length - config_.reference_line_end().stop_distance();

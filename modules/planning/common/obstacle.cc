@@ -731,7 +731,7 @@ bool Obstacle::IsValidObstacle(
          object_length > kMinObjectDimension;
 }
 
-void Obstacle::CheckLaneBlocking(const ReferenceLine& reference_line) {
+void Obstacle::CheckLaneBlocking(const ReferenceLine& reference_line) {   //在refenence_line_info.cc/383行中被调用
   if (!IsStatic()) {
     is_lane_blocking_ = false;
     return;

@@ -82,7 +82,7 @@ message ADCTrajectory {
   // Specify trajectory gear
   optional jmc_auto.canbus.Chassis.GearPosition gear = 10;
 
-  optional jmc_auto.planning.DecisionResult decision = 14;
+  optional jmc_auto.planning.DecisionResult decision = 14;  //定义在modules/planning/proto/decision.proto中
 
   optional LatencyStats latency_stats = 15;
 

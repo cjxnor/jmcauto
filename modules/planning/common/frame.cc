@@ -595,9 +595,9 @@ bool Frame::CreateReferenceLineInfo(  //在721行被调用
  *         mainly used for virtual stop wall
  */
 const Obstacle *Frame::CreateStopObstacle(
-    ReferenceLineInfo *const reference_line_info,
+    ReferenceLineInfo *const reference_line_info,   //在planning/trafficrules/reference_line_end.cc中被调用，obstacle_id:"REF_END_" + id
     const std::string &obstacle_id, const double obstacle_s) {  //在/common/util/common.cc/BuildStopDecision()中被调用，obstacle_id:DEST
-  if (reference_line_info == nullptr) {
+  if (reference_line_info == nullptr) {             //obstacle_s是墙所在的位置
     AERROR << "reference_line_info nullptr";
     return nullptr;
   }
@@ -648,7 +648,7 @@ const Obstacle *Frame::CreateStopObstacle(const std::string &obstacle_id,   //�
 /**
  * @brief: create static virtual object with lane width,
  */
-const Obstacle *Frame::CreateStaticObstacle(
+const Obstacle *Frame::CreateStaticObstacle(  //当前功能应该是没用到该函数
     ReferenceLineInfo *const reference_line_info,
     const std::string &obstacle_id, const double obstacle_start_s,
     const double obstacle_end_s) {
@@ -750,7 +750,7 @@ Status Frame::InitFrameData() {
   if(local_view_.prediction_obstacles != nullptr){
   for (auto &ptr :
         Obstacle::CreateObstacles(*local_view_.prediction_obstacles)) {   //prediction_obstacles在planning.cc/240行被赋值
-    AddObstacle(*ptr);
+    AddObstacle(*ptr);  //这个函数是添加 “prediction模块” 给出的obstacle？
   }
   }
   if (planning_start_point_.v() < 1e-3) {
@@ -855,7 +855,7 @@ void Frame::AlignPredictionTime(const double planning_start_time,
 
 Obstacle *Frame::Find(const std::string &id) { return obstacles_.Find(id); }
 
-void Frame::AddObstacle(const Obstacle &obstacle) {   //在753行被调用
+void Frame::AddObstacle(const Obstacle &obstacle) {   //在753行被调用，这个函数是添加 “prediction模块” 给出的obstacle？
   obstacles_.Add(obstacle.Id(), obstacle);
 }
 
@@ -946,7 +946,7 @@ const ReferenceLineInfo *Frame::DriveReferenceLineInfo() const {
 
 const std::vector<const Obstacle *> Frame::obstacles() const {  //在本文件584行被调用
   return obstacles_.Items();  //obstacles_中包含了CreateStopObstacle()中添加的，和通过预测模块添加的障碍物（第753行）
-}
+}   //obstacles_.Iters()返回std::vector<const Obstacle*>类型
 
 }  // namespace planning
 }  // namespace jmc_auto

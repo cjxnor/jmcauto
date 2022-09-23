@@ -60,7 +60,7 @@ ReferenceLineInfo::ReferenceLineInfo(const common::VehicleState& vehicle_state, 
       lanes_(segments) {}
 
 //1、检查车辆是否在参考线上，2、检查车辆是否离参考线过远，3、将障碍物加入到ReferenceLineInfo类中
-bool ReferenceLineInfo::Init(const std::vector<const Obstacle*>& obstacles) { //好像是在在frame.cc/CreateReferenceLineInfo()中被调用
+bool ReferenceLineInfo::Init(const std::vector<const Obstacle*>& obstacles) { //好像是在在frame.cc/CreateReferenceLineInfo()中被调用，reference_line_info的obstacles信息都是从frame中获得的？
   const auto& param = VehicleConfigHelper::GetConfig().vehicle_param();
   // stitching point
   const auto& path_point = adc_planning_point_.path_point();  //const common::TrajectoryPoint adc_planning_point_;
@@ -97,7 +97,7 @@ bool ReferenceLineInfo::Init(const std::vector<const Obstacle*>& obstacles) { //
     return false;
   }
   is_on_reference_line_ = reference_line_.IsOnLane(adc_sl_boundary_);
-  if (!AddObstacles(obstacles)) {   //调用第412行
+  if (!AddObstacles(obstacles)) {   //调用第412行，reference_line_info中的obstacle信息都是从外部获得的？
     AERROR << "Failed to add obstacles to reference line";
     return false;
   }
@@ -362,7 +362,7 @@ void ReferenceLineInfo::AddObstacleHelper(const Obstacle* obstacle, int* ret) {
 }
 
 // AddObstacle is thread safe
-Obstacle* ReferenceLineInfo::AddObstacle(const Obstacle* obstacle) {  //在438行被调用
+Obstacle* ReferenceLineInfo::AddObstacle(const Obstacle* obstacle) {  //在438行被调用，在common.cc和reference_line_end.cc中均被调用到
   if (!obstacle) {
     AERROR << "The provided obstacle is empty";
     return nullptr;
@@ -374,7 +374,7 @@ Obstacle* ReferenceLineInfo::AddObstacle(const Obstacle* obstacle) {  //在438�
   }
 
   SLBoundary perception_sl;
-  if (!reference_line_.GetSLBoundary(obstacle->PerceptionBoundingBox(), //obstacle->PerceptionBoundingBox()返回的是障碍物的Box
+  if (!reference_line_.GetSLBoundary(obstacle->PerceptionBoundingBox(), //obstacle->PerceptionBoundingBox()返回的是障碍物的Box，应该是frame::CreateStopObstacle()中创建的Box
                                      &perception_sl)) {   //计算的是障碍物Box在参考线上的最大最小S和L
     AERROR << "Failed to get sl boundary for obstacle: " << obstacle->Id();
     return mutable_obstacle;
@@ -731,7 +731,7 @@ void ReferenceLineInfo::MakeMainMissionCompleteDecision(
         ->mutable_destination()
         ->set_has_passed_destination(true);
   } else {
-    mission_complete->mutable_stop_point()->CopyFrom(main_stop.stop_point());
+    mission_complete->mutable_stop_point()->CopyFrom(main_stop.stop_point());   //即ReachedDestination()返回false时，mession_complete中会有stop_point信息
     mission_complete->set_stop_heading(main_stop.stop_heading());
   }
 }
@@ -742,8 +742,8 @@ int ReferenceLineInfo::MakeMainStopDecision(
   const Obstacle* stop_obstacle = nullptr;
   const ObjectStop* stop_decision = nullptr;
 
-  for (const auto* obstacle : path_decision_.obstacles().Items()) {
-    const auto& object_decision = obstacle->LongitudinalDecision();
+  for (const auto* obstacle : path_decision_.obstacles().Items()) {   //PathDecision path_decision_;  Items()返回std::vector<const Obstacle*>& 类型
+    const auto& object_decision = obstacle->LongitudinalDecision();   //返回ObjectDecisionType& 类型，定义在planning/proto/decision.proto中
     if (!object_decision.has_stop()) {
       continue;
     }
@@ -753,14 +753,14 @@ int ReferenceLineInfo::MakeMainStopDecision(
     reference_line_.XYToSL(stop_point, &stop_line_sl);
 
     double stop_line_s = stop_line_sl.s();
-    if (stop_line_s < 0 || stop_line_s > reference_line_.Length()) {
+    if (stop_line_s < 0 || stop_line_s > reference_line_.Length()) {    //过滤掉超过reference line长度的stop point
       AERROR << "Ignore object:" << obstacle->Id() << " fence route_s["
              << stop_line_s << "] not in range[0, " << reference_line_.Length()
              << "]";
       continue;
     }
 
-    // check stop_line_s vs adc_s
+    // check stop_line_s vs adc_s   选出s最小的
     if (stop_line_s < min_stop_line_s) {
       min_stop_line_s = stop_line_s;
       stop_obstacle = obstacle;

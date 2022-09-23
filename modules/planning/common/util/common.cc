@@ -25,8 +25,8 @@ using jmc_auto::common::util::WithinBound;
 /*
  * @brief: build virtual obstacle of stop wall, and add STOP decision
  */
-int BuildStopDecision(const std::string& stop_wall_id, const double stop_line_s,  //在destination.cc/SetParkingSpotStopFence()中被调用
-                      const double stop_distance,
+int BuildStopDecision(const std::string& stop_wall_id, const double stop_line_s,  //在destination.cc中多次被调用
+                      const double stop_distance,   //stop_distance表示车辆离stop_line_s stop_distance的距离停止？
                       const StopReasonCode& stop_reason_code,
                       const std::vector<std::string>& wait_for_obstacles,
                       const std::string& decision_tag, Frame* const frame,
@@ -42,27 +42,27 @@ int BuildStopDecision(const std::string& stop_wall_id, const double stop_line_s,
   }
 
   // create virtual stop wall
-  const auto* obstacle =  //返回Obstacle *类型
+  const auto* obstacle =  //返回Obstacle *类型  创建一个Obstacle保存在frame的私有变量obstacles_中，并返回该Obstacle的指针
       frame->CreateStopObstacle(reference_line_info, stop_wall_id, stop_line_s);  //stop_wall_id:DEST,创建的Obstacle的is_static:true，is_virtual:true
   if (!obstacle) {
     AERROR << "Failed to create obstacle [" << stop_wall_id << "]";
     return -1;
   }
-  const Obstacle* stop_wall = reference_line_info->AddObstacle(obstacle);
+  const Obstacle* stop_wall = reference_line_info->AddObstacle(obstacle);   //将Obstacle保存在reference_line_info的私有变量中，并对Obstacle进行一些判断和处理
   if (!stop_wall) {
     AERROR << "Failed to add obstacle[" << stop_wall_id << "]";
     return -1;
   }
 
   // build stop decision
-  auto stop_point = reference_line.GetReferencePoint(
+  auto stop_point = reference_line.GetReferencePoint(   //stop_wall的起点位置减去一个stop_distance
        stop_wall->PerceptionSLBoundary().start_s() - stop_distance);    //destination.cc/stop_distance是0.0
   //const double stop_s = stop_line_s - stop_distance;
   //const auto& stop_point = reference_line.GetReferencePoint(stop_s);
   //const double stop_heading =
   //    reference_line.GetReferencePoint(stop_s).heading();
 
-  ObjectDecisionType stop;  //定义在planning/proto/decision.proto中
+  ObjectDecisionType stop;  //定义在planning/proto/decision.proto中，真正设置车辆停止位置的是stop_decision？
   auto* stop_decision = stop.mutable_stop();  //返回ObjectStop类型，定义在planning/proto/decision.proto中
   stop_decision->set_reason_code(stop_reason_code); //StopReasonCode::STOP_REASON_DESTINATION
   stop_decision->set_distance_s(-stop_distance);  //0.0   s和stop_point对STOP有什么影响？
@@ -81,7 +81,7 @@ int BuildStopDecision(const std::string& stop_wall_id, const double stop_line_s,
   return 0;
 }
 
-int BuildStopDecision(const std::string& stop_wall_id,    //在destination.cc/435行被调用
+int BuildStopDecision(const std::string& stop_wall_id,    //在destination.cc/446行被调用
                       const std::string& lane_id, const double lane_s,
                       const double stop_distance,   //stop_distance:0.0
                       const StopReasonCode& stop_reason_code,
