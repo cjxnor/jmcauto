@@ -28,7 +28,7 @@ using jmc_auto::common::util::WithinBound;
 int BuildStopDecision(const std::string& stop_wall_id, const double stop_line_s,  //在destination.cc中多次被调用
                       const double stop_distance,   //stop_distance表示车辆离stop_line_s stop_distance的距离停止？
                       const StopReasonCode& stop_reason_code,
-                      const std::vector<std::string>& wait_for_obstacles,
+                      const std::vector<std::string>& wait_for_obstacles,   //输入的wait_for_obstacles应该是空的
                       const std::string& decision_tag, Frame* const frame,
                       ReferenceLineInfo* const reference_line_info) {
   CHECK_NOTNULL(frame);
@@ -76,7 +76,7 @@ int BuildStopDecision(const std::string& stop_wall_id, const double stop_line_s,
   }
 
   auto* path_decision = reference_line_info->path_decision();   //先调用reference_line_info->AddObstacle()，再调用path_decision->AddLongitudinalDecision()
-  path_decision->AddLongitudinalDecision(decision_tag, stop_wall->Id(), stop);  //在/planning/scenarios/lane_follow/lane_follow_stage.cc/PlanOnReferenceLine()中被使用
+  path_decision->AddLongitudinalDecision(decision_tag, stop_wall->Id(), stop);  //在planning/common/ReferenceLineInfo::MakeMainStopDecision()中被使用
 
   return 0;
 }

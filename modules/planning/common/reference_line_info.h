@@ -96,7 +96,7 @@ class ReferenceLineInfo {       //ReferenceLine主要是静态数据（路径点
   // For lattice planner'speed planning target
   void SetLatticeStopPoint(const StopPoint& stop_point);
   void SetLatticeCruiseSpeed(double speed);
-  const PlanningTarget& planning_target() const { return planning_target_; }
+  const PlanningTarget& planning_target() const { return planning_target_; }    //目前代码应该没有用到
 
   void SetCruiseSpeed(double speed) { cruise_speed_ = speed; }
   double GetCruiseSpeed() const;
@@ -324,7 +324,7 @@ class ReferenceLineInfo {       //ReferenceLine主要是静态数据（路径点
 
   double priority_cost_ = 0.0;
 
-  PlanningTarget planning_target_;
+  PlanningTarget planning_target_;  //定义在planning/proto/lattice_structure.proto中
 
   ADCTrajectory::TrajectoryType trajectory_type_ = ADCTrajectory::UNKNOWN;
 

@@ -242,7 +242,7 @@ message MainDecision {
   repeated TargetLane target_lane = 5 [deprecated = true];
 }
 
-message DecisionResult {  //包含在modules/planning/proto/ADCTrajectory中，
+message DecisionResult {  //包含在modules/planning/proto/ADCTrajectory中，在modules/planning/common/reference_line_info.cc/MakeMainStopDecision()中被赋值
   optional MainDecision main_decision = 1;
   optional ObjectDecisions object_decision = 2;
   optional jmc_auto.common.VehicleSignal vehicle_signal = 3;

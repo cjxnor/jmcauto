@@ -880,7 +880,7 @@ Status OnLanePlanning::Plan(    //本文件第525行被调用
     best_ref_info->ExportDecision(ptr_trajectory_pb->mutable_decision());//添加了终点信息，应该是用来截断轨迹用，截断前的轨迹是超过终点的
 
     // Add debug information.
-    if (FLAGS_enable_record_debug) {
+    if (FLAGS_enable_record_debug) {  //--enable_record_debug=false
       auto* reference_line = ptr_debug->mutable_planning_data()->add_path();
       reference_line->set_name("planning_reference_line");
       const auto& reference_points =

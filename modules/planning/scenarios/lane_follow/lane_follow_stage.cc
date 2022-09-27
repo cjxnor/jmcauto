@@ -221,7 +221,7 @@ Status LaneFollowStage::PlanOnReferenceLine(
   }
 
   // determine if there is a destination on reference line.
-  double dest_stop_s = -1.0;
+  double dest_stop_s = -1.0;  //由于DEST 和 REF_END isvirtual : true, isstatic : true，所以这个变量不会被用到
   for (const auto* obstacle :
        reference_line_info->path_decision()->obstacles().Items()) {
     if (obstacle->LongitudinalDecision().has_stop() &&  //stop在/common/util/common.cc/BuildStopDecision()中添加
@@ -235,7 +235,7 @@ Status LaneFollowStage::PlanOnReferenceLine(
 
   for (const auto* obstacle :
        reference_line_info->path_decision()->obstacles().Items()) {
-    if (obstacle->IsVirtual()) {
+    if (obstacle->IsVirtual()) {    //DEST 和 REF_END isvirtual : true, isstatic : true，也就是说后面不会执行
       continue;
     }
     if (!obstacle->IsStatic()) {
@@ -259,7 +259,7 @@ Status LaneFollowStage::PlanOnReferenceLine(
     }
   }
 
-  if (FLAGS_enable_trajectory_check) {
+  if (FLAGS_enable_trajectory_check) {  //enable_trajectory_check, false
     if (ConstraintChecker::ValidTrajectory(trajectory) !=
         ConstraintChecker::Result::VALID) {
       std::string msg("Current planning trajectory is not valid.");

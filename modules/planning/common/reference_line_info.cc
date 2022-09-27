@@ -61,6 +61,7 @@ ReferenceLineInfo::ReferenceLineInfo(const common::VehicleState& vehicle_state, 
 
 //1、检查车辆是否在参考线上，2、检查车辆是否离参考线过远，3、将障碍物加入到ReferenceLineInfo类中
 bool ReferenceLineInfo::Init(const std::vector<const Obstacle*>& obstacles) { //好像是在在frame.cc/CreateReferenceLineInfo()中被调用，reference_line_info的obstacles信息都是从frame中获得的？
+  //测试发现输入的obstacles.size()是0
   const auto& param = VehicleConfigHelper::GetConfig().vehicle_param();
   // stitching point
   const auto& path_point = adc_planning_point_.path_point();  //const common::TrajectoryPoint adc_planning_point_;
@@ -332,10 +333,11 @@ std::list<hdmap::Id> ReferenceLineInfo::TargetLaneId() const {
 const SLBoundary& ReferenceLineInfo::AdcSlBoundary() const {
   return adc_sl_boundary_;
 }
-
+//行车场景用的是这个，多次被调用，调用后一般用于添加longitudinalDecision，见planning/common/path_decision.cc/PathDecision::AddLongitudinalDecision()
+//添加了多个障碍物时，在planning/traffic_rules/TrafficDecider::BuildPlanningTarget()中选出距离车辆最近的障碍物
 PathDecision* ReferenceLineInfo::path_decision() { return &path_decision_; }
 
-const PathDecision& ReferenceLineInfo::path_decision() const {
+const PathDecision& ReferenceLineInfo::path_decision() const {  //行车场景中好像没有被使用到
   return path_decision_;
 }
 
@@ -467,7 +469,7 @@ const DiscretizedTrajectory& ReferenceLineInfo::trajectory() const {
   return discretized_trajectory_;
 }
 
-void ReferenceLineInfo::SetLatticeStopPoint(const StopPoint& stop_point) {
+void ReferenceLineInfo::SetLatticeStopPoint(const StopPoint& stop_point) {  //在modules/planning/traffic_rules/traffic_decider.cc中被调用
   planning_target_.mutable_stop_point()->CopyFrom(stop_point);
 }
 
@@ -768,8 +770,8 @@ int ReferenceLineInfo::MakeMainStopDecision(
     }
   }
 
-  if (stop_obstacle != nullptr) {
-    MainStop* main_stop =
+  if (stop_obstacle != nullptr) {   //假如要删除多余的障碍物时，应该在这里操作，但是obstacles()返回的IndexedList没有删除的方法，比较麻烦
+    MainStop* main_stop =   //main_stop是给DV用的？
         decision_result->mutable_main_decision()->mutable_stop();
     main_stop->set_reason_code(stop_decision->reason_code());
     main_stop->set_reason("stop by " + stop_obstacle->Id());

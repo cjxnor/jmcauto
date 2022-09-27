@@ -91,14 +91,14 @@ bool TrafficDecider::Init(const TrafficRuleConfigs &config) {
 }
 
 void TrafficDecider::BuildPlanningTarget(
-    ReferenceLineInfo *reference_line_info) {
+    ReferenceLineInfo *reference_line_info) {   //为Lattices设置参数，目前没有被用到？
   double min_s = std::numeric_limits<double>::infinity();
   StopPoint stop_point;   //stop 类型分 Hard和Soft
   for (const auto *obstacle :
        reference_line_info->path_decision()->obstacles().Items()) { //应该是返回std::vector<const Obstacle*>类型
     if (obstacle->IsVirtual() && obstacle->HasLongitudinalDecision() &&
         obstacle->LongitudinalDecision().has_stop() &&
-        obstacle->PerceptionSLBoundary().start_s() < min_s) {
+        obstacle->PerceptionSLBoundary().start_s() < min_s) { //有多个障碍物时，选出距离车辆最近的障碍物
       min_s = obstacle->PerceptionSLBoundary().start_s();
       const auto &stop_code =
           obstacle->LongitudinalDecision().stop().reason_code();
@@ -127,7 +127,7 @@ void TrafficDecider::BuildPlanningTarget(
         vehicle_config.vehicle_param().front_edge_to_center();
     stop_point.set_s(min_s - front_edge_to_center +
                      FLAGS_virtual_stop_wall_length / 2.0); //virtual_stop_wall_length = 0.1
-    reference_line_info->SetLatticeStopPoint(stop_point);
+    reference_line_info->SetLatticeStopPoint(stop_point);   //lattice用的，目前代码应该没用到
   }
 }
 
