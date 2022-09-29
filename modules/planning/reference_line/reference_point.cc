@@ -36,7 +36,7 @@ ReferencePoint::ReferencePoint(const MapPathPoint& map_path_point,
     : hdmap::MapPathPoint(map_path_point), kappa_(kappa), dkappa_(dkappa) {}
 
 common::PathPoint ReferencePoint::ToPathPoint(double s) const {
-  return common::util::PointFactory::ToPathPoint(x(), y(), 0.0, s, heading(),
+  return common::util::PointFactory::ToPathPoint(x(), y(), 0.0, s, heading(),   //z = 0.0
                                                  kappa_, dkappa_);
 }
 

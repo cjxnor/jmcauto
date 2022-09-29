@@ -209,7 +209,7 @@ bool PncMap::UpdateVehicleState(const VehicleState &vehicle_state) {  //每周�
   }
 
   adc_state_ = vehicle_state;                   //LaneWaypoint adc_waypoint_;
-  if (!GetNearestPointFromRouting(vehicle_state, &adc_waypoint_)) {//根据车辆当前位置，在可行驶车道中找出一条车道，使得车辆到该车道距离最近，并给出车道上距离车辆最近的点
+  if (!GetNearestPointFromRouting(vehicle_state, &adc_waypoint_)) {//根据车辆当前位置，在可行驶车道中找出距离车辆最近的一条车道，并给出车道上距离车辆最近的点，封装成LaneWaypoint
     AERROR << "Failed to get waypoint from routing with point: "
            << "(" << vehicle_state.x() << ", " << vehicle_state.y() << ", "
            << vehicle_state.z() << ")";
@@ -235,7 +235,7 @@ bool PncMap::UpdateVehicleState(const VehicleState &vehicle_state) {  //每周�
     return false;
   }
   //next_routing_waypoint_index_ : 下一个最近查询点在routing_waypoint_index_中的索引
-  int last_index = GetWaypointIndex(routing_waypoint_index_.back().waypoint); //最后一个waypoint在route_indices_中的索引
+  int last_index = GetWaypointIndex(routing_waypoint_index_.back().waypoint); //RoutingRequest中最后一个waypoint在route_indices_中的索引
   if (next_routing_waypoint_index_ == routing_waypoint_index_.size() - 1 ||
       (!stop_for_destination_ &&
        last_index == routing_waypoint_index_.back().index)) {
@@ -284,12 +284,12 @@ bool PncMap::UpdateRoutingResponse(const routing::RoutingResponse &routing) {   
     }
   }
 
-  range_start_ = 0;   //应该是车辆能够走的路径范围的起点，在route_indices_中的序号
+  range_start_ = 0;   //应该是车辆能够走的路径范围的起点，在route_indices_(vector)中的序号
   range_end_ = 0;     //应该是车辆能够走的路径范围的终点，在route_indices_中的序号
   adc_route_index_ = -1;  //应该是车辆当前所在位置在route_indices_中的序号
   next_routing_waypoint_index_ = 0;
     ADEBUG << "next_routing_waypoint_index : " << next_routing_waypoint_index_;
-  UpdateRoutingRange(adc_route_index_);//更新还未走过的Lane id，更新range_start_和range_end_
+  UpdateRoutingRange(adc_route_index_);//更新还未走过的Lane id，更新range_start_和range_end_，adc_route_index_在UpdateVehicleState()中更新
 
   routing_waypoint_index_.clear();//routing_waypoint_index_用于保存RequestRequest的waypoint信息（lane, s），std::vector<WaypointIndex>类型
   int i = 0;
@@ -301,7 +301,7 @@ bool PncMap::UpdateRoutingResponse(const routing::RoutingResponse &routing) {   
   for (std::size_t j = 0; j < route_indices_.size(); ++j) {
     while (i < request_waypoints.size() &&
            RouteSegments::WithinLaneSegment(route_indices_[j].segment,//根据lane id 和 s 判读waypoint在哪一个LaneSegment中
-                                            request_waypoints.Get(i))) {
+                                            request_waypoints.Get(i))) {  //判断每一个waypoint在哪个LaneSegment中
       routing_waypoint_index_.emplace_back(   //存储RequestRequest的每个Waypoint信息{waypoint, waypoint在route_indices_中的索引}
           LaneWaypoint(route_indices_[j].segment.lane,//添加waypoint信息
                        request_waypoints.Get(i).s()),
@@ -411,18 +411,19 @@ bool PncMap::PassageToSegments(routing::Passage passage,
   }
   return !segments->empty();
 }
-//返回的是road中passage的索引
+//返回的是road中passage的索引，包括当前passage的索引
 std::vector<int> PncMap::GetNeighborPassages(const routing::RoadSegment &road,  //查询车辆当前位置下，附近的passage
                                              int start_passage) const {
   CHECK_GE(start_passage, 0);
   CHECK_LE(start_passage, road.passage_size());
   std::vector<int> result;
   const auto &source_passage = road.passage(start_passage);   //返回routing::Passage类型
-  result.emplace_back(start_passage);
-  if (source_passage.change_lane_type() == routing::FORWARD) {  //直行道，无法变道
+  result.emplace_back(start_passage);   //change_lane_type在map/pnc_map/route_segments.h中有些介绍，change_lane_type是在Routing模块中设置的？
+  if (source_passage.change_lane_type() == routing::FORWARD) {  //直行道，无法变道，id:987/986（直道），1007/991/1016（弯道）等有对向车道的Lane的change_lane_type是Forward
     return result;
   }
-  if (source_passage.can_exit()) {  // no need to change lane 当前passage已准备退出
+          //can_exit是在Routing模块中设置的？
+  if (source_passage.can_exit()) {  // no need to change lane 当前passage已准备退出，id:987/986（直道），1007/991/1016（弯道）等有对向车道的Lane的can_exit是true
     return result;
   }
   RouteSegments source_segments;
@@ -496,12 +497,12 @@ bool PncMap::GetRouteSegments(const VehicleState &vehicle_state,  //在reference
     AERROR << "Invalid vehicle state in pnc_map, update vehicle state first";
     return false;
   }
-  const auto &route_index = route_indices_[adc_route_index_].index; //route_index : array<int, 3>
+  const auto &route_index = route_indices_[adc_route_index_].index; //返回array<int, 3>类型，包括{road,passage,segment}索引
   const int road_index = route_index[0];  //应该是获取车辆当前所在road index
   const int passage_index = route_index[1]; //获取passage index
   const auto &road = routing_.road(road_index);   //返回RoadSegment类型
   // raw filter to find all neighboring passages
-  auto drive_passages = GetNeighborPassages(road, passage_index);//查询车辆相邻可驶入的passage，返回std::vector<int>类型
+  auto drive_passages = GetNeighborPassages(road, passage_index);//查询车辆相邻可驶入的passage，返回std::vector<int>类型，int是passage在road中的索引
   for (const int index : drive_passages) {  //返回的drive_passages包括当前passage
     const auto &passage = road.passage(index);  //获取该road的对应的passage
     RouteSegments segments;   //定义在route_segments.h中，class RouteSegments : public std::vector<LaneSegment>
@@ -528,7 +529,7 @@ bool PncMap::GetRouteSegments(const VehicleState &vehicle_state,  //在reference
         continue;
       }
     }
-    route_segments->emplace_back();
+    route_segments->emplace_back();   //drive_passages有几条，route_segments就有几个元素
     const auto last_waypoint = segments.LastWaypoint(); //返回segments的最后一个LaneSegment的LaneWaypoint
     if (!ExtendSegments(segments, sl.s() - backward_length, //sl.s()是投影点在passage段起点的累计距离，非整个Road的累计距离
                         sl.s() + forward_length, &route_segments->back())) {  //向前、向后获取足够的LaneSegment，满足backward_length和forward_length要求
@@ -688,13 +689,13 @@ bool PncMap::ExtendSegments(const RouteSegments &segments, double start_s,  //se
   const double kRouteEpsilon = 1e-3;
   // Extend the trajectory towards the start of the trajectory.
   if (start_s < 0) {  //说明需要搜寻前继车道
-    const auto &first_segment = *segments.begin();
+    const auto &first_segment = *segments.begin();  //返回LaneSegment类型
     auto lane = first_segment.lane;
     double s = first_segment.start_s;
     double extend_s = -start_s;   //前置lane应该截取的s长度
     std::vector<LaneSegment> extended_lane_segments;
     while (extend_s > kRouteEpsilon) {
-      if (s <= kRouteEpsilon) {
+      if (s <= kRouteEpsilon) {   //s一般应该是0，那么就要获取前置lane，假如s大于0，当前lane还能截取一部分
         lane = GetRoutePredecessor(lane);   //如果前置lane的total_length()还不够减，就要用到前前置lane
         if (lane == nullptr) {
           break;

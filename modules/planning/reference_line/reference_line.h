@@ -230,6 +230,7 @@ class ReferenceLine {     //直行时一条ReferenceLine，需要变道时有多
    **/
   std::vector<SpeedLimit> speed_limit_;
   std::vector<ReferencePoint> reference_points_;    //class ReferencePoint : public hdmap::MapPathPoint，从map_path_中得到，具体见ReferenceLine构造函数，所以这两个数据作用其实是一样的
+  //Path中有Lane点的信息，但是没有kappa等信息，ReferencePoint中有kappa信息
   hdmap::Path map_path_;    //是在ReferenceLineProvider::SmoothRouteSegment()中初始化的
   uint32_t priority_ = 0;   //优先级，在PublicRoadPlanner中没有用到
 };

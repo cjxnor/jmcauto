@@ -130,7 +130,7 @@ LaneWaypoint RouteSegments::LastWaypoint() const {  //返回最后一个LaneSegm
   return LaneWaypoint(back().lane, back().end_s, 0.0);  //LaneWaypoint的构造函数(lane,start_s,end_s)，这样赋值会有问题吗？
 }
 
-void RouteSegments::SetProperties(const RouteSegments &other) {
+void RouteSegments::SetProperties(const RouteSegments &other) {   //在pnc_map.cc/ExtendSegments()中被调用
   route_end_waypoint_ = other.RouteEndWaypoint();
   can_exit_ = other.CanExit();
   is_on_segment_ = other.IsOnSegment();
@@ -322,7 +322,7 @@ bool RouteSegments::IsWaypointOnSegment(const LaneWaypoint &waypoint) const {
 }
 
 bool RouteSegments::CanDriveFrom(const LaneWaypoint &waypoint) const {  //在pnc_map.cc/525行被调用
-  auto point = waypoint.lane->GetSmoothPoint(waypoint.s);
+  auto point = waypoint.lane->GetSmoothPoint(waypoint.s);   //返回PointENU类型
 
   // 0 if waypoint is on segment, ok
   if (IsWaypointOnSegment(waypoint)) {

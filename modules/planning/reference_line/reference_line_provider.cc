@@ -293,7 +293,7 @@ void ReferenceLineProvider::PrioritzeChangeLane(
   auto iter = route_segments->begin();
   while (iter != route_segments->end()) {
     if (!iter->IsOnSegment()) {
-      route_segments->splice(route_segments->begin(), *route_segments, iter);
+      route_segments->splice(route_segments->begin(), *route_segments, iter); //list.splice()，将route_segments的iter处的元素插入到route_segments->begin()之前
       break;
     }
     ++iter;
@@ -592,7 +592,7 @@ bool ReferenceLineProvider::CreateReferenceLine(
     if (pnc_map_->IsNewRouting(routing)) {  //判断上一时刻的routing和当前routing是否不同
       is_new_routing = true;
       ADEBUG << "routing is NEW";
-      if (!pnc_map_->UpdateRoutingResponse(routing)) {
+      if (!pnc_map_->UpdateRoutingResponse(routing)) {  //std::unique_ptr<hdmap::PncMap> pnc_map_;
         AERROR << "Failed to update routing in pnc map";
         return false;
       }
@@ -609,8 +609,8 @@ bool ReferenceLineProvider::CreateReferenceLine(
     return false;
   }
   if (is_new_routing || !FLAGS_enable_reference_line_stitching) { //enable_reference_line_stitching = true
-    for (auto iter = segments->begin(); iter != segments->end();) {
-      reference_lines->emplace_back();
+    for (auto iter = segments->begin(); iter != segments->end();) {   //平滑segments中的每一个元素
+      reference_lines->emplace_back();  //segments中的每一个元素对应reference_lines中的一个元素
       if (!SmoothRouteSegment(*iter, &reference_lines->back())) { //输入RouteSegments，输出ReferenceLine
         AERROR << "Failed to create reference line from route segments";
         reference_lines->pop_back();
@@ -809,17 +809,17 @@ AnchorPoint ReferenceLineProvider::GetAnchorPoint(
   AnchorPoint anchor;
   anchor.longitudinal_bound = smoother_config_.longitudinal_boundary_bound(); //longitudinal_boundary_bound : 2.5
   auto ref_point = reference_line.GetReferencePoint(s); //返回ReferencePoint类型
-  if (ref_point.lane_waypoints().empty()) {
+  if (ref_point.lane_waypoints().empty()) {   //LaneWaypoint包含Lane中每个点（从地图中读取）的LaneConstPtr,s信息
     anchor.path_point = ref_point.ToPathPoint(s);
     anchor.lateral_bound = smoother_config_.max_lateral_boundary_bound(); //max_lateral_boundary_bound : 0.3
     return anchor;
   }
-  //轨迹点坐标矫正，因为采样点坐标是在道路的中心线上，当道路较宽时，车辆不能一直在中间行驶，要靠右行驶，所以道路过宽时，需要将轨迹点向右或者向左矫正一段距离
+  //轨迹点坐标矫正，当参考线中的点RightBoundaryType/LeftBoundaryType是LaneBoundaryType::CURB时，点的位置要相应移动
   const double adc_width =
       VehicleConfigHelper::GetConfig().vehicle_param().width();   //width: 1.930
   const Vec2d left_vec =
       Vec2d::CreateUnitVec2d(ref_point.heading() + M_PI / 2.0); //指向左侧？
-  auto waypoint = ref_point.lane_waypoints().front(); //返回LaneWaypoint类型，定义在path.h中
+  auto waypoint = ref_point.lane_waypoints().front(); //返回LaneWaypoint类型，定义在path.h中，一个MapPathPoint应该只有一个LaneWaypoint，见MapPathPoint::GetPointsFromLane()
   double left_width = 0.0;    //车道距离左边界距离
   double right_width = 0.0;    //车道距离右边界距离
   waypoint.lane->GetWidth(waypoint.s, &left_width, &right_width); //根据s按比例计算Lane的左右width,不包括对向Lane的宽度
@@ -849,7 +849,7 @@ AnchorPoint ReferenceLineProvider::GetAnchorPoint(
     |____________________________
   */
   double center_shift = 0.0;
-  if (hdmap::RightBoundaryType(waypoint) == hdmap::LaneBoundaryType::CURB) {
+  if (hdmap::RightBoundaryType(waypoint) == hdmap::LaneBoundaryType::CURB) {  //地图中似乎没有CURB类型
     safe_lane_width -= smoother_config_.curb_shift();   //curb_shift : 0.2，道路边界的缓冲距离
     if (safe_lane_width < kEpislon) {
       ADEBUG << "lane width smaller than adc width and right curb shift";
@@ -881,9 +881,9 @@ AnchorPoint ReferenceLineProvider::GetAnchorPoint(
     effective_width = 0.5 * safe_lane_width;
   }
 
-  ref_point += left_vec * center_shift;
-  anchor.path_point = ref_point.ToPathPoint(s);
-  anchor.lateral_bound = common::math::Clamp(   //在两个bound之间限幅，由于两个bound相等，所以lateral_boundary = 0.3
+  ref_point += left_vec * center_shift;   //center_shift只在LaneBoundaryType::CURB时才不为0
+  anchor.path_point = ref_point.ToPathPoint(s);   //ReferencePoint.ToPathPoint()
+  anchor.lateral_bound = common::math::Clamp(   //将effective_width在两个bound之间限幅，由于两个bound相等，所以lateral_boundary = 0.3
       effective_width, smoother_config_.min_lateral_boundary_bound(), //min_lateral_boundary_bound : 0.3
       smoother_config_.max_lateral_boundary_bound());   //max_lateral_boundary_bound : 0.3
   return anchor;
@@ -903,7 +903,7 @@ void ReferenceLineProvider::GetAnchorPoints(  //对路径做一个离散点采�
     AnchorPoint anchor = GetAnchorPoint(reference_line, s);
     anchor_points->emplace_back(anchor);
   }
-  anchor_points->front().longitudinal_bound = 1e-6;
+  anchor_points->front().longitudinal_bound = 1e-6;   //表示起始点和终止点不能偏离原始位置
   anchor_points->front().lateral_bound = 1e-6;
   anchor_points->front().enforced = true;
   anchor_points->back().longitudinal_bound = 1e-6;
@@ -913,7 +913,7 @@ void ReferenceLineProvider::GetAnchorPoints(  //对路径做一个离散点采�
 
 bool ReferenceLineProvider::SmoothRouteSegment(const RouteSegments &segments,
                                                ReferenceLine *reference_line) {
-  hdmap::Path path(segments);   //初始化path，里面有LaneWaypoint信息，保存了segments范围内包含的lane的lane/central_curve/line_segment/point
+  hdmap::Path path(segments);   //使用RouteSegments（只有lane id,start_s,end_s等信息）初始化Path（包括Lane点的坐标，heading,点组成的segment,road width等信息）
   //ReferenceLine(path)的运行用path中的MapPathPoint初始化了ReferencePoint，kappa和dkappa设为0.0
   //Path是路径的离散形式表示，我们需要参考线的连续表示法，接下来就是根据这些离散点拟合一个合理的连续函数
   return SmoothReferenceLine(ReferenceLine(path), reference_line);//根据原始reference line生成平滑后的reference line

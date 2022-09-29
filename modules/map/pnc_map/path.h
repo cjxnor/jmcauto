@@ -41,14 +41,14 @@ namespace hdmap {
 // class LaneInfoConstPtr;
 // class OverlapInfoConstPtr;
 
-struct LaneWaypoint {     //描述了车道上的点
+struct LaneWaypoint {     //描述了车道上的一个点
   LaneWaypoint() = default;
   LaneWaypoint(LaneInfoConstPtr lane, const double s)
       : lane(CHECK_NOTNULL(lane)), s(s) {}
   LaneWaypoint(LaneInfoConstPtr lane, const double s, const double l)
       : lane(CHECK_NOTNULL(lane)), s(s), l(l) {}
   LaneInfoConstPtr lane = nullptr;
-  double s = 0.0;       //s应该是相对于Lane的起点计算？
+  double s = 0.0;       //s应该是相对于Lane的起点计算？   表示一个点(point)在lane上的s和l
   double l = 0.0;       //l应该是平滑后的参考线上的点距Lane中心线的横向距离？点在参考线的右边，l为负，点在参考线的左边，l为正
 
   std::string DebugString() const;
@@ -76,7 +76,7 @@ LaneWaypoint LeftNeighborWaypoint(const LaneWaypoint& waypoint);
  */
 LaneWaypoint RightNeighborWaypoint(const LaneWaypoint& waypoint);
 
-struct LaneSegment {    //LaneSegment有起止信息，而没有点的信息，MapPathPoint代表点的信息，所以Path是综合点的信息和起止信息？
+struct LaneSegment {    //描述的是起于start_s终于end_s的一个段，没有点的信息，MapPathPoint代表点的信息，所以Path是综合点的信息和起止信息？
   LaneSegment() = default;
   LaneSegment(LaneInfoConstPtr lane, const double start_s, const double end_s)
       : lane(CHECK_NOTNULL(lane)), start_s(start_s), end_s(end_s) {}
@@ -151,6 +151,8 @@ class MapPathPoint : public common::math::Vec2d {   //MapPathPoint代表点的�
 
  protected:
   double heading_ = 0.0;      //描述点的朝向
+  //LaneWaypoint的赋值在MapPathPoint::GetPointsFromLane()中，一个MapPathPoint应该只包含一个LaneWaypoint
+  //LaneWaypoint包含Lane中每个点（从地图中读取）的LaneConstPtr,s信息
   std::vector<LaneWaypoint> lane_waypoints_;    //LaneWayPoint在上面有定义，描述路径上的点，有些LaneSegment可能存在重合的部分，所以地图上的一个点可能同时属于多个LaneSegment
 };
 

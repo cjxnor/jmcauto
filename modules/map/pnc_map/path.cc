@@ -203,8 +203,8 @@ std::vector<MapPathPoint> MapPathPoint::GetPointsFromSegment(
 
 std::vector<MapPathPoint> MapPathPoint::GetPointsFromLane(LaneInfoConstPtr lane,  //返回位于lane的start_和end_s之间的MapPathPoint
                                                           const double start_s,
-                                                          const double end_s) {
-  std::vector<MapPathPoint> points;
+                                                          const double end_s) { //在Path构造函数Path::Path(const std::vector<LaneSegment>& segments)中被调用
+  std::vector<MapPathPoint> points;   //一个MapPathPoint应该只包含一个LaneWaypoint
   if (start_s >= end_s) {
     return points;
   }

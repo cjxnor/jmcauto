@@ -168,17 +168,17 @@ class PncMap {
   void UpdateRoutingRange(int adc_index);
 
  private:
-  routing::RoutingResponse routing_;
+  routing::RoutingResponse routing_;  //保存最新的RoutingResponse
   struct RouteIndex {   //这是LaneSegment的对应的序号
     LaneSegment segment;    //定义在modules/map/pnc_map/path.h中
     std::array<int, 3> index;   //{road_index, passage_index, segment_index}
   };
-  std::vector<RouteIndex> route_indices_;
-  int range_start_ = 0;
-  int range_end_ = 0;
+  std::vector<RouteIndex> route_indices_; //获取routing::RoutingResponse中的信息，将从起点到终点的{road,passage,segment}依次压入保存
+  int range_start_ = 0; //车辆当前所在位置所在索引（adc_route_index_）的前一个索引，若小于0则为0
+  int range_end_ = 0;   //应该是等于route_indices_.size()
   // routing ids in range
-  std::unordered_set<std::string> range_lane_ids_;
-  std::unordered_set<std::string> all_lane_ids_;
+  std::unordered_set<std::string> range_lane_ids_;  //从车辆的当前位置开始，到车辆到达终点，所要经过的所有lane id
+  std::unordered_set<std::string> all_lane_ids_;  //routing::RoutingResponse中包含的所有lane id
 
   /**
    * The routing request waypoints
@@ -205,15 +205,15 @@ class PncMap {
   /**
    * The state of the adc
    */
-  common::VehicleState adc_state_;
+  common::VehicleState adc_state_;  //车辆当前位置vehicle_state
   /**
    * A three element index: {road_index, passage_index, lane_index}
    */
-  int adc_route_index_ = -1;    //车辆所在LaneSegment在route_indices_中的索引
+  int adc_route_index_ = -1;    //车辆当前位置所在LaneSegment在route_indices_(vector)中的索引
   /**
    * The waypoint of the autonomous driving car
    */
-  LaneWaypoint adc_waypoint_;   //车辆在对应车道上的投影
+  LaneWaypoint adc_waypoint_;   //根据车辆当前位置，在可行驶车道中找出距离车辆最近的一条车道，并给出车道上距离车辆最近的点，封装成LaneWaypoint
 
   /**
    * @brief Indicates whether the adc should start consider destination.

@@ -42,7 +42,7 @@ bool DiscretePointsReferenceLineSmoother::Smooth(
   const auto start_timestamp = std::chrono::system_clock::now();
 
   std::vector<std::pair<double, double>> raw_point2d;
-  std::vector<double> anchorpoints_lateralbound;
+  std::vector<double> anchorpoints_lateralbound;  //anchor_point中的longitudinal_bound没用到？
 
   for (const auto& anchor_point : anchor_points_) {
     raw_point2d.emplace_back(anchor_point.path_point.x(),
@@ -167,7 +167,7 @@ bool DiscretePointsReferenceLineSmoother::FemPosSmooth(
   // box contraints on pos are used in fem pos smoother, thus shrink the
   // bounds by 1.0 / sqrt(2.0)
   std::vector<double> box_bounds = bounds;
-  const double box_ratio = 1.0 / std::sqrt(2.0);
+  const double box_ratio = 1.0 / std::sqrt(2.0);  //sqrt()开平方根
   for (auto& bound : box_bounds) {
     bound *= box_ratio;
   }
