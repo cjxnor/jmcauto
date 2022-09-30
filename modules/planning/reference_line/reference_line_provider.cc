@@ -905,7 +905,7 @@ void ReferenceLineProvider::GetAnchorPoints(  //对路径做一个离散点采�
   }
   anchor_points->front().longitudinal_bound = 1e-6;   //表示起始点和终止点不能偏离原始位置
   anchor_points->front().lateral_bound = 1e-6;
-  anchor_points->front().enforced = true;
+  anchor_points->front().enforced = true;   //表示该点是否为强约束
   anchor_points->back().longitudinal_bound = 1e-6;
   anchor_points->back().lateral_bound = 1e-6;
   anchor_points->back().enforced = true;

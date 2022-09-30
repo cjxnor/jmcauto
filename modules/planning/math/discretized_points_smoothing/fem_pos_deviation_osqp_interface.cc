@@ -30,7 +30,7 @@ namespace planning {
 
 bool FemPosDeviationOsqpInterface::Solve() {  //参考线平滑算法
   // Sanity Check
-  if (ref_points_.empty()) {
+  if (ref_points_.empty()) {    //ref_points_就是raw_point2d，原始点，包含x,y坐标
     AERROR << "reference points empty, solver early terminates";
     return false;
   }
@@ -56,7 +56,7 @@ bool FemPosDeviationOsqpInterface::Solve() {  //参考线平滑算法
   num_of_constraints_ = num_of_variables_;
 
   // Calculate kernel
-  std::vector<c_float> P_data;
+  std::vector<c_float> P_data;  //c_float类型？
   std::vector<c_int> P_indices;
   std::vector<c_int> P_indptr;
   CalculateKernel(&P_data, &P_indices, &P_indptr);
@@ -92,7 +92,7 @@ bool FemPosDeviationOsqpInterface::Solve() {  //参考线平滑算法
 
   OSQPWorkspace* work = nullptr;
 
-  bool res = OptimizeWithOsqp(num_of_variables_, lower_bounds.size(), &P_data,
+  bool res = OptimizeWithOsqp(num_of_variables_, lower_bounds.size(), &P_data,  //num_of_variables_是原始点数量的2倍
                               &P_indices, &P_indptr, &A_data, &A_indices,
                               &A_indptr, &lower_bounds, &upper_bounds, &q,
                               &primal_warm_start, data, &work, settings);
@@ -150,11 +150,11 @@ void FemPosDeviationOsqpInterface::CalculateKernel(
 
   // Only upper triangle needs to be filled
   std::vector<std::vector<std::pair<c_int, c_float>>> columns;
-  columns.resize(num_of_variables_);
+  columns.resize(num_of_variables_);  //num_of_variables_ = num_of_points_ * 2;即2倍原始点的数量，一个点的坐标有x,y两个量
   int col_num = 0;
 
   for (int col = 0; col < 2; ++col) {
-    columns[col].emplace_back(col, weight_fem_pos_deviation_ +
+    columns[col].emplace_back(col, weight_fem_pos_deviation_ +  //columns的第一个参数col是矩阵的列，第二个参数（emplace_back中的col）是矩阵的行
                                        weight_path_length_ +
                                        weight_ref_deviation_);
     ++col_num;
@@ -209,25 +209,26 @@ void FemPosDeviationOsqpInterface::CalculateKernel(
     ++col_num;
   }
 
-  CHECK_EQ(col_num, num_of_variables_);
+  CHECK_EQ(col_num, num_of_variables_);   //col_num是待优化点数的2倍，因为一个点有x,y两个坐标
 
   int ind_p = 0;
   for (int i = 0; i < col_num; ++i) {
     P_indptr->push_back(ind_p);
-    for (const auto& row_data_pair : columns[i]) {
+    for (const auto& row_data_pair : columns[i]) {    //columns[i]代表第i列，row_data_pair是vector<std::pair<c_int, c_float>>类型，c_int表示第i列的第c_int行
       // Rescale by 2.0 as the quadratic term in osqp default qp problem setup
       // is set as (1/2) * x' * P * x
-      P_data->push_back(row_data_pair.second * 2.0);
-      P_indices->push_back(row_data_pair.first);
+      P_data->push_back(row_data_pair.second * 2.0);  //保存参数
+      P_indices->push_back(row_data_pair.first);      //保存行索引
       ++ind_p;
     }
   }
-  P_indptr->push_back(ind_p);
+  P_indptr->push_back(ind_p);   //该参数随每一列的非零参数个数递增
 }
 
-void FemPosDeviationOsqpInterface::CalculateOffset(std::vector<c_float>* q) {
+//q向量由cost_deviation产生，||p_k - p_kref||
+void FemPosDeviationOsqpInterface::CalculateOffset(std::vector<c_float>* q) {   //计算q向量
   for (int i = 0; i < num_of_points_; ++i) {
-    const auto& ref_point_xy = ref_points_[i];
+    const auto& ref_point_xy = ref_points_[i];    //ref_points_就是raw_point2d，原始点，包含x,y坐标
     q->push_back(-2.0 * weight_ref_deviation_ * ref_point_xy.first);
     q->push_back(-2.0 * weight_ref_deviation_ * ref_point_xy.second);
   }
@@ -238,16 +239,16 @@ void FemPosDeviationOsqpInterface::CalculateAffineConstraint( //只有位置约�
     std::vector<c_int>* A_indptr, std::vector<c_float>* lower_bounds,
     std::vector<c_float>* upper_bounds) {
   int ind_A = 0;
-  for (int i = 0; i < num_of_variables_; ++i) {
-    A_data->push_back(1.0);
-    A_indices->push_back(i);
+  for (int i = 0; i < num_of_variables_; ++i) { //num_of_variables_ = num_of_points_ * 2;即2倍原始点的数量，一个点的坐标有x,y两个量
+    A_data->push_back(1.0);   //A_data是个对角元素不为0的矩阵
+    A_indices->push_back(i);  //A_indices保存行索引
     A_indptr->push_back(ind_A);
     ++ind_A;
   }
-  A_indptr->push_back(ind_A);
+  A_indptr->push_back(ind_A);   //A_indptr随每一列的非零参数个数递增
 
   for (int i = 0; i < num_of_points_; ++i) {
-    const auto& ref_point_xy = ref_points_[i];
+    const auto& ref_point_xy = ref_points_[i];    //ref_points_就是raw_point2d，原始点，包含x,y坐标
     upper_bounds->push_back(ref_point_xy.first + bounds_around_refs_[i]);
     upper_bounds->push_back(ref_point_xy.second + bounds_around_refs_[i]);
     lower_bounds->push_back(ref_point_xy.first - bounds_around_refs_[i]);
@@ -259,7 +260,7 @@ void FemPosDeviationOsqpInterface::SetPrimalWarmStart(
     std::vector<c_float>* primal_warm_start) {
   CHECK_EQ(ref_points_.size(), num_of_points_);
   for (const auto& ref_point_xy : ref_points_) {
-    primal_warm_start->push_back(ref_point_xy.first);
+    primal_warm_start->push_back(ref_point_xy.first);   //保存每一个原始点的坐标
     primal_warm_start->push_back(ref_point_xy.second);
   }
 }

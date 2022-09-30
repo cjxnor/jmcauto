@@ -36,6 +36,7 @@ DiscretePointsReferenceLineSmoother::DiscretePointsReferenceLineSmoother(
     const ReferenceLineSmootherConfig& config)
     : ReferenceLineSmoother(config) {}
 
+//参考：https://liuxiaofei.com.cn/blog/apollo%e5%8f%82%e8%80%83%e7%ba%bf%e4%bc%98%e5%8c%96%e4%b9%8bdiscretepointsreferencelinesmoother/
 bool DiscretePointsReferenceLineSmoother::Smooth(
     const ReferenceLine& raw_reference_line,
     ReferenceLine* const smoothed_reference_line) {
