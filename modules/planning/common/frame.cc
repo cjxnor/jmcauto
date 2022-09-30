@@ -856,7 +856,7 @@ void Frame::AlignPredictionTime(const double planning_start_time,
 Obstacle *Frame::Find(const std::string &id) { return obstacles_.Find(id); }
 
 void Frame::AddObstacle(const Obstacle &obstacle) {   //在753行被调用，这个函数是添加 “prediction模块” 给出的obstacle？
-  obstacles_.Add(obstacle.Id(), obstacle);
+  obstacles_.Add(obstacle.Id(), obstacle);  //ThreadSafeIndexedObstacles obstacles_;
 }
 
 void Frame::ReadTrafficLights() {

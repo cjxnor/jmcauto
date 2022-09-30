@@ -33,7 +33,7 @@ using jmc_auto::common::time::Clock;
 
 LaneChangeDecider::LaneChangeDecider(const TaskConfig& config)
     : Decider(config) {
-  ACHECK(config_.has_lane_change_decider_config());
+  ACHECK(config_.has_lane_change_decider_config());   //配置文件应该是：modules/planning/conf/planning_config.pb.txt
 }
 
 // added a dummy parameter to enable this task in ExecuteTaskOnReferenceLine
@@ -63,7 +63,7 @@ Status LaneChangeDecider::Process(  //应该是在LaneFollowStage::PlanOnReferen
   double now = Clock::NowInSeconds();
 
   prev_status->set_is_clear_to_change_lane(false);
-  if (current_reference_line_info->IsChangeLanePath()) {
+  if (current_reference_line_info->IsChangeLanePath()) {  //IsChangeLanePath():若车辆不在当前referenceline上，则返回true
     prev_status->set_is_clear_to_change_lane(
         IsClearToChangeLane(current_reference_line_info));
   }
@@ -213,12 +213,12 @@ void LaneChangeDecider::PrioritizeChangeLane(
   const auto& lane_change_decider_config = config_.lane_change_decider_config();
 
   // TODO(SHU): disable the reference line order change for now
-  if (!lane_change_decider_config.enable_prioritize_change_lane()) {
+  if (!lane_change_decider_config.enable_prioritize_change_lane()) {  //enable_prioritize_change_lane: false
     return;
   }
   auto iter = reference_line_info->begin();
   while (iter != reference_line_info->end()) {
-    ADEBUG << "iter->IsChangeLanePath(): " << iter->IsChangeLanePath();
+    ADEBUG << "iter->IsChangeLanePath(): " << iter->IsChangeLanePath(); //IsChangeLanePath():若车辆不在当前referenceline上，则返回true
     /* is_prioritize_change_lane == true: prioritize change_lane_reference_line
        is_prioritize_change_lane == false: prioritize
        non_change_lane_reference_line */
@@ -230,7 +230,7 @@ void LaneChangeDecider::PrioritizeChangeLane(
     }
     ++iter;
   }
-  reference_line_info->splice(reference_line_info->begin(),
+  reference_line_info->splice(reference_line_info->begin(),   //将reference_line_info中iter处的元素，插入到reference_line_info->begin()之前
                               *reference_line_info, iter);
   ADEBUG << "reference_line_info->IsChangeLanePath(): "
          << reference_line_info->begin()->IsChangeLanePath();

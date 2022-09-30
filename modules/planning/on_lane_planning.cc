@@ -80,7 +80,7 @@ OnLanePlanning::~OnLanePlanning() {
 
 std::string OnLanePlanning::Name() const { return "on_lane_planning"; }
 
-Status OnLanePlanning::Init(const PlanningConfig& config) {
+Status OnLanePlanning::Init(const PlanningConfig& config) {   //在planning.cc/Init()中被调用
   config_ = config;     //cjx20220112 config 来自planning.cc  "modules/planning/conf/planning_config.pb.txt"
   if (!CheckPlanningConfig(config_)) {
     return Status(ErrorCode::PLANNING_ERROR,

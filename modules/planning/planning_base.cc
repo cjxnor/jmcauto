@@ -30,7 +30,7 @@ using jmc_auto::common::Status;
 
 PlanningBase::~PlanningBase() {}
 
-Status PlanningBase::Init(const PlanningConfig& config) {
+Status PlanningBase::Init(const PlanningConfig& config) {   //在on_lane_planning.cc/Init()中被调用
   PlanningContext::Instance()->Instance()->Init();
   TaskFactory::Init(config);  //在Factory中注册deciders和optimizers
   return Status::OK();

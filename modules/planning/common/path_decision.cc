@@ -86,7 +86,7 @@ void PathDecision::EraseStBoundaries() {
 
 bool PathDecision::AddLongitudinalDecision(const std::string &tag,  //在planning/common/util/common.cc/77行被调用，在reference_line_end.cc/86行中被调用
                                            const std::string &object_id,
-                                           const ObjectDecisionType &decision) {
+                                           const ObjectDecisionType &decision) {  //ObjectDecisionType定义在planning/proto/decision.proto中，包括stop,ignore,follow,yeild等类型
   auto *obstacle = obstacles_.Find(object_id);  //返回Obstacle *类型，为避免找不到，调用AddLongitudinalDecision()函数前要先调用本文件的AddObstacle()
   if (!obstacle) {
     AERROR << "failed to find obstacle";
