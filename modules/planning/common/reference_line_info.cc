@@ -334,7 +334,7 @@ const SLBoundary& ReferenceLineInfo::AdcSlBoundary() const {
   return adc_sl_boundary_;
 }
 //行车场景用的是这个，多次被调用，调用后一般用于添加longitudinalDecision，见planning/common/path_decision.cc/PathDecision::AddLongitudinalDecision()
-//添加了多个障碍物时，在planning/traffic_rules/TrafficDecider::BuildPlanningTarget()中选出距离车辆最近的障碍物
+//添加了多个障碍物时，在planning/common/ReferenceLineInfo::MakeMainStopDecision()中选出距离车辆最近的障碍物
 PathDecision* ReferenceLineInfo::path_decision() { return &path_decision_; }
 
 const PathDecision& ReferenceLineInfo::path_decision() const {  //行车场景中好像没有被使用到
@@ -664,7 +664,7 @@ bool ReferenceLineInfo::ReachedDestination() const {
   return SDistanceToDestination() < kDestinationDeltaS;
 }
 
-double ReferenceLineInfo::SDistanceToDestination() const {
+double ReferenceLineInfo::SDistanceToDestination() const {  //在本文件第664行被调用，在path_lane_borrow_decider.cc/180行被调用
   double res = std::numeric_limits<double>::max();
   const auto* dest_ptr = path_decision_.Find(FLAGS_destination_obstacle_id);  //destination_obstacle_id, "DEST"
   if (!dest_ptr) {
@@ -678,7 +678,7 @@ double ReferenceLineInfo::SDistanceToDestination() const {
   }
   const double stop_s = dest_ptr->PerceptionSLBoundary().start_s() +
                         dest_ptr->LongitudinalDecision().stop().distance_s();   //LongitudinalDecision().stop().distance_s()为0.0
-  return stop_s - adc_sl_boundary_.end_s();   //adc_sl_boundary.end_s()的值稳定在14左右
+  return stop_s - adc_sl_boundary_.end_s();   //adc_sl_boundary.end_s()的值稳定在14左右，车后的参考线长度加上车长约等于14？
 }
 
 void ReferenceLineInfo::ExportDecision(DecisionResult* decision_result) const { //在on_lane_planning.cc中被调用

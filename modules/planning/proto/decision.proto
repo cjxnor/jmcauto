@@ -115,12 +115,12 @@ message ObjectMotionType {
 
 message ObjectDecisionType {
   oneof object_tag {
-    ObjectIgnore ignore = 1;
-    ObjectStop stop = 2;
-    ObjectFollow follow = 3;
-    ObjectYield yield = 4;
-    ObjectOvertake overtake = 5;
-    ObjectNudge nudge = 6;
+    ObjectIgnore ignore = 1;  //根据obstacle.cc/IsLongitudinalDecision()函数，ignore是LongitudinalDecision也是LateralDecision
+    ObjectStop stop = 2;    //LongitudinalDecision
+    ObjectFollow follow = 3;  //LongitudinalDecision
+    ObjectYield yield = 4;    //LongitudinalDecision
+    ObjectOvertake overtake = 5;  //LongitudinalDecision
+    ObjectNudge nudge = 6;    //根据obstacle.cc/IsLateralDecision()函数，nudge是LateralDecision
     ObjectAvoid avoid = 7;
     ObjectSidePass side_pass = 8;
   }

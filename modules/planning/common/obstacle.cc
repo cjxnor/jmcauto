@@ -37,7 +37,7 @@ namespace jmc_auto {
 namespace planning {
 
 using jmc_auto::common::VehicleConfigHelper;
-using jmc_auto::common::util::FindOrDie;    //using google::protobuf::FindOrDie;
+using jmc_auto::common::util::FindOrDie;    //modules/common/util/map_util.h/using google::protobuf::FindOrDie;
 using jmc_auto::perception::PerceptionObstacle;
 using jmc_auto::prediction::ObstaclePriority;
 
@@ -50,7 +50,7 @@ const double kStBoundaryDeltaT = 0.05;       // seconds
 const std::unordered_map<ObjectDecisionType::ObjectTagCase, int,
                          Obstacle::ObjectTagCaseHash>
     Obstacle::s_longitudinal_decision_safety_sorter_ = {
-        {ObjectDecisionType::kIgnore, 0},
+        {ObjectDecisionType::kIgnore, 0},   //这是各个longitudinal decision的权重吗？
         {ObjectDecisionType::kOvertake, 100},
         {ObjectDecisionType::kFollow, 300},
         {ObjectDecisionType::kYield, 400},
@@ -59,7 +59,7 @@ const std::unordered_map<ObjectDecisionType::ObjectTagCase, int,
 const std::unordered_map<ObjectDecisionType::ObjectTagCase, int,
                          Obstacle::ObjectTagCaseHash>
     Obstacle::s_lateral_decision_safety_sorter_ = {
-        {ObjectDecisionType::kIgnore, 0}, {ObjectDecisionType::kNudge, 100}};
+        {ObjectDecisionType::kIgnore, 0}, {ObjectDecisionType::kNudge, 100}};   //这是各个lateral decision的权重吗？
 
 Obstacle::Obstacle(const std::string& id,
                    const PerceptionObstacle& perception_obstacle,
@@ -540,8 +540,9 @@ bool Obstacle::IsLongitudinalDecision(const ObjectDecisionType& decision) {
          decision.has_follow() || decision.has_overtake();
 }
 
+//每个longitudinal decision应该都设置了一个权重（s_longitudinal_decision_safety_sorter_中），当有两个longi decision时，根据权重选择一个合适的longi decision
 ObjectDecisionType Obstacle::MergeLongitudinalDecision(
-    const ObjectDecisionType& lhs, const ObjectDecisionType& rhs) {
+    const ObjectDecisionType& lhs, const ObjectDecisionType& rhs) { //lhs是现有的，rhs是新增的
   if (lhs.object_tag_case() == ObjectDecisionType::OBJECT_TAG_NOT_SET) {
     return rhs;
   }
@@ -644,8 +645,9 @@ bool Obstacle::HasNonIgnoreDecision() const {
          (HasLongitudinalDecision() && !IsLongitudinalIgnore());
 }
 
+//在planning/common/path_decision.cc/AddLongitudinalDecision()中被调用
 void Obstacle::AddLongitudinalDecision(const std::string& decider_tag,    //"DEST"在common.cc中被调用，"REF_END"在reference_line_end.cc中被调用
-                                       const ObjectDecisionType& decision) {
+                                       const ObjectDecisionType& decision) {  //ObjectDecisionType定义在planning/proto/decision.proto中
   DCHECK(IsLongitudinalDecision(decision))
       << "Decision: " << decision.ShortDebugString()
       << " is not a longitudinal decision";
@@ -656,7 +658,7 @@ void Obstacle::AddLongitudinalDecision(const std::string& decider_tag,    //"DES
          << ". The merged decision is: "
          << longitudinal_decision_.ShortDebugString();
   decisions_.push_back(decision);   //std::vector<ObjectDecisionType> decisions_;
-  decider_tags_.push_back(decider_tag);
+  decider_tags_.push_back(decider_tag);   //std::vector<std::string> decider_tags_;
 }
 
 void Obstacle::AddLateralDecision(const std::string& decider_tag,

@@ -92,7 +92,7 @@ bool PathDecision::AddLongitudinalDecision(const std::string &tag,  //在plannin
     AERROR << "failed to find obstacle";
     return false;
   }
-  //添加了多个障碍物时，在planning/traffic_rules/TrafficDecider::BuildPlanningTarget()中选出距离车辆最近的障碍物
+  //添加了多个障碍物时，在planning/common/ReferenceLineInfo::MakeMainStopDecision()中选出最近的障碍物
   obstacle->AddLongitudinalDecision(tag, decision);   //planning/common/obstacle.cc
   return true;
 }

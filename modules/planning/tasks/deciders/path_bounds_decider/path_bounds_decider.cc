@@ -320,7 +320,7 @@ common::TrajectoryPoint PathBoundsDecider::InferFrontAxeCenterFromRearAxeCenter(
   return ret;
 }
 
-Status PathBoundsDecider::GenerateRegularPathBound(
+Status PathBoundsDecider::GenerateRegularPathBound(   //该函数的调用被注释掉了
     const ReferenceLineInfo& reference_line_info,
     const LaneBorrowInfo& lane_borrow_info, PathBound* const path_bound,
     std::string* const blocking_obstacle_id,
@@ -374,7 +374,7 @@ Status PathBoundsDecider::GenerateRegularPathBound(
   return Status::OK();
 }
 
-Status PathBoundsDecider::GenerateLaneChangePathBound(
+Status PathBoundsDecider::GenerateLaneChangePathBound(  ////该函数的调用被注释掉了
     const ReferenceLineInfo& reference_line_info,
     std::vector<std::tuple<double, double, double>>* const path_bound) {
   // 1. Initialize the path boundaries to be an indefinitely large area.
@@ -424,7 +424,7 @@ Status PathBoundsDecider::GenerateLaneChangePathBound(
   return Status::OK();
 }
 
-Status PathBoundsDecider::GeneratePullOverPathBound(
+Status PathBoundsDecider::GeneratePullOverPathBound(    //该函数的调用被注释掉了
     const Frame& frame, const ReferenceLineInfo& reference_line_info,
     PathBound* const path_bound) {
   // 1. Initialize the path boundaries to be an indefinitely large area.

@@ -41,7 +41,7 @@ Status PathLaneBorrowDecider::Process(  //上一个是path_reuse_decider.cc，�
   CHECK_NOTNULL(reference_line_info);
 
   // skip path_lane_borrow_decider if reused path
-  if (FLAGS_enable_skip_path_tasks && reference_line_info->path_reusable()) { //enable_skip_path_tasks:false
+  if (FLAGS_enable_skip_path_tasks && reference_line_info->path_reusable()) { //enable_skip_path_tasks:false, path_reusable在上一个decider被赋值为false
     // for debug
     AINFO << "skip due to reusing path";
     return Status::OK();
@@ -68,7 +68,7 @@ bool PathLaneBorrowDecider::IsNecessaryToBorrowLane(
     if (mutable_path_decider_status->able_to_use_self_lane_counter() >= 6) {
       // If have been able to use self-lane for some time, then switch to
       // non-lane-borrowing.
-      mutable_path_decider_status->set_is_in_path_lane_borrow_scenario(false);
+      mutable_path_decider_status->set_is_in_path_lane_borrow_scenario(false);  //set_is_in_path_lane_borrow_scenario只在本文件被调用
       mutable_path_decider_status->clear_decided_side_pass_direction();
       AINFO << "Switch from LANE-BORROW path to SELF-LANE path.";
     }

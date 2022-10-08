@@ -229,7 +229,7 @@ class ReferenceLineInfo {       //ReferenceLine主要是静态数据（路径点
   };
 
   const std::vector<std::pair<OverlapType, hdmap::PathOverlap>>&
-  FirstEncounteredOverlaps() const {
+  FirstEncounteredOverlaps() const {  //在path_lane_borrow_decider.cc/IsBlockingObstacleFarFromIntersection()中被调用
     return first_encounter_overlaps_;
   }
 
