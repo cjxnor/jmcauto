@@ -43,6 +43,7 @@ STBoundsDecider::STBoundsDecider(const TaskConfig& config) : Decider(config) {
   st_bounds_config_ = config.st_bounds_decider_config();
 }
 
+//参考：https://blog.csdn.net/xl_courage/article/details/121652943?spm=1001.2014.3001.5502
 //上一个是path_decider,下一个是SPEED_BOUNDS_PRIORI_DECIDER（调用的是SpeedBoundsDecider，见/planning/task/task_factory.cc/Init()）
 Status STBoundsDecider::Process(Frame* const frame,
                                 ReferenceLineInfo* const reference_line_info) {
@@ -82,7 +83,7 @@ Status STBoundsDecider::Process(Frame* const frame,
 
 void STBoundsDecider::InitSTBoundsDecider(
     const Frame& frame, ReferenceLineInfo* const reference_line_info) {
-  const PathData& path_data = reference_line_info->path_data();
+  const PathData& path_data = reference_line_info->path_data();   //path_data在path_assessment_decider.cc/154行被赋值？
   PathDecision* path_decision = reference_line_info->path_decision();
 
   // Map all related obstacles onto ST-Graph.
@@ -90,7 +91,7 @@ void STBoundsDecider::InitSTBoundsDecider(
   st_obstacles_processor_.Init(path_data.discretized_path().Length(), //STObstaclesProcessor st_obstacles_processor_;
                                st_bounds_config_.total_time(), path_data, //total_time: 8.0
                                path_decision);    //初始化
-  st_obstacles_processor_.MapObstaclesToSTBoundaries(path_decision);
+  st_obstacles_processor_.MapObstaclesToSTBoundaries(path_decision);    //path_decision中应该包含了障碍物信息
   auto time2 = std::chrono::system_clock::now();
   std::chrono::duration<double> diff = time2 - time1;
   ADEBUG << "Time for ST Obstacles Processing = " << diff.count() * 1000
@@ -98,11 +99,11 @@ void STBoundsDecider::InitSTBoundsDecider(
 
   // Initialize Guide-Line and Driving-Limits.
   static constexpr double desired_speed = 5;
-  st_guide_line_.Init(desired_speed);   //初始化启发式st曲线
+  st_guide_line_.Init(desired_speed);   //初始化启发式st曲线  STGuideLine st_guide_line_;
   static constexpr double max_acc = 2.5;  //最大加速度
   static constexpr double max_dec = 3.0;  //最大减速度
   static constexpr double max_v = desired_speed * 1.5;  //7.5
-  st_driving_limits_.Init(max_acc, max_dec, max_v,  //初始化自车运动学约束边界
+  st_driving_limits_.Init(max_acc, max_dec, max_v,  //初始化自车运动学约束边界  STDrivingLimits st_driving_limits_;
                           frame.PlanningStartPoint().v());  //start point在初始化Frame时设置
 }
 

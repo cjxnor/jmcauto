@@ -397,10 +397,10 @@ void PathAssessmentDecider::SetPathInfo(  //设置PathData中的PathPointDecisio
   // Go through every path_point, and label its:
   //  - in-lane/out-of-lane info (side-pass or lane-change)
   //  - distance to the closest obstacle.
-  std::vector<PathPointDecision> path_decision; //PathPointDecision定义在41行
+  std::vector<PathPointDecision> path_decision; //PathPointDecision定义在41行, PointDecision contains (s, PathPointType, distance to closest obstacle).
 
   // 0. Initialize the path info.
-  InitPathPointDecision(*path_data, &path_decision);  //为每个点初始化path_decision
+  InitPathPointDecision(*path_data, &path_decision);  //为每个点初始化path_decision，有多少个path_data点，就有多少个path_decision
 
   // 1. Label caution types, differently for side-pass or lane-change.
   if (reference_line_info.IsChangeLanePath()) {
@@ -411,7 +411,7 @@ void PathAssessmentDecider::SetPathInfo(  //设置PathData中的PathPointDecisio
     // Otherwise, only do the label for borrow-lane generated paths.
     if (path_data->path_label().find("fallback") == std::string::npos &&
         path_data->path_label().find("self") == std::string::npos) {
-      SetPathPointType(reference_line_info, *path_data, false, &path_decision);
+      SetPathPointType(reference_line_info, *path_data, false, &path_decision); //false表示IsChangeLanePath为false
     }
   }
 
@@ -631,7 +631,7 @@ void PathAssessmentDecider::InitPathPointDecision(
   for (const auto& frenet_path_point : path_data.frenet_frame_path()) { //path_data.frenet_frame_path()返回FrenetFramePath类型
     path_point_decision->emplace_back(frenet_path_point.s(),  //这里的s是否是从0开始，应该不是从0开始
                                       PathData::PathPointType::UNKNOWN, //PathPointType定义在path_data.h中
-                                      std::numeric_limits<double>::max());
+                                      std::numeric_limits<double>::max());  // PointDecision contains (s, PathPointType, distance to closest obstacle).
   }
 }
 
@@ -654,7 +654,7 @@ void PathAssessmentDecider::SetPathPointType(   //设置path_decision中的PathP
       ego_length / 2.0 - ego_back_to_center;  //1.543   从车辆后轴中心到车辆中心的长度
 
   bool is_prev_point_out_lane = false;
-  for (size_t i = 0; i < discrete_path.size(); ++i) {
+  for (size_t i = 0; i < discrete_path.size(); ++i) {   //对每一个discrete_path的点执行
     const auto& rear_center_path_point = discrete_path[i];  //返回common::PathPoint类型
     const double ego_theta = rear_center_path_point.theta();
     Box2d ego_box({rear_center_path_point.x(), rear_center_path_point.y()},
@@ -673,30 +673,30 @@ void PathAssessmentDecider::SetPathPointType(   //设置path_decision中的PathP
     double middle_s =
         (ego_sl_boundary.start_s() + ego_sl_boundary.end_s()) / 2.0;  //start_s是ego_box四个角点最小的s，end_s是ego_box四个角点最大的s
     if (reference_line_info.reference_line().GetLaneWidth(
-            middle_s, &lane_left_width, &lane_right_width)) {
+            middle_s, &lane_left_width, &lane_right_width)) {   //Lane的宽度，应该不包含对向车道
       // Rough sl boundary estimate using single point lane width
       double back_to_inlane_extra_buffer = 0.2;
-      double in_and_out_lane_hysteresis_buffer =
+      double in_and_out_lane_hysteresis_buffer =    //hysteresis : 滞后
           is_prev_point_out_lane ? back_to_inlane_extra_buffer : 0.0;
 
       // Check for lane-change and lane-borrow differently:
       if (is_lane_change_path) {
         // For lane-change path, only transitioning part is labeled as
         // out-of-lane.
-        if (ego_sl_boundary.start_l() > lane_left_width ||
+        if (ego_sl_boundary.start_l() > lane_left_width ||    //表示车辆不在本车道？另外一条车道才是目标车道？
             ego_sl_boundary.end_l() < -lane_right_width) {
-          // This means that ADC hasn't started lane-change yet.
+          // This means that ADC hasn't started lane-change yet.      表示还没开始换道
           std::get<1>((*path_point_decision)[i]) =
               PathData::PathPointType::IN_LANE;
         } else if (ego_sl_boundary.start_l() >
                        -lane_right_width + back_to_inlane_extra_buffer &&
                    ego_sl_boundary.end_l() <
                        lane_left_width - back_to_inlane_extra_buffer) {
-          // This means that ADC has safely completed lane-change with margin.
+          // This means that ADC has safely completed lane-change with margin.    表示换道完成
           std::get<1>((*path_point_decision)[i]) =
               PathData::PathPointType::IN_LANE;
         } else {
-          // ADC is right across two lanes.
+          // ADC is right across two lanes.   表示换道过程中
           std::get<1>((*path_point_decision)[i]) =
               PathData::PathPointType::OUT_ON_FORWARD_LANE;
         }
@@ -708,20 +708,20 @@ void PathAssessmentDecider::SetPathPointType(   //设置path_decision中的PathP
                 lane_left_width + in_and_out_lane_hysteresis_buffer ||
             ego_sl_boundary.start_l() <
                 -lane_right_width - in_and_out_lane_hysteresis_buffer) {
-          if (path_data.path_label().find("reverse") != std::string::npos) {
+          if (path_data.path_label().find("reverse") != std::string::npos) {  //借道反向车道
             std::get<1>((*path_point_decision)[i]) =
-                PathData::PathPointType::OUT_ON_REVERSE_LANE;
+                PathData::PathPointType::OUT_ON_REVERSE_LANE;   //表示正在借道过程中，借用的是反向车道？
           } else if (path_data.path_label().find("forward") !=
                      std::string::npos) {
             std::get<1>((*path_point_decision)[i]) =
-                PathData::PathPointType::OUT_ON_FORWARD_LANE;
+                PathData::PathPointType::OUT_ON_FORWARD_LANE;   //表示正在借道过程中，借用的是同向车道？
           } else {
             std::get<1>((*path_point_decision)[i]) =
                 PathData::PathPointType::UNKNOWN;
           }
           if (!is_prev_point_out_lane) {
             if (ego_sl_boundary.end_l() >
-                    lane_left_width + back_to_inlane_extra_buffer ||
+                    lane_left_width + back_to_inlane_extra_buffer ||  //back_to_inlane_extra_buffer = 0.2;
                 ego_sl_boundary.start_l() <
                     -lane_right_width - back_to_inlane_extra_buffer) {
               is_prev_point_out_lane = true;
@@ -730,7 +730,7 @@ void PathAssessmentDecider::SetPathPointType(   //设置path_decision中的PathP
         } else {
           // The path point is within the reference_line's lane.
           std::get<1>((*path_point_decision)[i]) =
-              PathData::PathPointType::IN_LANE;
+              PathData::PathPointType::IN_LANE;   //表示借道还没开始或已经结束？
           if (is_prev_point_out_lane) {
             is_prev_point_out_lane = false;
           }

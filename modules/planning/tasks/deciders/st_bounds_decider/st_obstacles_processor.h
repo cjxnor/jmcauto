@@ -216,7 +216,7 @@ class STObstaclesProcessor {
   std::unordered_map<std::string, STBoundary>
       obs_id_to_alternative_st_boundary_;
 
-  std::vector<std::pair<double, double>> adc_low_road_right_segments_;
+  std::vector<std::pair<double, double>> adc_low_road_right_segments_;  //应该是保存了换道/借道过程中，起始s和终止s
 
   History* history_ = History::Instance();
 };

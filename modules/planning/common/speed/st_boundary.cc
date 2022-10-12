@@ -85,7 +85,7 @@ STBoundary STBoundary::CreateInstance(
   return STBoundary(point_pairs);
 }
 
-STBoundary STBoundary::CreateInstanceAccurate(
+STBoundary STBoundary::CreateInstanceAccurate(    //构建ST图？
     const std::vector<STPoint>& lower_points,
     const std::vector<STPoint>& upper_points) {
   if (lower_points.size() != upper_points.size() || lower_points.size() < 2) {
@@ -98,7 +98,7 @@ STBoundary STBoundary::CreateInstanceAccurate(
         STPoint(lower_points.at(i).s(), lower_points.at(i).t()),
         STPoint(upper_points.at(i).s(), upper_points.at(i).t()));
   }
-  return STBoundary(point_pairs, true);
+  return STBoundary(point_pairs, true);   //is_accurate_boundary : true
 }
 
 std::string STBoundary::TypeName(BoundaryType type) {

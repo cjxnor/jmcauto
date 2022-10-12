@@ -148,7 +148,7 @@ Status PathBoundsDecider::Process(    //上一个是path_lane_borrow_decider.cc�
 //  }
 
 //  // If it's a lane-change reference-line, generate lane-change path boundary.
-//  if (FLAGS_enable_smarter_lane_change &&
+//  if (FLAGS_enable_smarter_lane_change &&           //--enable_smarter_lane_change=true
 //      reference_line_info->IsChangeLanePath()) {
 //    PathBound lanechange_path_bound;
 //    Status ret = GenerateLaneChangePathBound(*reference_line_info,
@@ -1375,7 +1375,7 @@ void PathBoundsDecider::GetBoundaryFromLaneChangeForbiddenZone(
 }
 
 // Currently, it processes each obstacle based on its frenet-frame
-// projection. Therefore, it might be overly conservative when processing
+// projection. Therefore, it might be overly conservative when processing     //障碍物的heading与road相差很大时，就显得保守
 // obstacles whose headings differ from road-headings a lot.
 // TODO(all): (future work) this can be improved in the future.
 bool PathBoundsDecider::GetBoundaryFromStaticObstacles(
@@ -1383,7 +1383,7 @@ bool PathBoundsDecider::GetBoundaryFromStaticObstacles(
     std::string* const blocking_obstacle_id) {
   // Preprocessing.
   auto indexed_obstacles = path_decision.obstacles();
-  auto sorted_obstacles = SortObstaclesForSweepLine(indexed_obstacles);
+  auto sorted_obstacles = SortObstaclesForSweepLine(indexed_obstacles);   //返回std::vector<ObstacleEdge>类型
   ADEBUG << "There are " << sorted_obstacles.size() << " obstacles.";
   double center_line = adc_frenet_l_;
   size_t obs_idx = 0;

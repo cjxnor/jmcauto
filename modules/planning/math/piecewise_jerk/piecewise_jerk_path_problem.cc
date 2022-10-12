@@ -30,20 +30,20 @@ PiecewiseJerkPathProblem::PiecewiseJerkPathProblem(
 
 //用于构造代价函数即P矩阵，每个元素都*2，是为了和二次规划一般形式中的1/2抵消，参考知乎/steve/Apollo 6.0 QP（二次规划）算法解析
 void PiecewiseJerkPathProblem::CalculateKernel(std::vector<c_float>* P_data,  //P_data,P_indices,P_indptr三个量用来构建CSC稀疏矩阵
-                                               std::vector<c_int>* P_indices,
+                                               std::vector<c_int>* P_indices,   //该函数在piecewise_jerk_problem.cc/FormulateProblem()中被调用
                                                std::vector<c_int>* P_indptr) {
-  const int n = static_cast<int>(num_of_knots_);
-  const int num_of_variables = 3 * n;
-  const int num_of_nonzeros = num_of_variables + (n - 1);
+  const int n = static_cast<int>(num_of_knots_);  //n为path的离散点个数
+  const int num_of_variables = 3 * n;   //优化变量是l,l',l''，所以是乘以3
+  const int num_of_nonzeros = num_of_variables + (n - 1);   
   std::vector<std::vector<std::pair<c_int, c_float>>> columns(num_of_variables);
   int value_index = 0;
 
   // x(i)^2 * (w_x + w_x_ref)   [0,n-1]
   for (int i = 0; i < n - 1; ++i) {
     //weight_x_定义在piecewise_jerk_problem.h中，double weight_x_ = 0.0;
-    //scale_factor定义在piecewise_jerk_problem.h中，std::array<double, 3> scale_factor_ = {{1.0, 1.0, 1.0}};l,l',l''的数量级尺度不一样，通过scale_factor将其缩放到相同的数量级，利于优化问题收敛
-    columns[i].emplace_back(    //weight_x_ref_ 在piecewise_jerk_path_optimizer.cc/OptimizePath()中被设为10.0
-        i, (weight_x_ + weight_x_ref_) / (scale_factor_[0] * scale_factor_[0]));
+    //scale_factor定义在piecewise_jerk_path_optimizer.cc/OptimizePath()中，std::array<double, 3> scale_factor_ = {{1.0, 10.0, 100.0}};l,l',l''的数量级尺度不一样，通过scale_factor将其缩放到相同的数量级，利于优化问题收敛
+    columns[i].emplace_back(    //weight_x_ref_ 在piecewise_jerk_path_optimizer.cc/OptimizePath()中被设为10.0，weight_x_ref_应该是默认值0.0
+        i, (weight_x_ + weight_x_ref_) / (scale_factor_[0] * scale_factor_[0]));  //weight_x_ : 1000.0
     ++value_index;
   }
   // x(n-1)^2 * (w_x + w_x_ref + w_end_x)   n
@@ -56,7 +56,7 @@ void PiecewiseJerkPathProblem::CalculateKernel(std::vector<c_float>* P_data,  //
   // x(i)'^2 * w_dx   [n,2n-2]
   for (int i = 0; i < n - 1; ++i) {
     columns[n + i].emplace_back(
-        n + i, weight_dx_ / (scale_factor_[1] * scale_factor_[1]));
+        n + i, weight_dx_ / (scale_factor_[1] * scale_factor_[1]));   //weight_dx_ : 20.0
     ++value_index;
   }
   // x(n-1)'^2 * (w_dx + w_end_dx)    2n-1
@@ -68,7 +68,7 @@ void PiecewiseJerkPathProblem::CalculateKernel(std::vector<c_float>* P_data,  //
   auto delta_s_square = delta_s_ * delta_s_;
   // x(i)''^2 * (w_ddx + 2 * w_dddx / delta_s^2)    2n
   columns[2 * n].emplace_back(2 * n,
-                              (weight_ddx_ + weight_dddx_ / delta_s_square) /
+                              (weight_ddx_ + weight_dddx_ / delta_s_square) /   //weight_ddx_ : 1000.0
                                   (scale_factor_[2] * scale_factor_[2]));
   ++value_index;
   for (int i = 1; i < n - 1; ++i) {     //[2n+1,3n-2]
@@ -105,7 +105,7 @@ void PiecewiseJerkPathProblem::CalculateKernel(std::vector<c_float>* P_data,  //
   P_indptr->push_back(ind_p);
 }
 
-void PiecewiseJerkPathProblem::CalculateOffset(std::vector<c_float>* q) {
+void PiecewiseJerkPathProblem::CalculateOffset(std::vector<c_float>* q) {   //由于代价函数中没有加入Maximal obstacle distance代价，所以代价函数的一次项为0，即q为0
   CHECK_NOTNULL(q);
   const int n = static_cast<int>(num_of_knots_);
   const int kNumParam = 3 * n;

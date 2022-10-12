@@ -70,7 +70,7 @@ bool PathData::SetFrenetPath(FrenetFramePath frenet_path) { //执行了由frenet
   return true;
 }
 
-bool PathData::SetPathPointDecisionGuide(
+bool PathData::SetPathPointDecisionGuide(   //在path_assessment_decider.cc中被调用
     std::vector<std::tuple<double, PathPointType, double>>
         path_point_decision_guide) {
   if (reference_line_ == nullptr) {

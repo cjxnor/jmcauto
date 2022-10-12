@@ -68,7 +68,7 @@ OSQPData* PiecewiseJerkProblem::FormulateProblem() {
 
   // calculate offset
   std::vector<c_float> q;
-  CalculateOffset(&q);  //PiecewiseJerkPathProblem::CalculateOffset()，这里q应该是0向量
+  CalculateOffset(&q);  //调用子类PiecewiseJerkPathProblem/PiecewiseJerkSpeedProblem::CalculateOffset()，这里q应该是0向量
 
   OSQPData* data = reinterpret_cast<OSQPData*>(c_malloc(sizeof(OSQPData)));
   CHECK_EQ(lower_bounds.size(), upper_bounds.size());
