@@ -231,7 +231,7 @@ void DiscretePointsReferenceLineSmoother::DeNormalizePoints(
 
 bool DiscretePointsReferenceLineSmoother::GenerateRefPointProfile(
     const ReferenceLine& raw_reference_line,
-    const std::vector<std::pair<double, double>>& xy_points,
+    const std::vector<std::pair<double, double>>& xy_points,  //xy_points是平滑后点的x,y坐标
     std::vector<ReferencePoint>* reference_points) {
   // Compute path profile
   std::vector<double> headings;

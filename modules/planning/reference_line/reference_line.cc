@@ -49,7 +49,7 @@ using jmc_auto::common::math::Vec2d;
 using jmc_auto::common::util::DistanceXY;
 using jmc_auto::hdmap::InterpolatedIndex;
 
-ReferenceLine::ReferenceLine(       //应该是在referenceline_provider.cc中被调用
+ReferenceLine::ReferenceLine(       //在discrete_points_reference_line_smoother.cc中被调用
     const std::vector<ReferencePoint>& reference_points)
     : reference_points_(reference_points),
       map_path_(std::move(std::vector<hdmap::MapPathPoint>(   //class MapPathPoint : public common::math::Vec2d, hdmap::Path map_path_
@@ -465,7 +465,7 @@ const std::vector<ReferencePoint>& ReferenceLine::reference_points() const {
 
 const MapPath& ReferenceLine::map_path() const { return map_path_; }
 
-bool ReferenceLine::GetLaneWidth(const double s, double* const lane_left_width,
+bool ReferenceLine::GetLaneWidth(const double s, double* const lane_left_width, //得到的应该是参考线左右两侧道路宽度，考虑了参考线相对于道路中心线的偏移
                                  double* const lane_right_width) const {
   if (map_path_.path_points().empty()) {
     return false;
@@ -486,6 +486,8 @@ bool ReferenceLine::GetOffsetToMap(const double s, double* l_offset) const {    
   if (ref_point.lane_waypoints().empty()) {
     return false;
   }
+  //lane_waypoints的l在哪里赋值？reference_line初始化时是0.0，path_bounds_decider.cc调用GetOffsetToMap()时，就不是0.0了
+  //lane_waypoints的l在DiscretePointsReferenceLineSmoother::GenerateRefPointProfile()中被赋值，是平滑后的参考线的点投影到原始参考线上的l
   *l_offset = ref_point.lane_waypoints().front().l; //ref_point的lane_waypoints定义在reference_point.h中，应该是参考线上的点到Lane中心线的横向距离，在Lane左侧为正，在Lane右侧为负
   return true;
 }

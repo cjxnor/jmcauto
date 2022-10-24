@@ -69,7 +69,7 @@ Status PathBoundsDecider::Process(    //上一个是path_lane_borrow_decider.cc�
   InitPathBoundsDecider(*frame, *reference_line_info);  //得到起点处的Lane宽度
 
   // Generate the fallback path boundary.
-  PathBound fallback_path_bound;  //using PathBound = std::vector<PathBoundPoint>;  using PathBoundPoint = std::tuple<double, double, double>;
+  PathBound fallback_path_bound;  //using PathBound = std::vector<PathBoundPoint>;  using PathBoundPoint = std::tuple<double, double, double>;  s,lmin,lmax
   Status ret =    //不考虑障碍物边界，仅使用道路边界，并考虑借道信息来计算
       GenerateFallbackPathBound(*reference_line_info, &fallback_path_bound);  //备用的path_bound
   if (!ret.ok()) {
@@ -272,7 +272,7 @@ Status PathBoundsDecider::Process(    //上一个是path_lane_borrow_decider.cc�
 
 void PathBoundsDecider::InitPathBoundsDecider(
     const Frame& frame, const ReferenceLineInfo& reference_line_info) {   //得到起点处的Lane宽度
-  const ReferenceLine& reference_line = reference_line_info.reference_line();
+  const ReferenceLine& reference_line = reference_line_info.reference_line();   //这个参考线是平滑后的参考线
   common::TrajectoryPoint planning_start_point = frame.PlanningStartPoint();
   if (FLAGS_use_front_axe_center_in_path_planning) {  //use_front_axe_center_in_path_planning : false
     planning_start_point =
@@ -291,7 +291,7 @@ void PathBoundsDecider::InitPathBoundsDecider(
   adc_frenet_sd_ = adc_sl_info.first[1];  //s的导数？
   adc_frenet_ld_ = adc_sl_info.second[1] * adc_frenet_sd_;  //(dl/ds)*(ds/dt) = dl/dt
   double offset_to_map = 0.0;
-  reference_line.GetOffsetToMap(adc_frenet_s_, &offset_to_map); //计算的是平滑后的referenceline上的点到Lane的距离？
+  reference_line.GetOffsetToMap(adc_frenet_s_, &offset_to_map);//offset_to_map是平滑后的referenceline上的点投影到道路中心线的l，在DiscretePointsReferenceLineSmoother::GenerateRefPointProfile()中被赋值
   adc_l_to_lane_center_ = adc_frenet_l_ + offset_to_map;  //车辆位置到Lane中心的距离？
 
   // ADC's lane width.
@@ -309,7 +309,7 @@ void PathBoundsDecider::InitPathBoundsDecider(
 common::TrajectoryPoint PathBoundsDecider::InferFrontAxeCenterFromRearAxeCenter(
     const common::TrajectoryPoint& traj_point) {
   double front_to_rear_axe_distance =
-      VehicleConfigHelper::GetConfig().vehicle_param().wheel_base();
+      VehicleConfigHelper::GetConfig().vehicle_param().wheel_base();  //wheel_base: 2.8
   common::TrajectoryPoint ret = traj_point;
   ret.mutable_path_point()->set_x(
       traj_point.path_point().x() +
@@ -444,7 +444,7 @@ Status PathBoundsDecider::GeneratePullOverPathBound(    //该函数的调用被�
   }
   // PathBoundsDebugString(*path_bound);
 
-  ConvertBoundarySAxisFromLaneCenterToRefLine(reference_line_info, path_bound);
+  ConvertBoundarySAxisFromLaneCenterToRefLine(reference_line_info, path_bound); //道路的bounds加入参考线偏移的影响
   if (adc_frenet_l_ < std::get<1>(path_bound->front()) ||
       adc_frenet_l_ > std::get<2>(path_bound->front())) {
     const std::string msg =
@@ -927,7 +927,7 @@ bool PathBoundsDecider::InitPathBoundary(
   return true;
 }
 
-bool PathBoundsDecider::GetBoundaryFromRoads(
+bool PathBoundsDecider::GetBoundaryFromRoads(   //在PullOver场景下被调用，值确定道路的bound，不考虑车辆的位置
     const ReferenceLineInfo& reference_line_info, PathBound* const path_bound) {
   // Sanity checks.
   CHECK_NOTNULL(path_bound);
@@ -1131,7 +1131,7 @@ bool PathBoundsDecider::GetBoundaryFromLanesAndADC(
     // 1. Get the current lane width at current point.
     double curr_lane_left_width = 0.0;
     double curr_lane_right_width = 0.0;
-    if (!reference_line.GetLaneWidth(curr_s, &curr_lane_left_width,
+    if (!reference_line.GetLaneWidth(curr_s, &curr_lane_left_width, //得到的应该是参考线左右两侧道路宽度，考虑了参考线相对于道路中心线的偏移
                                      &curr_lane_right_width)) {
       AWARN << "Failed to get lane width at s = " << curr_s;
       curr_lane_left_width = past_lane_left_width;
@@ -1139,8 +1139,8 @@ bool PathBoundsDecider::GetBoundaryFromLanesAndADC(
     } else {
       double offset_to_lane_center = 0.0;
       reference_line.GetOffsetToMap(curr_s, &offset_to_lane_center);  //经测试，reference line在Lane右侧是负，在左是正
-      curr_lane_left_width += offset_to_lane_center;    //得到的是道路Lane的左侧宽度，不应该是-吗？
-      curr_lane_right_width -= offset_to_lane_center;   //不应该是+吗？
+      curr_lane_left_width += offset_to_lane_center;    //得到的是道路Lane的左侧宽度，不考虑参考线的偏移
+      curr_lane_right_width -= offset_to_lane_center;   //得到的是道路Lane的右侧宽度，不考虑参考线的偏移
       past_lane_left_width = curr_lane_left_width;
       past_lane_right_width = curr_lane_right_width;
     }
@@ -1191,7 +1191,7 @@ bool PathBoundsDecider::GetBoundaryFromLanesAndADC(
                               kMaxLateralAccelerations / 2.0;
 
     double curr_left_bound_lane =
-        curr_lane_left_width + (lane_borrow_info == LaneBorrowInfo::LEFT_BORROW   //道路Lane的左侧宽度+临近Lane（同向或反向）的宽度
+        curr_lane_left_width + (lane_borrow_info == LaneBorrowInfo::LEFT_BORROW   //道路Lane的左侧宽度（不考虑参考线的偏移）+临近Lane（同向或反向）的宽度
                                     ? curr_neighbor_lane_width
                                     : 0.0);
     double curr_left_bound_adc =          //这个值在车辆偏离目标Lane较远时会用到
@@ -1224,15 +1224,15 @@ bool PathBoundsDecider::GetBoundaryFromLanesAndADC(
 
     // 4. Update the boundary.
     if (!UpdatePathBoundaryWithBuffer(i, curr_left_bound, curr_right_bound,   //加入了车辆宽度的一半，curr_left_bound减车宽一半，curr_right_bound加车宽一半
-                                      path_bound)) {  //path_bound是实际的输出，返回false:表示某个idx处，右边界大于等于左边界，正常是左边界大于右边界
+                                      path_bound)) {  //path_bound是实际的输出，返回false:表示某个idx处，右边界大于等于左边界，正常是左边界大于右边界，即：bound小于车宽，车辆过不去
       path_blocked_idx = static_cast<int>(i);   //i是path_bound中的每一个点
     }
     if (path_blocked_idx != -1) {//!= -1 表示某个idx处，右边界大于等于左边界，正常是左边界大于右边界
       break;
     }
-  }   //for loop
+  }   //for loop  对PathBound每一个点
 
-  TrimPathBounds(path_blocked_idx, path_bound); //!= -1时才处理，删除右边界大于等于左边界之后的所有点
+  TrimPathBounds(path_blocked_idx, path_bound); //!= -1时才处理，删除右边界大于等于左边界之后的所有点，即删除车辆不能通行的部分
 
   if (lane_borrow_info == LaneBorrowInfo::NO_BORROW) {
     *borrow_lane_type = "";
@@ -1282,7 +1282,7 @@ void PathBoundsDecider::UpdatePullOverBoundaryByLaneBoundary(
   }
 }
 
-void PathBoundsDecider::ConvertBoundarySAxisFromLaneCenterToRefLine(
+void PathBoundsDecider::ConvertBoundarySAxisFromLaneCenterToRefLine(  //道路的bounds加入参考线偏移的影响
     const ReferenceLineInfo& reference_line_info, PathBound* const path_bound) {
   const ReferenceLine& reference_line = reference_line_info.reference_line();
   for (size_t i = 0; i < path_bound->size(); ++i) {
@@ -1767,7 +1767,7 @@ bool PathBoundsDecider::UpdatePathBoundaryWithBuffer(   //false:表示某个idx�
     size_t idx, double left_bound, double right_bound,
     PathBound* const path_boundaries) {   //PathBound : vector<tuple<s, lmin, lmax>>
   // Update the right bound (l_min):
-  double new_l_min =
+  double new_l_min =      //right_bound一般是负的，加上车的半宽后，表示bound减去车辆半宽后还剩多少宽度
       std::fmax(std::get<1>((*path_boundaries)[idx]), //std::get<1>((*path_boundaries)[idx]的初始值是负无穷大
                 right_bound + GetBufferBetweenADCCenterAndEdge());  //GetBufferBetweenADCCenterAndEdge()返回车辆宽度的一半，right_bound是负的，left_bound是正的
   // Update the left bound (l_max):
@@ -1827,7 +1827,7 @@ void PathBoundsDecider::TrimPathBounds(const int path_blocked_idx,
     }
     int range = static_cast<int>(path_boundaries->size()) - path_blocked_idx;
     for (int i = 0; i < range; ++i) {
-      path_boundaries->pop_back();
+      path_boundaries->pop_back();    //将车辆不能通行的部分删除
     }
   }
 }
@@ -1862,7 +1862,7 @@ bool PathBoundsDecider::CheckLaneBoundaryType(  //根据左侧BoundaryType判断
   } else if (lane_borrow_info == LaneBorrowInfo::RIGHT_BORROW) {
     lane_boundary_type = hdmap::RightBoundaryType(waypoint);
   }
-  if (lane_boundary_type == hdmap::LaneBoundaryType::SOLID_YELLOW ||
+  if (lane_boundary_type == hdmap::LaneBoundaryType::SOLID_YELLOW ||  //实线表示不能借道？
       lane_boundary_type == hdmap::LaneBoundaryType::SOLID_WHITE) {
     return false;
   }
