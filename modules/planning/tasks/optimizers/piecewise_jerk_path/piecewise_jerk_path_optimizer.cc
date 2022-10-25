@@ -78,7 +78,7 @@ common::Status PiecewiseJerkPathOptimizer::Process(   //前一个是PATH_BOUNDS_
       reference_line_info_->GetCandidatePathBoundaries(); //返回类型：std::vector<PathBoundary>   class PathBoundary
   ADEBUG << "There are " << path_boundaries.size() << " path boundaries.";  //1
 
-  std::vector<PathData> candidate_path_data;
+  std::vector<PathData> candidate_path_data;    //对每一个path_boundary都生成一条轨迹
   for (const auto& path_boundary : path_boundaries) { //path_boundaries 有几个元素？path_bounds_decider中只添加了一个元素，label是fallback
     // if the path_boundary is normal, it is possible to have less than 2 points
     // skip path boundary of this kind

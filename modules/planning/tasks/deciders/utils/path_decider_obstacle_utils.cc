@@ -37,7 +37,7 @@ bool IsWithinPathDeciderScopeObstacle(const Obstacle& obstacle) {
   }
   // Obstacle should not be moving obstacle.
   if (!obstacle.IsStatic() ||
-      obstacle.speed() > FLAGS_static_obstacle_speed_threshold) {
+      obstacle.speed() > FLAGS_static_obstacle_speed_threshold) {   //static_obstacle_speed_threshold, 0.5
     return false;
   }
   // TODO(jiacheng):

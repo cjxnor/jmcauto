@@ -57,6 +57,7 @@ Status PathAssessmentDecider::Process(  //前一个是PIECEWISE_JERK_PATH_OPTIMI
     return Status::OK();
   }
 
+  //path_bounds_decider.cc生成了几个path_boundary，candidata_path_data中就有几条轨迹
   const auto& candidate_path_data = reference_line_info->GetCandidatePathData();  //这是上一个task的输出，std::vector<PathData>&类型，vector的长度应该为1
 
   if (candidate_path_data.empty()) {
@@ -486,7 +487,7 @@ bool PathAssessmentDecider::IsGreatlyOffRoad(
   return false;
 }
 
-bool PathAssessmentDecider::IsCollidingWithStaticObstacles(
+bool PathAssessmentDecider::IsCollidingWithStaticObstacles(   //检测碰撞
     const ReferenceLineInfo& reference_line_info, const PathData& path_data) {
   // Get all obstacles and convert them into frenet-frame polygons.
   std::vector<Polygon2d> obstacle_polygons;
@@ -516,7 +517,7 @@ bool PathAssessmentDecider::IsCollidingWithStaticObstacles(
   for (size_t i = 0; i < path_data.discretized_path().size(); ++i) {
     if (path_data.frenet_frame_path().back().s() -
             path_data.frenet_frame_path()[i].s() <
-        (kNumExtraTailBoundPoint + 1) * kPathBoundsDeciderResolution) {
+        (kNumExtraTailBoundPoint + 1) * kPathBoundsDeciderResolution) {   //kNumExtraTailBoundPoint = 20; kPathBoundsDeciderResolution = 0.5;
       break;
     }
     const auto& path_point = path_data.discretized_path()[i];
@@ -555,8 +556,8 @@ bool PathAssessmentDecider::IsStopOnReverseNeighborLane(
     return false;
   }
 
-  std::vector<common::SLPoint> all_stop_point_sl =
-      reference_line_info.GetAllStopDecisionSLPoint();
+  std::vector<common::SLPoint> all_stop_point_sl =  //返回std::vector<common::SLPoint>类型
+      reference_line_info.GetAllStopDecisionSLPoint();  //获得所有stop点
   if (all_stop_point_sl.empty()) {
     return false;
   }
