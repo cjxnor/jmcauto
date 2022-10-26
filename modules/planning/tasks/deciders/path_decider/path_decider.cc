@@ -53,7 +53,7 @@ Status PathDecider::Process(const ReferenceLineInfo *reference_line_info,
 
 
   std::string blocking_obstacle_id;
-  if (reference_line_info->GetBlockingObstacle() != nullptr) {  //blocking obstacle为空，不进入if内部
+  if (reference_line_info->GetBlockingObstacle() != nullptr) {  //blocking obstacle为空，不进入if内部，SetBlockingObstacle在path_assessment_decider.cc/156行被调用
     blocking_obstacle_id = reference_line_info->GetBlockingObstacle()->Id();
   }
   if (!MakeObjectDecision(path_data, blocking_obstacle_id, path_decision)) {
@@ -96,23 +96,23 @@ bool PathDecider::MakeStaticObstacleDecision(
   for (const auto *obstacle : path_decision->obstacles().Items()) {  //path_decision->obstacles().Items()返回std::vector<const Obstacle*>类型
     const std::string &obstacle_id = obstacle->Id();
     const std::string obstacle_type_name =
-        PerceptionObstacle_Type_Name(obstacle->Perception().type());  //perception/proto/perception_obstacle.proto
+        PerceptionObstacle_Type_Name(obstacle->Perception().type());  //perception/proto/perception_obstacle.proto/type
     ADEBUG << "obstacle_id[<< " << obstacle_id << "] type["   //终点有障碍物 obstale_id:DEST  type:UNKNOWN_UNMOVABLE
            << obstacle_type_name << "]";
     if(obstacle->IsVirtual()){  //终点障碍物是virtual，所以if后面也不会被执行了
       continue;
     }
     count++;
-    if (!obstacle->IsStatic()) {
+    if (!obstacle->IsStatic()) {    //这里是针对动态障碍物决策？
       //NEW ADD
       if(obstacle->speed() >= 0.11){
       const auto& adc_sl = reference_line_info_->AdcSlBoundary();   //计算车辆Box在reference line上的sl范围
-      double dis = obstacle->PerceptionSLBoundary().start_s() - adc_sl.end_s();   //end_s是车辆Box在参考线上投影s的最大值
+      double dis = obstacle->PerceptionSLBoundary().start_s() - adc_sl.end_s();   //end_s是车辆Box在参考线上投影s的最大值，dis表示车头距离障碍物的距离
       ADEBUG << "dis:" << dis << " obs_sl:" << obstacle->PerceptionSLBoundary().start_l() << " adc_sl:" << adc_sl.start_l(); 
       if(dis <= 6 && dis >= -0.3){
-        if(!(obstacle->PerceptionSLBoundary().start_l() > adc_sl.end_l() || obstacle->PerceptionSLBoundary().end_l() < adc_sl.start_l())){
-        ObjectDecisionType object_decision;
-        ObjectStop object_stop;
+        if(!(obstacle->PerceptionSLBoundary().start_l() > adc_sl.end_l() || obstacle->PerceptionSLBoundary().end_l() < adc_sl.start_l())){  //表示l方向上车辆和障碍物有重叠
+        ObjectDecisionType object_decision;   //定义在planning/proto/decision.proto中
+        ObjectStop object_stop;   //定义在planning/proto/decision.proto中
         object_stop.set_reason_code(StopReasonCode::STOP_REASON_OBSTACLE);
         object_stop.set_distance_s(-dis);
 
@@ -167,6 +167,8 @@ bool PathDecider::MakeStaticObstacleDecision(
     ObjectDecisionType object_decision;
     object_decision.mutable_ignore();
     const auto &sl_boundary = obstacle->PerceptionSLBoundary();   //返回SLBoundary类型
+
+
     if (sl_boundary.end_s() < frenet_path.front().s() ||  //障碍物不在路线上
         sl_boundary.start_s() > frenet_path.back().s()) {
       path_decision->AddLongitudinalDecision("PathDecider/not-in-s",
@@ -176,17 +178,17 @@ bool PathDecider::MakeStaticObstacleDecision(
       continue;
     }
 
-    const auto frenet_point = frenet_path.GetNearestPoint(sl_boundary);
+    const auto frenet_point = frenet_path.GetNearestPoint(sl_boundary);   //
     const double curr_l = frenet_point.l();
     double min_nudge_l =
-        half_width +
-        config_.path_decider_config().static_obstacle_buffer() / 2.0;
+        half_width +    //车辆半宽
+        config_.path_decider_config().static_obstacle_buffer() / 2.0;   //static_obstacle_buffer: 0.3
 
     if (curr_l - lateral_radius > sl_boundary.end_l() ||
         curr_l + lateral_radius < sl_boundary.start_l()) {
       // 1. IGNORE if laterally too far away.
       path_decision->AddLateralDecision("PathDecider/not-in-l", obstacle->Id(),
-                                        object_decision);
+                                        object_decision);   //ignore
       continue;
     } 
     //else if (sl_boundary.end_l() >= curr_l - min_nudge_l &&
@@ -216,7 +218,7 @@ bool PathDecider::MakeStaticObstacleDecision(
 //        object_nudge_ptr->set_type(ObjectNudge::LEFT_NUDGE);
 //        object_nudge_ptr->set_distance_l(
 //            config_.path_decider_config().static_obstacle_buffer());
-//        path_decision->AddLateralDecision("PathDecider/left-nudge",
+//        path_decision->AddLateralDecision("PathDecider/left-nudge",         //做出了这些决策后，在哪里执行？
 //                                          obstacle->Id(), object_decision);
         //continue;
 //      } else if (sl_boundary.start_l() > curr_l + min_nudge_l) {  // &&
@@ -232,7 +234,7 @@ bool PathDecider::MakeStaticObstacleDecision(
 //      }
     }
       const auto& adc_sl = reference_line_info_->AdcSlBoundary();
-      double dis = obstacle->PerceptionSLBoundary().start_s() - adc_sl.end_s();
+      double dis = obstacle->PerceptionSLBoundary().start_s() - adc_sl.end_s();   //车头到障碍物的距离
       //double overlap_distance = obstacle->PerceptionSLBoundary().end_s() - obstacle->PerceptionSLBoundary().start_s();
       ADEBUG << "dis:" << dis << " obs_sl:" << obstacle->PerceptionSLBoundary().start_l() << " adc_sl:" << adc_sl.start_l(); 
      if(dis <= 9 && dis >= -0.5){
@@ -240,8 +242,8 @@ bool PathDecider::MakeStaticObstacleDecision(
           ADEBUG << "PEDESTRIAN too far";
           continue;
         }
-        if(!(obstacle->PerceptionSLBoundary().start_l() > adc_sl.end_l() || 
-            obstacle->PerceptionSLBoundary().end_l() < adc_sl.start_l())){
+        if(!(obstacle->PerceptionSLBoundary().start_l() > adc_sl.end_l() ||   //l方向上车辆和障碍物有重叠
+            obstacle->PerceptionSLBoundary().end_l() < adc_sl.start_l())){    //行车场景下有障碍物停车的逻辑应该是在这里
         ObjectDecisionType object_decision;
         ObjectStop object_stop;
         object_stop.set_reason_code(StopReasonCode::STOP_REASON_OBSTACLE);

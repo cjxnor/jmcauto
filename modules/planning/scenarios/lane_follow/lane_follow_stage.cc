@@ -117,7 +117,7 @@ Stage::StageStatus LaneFollowStage::Process(  //在scenario.cc/Process()中被�
 
   unsigned int count = 0;
 
-  for (auto& reference_line_info : *frame->mutable_reference_line_info()) {   //返回std::list<ReferenceLineInfo> *类型
+  for (auto& reference_line_info : *frame->mutable_reference_line_info()) {   //返回std::list<ReferenceLineInfo> *类型，对每一条参考线都执行一遍PlanOnReferenceLine，即执行一遍task
     // TODO(SHU): need refactor
     if (count++ == frame->mutable_reference_line_info()->size()) {
       break;

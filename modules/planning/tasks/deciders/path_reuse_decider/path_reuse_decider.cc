@@ -39,6 +39,7 @@ bool PathReuseDecider::path_reusable_ = false;
 PathReuseDecider::PathReuseDecider(const TaskConfig& config)
     : Decider(config) {}
 
+//用于判断换道时能否复用上一时刻的轨迹
 Status PathReuseDecider::Process(Frame* const frame,  //上一个是lane_change_decider.cc，下一个是path_lane_borrow_decider.cc
                                  ReferenceLineInfo* const reference_line_info) {  //这个task也是直接返回Status::OK()了
   // Sanity checks.
@@ -75,13 +76,13 @@ Status PathReuseDecider::Process(Frame* const frame,  //上一个是lane_change_
   }
 
   /*count total_path_ when in_change_lane && reuse_path*/
-  ++total_path_counter_;
+  ++total_path_counter_;  //初始值为0
 
   /*reuse path when in non_change_lane reference line or
     optimization succeeded in change_lane reference line
   */
   bool is_change_lane_path = reference_line_info->IsChangeLanePath();
-  if (is_change_lane_path && !lane_change_status->is_current_opt_succeed()) {
+  if (is_change_lane_path && !lane_change_status->is_current_opt_succeed()) {   //current_opt_succeed在lane_change_decider.cc中被赋值，但是赋值部分没有被用到
     reference_line_info->set_path_reusable(false);
     ADEBUG << "reusable_path_counter[" << reusable_path_counter_
            << "] total_path_counter[" << total_path_counter_ << "]";
@@ -98,7 +99,7 @@ Status PathReuseDecider::Process(Frame* const frame,  //上一个是lane_change_
   const auto& history_frame = FrameHistory::Instance()->Latest();
   if (history_frame) {
     const auto history_trajectory_type =
-        history_frame->reference_line_info().front().trajectory_type();
+        history_frame->reference_line_info().front().trajectory_type(); //trajectory_type在lane_follow_stage.cc中被赋值
     speed_optimization_successful =
         (history_trajectory_type != ADCTrajectory::SPEED_FALLBACK);
   }
@@ -108,7 +109,7 @@ Status PathReuseDecider::Process(Frame* const frame,  //上一个是lane_change_
   //                                          ->reference_line_info()
   //                                          .front()
   //                                          .trajectory_type();
-  if (path_reusable_) {
+  if (path_reusable_) {   //初始值为false
     if (!frame->current_frame_planned_trajectory().is_replan() &&
         speed_optimization_successful && IsCollisionFree(reference_line_info) &&
         TrimHistoryPath(frame, reference_line_info)) {
@@ -224,7 +225,7 @@ bool PathReuseDecider::IsCollisionFree(
   for (auto obstacle :
        reference_line_info->path_decision()->obstacles().Items()) {
     // filtered all non-static objects and virtual obstacle
-    if (!obstacle->IsStatic() || obstacle->IsVirtual()) {
+    if (!obstacle->IsStatic() || obstacle->IsVirtual()) {   //只考虑静态障碍物
       if (!obstacle->IsStatic()) {
         ADEBUG << "SPOT a dynamic obstacle";
       }
@@ -258,23 +259,23 @@ bool PathReuseDecider::IsCollisionFree(
   if (!history_frame) {
     return false;
   }
-  const DiscretizedPath& history_path =
+  const DiscretizedPath& history_path =     //历史轨迹
       history_frame->current_frame_planned_path();
   // path end point
   common::SLPoint path_end_position_sl;
   common::math::Vec2d path_end_position = {history_path.back().x(),
                                            history_path.back().y()};
-  reference_line.XYToSL(path_end_position, &path_end_position_sl);
+  reference_line.XYToSL(path_end_position, &path_end_position_sl);  //reference_line是现在的参考线
   for (size_t i = 0; i < history_path.size(); ++i) {
     common::SLPoint path_position_sl;
     common::math::Vec2d path_position = {history_path[i].x(),
                                          history_path[i].y()};
     reference_line.XYToSL(path_position, &path_position_sl);
     if (path_end_position_sl.s() - path_position_sl.s() <=
-        kNumExtraTailBoundPoint * kPathBoundsDeciderResolution) {
+        kNumExtraTailBoundPoint * kPathBoundsDeciderResolution) {   //kNumExtraTailBoundPoint = 21; kPathBoundsDeciderResolution = 0.5;
       break;
     }
-    if (path_position_sl.s() < adc_position_sl.s() - kSBuffer) {
+    if (path_position_sl.s() < adc_position_sl.s() - kSBuffer) {  //kSBuffer = 0.5;
       continue;
     }
     const auto& vehicle_box =
@@ -329,7 +330,7 @@ bool PathReuseDecider::TrimHistoryPath(
     return false;
   }
 
-  const common::TrajectoryPoint history_planning_start_point =
+  const common::TrajectoryPoint history_planning_start_point =  //历史规划起始点
       history_frame->PlanningStartPoint();
   common::PathPoint history_init_path_point =
       history_planning_start_point.path_point();
@@ -338,7 +339,7 @@ bool PathReuseDecider::TrimHistoryPath(
          << history_init_path_point.y() << "], s: ["
          << history_init_path_point.s() << "]";
 
-  const common::TrajectoryPoint planning_start_point =
+  const common::TrajectoryPoint planning_start_point =    //当前规划起始点
       frame->PlanningStartPoint();
   common::PathPoint init_path_point = planning_start_point.path_point();
   ADEBUG << "init_path_point x:[" << std::setprecision(9) << init_path_point.x()
@@ -365,15 +366,15 @@ bool PathReuseDecider::TrimHistoryPath(
 
   // get current s=0
   common::SLPoint init_path_position_sl;
-  reference_line.XYToSL(init_path_point, &init_path_position_sl);
+  reference_line.XYToSL(init_path_point, &init_path_position_sl);   //当前规划起始点投影到当前参考线上
   bool inserted_init_point = false;
 
-  for (size_t i = path_start_index; i < history_path.size(); ++i) {
+  for (size_t i = path_start_index; i < history_path.size(); ++i) {   //遍历历史规划轨迹
     common::SLPoint path_position_sl;
     common::math::Vec2d path_position = {history_path[i].x(),
                                          history_path[i].y()};
 
-    reference_line.XYToSL(path_position, &path_position_sl);
+    reference_line.XYToSL(path_position, &path_position_sl);  //历史轨迹投影到当前参考线上
 
     double updated_s = path_position_sl.s() - init_path_position_sl.s();
     // insert init point

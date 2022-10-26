@@ -38,7 +38,7 @@ LaneChangeDecider::LaneChangeDecider(const TaskConfig& config)
 
 // added a dummy parameter to enable this task in ExecuteTaskOnReferenceLine
 Status LaneChangeDecider::Process(  //应该是在LaneFollowStage::PlanOnReferenceLine()中被调用，下一个task是path_reuse_decider
-    Frame* frame, ReferenceLineInfo* const current_reference_line_info) {   //这个task似乎没做什么处理，直接返回Status::OK()了
+    Frame* frame, ReferenceLineInfo* const current_reference_line_info) {   //这个task似乎没做什么处理，直接返回Status::OK()了，这里传入的current_reference_line_info是list<ReferenceLineInfo>里的每一条参考线
   // Sanity checks.
   CHECK_NOTNULL(frame);
 
@@ -203,7 +203,8 @@ void LaneChangeDecider::UpdateStatus(double timestamp,
 }
 
 void LaneChangeDecider::PrioritizeChangeLane(
-    const bool is_prioritize_change_lane,
+    const bool is_prioritize_change_lane,  //is_prioritize_change_lane为true，表示将第一条IsChangeLanePath为true的参考线放到参考线列表的最前面，
+                                           //is_prioritize_change_lane为false，表示将第一条IsChangeLanePath为false的参考线放到参考线列表的最前面。
     std::list<ReferenceLineInfo>* reference_line_info) const {
   if (reference_line_info->empty()) {
     AERROR << "Reference line info empty";
@@ -274,12 +275,12 @@ bool LaneChangeDecider::IsClearToChangeLane(
 
   for (const auto* obstacle :
        reference_line_info->path_decision()->obstacles().Items()) {
-    if (obstacle->IsVirtual() || obstacle->IsStatic()) {
+    if (obstacle->IsVirtual() || obstacle->IsStatic()) {    //排除虚拟障碍物和静态障碍物
       ADEBUG << "skip one virtual or static obstacle";
       continue;
     }
 
-    double start_s = std::numeric_limits<double>::max();
+    double start_s = std::numeric_limits<double>::max();  //用于保存障碍物投影到参考线后的最大/最小s，和最大/最小l
     double end_s = -std::numeric_limits<double>::max();
     double start_l = std::numeric_limits<double>::max();
     double end_l = -std::numeric_limits<double>::max();
@@ -294,14 +295,15 @@ bool LaneChangeDecider::IsClearToChangeLane(
       end_l = std::fmax(end_l, sl_point.l());
     }
 
-    if (reference_line_info->IsChangeLanePath()) {
+    if (reference_line_info->IsChangeLanePath()) {  //IsChangeLanePath():若车辆不在当前referenceline上，则返回true
       static constexpr double kLateralShift = 2.5;
-      if (end_l < -kLateralShift || start_l > kLateralShift) {
+      if (end_l < -kLateralShift || start_l > kLateralShift) {  //表示障碍物距离参考线超过2.5米，不影响
         continue;
       }
     }
 
-    // Raw estimation on whether same direction with ADC or not based on
+    //当车辆在当前参考线上，才会执行下面的代码
+    // Raw estimation on whether same direction with ADC or not based on  粗略估计障碍物的运动方向是否和车辆相同
     // prediction trajectory
     bool same_direction = true;
     if (obstacle->HasTrajectory()) {
@@ -329,7 +331,7 @@ bool LaneChangeDecider::IsClearToChangeLane(
 
     double kForwardSafeDistance = 0.0;
     double kBackwardSafeDistance = 0.0;
-    if (same_direction) {
+    if (same_direction) {   //障碍物与车辆运动方向相同
       kForwardSafeDistance =
           std::fmax(kForwardMinSafeDistanceOnSameDirection,
                     (ego_v - obstacle->speed()) * kSafeTimeOnSameDirection);
@@ -343,7 +345,7 @@ bool LaneChangeDecider::IsClearToChangeLane(
       kBackwardSafeDistance = kBackwardMinSafeDistanceOnOppositeDirection;
     }
 
-    if (HysteresisFilter(ego_start_s - end_s, kBackwardSafeDistance,
+    if (HysteresisFilter(ego_start_s - end_s, kBackwardSafeDistance,    //Hysteresis : 滞后
                          kDistanceBuffer, obstacle->IsLaneChangeBlocking()) &&
         HysteresisFilter(start_s - ego_end_s, kForwardSafeDistance,
                          kDistanceBuffer, obstacle->IsLaneChangeBlocking())) {

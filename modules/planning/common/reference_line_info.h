@@ -245,6 +245,8 @@ class ReferenceLineInfo {       //ReferenceLine主要是静态数据（路径点
     path_reusable_ = path_reusable;
   }
 
+  //在path_assessment_decider.cc/path_bounds_decider.cc/path_decider.cc/path_lane_borrow_decider.cc/path_optimizer.cc中被调用
+  //在path_reuse_decider.cc中被赋值
   bool path_reusable() const { return path_reusable_; }
 
  private:

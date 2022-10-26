@@ -102,7 +102,7 @@ Status PathAssessmentDecider::Process(  //前一个是PIECEWISE_JERK_PATH_OPTIMI
       }
       continue;
     }   //由于只有1条轨迹，以及上面使用了continue，所以，下面for范围内的代码不会被执行
-    SetPathInfo(*reference_line_info, &curr_path_data);
+    SetPathInfo(*reference_line_info, &curr_path_data);  //只有非“fallback”标签的path才会执行
     // Trim all the lane-borrowing paths so that it ends with an in-lane
     // position.  修剪所有借道路径，使得能够以in-lane结尾
     if (curr_path_data.path_label().find("pullover") == std::string::npos) {
@@ -112,7 +112,7 @@ Status PathAssessmentDecider::Process(  //前一个是PIECEWISE_JERK_PATH_OPTIMI
     // find blocking_obstacle_on_selflane, to be used for lane selection later
     if (curr_path_data.path_label().find("self") != std::string::npos) {
       const auto blocking_obstacle_id = curr_path_data.blocking_obstacle_id();
-      blocking_obstacle_on_selflane =
+      blocking_obstacle_on_selflane =   //Obstacle*类型
           reference_line_info->path_decision()->Find(blocking_obstacle_id);
     }
 
@@ -144,7 +144,7 @@ Status PathAssessmentDecider::Process(  //前一个是PIECEWISE_JERK_PATH_OPTIMI
   // 3. Pick the optimal path.
 //  std::sort(valid_path_data.begin(), valid_path_data.end(),
 //            std::bind(ComparePathData, std::placeholders::_1,   //bind()将有三个参数的函数ComparePathData()，转化为只有两个参数
-//                      std::placeholders::_2, blocking_obstacle_on_selflane));
+//                      std::placeholders::_2, blocking_obstacle_on_selflane));   //blocking_obstacle_on_selflane是Obstacle*类型
 
   ADEBUG << "Using '" << valid_path_data.front().path_label()
          << "' path out of " << valid_path_data.size() << " path(s)";
@@ -243,7 +243,7 @@ Status PathAssessmentDecider::Process(  //前一个是PIECEWISE_JERK_PATH_OPTIMI
   return Status::OK();
 }
 
-bool ComparePathData(const PathData& lhs, const PathData& rhs,
+bool ComparePathData(const PathData& lhs, const PathData& rhs,    //用于比较PathData的优劣，true表示lhs优，false表示rhs优
                      const Obstacle* blocking_obstacle) {
   ADEBUG << "Comparing " << lhs.path_label() << " and " << rhs.path_label();
   // Empty path_data is never the larger one.
@@ -255,14 +255,14 @@ bool ComparePathData(const PathData& lhs, const PathData& rhs,
     ADEBUG << "RHS is empty.";
     return true;
   }
-  // Regular path goes before fallback path.
+  // Regular path goes before fallback path.    优先选择regular的path
   bool lhs_is_regular = lhs.path_label().find("regular") != std::string::npos;
   bool rhs_is_regular = rhs.path_label().find("regular") != std::string::npos;
   if (lhs_is_regular != rhs_is_regular) {
     return lhs_is_regular;
   }
-  // Select longer path.
-  // If roughly same length, then select self-lane path.
+  // Select longer path.    优先选择更长的path
+  // If roughly same length, then select self-lane path.  如果差不多长，优先选择self-lane path
   bool lhs_on_selflane = lhs.path_label().find("self") != std::string::npos;
   bool rhs_on_selflane = rhs.path_label().find("self") != std::string::npos;
   static constexpr double kSelfPathLengthComparisonTolerance = 15.0;
@@ -276,26 +276,26 @@ bool ComparePathData(const PathData& lhs, const PathData& rhs,
     } else {
       return lhs_on_selflane;
     }
-  } else {
+  } else {  //都不在self-lane，优先选择长的
     if (std::fabs(lhs_path_length - rhs_path_length) >
         kNeighborPathLengthComparisonTolerance) {
       return lhs_path_length > rhs_path_length;
     }
   }
-  // If roughly same length, and must borrow neighbor lane,
+  // If roughly same length, and must borrow neighbor lane,   都不在self-lane，长度都差不多，优先选择借用同向车道的
   // then prefer to borrow forward lane rather than reverse lane.
   int lhs_on_reverse =
-      ContainsOutOnReverseLane(lhs.path_point_decision_guide());
+      ContainsOutOnReverseLane(lhs.path_point_decision_guide());  //返回有几个OUT_ON_REVERSE_LANE的点
   int rhs_on_reverse =
       ContainsOutOnReverseLane(rhs.path_point_decision_guide());
   // TODO(jiacheng): make this a flag.
   if (std::abs(lhs_on_reverse - rhs_on_reverse) > 6) {
-    return lhs_on_reverse < rhs_on_reverse;
+    return lhs_on_reverse < rhs_on_reverse;   //选择on_reverse数值小的
   }
   // For two lane-borrow directions, based on ADC's position,
   // select the more convenient one.
   if ((lhs.path_label().find("left") != std::string::npos &&
-       rhs.path_label().find("right") != std::string::npos) ||
+       rhs.path_label().find("right") != std::string::npos) ||    //表示两条path是相反方向（向左/向右）绕行的？
       (lhs.path_label().find("right") != std::string::npos &&
        rhs.path_label().find("left") != std::string::npos)) {
     if (blocking_obstacle) {
@@ -306,13 +306,13 @@ bool ComparePathData(const PathData& lhs, const PathData& rhs,
           2;
       ADEBUG << "obstacle[" << blocking_obstacle->Id() << "] l[" << obstacle_l
              << "]";
-      return (obstacle_l > 0.0
+      return (obstacle_l > 0.0    //l>0表示障碍物在路左侧
                   ? (lhs.path_label().find("right") != std::string::npos)
                   : (lhs.path_label().find("left") != std::string::npos));
     } else {
       // select left/right path based on ADC's position
       double adc_l = lhs.frenet_frame_path().front().l();
-      if (adc_l < -1.0) {
+      if (adc_l < -1.0) {   //adc_l < -1.0表示车辆在路的左侧
         return lhs.path_label().find("right") != std::string::npos;
       } else if (adc_l > 1.0) {
         return lhs.path_label().find("left") != std::string::npos;
@@ -322,7 +322,7 @@ bool ComparePathData(const PathData& lhs, const PathData& rhs,
   // If same length, both neighbor lane are forward,
   // then select the one that returns to in-lane earlier.
   static constexpr double kBackToSelfLaneComparisonTolerance = 20.0;
-  int lhs_back_idx = GetBackToInLaneIndex(lhs.path_point_decision_guide());
+  int lhs_back_idx = GetBackToInLaneIndex(lhs.path_point_decision_guide());  //表示首次回到IN_LANE的index
   int rhs_back_idx = GetBackToInLaneIndex(rhs.path_point_decision_guide());
   double lhs_back_s = lhs.frenet_frame_path()[lhs_back_idx].s();
   double rhs_back_s = rhs.frenet_frame_path()[rhs_back_idx].s();
@@ -406,7 +406,7 @@ void PathAssessmentDecider::SetPathInfo(  //设置PathData中的PathPointDecisio
   // 1. Label caution types, differently for side-pass or lane-change.
   if (reference_line_info.IsChangeLanePath()) {
     // If lane-change, then label the lane-changing part to
-    // be out-on-forward lane.
+    // be out-on-forward lane.                  //true表示是lane change 
     SetPathPointType(reference_line_info, *path_data, true, &path_decision);  //设置path_decision中的PathPointType
   } else {
     // Otherwise, only do the label for borrow-lane generated paths.
@@ -420,7 +420,7 @@ void PathAssessmentDecider::SetPathInfo(  //设置PathData中的PathPointDecisio
   path_data->SetPathPointDecisionGuide(std::move(path_decision));
 }
 
-void PathAssessmentDecider::TrimTailingOutLanePoints(
+void PathAssessmentDecider::TrimTailingOutLanePoints(   //删掉path_data最后不是IN_LANE的数据点
     PathData* const path_data) {
   // Don't trim self-lane path or fallback path.
   if (path_data->path_label().find("fallback") != std::string::npos ||
@@ -431,11 +431,11 @@ void PathAssessmentDecider::TrimTailingOutLanePoints(
   // Trim.
   ADEBUG << "Trimming " << path_data->path_label();
   auto frenet_path = path_data->frenet_frame_path();
-  auto path_point_decision = path_data->path_point_decision_guide();
+  auto path_point_decision = path_data->path_point_decision_guide();  //在SetPathInfo()中被赋值
   CHECK_EQ(frenet_path.size(), path_point_decision.size());
   while (!path_point_decision.empty() &&
          std::get<1>(path_point_decision.back()) !=
-             PathData::PathPointType::IN_LANE) {
+             PathData::PathPointType::IN_LANE) {    //把path_point_decision最后不是IN_LANE的都删掉了，保证最后是以IN_LANE结尾
     if (std::get<1>(path_point_decision.back()) ==
         PathData::PathPointType::OUT_ON_FORWARD_LANE) {
       ADEBUG << "Trimming out forward lane point";
@@ -636,7 +636,8 @@ void PathAssessmentDecider::InitPathPointDecision(
   }
 }
 
-void PathAssessmentDecider::SetPathPointType(   //设置path_decision中的PathPointType
+//分换道和借道两种情况，遍历path_data中的每个点，分析每个点的PathPointType，即是否在换道/借道过程中，是否未开始/结束换道/借道，并保存在path_point_decision中
+void PathAssessmentDecider::SetPathPointType(
     const ReferenceLineInfo& reference_line_info, const PathData& path_data,
     const bool is_lane_change_path,
     std::vector<PathPointDecision>* const path_point_decision) {
@@ -701,11 +702,11 @@ void PathAssessmentDecider::SetPathPointType(   //设置path_decision中的PathP
           std::get<1>((*path_point_decision)[i]) =
               PathData::PathPointType::OUT_ON_FORWARD_LANE;
         }
-      } else {
+      } else {    //lane borrow
         // For lane-borrow path, as long as ADC is not on the lane of
         // reference-line, it is out on other lanes. It might even be
         // on reverse lane!
-        if (ego_sl_boundary.end_l() >
+        if (ego_sl_boundary.end_l() >   //借道有向左借道和向右借道两种情况
                 lane_left_width + in_and_out_lane_hysteresis_buffer ||
             ego_sl_boundary.start_l() <
                 -lane_right_width - in_and_out_lane_hysteresis_buffer) {
@@ -728,7 +729,7 @@ void PathAssessmentDecider::SetPathPointType(   //设置path_decision中的PathP
               is_prev_point_out_lane = true;
             }
           }
-        } else {
+        } else {    //表示不在借道过程中
           // The path point is within the reference_line's lane.
           std::get<1>((*path_point_decision)[i]) =
               PathData::PathPointType::IN_LANE;   //表示借道还没开始或已经结束？
@@ -796,7 +797,7 @@ void PathAssessmentDecider::RecordDebugInfo(
       {path_points.begin(), path_points.end()});
 }
 
-int ContainsOutOnReverseLane(
+int ContainsOutOnReverseLane(   //返回有几个OUT_ON_REVERSE_LANE的点
     const std::vector<PathPointDecision>& path_point_decision) {
   int ret = 0;
   for (const auto& curr_decision : path_point_decision) {
@@ -814,7 +815,7 @@ int GetBackToInLaneIndex(
   // ACHECK(std::get<1>(path_point_decision.back()) ==
   //       PathData::PathPointType::IN_LANE);
 
-  for (int i = static_cast<int>(path_point_decision.size()) - 1; i >= 0; --i) {
+  for (int i = static_cast<int>(path_point_decision.size()) - 1; i >= 0; --i) {   //从后向前查找
     if (std::get<1>(path_point_decision[i]) !=
         PathData::PathPointType::IN_LANE) {
       return i;

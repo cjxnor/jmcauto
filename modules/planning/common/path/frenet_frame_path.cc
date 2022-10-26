@@ -41,20 +41,21 @@ double FrenetFramePath::Length() const {
   return back().s() - front().s();
 }
 
-FrenetFramePoint FrenetFramePath::GetNearestPoint(const SLBoundary& sl) const {
+//从Path和障碍物在s方向有重叠的部分中，找出Path的l与障碍物的l距离最小的点（有碰撞则直接返回碰撞的点，没有碰撞就比较，然后返回l最小的点）
+FrenetFramePoint FrenetFramePath::GetNearestPoint(const SLBoundary& sl) const { //在path_decider.cc/181行被调用，传入的sl是障碍物的SLBoundary
   auto it_lower =
-      std::lower_bound(begin(), end(), sl.start_s(), LowerBoundComparator);
+      std::lower_bound(begin(), end(), sl.start_s(), LowerBoundComparator);   //begin()到end()中，返回第一个不满足 < sl.start_s()的迭代器
   if (it_lower == end()) {
     return back();
   }
   auto it_upper =
-      std::upper_bound(it_lower, end(), sl.end_s(), UpperBoundComparator);
+      std::upper_bound(it_lower, end(), sl.end_s(), UpperBoundComparator);    //it_lower到end()中，返回第一个满足 > sl.end_s()的迭代器
   double min_dist = std::numeric_limits<double>::max();
   auto min_it = it_upper;
-  for (auto it = it_lower; it != it_upper; ++it) {
-    if (it->l() >= sl.start_l() && it->l() <= sl.end_l()) {
+  for (auto it = it_lower; it != it_upper; ++it) {  //it_lower到it_upper是Path和障碍物在s方向上有重叠的部分
+    if (it->l() >= sl.start_l() && it->l() <= sl.end_l()) {   //it->l()是Path的l
       return *it;
-    } else if (it->l() > sl.end_l()) {
+    } else if (it->l() > sl.end_l()) {    //Path的l比障碍物最大的l还要大
       double diff = it->l() - sl.end_l();
       if (diff < min_dist) {
         min_dist = diff;
