@@ -65,7 +65,7 @@ bool PathLaneBorrowDecider::IsNecessaryToBorrowLane(
                                           ->mutable_path_decider(); //PathDeciderStatus定义在planning/proto/planning_status.proto中
   if (mutable_path_decider_status->is_in_path_lane_borrow_scenario()) { //default = false
     // If originally borrowing neighbor lane:
-    if (mutable_path_decider_status->able_to_use_self_lane_counter() >= 6) {
+    if (mutable_path_decider_status->able_to_use_self_lane_counter() >= 6) {  //able_to_use_self_lane_counter在path_assessment_decider.cc中被赋值
       // If have been able to use self-lane for some time, then switch to
       // non-lane-borrowing.
       mutable_path_decider_status->set_is_in_path_lane_borrow_scenario(false);  //set_is_in_path_lane_borrow_scenario只在本文件被调用
@@ -75,7 +75,7 @@ bool PathLaneBorrowDecider::IsNecessaryToBorrowLane(
   } else {
     // If originally not borrowing neighbor lane:
     ADEBUG << "Blocking obstacle ID["
-           << mutable_path_decider_status->front_static_obstacle_id() << "]";
+           << mutable_path_decider_status->front_static_obstacle_id() << "]";   //set_front_static_obstacle_id在path_assessment_decider.cc/177行被调用
     // ADC requirements check for lane-borrowing:
     if (!HasSingleReferenceLine(frame)) {   //参考线数量是否是1
       return false;
@@ -106,14 +106,14 @@ bool PathLaneBorrowDecider::IsNecessaryToBorrowLane(
       // first time init decided_side_pass_direction
       bool left_borrowable;
       bool right_borrowable;
-      CheckLaneBorrow(reference_line_info, &left_borrowable, &right_borrowable);
+      CheckLaneBorrow(reference_line_info, &left_borrowable, &right_borrowable);  //有没有left_borrowable和right_borrowable都为true的情况，都为true似乎在后面的task中会做更详细的判断
       if (!left_borrowable && !right_borrowable) {
         mutable_path_decider_status->set_is_in_path_lane_borrow_scenario(false);
         return false;
       } else {
         mutable_path_decider_status->set_is_in_path_lane_borrow_scenario(true);
         if (left_borrowable) {
-          mutable_path_decider_status->add_decided_side_pass_direction(
+          mutable_path_decider_status->add_decided_side_pass_direction( //decided_side_pass_direction在path_bounds_decider.cc和path_assessment_decider.cc中被用到
               PathDeciderStatus::LEFT_BORROW);
         }
         if (right_borrowable) {
@@ -261,7 +261,7 @@ bool PathLaneBorrowDecider::IsSidePassableObstacle(
   return IsNonmovableObstacle(reference_line_info, *blocking_obstacle);
 }
 
-void PathLaneBorrowDecider::CheckLaneBorrow(
+void PathLaneBorrowDecider::CheckLaneBorrow(  //根据道路边界类型（黄实线、白实线）来判断是否能借道
     const ReferenceLineInfo& reference_line_info,
     bool* left_neighbor_lane_borrowable, bool* right_neighbor_lane_borrowable) {
   const ReferenceLine& reference_line = reference_line_info.reference_line();
@@ -282,10 +282,10 @@ void PathLaneBorrowDecider::CheckLaneBorrow(
     }
 
     const auto waypoint = ref_point.lane_waypoints().front();
-    hdmap::LaneBoundaryType::Type lane_boundary_type =
+    hdmap::LaneBoundaryType::Type lane_boundary_type =  //LaneBoundaryType定义在/map/proto/map_lane.proto中，包括道路边界的类型
         hdmap::LaneBoundaryType::UNKNOWN;
 
-    if (*left_neighbor_lane_borrowable) {
+    if (*left_neighbor_lane_borrowable) {       //会不会出现left_neighbor_lane_borrowable和right_neighbor_lane_borrowable都为true的情况
       lane_boundary_type = hdmap::LeftBoundaryType(waypoint);
       if (lane_boundary_type == hdmap::LaneBoundaryType::SOLID_YELLOW ||
           lane_boundary_type == hdmap::LaneBoundaryType::SOLID_WHITE) {

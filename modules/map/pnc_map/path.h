@@ -348,7 +348,7 @@ class Path {      //Path是车辆在规划路径上的可行驶路径，是以st
 
   double GetSample(const std::vector<double>& samples, const double s) const;
 
-  using GetOverlapFromLaneFunc =
+  using GetOverlapFromLaneFunc =  //包装一个函数，形参是const LaneInfo&类型，返回值是const vector<OverlapInfoConstPtr>&类型
       std::function<const std::vector<OverlapInfoConstPtr>&(const LaneInfo&)>;
   void GetAllOverlaps(GetOverlapFromLaneFunc GetOverlaps_from_lane,
                       std::vector<PathOverlap>* const overlaps) const;

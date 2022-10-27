@@ -185,8 +185,8 @@ Status PathAssessmentDecider::Process(  //前一个是PIECEWISE_JERK_PATH_OPTIMI
         std::max(front_static_obstacle_cycle_counter - 1, -10));
   }
 
-  // Update self-lane usage info.
-  if (reference_line_info->path_data().path_label().find("self") !=
+  // Update self-lane usage info.     path_label()返回std::string类型，string::find()，只要string中包含"self"字符，就返回第一次出现的index
+  if (reference_line_info->path_data().path_label().find("self") !=  //path_label在piecewise_jerk_path_optimizer.cc中被赋值，path_label和path_bounds的label一致，目前的label应该是"fallback"，没有"self"
       std::string::npos) {
     // && std::get<1>(reference_line_info->path_data()
     //                 .path_point_decision_guide()
@@ -204,7 +204,7 @@ Status PathAssessmentDecider::Process(  //前一个是PIECEWISE_JERK_PATH_OPTIMI
   }
 
   // Update side-pass direction.
-  if (mutable_path_decider_status->is_in_path_lane_borrow_scenario()) {
+  if (mutable_path_decider_status->is_in_path_lane_borrow_scenario()) {  //is_in_path_lane_borrow_scenario在path_lane_borrow_decider.cc中被赋值
     bool left_borrow = false;
     bool right_borrow = false;
     const auto& path_decider_status =

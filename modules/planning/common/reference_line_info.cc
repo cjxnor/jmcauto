@@ -247,7 +247,7 @@ void ReferenceLineInfo::InitFirstOverlaps() {
   // clear_zone
   hdmap::PathOverlap clear_area_overlap;
   if (GetFirstOverlap(map_path.clear_area_overlaps(), &clear_area_overlap)) {
-    first_encounter_overlaps_.emplace_back(CLEAR_AREA, clear_area_overlap);
+    first_encounter_overlaps_.emplace_back(CLEAR_AREA, clear_area_overlap);   //std::vector<std::pair<OverlapType, hdmap::PathOverlap>>
   }
 
   // crosswalk

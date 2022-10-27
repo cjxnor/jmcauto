@@ -263,7 +263,7 @@ bool PathData::UpdateFrenetFramePath(const ReferenceLine *reference_line) {
   return SetDiscretizedPath(discretized_path_);
 }
 
-void PathData::set_path_label(const std::string &label) { path_label_ = label; }
+void PathData::set_path_label(const std::string &label) { path_label_ = label; }  //在piecewise_jerk_path_optimizer.cc中被调用，目前的label应该是"fallback"，没有"self"
 
 const std::string &PathData::path_label() const { return path_label_; }
 

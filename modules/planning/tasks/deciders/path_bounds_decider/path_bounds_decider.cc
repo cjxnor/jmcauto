@@ -183,7 +183,7 @@ Status PathBoundsDecider::Process(    //上一个是path_lane_borrow_decider.cc�
 //  }
 
   // Generate regular path boundaries.
-  std::vector<LaneBorrowInfo> lane_borrow_info_list;
+  std::vector<LaneBorrowInfo> lane_borrow_info_list;  //enum class LaneBorrowInfo : LEFT_BORROW，NO_BORROW，RIGHT_BORROW
   lane_borrow_info_list.push_back(LaneBorrowInfo::LEFT_BORROW);
 
   if (reference_line_info->is_path_lane_borrow()) {  //该参数在path_lane_borrow_decider.cc中被赋值
@@ -292,7 +292,7 @@ void PathBoundsDecider::InitPathBoundsDecider(
   adc_frenet_ld_ = adc_sl_info.second[1] * adc_frenet_sd_;  //(dl/ds)*(ds/dt) = dl/dt
   double offset_to_map = 0.0;
   reference_line.GetOffsetToMap(adc_frenet_s_, &offset_to_map);//offset_to_map是平滑后的referenceline上的点投影到道路中心线的l，在DiscretePointsReferenceLineSmoother::GenerateRefPointProfile()中被赋值
-  adc_l_to_lane_center_ = adc_frenet_l_ + offset_to_map;  //车辆位置到Lane中心的距离？
+  adc_l_to_lane_center_ = adc_frenet_l_ + offset_to_map;  //车辆位置到Lane中心的距离 = 车辆到参考线的距离 + 参考线到道路中心线的距离
 
   // ADC's lane width.
   double lane_left_width = 0.0;
