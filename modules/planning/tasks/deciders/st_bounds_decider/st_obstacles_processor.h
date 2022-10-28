@@ -202,7 +202,7 @@ class STObstaclesProcessor {
   PathDecision* path_decision_;
 
   // A vector of sorted obstacle's t-edges:
-  //  (is_starting_t, t, s_min, s_max, obs_id).
+  //  (is_starting_t, t, s_min, s_max, obs_id).   //用来表示ST图上的左右两条边
   std::vector<std::tuple<int, double, double, double, std::string>>
       obs_t_edges_;
   int obs_t_edges_idx_;

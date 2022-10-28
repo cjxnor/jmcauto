@@ -235,14 +235,14 @@ Status PathBoundsDecider::Process(    //上一个是path_lane_borrow_decider.cc�
 //        path_label = "right";
 //        break;
 //      default:
-//        path_label = "self";
+//        path_label = "self";    //既不左借道，也不右借道，就是self
 //        // exist_self_path_bound = true;
 //        // regular_self_path_bound = regular_path_bound;
 //        break;
 //    }
     // RecordDebugInfo(regular_path_bound, "", reference_line_info);
 //    candidate_path_boundaries.back().set_label(
-//        absl::StrCat("regular/", path_label, "/", borrow_lane_type));
+//        absl::StrCat("regular/", path_label, "/", borrow_lane_type));     //对lane_borrow_info_list中的每一个元素，都计算出来一条RegularPathBound
 //    candidate_path_boundaries.back().set_blocking_obstacle_id(
 //        blocking_obstacle_id);
 //  }
@@ -251,7 +251,7 @@ Status PathBoundsDecider::Process(    //上一个是path_lane_borrow_decider.cc�
   // RemoveRedundantPathBoundaries(&candidate_path_boundaries);
 
 //NEW ADD
-//    for (size_t i = 0; i < candidate_path_boundaries[1].boundary().size(); ++i) {
+//    for (size_t i = 0; i < candidate_path_boundaries[1].boundary().size(); ++i) {   //candidate_path_boundaries[1]是regular boundary？
 //      double s = static_cast<double>(i) * candidate_path_boundaries.delta_s() +
 //                 candidate_path_boundaries.start_s();
 //      double kappa = reference_line.GetNearestReferencePoint(s).kappa();
@@ -350,7 +350,7 @@ Status PathBoundsDecider::GenerateRegularPathBound(   //该函数的调用被注
   // 3. Fine-tune the boundary based on static obstacles
   PathBound temp_path_bound = *path_bound;
   if (!GetBoundaryFromStaticObstacles(reference_line_info.path_decision(),
-                                      path_bound, blocking_obstacle_id)) {
+                                      path_bound, blocking_obstacle_id)) {  //blocking_obstacle_id是车辆不能通行处的障碍物id
     const std::string msg =
         "Failed to decide fine tune the boundaries after "
         "taking into consideration all static obstacles.";
@@ -360,9 +360,9 @@ Status PathBoundsDecider::GenerateRegularPathBound(   //该函数的调用被注
   // Append some extra path bound points to avoid zero-length path data.
   int counter = 0;
   while (!blocking_obstacle_id->empty() &&
-         path_bound->size() < temp_path_bound.size() &&
-         counter < kNumExtraTailBoundPoint) {
-    path_bound->push_back(temp_path_bound[path_bound->size()]);
+         path_bound->size() < temp_path_bound.size() &&   //考虑了障碍物的boundary比未考虑障碍物的boundary少
+         counter < kNumExtraTailBoundPoint) {   //kNumExtraTailBoundPoint = 20;
+    path_bound->push_back(temp_path_bound[path_bound->size()]);   //将考虑了障碍物的boundary扩充一部分
     counter++;
   }
   // PathBoundsDebugString(*path_bound);
@@ -1379,7 +1379,7 @@ void PathBoundsDecider::GetBoundaryFromLaneChangeForbiddenZone(
 // obstacles whose headings differ from road-headings a lot.
 // TODO(all): (future work) this can be improved in the future.
 bool PathBoundsDecider::GetBoundaryFromStaticObstacles(
-    const PathDecision& path_decision, PathBound* const path_boundaries,
+    const PathDecision& path_decision, PathBound* const path_boundaries,    //传进来的path_boundaries是考虑了道路边界和车辆位置的path_boundary
     std::string* const blocking_obstacle_id) {
   // Preprocessing.
   auto indexed_obstacles = path_decision.obstacles();
@@ -1388,7 +1388,7 @@ bool PathBoundsDecider::GetBoundaryFromStaticObstacles(
   double center_line = adc_frenet_l_;
   size_t obs_idx = 0;
   int path_blocked_idx = -1;
-  std::multiset<double, std::greater<double>> right_bounds;   //降序？    Set中的元素是有序的，可重复
+  std::multiset<double, std::greater<double>> right_bounds;   //降序    Set中的元素是有序的，可重复
   right_bounds.insert(std::numeric_limits<double>::lowest());
   std::multiset<double> left_bounds;
   left_bounds.insert(std::numeric_limits<double>::max());
@@ -1400,11 +1400,11 @@ bool PathBoundsDecider::GetBoundaryFromStaticObstacles(
   std::unordered_map<std::string, bool> obs_id_to_sidepass_decision;
 
   // Step through every path point.
-  for (size_t i = 1; i < path_boundaries->size(); ++i) {
+  for (size_t i = 1; i < path_boundaries->size(); ++i) {  //传进来的path_boundaries是考虑了道路边界和车辆位置的path_boundary
     double curr_s = std::get<0>((*path_boundaries)[i]);
     // Check and see if there is any obstacle change:
     if (obs_idx < sorted_obstacles.size() &&
-        std::get<1>(sorted_obstacles[obs_idx]) < curr_s) {  //get<1>返回s，get<1>... < curr_s表示遍历的s点已经到达障碍物附近，else则表示障碍物还在s的前方
+        std::get<1>(sorted_obstacles[obs_idx]) < curr_s) {  //get<1>返回s，get<1>... < curr_s表示遍历的s点已经经过了障碍物，else则表示障碍物还在s的前方
       while (obs_idx < sorted_obstacles.size() &&
              std::get<1>(sorted_obstacles[obs_idx]) < curr_s) {
         const auto& curr_obstacle = sorted_obstacles[obs_idx];
@@ -1417,10 +1417,10 @@ bool PathBoundsDecider::GetBoundaryFromStaticObstacles(
                << "] curr_obstacle_l_max[" << curr_obstacle_l_max
                << "] center_line[" << center_line << "]";
         if (std::get<0>(curr_obstacle) == 1) {    //为1表示是障碍物的start s
-          // A new obstacle enters into our scope:
+          // A new obstacle enters into our scope:    //为1表示是一个障碍物的开始
           //   - Decide which direction for the ADC to pass.
           //   - Update the left/right bound accordingly.
-          //   - If boundaries blocked, then decide whether can side-pass.
+          //   - If boundaries blocked, then decide whether can side-pass.    //blocked含义？
           //   - If yes, then borrow neighbor lane to side-pass.
           if (curr_obstacle_l_min + curr_obstacle_l_max < center_line * 2) {    //(min+max)/2是障碍物中心的l，用于判断障碍物的中心是在车辆的左侧还是右侧
             // Obstacle is to the right of center-line, should pass from left.
@@ -1438,9 +1438,9 @@ bool PathBoundsDecider::GetBoundaryFromStaticObstacles(
             *blocking_obstacle_id = curr_obstacle_id;
             break;
           }
-        } else {  //get<0>不是1表示不是障碍物的start s，即障碍物不在前方
+        } else {  //get<0>不是1表示不是障碍物的start s，表示当前s时车辆接近一个障碍物的末尾，需要把这个障碍物的影响删除了
           // An existing obstacle exits our scope.
-          if (obs_id_to_direction[curr_obstacle_id]) {  //true表示左绕
+          if (obs_id_to_direction[curr_obstacle_id]) {  //true表示左绕，删除右边界
             right_bounds.erase(right_bounds.find(curr_obstacle_l_max));
           } else {
             left_bounds.erase(left_bounds.find(curr_obstacle_l_min));
@@ -1510,12 +1510,12 @@ std::vector<ObstacleEdge> PathBoundsDecider::SortObstaclesForSweepLine(
 
   // Go through every obstacle and preprocess it.
   for (const auto* obstacle : indexed_obstacles.Items()) {
-    // Only focus on those within-scope obstacles.    //within-scope什么意思？
-    if (!IsWithinPathDeciderScopeObstacle(*obstacle)) {
+    // Only focus on those within-scope obstacles.
+    if (!IsWithinPathDeciderScopeObstacle(*obstacle)) {   //只考虑静态障碍物，即不考虑虚拟障碍物、速度大于一定值的动态障碍物，或者带有ignore标签的障碍物
       continue;
     }
     // Only focus on obstacles that are ahead of ADC.
-    if (obstacle->PerceptionSLBoundary().end_s() < adc_frenet_s_) {
+    if (obstacle->PerceptionSLBoundary().end_s() < adc_frenet_s_) {   //不考虑在车辆后方的障碍物
       continue;
     }
     // Decompose each obstacle's rectangle into two edges: one at
@@ -1532,12 +1532,12 @@ std::vector<ObstacleEdge> PathBoundsDecider::SortObstaclesForSweepLine(
   }
 
   // Sort.
-  std::sort(sorted_obstacles.begin(), sorted_obstacles.end(),   //按照障碍物s的由近到远排序？
+  std::sort(sorted_obstacles.begin(), sorted_obstacles.end(),   //按照障碍物s的由小到大排序，若s相等，按get<0>由大到小排序
             [](const ObstacleEdge& lhs, const ObstacleEdge& rhs) {
               if (std::get<1>(lhs) != std::get<1>(rhs)) {   //get<1>是s参数
                 return std::get<1>(lhs) < std::get<1>(rhs);
               } else {
-                return std::get<0>(lhs) > std::get<0>(rhs);
+                return std::get<0>(lhs) > std::get<0>(rhs); //get<0>是is_start_s参数
               }
             });
 

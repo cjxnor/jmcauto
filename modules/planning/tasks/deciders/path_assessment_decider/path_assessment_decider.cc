@@ -57,7 +57,7 @@ Status PathAssessmentDecider::Process(  //前一个是PIECEWISE_JERK_PATH_OPTIMI
     return Status::OK();
   }
 
-  //path_bounds_decider.cc生成了几个path_boundary，candidata_path_data中就有几条轨迹
+  //path_bounds_decider.cc生成了几个path_boundary，candidata_path_data中就有几条轨迹，PathData已经是在大地坐标系下的路径了，在piecewise_jerk_park_optimizer.cc/155行执行了转换
   const auto& candidate_path_data = reference_line_info->GetCandidatePathData();  //这是上一个task的输出，std::vector<PathData>&类型，vector的长度应该为1
 
   if (candidate_path_data.empty()) {
@@ -152,7 +152,7 @@ Status PathAssessmentDecider::Process(  //前一个是PIECEWISE_JERK_PATH_OPTIMI
       std::string::npos) {
     FLAGS_static_obstacle_nudge_l_buffer = 0.8;
   }
-  *(reference_line_info->mutable_path_data()) = valid_path_data.front();  //修改referencelineinfo中的path_data，path_data在这里被赋值
+  *(reference_line_info->mutable_path_data()) = valid_path_data.front();  //修改referencelineinfo中的path_data，path_data在这里被赋值，在st_bounds_decider.cc/InitSTBoundsDecider()被用到
   reference_line_info->SetBlockingObstacle(
       valid_path_data.front().blocking_obstacle_id());
   const auto& end_time3 = std::chrono::system_clock::now();
@@ -417,7 +417,7 @@ void PathAssessmentDecider::SetPathInfo(  //设置PathData中的PathPointDecisio
   }
 
   // SetObstacleDistance(reference_line_info, *path_data, &path_decision);  //设置path_decision中与障碍物的距离被注释掉了
-  path_data->SetPathPointDecisionGuide(std::move(path_decision));
+  path_data->SetPathPointDecisionGuide(std::move(path_decision));   //在st_obstacles_processor.cc/MapObstaclesToSTBoundaries()/95行中被用到
 }
 
 void PathAssessmentDecider::TrimTailingOutLanePoints(   //删掉path_data最后不是IN_LANE的数据点

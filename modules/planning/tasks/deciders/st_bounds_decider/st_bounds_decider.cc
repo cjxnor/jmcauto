@@ -83,7 +83,7 @@ Status STBoundsDecider::Process(Frame* const frame,
 
 void STBoundsDecider::InitSTBoundsDecider(
     const Frame& frame, ReferenceLineInfo* const reference_line_info) {
-  const PathData& path_data = reference_line_info->path_data();   //path_data在path_assessment_decider.cc/154行被赋值？
+  const PathData& path_data = reference_line_info->path_data();   //path_data在path_assessment_decider.cc/155行被赋值，选的是第一条可行的Path，如果fallback可行就是fallback，fallback不可行就是pullover或regular...中的某一条
   PathDecision* path_decision = reference_line_info->path_decision();
 
   // Map all related obstacles onto ST-Graph.

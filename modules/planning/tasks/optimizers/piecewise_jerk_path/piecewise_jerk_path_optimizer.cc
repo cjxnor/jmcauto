@@ -79,7 +79,7 @@ common::Status PiecewiseJerkPathOptimizer::Process(   //前一个是PATH_BOUNDS_
   ADEBUG << "There are " << path_boundaries.size() << " path boundaries.";  //1
 
   std::vector<PathData> candidate_path_data;    //对每一个path_boundary都生成一条轨迹
-  for (const auto& path_boundary : path_boundaries) { //path_boundaries 有几个元素？path_bounds_decider中只添加了一个元素，label是fallback
+  for (const auto& path_boundary : path_boundaries) { //path_boundaries 有几个元素？path_bounds_decider中只添加了一个元素，label是fallback，还可以有regular,pullover等label的元素
     // if the path_boundary is normal, it is possible to have less than 2 points
     // skip path boundary of this kind
     //path_boundary的默认值是“regular”，最后一个path_boundary的label在path_bounds_decider中被赋值为fallback
