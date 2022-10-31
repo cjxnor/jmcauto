@@ -198,51 +198,51 @@ Status PathBoundsDecider::Process(
 
   // Try every possible lane-borrow option:
   // PathBound regular_self_path_bound;
-  // bool exist_self_path_bound = false;
-//  for (const auto& lane_borrow_info : lane_borrow_info_list) {
-//    PathBound regular_path_bound;
-//    std::string blocking_obstacle_id = "";
-//    std::string borrow_lane_type = "";
-//    Status ret = GenerateRegularPathBound(
-//        *reference_line_info, lane_borrow_info, &regular_path_bound,
-//        &blocking_obstacle_id, &borrow_lane_type);
-//    if (!ret.ok()) {
-//      continue;
-//    }
-//    if (regular_path_bound.empty()) {
-//      continue;
-//    }
-//    CHECK_LE(adc_frenet_l_, std::get<2>(regular_path_bound[0]));
-//    CHECK_GE(adc_frenet_l_, std::get<1>(regular_path_bound[0]));
-//    // Update the path boundary into the reference_line_info.
-//    std::vector<std::pair<double, double>> regular_path_bound_pair;
-//    for (size_t i = 0; i < regular_path_bound.size(); ++i) {
-//      regular_path_bound_pair.emplace_back(std::get<1>(regular_path_bound[i]),
-//                                           std::get<2>(regular_path_bound[i]));
-//    }
-//    candidate_path_boundaries.emplace_back(std::get<0>(regular_path_bound[0]),
-//                                           kPathBoundsDeciderResolution,
-//                                           regular_path_bound_pair);
-//    std::string path_label = "";
-//    switch (lane_borrow_info) {
-//      case LaneBorrowInfo::LEFT_BORROW:
-//        path_label = "left";
-//        break;
-//      case LaneBorrowInfo::RIGHT_BORROW:
-//        path_label = "right";
-//        break;
-//      default:
-//        path_label = "self";
-//        // exist_self_path_bound = true;
-//        // regular_self_path_bound = regular_path_bound;
-//        break;
-//    }
-    // RecordDebugInfo(regular_path_bound, "", reference_line_info);
-//    candidate_path_boundaries.back().set_label(
-//        absl::StrCat("regular/", path_label, "/", borrow_lane_type));
-//    candidate_path_boundaries.back().set_blocking_obstacle_id(
-//        blocking_obstacle_id);
-//  }
+  bool exist_self_path_bound = false;
+  for (const auto& lane_borrow_info : lane_borrow_info_list) {
+    PathBound regular_path_bound;
+    std::string blocking_obstacle_id = "";
+    std::string borrow_lane_type = "";
+    Status ret = GenerateRegularPathBound(
+        *reference_line_info, lane_borrow_info, &regular_path_bound,
+        &blocking_obstacle_id, &borrow_lane_type);
+    if (!ret.ok()) {
+      continue;
+    }
+    if (regular_path_bound.empty()) {
+      continue;
+    }
+    CHECK_LE(adc_frenet_l_, std::get<2>(regular_path_bound[0]));
+    CHECK_GE(adc_frenet_l_, std::get<1>(regular_path_bound[0]));
+    // Update the path boundary into the reference_line_info.
+    std::vector<std::pair<double, double>> regular_path_bound_pair;
+    for (size_t i = 0; i < regular_path_bound.size(); ++i) {
+      regular_path_bound_pair.emplace_back(std::get<1>(regular_path_bound[i]),
+                                           std::get<2>(regular_path_bound[i]));
+    }
+    candidate_path_boundaries.emplace_back(std::get<0>(regular_path_bound[0]),
+                                           kPathBoundsDeciderResolution,
+                                           regular_path_bound_pair);
+    std::string path_label = "";
+    switch (lane_borrow_info) {
+      case LaneBorrowInfo::LEFT_BORROW:
+        path_label = "left";
+        break;
+      case LaneBorrowInfo::RIGHT_BORROW:
+        path_label = "right";
+        break;
+      default:
+        path_label = "self";
+        // exist_self_path_bound = true;
+        // regular_self_path_bound = regular_path_bound;
+        break;
+    }
+    RecordDebugInfo(regular_path_bound, "", reference_line_info);
+    candidate_path_boundaries.back().set_label(
+        absl::StrCat("regular/", path_label, "/", borrow_lane_type));
+    candidate_path_boundaries.back().set_blocking_obstacle_id(
+        blocking_obstacle_id);
+  }
 
   // Remove redundant boundaries.
   // RemoveRedundantPathBoundaries(&candidate_path_boundaries);
