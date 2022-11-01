@@ -460,7 +460,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
 //    newrouting = previous_frame->rerouting_status();
 //  }
   //ADEBUG << "local_view_.pad_msg->point().end().x():" << local_view_.pad_msg->point().end().x() << " "<< local_view_.pad_msg->point().end().y();
-  if(util::IsDifferentPadMessage(*local_view_.pad_msg, last_padmsg_)){  //从车位中召唤出来，经过end_pose点时，PadMessage会不会变？
+  if(util::IsDifferentPadMessage(*local_view_.pad_msg, last_padmsg_)){  //从车位中召唤出来，经过end_pose点时，PadMessage会不会变？，这个if每个周期都会进入，util::IsDifferentPadMessage()函数似乎有问题
     last_padmsg_ = *local_view_.pad_msg;
     //if(local_view_.pad_msg->appmode() != control::PARKING){
     //  frame_->set_pad_rerouting(true);

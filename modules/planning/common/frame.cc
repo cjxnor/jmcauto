@@ -727,7 +727,7 @@ Status Frame::Init(       //在on_lane_planning.cc中的InitFrame()被调用
   return Status::OK();
 }
 
-Status Frame::InitForOpenSpace() { return InitFrameData(); }
+Status Frame::InitForOpenSpace() { return InitFrameData(); }  //该函数似乎没有被调用
 
 Status Frame::InitFrameData() {
   hdmap_ = hdmap::HDMapUtil::BaseMapPtr();
@@ -945,7 +945,7 @@ const ReferenceLineInfo *Frame::DriveReferenceLineInfo() const {
 }
 
 const std::vector<const Obstacle *> Frame::obstacles() const {  //在本文件584行被调用
-  return obstacles_.Items();  //obstacles_中包含了CreateStopObstacle()中添加的，和通过预测模块添加的障碍物（第753行）
+  return obstacles_.Items();  //obstacles_中包含了CreateStopObstacle()中添加的，和通过预测模块添加的障碍物（第753行），仿真发现，程序运行到584行时，CreateStopObstacle()还未被调用，即该类型障碍物还未被添加
 }   //obstacles_.Iters()返回std::vector<const Obstacle*>类型
 
 }  // namespace planning

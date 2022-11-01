@@ -215,7 +215,7 @@ Status STBoundsDecider::GenerateRegularSTBound(STBound* const st_bound,
   // Initialize st-boundary.
   for (double curr_t = 0.0; curr_t <= st_bounds_config_.total_time();  //total_time: 8.0
        curr_t += kSTBoundsDeciderResolution) {  //constexpr double kSTBoundsDeciderResolution = 0.1;
-    st_bound->emplace_back(curr_t, std::numeric_limits<double>::lowest(),
+    st_bound->emplace_back(curr_t, std::numeric_limits<double>::lowest(),  // STBoundPoint contains (t, s_min, s_max)
                            std::numeric_limits<double>::max());
     vt_bound->emplace_back(curr_t, std::numeric_limits<double>::lowest(),
                            std::numeric_limits<double>::max());

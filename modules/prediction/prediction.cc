@@ -190,7 +190,7 @@ void Prediction::RunOnce(const PerceptionObstacles& perception_obstacles) {
   // Make predictions
   PredictorManager::instance()->Run(perception_obstacles);
 
-  auto prediction_obstacles =
+  auto prediction_obstacles =   //返回PredictionObstacles类型
       PredictorManager::instance()->prediction_obstacles();
   prediction_obstacles.set_start_timestamp(start_timestamp);
   prediction_obstacles.set_end_timestamp(Clock::NowInSeconds());

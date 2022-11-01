@@ -304,7 +304,7 @@ bool STObstaclesProcessor::GetLimitingSpeedInfo(
   return s_min <= s_max;
 }
 
-bool STObstaclesProcessor::GetSBoundsFromDecisions(
+bool STObstaclesProcessor::GetSBoundsFromDecisions(  //在st_bounds_decider.cc/GenerateRegularSTBound()/241行被调用
     double t, std::vector<std::pair<double, double>>* const available_s_bounds,
     std::vector<std::vector<std::pair<std::string, ObjectDecisionType>>>* const
         available_obs_decisions) {
@@ -315,8 +315,8 @@ bool STObstaclesProcessor::GetSBoundsFromDecisions(
   // Gather any possible change in st-boundary situations.
   ADEBUG << "There are " << obs_t_edges_.size() << " t-edges.";   //只有终点障碍物时为0
   std::vector<ObsTEdge> new_t_edges;
-  while (obs_t_edges_idx_ < static_cast<int>(obs_t_edges_.size()) &&
-         std::get<1>(obs_t_edges_[obs_t_edges_idx_]) <= t) {
+  while (obs_t_edges_idx_ < static_cast<int>(obs_t_edges_.size()) &&  //obs_t_edges_idx_ = 0
+         std::get<1>(obs_t_edges_[obs_t_edges_idx_]) <= t) {  //obs_t_edges_ contains (is_starting_t, t, s_min, s_max, obs_id)
     if (std::get<0>(obs_t_edges_[obs_t_edges_idx_]) == 0 &&
         std::get<1>(obs_t_edges_[obs_t_edges_idx_]) == t) {
       break;
@@ -344,7 +344,7 @@ bool STObstaclesProcessor::GetSBoundsFromDecisions(
   for (const auto& obs_id_to_decision_pair : obs_id_to_decision_) {
     auto obs_id = obs_id_to_decision_pair.first;
     auto obs_decision = obs_id_to_decision_pair.second;
-    auto obs_st_boundary = obs_id_to_st_boundary_[obs_id];
+    auto obs_st_boundary = obs_id_to_st_boundary_[obs_id];  //obs_id_to_st_boundary_在本文件MapObstaclesToSTBoundaries()被赋值
     if (obs_decision.has_overtake() &&
         obs_st_boundary.min_t() <= t - kOvertakenObsCautionTime &&
         obs_st_boundary.obstacle_road_right_ending_t() <=

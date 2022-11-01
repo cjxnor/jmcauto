@@ -239,7 +239,7 @@ class Obstacle {              //障碍物分为横向障碍物和纵向障碍物
  private:
   std::string id_;
   int32_t perception_id_ = 0;
-  bool is_static_ = false;
+  bool is_static_ = false;  //DEST类型障碍物is_static=true，is_virtual=true，通过预测添加的障碍物is_static=false，is_virtual=false
   bool is_virtual_ = false;
   double speed_ = 0.0;
 

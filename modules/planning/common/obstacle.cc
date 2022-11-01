@@ -61,7 +61,7 @@ const std::unordered_map<ObjectDecisionType::ObjectTagCase, int,
     Obstacle::s_lateral_decision_safety_sorter_ = {
         {ObjectDecisionType::kIgnore, 0}, {ObjectDecisionType::kNudge, 100}};   //这是各个lateral decision的权重吗？
 
-Obstacle::Obstacle(const std::string& id,
+Obstacle::Obstacle(const std::string& id,   //创建静态障碍物
                    const PerceptionObstacle& perception_obstacle,
                    const ObstaclePriority::Priority& obstacle_priority,
                    const bool is_static)
@@ -96,7 +96,7 @@ Obstacle::Obstacle(const std::string& id,
                       perception_obstacle.velocity().y());
 }
 
-Obstacle::Obstacle(const std::string& id,
+Obstacle::Obstacle(const std::string& id,   //创建动态障碍物
                    const PerceptionObstacle& perception_obstacle,
                    const prediction::Trajectory& trajectory,
                    const ObstaclePriority::Priority& obstacle_priority,
@@ -195,7 +195,7 @@ bool Obstacle::IsValidPerceptionObstacle(const PerceptionObstacle& obstacle) {
   return true;
 }
 
-std::list<std::unique_ptr<Obstacle>> Obstacle::CreateObstacles(
+std::list<std::unique_ptr<Obstacle>> Obstacle::CreateObstacles(   //创建Prediction模块传过来的障碍物
     const prediction::PredictionObstacles& predictions) {
   std::list<std::unique_ptr<Obstacle>> obstacles;
   for (const auto& prediction_obstacle : predictions.prediction_obstacle()) {
@@ -206,7 +206,7 @@ std::list<std::unique_ptr<Obstacle>> Obstacle::CreateObstacles(
     }
     const auto perception_id =
         std::to_string(prediction_obstacle.perception_obstacle().id());
-    if (prediction_obstacle.trajectory().empty()) {
+    if (prediction_obstacle.trajectory().empty()) {   //静态障碍物
       obstacles.emplace_back(
           new Obstacle(perception_id, prediction_obstacle.perception_obstacle(),
                        prediction_obstacle.priority().priority(),
@@ -271,7 +271,7 @@ std::unique_ptr<Obstacle> Obstacle::CreateStaticVirtualObstacles( //在frame.cc/
     point->set_y(corner_point.y());
   }
   auto* obstacle =
-      new Obstacle(id, perception_obstacle, ObstaclePriority::NORMAL, true);  //is_static:true
+      new Obstacle(id, perception_obstacle, ObstaclePriority::NORMAL, true);  //is_static:true，即使是构建DEST或REF_END障碍物，也创建了PerceptionObstacle类型对象
   obstacle->is_virtual_ = true;   //DEST类型的障碍物is_virtual_是true
   return std::unique_ptr<Obstacle>(obstacle);
 }
@@ -319,14 +319,14 @@ void Obstacle::BuildReferenceLineStBoundary(const ReferenceLine& reference_line,
   const auto& adc_param =
       VehicleConfigHelper::instance()->GetConfig().vehicle_param();
   const double adc_width = adc_param.width();
-  if (is_static_ || trajectory_.trajectory_point().empty()) {   //DEST的is_static_为true
+  if (is_static_ || trajectory_.trajectory_point().empty()) {   //DEST的is_static_为true，trajectory_point().empty()表示是静态障碍物
     std::vector<std::pair<STPoint, STPoint>> point_pairs;   //STPoint定义在/planning/common/speed/st_point.h中
     double start_s = sl_boundary_.start_s();  //sl_boundary_在ReferenceLineInfo::AddObstacle()第382行被赋值
     double end_s = sl_boundary_.end_s();
     if (end_s - start_s < kStBoundaryDeltaS) {  //const double kStBoundaryDeltaS = 0.2;// meters，墙的end_s-start_s应该是0.1？在Frame::CreateStopObstacle()设置的障碍物Box
       end_s = start_s + kStBoundaryDeltaS;
     }
-    if (!reference_line.IsBlockRoad(perception_bounding_box_, adc_width)) {
+    if (!reference_line.IsBlockRoad(perception_bounding_box_, adc_width)) {   //perception_bounding_box_是根据障碍物构建的PerceptionObstacle类型对象，不一定是从感知获取的障碍物，可以看本文件CreateStaticVirtualObstacles()
       return;
     }
     point_pairs.emplace_back(STPoint(start_s - adc_start_s, 0.0),   //障碍物Box的start_s - 车辆Box的start_s，第一个参数是s，第二个参数是t
@@ -334,7 +334,7 @@ void Obstacle::BuildReferenceLineStBoundary(const ReferenceLine& reference_line,
     point_pairs.emplace_back(STPoint(start_s - adc_start_s, FLAGS_st_max_t),  //st_max_t, 8
                              STPoint(end_s - adc_start_s, FLAGS_st_max_t));   //end_s - start_s = 0.2
     reference_line_st_boundary_ = STBoundary(point_pairs);  //STBoundary reference_line_st_boundary_;
-  } else {
+  } else {  //处理动态障碍物
     if (BuildTrajectoryStBoundary(reference_line, adc_start_s,
                                   &reference_line_st_boundary_)) {
       ADEBUG << "Found st_boundary for obstacle " << id_;
@@ -743,7 +743,7 @@ void Obstacle::CheckLaneBlocking(const ReferenceLine& reference_line) {   //在r
   DCHECK(sl_boundary_.has_start_l());
   DCHECK(sl_boundary_.has_end_l());
 
-  if (sl_boundary_.start_l() * sl_boundary_.end_l() < 0.0) {
+  if (sl_boundary_.start_l() * sl_boundary_.end_l() < 0.0) {  //表示障碍物占据了参考线的两侧
     is_lane_blocking_ = true;
     return;
   }

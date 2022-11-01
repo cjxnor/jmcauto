@@ -539,7 +539,7 @@ void ReferenceLine::GetLaneFromS(
   }
 }
 
-double ReferenceLine::GetDrivingWidth(const SLBoundary& sl_boundary) const {
+double ReferenceLine::GetDrivingWidth(const SLBoundary& sl_boundary) const {  //在/planning/common/obstacle.cc/CheckLaneBlocking()中被调用
   double lane_left_width = 0.0;
   double lane_right_width = 0.0;
   GetLaneWidth(sl_boundary.start_s(), &lane_left_width, &lane_right_width);
@@ -585,7 +585,7 @@ bool ReferenceLine::IsOnLane(const SLPoint& sl_point) const {
   return sl_point.l() >= -right_width && sl_point.l() <= left_width;
 }
 
-bool ReferenceLine::IsBlockRoad(const common::math::Box2d& box2d,
+bool ReferenceLine::IsBlockRoad(const common::math::Box2d& box2d,   //在/planning/common/obstacle.cc/329行被调用
                                 double gap) const {
   return map_path_.OverlapWith(box2d, gap);   //hdmap::Path map_path_;
 }

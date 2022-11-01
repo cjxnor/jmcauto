@@ -60,7 +60,7 @@ ReferenceLineInfo::ReferenceLineInfo(const common::VehicleState& vehicle_state, 
       lanes_(segments) {}
 
 //1、检查车辆是否在参考线上，2、检查车辆是否离参考线过远，3、将障碍物加入到ReferenceLineInfo类中
-bool ReferenceLineInfo::Init(const std::vector<const Obstacle*>& obstacles) { //好像是在在frame.cc/CreateReferenceLineInfo()中被调用，reference_line_info的obstacles信息都是从frame中获得的？
+bool ReferenceLineInfo::Init(const std::vector<const Obstacle*>& obstacles) { //在frame.cc/584行被调用，reference_line_info的obstacles信息都是从frame中获得的？
   //测试发现输入的obstacles.size()是0
   const auto& param = VehicleConfigHelper::GetConfig().vehicle_param();
   // stitching point
@@ -363,8 +363,8 @@ void ReferenceLineInfo::AddObstacleHelper(const Obstacle* obstacle, int* ret) {
   *ret = path_obstacle == nullptr ? 0 : 1;
 }
 
-// AddObstacle is thread safe
-Obstacle* ReferenceLineInfo::AddObstacle(const Obstacle* obstacle) {  //在438行被调用，在common.cc和reference_line_end.cc中均被调用到
+// AddObstacle is thread safe   //添加的障碍物应该包括DEST，REF_END和从预测获取的障碍物等？把这些障碍物都添加到path_decision中，task会从path_decision中获取障碍物信息
+Obstacle* ReferenceLineInfo::AddObstacle(const Obstacle* obstacle) {  //在438行被调用，在common.cc和reference_line_end.cc中均被调用到，添加了DEST，REF_END障碍物，同时也添加了Prediction中的障碍物
   if (!obstacle) {
     AERROR << "The provided obstacle is empty";
     return nullptr;
@@ -392,14 +392,14 @@ Obstacle* ReferenceLineInfo::AddObstacle(const Obstacle* obstacle) {  //在438�
   if (IsIrrelevantObstacle(*mutable_obstacle)) {  //"DEST" IsIrrelevantObstacle()返回false
     ObjectDecisionType ignore;
     ignore.mutable_ignore();
-    path_decision_.AddLateralDecision("reference_line_filter", obstacle->Id(),
+    path_decision_.AddLateralDecision("reference_line_filter", obstacle->Id(),  //忽略该障碍物？
                                       ignore);
     path_decision_.AddLongitudinalDecision("reference_line_filter",
                                            obstacle->Id(), ignore);
     ADEBUG << "NO build reference line st boundary. id:" << obstacle->Id();
-  } else {
+  } else {  //应该是处理不能忽略的障碍物
     ADEBUG << "build reference line st boundary. id:" << obstacle->Id();
-    mutable_obstacle->BuildReferenceLineStBoundary(reference_line_,
+    mutable_obstacle->BuildReferenceLineStBoundary(reference_line_,   //对于静态障碍物，smin和smax分别设为障碍物的start_s/end_s-车辆的start_s，tmin和tmax设为0和8s
                                                    adc_sl_boundary_.start_s());
 
     ADEBUG << "reference line st boundary: t["
@@ -453,13 +453,13 @@ bool ReferenceLineInfo::IsIrrelevantObstacle(const Obstacle& obstacle) {
   }
   // if adc is on the road, and obstacle behind adc, ignore
   const auto& obstacle_boundary = obstacle.PerceptionSLBoundary();
-  if (obstacle_boundary.end_s() > reference_line_.Length()) {
+  if (obstacle_boundary.end_s() > reference_line_.Length()) {   //障碍物离车辆太远
     return true;
   }
   if (is_on_reference_line_ && !IsChangeLanePath() &&
       obstacle_boundary.end_s() < adc_sl_boundary_.end_s() &&
       (reference_line_.IsOnLane(obstacle_boundary) ||
-       obstacle_boundary.end_s() < 0.0)) {  // if obstacle is far backward
+       obstacle_boundary.end_s() < 0.0)) {  // if obstacle is far backward  障碍物在车辆后方？
     return true;
   }
   return false;

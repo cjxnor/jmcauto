@@ -23,7 +23,7 @@
 namespace jmc_auto {
 namespace planning {
 
-void STDrivingLimits::Init(const double max_acc, const double max_dec,
+void STDrivingLimits::Init(const double max_acc, const double max_dec,  //在st_bounds_decider.cc/InitSTBoundersDecider()中被调用
                            const double max_v, double curr_v) {
   max_acc_ = max_acc;
   max_dec_ = max_dec;
@@ -37,13 +37,13 @@ void STDrivingLimits::Init(const double max_acc, const double max_dec,
 }
 
 std::pair<double, double> STDrivingLimits::GetVehicleDynamicsLimits(
-    const double t) const {
+    const double t) const {   //t是0~8.0中的某个时间
   std::pair<double, double> dynamic_limits; //保存s_lower,s_upper
   // Process lower bound: (constant deceleration)
-  double dec_time = lower_v0_ / max_dec_;   //lower_v0_在Init()中赋值为车辆当前速度
+  double dec_time = lower_v0_ / max_dec_;   //lower_v0_在Init()中赋值为车辆当前速度，max_dec = 3.0，表示由当前速度降为0.0，最少需要dec_time时间
   ADEBUG << "T: " << t << " lower-v: " << lower_v0_;
   if (t - lower_t0_ < dec_time) {
-    dynamic_limits.first =
+    dynamic_limits.first =    //s的下限？
         lower_s0_ + (lower_v0_ - max_dec_ * (t - lower_t0_) + lower_v0_) *
                         (t - lower_t0_) * 0.5;
   } else {
@@ -51,10 +51,10 @@ std::pair<double, double> STDrivingLimits::GetVehicleDynamicsLimits(
   }
 
   // Process upper bound: (constant acceleration)
-  ADEBUG << "max-v: " << max_v_ <<" upper-v: " << upper_v0_;
-  double acc_time = (max_v_ - upper_v0_) / max_acc_;
+  ADEBUG << "max-v: " << max_v_ <<" upper-v: " << upper_v0_;  //max_v_ : 7.5
+  double acc_time = (max_v_ - upper_v0_) / max_acc_;  //max_acc = 2.5，表示从当前速度，以最大加速度，加速到最大速度，需要多长时间
   if (t - upper_t0_ < acc_time) {
-    dynamic_limits.second =
+    dynamic_limits.second =   //表示s的上限？
         upper_s0_ + (upper_v0_ + max_acc_ * (t - upper_t0_) + upper_v0_) *
                         (t - upper_t0_) * 0.5;
   } else {

@@ -52,12 +52,12 @@ bool IsDifferentRouting(const RoutingResponse& first,
   return true;
 }
 
-bool IsDifferentPadMessage(const planning::PadMessage& first,
+bool IsDifferentPadMessage(const planning::PadMessage& first,   //在on_lane_planning.cc/463行被调用
                         const planning::PadMessage& second) {
   if (first.has_header() && second.has_header()) {
     return (first.header().sequence_num() != second.header().sequence_num());
   }
-  return true;
+  return true;    //这个函数似乎有问题，直接返回true
 }
 
 double GetADCStopDeceleration(const double adc_front_edge_s,

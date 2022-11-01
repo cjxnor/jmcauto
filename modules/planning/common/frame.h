@@ -293,7 +293,7 @@ class Frame {
    **/
   const ReferenceLineInfo *drive_reference_line_info_ = nullptr;
 
-  ThreadSafeIndexedObstacles obstacles_;
+  ThreadSafeIndexedObstacles obstacles_;  //obstacles_中包含了CreateStopObstacle()中添加的，和通过预测模块添加的障碍物（frame.cc第753行）
   std::unordered_map<std::string, const perception::TrafficLight *>
       traffic_lights_;
 

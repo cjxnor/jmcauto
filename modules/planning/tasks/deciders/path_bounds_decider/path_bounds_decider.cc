@@ -1384,7 +1384,7 @@ bool PathBoundsDecider::GetBoundaryFromStaticObstacles(
   // Preprocessing.
   auto indexed_obstacles = path_decision.obstacles();
   auto sorted_obstacles = SortObstaclesForSweepLine(indexed_obstacles);   //返回std::vector<ObstacleEdge>类型，按照障碍物的由近到远排序
-  ADEBUG << "There are " << sorted_obstacles.size() << " obstacles.";
+  ADEBUG << "There are " << sorted_obstacles.size() << " obstacles.";   //sorted_obstacles.size()并不表示障碍物的数量
   double center_line = adc_frenet_l_;
   size_t obs_idx = 0;
   int path_blocked_idx = -1;

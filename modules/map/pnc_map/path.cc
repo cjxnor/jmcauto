@@ -923,12 +923,12 @@ bool Path::IsOnPath(const Vec2d& point) const {
   return false;
 }
 
-bool Path::OverlapWith(const common::math::Box2d& box, double width) const {
-  if (use_path_approximation_) {
+bool Path::OverlapWith(const common::math::Box2d& box, double width) const {  //在/planning/reference_line/reference_line.cc/590行被调用
+  if (use_path_approximation_) {  //true还是false?
     return approximation_.OverlapWith(*this, box, width);
   }
   const Vec2d center = box.center();
-  const double radius_sqr = Sqr(box.diagonal() / 2.0 + width) + kMathEpsilon;
+  const double radius_sqr = Sqr(box.diagonal() / 2.0 + width) + kMathEpsilon;   //double kMathEpsilon = 1e-10;
   for (const auto& segment : segments_) {
     if (segment.DistanceSquareTo(center) > radius_sqr) {
       continue;
