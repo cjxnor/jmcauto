@@ -596,16 +596,17 @@ bool Obstacle::IsLateralIgnore() const {
   return lateral_decision_.has_ignore();
 }
 
+//每个lateral decision应该都设置了一个权重（s_lateral_decision_safety_sorter_中），当有两个lateral decision时，根据权重选择一个合适的lateral decision
 ObjectDecisionType Obstacle::MergeLateralDecision(
-    const ObjectDecisionType& lhs, const ObjectDecisionType& rhs) {
-  if (lhs.object_tag_case() == ObjectDecisionType::OBJECT_TAG_NOT_SET) {
+    const ObjectDecisionType& lhs, const ObjectDecisionType& rhs) { //lhs是现有的，rhs是新增的
+  if (lhs.object_tag_case() == ObjectDecisionType::OBJECT_TAG_NOT_SET) {  //现有决策是空，则返回新决策
     return rhs;
   }
   if (rhs.object_tag_case() == ObjectDecisionType::OBJECT_TAG_NOT_SET) {
     return lhs;
   }
   const auto lhs_val =
-      FindOrDie(s_lateral_decision_safety_sorter_, lhs.object_tag_case());
+      FindOrDie(s_lateral_decision_safety_sorter_, lhs.object_tag_case());  //modules/common/util/map_util.h/using google::protobuf::FindOrDie;
   const auto rhs_val =
       FindOrDie(s_lateral_decision_safety_sorter_, rhs.object_tag_case());
   if (lhs_val < rhs_val) {
@@ -661,18 +662,18 @@ void Obstacle::AddLongitudinalDecision(const std::string& decider_tag,    //"DES
   decider_tags_.push_back(decider_tag);   //std::vector<std::string> decider_tags_;
 }
 
-void Obstacle::AddLateralDecision(const std::string& decider_tag,
+void Obstacle::AddLateralDecision(const std::string& decider_tag,   //tag用于简要的说明是谁给出的什么样的决策
                                   const ObjectDecisionType& decision) {
   DCHECK(IsLateralDecision(decision))
       << "Decision: " << decision.ShortDebugString()
       << " is not a lateral decision";
-  lateral_decision_ = MergeLateralDecision(lateral_decision_, decision);
+  lateral_decision_ = MergeLateralDecision(lateral_decision_, decision);  //ObjectDecisionType lateral_decision_;
   ADEBUG << decider_tag << " added obstacle " << Id()
          << " a lateral decision: " << decision.ShortDebugString()
          << ". The merged decision is: "
          << lateral_decision_.ShortDebugString();
-  decisions_.push_back(decision);
-  decider_tags_.push_back(decider_tag);
+  decisions_.push_back(decision);   //std::vector<ObjectDecisionType> decisions_;
+  decider_tags_.push_back(decider_tag);   //std::vector<std::string> decider_tags_;
 }
 
 std::string Obstacle::DebugString() const {

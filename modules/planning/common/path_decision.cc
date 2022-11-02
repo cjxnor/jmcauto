@@ -65,15 +65,15 @@ void PathDecision::SetSTBoundary(const std::string &id,
   }
 }
 
-bool PathDecision::AddLateralDecision(const std::string &tag,
-                                      const std::string &object_id,
+bool PathDecision::AddLateralDecision(const std::string &tag,   //在/deciders/path_decider.cc/221行、231行被调用，添加了nudge决策，而不是ignore，tag用于简要的说明是谁给出的什么样的决策
+                                      const std::string &object_id,   //对id为object_id的障碍物执行ObjectDecisionType类型的决策
                                       const ObjectDecisionType &decision) {
   auto *obstacle = obstacles_.Find(object_id);
   if (!obstacle) {
     AERROR << "failed to find obstacle";
     return false;
   }
-  obstacle->AddLateralDecision(tag, decision);
+  obstacle->AddLateralDecision(tag, decision);  //决策保存在被决策的障碍物中
   return true;
 }
 

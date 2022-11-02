@@ -103,7 +103,7 @@ bool PathDecider::MakeStaticObstacleDecision(
       continue;
     }
     count++;
-    if (!obstacle->IsStatic()) {    //这里是针对动态障碍物决策？
+    if (!obstacle->IsStatic()) {    //这里是针对动态障碍物决策？这是JMC后面加上的，处理动态障碍物时应该要把它去掉
       //NEW ADD
       if(obstacle->speed() >= 0.11){
       const auto& adc_sl = reference_line_info_->AdcSlBoundary();   //计算车辆Box在reference line上的sl范围
@@ -178,21 +178,21 @@ bool PathDecider::MakeStaticObstacleDecision(
       continue;
     }
 
-    const auto frenet_point = frenet_path.GetNearestPoint(sl_boundary);   //
+    const auto frenet_point = frenet_path.GetNearestPoint(sl_boundary); //返回的是路径上的点，路径path_data与障碍物在l方向上的距离最小的点，有碰撞则返回障碍物s_start处的点
     const double curr_l = frenet_point.l();
     double min_nudge_l =
         half_width +    //车辆半宽
-        config_.path_decider_config().static_obstacle_buffer() / 2.0;   //static_obstacle_buffer: 0.3
-
-    if (curr_l - lateral_radius > sl_boundary.end_l() ||
-        curr_l + lateral_radius < sl_boundary.start_l()) {
+        config_.path_decider_config().static_obstacle_buffer() / 2.0;   //static_obstacle_buffer: 0.3   表示绕障时，车辆边缘与障碍物边缘最小距离是0.3/2
+    //end_l  <-----L direction---- start_l
+    if (curr_l - lateral_radius > sl_boundary.end_l() ||  //lateral_radius = half_width + FLAGS_lateral_ignore_buffer = 1.93/2 + 3.0 = 3.965
+        curr_l + lateral_radius < sl_boundary.start_l()) {  //路径在l方向距离障碍物足够远，ignore决策
       // 1. IGNORE if laterally too far away.
       path_decision->AddLateralDecision("PathDecider/not-in-l", obstacle->Id(),
                                         object_decision);   //ignore
       continue;
     } 
-    //else if (sl_boundary.end_l() >= curr_l - min_nudge_l &&
-     //          sl_boundary.start_l() <= curr_l + min_nudge_l) {
+    //else if (sl_boundary.end_l() >= curr_l - min_nudge_l &&     //意思是路径到障碍物最短的l，应该要比半个车宽+buf大，因为路径点是在车辆的中心，所以是半个车宽
+     //          sl_boundary.start_l() <= curr_l + min_nudge_l) {   //停车决策
       // 2. STOP if laterally too overlapping.
       // *object_decision.mutable_stop() = GenerateObjectStopDecision(*obstacle);
 
@@ -209,20 +209,20 @@ bool PathDecider::MakeStaticObstacleDecision(
       //                                          obstacle->Id(), object_decision);
       // }
     //} 
-    else {
+    else {    //nudge决策，横向决策
       // 3. NUDGE if laterally very close.
-//      if (sl_boundary.end_l() < curr_l - min_nudge_l) {  // &&
-        // sl_boundary.end_l() > curr_l - min_nudge_l - 0.3) {
+//      if (sl_boundary.end_l() < curr_l - min_nudge_l) {  // &&    //意思是路径到障碍物最短的l，比半个车宽+buf大，但是比半个车宽+buf+0.3小，可以绕行，但是距离很近
+        // sl_boundary.end_l() > curr_l - min_nudge_l - 0.3) {    //左nudge
         // LEFT_NUDGE
 //        ObjectNudge *object_nudge_ptr = object_decision.mutable_nudge();
 //        object_nudge_ptr->set_type(ObjectNudge::LEFT_NUDGE);
 //        object_nudge_ptr->set_distance_l(
-//            config_.path_decider_config().static_obstacle_buffer());
-//        path_decision->AddLateralDecision("PathDecider/left-nudge",         //做出了这些决策后，在哪里执行？
+//            config_.path_decider_config().static_obstacle_buffer());    //static_obstacle_buffer: 0.3
+//        path_decision->AddLateralDecision("PathDecider/left-nudge",         //做出了这些决策后，在哪里执行？？
 //                                          obstacle->Id(), object_decision);
         //continue;
 //      } else if (sl_boundary.start_l() > curr_l + min_nudge_l) {  // &&
-        // sl_boundary.start_l() < curr_l + min_nudge_l + 0.3) {
+        // sl_boundary.start_l() < curr_l + min_nudge_l + 0.3) {    //右nudge
         //                        
 //        ObjectNudge *object_nudge_ptr = object_decision.mutable_nudge();
 //        object_nudge_ptr->set_type(ObjectNudge::RIGHT_NUDGE);

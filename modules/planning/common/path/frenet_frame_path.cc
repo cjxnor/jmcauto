@@ -53,15 +53,15 @@ FrenetFramePoint FrenetFramePath::GetNearestPoint(const SLBoundary& sl) const { 
   double min_dist = std::numeric_limits<double>::max();
   auto min_it = it_upper;
   for (auto it = it_lower; it != it_upper; ++it) {  //it_lower到it_upper是Path和障碍物在s方向上有重叠的部分
-    if (it->l() >= sl.start_l() && it->l() <= sl.end_l()) {   //it->l()是Path的l
-      return *it;
-    } else if (it->l() > sl.end_l()) {    //Path的l比障碍物最大的l还要大
+    if (it->l() >= sl.start_l() && it->l() <= sl.end_l()) {   //it->l()是Path的l，说明路径与障碍物有重叠即碰撞，返回第一个迭代器
+      return *it;     //end_l  <-----L direction---- start_l
+    } else if (it->l() > sl.end_l()) {    //Path的l比障碍物最大的l还要大，说明路径在障碍物的左侧
       double diff = it->l() - sl.end_l();
       if (diff < min_dist) {
         min_dist = diff;
         min_it = it;
       }
-    } else {
+    } else {    //说明路径在障碍物的右侧
       double diff = sl.start_l() - it->l();
       if (diff < min_dist) {
         min_dist = diff;

@@ -1520,9 +1520,9 @@ std::vector<ObstacleEdge> PathBoundsDecider::SortObstaclesForSweepLine(
     }
     // Decompose each obstacle's rectangle into two edges: one at
     // start_s; the other at end_s.
-    const auto obstacle_sl = obstacle->PerceptionSLBoundary();
+    const auto obstacle_sl = obstacle->PerceptionSLBoundary();  //返回SLBoundary类型，定义在
     sorted_obstacles.emplace_back(
-        1, obstacle_sl.start_s() - FLAGS_obstacle_lon_start_buffer,   //# --obstacle_lon_start_buffer=0.4   第一个参数1表示是obstacle的start s
+        1, obstacle_sl.start_s() - FLAGS_obstacle_lon_start_buffer, //# --obstacle_lon_start_buffer=0.4，第一个参数1表示是obstacle的start s，obstacle_lon_start_buffer, 3.0
         obstacle_sl.start_l() - FLAGS_obstacle_lat_buffer,      //obstacle_lat_buffer, 0.4    加上buffer后，障碍物的l的范围扩大了
         obstacle_sl.end_l() + FLAGS_obstacle_lat_buffer, obstacle->Id());
     sorted_obstacles.emplace_back(
@@ -1755,7 +1755,7 @@ std::vector<std::vector<bool>> PathBoundsDecider::DecidePassDirections(
 
 double PathBoundsDecider::GetBufferBetweenADCCenterAndEdge() {
   double adc_half_width =
-      VehicleConfigHelper::GetConfig().vehicle_param().width() / 2.0;
+      VehicleConfigHelper::GetConfig().vehicle_param().width() / 2.0;   //width: 1.930
   // TODO(all): currently it's a fixed number. But it can take into account many
   // factors such as: ADC length, possible turning angle, speed, etc.
   static constexpr double kAdcEdgeBuffer = 0.0;
