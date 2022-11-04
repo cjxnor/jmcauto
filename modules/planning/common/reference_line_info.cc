@@ -457,7 +457,8 @@ bool ReferenceLineInfo::IsIrrelevantObstacle(const Obstacle& obstacle) {
     return true;
   }
   if (is_on_reference_line_ && !IsChangeLanePath() &&
-      obstacle_boundary.end_s() < adc_sl_boundary_.end_s() &&
+      //obstacle_boundary.end_s()可以加一个buff（1.5米比较合适），这样可以让车辆再向前走一点再忽略障碍物，避免车辆绕障时与障碍物前部碰撞
+      obstacle_boundary.end_s() < adc_sl_boundary_.end_s() &&   //意思是一旦车辆超过了障碍物，该障碍物就有可能被设为无关的障碍物，进而被设置ignore标签，除了这里会对超过了的障碍物设置ignore标签，在/planning/traffic_rules/backside_vehicle.cc/MakeLaneKeepingObstacleDecision()/38行也会进行类似操作
       (reference_line_.IsOnLane(obstacle_boundary) ||
        obstacle_boundary.end_s() < 0.0)) {  // if obstacle is far backward  障碍物在车辆后方？
     return true;

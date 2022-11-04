@@ -36,18 +36,18 @@ void STDrivingLimits::Init(const double max_acc, const double max_dec,  //在st_
   lower_s0_ = 0.0;
 }
 
-std::pair<double, double> STDrivingLimits::GetVehicleDynamicsLimits(
+std::pair<double, double> STDrivingLimits::GetVehicleDynamicsLimits(  //返回s_lower,s_upper
     const double t) const {   //t是0~8.0中的某个时间
   std::pair<double, double> dynamic_limits; //保存s_lower,s_upper
   // Process lower bound: (constant deceleration)
   double dec_time = lower_v0_ / max_dec_;   //lower_v0_在Init()中赋值为车辆当前速度，max_dec = 3.0，表示由当前速度降为0.0，最少需要dec_time时间
   ADEBUG << "T: " << t << " lower-v: " << lower_v0_;
   if (t - lower_t0_ < dec_time) {
-    dynamic_limits.first =    //s的下限？
+    dynamic_limits.first =    //s的下限？ t比dec_time小时，s的下限是以最大减速度运动的s？
         lower_s0_ + (lower_v0_ - max_dec_ * (t - lower_t0_) + lower_v0_) *
                         (t - lower_t0_) * 0.5;
   } else {
-    dynamic_limits.first = lower_s0_ + (lower_v0_ * dec_time) * 0.5;
+    dynamic_limits.first = lower_s0_ + (lower_v0_ * dec_time) * 0.5;  //t比dec_time大时，s的下限是以恒定减速度运行t时间的s？
   }
 
   // Process upper bound: (constant acceleration)

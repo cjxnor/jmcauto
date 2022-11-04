@@ -35,7 +35,7 @@ void BacksideVehicle::MakeLaneKeepingObstacleDecision(
   const double adc_length_s =
       adc_sl_boundary.end_s() - adc_sl_boundary.start_s();
   for (const auto* obstacle : path_decision->obstacles().Items()) {
-    if (obstacle->PerceptionSLBoundary().end_s() >= adc_sl_boundary.end_s() ||
+    if (obstacle->PerceptionSLBoundary().end_s() >= adc_sl_boundary.end_s() ||  //表示车辆一旦超过障碍物，在67行就有可能会对该障碍物设置ignore标签，除了在这里设置，在reference_line_info.cc/IsIrrelevantObstacle()/460行也会进行类似操作
         obstacle->IsCautionLevelObstacle()) {
       // don't ignore such vehicles.
       continue;
@@ -58,9 +58,9 @@ void BacksideVehicle::MakeLaneKeepingObstacleDecision(
     }
 
     const double lane_boundary =
-        config_.backside_vehicle().backside_lane_width();
+        config_.backside_vehicle().backside_lane_width();   //backside_lane_width: 4.0
     if (obstacle->PerceptionSLBoundary().start_s() < adc_sl_boundary.end_s()) {
-      if (obstacle->PerceptionSLBoundary().start_l() > lane_boundary ||
+      if (obstacle->PerceptionSLBoundary().start_l() > lane_boundary ||   //意思是障碍物在lane边界外
           obstacle->PerceptionSLBoundary().end_l() < -lane_boundary) {
         continue;
       }

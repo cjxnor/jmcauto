@@ -317,19 +317,19 @@ bool STObstaclesProcessor::GetSBoundsFromDecisions(  //在st_bounds_decider.cc/G
   std::vector<ObsTEdge> new_t_edges;
   while (obs_t_edges_idx_ < static_cast<int>(obs_t_edges_.size()) &&  //obs_t_edges_idx_ = 0
          std::get<1>(obs_t_edges_[obs_t_edges_idx_]) <= t) {  //obs_t_edges_ contains (is_starting_t, t, s_min, s_max, obs_id)
-    if (std::get<0>(obs_t_edges_[obs_t_edges_idx_]) == 0 &&
-        std::get<1>(obs_t_edges_[obs_t_edges_idx_]) == t) {
+    if (std::get<0>(obs_t_edges_[obs_t_edges_idx_]) == 0 &&   //get<0>==0表示障碍物ST图结束的那条边
+        std::get<1>(obs_t_edges_[obs_t_edges_idx_]) == t) {   //这个if用于判断当前t时刻在障碍物ST图的结束位置？
       break;
     }
-    ADEBUG << "Seeing a new t-edge at t = "
+    ADEBUG << "Seeing a new t-edge at t = "     //这里应该是障碍物ST图的开始
            << std::get<1>(obs_t_edges_[obs_t_edges_idx_]);
-    new_t_edges.push_back(obs_t_edges_[obs_t_edges_idx_]);
+    new_t_edges.push_back(obs_t_edges_[obs_t_edges_idx_]);  //保存了小于t时刻所有的障碍物ST图的两条边  std::vector<std::tuple<int, double, double, double, std::string>>
     ++obs_t_edges_idx_;
   }
 
   // For st-boundaries that disappeared before t, remove them.
   for (const auto& obs_t_edge : new_t_edges) {  //只有终点障碍物时为空
-    if (std::get<0>(obs_t_edge) == 0) {
+    if (std::get<0>(obs_t_edge) == 0) {  //get<0>==0表示是一个障碍物ST的开始
       ADEBUG << "Obstacle id: " << std::get<4>(obs_t_edge)
              << " is leaving st-graph.";
       if (obs_id_to_decision_.count(std::get<4>(obs_t_edge)) != 0) {
@@ -455,7 +455,7 @@ void STObstaclesProcessor::SetObstacleDecision(
   history_->mutable_history_status()->SetObjectStatus(obs_id, object_status);
 }
 
-void STObstaclesProcessor::SetObstacleDecision(
+void STObstaclesProcessor::SetObstacleDecision(   //在st_bounds_decider.cc中被调用
     const std::vector<std::pair<std::string, ObjectDecisionType>>&
         obstacle_decisions) {
   for (auto obs_decision : obstacle_decisions) {
