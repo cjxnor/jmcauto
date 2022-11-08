@@ -207,8 +207,8 @@ class STObstaclesProcessor {
       obs_t_edges_;
   int obs_t_edges_idx_;
 
-  std::unordered_map<std::string, STBoundary> obs_id_to_st_boundary_;
-  std::unordered_map<std::string, ObjectDecisionType> obs_id_to_decision_;
+  std::unordered_map<std::string, STBoundary> obs_id_to_st_boundary_;  //obs_id_to_st_boundary_保存了所有的不能忽略的动态障碍物及其STBoundary类型
+  std::unordered_map<std::string, ObjectDecisionType> obs_id_to_decision_;  //ObjectDecisionType定义在/planning/proto/decision.proto中，保存的是obs id及其决策？
 
   std::vector<std::tuple<std::string, STBoundary, Obstacle*>>
       candidate_clear_zones_;

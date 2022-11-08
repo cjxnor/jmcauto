@@ -69,7 +69,7 @@ void STObstaclesProcessor::Init(const double planning_distance,
   obs_id_to_alternative_st_boundary_.clear();
 }
 
-Status STObstaclesProcessor::MapObstaclesToSTBoundaries(
+Status STObstaclesProcessor::MapObstaclesToSTBoundaries(  //在STBoundsDecider::InitSTBoundsDecider()/94行被调用
     PathDecision* const path_decision) {
   // Sanity checks.
   if (path_decision == nullptr) {
@@ -142,7 +142,7 @@ Status STObstaclesProcessor::MapObstaclesToSTBoundaries(
       boundary.set_obstacle_road_right_ending_t(obs_caution_end_t);
     }
     // Update the trimmed obstacle into alternative st-bound storage
-    // for later uses.      将处于非低路权区域的上下边界删除
+    // for later uses.      将时间超过非低路权区域的上下边界删除
     while (lower_points.size() > 2 &&
            lower_points.back().t() > obs_caution_end_t) {
       lower_points.pop_back();
@@ -171,7 +171,7 @@ Status STObstaclesProcessor::MapObstaclesToSTBoundaries(
       // Obstacle is static.    静态障碍物
       if (std::get<0>(closest_stop_obstacle) == "NULL" ||
           std::get<1>(closest_stop_obstacle).bottom_left_point().s() >  //说明当前boundary的bottom_left_point的s小于closest_stop_obstacle对应的s，即当前障碍物更靠近车辆
-              boundary.bottom_left_point().s()) {
+              boundary.bottom_left_point().s()) {   //bottom_left_point应该是车头第一次与障碍物接触时的s，每个障碍物都执行一次，得到距离车辆最近的障碍物
         // If this static obstacle is closer for ADC to stop, record it.
         closest_stop_obstacle =   //更新距离车辆最近的障碍物
             std::make_tuple(obs_ptr->Id(), boundary, obs_ptr);
@@ -198,12 +198,12 @@ Status STObstaclesProcessor::MapObstaclesToSTBoundaries(
   //       overlapping with a Keep-Clear zone, which results in an even closer
   //       stop fence, then that very Keep-Clear zone must also overlap with
   //       the closest obstacle. (Proof omitted here)
-  if (std::get<0>(closest_stop_obstacle) != "NULL") {   //closest_stop_obstacle是距离车辆最近的障碍物
+  if (std::get<0>(closest_stop_obstacle) != "NULL") {   //closest_stop_obstacle是距离车辆最近的障碍物，针对静态障碍物
     std::string closest_stop_obs_id;
     STBoundary closest_stop_obs_boundary;
     Obstacle* closest_stop_obs_ptr;
     std::tie(closest_stop_obs_id, closest_stop_obs_boundary,
-             closest_stop_obs_ptr) = closest_stop_obstacle;
+             closest_stop_obs_ptr) = closest_stop_obstacle;   //离车辆最近的静态障碍物
     ADEBUG << "Closest obstacle ID = " << closest_stop_obs_id;
     // Go through all Keep-Clear zones, and see if there is an even closer
     // stop fence due to them.
@@ -244,8 +244,8 @@ Status STObstaclesProcessor::MapObstaclesToSTBoundaries(
 
   // Preprocess the obstacles for sweep-line algorithms.
   // Fetch every obstacle's beginning end ending t-edges only.
-  for (const auto& it : obs_id_to_st_boundary_) {   //只有终点障碍物时为空，不进入for，std::unordered_map<std::string, STBoundary>类型，obs_id_to_st_boundary_保存了所有的动态障碍物的ST图？
-    obs_t_edges_.emplace_back(true, it.second.min_t(),  //true表示ST图上的起始那条边
+  for (const auto& it : obs_id_to_st_boundary_) {   //只有终点障碍物时为空，不进入for，std::unordered_map<std::string, STBoundary>类型，obs_id_to_st_boundary_保存了所有的不能忽略的动态障碍物及其STBoundary类型
+    obs_t_edges_.emplace_back(true, it.second.min_t(),  //true表示ST图上的起始那条边，std::vector<std::tuple<int, double, double, double, std::string>>
                               it.second.bottom_left_point().s(),
                               it.second.upper_left_point().s(), it.first);
     obs_t_edges_.emplace_back(false, it.second.max_t(),   //false表示ST图上的结束那条边
@@ -313,8 +313,8 @@ bool STObstaclesProcessor::GetSBoundsFromDecisions(  //在st_bounds_decider.cc/G
   available_obs_decisions->clear();
 
   // Gather any possible change in st-boundary situations.
-  ADEBUG << "There are " << obs_t_edges_.size() << " t-edges.";   //只有终点障碍物时为0
-  std::vector<ObsTEdge> new_t_edges;
+  ADEBUG << "There are " << obs_t_edges_.size() << " t-edges.";   //只有终点障碍物时为0，obs_t_edges_是成对出现
+  std::vector<ObsTEdge> new_t_edges;  //
   while (obs_t_edges_idx_ < static_cast<int>(obs_t_edges_.size()) &&  //obs_t_edges_idx_ = 0
          std::get<1>(obs_t_edges_[obs_t_edges_idx_]) <= t) {  //obs_t_edges_ contains (is_starting_t, t, s_min, s_max, obs_id)
     if (std::get<0>(obs_t_edges_[obs_t_edges_idx_]) == 0 &&   //get<0>==0表示障碍物ST图结束的那条边
@@ -329,7 +329,7 @@ bool STObstaclesProcessor::GetSBoundsFromDecisions(  //在st_bounds_decider.cc/G
 
   // For st-boundaries that disappeared before t, remove them.
   for (const auto& obs_t_edge : new_t_edges) {  //只有终点障碍物时为空
-    if (std::get<0>(obs_t_edge) == 0) {  //get<0>==0表示是一个障碍物ST的开始
+    if (std::get<0>(obs_t_edge) == 0) {  //get<0>==0表示是一个障碍物ST的结束
       ADEBUG << "Obstacle id: " << std::get<4>(obs_t_edge)
              << " is leaving st-graph.";
       if (obs_id_to_decision_.count(std::get<4>(obs_t_edge)) != 0) {
@@ -342,11 +342,11 @@ bool STObstaclesProcessor::GetSBoundsFromDecisions(  //在st_bounds_decider.cc/G
   // their high right-of-road ending time (with a margin).
   std::vector<std::string> obs_id_to_remove;
   for (const auto& obs_id_to_decision_pair : obs_id_to_decision_) {
-    auto obs_id = obs_id_to_decision_pair.first;
-    auto obs_decision = obs_id_to_decision_pair.second;
-    auto obs_st_boundary = obs_id_to_st_boundary_[obs_id];  //obs_id_to_st_boundary_在本文件MapObstaclesToSTBoundaries()被赋值
+    auto obs_id = obs_id_to_decision_pair.first;  //string类型
+    auto obs_decision = obs_id_to_decision_pair.second;   //ObjectDecisionType类型
+    auto obs_st_boundary = obs_id_to_st_boundary_[obs_id];  //obs_id_to_st_boundary_在本文件MapObstaclesToSTBoundaries()被赋值，返回STBoundary类型
     if (obs_decision.has_overtake() &&
-        obs_st_boundary.min_t() <= t - kOvertakenObsCautionTime &&
+        obs_st_boundary.min_t() <= t - kOvertakenObsCautionTime &&   //kOvertakenObsCautionTime = 0.5; min_t < t表示当前t已经超过该障碍物了
         obs_st_boundary.obstacle_road_right_ending_t() <=
             t - kOvertakenObsCautionTime) {
       obs_id_to_remove.push_back(obs_id_to_decision_pair.first);
@@ -368,17 +368,17 @@ bool STObstaclesProcessor::GetSBoundsFromDecisions(  //在st_bounds_decider.cc/G
   // Based on existing decisions, get the s-boundary.
   double s_min = 0.0;
   double s_max = planning_distance_;
-  for (auto it : obs_id_to_decision_) {
+  for (auto it : obs_id_to_decision_) {   //std::unordered_map<std::string, ObjectDecisionType>类型
     auto obs_id = it.first;
     auto obs_decision = it.second;
-    auto obs_st_boundary = obs_id_to_st_boundary_[obs_id];
+    auto obs_st_boundary = obs_id_to_st_boundary_[obs_id];  //返回STBoundary类型
     double obs_s_min = 0.0;
     double obs_s_max = 0.0;
-    obs_st_boundary.GetBoundarySRange(t, &obs_s_max, &obs_s_min);
+    obs_st_boundary.GetBoundarySRange(t, &obs_s_max, &obs_s_min); //返回ST图中t时刻s的最大最小值
     if (obs_decision.has_yield() || obs_decision.has_stop()) {
-      s_max = std::fmin(s_max, obs_s_min);
+      s_max = std::fmin(s_max, obs_s_min);  //yield或stop表示车辆在障碍物后面，则s的最大值取障碍物s的最小值，障碍物的决策decision在哪里做出的？
     } else if (it.second.has_overtake()) {
-      s_min = std::fmax(s_min, obs_s_max);
+      s_min = std::fmax(s_min, obs_s_max);  //overtake表示车辆超过障碍物，则s的最小值取障碍物s的最大值
     }
   }
   if (s_min > s_max) {
@@ -389,29 +389,29 @@ bool STObstaclesProcessor::GetSBoundsFromDecisions(  //在st_bounds_decider.cc/G
 
   // For newly entering st_boundaries, determine possible new-boundaries.
   // For apparent ones, make decisions directly.
-  std::vector<ObsTEdge> ambiguous_t_edges;
-  for (auto obs_t_edge : new_t_edges) {
-    ADEBUG << "For obstacle id: " << std::get<4>(obs_t_edge)
-           << ", its s-range = [" << std::get<2>(obs_t_edge) << ", "
-           << std::get<3>(obs_t_edge) << "]";
-    if (std::get<0>(obs_t_edge) == 1) {
-      if (std::get<2>(obs_t_edge) >= s_max) {
+  std::vector<ObsTEdge> ambiguous_t_edges;  //ambiguous ：模棱两可、有歧义的
+  for (auto obs_t_edge : new_t_edges) {   //std::vector<std::tuple<int, double, double, double, std::string>>  (is_starting_t, t, s_min, s_max, obs_id)
+    ADEBUG << "For obstacle id: " << std::get<4>(obs_t_edge)    //obs_id
+           << ", its s-range = [" << std::get<2>(obs_t_edge) << ", "    //s_min
+           << std::get<3>(obs_t_edge) << "]";   //s_max
+    if (std::get<0>(obs_t_edge) == 1) {   //1表示是ST图开始的那条边
+      if (std::get<2>(obs_t_edge) >= s_max) {   //障碍物ST图开始的边的obs_s_min >= s_max，说明车辆在该障碍物后面通过
         ADEBUG << "  Apparently, it should be yielded.";
-        obs_id_to_decision_[std::get<4>(obs_t_edge)] =
+        obs_id_to_decision_[std::get<4>(obs_t_edge)] =    //get<4>是obs_id
             DetermineObstacleDecision(std::get<2>(obs_t_edge),
-                                      std::get<3>(obs_t_edge), s_max);
+                                      std::get<3>(obs_t_edge), s_max);  //跟随决策
         obs_id_to_st_boundary_[std::get<4>(obs_t_edge)].SetBoundaryType(
             STBoundary::BoundaryType::YIELD);
-      } else if (std::get<3>(obs_t_edge) <= s_min) {
+      } else if (std::get<3>(obs_t_edge) <= s_min) {  //障碍物ST图开始的边的obs_s_max <= s_min，说明车辆在该障碍物前面通过
         ADEBUG << "  Apparently, it should be overtaken.";
         obs_id_to_decision_[std::get<4>(obs_t_edge)] =
             DetermineObstacleDecision(std::get<2>(obs_t_edge),
-                                      std::get<3>(obs_t_edge), s_min);
+                                      std::get<3>(obs_t_edge), s_min);  //超车决策
         obs_id_to_st_boundary_[std::get<4>(obs_t_edge)].SetBoundaryType(
             STBoundary::BoundaryType::OVERTAKE);
-      } else {
+      } else {    //表示障碍物ST图开始边的obs_s_min和obs_s_max在上面定义的s_min和s_max之间，则目前还不能做出决策
         ADEBUG << "  It should be further analyzed.";
-        ambiguous_t_edges.push_back(obs_t_edge);
+        ambiguous_t_edges.push_back(obs_t_edge);  //不明确的决策
       }
     }
   }
@@ -430,7 +430,7 @@ bool STObstaclesProcessor::GetSBoundsFromDecisions(  //在st_bounds_decider.cc/G
       obs_decisions.emplace_back(
           obs_id,
           DetermineObstacleDecision(obs_s_min, obs_s_max,
-                                    (s_gap.first + s_gap.second) / 2.0));
+                                    (s_gap.first + s_gap.second) / 2.0));   //对每一个gap都执行一次决策，同一个障碍物可能会有多个决策？
     }
     available_obs_decisions->push_back(obs_decisions);
   }
@@ -644,9 +644,9 @@ int STObstaclesProcessor::GetSBoundingPathPointIndex(   //不断迭代，找出�
 }
 
 //参考：https://blog.csdn.net/xl_courage/article/details/121652943?spm=1001.2014.3001.5502
-bool STObstaclesProcessor::IsPathPointAwayFromObstacle(   //返回false：车辆与障碍物有碰撞，true：车辆与障碍物无碰撞
+bool STObstaclesProcessor::IsPathPointAwayFromObstacle(   //返回false：车辆车头或车尾在s方向上与障碍物有重叠，true：车辆与障碍物无重叠
     const PathPoint& path_point, const PathPoint& direction_point,  //direction_point是path_point的后一个点，用来计算方向
-    const Box2d& obs_box, const double s_thresh, const bool is_before) {
+    const Box2d& obs_box, const double s_thresh, const bool is_before) {  //s_thresh:车头或车位到后轴中心的距离
   Vec2d path_pt(path_point.x(), path_point.y());
   Vec2d dir_pt(direction_point.x(), direction_point.y());
   LineSegment2d path_dir_lineseg(path_pt, dir_pt);
@@ -694,31 +694,31 @@ bool STObstaclesProcessor::IsADCOverlappingWithObstacle(
   return obs_box.HasOverlap(adc_box);   //判断车辆与障碍物是否有重叠
 }
 
-std::vector<std::pair<double, double>> STObstaclesProcessor::FindSGaps(
-    const std::vector<ObsTEdge>& obstacle_t_edges, double s_min, double s_max) {
+std::vector<std::pair<double, double>> STObstaclesProcessor::FindSGaps(  //返回每个障碍物之间在s方向上有多少gap（间隔），第一个double是gap的s下限，第二个是gap的s上限
+    const std::vector<ObsTEdge>& obstacle_t_edges, double s_min, double s_max) {  //输入的是ambiguous_t_edges，包含障碍物s的s_min和s_max
   std::vector<std::pair<double, int>> obs_s_edges;
-  for (auto obs_t_edge : obstacle_t_edges) {
-    obs_s_edges.emplace_back(std::get<2>(obs_t_edge), 1);
-    obs_s_edges.emplace_back(std::get<3>(obs_t_edge), 0);
+  for (auto obs_t_edge : obstacle_t_edges) {  //保存障碍物的obs_s_min和obs_s_max
+    obs_s_edges.emplace_back(std::get<2>(obs_t_edge), 1);   //get<2>是s_min
+    obs_s_edges.emplace_back(std::get<3>(obs_t_edge), 0);   //get<2>是s_max
   }
   // obs_s_edges.emplace_back(std::numeric_limits<double>::lowest(), 1);
-  obs_s_edges.emplace_back(s_min, 0);
+  obs_s_edges.emplace_back(s_min, 0);   //保存边界s_min和s_max
   obs_s_edges.emplace_back(s_max, 1);
   // obs_s_edges.emplace_back(std::numeric_limits<double>::max(), 0);
   std::sort(
       obs_s_edges.begin(), obs_s_edges.end(),
       [](const std::pair<double, int>& lhs, const std::pair<double, int>& rhs) {
-        if (lhs.first != rhs.first) {
+        if (lhs.first != rhs.first) {   //第一个s不相等就按s由小到大排序
           return lhs.first < rhs.first;
-        } else {
+        } else {    //s相等就按照第二个参数int由大到小排序
           return lhs.second > rhs.second;
         }
-      });
+      });   //排序完成后的结果应该是：s_min, obs_s_min, ..., obs_s_max, s_max
 
   std::vector<std::pair<double, double>> s_gaps;
   int num_st_obs = 1;
   double prev_open_s = 0.0;
-  for (auto obs_s_edge : obs_s_edges) {
+  for (auto obs_s_edge : obs_s_edges) {   //这里是保存了每个障碍物之间在s方向上有多少gap（间隔），s_gaps.first是gap的s下限，second是gap的s上限
     if (obs_s_edge.second == 1) {
       num_st_obs++;
       if (num_st_obs == 1) {
@@ -738,9 +738,9 @@ std::vector<std::pair<double, double>> STObstaclesProcessor::FindSGaps(
 ObjectDecisionType STObstaclesProcessor::DetermineObstacleDecision(
     const double obs_s_min, const double obs_s_max, const double s) const {
   ObjectDecisionType decision;
-  if (s <= obs_s_min) {
+  if (s <= obs_s_min) {   //obs_s_min是障碍物t时刻最小的s，车辆的s比obs_s_min还小，说明是跟随
     decision.mutable_yield()->set_distance_s(0.0);
-  } else if (s >= obs_s_max) {
+  } else if (s >= obs_s_max) {  //超车
     decision.mutable_overtake()->set_distance_s(0.0);
   }
   return decision;

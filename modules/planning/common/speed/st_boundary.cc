@@ -31,7 +31,7 @@ namespace planning {
 using jmc_auto::common::math::LineSegment2d;
 using jmc_auto::common::math::Vec2d;
 
-STBoundary::STBoundary(   //在/planning/task/deciders/speed_bounds_decider/st_boundary_mapper.cc/155行被调用，在reference_line_info.cc中也会被调用？
+STBoundary::STBoundary(   //在/planning/task/deciders/speed_bounds_decider/st_boundary_mapper.cc/155行被调用，在reference_line_info.cc中也会被调用？  在本文件CreateInstanceAccurate()被调用
     const std::vector<std::pair<STPoint, STPoint>>& point_pairs,  //point_pairs.size() = 2
     bool is_accurate_boundary) {
   ACHECK(IsValid(point_pairs)) << "The input point_pairs are NOT valid";
@@ -49,9 +49,9 @@ STBoundary::STBoundary(   //在/planning/task/deciders/speed_bounds_decider/st_b
   }
 
   for (const auto& point : lower_points_) {
-    points_.emplace_back(point.t(), point.s());
+    points_.emplace_back(point.t(), point.s());   //std::vector<Vec2d> points_;
   }
-  for (auto rit = upper_points_.rbegin(); rit != upper_points_.rend(); ++rit) {
+  for (auto rit = upper_points_.rbegin(); rit != upper_points_.rend(); ++rit) {   //upper_points_反过来
     points_.emplace_back(rit->t(), rit->s());
   }
 
@@ -178,7 +178,7 @@ bool STBoundary::GetBoundarySRange(const double curr_time, double* s_upper,
   }
 
   size_t left = 0;
-  size_t right = 0;
+  size_t right = 0; //GetIndexRange返回points.begin()~points.end()中，第一个不满足point.t()<curr_time的迭代器，left是该迭代器的前一个迭代器，right就是该迭代器
   if (!GetIndexRange(lower_points_, curr_time, &left, &right)) {
     AERROR << "Fail to get index range.";
     return false;
@@ -186,15 +186,15 @@ bool STBoundary::GetBoundarySRange(const double curr_time, double* s_upper,
   const double r =
       (left == right
            ? 0.0
-           : (curr_time - upper_points_[left].t()) /
+           : (curr_time - upper_points_[left].t()) /    //这个式子计算出了curr_time占(left~right)的比例
                  (upper_points_[right].t() - upper_points_[left].t()));
 
-  *s_upper = upper_points_[left].s() +
+  *s_upper = upper_points_[left].s() +    //按比例求出curr_time处的s的最大值
              r * (upper_points_[right].s() - upper_points_[left].s());
   *s_lower = lower_points_[left].s() +
              r * (lower_points_[right].s() - lower_points_[left].s());
 
-  *s_upper = std::fmin(*s_upper, FLAGS_speed_lon_decision_horizon);
+  *s_upper = std::fmin(*s_upper, FLAGS_speed_lon_decision_horizon);   //speed_lon_decision_horizon, 200.0
   *s_lower = std::fmax(*s_lower, 0.0);
   return true;
 }
@@ -471,9 +471,9 @@ void STBoundary::RemoveRedundantPoints(
   point_pairs->resize(i + 1);
 }
 
-bool STBoundary::GetIndexRange(const std::vector<STPoint>& points,
-                               const double t, size_t* left,
-                               size_t* right) const {
+bool STBoundary::GetIndexRange(const std::vector<STPoint>& points,  //传入的是lower_points_
+                               const double t, size_t* left,  //返回points.begin()~points.end()中，第一个不满足point.t()<t的迭代器，left是该迭代器的前一个迭代器
+                               size_t* right) const { //right就是该迭代器
   CHECK_NOTNULL(left);
   CHECK_NOTNULL(right);
   if (t < points.front().t() || t > points.back().t()) {
@@ -481,7 +481,7 @@ bool STBoundary::GetIndexRange(const std::vector<STPoint>& points,
     return false;
   }
   auto comp = [](const STPoint& p, const double t) { return p.t() < t; };
-  auto first_ge = std::lower_bound(points.begin(), points.end(), t, comp);
+  auto first_ge = std::lower_bound(points.begin(), points.end(), t, comp);  //返回begin()~end()中，第一个不满足p.t()<t的迭代器
   size_t index = std::distance(points.begin(), first_ge);
   if (index == 0) {
     *left = *right = 0;

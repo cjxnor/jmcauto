@@ -230,7 +230,7 @@ Status STBoundsDecider::GenerateRegularSTBound(STBound* const st_bound,
 
     // Get Boundary due to driving limits   st_driving_limits_在InitSTBoundsDecider()中初始化  计算车辆运动的限制
     auto driving_limits_bound = st_driving_limits_.GetVehicleDynamicsLimits(t);   //返回std::pair<double, double>类型  s_lower,s_upper
-    s_lower = std::fmax(s_lower, driving_limits_bound.first);
+    s_lower = std::fmax(s_lower, driving_limits_bound.first);   //得到的是车辆在自身最大加速度/减速度下能达到的最大/最小s
     s_upper = std::fmin(s_upper, driving_limits_bound.second);
     ADEBUG << "Bounds for s due to driving limits are "
            << "s_upper = " << s_upper << ", s_lower = " << s_lower;
@@ -260,7 +260,7 @@ Status STBoundsDecider::GenerateRegularSTBound(STBound* const st_bound,
     if (!available_choices.empty()) {
       ADEBUG << "One decision needs to be made among "
              << available_choices.size() << " choices.";  //available_choices.size() = 1
-      RankDecisions(st_guide_line_.GetGuideSFromT(t), driving_limits_bound,
+      RankDecisions(st_guide_line_.GetGuideSFromT(t), driving_limits_bound,   //st_guide_line_使用期望速度(5m/s)初始化
                     &available_choices);
       // Select the top decision.
       auto top_choice_s_range = available_choices.front().first;
@@ -312,7 +312,7 @@ Status STBoundsDecider::GenerateRegularSTBound(STBound* const st_bound,
 void STBoundsDecider::RemoveInvalidDecisions(
     std::pair<double, double> driving_limit,
     std::vector<std::pair<STBoundPoint, ObsDecSet>>* available_choices) {
-  // Remove those choices that don't even fall within driving-limits.
+  // Remove those choices that don't even fall within driving-limits.   //删除不满足车辆运动特性的决策
   size_t i = 0;
   while (i < available_choices->size()) {   //size() = 1
     double s_lower = 0.0;
@@ -325,7 +325,7 @@ void STBoundsDecider::RemoveInvalidDecisions(
       // Invalid bound, should be removed.
       if (i != available_choices->size() - 1) {
         swap(available_choices->at(i),
-             available_choices->at(available_choices->size() - 1));
+             available_choices->at(available_choices->size() - 1));   //和back()交换，然后删除back()
       }
       available_choices->pop_back();
     } else {

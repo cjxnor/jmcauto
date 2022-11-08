@@ -29,7 +29,7 @@ void STGuideLine::Init(double desired_v) {
   v0_ = desired_v;
 }
 
-double STGuideLine::GetGuideSFromT(double t) const {
+double STGuideLine::GetGuideSFromT(double t) const {  //从初始状态s0_和t0_开始，按照期望的速度行驶，计算t时间车辆到达的s
   return s0_ + (t - t0_) * v0_;
 }
 
