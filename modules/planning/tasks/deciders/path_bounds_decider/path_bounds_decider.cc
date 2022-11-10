@@ -1403,7 +1403,7 @@ bool PathBoundsDecider::GetBoundaryFromStaticObstacles(
   for (size_t i = 1; i < path_boundaries->size(); ++i) {  //传进来的path_boundaries是考虑了道路边界和车辆位置的path_boundary
     double curr_s = std::get<0>((*path_boundaries)[i]);
     // Check and see if there is any obstacle change:
-    if (obs_idx < sorted_obstacles.size() &&
+    if (obs_idx < sorted_obstacles.size() &&    //在运行if内的代码之前，会先运行else中的代码
         std::get<1>(sorted_obstacles[obs_idx]) < curr_s) {  //get<1>返回s，get<1>... < curr_s表示遍历的s点已经经过了障碍物，else则表示障碍物还在s的前方
       while (obs_idx < sorted_obstacles.size() &&
              std::get<1>(sorted_obstacles[obs_idx]) < curr_s) {
@@ -1455,7 +1455,7 @@ bool PathBoundsDecider::GetBoundaryFromStaticObstacles(
             std::get<2>((*path_boundaries)[i]),
             *left_bounds.begin() - GetBufferBetweenADCCenterAndEdge());
         if (std::get<1>((*path_boundaries)[i]) >
-            std::get<2>((*path_boundaries)[i])) {
+            std::get<2>((*path_boundaries)[i])) {   //表明车辆不能通过
           ADEBUG << "Path is blocked at s = " << curr_s;
           path_blocked_idx = static_cast<int>(i);
           if (!obs_id_to_direction.empty()) {
@@ -1470,7 +1470,7 @@ bool PathBoundsDecider::GetBoundaryFromStaticObstacles(
 
         ++obs_idx;
       }
-    } else {
+    } else {  //else要先于if运行，
       // If no obstacle change, update the bounds and center_line.
       std::get<1>((*path_boundaries)[i]) =    //get<1>是path_boundaries的lmin
           std::fmax(std::get<1>((*path_boundaries)[i]),
@@ -1486,7 +1486,7 @@ bool PathBoundsDecider::GetBoundaryFromStaticObstacles(
           *blocking_obstacle_id = obs_id_to_direction.begin()->first;
         }
       } else {
-        center_line = (std::get<1>((*path_boundaries)[i]) +
+        center_line = (std::get<1>((*path_boundaries)[i]) +   //path_boundaries包含了对向的Lane宽度，所以没有障碍物时，center_line是包含对向Lane的两条Lane的center
                        std::get<2>((*path_boundaries)[i])) /
                       2.0;
       }

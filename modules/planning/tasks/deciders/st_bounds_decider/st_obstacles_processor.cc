@@ -279,20 +279,20 @@ bool STObstaclesProcessor::GetLimitingSpeedInfo(
 
   double s_min = 0.0;
   double s_max = planning_distance_;
-  for (auto it : obs_id_to_decision_) {
+  for (auto it : obs_id_to_decision_) {   //对应obs id及其决策
     auto obs_id = it.first;
     auto obs_decision = it.second;
-    auto obs_st_boundary = obs_id_to_st_boundary_[obs_id];
+    auto obs_st_boundary = obs_id_to_st_boundary_[obs_id];  //对应obs id的STBoundary
     double obs_s_min = 0.0;
     double obs_s_max = 0.0;
     obs_st_boundary.GetBoundarySRange(t, &obs_s_max, &obs_s_min);
     double obs_ds_lower = 0.0;
     double obs_ds_upper = 0.0;
-    obs_st_boundary.GetBoundarySlopes(t, &obs_ds_upper, &obs_ds_lower);
+    obs_st_boundary.GetBoundarySlopes(t, &obs_ds_upper, &obs_ds_lower);   //求斜率即速度
     if (obs_decision.has_yield() || obs_decision.has_stop()) {
       if (obs_s_min <= s_max) {
         s_max = obs_s_min;
-        limiting_speed_info->second = obs_ds_lower;
+        limiting_speed_info->second = obs_ds_lower;   //速度最大取障碍物的速度
       }
     } else if (it.second.has_overtake()) {
       if (obs_s_max >= s_min) {
@@ -459,7 +459,7 @@ void STObstaclesProcessor::SetObstacleDecision(   //在st_bounds_decider.cc中�
     const std::vector<std::pair<std::string, ObjectDecisionType>>&
         obstacle_decisions) {
   for (auto obs_decision : obstacle_decisions) {
-    SetObstacleDecision(obs_decision.first, obs_decision.second);
+    SetObstacleDecision(obs_decision.first, obs_decision.second);   //{std::string, ObjectDecisionType}
   }
 }
 

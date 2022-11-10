@@ -199,7 +199,7 @@ bool STBoundary::GetBoundarySRange(const double curr_time, double* s_upper,
   return true;
 }
 
-bool STBoundary::GetBoundarySlopes(const double curr_time, double* ds_upper,
+bool STBoundary::GetBoundarySlopes(const double curr_time, double* ds_upper,  //求curr_time范围内ST图的斜率
                                    double* ds_lower) const {
   if (ds_upper == nullptr || ds_lower == nullptr) {
     return false;
@@ -209,7 +209,7 @@ bool STBoundary::GetBoundarySlopes(const double curr_time, double* ds_upper,
   }
 
   static constexpr double kTimeIncrement = 0.05;
-  double t_prev = curr_time - kTimeIncrement;
+  double t_prev = curr_time - kTimeIncrement; //分别求出curr_time-k, curr_time, curr_time+k时刻的SRange
   double prev_s_upper = 0.0;
   double prev_s_lower = 0.0;
   bool has_prev = GetBoundarySRange(t_prev, &prev_s_upper, &prev_s_lower);
@@ -223,7 +223,7 @@ bool STBoundary::GetBoundarySlopes(const double curr_time, double* ds_upper,
   if (!has_prev && !has_next) {
     return false;
   }
-  if (has_prev && has_next) {
+  if (has_prev && has_next) {   //假如prev和next都有，则upper或lower的斜率就是next到curr和curr到prev斜率相加除2
     *ds_upper = ((next_s_upper - curr_s_upper) / kTimeIncrement +
                  (curr_s_upper - prev_s_upper) / kTimeIncrement) *
                 0.5;
@@ -232,7 +232,7 @@ bool STBoundary::GetBoundarySlopes(const double curr_time, double* ds_upper,
                 0.5;
     return true;
   }
-  if (has_prev) {
+  if (has_prev) {   //
     *ds_upper = (curr_s_upper - prev_s_upper) / kTimeIncrement;
     *ds_lower = (curr_s_lower - prev_s_lower) / kTimeIncrement;
   } else {

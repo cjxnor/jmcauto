@@ -247,11 +247,11 @@ Status STBoundsDecider::GenerateRegularSTBound(STBound* const st_bound,
     }
     std::vector<std::pair<STBoundPoint, ObsDecSet>> available_choices;
     ADEBUG << "Available choices are:";
-    for (int j = 0; j < static_cast<int>(available_s_bounds.size()); ++j) {   //available_s_bounds.size() = 1
+    for (int j = 0; j < static_cast<int>(available_s_bounds.size()); ++j) {   //available_s_bounds.size() = 1，available_s_bounds保存了所有的gap
       ADEBUG << "  (" << available_s_bounds[j].first << ", "
              << available_s_bounds[j].second << ")";
       available_choices.emplace_back(
-          std::make_tuple(0.0, available_s_bounds[j].first,
+          std::make_tuple(0.0, available_s_bounds[j].first,   // STBoundPoint contains (t, s_min, s_max)
                           available_s_bounds[j].second),
           available_obs_decisions[j]);
     }
@@ -263,21 +263,21 @@ Status STBoundsDecider::GenerateRegularSTBound(STBound* const st_bound,
       RankDecisions(st_guide_line_.GetGuideSFromT(t), driving_limits_bound,   //st_guide_line_使用期望速度(5m/s)初始化
                     &available_choices);
       // Select the top decision.
-      auto top_choice_s_range = available_choices.front().first;
+      auto top_choice_s_range = available_choices.front().first;  //返回STBoundPoint类型
       bool is_limited_by_upper_obs = false;
       bool is_limited_by_lower_obs = false;
-      if (s_lower < std::get<1>(top_choice_s_range)) {
-        s_lower = std::get<1>(top_choice_s_range);
+      if (s_lower < std::get<1>(top_choice_s_range)) {  //get<1>表示Gap的s_min
+        s_lower = std::get<1>(top_choice_s_range);  //表示障碍物限制了s_min
         is_limited_by_lower_obs = true;
       }
-      if (s_upper > std::get<2>(top_choice_s_range)) {
+      if (s_upper > std::get<2>(top_choice_s_range)) {  //get<2>表示Gap的s_max
         s_upper = std::get<2>(top_choice_s_range);
         is_limited_by_upper_obs = true;
       }
 
       // Set decision for obstacles without decisions.
-      auto top_choice_decision = available_choices.front().second;
-      st_obstacles_processor_.SetObstacleDecision(top_choice_decision);
+      auto top_choice_decision = available_choices.front().second;    //返回ObsDecSet类型
+      st_obstacles_processor_.SetObstacleDecision(top_choice_decision);   //保存障碍物决策
 
       // Update st-guide-line, st-driving-limit info, and v-limits.
       std::pair<double, double> limiting_speed_info;
@@ -337,7 +337,7 @@ void STBoundsDecider::RemoveInvalidDecisions(
 
 void STBoundsDecider::RankDecisions(
     double s_guide_line, std::pair<double, double> driving_limit,
-    std::vector<std::pair<STBoundPoint, ObsDecSet>>* available_choices) {
+    std::vector<std::pair<STBoundPoint, ObsDecSet>>* available_choices) {   //优先选择通行空间大的，与guide_line有重叠的，把这些靠前放
   // Perform sorting of the existing decisions.
   bool has_swaps = true;
   while (has_swaps) {
@@ -345,12 +345,12 @@ void STBoundsDecider::RankDecisions(
     for (int i = 0; i < static_cast<int>(available_choices->size()) - 1; ++i) {
       double A_s_lower = 0.0;
       double A_s_upper = 0.0;
-      std::tie(std::ignore, A_s_lower, A_s_upper) =
+      std::tie(std::ignore, A_s_lower, A_s_upper) =   // STBoundPoint contains (t, s_min, s_max)，这里是每个Gap的s_min，s_max
           available_choices->at(i).first;
       double B_s_lower = 0.0;
       double B_s_upper = 0.0;
       std::tie(std::ignore, B_s_lower, B_s_upper) =
-          available_choices->at(i + 1).first;
+          available_choices->at(i + 1).first;   //是不是意味着available_choices->size()至少是2
 
       ADEBUG << "    Range ranking: A has s_upper = " << A_s_upper
              << ", s_lower = " << A_s_lower;
@@ -359,13 +359,13 @@ void STBoundsDecider::RankDecisions(
 
       // If not both are larger than passable-threshold, should select
       // the one with larger room.
-      double A_room = std::fmin(driving_limit.second, A_s_upper) -
+      double A_room = std::fmin(driving_limit.second, A_s_upper) -  //driving_limit {s_lower,s_upper}   A_room表示能够通行的s范围
                       std::fmax(driving_limit.first, A_s_lower);
       double B_room = std::fmin(driving_limit.second, B_s_upper) -
                       std::fmax(driving_limit.first, B_s_lower);
-      if (A_room < kSTPassableThreshold || B_room < kSTPassableThreshold) {
+      if (A_room < kSTPassableThreshold || B_room < kSTPassableThreshold) {   //double kSTPassableThreshold = 3.0;
         if (A_room < B_room) {
-          swap(available_choices->at(i + 1), available_choices->at(i));
+          swap(available_choices->at(i + 1), available_choices->at(i));   //swap(a,b)和swap(b,a)有区别吗？  优先选择通行范围大的
           has_swaps = true;
           ADEBUG << "Swapping to favor larger room.";
         }
@@ -379,7 +379,7 @@ void STBoundsDecider::RankDecisions(
           B_s_upper >= s_guide_line && B_s_lower <= s_guide_line;
       if (A_contains_guideline != B_contains_guideline) {
         if (!A_contains_guideline) {
-          swap(available_choices->at(i + 1), available_choices->at(i));
+          swap(available_choices->at(i + 1), available_choices->at(i));   //优先选择与guide_line有重叠的
           has_swaps = true;
           ADEBUG << "Swapping to favor overlapping with guide-line.";
         }

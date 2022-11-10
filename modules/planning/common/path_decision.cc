@@ -97,7 +97,7 @@ bool PathDecision::AddLongitudinalDecision(const std::string &tag,  //在plannin
   return true;
 }
 
-bool PathDecision::MergeWithMainStop(const ObjectStop &obj_stop,
+bool PathDecision::MergeWithMainStop(const ObjectStop &obj_stop,  //在path_decider.cc/199行被调用
                                      const std::string &obj_id,
                                      const ReferenceLine &reference_line,
                                      const SLBoundary &adc_sl_boundary) {
