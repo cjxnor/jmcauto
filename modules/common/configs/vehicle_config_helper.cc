@@ -51,15 +51,15 @@ const VehicleConfig &VehicleConfigHelper::GetConfig() {
   return vehicle_config_;
 }
 
-double VehicleConfigHelper::MinSafeTurnRadius() {
-  const auto &param = vehicle_config_.vehicle_param();
+double VehicleConfigHelper::MinSafeTurnRadius() {   ///planning/common/在obstacle.cc/MinRadiusStopDistance()中被调用
+  const auto &param = vehicle_config_.vehicle_param();    //计算考虑了车辆边缘（这里是考虑车头）的最小安全转弯半径
   double lat_edge_to_center =
-      std::max(param.left_edge_to_center(), param.right_edge_to_center());
+      std::max(param.left_edge_to_center(), param.right_edge_to_center());  //left_edge_to_center: 0.965, right_edge_to_center: 0.965
   double lon_edge_to_center =
-      std::max(param.front_edge_to_center(), param.back_edge_to_center());
-  return std::sqrt((lat_edge_to_center + param.min_turn_radius()) *
+      std::max(param.front_edge_to_center(), param.back_edge_to_center());  //front_edge_to_center: 3.886, back_edge_to_center: 0.9
+  return std::sqrt((lat_edge_to_center + param.min_turn_radius()) *   //min_turn_radius: 4.6  这里的转弯半径应该是车辆后轴中心的转弯半径
                        (lat_edge_to_center + param.min_turn_radius()) +
-                   lon_edge_to_center * lon_edge_to_center);
+                   lon_edge_to_center * lon_edge_to_center);    //计算结果：6.787
 }
 
 

@@ -181,7 +181,7 @@ bool PathDecider::MakeStaticObstacleDecision(
     const auto frenet_point = frenet_path.GetNearestPoint(sl_boundary); //返回的是路径上的点，路径path_data与障碍物在l方向上的距离最小的点，有碰撞则返回障碍物s_start处的点
     const double curr_l = frenet_point.l();
     double min_nudge_l =
-        half_width +    //车辆半宽
+        half_width +    //车辆半宽 0.965
         config_.path_decider_config().static_obstacle_buffer() / 2.0;   //static_obstacle_buffer: 0.3   表示绕障时，车辆边缘与障碍物边缘最小距离是0.3/2
     //end_l  <-----L direction---- start_l
     if (curr_l - lateral_radius > sl_boundary.end_l() ||  //lateral_radius = half_width + FLAGS_lateral_ignore_buffer = 1.93/2 + 3.0 = 3.965
@@ -287,7 +287,7 @@ bool PathDecider::MakeStaticObstacleDecision(
   return true;
 }
 
-ObjectStop PathDecider::GenerateObjectStopDecision(
+ObjectStop PathDecider::GenerateObjectStopDecision(   //对blocking的障碍物做出的stop决策
     const Obstacle &obstacle) const {
   ObjectStop object_stop;
 

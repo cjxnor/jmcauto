@@ -291,26 +291,26 @@ void Obstacle::SetPerceptionSlBoundary(const SLBoundary& sl_boundary) {   //在R
   sl_boundary_ = sl_boundary;
 }
 
-double Obstacle::MinRadiusStopDistance(
+double Obstacle::MinRadiusStopDistance(   //在/planning/task/deciders/path_decider/path_decider.cc/GenerateObjectStopDecision()中被调用
     const common::VehicleParam& vehicle_param) const {
-  if (min_radius_stop_distance_ > 0) {
+  if (min_radius_stop_distance_ > 0) {  //初始值是-1
     return min_radius_stop_distance_;
   }
   static constexpr double stop_distance_buffer = 0.5;
-  const double min_turn_radius = VehicleConfigHelper::MinSafeTurnRadius();
-  double lateral_diff =
-      vehicle_param.width() / 2.0 + std::max(std::fabs(sl_boundary_.start_l()),
+  const double min_turn_radius = VehicleConfigHelper::MinSafeTurnRadius();  //在modules/common/configs/vehicle_config_helper.cc中，返回值：6.787
+  double lateral_diff =   //表示车辆的l最少要lateral_diff才能从障碍物左侧通过障碍物？
+      vehicle_param.width() / 2.0 + std::max(std::fabs(sl_boundary_.start_l()),   //width: 1.930
                                              std::fabs(sl_boundary_.end_l()));
   const double kEpison = 1e-5;
   lateral_diff = std::min(lateral_diff, min_turn_radius - kEpison);
-  double stop_distance =
+  double stop_distance =    //stop_distance的确定应该是要保证车辆能以min_trun_radius转弯而不与障碍物碰撞？
       std::sqrt(std::fabs(min_turn_radius * min_turn_radius -
                           (min_turn_radius - lateral_diff) *
                               (min_turn_radius - lateral_diff))) +
       stop_distance_buffer;
-  stop_distance -= vehicle_param.front_edge_to_center();
-  stop_distance = std::min(stop_distance, FLAGS_max_stop_distance_obstacle);
-  stop_distance = std::max(stop_distance, FLAGS_min_stop_distance_obstacle);
+  stop_distance -= vehicle_param.front_edge_to_center();    //front_edge_to_center: 3.886
+  stop_distance = std::min(stop_distance, FLAGS_max_stop_distance_obstacle);  //--max_stop_distance_obstacle=10
+  stop_distance = std::max(stop_distance, FLAGS_min_stop_distance_obstacle);  //--min_stop_distance_obstacle=5
   return stop_distance;
 }
 
