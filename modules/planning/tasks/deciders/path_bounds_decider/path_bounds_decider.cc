@@ -354,6 +354,16 @@ Status PathBoundsDecider::GenerateRegularPathBound(
     AERROR << msg;
     return Status(ErrorCode::PLANNING_ERROR, msg);
   }
+
+  ADEBUG << "ObstaclePlan boundary with obstacles...";
+  for(auto const pb : *path_bound){
+    //double road_left_width = 0.0;
+    //double road_right_width = 0.0;
+    //reference_line_info.reference_line().GetRoadWidth(std::get<0>(pb), &road_left_width, &road_right_width);
+    //ADEBUG << "s = " << std::get<0>(pb) << " l_min = " << std::get<1>(pb) << " l_max = " << std::get<2>(pb) << " road_left = " << road_left_width << " road_right = " << road_right_width;
+    ADEBUG << "s = " << std::get<0>(pb) << " l_min = " << std::get<1>(pb) << " l_max = " << std::get<2>(pb);
+  }
+
   // Append some extra path bound points to avoid zero-length path data.
   int counter = 0;
   while (!blocking_obstacle_id->empty() &&
@@ -1380,8 +1390,12 @@ bool PathBoundsDecider::GetBoundaryFromStaticObstacles(
     std::string* const blocking_obstacle_id) {
   // Preprocessing.
   auto indexed_obstacles = path_decision.obstacles();
+  ADEBUG << "ObstaclePlan detail : obs num : " << indexed_obstacles.Items().size();
+  for(auto const *obs : indexed_obstacles.Items()){
+    ADEBUG << "obs id : " << obs->Id() << " isvirtual: " << obs->IsVirtual() << " hasLon: " << obs->HasLongitudinalDecision() << " hasLat: " << obs->HasLateralDecision() << " isIgnore: " << obs->IsIgnore() << " isstatic: " << obs->IsStatic() << " speed: " << obs->speed();
+  }
   auto sorted_obstacles = SortObstaclesForSweepLine(indexed_obstacles);
-  ADEBUG << "There are " << sorted_obstacles.size() << " obstacles.";
+  ADEBUG << "There are " << sorted_obstacles.size() << " obstacles edges.";
   double center_line = adc_frenet_l_;
   size_t obs_idx = 0;
   int path_blocked_idx = -1;
@@ -1428,6 +1442,7 @@ bool PathBoundsDecider::GetBoundaryFromStaticObstacles(
             obs_id_to_direction[curr_obstacle_id] = false;
             left_bounds.insert(curr_obstacle_l_min);
           }
+          //ADEBUG << "test obs direction obs id : " << curr_obstacle_id << " dir : " << (obs_id_to_direction[curr_obstacle_id] ? "left" : "right");
           if (!UpdatePathBoundaryAndCenterLineWithBuffer(
               i, *left_bounds.begin(), *right_bounds.begin(),
               path_boundaries, &center_line)) {
@@ -1518,6 +1533,7 @@ std::vector<ObstacleEdge> PathBoundsDecider::SortObstaclesForSweepLine(
     // Decompose each obstacle's rectangle into two edges: one at
     // start_s; the other at end_s.
     const auto obstacle_sl = obstacle->PerceptionSLBoundary();
+    //ADEBUG << "test obs id : " << obstacle->Id() << " start_s: " << obstacle_sl.start_s() << " end_s: " << obstacle_sl.end_s() << " start_l: " << obstacle_sl.start_l() << " end_l: " << obstacle_sl.end_l() << " adc s: " << adc_frenet_s_;
     sorted_obstacles.emplace_back(
         1, obstacle_sl.start_s() - FLAGS_obstacle_lon_start_buffer,
         obstacle_sl.start_l() - FLAGS_obstacle_lat_buffer,

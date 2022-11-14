@@ -53,6 +53,7 @@ FrenetFramePoint FrenetFramePath::GetNearestPoint(const SLBoundary& sl) const {
   auto min_it = it_upper;
   for (auto it = it_lower; it != it_upper; ++it) {
     if (it->l() >= sl.start_l() && it->l() <= sl.end_l()) {
+      ADEBUG << "ObstaclePlan path collision...";
       return *it;
     } else if (it->l() > sl.end_l()) {
       double diff = it->l() - sl.end_l();
@@ -68,6 +69,7 @@ FrenetFramePoint FrenetFramePath::GetNearestPoint(const SLBoundary& sl) const {
       }
     }
   }
+  ADEBUG << "ObstaclePlan path nearest dis = " << min_dist;
   return *min_it;
 }
 
