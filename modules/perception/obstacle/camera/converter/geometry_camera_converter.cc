@@ -79,8 +79,8 @@ bool GeometryCameraConverter::Convert(
     }
 
     obj->distance = distance;
-    obj->center.x() = (world_distance_x_left + world_distance_x_right)/2;
-    obj->center.y() = world_distance_y + 2.7;
+    obj->center.x() = (world_distance_x_left + world_distance_x_right)/2-0.11;
+    obj->center.y() = world_distance_y + 2.67;
     obj->center.z() = 0;
     obj->width = world_distance_x_right - world_distance_x_left;
     ADEBUG<<"obj_width:"<<obj->width;
@@ -182,6 +182,7 @@ bool GeometryCameraConverter::ConvertSingle(
   pixel_distance_x_right = lower_right.x() - 1920/2;
 
   pixel_distance_y = lower_right.y() - 1080/2;
+  // pixel_distance_y = ground_point.y() - 1080/2;
 
   //ADEBUG<<"ground_point.x:"<<ground_point.x()<<"ground_point.y:"<<ground_point.y();
   gamma_angle = atan(pixel_distance_y /focal_length_y);
@@ -191,8 +192,8 @@ bool GeometryCameraConverter::ConvertSingle(
   world_distance_y = camera_height/tan(beta_angle);
   
   if(type ==  ObjectType::PEDESTRIAN || type ==  ObjectType::UNKNOWN || type ==  ObjectType::CAR){
-    if(upper_left.y() < 465){
-    world_distance_y = world_distance_y - 0.028*(465-upper_left.y());
+    if(upper_left.y() < 471){
+    world_distance_y = world_distance_y - 0.026*(471-upper_left.y());
     }
   }
   if(type ==  ObjectType::BUS || type ==  ObjectType::TRUCK){
@@ -200,6 +201,7 @@ bool GeometryCameraConverter::ConvertSingle(
     world_distance_y = world_distance_y - 0.035*(90-upper_left.y());
     }
   }
+  
   //world_distance_x = (camera_height*pixel_distance_x*focal_length/focal_length_x)/(sin(beta_angle)*pow((pow(pixel_distance_y*focal_length/focal_length_y,2)+pow(focal_length,2)),0.5));
   world_distance_x_left = (camera_height*pixel_distance_x_left*focal_length/focal_length_x)/(sin(beta_angle)*pow((pow(pixel_distance_y*focal_length/focal_length_y,2)+pow(focal_length,2)),0.5));
   world_distance_x_right = (camera_height*pixel_distance_x_right*focal_length/focal_length_x)/(sin(beta_angle)*pow((pow(pixel_distance_y*focal_length/focal_length_y,2)+pow(focal_length,2)),0.5));
@@ -207,7 +209,7 @@ bool GeometryCameraConverter::ConvertSingle(
   real_distance_y.push_back(world_distance_y);
   //real_distance_x.push_back(world_distance_x);
   real_distance_x.push_back(world_distance_x_right - world_distance_x_left);
-
+  // real_distance_x.push_back((world_distance_x_right + world_distance_x_left)/2);
   //ADEBUG<< "real_distance_x:" << world_distance_x<< "real_distance_y:" << world_distance_y;
   //*distance = pow(pow(world_distance_x,2) + pow(world_distance_y,2),0.5);
   //20210401
