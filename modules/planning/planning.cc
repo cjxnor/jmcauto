@@ -240,7 +240,7 @@ void Planning::OnTimer(const ros::TimerEvent&) {
 //    if(prediction_obstacles_.prediction_obstacle().size() > 0){
 //      ADEBUG << "PREDICTION OBSTACLES";
 //    }
-//    ADEBUG << "Prediction obstacles nums: " << local_view_.prediction_obstacles->prediction_obstacle().size();
+    ADEBUG << "ObstaclePlan nums Prediction obstacles nums: " << local_view_.prediction_obstacles->prediction_obstacle().size();
   }
 
   auto tte_radar_adapter = AdapterManager::GetTteContiRadar();

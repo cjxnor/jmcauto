@@ -139,9 +139,9 @@ Status PathAssessmentDecider::Process(
   ADEBUG << "Time for path info labeling: " << diff.count() * 1000 << " msec.";
 
   // 3. Pick the optimal path.
-//  std::sort(valid_path_data.begin(), valid_path_data.end(),
-//            std::bind(ComparePathData, std::placeholders::_1,
-//                      std::placeholders::_2, blocking_obstacle_on_selflane));
+  std::sort(valid_path_data.begin(), valid_path_data.end(),
+            std::bind(ComparePathData, std::placeholders::_1,
+                      std::placeholders::_2, blocking_obstacle_on_selflane));
 
   ADEBUG << "Using '" << valid_path_data.front().path_label()
          << "' path out of " << valid_path_data.size() << " path(s)";

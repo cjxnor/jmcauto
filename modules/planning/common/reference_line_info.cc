@@ -366,6 +366,7 @@ Obstacle* ReferenceLineInfo::AddObstacle(const Obstacle* obstacle) {
     AERROR << "The provided obstacle is empty";
     return nullptr;
   }
+  ADEBUG << "ObstaclePlan add id : " << obstacle->Id() << " isstatic : " << obstacle->IsStatic() << " isvirtual : " << obstacle->IsVirtual();
   auto* mutable_obstacle = path_decision_.AddObstacle(*obstacle);
   if (!mutable_obstacle) {
     AERROR << "failed to add obstacle " << obstacle->Id();
@@ -454,7 +455,7 @@ bool ReferenceLineInfo::IsIrrelevantObstacle(const Obstacle& obstacle) {
     return true;
   }
   if (is_on_reference_line_ && !IsChangeLanePath() &&
-      obstacle_boundary.end_s() < adc_sl_boundary_.end_s() &&
+      (obstacle_boundary.end_s() + FLAGS_pass_static_obstacle_distance_buff  < adc_sl_boundary_.end_s()) &&
       (reference_line_.IsOnLane(obstacle_boundary) ||
        obstacle_boundary.end_s() < 0.0)) {  // if obstacle is far backward
     return true;
