@@ -211,10 +211,10 @@ class STObstaclesProcessor {
   std::unordered_map<std::string, ObjectDecisionType> obs_id_to_decision_;  //ObjectDecisionType定义在/planning/proto/decision.proto中，保存的是obs id及其决策？
 
   std::vector<std::tuple<std::string, STBoundary, Obstacle*>>
-      candidate_clear_zones_;
+      candidate_clear_zones_;   //keep clear zones
 
   std::unordered_map<std::string, STBoundary>
-      obs_id_to_alternative_st_boundary_;
+      obs_id_to_alternative_st_boundary_;   //在对应.cc文件157行被赋值
 
   std::vector<std::pair<double, double>> adc_low_road_right_segments_;  //应该是保存了换道/借道过程中，起始s和终止s
 

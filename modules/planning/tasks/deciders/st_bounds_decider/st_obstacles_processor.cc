@@ -131,7 +131,7 @@ Status STObstaclesProcessor::MapObstaclesToSTBoundaries(  //在STBoundsDecider::
     bool is_caution_obstacle = false;   //静态障碍物为true，或者发生碰撞的障碍物在借道/换道过程中？
     double obs_caution_end_t = 0.0;
     if (!ComputeObstacleSTBoundary(*obs_ptr, &lower_points, &upper_points,  //终点障碍物情况下ComputeObstacleSTBoundary()返回false
-                                   &is_caution_obstacle, &obs_caution_end_t)) {
+                                   &is_caution_obstacle, &obs_caution_end_t)) {   //对于静态障碍物，lower_points和upper_points分别包含起始和终止的两个点，对于动态障碍物，是一连串的点
       // Obstacle doesn't appear on ST-Graph.
       continue;
     }
@@ -160,7 +160,7 @@ Status STObstaclesProcessor::MapObstaclesToSTBoundaries(  //在STBoundsDecider::
            << lower_points.size() + upper_points.size() << " points.";
 
     // Store all Keep-Clear zone together.
-    if (obs_item_ptr->Id().find("KC") != std::string::npos) {
+    if (obs_item_ptr->Id().find("KC") != std::string::npos) {   //keep clear zone也对应一个障碍物？KC障碍物应该是在/planning/traffic_rules/keep_clear.cc/ApplyRule()/53行被创建的
       candidate_clear_zones_.push_back(
           make_tuple(obs_ptr->Id(), boundary, obs_ptr));
       continue;
@@ -173,12 +173,12 @@ Status STObstaclesProcessor::MapObstaclesToSTBoundaries(  //在STBoundsDecider::
           std::get<1>(closest_stop_obstacle).bottom_left_point().s() >  //说明当前boundary的bottom_left_point的s小于closest_stop_obstacle对应的s，即当前障碍物更靠近车辆
               boundary.bottom_left_point().s()) {   //bottom_left_point应该是车头第一次与障碍物接触时的s，每个障碍物都执行一次，得到距离车辆最近的障碍物
         // If this static obstacle is closer for ADC to stop, record it.
-        closest_stop_obstacle =   //更新距离车辆最近的障碍物
+        closest_stop_obstacle =   //更新距离车辆最近的静态障碍物
             std::make_tuple(obs_ptr->Id(), boundary, obs_ptr);
       }
     } else {
       // Obstacle is dynamic.
-      if (boundary.bottom_left_point().s() - adc_path_init_s_ <   //bottom_left_point表示障碍物第一次与轨迹有接触的时候，adc_path_init_s_是轨迹第一个点的s
+      if (boundary.bottom_left_point().s() - adc_path_init_s_ <   //bottom_left_point表示障碍物第一次与轨迹有接触的时候，adc_path_init_s_是轨迹第一个点的s，表示该障碍物的起点在车后方？
               kSIgnoreThreshold &&    //constexpr double kSIgnoreThreshold = 0.01;
           boundary.bottom_left_point().t() > kTIgnoreThreshold) {   //constexpr double kTIgnoreThreshold = 0.1;
         // Ignore obstacles that are behind.
@@ -187,7 +187,7 @@ Status STObstaclesProcessor::MapObstaclesToSTBoundaries(  //在STBoundsDecider::
       }
       obs_id_to_st_boundary_[obs_ptr->Id()] = boundary;
       obs_ptr->set_path_st_boundary(boundary);
-      non_ignore_obstacles.insert(obs_ptr->Id());
+      non_ignore_obstacles.insert(obs_ptr->Id());   //不能被忽略的动态障碍物，即在车辆的起始点的前方的障碍物
       ADEBUG << "Adding " << obs_ptr->Id() << " into the ST-graph.";
     }
   }
@@ -196,7 +196,7 @@ Status STObstaclesProcessor::MapObstaclesToSTBoundaries(  //在STBoundsDecider::
   // Note: We only need to check the overlapping between the closest obstacle
   //       and all the Keep-Clear zones. Because if there is another obstacle
   //       overlapping with a Keep-Clear zone, which results in an even closer
-  //       stop fence, then that very Keep-Clear zone must also overlap with
+  //       stop fence, then that very Keep-Clear zone must also overlap with  这里静态障碍物的STBoundary在ST图中设置为[0,planning_time_]，应该是不能被超越的，在ComputeObstacleSTBoundary()中被设置
   //       the closest obstacle. (Proof omitted here)
   if (std::get<0>(closest_stop_obstacle) != "NULL") {   //closest_stop_obstacle是距离车辆最近的障碍物，针对静态障碍物
     std::string closest_stop_obs_id;
@@ -208,9 +208,9 @@ Status STObstaclesProcessor::MapObstaclesToSTBoundaries(  //在STBoundsDecider::
     // Go through all Keep-Clear zones, and see if there is an even closer
     // stop fence due to them.
     if (!closest_stop_obs_ptr->IsVirtual()) {
-      for (const auto& clear_zone : candidate_clear_zones_) {
+      for (const auto& clear_zone : candidate_clear_zones_) {   //keep clear zone，在164行被赋值
         const auto& clear_zone_boundary = std::get<1>(clear_zone);
-        if (closest_stop_obs_boundary.min_s() >= clear_zone_boundary.min_s() &&
+        if (closest_stop_obs_boundary.min_s() >= clear_zone_boundary.min_s() &&   //表示closet obs与clear zone有重叠？
             closest_stop_obs_boundary.min_s() <= clear_zone_boundary.max_s()) {
           std::tie(closest_stop_obs_id, closest_stop_obs_boundary,
                    closest_stop_obs_ptr) = clear_zone;
@@ -221,7 +221,7 @@ Status STObstaclesProcessor::MapObstaclesToSTBoundaries(  //在STBoundsDecider::
     }
     obs_id_to_st_boundary_[closest_stop_obs_id] = closest_stop_obs_boundary;
     closest_stop_obs_ptr->set_path_st_boundary(closest_stop_obs_boundary);
-    non_ignore_obstacles.insert(closest_stop_obs_id);
+    non_ignore_obstacles.insert(closest_stop_obs_id);   //保存了最近的静态障碍物或者KC Zone？
     ADEBUG << "Adding " << closest_stop_obs_ptr->Id() << " into the ST-graph.";
     ADEBUG << "min_s = " << closest_stop_obs_boundary.min_s();
   }
@@ -229,7 +229,7 @@ Status STObstaclesProcessor::MapObstaclesToSTBoundaries(  //在STBoundsDecider::
   // Set IGNORE decision for those that are not in ST-graph:
   for (const auto* obs_item_ptr : path_decision->obstacles().Items()) {   //终点障碍物id:DEST，遍历每一个障碍物
     Obstacle* obs_ptr = path_decision->Find(obs_item_ptr->Id());
-    if (non_ignore_obstacles.count(obs_ptr->Id()) == 0) {   //non_ignore_obstacles表示不能够被忽略的障碍物
+    if (non_ignore_obstacles.count(obs_ptr->Id()) == 0) {   //non_ignore_obstacles应该是保存了车辆前方的动态障碍物、最近的静态障碍或者KC Zone
       ObjectDecisionType ignore_decision;
       ignore_decision.mutable_ignore();       
       if (!obs_ptr->HasLongitudinalDecision()) {  //有终点障碍物时，HasLongitudianlDecision()一直为true
@@ -243,7 +243,7 @@ Status STObstaclesProcessor::MapObstaclesToSTBoundaries(  //在STBoundsDecider::
   }
 
   // Preprocess the obstacles for sweep-line algorithms.
-  // Fetch every obstacle's beginning end ending t-edges only.
+  // Fetch every obstacle's beginning end ending t-edges only.  obs_id_to_st_boundary_应该是保存了车辆前方的动态障碍物、最近的静态障碍或者KC Zone的STBoundary
   for (const auto& it : obs_id_to_st_boundary_) {   //只有终点障碍物时为空，不进入for，std::unordered_map<std::string, STBoundary>类型，obs_id_to_st_boundary_保存了所有的不能忽略的动态障碍物及其STBoundary类型
     obs_t_edges_.emplace_back(true, it.second.min_t(),  //true表示ST图上的起始那条边，std::vector<std::tuple<int, double, double, double, std::string>>
                               it.second.bottom_left_point().s(),
@@ -341,7 +341,7 @@ bool STObstaclesProcessor::GetSBoundsFromDecisions(  //在st_bounds_decider.cc/G
   // For overtaken obstacles, remove them if we are after
   // their high right-of-road ending time (with a margin).
   std::vector<std::string> obs_id_to_remove;
-  for (const auto& obs_id_to_decision_pair : obs_id_to_decision_) {
+  for (const auto& obs_id_to_decision_pair : obs_id_to_decision_) {   //std::unordered_map<std::string, ObjectDecisionType>类型
     auto obs_id = obs_id_to_decision_pair.first;  //string类型
     auto obs_decision = obs_id_to_decision_pair.second;   //ObjectDecisionType类型
     auto obs_st_boundary = obs_id_to_st_boundary_[obs_id];  //obs_id_to_st_boundary_在本文件MapObstaclesToSTBoundaries()被赋值，返回STBoundary类型
@@ -489,7 +489,7 @@ bool STObstaclesProcessor::ComputeObstacleSTBoundary(   //对每一个障碍物�
     std::pair<double, double> overlapping_s;
     if (GetOverlappingS(adc_path_points, obs_box, kADCSafetyLBuffer,  //constexpr double kADCSafetyLBuffer = 0.1;  GetOverlappingS直接返回了false
                         &overlapping_s)) {  //overlapping_s用于保存车头首次与障碍物有碰撞时的s，和车位最后一次与障碍物有碰撞时的s
-      lower_points->emplace_back(overlapping_s.first, 0.0);   //时间设置为0.0和planning_time_不会有问题？   表示静态障碍物堵路了，无法通行？
+      lower_points->emplace_back(overlapping_s.first, 0.0);   //时间设置为0.0和planning_time_不会有问题？   表示静态障碍物堵路了，无法超车？
       lower_points->emplace_back(overlapping_s.first, planning_time_);  //planning_time_ 8.0
       upper_points->emplace_back(overlapping_s.second, 0.0);
       upper_points->emplace_back(overlapping_s.second, planning_time_);

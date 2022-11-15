@@ -1511,7 +1511,7 @@ std::vector<ObstacleEdge> PathBoundsDecider::SortObstaclesForSweepLine(
   // Go through every obstacle and preprocess it.
   for (const auto* obstacle : indexed_obstacles.Items()) {
     // Only focus on those within-scope obstacles.
-    if (!IsWithinPathDeciderScopeObstacle(*obstacle)) {   //只考虑静态障碍物，即不考虑虚拟障碍物、速度大于一定值的动态障碍物，或者带有ignore标签的障碍物
+    if (!IsWithinPathDeciderScopeObstacle(*obstacle)) {   //只考虑静态障碍物，即不考虑虚拟障碍物、速度大于一定值的动态障碍物，或者带有ignore标签的障碍物，因此在服务器上用python模拟感知产生的障碍物时，必须在/prediciton/predictior/predictor_manager.cc/207行，加一句prediction_obstacle.set_is_static(true)
       continue;
     }
     // Only focus on obstacles that are ahead of ADC.

@@ -48,7 +48,7 @@ Status KeepClear::ApplyRule(Frame* const frame,
         reference_line_info->reference_line().map_path().clear_area_overlaps();
     for (const auto& keep_clear_overlap : keep_clear_overlaps) {
       const auto obstacle_id =
-          KEEP_CLEAR_VO_ID_PREFIX + keep_clear_overlap.object_id;
+          KEEP_CLEAR_VO_ID_PREFIX + keep_clear_overlap.object_id;   //KEEP_CLEAR_VO_ID_PREFIX = "KC_";
 
       if (BuildKeepClearObstacle(frame, reference_line_info, obstacle_id,
                                  keep_clear_overlap.start_s,

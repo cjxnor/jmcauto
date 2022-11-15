@@ -36,7 +36,7 @@ bool IsWithinPathDeciderScopeObstacle(const Obstacle& obstacle) {
     return false;
   }
   // Obstacle should not be moving obstacle.
-  if (!obstacle.IsStatic() ||
+  if (!obstacle.IsStatic() ||   //非静态障碍物，或者速度大于阈值的障碍物，都会返回false
       obstacle.speed() > FLAGS_static_obstacle_speed_threshold) {   //static_obstacle_speed_threshold, 0.5
     return false;
   }

@@ -229,7 +229,7 @@ Status STBoundsDecider::GenerateRegularSTBound(STBound* const st_bound,
     ADEBUG << "Processing st-boundary at t = " << t;
 
     // Get Boundary due to driving limits   st_driving_limits_在InitSTBoundsDecider()中初始化  计算车辆运动的限制
-    auto driving_limits_bound = st_driving_limits_.GetVehicleDynamicsLimits(t);   //返回std::pair<double, double>类型  s_lower,s_upper
+    auto driving_limits_bound = st_driving_limits_.GetVehicleDynamicsLimits(t);   //返回std::pair<double, double>类型 返回t时刻的s_lower,s_upper
     s_lower = std::fmax(s_lower, driving_limits_bound.first);   //得到的是车辆在自身最大加速度/减速度下能达到的最大/最小s
     s_upper = std::fmin(s_upper, driving_limits_bound.second);
     ADEBUG << "Bounds for s due to driving limits are "
