@@ -237,9 +237,9 @@ Status STBoundsDecider::GenerateRegularSTBound(STBound* const st_bound,
 
     // Get Boundary due to obstacles
     std::vector<std::pair<double, double>> available_s_bounds;
-    std::vector<ObsDecSet> available_obs_decisions;
-    if (!st_obstacles_processor_.GetSBoundsFromDecisions(
-            t, &available_s_bounds, &available_obs_decisions)) {
+    std::vector<ObsDecSet> available_obs_decisions;   //ObsDecSet应该包含对每一个障碍物的决策集合
+    if (!st_obstacles_processor_.GetSBoundsFromDecisions(   //available_s_bounds包含每一个gap
+            t, &available_s_bounds, &available_obs_decisions)) {  //available_obs_decisions是对每一个gap每一个障碍物都执行一次决策，同一个障碍物可能会有多个决策
       const std::string msg =
           "Failed to find a proper boundary due to obstacles.";
       AERROR << msg;
@@ -250,7 +250,7 @@ Status STBoundsDecider::GenerateRegularSTBound(STBound* const st_bound,
     for (int j = 0; j < static_cast<int>(available_s_bounds.size()); ++j) {   //available_s_bounds.size() = 1，available_s_bounds保存了所有的gap
       ADEBUG << "  (" << available_s_bounds[j].first << ", "
              << available_s_bounds[j].second << ")";
-      available_choices.emplace_back(
+      available_choices.emplace_back(   //available_choices保存每一个gap，及该gap对应障碍物的决策
           std::make_tuple(0.0, available_s_bounds[j].first,   // STBoundPoint contains (t, s_min, s_max)
                           available_s_bounds[j].second),
           available_obs_decisions[j]);

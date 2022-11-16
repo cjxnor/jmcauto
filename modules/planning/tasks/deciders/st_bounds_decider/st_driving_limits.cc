@@ -69,7 +69,7 @@ void STDrivingLimits::UpdateBlockingInfo(const double t, const double lower_s,
                                          const double lower_v,
                                          const double upper_s,
                                          const double upper_v) {
-  auto curr_bounds = GetVehicleDynamicsLimits(t);
+  auto curr_bounds = GetVehicleDynamicsLimits(t);   //返回std::pair<double, double>  s_lower,s_upper
   if (curr_bounds.first < lower_s) {
     // lower_v0_ = std::fmax(lower_v, 0.0);
     lower_v0_ = std::fmax(0.0, lower_v0_ - max_dec_ * (t - lower_t0_));
