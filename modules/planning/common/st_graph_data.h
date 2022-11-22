@@ -82,7 +82,7 @@ class StGraphData {
   double total_time_by_conf_ = 0.0;
   planning_internal::STGraphDebug* st_graph_debug_ = nullptr;
 
-  STDrivableBoundary st_drivable_boundary_;
+  STDrivableBoundary st_drivable_boundary_;  //定义在modules/planning/proto/st_drivable_boundary.pb.h
 };
 
 }  // namespace planning

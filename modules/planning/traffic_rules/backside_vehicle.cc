@@ -59,7 +59,7 @@ void BacksideVehicle::MakeLaneKeepingObstacleDecision(
 
     const double lane_boundary =
         config_.backside_vehicle().backside_lane_width();   //backside_lane_width: 4.0
-    if (obstacle->PerceptionSLBoundary().start_s() < adc_sl_boundary.end_s()) {
+    if (obstacle->PerceptionSLBoundary().start_s() < adc_sl_boundary.end_s()) {  //对于车辆静态障碍物，实际上只要38行不被执行，就肯定会执行这里？
       if (obstacle->PerceptionSLBoundary().start_l() > lane_boundary ||   //意思是障碍物在lane边界外
           obstacle->PerceptionSLBoundary().end_l() < -lane_boundary) {
         continue;

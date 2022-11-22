@@ -60,6 +60,7 @@ STBoundaryMapper::STBoundaryMapper(const SpeedBoundsDeciderConfig& config,
       planning_max_distance_(planning_distance),  //speed_bounds_decider.cc中传来的planning_distance是path_data.discretized_path().Length()
       planning_max_time_(planning_time) {}  //planning_time：8.0
 
+//在speed_bounds_decider.cc/69行被调用
 Status STBoundaryMapper::ComputeSTBoundary(PathDecision* path_decision) const {   //该函数的最终结果应该是保存到path_decision中的obstacles_了
   // Sanity checks.
   CHECK_GT(planning_max_time_, 0.0);
@@ -94,7 +95,7 @@ Status STBoundaryMapper::ComputeSTBoundary(PathDecision* path_decision) const { 
       reference_line_.XYToSL(decision.stop().stop_point(), &stop_sl_point);  //stop_point在/planning/common/util/common.cc/118行设置，stop_point的位置在障碍物Box靠近车辆的边界处的点
       const double stop_s = stop_sl_point.s();
 
-      if (stop_s < min_stop_s) {
+      if (stop_s < min_stop_s) {  //得到最近的stop
         stop_obstacle = ptr_obstacle;
         min_stop_s = stop_s;
         stop_decision = decision;
@@ -206,8 +207,8 @@ bool STBoundaryMapper::GetOverlapBoundaryPoints(
 
   double l_buffer =
       planning_status->status() == ChangeLaneStatus::IN_CHANGE_LANE
-          ? FLAGS_lane_change_obstacle_nudge_l_buffer
-          : FLAGS_nonstatic_obstacle_nudge_l_buffer;
+          ? FLAGS_lane_change_obstacle_nudge_l_buffer   //--lane_change_obstacle_nudge_l_buffer=0.3
+          : FLAGS_nonstatic_obstacle_nudge_l_buffer;    //--nonstatic_obstacle_nudge_l_buffer=0.4
 
   // Draw the given obstacle on the ST-graph.
   const auto& trajectory = obstacle.Trajectory();
@@ -219,15 +220,15 @@ bool STBoundaryMapper::GetOverlapBoundaryPoints(
             << "] has NO prediction trajectory."
             << obstacle.Perception().ShortDebugString();
     }
-    for (const auto& curr_point_on_path : path_points) {
+    for (const auto& curr_point_on_path : path_points) {  //curr_point_on_path是PathPoint类型
       if (curr_point_on_path.s() > planning_max_distance_) {
         break;
       }
 
       const Box2d& obs_box = obstacle.PerceptionBoundingBox();
-      if (CheckOverlap(curr_point_on_path, obs_box, l_buffer)) {
+      if (CheckOverlap(curr_point_on_path, obs_box, l_buffer)) {  //CheckOverlap()返回true表示障碍物与车辆有重叠，false表示没有重叠
         // If there is overlapping, then plot it on ST-graph.
-        const double backward_distance = -vehicle_param_.front_edge_to_center();
+        const double backward_distance = -vehicle_param_.front_edge_to_center();  //front_edge_to_center: 3.886
         const double forward_distance = obs_box.length();
         double low_s =
             std::fmax(0.0, curr_point_on_path.s() + backward_distance);
@@ -348,8 +349,8 @@ void STBoundaryMapper::ComputeSTBoundaryWithDecision(
   std::vector<STPoint> lower_points;
   std::vector<STPoint> upper_points;
 
-  if (FLAGS_use_st_drivable_boundary &&
-      obstacle->is_path_st_boundary_initialized()) {
+  if (FLAGS_use_st_drivable_boundary &&   //--use_st_drivable_boundary=true
+      obstacle->is_path_st_boundary_initialized()) {  //
     const auto& path_st_boundary = obstacle->path_st_boundary();
     lower_points = path_st_boundary.lower_points();
     upper_points = path_st_boundary.upper_points();
@@ -386,7 +387,7 @@ void STBoundaryMapper::ComputeSTBoundaryWithDecision(
   obstacle->set_path_st_boundary(boundary);
 }
 
-bool STBoundaryMapper::CheckOverlap(const PathPoint& path_point,
+bool STBoundaryMapper::CheckOverlap(const PathPoint& path_point,  //返回true表示障碍物与车辆有重叠，false表示没有重叠
                                     const Box2d& obs_box,
                                     const double l_buffer) const {
   // Convert reference point from center of rear axis to center of ADC.

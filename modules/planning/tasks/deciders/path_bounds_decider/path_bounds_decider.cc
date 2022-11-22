@@ -216,7 +216,7 @@ Status PathBoundsDecider::Process(    //上一个是path_lane_borrow_decider.cc�
 //      continue;
 //    }
 //    CHECK_LE(adc_frenet_l_, std::get<2>(regular_path_bound[0]));
-//    CHECK_GE(adc_frenet_l_, std::get<1>(regular_path_bound[0]));
+//    CHECK_GE(adc_frenet_l_, std::get<1>(regular_path_bound[0]));  //GetBoundaryFromStaticObstacles()/1403行i改成0后，这里会报错
 //    // Update the path boundary into the reference_line_info.
 //    std::vector<std::pair<double, double>> regular_path_bound_pair;
 //    for (size_t i = 0; i < regular_path_bound.size(); ++i) {
@@ -362,7 +362,7 @@ Status PathBoundsDecider::GenerateRegularPathBound(   //该函数的调用被注
   while (!blocking_obstacle_id->empty() &&
          path_bound->size() < temp_path_bound.size() &&   //考虑了障碍物的boundary比未考虑障碍物的boundary少
          counter < kNumExtraTailBoundPoint) {   //kNumExtraTailBoundPoint = 20;
-    path_bound->push_back(temp_path_bound[path_bound->size()]);   //将考虑了障碍物的boundary扩充一部分
+    path_bound->push_back(temp_path_bound[path_bound->size()]);   //将考虑了障碍物的boundary扩充一部分，增加20个点
     counter++;
   }
   // PathBoundsDebugString(*path_bound);
@@ -1400,7 +1400,7 @@ bool PathBoundsDecider::GetBoundaryFromStaticObstacles(
   std::unordered_map<std::string, bool> obs_id_to_sidepass_decision;
 
   // Step through every path point.
-  for (size_t i = 1; i < path_boundaries->size(); ++i) {  //传进来的path_boundaries是考虑了道路边界和车辆位置的path_boundary
+  for (size_t i = 1; i < path_boundaries->size(); ++i) {  //传进来的path_boundaries是考虑了道路边界和车辆位置的path_boundary，将i改成0后，本文件第219行会报错
     double curr_s = std::get<0>((*path_boundaries)[i]);
     // Check and see if there is any obstacle change:
     if (obs_idx < sorted_obstacles.size() &&    //在运行if内的代码之前，会先运行else中的代码
@@ -1514,8 +1514,8 @@ std::vector<ObstacleEdge> PathBoundsDecider::SortObstaclesForSweepLine(
     if (!IsWithinPathDeciderScopeObstacle(*obstacle)) {   //只考虑静态障碍物，即不考虑虚拟障碍物、速度大于一定值的动态障碍物，或者带有ignore标签的障碍物，因此在服务器上用python模拟感知产生的障碍物时，必须在/prediciton/predictior/predictor_manager.cc/207行，加一句prediction_obstacle.set_is_static(true)
       continue;
     }
-    // Only focus on obstacles that are ahead of ADC.
-    if (obstacle->PerceptionSLBoundary().end_s() < adc_frenet_s_) {   //不考虑在车辆后方的障碍物
+    // Only focus on obstacles that are ahead of ADC.静态障碍物避障的服务器仿真表明，在运行到这里之前，障碍物已经被打上了ignore标签，看日志是在/traffic_rules/backside_vehicle.cc/67,69行中被设置的
+    if (obstacle->PerceptionSLBoundary().end_s() < adc_frenet_s_) {   //不考虑在车辆后方的障碍物，adc_frenet_s_应该是车辆后轴中心的s
       continue;
     }
     // Decompose each obstacle's rectangle into two edges: one at

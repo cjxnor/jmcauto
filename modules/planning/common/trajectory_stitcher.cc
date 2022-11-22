@@ -219,7 +219,7 @@ std::vector<TrajectoryPoint> TrajectoryStitcher::ComputeStitchingTrajectory(  //
 //NEW ADD
   auto position_matched_point = prev_trajectory->TrajectoryPointAt(   //获取车辆当前位置匹配的TrajectoryPoint点
       static_cast<uint32_t>(position_matched_index)); //距离车辆当前点最近的TrajectoryPoint
-  double forward_rel_time = position_matched_point.relative_time() + 0.05;
+  double forward_rel_time = position_matched_point.relative_time() + 0.05;  //0.05是规划周期？
 
   size_t forward_time_index =
       prev_trajectory->QueryLowerBoundPoint(forward_rel_time);  //PublishableTrajectory* prev_trajectory

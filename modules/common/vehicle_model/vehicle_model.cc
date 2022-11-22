@@ -85,7 +85,7 @@ VehicleState VehicleModel::Predict(const double predicted_time_horizon,
                                    const VehicleState& cur_vehicle_state) {
   VehicleModelConfig vehicle_model_config;
 
-  ACHECK(jmc_auto::common::util::GetProtoFromFile(FLAGS_vehicle_model_config_filename,
+  ACHECK(jmc_auto::common::util::GetProtoFromFile(FLAGS_vehicle_model_config_filename,  ///jmcauto/modules/common/vehicle_model/conf/vehicle_model_config.pb.txt
                                          &vehicle_model_config))
       << "Failed to load vehicle model config file "
       << FLAGS_vehicle_model_config_filename;
@@ -96,7 +96,7 @@ VehicleState VehicleModel::Predict(const double predicted_time_horizon,
   ACHECK(vehicle_model_config.model_type() != VehicleModelConfig::MLP_MODEL);
 
   VehicleState predicted_vehicle_state;
-  if (vehicle_model_config.model_type() ==
+  if (vehicle_model_config.model_type() ==  //model_type: REAR_CENTERED_KINEMATIC_BICYCLE_MODEL
       VehicleModelConfig::REAR_CENTERED_KINEMATIC_BICYCLE_MODEL) {
     RearCenteredKinematicBicycleModel(vehicle_model_config,
                                       predicted_time_horizon, cur_vehicle_state,

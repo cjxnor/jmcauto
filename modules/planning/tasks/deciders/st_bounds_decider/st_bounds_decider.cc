@@ -63,7 +63,7 @@ Status STBoundsDecider::Process(Frame* const frame,
     AERROR << msg;
     return Status(ErrorCode::PLANNING_ERROR, msg);
   }
-  StGraphData* st_graph_data = reference_line_info_->mutable_st_graph_data();
+  StGraphData* st_graph_data = reference_line_info_->mutable_st_graph_data();  //这是这个task的输出
   st_graph_data->SetSTDrivableBoundary(regular_st_bound, regular_vt_bound);
 
   // Record the ST-Graph for good visualization and easy debugging.
@@ -392,7 +392,7 @@ void STBoundsDecider::RankDecisions(
 void STBoundsDecider::RecordSTGraphDebug(
     const std::vector<STBoundary>& st_graph_data, const STBound& st_bound,
     planning_internal::STGraphDebug* const st_graph_debug) {
-  if (!FLAGS_enable_record_debug || !st_graph_debug) {
+  if (!FLAGS_enable_record_debug || !st_graph_debug) {  //--enable_record_debug=false
     ADEBUG << "Skip record debug info";
     return;
   }

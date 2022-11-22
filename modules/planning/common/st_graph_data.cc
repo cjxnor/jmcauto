@@ -70,18 +70,18 @@ planning_internal::STGraphDebug* StGraphData::mutable_st_graph_debug() {
   return st_graph_debug_;
 }
 
-bool StGraphData::SetSTDrivableBoundary(  //在st_bounds_decider.cc中被赋值
+bool StGraphData::SetSTDrivableBoundary(  //在st_bounds_decider.cc/67行被调用
     const std::vector<std::tuple<double, double, double>>& s_boundary,
     const std::vector<std::tuple<double, double, double>>& v_obs_info) {
   if (s_boundary.size() != v_obs_info.size()) {
     return false;
   }
   for (size_t i = 0; i < s_boundary.size(); ++i) {
-    auto st_bound_instance = st_drivable_boundary_.add_st_boundary();
+    auto st_bound_instance = st_drivable_boundary_.add_st_boundary();   //STDrivableBoundary st_drivable_boundary_;
     st_bound_instance->set_t(std::get<0>(s_boundary[i]));
     st_bound_instance->set_s_lower(std::get<1>(s_boundary[i]));
     st_bound_instance->set_s_upper(std::get<2>(s_boundary[i]));
-    if (std::get<1>(v_obs_info[i]) > -kObsSpeedIgnoreThreshold) {
+    if (std::get<1>(v_obs_info[i]) > -kObsSpeedIgnoreThreshold) {  //double kObsSpeedIgnoreThreshold = 100.0;
       st_bound_instance->set_v_obs_lower(std::get<1>(v_obs_info[i]));
     }
     if (std::get<2>(v_obs_info[i]) < kObsSpeedIgnoreThreshold) {
