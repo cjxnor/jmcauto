@@ -1224,8 +1224,8 @@ bool PathBoundsDecider::GetBoundaryFromLanesAndADC(
            << ", left_lane_bound = " << curr_lane_left_width
            << ", right_lane_bound = " << curr_lane_right_width
            << ", offset = " << offset_to_map
-           << "curr_left_bound" << curr_left_bound
-           << "curr_right_bound" << curr_right_bound;
+           << " curr_left_bound = " << curr_left_bound
+           << " curr_right_bound = " << curr_right_bound;
    //NEW ADD
    //curr_left_bound = 2*curr_left_bound;
 
@@ -1391,9 +1391,6 @@ bool PathBoundsDecider::GetBoundaryFromStaticObstacles(
   // Preprocessing.
   auto indexed_obstacles = path_decision.obstacles();
   ADEBUG << "ObstaclePlan detail : obs num : " << indexed_obstacles.Items().size();
-  for(auto const *obs : indexed_obstacles.Items()){
-    ADEBUG << "obs id : " << obs->Id() << " isvirtual: " << obs->IsVirtual() << " hasLon: " << obs->HasLongitudinalDecision() << " hasLat: " << obs->HasLateralDecision() << " isIgnore: " << obs->IsIgnore() << " isstatic: " << obs->IsStatic() << " speed: " << obs->speed();
-  }
   auto sorted_obstacles = SortObstaclesForSweepLine(indexed_obstacles);
   ADEBUG << "There are " << sorted_obstacles.size() << " obstacles edges.";
   double center_line = adc_frenet_l_;
@@ -1411,8 +1408,9 @@ bool PathBoundsDecider::GetBoundaryFromStaticObstacles(
   std::unordered_map<std::string, bool> obs_id_to_sidepass_decision;
 
   // Step through every path point.
-  for (size_t i = 1; i < path_boundaries->size(); ++i) {
+  for (size_t i = 2; i < path_boundaries->size(); ++i) {
     double curr_s = std::get<0>((*path_boundaries)[i]);
+    //ADEBUG << "i = " << i << " curr_s = " << curr_s << " obs_idx = " << obs_idx;
     // Check and see if there is any obstacle change:
     if (obs_idx < sorted_obstacles.size() &&
         std::get<1>(sorted_obstacles[obs_idx]) < curr_s) {
@@ -1482,6 +1480,7 @@ bool PathBoundsDecider::GetBoundaryFromStaticObstacles(
 
         ++obs_idx;
       }
+      //ADEBUG << "path boundaries if s = " << std::get<0>((*path_boundaries)[i]) << " : min = " << std::get<1>((*path_boundaries)[i]) << " max = " << std::get<2>((*path_boundaries)[i]);
     } else {
       // If no obstacle change, update the bounds and center_line.
       std::get<1>((*path_boundaries)[i]) =
@@ -1502,6 +1501,7 @@ bool PathBoundsDecider::GetBoundaryFromStaticObstacles(
                        std::get<2>((*path_boundaries)[i])) /
                       2.0;
       }
+      //ADEBUG << "path boundaries else s = " << std::get<0>((*path_boundaries)[i]) << " : min = " << std::get<1>((*path_boundaries)[i]) << " max = " << std::get<2>((*path_boundaries)[i]);
     }
 
     // Early exit if path is blocked.
@@ -1522,12 +1522,15 @@ std::vector<ObstacleEdge> PathBoundsDecider::SortObstaclesForSweepLine(
 
   // Go through every obstacle and preprocess it.
   for (const auto* obstacle : indexed_obstacles.Items()) {
+    ADEBUG << "obs id : " << obstacle->Id() << " isvirtual: " << obstacle->IsVirtual() << " hasLon: " << obstacle->HasLongitudinalDecision() 
+    << " hasLat: " << obstacle->HasLateralDecision() << " isIgnore: " << obstacle->IsIgnore() << " isstatic: " << obstacle->IsStatic() << " speed: " << obstacle->speed();
     // Only focus on those within-scope obstacles.
     if (!IsWithinPathDeciderScopeObstacle(*obstacle)) {
       continue;
     }
     // Only focus on obstacles that are ahead of ADC.
     if (obstacle->PerceptionSLBoundary().end_s() < adc_frenet_s_) {
+      //ADEBUG << "obstacle behind vehicle : end s = " << obstacle->PerceptionSLBoundary().end_s() << " adc frenet s = " << adc_frenet_s_;
       continue;
     }
     // Decompose each obstacle's rectangle into two edges: one at
