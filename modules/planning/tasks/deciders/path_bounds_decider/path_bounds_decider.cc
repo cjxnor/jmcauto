@@ -1135,25 +1135,10 @@ bool PathBoundsDecider::GetBoundaryFromLanesAndADC(
   bool borrowing_reverse_lane = false;
   for (size_t i = 0; i < path_bound->size(); ++i) {
     double curr_s = std::get<0>((*path_bound)[i]);
-    // 1. Get the current lane width at current point.
-    double curr_lane_left_width = 0.0;
-    double curr_lane_right_width = 0.0;
-    if (!reference_line.GetLaneWidth(curr_s, &curr_lane_left_width,
-                                     &curr_lane_right_width)) {
-      AWARN << "Failed to get lane width at s = " << curr_s;
-      curr_lane_left_width = past_lane_left_width;
-      curr_lane_right_width = past_lane_right_width;
-    } else {
-      double offset_to_lane_center = 0.0;
-      reference_line.GetOffsetToMap(curr_s, &offset_to_lane_center);
-      curr_lane_left_width += offset_to_lane_center;
-      curr_lane_right_width -= offset_to_lane_center;
-      past_lane_left_width = curr_lane_left_width;
-      past_lane_right_width = curr_lane_right_width;
-    }
 
     // 2. Get the neighbor lane widths at the current point.
     double curr_neighbor_lane_width = 0.0;
+    double no_left_neighbor_lane = false;
     if (CheckLaneBoundaryType(reference_line_info, curr_s, lane_borrow_info)) {
       hdmap::Id neighbor_lane_id;
       if (lane_borrow_info == LaneBorrowInfo::LEFT_BORROW) {
@@ -1168,6 +1153,7 @@ bool PathBoundsDecider::GetBoundaryFromLanesAndADC(
           borrowing_reverse_lane = true;
           ADEBUG << "Borrow left reverse neighbor lane.";
         } else {
+          no_left_neighbor_lane = true;
           ADEBUG << "There is no left neighbor lane.";
         }
       } else if (lane_borrow_info == LaneBorrowInfo::RIGHT_BORROW) {
@@ -1185,6 +1171,30 @@ bool PathBoundsDecider::GetBoundaryFromLanesAndADC(
           ADEBUG << "There is no right neighbor lane.";
         }
       }
+    }
+
+    // 1. Get the current lane width at current point.
+    double curr_lane_left_width = 0.0;
+    double curr_lane_right_width = 0.0;
+    double get_width_status = false;
+    if(no_left_neighbor_lane){
+      get_width_status = reference_line.GetRoadWidth(curr_s, &curr_lane_left_width, &curr_lane_right_width);
+    }else{
+      get_width_status = reference_line.GetLaneWidth(curr_s, &curr_lane_left_width, &curr_lane_right_width);
+    }
+
+    if (!get_width_status) {
+      AWARN << "Failed to get lane width at s = " << curr_s;
+      curr_lane_left_width = past_lane_left_width;
+      curr_lane_right_width = past_lane_right_width;
+    } else {
+      double offset_to_lane_center = 0.0;
+      reference_line.GetOffsetToMap(curr_s, &offset_to_lane_center);
+      //ADEBUG << "offset = " << offset_to_lane_center << " left width = " << curr_lane_left_width;
+      curr_lane_left_width += offset_to_lane_center;
+      curr_lane_right_width -= offset_to_lane_center;
+      past_lane_left_width = curr_lane_left_width;
+      past_lane_right_width = curr_lane_right_width;
     }
 
     // 3. Calculate the proper boundary based on lane-width, ADC's position,
