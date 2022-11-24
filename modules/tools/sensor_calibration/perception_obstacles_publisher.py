@@ -21,7 +21,7 @@ class PerceptionObstaclePublisher(object):
         now = rospy.get_time()
         obs.header.timestamp_sec = now
         #complete block straight forward lane
-        
+        """
         ob1 = obs.perception_obstacle.add()
         ob1.id = 101
         ob1.position.x = 389058.7
@@ -35,7 +35,7 @@ class PerceptionObstaclePublisher(object):
         ob1.width = 1.9
         ob1.height = 1.6
         ob1.type = 5
-        
+        """
         #partial block straight forward lane
         """
         ob5 = obs.perception_obstacle.add()
@@ -153,7 +153,7 @@ class PerceptionObstaclePublisher(object):
         ob2 = obs.perception_obstacle.add()
         ob2.id = 102
         ob2.position.x = 389059.0
-        ob2.position.y = 3155595.0
+        ob2.position.y = 3155594.6
         ob2.position.z = 0
         ob2.theta = 3.14
         ob2.velocity.x = 0
@@ -195,6 +195,38 @@ class PerceptionObstaclePublisher(object):
         ob4.width = 1.9
         ob4.height = 1.6
         ob4.type = 5
+        """
+        #complete block curve forward lane (up left)
+        """
+        ob12 = obs.perception_obstacle.add()
+        ob12.id = 112
+        ob12.position.x = 389027.6
+        ob12.position.y = 3155588.6
+        ob12.position.z = 0
+        ob12.theta = 0.76
+        ob12.velocity.x = 0
+        ob12.velocity.y = 0
+        ob12.velocity.z = 0
+        ob12.length = 4.5
+        ob12.width = 1.9
+        ob12.height = 1.6
+        ob12.type = 5
+        """
+        #complete block curve forward lane (down left tilt)
+        """
+        ob13 = obs.perception_obstacle.add()
+        ob13.id = 113
+        ob13.position.x = 389028.0
+        ob13.position.y = 3155570.6
+        ob13.position.z = 0
+        ob13.theta = 0.82
+        ob13.velocity.x = 0
+        ob13.velocity.y = 0
+        ob13.velocity.z = 0
+        ob13.length = 4.5
+        ob13.width = 1.9
+        ob13.height = 1.6
+        ob13.type = 5
         """
         rospy.loginfo("%s"%obs)
         self.obs_pub.publish(obs)
