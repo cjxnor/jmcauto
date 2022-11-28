@@ -128,7 +128,7 @@ common::Status PiecewiseJerkPathOptimizer::Process(   //前一个是PATH_BOUNDS_
       double s = static_cast<double>(i) * path_boundary.delta_s() +   //delta_s : 0.5
                  path_boundary.start_s();
       double kappa = reference_line.GetNearestReferencePoint(s).kappa();  //经过测试，kappa左转是正，右转是负
-      ddl_bounds.emplace_back(-lat_acc_bound - kappa, lat_acc_bound - kappa);
+      ddl_bounds.emplace_back(-lat_acc_bound - kappa, lat_acc_bound - kappa);  //不同的path_boundary这个ddl_bounds是一样的
 //      ADEBUG << "low s:" <<  path_boundary.boundary()[i].first << " high s: " << path_boundary.boundary()[i].second;
 //      ADEBUG << "low kappa:" <<  -lat_acc_bound - kappa << " high kappa: " << lat_acc_bound - kappa; 
     // ddl_bounds.emplace_back(-0.5, 0.5);

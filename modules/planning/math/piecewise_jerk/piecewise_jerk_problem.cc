@@ -155,7 +155,7 @@ void PiecewiseJerkProblem::CalculateAffineConstraint(
     if (i < n) {      //x bounds
       variables[i].emplace_back(constraint_index, 1.0);
       lower_bounds->at(constraint_index) =
-          x_bounds_[i].first * scale_factor_[0];    //x_bounds_
+          x_bounds_[i].first * scale_factor_[0];    //x_bounds_   scale_factor_[0] = 1.0
       upper_bounds->at(constraint_index) =
           x_bounds_[i].second * scale_factor_[0];
     } else if (i < 2 * n) {   //x' bounds

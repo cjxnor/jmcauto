@@ -11,7 +11,7 @@ vehicle_param {
   max_acceleration: 4.0
   max_deceleration: -6.0
   max_steer_angle: 8.2
-  max_steer_angle_rate:6.98
+  max_steer_angle_rate:6.98  #方向盘最大转速，实车测试不超过350°/s，实际限制在300°/s，超过底盘会报错（时乐泉）。
   min_steer_angle_rate:0
   steer_ratio: 15.9
   wheel_base: 2.8
