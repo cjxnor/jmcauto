@@ -273,10 +273,10 @@ DEFINE_bool(enable_skip_path_tasks, false,
 
 DEFINE_double(obstacle_lat_buffer, 0.4,
               "obstacle lateral buffer (meters) for deciding path boundaries");
-DEFINE_double(obstacle_lon_start_buffer, 3.0,
+DEFINE_double(obstacle_lon_start_buffer, 2.0,
               "obstacle longitudinal start buffer (meters) for deciding "
               "path boundaries");
-DEFINE_double(obstacle_lon_end_buffer, 2.0,
+DEFINE_double(obstacle_lon_end_buffer, 1.0,
               "obstacle longitudinal end buffer (meters) for deciding "
               "path boundaries");
 DEFINE_double(static_obstacle_speed_threshold, 0.5,

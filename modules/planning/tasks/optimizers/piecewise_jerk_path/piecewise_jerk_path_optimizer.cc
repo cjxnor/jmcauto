@@ -87,7 +87,7 @@ common::Status PiecewiseJerkPathOptimizer::Process(
       continue;
     }
 
-    int max_iter = 4000;
+    int max_iter = 40000;
     // lower max_iter for regular/self/
     if (path_boundary.label().find("self") != std::string::npos) {
       max_iter = 4000;

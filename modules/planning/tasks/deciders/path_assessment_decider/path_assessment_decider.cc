@@ -576,7 +576,7 @@ bool PathAssessmentDecider::IsStopOnReverseNeighborLane(
 
   double lane_left_width = 0.0;
   double lane_right_width = 0.0;
-  if (!reference_line_info.reference_line().GetLaneWidth(
+  if (!reference_line_info.reference_line().GetRoadWidth(
           check_s, &lane_left_width, &lane_right_width)) {
     return false;
   }

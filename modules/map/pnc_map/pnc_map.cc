@@ -44,11 +44,11 @@ DEFINE_double(
     look_backward_distance, 10,
     "look backward this distance when creating reference line from routing");
 
-DEFINE_double(look_forward_short_distance, 70,
+DEFINE_double(look_forward_short_distance, 50,
               "short look forward this distance when creating reference line "
               "from routing when ADC is slow");
 DEFINE_double(
-    look_forward_long_distance, 70,
+    look_forward_long_distance, 50,
     "look forward this distance when creating reference line from routing");
 
 
