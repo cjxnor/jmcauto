@@ -1418,7 +1418,7 @@ bool PathBoundsDecider::GetBoundaryFromStaticObstacles(
   std::unordered_map<std::string, bool> obs_id_to_sidepass_decision;
 
   // Step through every path point.
-  for (size_t i = 1; i < path_boundaries->size(); ++i) {
+  for (size_t i = 2; i < path_boundaries->size(); ++i) {
     double curr_s = std::get<0>((*path_boundaries)[i]);
     //ADEBUG << "i = " << i << " curr_s = " << curr_s << " obs_idx = " << obs_idx;
     // Check and see if there is any obstacle change:
