@@ -63,6 +63,11 @@ OSQPData* PiecewiseJerkProblem::FormulateProblem() {
   std::vector<c_float> upper_bounds;
   CalculateAffineConstraint(&A_data, &A_indices, &A_indptr, &lower_bounds,
                             &upper_bounds);
+  
+  /*
+  for(int i = 0; i < lower_bounds.size(); ++i){
+    ADEBUG << "i = " << i << "lower bounds = " << lower_bounds[i] << " upper bounds = " << upper_bounds[i];
+  }*/
 
   // calculate offset
   std::vector<c_float> q;

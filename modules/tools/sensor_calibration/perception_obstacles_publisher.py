@@ -197,13 +197,13 @@ class PerceptionObstaclePublisher(object):
         ob4.type = 5
         """
         #complete block curve forward lane (up left)
-        """
+        
         ob12 = obs.perception_obstacle.add()
         ob12.id = 112
-        ob12.position.x = 389027.6
+        ob12.position.x = 389028.4
         ob12.position.y = 3155588.6
         ob12.position.z = 0
-        ob12.theta = 0.76
+        ob12.theta = 0.82
         ob12.velocity.x = 0
         ob12.velocity.y = 0
         ob12.velocity.z = 0
@@ -211,7 +211,7 @@ class PerceptionObstaclePublisher(object):
         ob12.width = 1.9
         ob12.height = 1.6
         ob12.type = 5
-        """
+        
         #complete block curve forward lane (down left tilt)
         """
         ob13 = obs.perception_obstacle.add()

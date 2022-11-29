@@ -275,7 +275,7 @@ void PathBoundsDecider::InitPathBoundsDecider(
     planning_start_point =
         InferFrontAxeCenterFromRearAxeCenter(planning_start_point);
   }
-  ADEBUG << "Plan at the starting point: x = "
+  ADEBUG << "Plan at the starting point: x = " << std::setprecision(9) 
          << planning_start_point.path_point().x()
          << ", y = " << planning_start_point.path_point().y()
          << ", and angle = " << planning_start_point.path_point().theta();
@@ -1513,7 +1513,12 @@ bool PathBoundsDecider::GetBoundaryFromStaticObstacles(
       }
       //ADEBUG << "path boundaries else s = " << std::get<0>((*path_boundaries)[i]) << " : min = " << std::get<1>((*path_boundaries)[i]) << " max = " << std::get<2>((*path_boundaries)[i]);
     }
-
+    /*    //New add by cjx
+    std::get<1>((*path_boundaries)[1]) =
+        (std::get<1>((*path_boundaries)[0]) + std::get<1>((*path_boundaries)[2])) / 2.0;
+    std::get<2>((*path_boundaries)[1]) =
+        (std::get<2>((*path_boundaries)[0]) + std::get<2>((*path_boundaries)[2])) / 2.0;
+    */
     // Early exit if path is blocked.
     if (path_blocked_idx != -1) {
       break;
