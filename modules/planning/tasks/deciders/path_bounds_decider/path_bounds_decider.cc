@@ -1869,7 +1869,7 @@ bool PathBoundsDecider::CheckLaneBoundaryType(  //根据左侧BoundaryType判断
   return true;
 }
 
-void PathBoundsDecider::RecordDebugInfo(
+void PathBoundsDecider::RecordDebugInfo(  //在simulator下用到？simulator应该是DV
     const PathBound& path_boundaries, const std::string& debug_name,
     ReferenceLineInfo* const reference_line_info) {
   // Sanity checks.
@@ -1886,25 +1886,25 @@ void PathBoundsDecider::RecordDebugInfo(
     frenet_frame_point.set_dl(0.0);
     frenet_frame_point.set_ddl(0.0);
 
-    frenet_frame_point.set_l(std::get<1>(path_bound_point));
+    frenet_frame_point.set_l(std::get<1>(path_bound_point));  //保存右边界
     frenet_frame_right_boundaries.push_back(frenet_frame_point);
-    frenet_frame_point.set_l(std::get<2>(path_bound_point));
+    frenet_frame_point.set_l(std::get<2>(path_bound_point));  //保存左边界
     frenet_frame_left_boundaries.push_back(frenet_frame_point);
   }
 
   auto frenet_frame_left_path =
-      FrenetFramePath(std::move(frenet_frame_left_boundaries));
+      FrenetFramePath(std::move(frenet_frame_left_boundaries));   //将SL坐标系下的左边界转换到大地坐标系下
   auto frenet_frame_right_path =
-      FrenetFramePath(std::move(frenet_frame_right_boundaries));
+      FrenetFramePath(std::move(frenet_frame_right_boundaries));   //将SL坐标系下的右边界转换到大地坐标系下
 
-  PathData left_path_data;
+  PathData left_path_data;    //生成PathData
   left_path_data.SetReferenceLine(&(reference_line_info->reference_line()));
   left_path_data.SetFrenetPath(std::move(frenet_frame_left_path));
   PathData right_path_data;
   right_path_data.SetReferenceLine(&(reference_line_info->reference_line()));
   right_path_data.SetFrenetPath(std::move(frenet_frame_right_path));
 
-  // Insert the transformed PathData into the simulator display.
+  // Insert the transformed PathData into the simulator display.  保存在reference_line_info中的path最终应该是保存到了ADCTrajectory中，见on_lane_planning.cc中，最后发送给DV，在DV中显示出来
   auto* ptr_display_path_1 =
       reference_line_info->mutable_debug()->mutable_planning_data()->add_path();
   ptr_display_path_1->set_name("planning_path_boundary_1");

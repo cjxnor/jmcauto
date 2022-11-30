@@ -134,13 +134,13 @@ common::Status PiecewiseJerkPathOptimizer::Process(   //前一个是PATH_BOUNDS_
     // ddl_bounds.emplace_back(-0.5, 0.5);
     }
 
-    bool res_opt =
+    bool res_opt =  //不同path_boundary的init_frenet_state是一样的
         OptimizePath(init_frenet_state.second, end_state,  //起始点信息：l, dl/ds ,d2l/d2s，end_state应该也是l,dl/ds,d2l/d2s
                      path_boundary.delta_s(), path_boundary.boundary(), //path_boundary由reference_line_info_->GetCandidatePathBoundaries()给出
                      ddl_bounds, w, &opt_l, &opt_dl, &opt_ddl, max_iter);
 
     if (res_opt) {
-      for (size_t i = 0; i < path_boundary.boundary().size(); i += 4) {
+      for (size_t i = 0; i < path_boundary.boundary().size(); i += 4) {   //间隔几个点输出Path数据
         ADEBUG << "for s[" << static_cast<double>(i) * path_boundary.delta_s()  //delta_s:0.5
                << "], l = " << opt_l[i] << ", dl = " << opt_dl[i];
       }

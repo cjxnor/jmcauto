@@ -37,7 +37,7 @@ message PathPoint {
   optional double theta = 4;
   // curvature on the x-y planning
   optional double kappa = 5;
-  // accumulated distance from beginning of the path
+  // accumulated distance from beginning of the path   从0开始
   optional double s = 6;
 
   // derivative of kappa w.r.t s.

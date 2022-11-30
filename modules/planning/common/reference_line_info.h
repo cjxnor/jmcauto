@@ -311,7 +311,7 @@ class ReferenceLineInfo {       //ReferenceLine主要是静态数据（路径点
    */
   SLBoundary adc_sl_boundary_;
 
-  planning_internal::Debug debug_;
+  planning_internal::Debug debug_;  //定义在/planning/proto/planning_internal.proto中
   LatencyStats latency_stats_;
 
   hdmap::RouteSegments lanes_;

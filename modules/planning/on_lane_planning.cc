@@ -847,7 +847,7 @@ Status OnLanePlanning::Plan(    //本文件第525行被调用
     frame_->set_current_frame_planned_path(current_frame_planned_path);
 
     //ptr_debug->MergeFrom(best_ref_info->debug());
-    if (FLAGS_export_chart) {
+    if (FLAGS_export_chart) {   //export_chart = true
       ExportOnLaneChart(best_ref_info->debug(), ptr_debug);
     } else {
       ExportReferenceLineDebug(ptr_debug);
@@ -1055,7 +1055,7 @@ void OnLanePlanning::ExportFailedLaneChangeSTChart(
 }
 
 void OnLanePlanning::ExportOnLaneChart(
-    const planning_internal::Debug& debug_info,
+    const planning_internal::Debug& debug_info,   //Debug定义在/planning/proto/planning_internal.proto中
     planning_internal::Debug* debug_chart) {
   const auto& src_data = debug_info.planning_data();
   auto* dst_data = debug_chart->mutable_planning_data();

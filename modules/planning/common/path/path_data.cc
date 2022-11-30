@@ -54,7 +54,8 @@ bool PathData::SetDiscretizedPath(DiscretizedPath path) {
   return true;
 }
 
-bool PathData::SetFrenetPath(FrenetFramePath frenet_path) { //执行了由frenet坐标系转换到笛卡尔坐标系
+//在path_assessment_decider.cc/path_bounds_decider.cc/piecewise_jerk_path_optimizer.cc等中被调用
+bool PathData::SetFrenetPath(FrenetFramePath frenet_path) { //执行了由frenet坐标系转换到笛卡尔坐标系  FrenetFramePath是SL坐标系下的点
   if (reference_line_ == nullptr) {
     AERROR << "Should NOT set frenet path when reference line is nullptr. "
               "Please set reference line first.";
@@ -175,24 +176,25 @@ std::string PathData::DebugString() const {
       "]\n");
 }
 
-bool PathData::SLToXY(const FrenetFramePath &frenet_path,   //输入的frenet_path的s不是从0开始的，输出的discretized_path的s从0开始
-                      DiscretizedPath *const discretized_path) {
+//在本文件被调用
+bool PathData::SLToXY(const FrenetFramePath &frenet_path,   //输入的frenet_path的s不是从0开始的，输出的discretized_path的s从0开始   FrenetFramePath是SL坐标系下的点
+                      DiscretizedPath *const discretized_path) {  //DiscretizedPath是在大地坐标系下的点
   std::vector<common::PathPoint> path_points;
   for (const common::FrenetFramePoint &frenet_point : frenet_path) {
     const common::SLPoint sl_point =
         PointFactory::ToSLPoint(frenet_point.s(), frenet_point.l());
     common::math::Vec2d cartesian_point;
-    if (!reference_line_->SLToXY(sl_point, &cartesian_point)) {
+    if (!reference_line_->SLToXY(sl_point, &cartesian_point)) {   //将SL坐标系下的点转为大地坐标系下的点
       AERROR << "Fail to convert sl point to xy point";
       return false;
     }
     const ReferencePoint ref_point =
         reference_line_->GetReferencePoint(frenet_point.s());
-    const double theta = CartesianFrenetConverter::CalculateTheta(
+    const double theta = CartesianFrenetConverter::CalculateTheta(    //计算theta
         ref_point.heading(), ref_point.kappa(), frenet_point.l(),
         frenet_point.dl());
     ADEBUG << "frenet_point: " << frenet_point.ShortDebugString();
-    const double kappa = CartesianFrenetConverter::CalculateKappa(
+    const double kappa = CartesianFrenetConverter::CalculateKappa(    //计算kappa
         ref_point.kappa(), ref_point.dkappa(), frenet_point.l(),
         frenet_point.dl(), frenet_point.ddl());
 
