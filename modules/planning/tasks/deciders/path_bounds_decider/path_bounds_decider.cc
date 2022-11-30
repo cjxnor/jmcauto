@@ -1513,12 +1513,13 @@ bool PathBoundsDecider::GetBoundaryFromStaticObstacles(
       }
       //ADEBUG << "path boundaries else s = " << std::get<0>((*path_boundaries)[i]) << " : min = " << std::get<1>((*path_boundaries)[i]) << " max = " << std::get<2>((*path_boundaries)[i]);
     }
-    /*    //New add by cjx
-    std::get<1>((*path_boundaries)[1]) =
-        (std::get<1>((*path_boundaries)[0]) + std::get<1>((*path_boundaries)[2])) / 2.0;
-    std::get<2>((*path_boundaries)[1]) =
-        (std::get<2>((*path_boundaries)[0]) + std::get<2>((*path_boundaries)[2])) / 2.0;
-    */
+        //New add by cjx
+    if(3 == i){
+      std::get<1>((*path_boundaries)[2]) =
+          (std::get<1>((*path_boundaries)[1]) + std::get<1>((*path_boundaries)[3])) / 2.0;
+      std::get<2>((*path_boundaries)[2]) =
+          (std::get<2>((*path_boundaries)[1]) + std::get<2>((*path_boundaries)[3])) / 2.0;
+    }
     // Early exit if path is blocked.
     if (path_blocked_idx != -1) {
       break;
