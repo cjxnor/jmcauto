@@ -154,7 +154,7 @@ Status PathAssessmentDecider::Process(  //前一个是PIECEWISE_JERK_PATH_OPTIMI
   }
   *(reference_line_info->mutable_path_data()) = valid_path_data.front();  //修改referencelineinfo中的path_data，path_data在这里被赋值，在st_bounds_decider.cc/InitSTBoundsDecider()被用到
   reference_line_info->SetBlockingObstacle(
-      valid_path_data.front().blocking_obstacle_id());
+      valid_path_data.front().blocking_obstacle_id());  //PathData::blocking_obstacle_id()，在piecewise_jerk_path_optimizer.cc/164行被赋值
   const auto& end_time3 = std::chrono::system_clock::now();
   diff = end_time3 - end_time2;
   ADEBUG << "Time for optimal path selection: " << diff.count() * 1000
@@ -500,9 +500,9 @@ bool PathAssessmentDecider::IsCollidingWithStaticObstacles(   //检测碰撞
     }
     // Ignore too small obstacles.
     const auto& obstacle_sl = obstacle->PerceptionSLBoundary();
-    if ((obstacle_sl.end_s() - obstacle_sl.start_s()) *
+    if ((obstacle_sl.end_s() - obstacle_sl.start_s()) *   //计算障碍物的大小，太小的就忽略
             (obstacle_sl.end_l() - obstacle_sl.start_l()) <
-        kMinObstacleArea) {
+        kMinObstacleArea) {   //double kMinObstacleArea = 1e-4;
       continue;
     }
     // Convert into polygon and save it.
@@ -537,7 +537,7 @@ bool PathAssessmentDecider::IsCollidingWithStaticObstacles(   //检测碰撞
       auto curr_point = Vec2d(curr_point_sl.s(), curr_point_sl.l());
       // Check if it's in any polygon of other static obstacles.
       for (const auto& obstacle_polygon : obstacle_polygons) {
-        if (obstacle_polygon.IsPointIn(curr_point)) {
+        if (obstacle_polygon.IsPointIn(curr_point)) {    //curr_point是每一个车辆角点
           ADEBUG << "ADC is colliding with obstacle at path s = "
                  << path_point.s();
           return true;

@@ -53,7 +53,7 @@ using jmc_auto::prediction::PredictionObstacles;
 //DrivingAction Frame::pad_msg_driving_action_ = DrivingAction::NONE;
 
 FrameHistory::FrameHistory()
-    : IndexedQueue<uint32_t, Frame>(FLAGS_max_frame_history_num) {}
+    : IndexedQueue<uint32_t, Frame>(FLAGS_max_frame_history_num) {}   //max_frame_history_num, 1
 
 Frame::Frame(uint32_t sequence_num)
     : sequence_num_(sequence_num){}

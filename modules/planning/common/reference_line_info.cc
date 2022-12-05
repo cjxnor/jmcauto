@@ -933,7 +933,7 @@ int ReferenceLineInfo::GetPnCJunction(
   return 0;
 }
 
-void ReferenceLineInfo::SetBlockingObstacle(
+void ReferenceLineInfo::SetBlockingObstacle(  //在path_assessment_decider.cc/156行被赋值
     const std::string& blocking_obstacle_id) {
   blocking_obstacle_ = path_decision_.Find(blocking_obstacle_id);
 }

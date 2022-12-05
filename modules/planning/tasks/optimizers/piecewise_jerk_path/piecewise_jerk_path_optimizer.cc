@@ -40,7 +40,7 @@ PiecewiseJerkPathOptimizer::PiecewiseJerkPathOptimizer(const TaskConfig& config)
   ACHECK(config_.has_piecewise_jerk_path_config());
 }
 
-common::Status PiecewiseJerkPathOptimizer::Process(   //前一个是PATH_BOUNDS_DECIDER, 在path_optimizer.cc/Execute()中被调用，下一个是PATH_ASSESSMENT_DECIDER
+common::Status PiecewiseJerkPathOptimizer::Process(   //前一个是PATH_BOUNDS_DECIDER, 在path_optimizer.cc/Execute()中被调用，下一个是PATH_ASSESSMENT_DECIDER，在path_optimizer.cc/Execute()中被调用
     const SpeedData& speed_data, const ReferenceLine& reference_line, //这个task的输出保存在ReferenceLineInfo/SetCandidatePathData()中
     const common::TrajectoryPoint& init_point, const bool path_reusable,  //path_reusable:false
     PathData* const final_path_data) {  //查看path_optimizer.cc/Execute()发现，final_path_data也保存在ReferenceLineInfo/mutable_path_data()中
@@ -161,7 +161,7 @@ common::Status PiecewiseJerkPathOptimizer::Process(   //前一个是PATH_BOUNDS_
         path_data.SetDiscretizedPath(discretized_path);
       }
       path_data.set_path_label(path_boundary.label());  //label:fallback
-      path_data.set_blocking_obstacle_id(path_boundary.blocking_obstacle_id()); //set_blocking_obstacle_id在path_bound_decider.cc中被注释掉了
+      path_data.set_blocking_obstacle_id(path_boundary.blocking_obstacle_id()); //path_boundary.set_blocking_obstacle_id()在path_bound_decider.cc/246行中被调用，在path_assessment_decider.cc/157行被用到
       candidate_path_data.push_back(std::move(path_data));
     }
   }
@@ -217,7 +217,7 @@ bool PiecewiseJerkPathOptimizer::OptimizePath(
 
   // TODO(Hongyi): update end_state settings
   piecewise_jerk_problem.set_end_state_ref({1000.0, 0.0, 0.0}, end_state);  //应该是end_state三个量的权重
-  if (end_state[0] != 0) {
+  if (end_state[0] != 0) {    //代表靠边停车？
     std::vector<double> x_ref(lat_boundaries.size(), end_state[0]);
     const auto& pull_over_type = PlanningContext::Instance()
                                      ->planning_status()
@@ -237,7 +237,7 @@ bool PiecewiseJerkPathOptimizer::OptimizePath(
 
   auto start_time = std::chrono::system_clock::now();
 
-  piecewise_jerk_problem.set_x_bounds(lat_boundaries);
+  piecewise_jerk_problem.set_x_bounds(lat_boundaries);  //道路边界
   piecewise_jerk_problem.set_dx_bounds(-FLAGS_lateral_derivative_bound_default, //lateral_derivative_bound_default : 2.0
                                        FLAGS_lateral_derivative_bound_default); //
   piecewise_jerk_problem.set_ddx_bounds(ddl_bounds);

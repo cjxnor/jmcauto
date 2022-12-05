@@ -243,7 +243,7 @@ Status PathBoundsDecider::Process(    //上一个是path_lane_borrow_decider.cc�
     // RecordDebugInfo(regular_path_bound, "", reference_line_info);
 //    candidate_path_boundaries.back().set_label(
 //        absl::StrCat("regular/", path_label, "/", borrow_lane_type));     //对lane_borrow_info_list中的每一个元素，都计算出来一条RegularPathBound
-//    candidate_path_boundaries.back().set_blocking_obstacle_id(
+//    candidate_path_boundaries.back().set_blocking_obstacle_id(  //PathBoundary::set_blocking_obstacle_id()，在piecewise_jerk_path_optimizer.cc/164行被用到
 //        blocking_obstacle_id);
 //  }
 

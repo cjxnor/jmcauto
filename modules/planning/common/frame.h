@@ -316,7 +316,7 @@ class Frame {
  // static DrivingAction pad_msg_driving_action_;
 };
 
-class FrameHistory : public IndexedQueue<uint32_t, Frame> {
+class FrameHistory : public IndexedQueue<uint32_t, Frame> {   //FrameHistory的capacity在frame.cc中被设定
  private:
   DECLARE_SINGLETON_PTR(FrameHistory)
 };
