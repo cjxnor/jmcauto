@@ -226,6 +226,23 @@ bool PiecewiseJerkPathOptimizer::OptimizePath(
     piecewise_jerk_problem.set_x_ref(weight_x_ref, x_ref);
   }
 
+      //New add by cjx
+  if(reference_line_info_->near_obstacles()){
+    const double weight_x_ref = 200.0;
+    double bound_min_l = std::numeric_limits<double>::max();
+    double bound_max_l = std::numeric_limits<double>::min();
+    for(int i = 0; i < lat_boundaries.size(); ++i){
+      if(lat_boundaries[i].first < bound_min_l){
+        bound_min_l = lat_boundaries[i].first;
+      }
+      if(lat_boundaries[i].second > bound_max_l){
+        bound_max_l = lat_boundaries[i].second;
+      }
+    }
+    std::vector<double> x_ref(lat_boundaries.size(), (bound_max_l - bound_min_l) / 2.0);
+    piecewise_jerk_problem.set_x_ref(weight_x_ref, x_ref);
+  }
+
   piecewise_jerk_problem.set_weight_x(w[0]);
   piecewise_jerk_problem.set_weight_dx(w[1]);
   piecewise_jerk_problem.set_weight_ddx(w[2]);

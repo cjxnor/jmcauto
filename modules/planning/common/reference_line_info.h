@@ -242,6 +242,20 @@ class ReferenceLineInfo {
 
   bool path_reusable() const { return path_reusable_; }
 
+  //New add by cjx
+  void set_near_obstacles(const bool near_obstacles) {
+    near_obstacles_ = near_obstacles;
+  }
+
+  bool near_obstacles() const { return near_obstacles_; }
+  
+    //New add by cjx
+//  void set_obstacle_expand_count(const size_t obstacle_expand_count) {
+//    obstacle_expand_count_ = obstacle_expand_count;
+//  }
+
+//  size_t obstacle_expand_count() const { return obstacle_expand_count_; }
+
  private:
   void InitFirstOverlaps();
 
@@ -268,6 +282,8 @@ class ReferenceLineInfo {
 
   bool GetFirstOverlap(const std::vector<hdmap::PathOverlap>& path_overlaps,
                        hdmap::PathOverlap* path_overlap);
+
+  bool IsVehicleNearObstacles();
 
  private:
   static std::unordered_map<std::string, bool> junction_right_of_way_map_;
@@ -341,6 +357,10 @@ class ReferenceLineInfo {
   double cruise_speed_ = 0.0;
 
   bool path_reusable_ = false;
+
+  bool near_obstacles_ = false;   //New add by cjx
+
+//  size_t obstacle_expand_count_ = 0;
 
   DISALLOW_COPY_AND_ASSIGN(ReferenceLineInfo);
 };

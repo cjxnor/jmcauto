@@ -114,6 +114,8 @@ bool ReferenceLineInfo::Init(const std::vector<const Obstacle*>& obstacles) {
   // set lattice planning target speed limit;
   SetLatticeCruiseSpeed(FLAGS_default_cruise_speed);
 
+  near_obstacles_ = IsVehicleNearObstacles();
+
   vehicle_signal_.Clear();
 
   return true;
@@ -957,6 +959,24 @@ std::vector<common::SLPoint> ReferenceLineInfo::GetAllStopDecisionSLPoint()
   }
 
   return result;
+}
+
+bool ReferenceLineInfo::IsVehicleNearObstacles(){
+  for (const auto* obstacle : path_decision_.obstacles().Items()) {
+    const auto& object_lon_decision = obstacle->LongitudinalDecision();
+    const auto& object_lat_decision = obstacle->LateralDecision();
+    if (object_lon_decision.has_ignore() || object_lat_decision.has_ignore()) {
+      continue;
+    }
+
+    const auto& obs_boundary = obstacle->PerceptionSLBoundary();
+    double dis = obs_boundary.start_s() - adc_sl_boundary_.end_s();
+    if((dis < 8) && (dis > -10)){
+      ADEBUG << "vehicle near obstacles id : " << obstacle->Id() << " dis = " << dis;
+      return true;
+    }
+  }
+  return false;
 }
 
 }  // namespace planning
