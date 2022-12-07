@@ -1552,15 +1552,27 @@ std::vector<ObstacleEdge> PathBoundsDecider::SortObstaclesForSweepLine(
     // Decompose each obstacle's rectangle into two edges: one at
     // start_s; the other at end_s.
     const auto obstacle_sl = obstacle->PerceptionSLBoundary();
+
+    //New add by cjx
+    double l_expand = 0.0;
+    double mid_s = (obstacle_sl.start_s() + obstacle_sl.end_s()) / 2.0;
+    double mid_kappa = reference_line_info_->reference_line().GetNearestReferencePoint(mid_s).kappa();
+    if(mid_kappa > 0.05){
+      l_expand = std::min(10.0 * mid_kappa - 0.4, 1.2);
+    }else if(mid_kappa < -0.10){
+      l_expand = 0.2;
+    }
+    ADEBUG << "obs mid kappa = " << mid_kappa << " mid s = " << mid_s << " l_expand = " << l_expand;
+
     //ADEBUG << "test obs id : " << obstacle->Id() << " start_s: " << obstacle_sl.start_s() << " end_s: " << obstacle_sl.end_s() << " start_l: " << obstacle_sl.start_l() << " end_l: " << obstacle_sl.end_l() << " adc s: " << adc_frenet_s_;
     sorted_obstacles.emplace_back(
         1, obstacle_sl.start_s() - FLAGS_obstacle_lon_start_buffer,
         obstacle_sl.start_l() - FLAGS_obstacle_lat_buffer,
-        obstacle_sl.end_l() + FLAGS_obstacle_lat_buffer, obstacle->Id());
+        obstacle_sl.end_l() + FLAGS_obstacle_lat_buffer + l_expand, obstacle->Id());
     sorted_obstacles.emplace_back(
         0, obstacle_sl.end_s() + FLAGS_obstacle_lon_end_buffer,
         obstacle_sl.start_l() - FLAGS_obstacle_lat_buffer,
-        obstacle_sl.end_l() + FLAGS_obstacle_lat_buffer, obstacle->Id());
+        obstacle_sl.end_l() + FLAGS_obstacle_lat_buffer + l_expand, obstacle->Id());
   }
 
   // Sort.

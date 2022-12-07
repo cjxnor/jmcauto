@@ -196,11 +196,11 @@ class PerceptionObstaclePublisher(object):
         ob4.height = 1.6
         ob4.type = 5
         """
-        #complete block curve forward lane (up left)
+        #complete block curve forward lane (up left reverse)
         
         ob12 = obs.perception_obstacle.add()
         ob12.id = 112
-        ob12.position.x = 389028.4
+        ob12.position.x = 389028.0
         ob12.position.y = 3155588.6
         ob12.position.z = 0
         ob12.theta = 0.82
@@ -212,12 +212,30 @@ class PerceptionObstaclePublisher(object):
         ob12.height = 1.6
         ob12.type = 5
         
+        #complete block curve forward lane (up left)
+        """
+        ob12_1 = obs.perception_obstacle.add()
+        ob12_1.id = 1121
+        #ob12_1.position.x = 389025.4
+        #ob12_1.position.y = 3155591.6
+        ob12_1.position.x = 389024.8
+        ob12_1.position.y = 3155592.4
+        ob12_1.position.z = 0
+        ob12_1.theta = 0.82
+        ob12_1.velocity.x = 0
+        ob12_1.velocity.y = 0
+        ob12_1.velocity.z = 0
+        ob12_1.length = 4.5
+        ob12_1.width = 1.9
+        ob12_1.height = 1.6
+        ob12_1.type = 5
+        """
         #complete block curve forward lane (down left tilt)
         """
         ob13 = obs.perception_obstacle.add()
         ob13.id = 113
-        ob13.position.x = 389028.0
-        ob13.position.y = 3155570.6
+        ob13.position.x = 389028.9
+        ob13.position.y = 3155569.5
         ob13.position.z = 0
         ob13.theta = 0.82
         ob13.velocity.x = 0
@@ -228,6 +246,23 @@ class PerceptionObstaclePublisher(object):
         ob13.height = 1.6
         ob13.type = 5
         """
+        #complete block curve lane (right middle)
+        
+        ob14 = obs.perception_obstacle.add()
+        ob14.id = 114
+        ob14.position.x = 389106.6
+        ob14.position.y = 3155576.5
+        ob14.position.z = 0
+        ob14.theta = 0.70
+        ob14.velocity.x = 0
+        ob14.velocity.y = 0
+        ob14.velocity.z = 0
+        ob14.length = 4.5
+        ob14.width = 1.9
+        ob14.height = 1.6
+        ob14.type = 5
+        
+
         rospy.loginfo("%s"%obs)
         self.obs_pub.publish(obs)
 
