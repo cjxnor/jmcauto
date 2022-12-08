@@ -65,6 +65,11 @@ OSQPData* PiecewiseJerkProblem::FormulateProblem() {
   //用于构造约束条件即A矩阵，该函数在该类中实现，因此对于Path和Speed优化来说，约束是一样的
   CalculateAffineConstraint(&A_data, &A_indices, &A_indptr, &lower_bounds,  //affine仿射
                             &upper_bounds);   //无障碍物和有障碍物的路径规划Kernel矩阵应该是一样的，区别在于AffineConstraint
+  
+  /*
+  for(int i = 0; i < lower_bounds.size(); ++i){
+    ADEBUG << "i = " << i << "lower bounds = " << lower_bounds[i] << " upper bounds = " << upper_bounds[i];
+  }*/
 
   // calculate offset
   std::vector<c_float> q;

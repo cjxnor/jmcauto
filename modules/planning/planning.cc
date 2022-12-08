@@ -241,7 +241,11 @@ void Planning::OnTimer(const ros::TimerEvent&) {
 //    if(prediction_obstacles_.prediction_obstacle().size() > 0){
 //      ADEBUG << "PREDICTION OBSTACLES";
 //    }
-//    ADEBUG << "Prediction obstacles nums: " << local_view_.prediction_obstacles->prediction_obstacle().size();
+    ADEBUG << "ObstaclePlan nums Prediction obstacles nums: " << local_view_.prediction_obstacles->prediction_obstacle().size();
+    for(auto const obs : local_view_.prediction_obstacles->prediction_obstacle()){
+      auto p_obs = obs.perception_obstacle();
+      ADEBUG << "predObs id:" << p_obs.id() << " x:" << std::setprecision(10) << p_obs.position().x() << " y:" << p_obs.position().y() << " theta:" << p_obs.theta() << " l:" << p_obs.length() << " w:" << p_obs.width() << " traj size:" << obs.trajectory().size() << " is static:" << obs.is_static();
+    }
   }
 
   auto tte_radar_adapter = AdapterManager::GetTteContiRadar();

@@ -58,6 +58,16 @@ export default class RouteEditingManager {
         RENDERER.removeAllRoutingPoints();
     }
 
+    sendVPARequest(inNavigationMode) {
+        if (!inNavigationMode) {
+            const success = RENDERER.sendVPARequest();
+            if (success) {
+                this.disableRouteEditing();
+            }
+            return success;
+        }
+    }
+
     sendRoutingRequest(inNavigationMode) {
         if (!inNavigationMode) {
             const success = RENDERER.sendRoutingRequest();

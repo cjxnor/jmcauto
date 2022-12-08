@@ -116,6 +116,8 @@ bool ReferenceLineInfo::Init(const std::vector<const Obstacle*>& obstacles) { //
   // set lattice planning target speed limit;
   SetLatticeCruiseSpeed(FLAGS_default_cruise_speed);
 
+//  near_obstacles_ = IsVehicleNearObstacles();
+
   vehicle_signal_.Clear();
 
   return true;
@@ -369,6 +371,7 @@ Obstacle* ReferenceLineInfo::AddObstacle(const Obstacle* obstacle) {  //在438�
     AERROR << "The provided obstacle is empty";
     return nullptr;
   }
+  ADEBUG << "ObstaclePlan add id : " << obstacle->Id() << " isstatic : " << obstacle->IsStatic() << " isvirtual : " << obstacle->IsVirtual();
   auto* mutable_obstacle = path_decision_.AddObstacle(*obstacle);   //PathDecision path_decision_; PathDecision定义在/planning/common/path_decision.h中
   if (!mutable_obstacle) {
     AERROR << "failed to add obstacle " << obstacle->Id();
@@ -458,7 +461,8 @@ bool ReferenceLineInfo::IsIrrelevantObstacle(const Obstacle& obstacle) {
   }
   if (is_on_reference_line_ && !IsChangeLanePath() &&
       //obstacle_boundary.end_s()可以加一个buff（1.5米比较合适），这样可以让车辆再向前走一点再忽略障碍物，避免车辆绕障时与障碍物前部碰撞
-      obstacle_boundary.end_s() < adc_sl_boundary_.end_s() &&   //意思是一旦车辆超过了障碍物，该障碍物就有可能被设为无关的障碍物，进而被设置ignore标签，除了这里会对超过了的障碍物设置ignore标签，在/planning/traffic_rules/backside_vehicle.cc/MakeLaneKeepingObstacleDecision()/38行也会进行类似操作
+      //意思是一旦车辆超过了障碍物，该障碍物就有可能被设为无关的障碍物，进而被设置ignore标签，除了这里会对超过了的障碍物设置ignore标签，在/planning/traffic_rules/backside_vehicle.cc/MakeLaneKeepingObstacleDecision()/38行也会进行类似操作
+      (obstacle_boundary.end_s() + FLAGS_pass_static_obstacle_distance_buff  < adc_sl_boundary_.end_s()) &&
       (reference_line_.IsOnLane(obstacle_boundary) ||
        obstacle_boundary.end_s() < 0.0)) {  // if obstacle is far backward  障碍物在车辆后方？
     return true;
@@ -965,6 +969,24 @@ std::vector<common::SLPoint> ReferenceLineInfo::GetAllStopDecisionSLPoint()
 
   return result;
 }
+/*
+bool ReferenceLineInfo::IsVehicleNearObstacles(){
+  for (const auto* obstacle : path_decision_.obstacles().Items()) {
+    const auto& object_lon_decision = obstacle->LongitudinalDecision();
+    const auto& object_lat_decision = obstacle->LateralDecision();
+    if (object_lon_decision.has_ignore() || object_lat_decision.has_ignore()) {
+      continue;
+    }
+
+    const auto& obs_boundary = obstacle->PerceptionSLBoundary();
+    double dis = obs_boundary.start_s() - adc_sl_boundary_.end_s();
+    if((dis < 8) && (dis > -10)){
+      ADEBUG << "vehicle near obstacles id : " << obstacle->Id() << " dis = " << dis;
+      return true;
+    }
+  }
+  return false;
+}*/
 
 }  // namespace planning
 }  // namespace jmc_auto

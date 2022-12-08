@@ -158,6 +158,52 @@ void SimulationWorldUpdater::RegisterMessageHandlers() {
               MonitorMessageItem::ERROR, "Failed to send a routing request.");
         }
       });
+//记忆泊车指令通过topic发送出去
+    websocket_->RegisterMessageHandler(
+        "SendVPARequest",
+        [this](const Json &json, WebSocketHandler::Connection *conn) {
+            auto start = json["start"];
+            //auto end = json["end"];
+            planning::PadMessage pad;
+            std::string parking_id = "Target_parking_space";
+            std::vector<jmc_auto::common::PointENU> points;
+
+            Json response;
+            response["type"] = "ParkingPointCheck";
+            response["start"] = start;
+
+            if(map_service_ -> getParkingspaceBy_id(parking_id, points)){
+		Json end;
+                end["x"] = (points[0].x() +  points[3].x()) / 2;
+                end["y"] = (points[0].y() +  points[3].y()) / 2;
+                response["end"] = end;
+                response["status"] = 1;
+                websocket_->SendData(conn, response.dump());
+
+                pad.set_appmode(AppMode::PARKING);
+                pad.mutable_parking_space_info() -> set_id(parking_id);
+                pad.mutable_parking_space_info() -> mutable_point_left_up() -> set_x(points[0].x());
+                pad.mutable_parking_space_info() -> mutable_point_left_up() -> set_y(points[0].y());
+                pad.mutable_parking_space_info() -> mutable_point_left_down() -> set_x(points[1].x());
+                pad.mutable_parking_space_info() -> mutable_point_left_down() -> set_y(points[1].y());
+                pad.mutable_parking_space_info() -> mutable_point_right_down() -> set_x(points[2].x());
+                pad.mutable_parking_space_info() -> mutable_point_right_down() -> set_y(points[2].y());
+                pad.mutable_parking_space_info() -> mutable_point_right_up() -> set_x(points[3].x());
+                pad.mutable_parking_space_info() -> mutable_point_right_up() -> set_y(points[3].y());
+
+                pad.mutable_point() -> mutable_start() -> set_x(start["x"]);
+                pad.mutable_point() -> mutable_start() -> set_y(start["y"]);
+                pad.mutable_point() -> mutable_end() -> set_x(points[3].x());
+                pad.mutable_point() -> mutable_end() -> set_y(points[3].y());
+                AINFO << "send Planning Pad Msg:" << pad.DebugString();
+                AdapterManager::FillPlanningPadHeader("HMI", &pad);
+                AdapterManager::PublishPlanningPad(pad);
+            }
+            else{
+                AERROR << "the parking_id \"" << parking_id << "\"dose not exist!";
+            }
+            return;
+    });
 
 //对召唤指令通过topic发送出去
   websocket_->RegisterMessageHandler(

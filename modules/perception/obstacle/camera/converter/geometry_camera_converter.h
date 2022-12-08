@@ -111,7 +111,7 @@ class GeometryCameraConverter : public BaseCameraConverter {
 
   //20210401 Find lowest line of object on image and caculate distance in real-world axis
   const float camera_angle = 0.0;  //need camera extrinsic calibration
-  const float camera_height = 1.35;  //need camera extrinsic calibration
+  const float camera_height = 1.46;  //need camera extrinsic calibration
   const float focal_length = 2.8;  //need camera intrinsic calibration
   float focal_length_x;  //from camera intrinsic calibration
   float focal_length_y;  //from camera intrinsic calibration

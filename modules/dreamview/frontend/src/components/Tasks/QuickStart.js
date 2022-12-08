@@ -36,27 +36,36 @@ export default class QuickStarter extends React.Component {
 //        const { meters } = this.props;
         // this.utterance = window.speechSynthesis ? new SpeechSynthesisUtterance() : null;
 
-        this.rtKRecord = {
+        this.VPARecord = {
             "Start": () => {
-                WS.executeToolCommand("rtk_record_replay", "start_recorder");
-//                this.speechSynthesis('Start RTK recorder');
+                WS.executeToolCommand("vpa_record", "start_recorder");
             },
             "Stop": () => {
-                WS.executeToolCommand("rtk_record_replay", "stop_recorder");
-//                this.speechSynthesis('Stop RTK recorder');
+                WS.executeToolCommand("vpa_record", "stop_recorder");
             },
         };
 
-        this.rtkReplay = {
-            "Start": () => {
-                WS.executeToolCommand("rtk_record_replay", "start_player");
-//                this.speechSynthesis('Start RTK replay');
-            },
-            "Stop": () => {
-                WS.executeToolCommand("rtk_record_replay", "stop_player");
-//                this.speechSynthesis('Stop RTK replay');
-            },
-        };
+        //this.rtKRecord = {
+        //    "Start": () => {
+        //        WS.executeToolCommand("rtk_record_replay", "start_recorder");
+//      //          this.speechSynthesis('Start RTK recorder');
+        //    },
+        //    "Stop": () => {
+        //        WS.executeToolCommand("rtk_record_replay", "stop_recorder");
+//      //          this.speechSynthesis('Stop RTK recorder');
+        //    },
+        //};
+
+        //this.rtkReplay = {
+        //    "Start": () => {
+        //        WS.executeToolCommand("rtk_record_replay", "start_player");
+//      //          this.speechSynthesis('Start RTK replay');
+        //    },
+        //    "Stop": () => {
+        //        WS.executeToolCommand("rtk_record_replay", "stop_player");
+//      //          this.speechSynthesis('Stop RTK replay');
+        //    },
+        //};
 
         this.setup = {
             "Setup": () => {
@@ -131,16 +140,21 @@ export default class QuickStarter extends React.Component {
                     commands={this.pause} />
                     <CommandGroup disabled={!hmi.enablePause || tasksPanelLocked}
                     commands={this.continue_} />
-                    {hmi.showRTKCommands &&
+                    {hmi.showVPACommands &&
                         <CommandGroup name="Record"
                                       disabled={tasksPanelLocked}
-                                      commands={this.rtKRecord} />}
-                    {hmi.showRTKCommands &&
-                        <CommandGroup name="Replay"
-                                      disabled={tasksPanelLocked}
-                                      commands={this.rtkReplay} />}
+                                      commands={this.VPARecord} />}
                 </div>
             </div>
         );
     }
 }
+
+                    //{hmi.showRTKCommands &&
+                    //    <CommandGroup name="Record"
+                    //                  disabled={tasksPanelLocked}
+                    //                  commands={this.rtKRecord} />}
+                    //{hmi.showRTKCommands &&
+                    //    <CommandGroup name="Replay"
+                    //                  disabled={tasksPanelLocked}
+                    //                  commands={this.rtkReplay} />}

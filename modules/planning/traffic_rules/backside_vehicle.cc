@@ -35,7 +35,9 @@ void BacksideVehicle::MakeLaneKeepingObstacleDecision(
   const double adc_length_s =
       adc_sl_boundary.end_s() - adc_sl_boundary.start_s();
   for (const auto* obstacle : path_decision->obstacles().Items()) {
-    if (obstacle->PerceptionSLBoundary().end_s() >= adc_sl_boundary.end_s() ||  //表示车辆一旦超过障碍物，在67行就有可能会对该障碍物设置ignore标签，除了在这里设置，在reference_line_info.cc/IsIrrelevantObstacle()/460行也会进行类似操作
+    //ADEBUG << "obs start s = " << obstacle->PerceptionSLBoundary().start_s() << " end s = " << obstacle->PerceptionSLBoundary().end_s() 
+      //<< " adc start s = " << adc_sl_boundary.start_s() << " adc end s = " << adc_sl_boundary.end_s();
+    if ((obstacle->PerceptionSLBoundary().end_s() + FLAGS_pass_static_obstacle_distance_buff >= adc_sl_boundary.end_s()) ||  //表示车辆一旦超过障碍物，在67行就有可能会对该障碍物设置ignore标签，除了在这里设置，在reference_line_info.cc/IsIrrelevantObstacle()/460行也会进行类似操作
         obstacle->IsCautionLevelObstacle()) {
       // don't ignore such vehicles.
       continue;

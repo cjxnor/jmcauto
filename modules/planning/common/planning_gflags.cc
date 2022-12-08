@@ -570,3 +570,6 @@ DEFINE_bool(enable_csv_debug, false, "print csv debug file.");
 
 DEFINE_double(vertical_type_change_end_node_distance, 1.5,
               "vertical slot type change the end node y axis.");
+
+DEFINE_double(pass_static_obstacle_distance_buff, 1.5, 
+              "describe how far ego returns to self lane while passing static obstacles.");

@@ -201,51 +201,65 @@ Status PathBoundsDecider::Process(    //上一个是path_lane_borrow_decider.cc�
 
   // Try every possible lane-borrow option:
   // PathBound regular_self_path_bound;
-  // bool exist_self_path_bound = false;
-//  for (const auto& lane_borrow_info : lane_borrow_info_list) {
-//    PathBound regular_path_bound;
-//    std::string blocking_obstacle_id = "";
-//    std::string borrow_lane_type = "";
-//    Status ret = GenerateRegularPathBound(
-//        *reference_line_info, lane_borrow_info, &regular_path_bound,
-//        &blocking_obstacle_id, &borrow_lane_type);
-//    if (!ret.ok()) {
-//      continue;
-//    }
-//    if (regular_path_bound.empty()) {
-//      continue;
-//    }
-//    CHECK_LE(adc_frenet_l_, std::get<2>(regular_path_bound[0]));
-//    CHECK_GE(adc_frenet_l_, std::get<1>(regular_path_bound[0]));  //GetBoundaryFromStaticObstacles()/1403行i改成0后，这里会报错
-//    // Update the path boundary into the reference_line_info.
-//    std::vector<std::pair<double, double>> regular_path_bound_pair;
-//    for (size_t i = 0; i < regular_path_bound.size(); ++i) {
-//      regular_path_bound_pair.emplace_back(std::get<1>(regular_path_bound[i]),
-//                                           std::get<2>(regular_path_bound[i]));
-//    }
-//    candidate_path_boundaries.emplace_back(std::get<0>(regular_path_bound[0]),
-//                                           kPathBoundsDeciderResolution,
-//                                           regular_path_bound_pair);
-//    std::string path_label = "";
-//    switch (lane_borrow_info) {
-//      case LaneBorrowInfo::LEFT_BORROW:
-//        path_label = "left";
-//        break;
-//      case LaneBorrowInfo::RIGHT_BORROW:
-//        path_label = "right";
-//        break;
-//      default:
-//        path_label = "self";    //既不左借道，也不右借道，就是self
-//        // exist_self_path_bound = true;
-//        // regular_self_path_bound = regular_path_bound;
-//        break;
-//    }
-    // RecordDebugInfo(regular_path_bound, "", reference_line_info);
-//    candidate_path_boundaries.back().set_label(
-//        absl::StrCat("regular/", path_label, "/", borrow_lane_type));     //对lane_borrow_info_list中的每一个元素，都计算出来一条RegularPathBound
-//    candidate_path_boundaries.back().set_blocking_obstacle_id(  //PathBoundary::set_blocking_obstacle_id()，在piecewise_jerk_path_optimizer.cc/164行被用到
-//        blocking_obstacle_id);
-//  }
+  bool exist_self_path_bound = false;
+  for (const auto& lane_borrow_info : lane_borrow_info_list) {
+    PathBound regular_path_bound;
+    std::string blocking_obstacle_id = "";
+    std::string borrow_lane_type = "";
+    Status ret = GenerateRegularPathBound(
+        *reference_line_info, lane_borrow_info, &regular_path_bound,
+        &blocking_obstacle_id, &borrow_lane_type);
+    if (!ret.ok()) {
+      continue;
+    }
+    if (regular_path_bound.empty()) {
+      continue;
+    }
+    CHECK_LE(adc_frenet_l_, std::get<2>(regular_path_bound[0]));
+    CHECK_GE(adc_frenet_l_, std::get<1>(regular_path_bound[0]));  //GetBoundaryFromStaticObstacles()/1403行i改成0后，这里会报错
+    // Update the path boundary into the reference_line_info.
+    std::vector<std::pair<double, double>> regular_path_bound_pair;
+//    double l_min_last = std::get<1>(regular_path_bound[0]);
+//    double l_max_last = std::get<2>(regular_path_bound[0]);
+    for (size_t i = 0; i < regular_path_bound.size(); ++i) {
+      /*//New add by cjx
+      auto l_min = std::get<1>(regular_path_bound[i]);
+      auto l_max = std::get<2>(regular_path_bound[i]);
+      if(i != 0){
+        l_min = 0.7 * l_min + 0.3 * l_min_last;
+        l_max = 0.7 * l_max + 0.3 * l_max_last;
+
+        l_min_last = l_min;
+        l_max_last = l_max;
+      }
+    ADEBUG << "test lmin : " << std::setprecision(6) << l_min << " " << std::get<1>(regular_path_bound[i]) << " lmax : " << l_max << " " << std::get<2>(regular_path_bound[i]);
+    */
+      regular_path_bound_pair.emplace_back(std::get<1>(regular_path_bound[i]),
+                                           std::get<2>(regular_path_bound[i]));
+    }
+    candidate_path_boundaries.emplace_back(std::get<0>(regular_path_bound[0]),
+                                           kPathBoundsDeciderResolution,
+                                           regular_path_bound_pair);
+    std::string path_label = "";
+    switch (lane_borrow_info) {
+      case LaneBorrowInfo::LEFT_BORROW:
+        path_label = "left";
+        break;
+      case LaneBorrowInfo::RIGHT_BORROW:
+        path_label = "right";
+        break;
+      default:
+        path_label = "self";    //既不左借道，也不右借道，就是self
+        // exist_self_path_bound = true;
+        // regular_self_path_bound = regular_path_bound;
+        break;
+    }
+    //RecordDebugInfo(regular_path_bound, "", reference_line_info);
+    candidate_path_boundaries.back().set_label(
+        absl::StrCat("regular/", path_label, "/", borrow_lane_type));     //对lane_borrow_info_list中的每一个元素，都计算出来一条RegularPathBound
+    candidate_path_boundaries.back().set_blocking_obstacle_id(  //PathBoundary::set_blocking_obstacle_id()，在piecewise_jerk_path_optimizer.cc/164行被用到
+        blocking_obstacle_id);
+  }
 
   // Remove redundant boundaries.
   // RemoveRedundantPathBoundaries(&candidate_path_boundaries);
@@ -278,7 +292,7 @@ void PathBoundsDecider::InitPathBoundsDecider(
     planning_start_point =
         InferFrontAxeCenterFromRearAxeCenter(planning_start_point);
   }
-  ADEBUG << "Plan at the starting point: x = "
+  ADEBUG << "Plan at the starting point: x = " << std::setprecision(9) 
          << planning_start_point.path_point().x()
          << ", y = " << planning_start_point.path_point().y()
          << ", and angle = " << planning_start_point.path_point().theta();
@@ -357,6 +371,16 @@ Status PathBoundsDecider::GenerateRegularPathBound(   //该函数的调用被注
     AERROR << msg;
     return Status(ErrorCode::PLANNING_ERROR, msg);
   }
+
+  ADEBUG << "ObstaclePlan boundary with obstacles...";
+  for(auto const pb : *path_bound){
+    //double road_left_width = 0.0;
+    //double road_right_width = 0.0;
+    //reference_line_info.reference_line().GetRoadWidth(std::get<0>(pb), &road_left_width, &road_right_width);
+    //ADEBUG << "s = " << std::get<0>(pb) << " l_min = " << std::get<1>(pb) << " l_max = " << std::get<2>(pb) << " road_left = " << road_left_width << " road_right = " << road_right_width;
+    ADEBUG << "s = " << std::get<0>(pb) << " l_min = " << std::get<1>(pb) << " l_max = " << std::get<2>(pb);
+  }
+
   // Append some extra path bound points to avoid zero-length path data.
   int counter = 0;
   while (!blocking_obstacle_id->empty() &&
@@ -1128,25 +1152,10 @@ bool PathBoundsDecider::GetBoundaryFromLanesAndADC(
   bool borrowing_reverse_lane = false;
   for (size_t i = 0; i < path_bound->size(); ++i) {
     double curr_s = std::get<0>((*path_bound)[i]);    //curr_s是reference line的s，std::tuple<double, double, double>: (s, l_min, l_max)
-    // 1. Get the current lane width at current point.
-    double curr_lane_left_width = 0.0;
-    double curr_lane_right_width = 0.0;
-    if (!reference_line.GetLaneWidth(curr_s, &curr_lane_left_width, //得到的应该是参考线左右两侧道路宽度，考虑了参考线相对于道路中心线的偏移
-                                     &curr_lane_right_width)) {
-      AWARN << "Failed to get lane width at s = " << curr_s;
-      curr_lane_left_width = past_lane_left_width;
-      curr_lane_right_width = past_lane_right_width;
-    } else {
-      double offset_to_lane_center = 0.0;
-      reference_line.GetOffsetToMap(curr_s, &offset_to_lane_center);  //经测试，reference line在Lane右侧是负，在左是正
-      curr_lane_left_width += offset_to_lane_center;    //得到的是道路Lane的左侧宽度，不考虑参考线的偏移
-      curr_lane_right_width -= offset_to_lane_center;   //得到的是道路Lane的右侧宽度，不考虑参考线的偏移
-      past_lane_left_width = curr_lane_left_width;
-      past_lane_right_width = curr_lane_right_width;
-    }
 
     // 2. Get the neighbor lane widths at the current point.
     double curr_neighbor_lane_width = 0.0;
+    double no_left_neighbor_lane = false;
     if (CheckLaneBoundaryType(reference_line_info, curr_s, lane_borrow_info)) { //lane_borrow_info : LEFT_BORROW
       hdmap::Id neighbor_lane_id;
       if (lane_borrow_info == LaneBorrowInfo::LEFT_BORROW) {
@@ -1161,6 +1170,7 @@ bool PathBoundsDecider::GetBoundaryFromLanesAndADC(
           borrowing_reverse_lane = true;
           ADEBUG << "Borrow left reverse neighbor lane.";
         } else {
+          no_left_neighbor_lane = true;
           ADEBUG << "There is no left neighbor lane.";
         }
       } else if (lane_borrow_info == LaneBorrowInfo::RIGHT_BORROW) {
@@ -1178,6 +1188,30 @@ bool PathBoundsDecider::GetBoundaryFromLanesAndADC(
           ADEBUG << "There is no right neighbor lane.";
         }
       }
+    }
+
+    // 1. Get the current lane width at current point.
+    double curr_lane_left_width = 0.0;
+    double curr_lane_right_width = 0.0;
+    double get_width_status = false;
+    if(no_left_neighbor_lane){
+      get_width_status = reference_line.GetRoadWidth(curr_s, &curr_lane_left_width, &curr_lane_right_width);
+    }else{
+      get_width_status = reference_line.GetLaneWidth(curr_s, &curr_lane_left_width, &curr_lane_right_width); //得到的应该是参考线左右两侧道路宽度，考虑了参考线相对于道路中心线的偏移
+    }
+
+    if (!get_width_status) {
+      AWARN << "Failed to get lane width at s = " << curr_s;
+      curr_lane_left_width = past_lane_left_width;
+      curr_lane_right_width = past_lane_right_width;
+    } else {
+      double offset_to_lane_center = 0.0;
+      reference_line.GetOffsetToMap(curr_s, &offset_to_lane_center);  //经测试，reference line在Lane右侧是负，在左是正
+      //ADEBUG << "offset = " << offset_to_lane_center << " left width = " << curr_lane_left_width;
+      curr_lane_left_width += offset_to_lane_center;    //得到的是道路Lane的左侧宽度，不考虑参考线的偏移
+      curr_lane_right_width -= offset_to_lane_center;   //得到的是道路Lane的右侧宽度，不考虑参考线的偏移
+      past_lane_left_width = curr_lane_left_width;
+      past_lane_right_width = curr_lane_right_width;
     }
 
     // 3. Calculate the proper boundary based on lane-width, ADC's position,
@@ -1217,8 +1251,8 @@ bool PathBoundsDecider::GetBoundaryFromLanesAndADC(
            << ", left_lane_bound = " << curr_lane_left_width  //道路lane左侧宽度
            << ", right_lane_bound = " << curr_lane_right_width  //道路lane右侧宽度
            << ", offset = " << offset_to_map
-           << "curr_left_bound" << curr_left_bound  //考虑了临近Lane和offset to map后的宽度
-           << "curr_right_bound" << curr_right_bound; //考虑了临近Lane和offset to map后的宽度
+           << " curr_left_bound = " << curr_left_bound  //考虑了临近Lane和offset to map后的宽度
+           << " curr_right_bound = " << curr_right_bound; //考虑了临近Lane和offset to map后的宽度
    //NEW ADD
    //curr_left_bound = 2*curr_left_bound;
 
@@ -1383,8 +1417,9 @@ bool PathBoundsDecider::GetBoundaryFromStaticObstacles(
     std::string* const blocking_obstacle_id) {
   // Preprocessing.
   auto indexed_obstacles = path_decision.obstacles();
+  ADEBUG << "ObstaclePlan detail : obs num : " << indexed_obstacles.Items().size();
   auto sorted_obstacles = SortObstaclesForSweepLine(indexed_obstacles);   //返回std::vector<ObstacleEdge>类型，按照障碍物的由近到远排序
-  ADEBUG << "There are " << sorted_obstacles.size() << " obstacles.";   //sorted_obstacles.size()并不表示障碍物的数量
+  ADEBUG << "There are " << sorted_obstacles.size() << " obstacles edges.";   //sorted_obstacles.size()并不表示障碍物的数量
   double center_line = adc_frenet_l_;
   size_t obs_idx = 0;
   int path_blocked_idx = -1;
@@ -1400,8 +1435,9 @@ bool PathBoundsDecider::GetBoundaryFromStaticObstacles(
   std::unordered_map<std::string, bool> obs_id_to_sidepass_decision;
 
   // Step through every path point.
-  for (size_t i = 1; i < path_boundaries->size(); ++i) {  //传进来的path_boundaries是考虑了道路边界和车辆位置的path_boundary，将i改成0后，本文件第219行会报错
+  for (size_t i = 2; i < path_boundaries->size(); ++i) {  //传进来的path_boundaries是考虑了道路边界和车辆位置的path_boundary，将i改成0后，本文件第219行会报错
     double curr_s = std::get<0>((*path_boundaries)[i]);
+    //ADEBUG << "i = " << i << " curr_s = " << curr_s << " obs_idx = " << obs_idx;
     // Check and see if there is any obstacle change:
     if (obs_idx < sorted_obstacles.size() &&    //在运行if内的代码之前，会先运行else中的代码
         std::get<1>(sorted_obstacles[obs_idx]) < curr_s) {  //get<1>返回s，get<1>... < curr_s表示遍历的s点已经经过了障碍物，else则表示障碍物还在s的前方
@@ -1431,6 +1467,7 @@ bool PathBoundsDecider::GetBoundaryFromStaticObstacles(
             obs_id_to_direction[curr_obstacle_id] = false;    //从障碍物的右侧通过
             left_bounds.insert(curr_obstacle_l_min);    //将障碍物的右边界，作为车辆可通行区域的左边界
           }
+          //ADEBUG << "test obs direction obs id : " << curr_obstacle_id << " dir : " << (obs_id_to_direction[curr_obstacle_id] ? "left" : "right");
           if (!UpdatePathBoundaryAndCenterLineWithBuffer(
               i, *left_bounds.begin(), *right_bounds.begin(),
               path_boundaries, &center_line)) {
@@ -1470,6 +1507,7 @@ bool PathBoundsDecider::GetBoundaryFromStaticObstacles(
 
         ++obs_idx;
       }
+      //ADEBUG << "path boundaries if s = " << std::get<0>((*path_boundaries)[i]) << " : min = " << std::get<1>((*path_boundaries)[i]) << " max = " << std::get<2>((*path_boundaries)[i]);
     } else {  //else要先于if运行，
       // If no obstacle change, update the bounds and center_line.
       std::get<1>((*path_boundaries)[i]) =    //get<1>是path_boundaries的lmin
@@ -1490,8 +1528,15 @@ bool PathBoundsDecider::GetBoundaryFromStaticObstacles(
                        std::get<2>((*path_boundaries)[i])) /
                       2.0;
       }
+      //ADEBUG << "path boundaries else s = " << std::get<0>((*path_boundaries)[i]) << " : min = " << std::get<1>((*path_boundaries)[i]) << " max = " << std::get<2>((*path_boundaries)[i]);
     }
-
+        //New add by cjx
+    if(3 == i){
+      std::get<1>((*path_boundaries)[2]) =
+          (std::get<1>((*path_boundaries)[1]) + std::get<1>((*path_boundaries)[3])) / 2.0;
+      std::get<2>((*path_boundaries)[2]) =
+          (std::get<2>((*path_boundaries)[1]) + std::get<2>((*path_boundaries)[3])) / 2.0;
+    }
     // Early exit if path is blocked.
     if (path_blocked_idx != -1) {
       break;
@@ -1510,25 +1555,41 @@ std::vector<ObstacleEdge> PathBoundsDecider::SortObstaclesForSweepLine(
 
   // Go through every obstacle and preprocess it.
   for (const auto* obstacle : indexed_obstacles.Items()) {
+    ADEBUG << "obs id : " << obstacle->Id() << " isvirtual: " << obstacle->IsVirtual() << " hasLon: " << obstacle->HasLongitudinalDecision() 
+    << " hasLat: " << obstacle->HasLateralDecision() << " isIgnore: " << obstacle->IsIgnore() << " isstatic: " << obstacle->IsStatic() << " speed: " << obstacle->speed();
     // Only focus on those within-scope obstacles.
     if (!IsWithinPathDeciderScopeObstacle(*obstacle)) {   //只考虑静态障碍物，即不考虑虚拟障碍物、速度大于一定值的动态障碍物，或者带有ignore标签的障碍物，因此在服务器上用python模拟感知产生的障碍物时，必须在/prediciton/predictior/predictor_manager.cc/207行，加一句prediction_obstacle.set_is_static(true)
       continue;
     }
     // Only focus on obstacles that are ahead of ADC.静态障碍物避障的服务器仿真表明，在运行到这里之前，障碍物已经被打上了ignore标签，看日志是在/traffic_rules/backside_vehicle.cc/67,69行中被设置的
     if (obstacle->PerceptionSLBoundary().end_s() < adc_frenet_s_) {   //不考虑在车辆后方的障碍物，adc_frenet_s_应该是车辆后轴中心的s
+      //ADEBUG << "obstacle behind vehicle : end s = " << obstacle->PerceptionSLBoundary().end_s() << " adc frenet s = " << adc_frenet_s_;
       continue;
     }
     // Decompose each obstacle's rectangle into two edges: one at
     // start_s; the other at end_s.
     const auto obstacle_sl = obstacle->PerceptionSLBoundary();  //返回SLBoundary类型，定义在
+
+    //New add by cjx
+    double l_expand = 0.0;
+    double mid_s = (obstacle_sl.start_s() + obstacle_sl.end_s()) / 2.0;
+    double mid_kappa = reference_line_info_->reference_line().GetNearestReferencePoint(mid_s).kappa();
+    if(mid_kappa > 0.05){
+      l_expand = std::min(10.0 * mid_kappa - 0.4, 1.2);
+    }else if(mid_kappa < -0.10){
+      l_expand = 0.2;
+    }
+    ADEBUG << "obs mid kappa = " << mid_kappa << " mid s = " << mid_s << " l_expand = " << l_expand;
+
+    //ADEBUG << "test obs id : " << obstacle->Id() << " start_s: " << obstacle_sl.start_s() << " end_s: " << obstacle_sl.end_s() << " start_l: " << obstacle_sl.start_l() << " end_l: " << obstacle_sl.end_l() << " adc s: " << adc_frenet_s_;
     sorted_obstacles.emplace_back(
         1, obstacle_sl.start_s() - FLAGS_obstacle_lon_start_buffer, //# --obstacle_lon_start_buffer=0.4，第一个参数1表示是obstacle的start s，obstacle_lon_start_buffer, 3.0
         obstacle_sl.start_l() - FLAGS_obstacle_lat_buffer,      //obstacle_lat_buffer, 0.4    加上buffer后，障碍物的l的范围扩大了
-        obstacle_sl.end_l() + FLAGS_obstacle_lat_buffer, obstacle->Id());
+        obstacle_sl.end_l() + FLAGS_obstacle_lat_buffer + l_expand, obstacle->Id());
     sorted_obstacles.emplace_back(
         0, obstacle_sl.end_s() + FLAGS_obstacle_lon_end_buffer,   //# --obstacle_lon_end_buffer=0.4
         obstacle_sl.start_l() - FLAGS_obstacle_lat_buffer,
-        obstacle_sl.end_l() + FLAGS_obstacle_lat_buffer, obstacle->Id());
+        obstacle_sl.end_l() + FLAGS_obstacle_lat_buffer + l_expand, obstacle->Id());
   }
 
   // Sort.

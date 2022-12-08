@@ -287,3 +287,5 @@ DECLARE_bool(enable_parking_valid);
 DECLARE_bool(enable_csv_debug);
 
 DECLARE_double(vertical_type_change_end_node_distance);
+
+DECLARE_double(pass_static_obstacle_distance_buff);

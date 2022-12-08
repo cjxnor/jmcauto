@@ -180,6 +180,7 @@ bool PathDecider::MakeStaticObstacleDecision(
 
     const auto frenet_point = frenet_path.GetNearestPoint(sl_boundary); //返回的是路径上的点，路径path_data与障碍物在l方向上的距离最小的点，有碰撞则返回障碍物s_start处的点
     const double curr_l = frenet_point.l();
+    ADEBUG << "ObstaclePlan path nearest curr_l = " << curr_l << " obs_end_l = " << sl_boundary.end_l() << " diff = " << curr_l - sl_boundary.end_l();
     double min_nudge_l =
         half_width +    //车辆半宽 0.965
         config_.path_decider_config().static_obstacle_buffer() / 2.0;   //static_obstacle_buffer: 0.3   表示绕障时，车辆边缘与障碍物边缘最小距离是0.3/2
@@ -191,48 +192,50 @@ bool PathDecider::MakeStaticObstacleDecision(
                                         object_decision);   //ignore
       continue;
     } 
-    //else if (sl_boundary.end_l() >= curr_l - min_nudge_l &&     //意思是路径到障碍物最短的l，应该要比半个车宽+buf大，因为路径点是在车辆的中心，所以是半个车宽
-     //          sl_boundary.start_l() <= curr_l + min_nudge_l) {   //停车决策
+    else if (sl_boundary.end_l() >= curr_l - min_nudge_l &&     //意思是路径到障碍物最短的l，应该要比半个车宽+buf大，因为路径点是在车辆的中心，所以是半个车宽
+               sl_boundary.start_l() <= curr_l + min_nudge_l) {   //停车决策
       // 2. STOP if laterally too overlapping.
-      // *object_decision.mutable_stop() = GenerateObjectStopDecision(*obstacle);
+       ADEBUG << "ObstaclePlan nearest stop end_l: " << sl_boundary.end_l() << " buf: " << curr_l - min_nudge_l << " curr_l: " << curr_l << " min_nudge_l: " << min_nudge_l;
+       *object_decision.mutable_stop() = GenerateObjectStopDecision(*obstacle);
 
-      // if (path_decision->MergeWithMainStop(
-      //         object_decision.stop(), obstacle->Id(),
-      //         reference_line_info_->reference_line(),
-      //         reference_line_info_->AdcSlBoundary())) {
-      //   path_decision->AddLongitudinalDecision("PathDecider/nearest-stop",
-      //                                          obstacle->Id(), object_decision);
-      // } else {
-      //   ObjectDecisionType object_decision;
-      //   object_decision.mutable_ignore();
-      //   path_decision->AddLongitudinalDecision("PathDecider/not-nearest-stop",
-      //                                          obstacle->Id(), object_decision);
-      // }
-    //} 
+       if (path_decision->MergeWithMainStop(
+               object_decision.stop(), obstacle->Id(),
+               reference_line_info_->reference_line(),
+               reference_line_info_->AdcSlBoundary())) {
+         path_decision->AddLongitudinalDecision("PathDecider/nearest-stop",
+                                                obstacle->Id(), object_decision);
+       } else {
+         ObjectDecisionType object_decision;
+         object_decision.mutable_ignore();
+         path_decision->AddLongitudinalDecision("PathDecider/not-nearest-stop",
+                                                obstacle->Id(), object_decision);
+       }
+    } 
     else {    //nudge决策，横向决策
       // 3. NUDGE if laterally very close.
-//      if (sl_boundary.end_l() < curr_l - min_nudge_l) {  // &&    //意思是路径到障碍物最短的l，比半个车宽+buf大，但是比半个车宽+buf+0.3小，可以绕行，但是距离很近
+      if (sl_boundary.end_l() < curr_l - min_nudge_l) {  // &&    //意思是路径到障碍物最短的l，比半个车宽+buf大，但是比半个车宽+buf+0.3小，可以绕行，但是距离很近
         // sl_boundary.end_l() > curr_l - min_nudge_l - 0.3) {    //左nudge
         // LEFT_NUDGE
-//        ObjectNudge *object_nudge_ptr = object_decision.mutable_nudge();
-//        object_nudge_ptr->set_type(ObjectNudge::LEFT_NUDGE);
-//        object_nudge_ptr->set_distance_l(
-//            config_.path_decider_config().static_obstacle_buffer());    //static_obstacle_buffer: 0.3
-//        path_decision->AddLateralDecision("PathDecider/left-nudge",         //做出了这些决策后，在哪里执行？？
-//                                          obstacle->Id(), object_decision);
+        ObjectNudge *object_nudge_ptr = object_decision.mutable_nudge();
+        object_nudge_ptr->set_type(ObjectNudge::LEFT_NUDGE);
+        object_nudge_ptr->set_distance_l(
+            config_.path_decider_config().static_obstacle_buffer());    //static_obstacle_buffer: 0.3
+        path_decision->AddLateralDecision("PathDecider/left-nudge",         //做出了这些决策后，在哪里执行？？
+                                          obstacle->Id(), object_decision);
         //continue;
-//      } else if (sl_boundary.start_l() > curr_l + min_nudge_l) {  // &&
+      } else if (sl_boundary.start_l() > curr_l + min_nudge_l) {  // &&
         // sl_boundary.start_l() < curr_l + min_nudge_l + 0.3) {    //右nudge
         //                        
-//        ObjectNudge *object_nudge_ptr = object_decision.mutable_nudge();
-//        object_nudge_ptr->set_type(ObjectNudge::RIGHT_NUDGE);
-//        object_nudge_ptr->set_distance_l(
-//            -config_.path_decider_config().static_obstacle_buffer());
-//        path_decision->AddLateralDecision("PathDecider/right-nudge",
-//                                          obstacle->Id(), object_decision);
+        ObjectNudge *object_nudge_ptr = object_decision.mutable_nudge();
+        object_nudge_ptr->set_type(ObjectNudge::RIGHT_NUDGE);
+        object_nudge_ptr->set_distance_l(
+            -config_.path_decider_config().static_obstacle_buffer());
+        path_decision->AddLateralDecision("PathDecider/right-nudge",
+                                          obstacle->Id(), object_decision);
        //continue;
-//      }
+      }
     }
+     /* 	//CJX add
       const auto& adc_sl = reference_line_info_->AdcSlBoundary();
       double dis = obstacle->PerceptionSLBoundary().start_s() - adc_sl.end_s();   //车头到障碍物的距离
       //double overlap_distance = obstacle->PerceptionSLBoundary().end_s() - obstacle->PerceptionSLBoundary().start_s();
@@ -261,6 +264,8 @@ bool PathDecider::MakeStaticObstacleDecision(
                                              obstacle->Id(), object_decision);
         }
       }
+      *///CJX add
+
       // else if(dis >= -overlap_distance && dis < 0){
       //   if(!(obstacle->PerceptionSLBoundary().start_l()-0.2 > adc_sl.end_l() ||
       //        obstacle->PerceptionSLBoundary().end_l()+0.2 < adc_sl.start_l())){
@@ -293,6 +298,7 @@ ObjectStop PathDecider::GenerateObjectStopDecision(   //对blocking的障碍物�
 
   double stop_distance = obstacle.MinRadiusStopDistance(
       VehicleConfigHelper::GetConfig().vehicle_param());
+  ADEBUG << "ObstaclePlan stop distance = " << stop_distance;
   object_stop.set_reason_code(StopReasonCode::STOP_REASON_OBSTACLE);
   object_stop.set_distance_s(-stop_distance);
 

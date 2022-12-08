@@ -204,7 +204,7 @@ void PredictorManager::Run(const PerceptionObstacles& perception_obstacles) {
       }
       prediction_obstacle.set_timestamp(obstacle->timestamp());
     }
-    //prediction_obstacle.set_is_static(true);  //使用python在服务器上仿真静态障碍物路径规划时，需要加上这一句，因为在/planning/task/deciders/path_bounds_decider.cc/SortObstaclesForSweepLine()/IsWithinPathDeciderScopeObstacle()只针对静态障碍物进行处理
+    prediction_obstacle.set_is_static(true);  //使用python在服务器上仿真静态障碍物路径规划时，需要加上这一句，因为在/planning/task/deciders/path_bounds_decider.cc/SortObstaclesForSweepLine()/IsWithinPathDeciderScopeObstacle()只针对静态障碍物进行处理
     prediction_obstacle.set_predicted_period(FLAGS_prediction_duration);
     prediction_obstacle.mutable_perception_obstacle()->CopyFrom(
         perception_obstacle);

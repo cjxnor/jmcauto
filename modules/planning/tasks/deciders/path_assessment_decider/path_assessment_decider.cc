@@ -142,9 +142,9 @@ Status PathAssessmentDecider::Process(  //前一个是PIECEWISE_JERK_PATH_OPTIMI
   ADEBUG << "Time for path info labeling: " << diff.count() * 1000 << " msec.";
 
   // 3. Pick the optimal path.
-//  std::sort(valid_path_data.begin(), valid_path_data.end(),
-//            std::bind(ComparePathData, std::placeholders::_1,   //bind()将有三个参数的函数ComparePathData()，转化为只有两个参数
-//                      std::placeholders::_2, blocking_obstacle_on_selflane));   //blocking_obstacle_on_selflane是Obstacle*类型
+  std::sort(valid_path_data.begin(), valid_path_data.end(),
+            std::bind(ComparePathData, std::placeholders::_1,   //bind()将有三个参数的函数ComparePathData()，转化为只有两个参数
+                      std::placeholders::_2, blocking_obstacle_on_selflane));   //blocking_obstacle_on_selflane是Obstacle*类型
 
   ADEBUG << "Using '" << valid_path_data.front().path_label()
          << "' path out of " << valid_path_data.size() << " path(s)";

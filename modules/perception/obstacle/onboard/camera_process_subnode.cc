@@ -154,11 +154,12 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
     img = cv::imread(FLAGS_image_file_path, CV_LOAD_IMAGE_COLOR);
   }
   //20210407 flip img because of camera rotation
-  cv::Point center(img.cols/2,img.rows/2);
+  /*cv::Point center(img.cols/2,img.rows/2);
 	double angle = 180.0;
 	double scale = 1.0;
 	cv::Mat rotMat = getRotationMatrix2D(center,angle,scale);
 	cv::warpAffine(img,img,rotMat,img.size());
+  */
   //20210407
   cv::resize(img, img, cv::Size(1920, 1080), 0, 0);
   result_vis = img.clone();
@@ -289,7 +290,8 @@ void CameraProcessSubnode::ImgCallback(const sensor_msgs::Image &message) {
       cv::putText(result_vis,"y:"+std::to_string(converter_->get_real_distance_y(i)),cvPoint(x_min,y_min),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
       cv::putText(result_vis,"y_min:"+std::to_string(y_min),cvPoint(x_max,y_max),cv::FONT_HERSHEY_PLAIN,3,cvScalar(0,255,255),2,8,false);
     }
-    /*if (result_vis.data != NULL){
+    /*
+    if (result_vis.data != NULL){
       //show the image
 	    ADEBUG << "start_image_show!";
       cv::Size dsize=cv::Size(960,540);

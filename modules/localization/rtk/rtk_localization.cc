@@ -97,26 +97,26 @@ void RTKLocalization::OnTimer(const ros::TimerEvent &event) {
     buffer.PrintLog();
   }
    //PrepareLocalizationMsg(&localization);
- 
+
   // publish localization messages
   AINFO << "PublishLocalization";
   PublishLocalization();
   AINFO << "PublishLocalization over";
   // service_started_ = true;
   // watch dog
- 
+
   last_received_timestamp_sec_ = common::time::ToSecond(Clock::Now());
 }
 
 
 
 void RTKLocalization::PublishLocalization() {
-	
+
    LocalizationEstimate localization;
    AINFO << "处理定位数据";
    PrepareLocalizationMsg(&localization);
    AINFO << "数据处理完毕";
-     
+
    // publish localization messages
    AINFO << "发送localization:"<<localization.DebugString();
    AdapterManager::PublishLocalization(localization);
@@ -129,7 +129,7 @@ void RTKLocalization::PublishLocalization() {
 
 void RTKLocalization::PrepareLocalizationMsg(LocalizationEstimate *localization_dy)
 {
-     
+
          double x = chassis_.ins_longitude();
          double y = chassis_.ins_latitude();
 		 AINFO << "x： "<<x<<"  y: "<<y;

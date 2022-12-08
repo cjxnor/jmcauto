@@ -1570,7 +1570,7 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
   Vec2d vehicle_xy = Vec2d(vehicle_state_.x(), vehicle_state_.y());
   vehicle_xy -= origin_point;
   vehicle_xy.SelfRotate(-origin_heading);
-  ADEBUG << "ROI: " << ROI_xy_boundary[0] << " " << ROI_xy_boundary[1] << " " << ROI_xy_boundary[2] << " " << ROI_xy_boundary[3];
+  ADEBUG << "ROI: " << ROI_xy_boundary[0] << " " << ROI_xy_boundary[1] << " " << ROI_xy_boundary[2] << " " << ROI_xy_boundary[3] << " vehicle x: " << vehicle_xy.x() << " y: " << vehicle_xy.y();
   if (vehicle_xy.x() < ROI_xy_boundary[0] ||
       vehicle_xy.x() > ROI_xy_boundary[1] ||
       vehicle_xy.y() < ROI_xy_boundary[2] ||

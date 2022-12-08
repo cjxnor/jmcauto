@@ -128,8 +128,12 @@ export default class HMI {
         WS.executeModuleCommand(id, command);
     }
 
-    @computed get showRTKCommands() {
-        return this.currentMode === "RTK Record / Replay";
+    //@computed get showRTKCommands() {
+    //    return this.currentMode === "RTK Record / Replay";
+    //}
+
+    @computed get showVPACommands() {
+        return this.currentMode === "VPA Record";
     }
 
     @computed get inNavigationMode() {
