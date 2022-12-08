@@ -969,7 +969,11 @@ std::vector<common::SLPoint> ReferenceLineInfo::GetAllStopDecisionSLPoint()
 
   return result;
 }
-/*
+/*  //当车辆在左转弯道绕开右侧的障碍物时，由于规划出来的轨迹紧贴障碍物，导致车头与障碍物有碰撞。
+  //碰撞检测在path_assessment_decider.cc/IsCollidingWithStaticObstacles()中实现。表现为出现停止墙，车辆不能通过。
+  //所以考虑在车辆靠近障碍物时，车辆就沿可行驶区域的中心线行驶。车辆离开障碍物后，依旧沿参考线行驶。
+  //但是测试发现轨迹不稳定，而且车辆在靠近障碍物时有停止墙，直到车辆足够靠近，即满足IsVehicleNearObstacles()中的阈值条件时才会消失。
+  //配合车辆沿可行驶区域中心线行驶的轨迹计算功能在piecewise_jerk_path_optimizer.cc/OptimizePath()中有代码实现。
 bool ReferenceLineInfo::IsVehicleNearObstacles(){
   for (const auto* obstacle : path_decision_.obstacles().Items()) {
     const auto& object_lon_decision = obstacle->LongitudinalDecision();

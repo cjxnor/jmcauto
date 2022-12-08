@@ -228,12 +228,14 @@ bool PiecewiseJerkPathOptimizer::OptimizePath(
     piecewise_jerk_problem.set_x_ref(weight_x_ref, x_ref);
   }
 
-  /*    //New add by cjx
+  /*    //New add by cjx  实现车辆在靠近障碍物时，沿可行驶区域的中心线行驶功能。
+  //要实现该功能，还要配合调节planning_config.pb.txt/default_task_config/piecewise_jerk_path_config/l_weight: 1000.0参数。
+  //当前l_weight是1000，要调到100左右，不然l权重过大，轨迹在l方向上的移动也不会很大。
   if(reference_line_info_->near_obstacles()){
     const double weight_x_ref = 200.0;
     double bound_min_l = std::numeric_limits<double>::max();
     double bound_max_l = std::numeric_limits<double>::min();
-    for(int i = 0; i < lat_boundaries.size(); ++i){
+    for(int i = 0; i < lat_boundaries.size(); ++i){ //计算可行驶边界的最大最小值
       if(lat_boundaries[i].first < bound_min_l){
         bound_min_l = lat_boundaries[i].first;
       }

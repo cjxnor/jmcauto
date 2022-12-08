@@ -258,7 +258,7 @@ bool PncMap::IsNewRouting(const routing::RoutingResponse &prev,
   return !common::util::IsProtoEqual(prev, routing);
 }
 
-//更新路由信息，只在reference_line_provider.cc/595行被调用，有新routing时调用
+//更新路由信息，只在reference_line_provider.cc/CreateReferenceLine()/595行被调用，有新routing时调用
 //更新了route_indices_，all_lane_ids_，range_start_，range_end_，routing_waypoint_index_等信息，车辆位置adc_route_index_好像不是在这里更新
 bool PncMap::UpdateRoutingResponse(const routing::RoutingResponse &routing) {   //RoutingResponse定义在/routing/proto/routing.proto中
   range_lane_ids_.clear();
@@ -417,7 +417,7 @@ std::vector<int> PncMap::GetNeighborPassages(const routing::RoadSegment &road,  
   CHECK_GE(start_passage, 0);
   CHECK_LE(start_passage, road.passage_size());
   std::vector<int> result;
-  const auto &source_passage = road.passage(start_passage);   //返回routing::Passage类型
+  const auto &source_passage = road.passage(start_passage);   //返回routing::Passage类型，当前passage
   result.emplace_back(start_passage);   //change_lane_type在map/pnc_map/route_segments.h中有些介绍，change_lane_type是在Routing模块中设置的？
   if (source_passage.change_lane_type() == routing::FORWARD) {  //直行道，无法变道，id:987/986（直道），1007/991/1016（弯道）等有对向车道的Lane的change_lane_type是Forward
     return result;
@@ -471,7 +471,7 @@ std::vector<int> PncMap::GetNeighborPassages(const routing::RoadSegment &road,  
   return result;
 }
 
-bool PncMap::GetRouteSegments(const VehicleState &vehicle_state,
+bool PncMap::GetRouteSegments(const VehicleState &vehicle_state,  //在reference_line_provider.cc/CreateRouteSegments()/559行被调用
                               std::list<RouteSegments> *const route_segments) {
   ADEBUG << "GetRouteSegments1 : ";
   double look_forward_distance =                //70
@@ -482,7 +482,7 @@ bool PncMap::GetRouteSegments(const VehicleState &vehicle_state,
 }
 
 //生成连接起来的可通行passage，为生成参考线做准备
-bool PncMap::GetRouteSegments(const VehicleState &vehicle_state,  //在reference_line_provider.cc中被调用
+bool PncMap::GetRouteSegments(const VehicleState &vehicle_state,
                               const double backward_length,
                               const double forward_length,
                               std::list<RouteSegments> *const route_segments) { //list<RouteSegments>的元素最多为2个，GetNeighborPassages()返回几个就有几个
@@ -672,6 +672,7 @@ bool PncMap::ExtendSegments(const RouteSegments &segments,
                         extended_segments);
 }
 
+//由于start_s是车辆当前的s-look_backward，end_s是车辆当前s+look_forward，所以随着车辆向前走，车辆的s在增加，start_s和end_s也在增加
 bool PncMap::ExtendSegments(const RouteSegments &segments, double start_s,  //segments里设置了由passage得到的每个LaneSegment, LaneSegment包含lane id, start_s, end_s
                             double end_s,     //形参里的start_s, end_s是有车辆当前点的s减去向后/加上向前的延伸距离，后得到的，start_s可能<0
                             RouteSegments *const truncated_segments) const {  //truncated:截断的，参数里的segments应该是完整的
@@ -717,9 +718,9 @@ bool PncMap::ExtendSegments(const RouteSegments &segments, double start_s,  //se
   for (const auto &lane_segment : segments) {
     //有前置车道时，adjusted_start_s取当前车道lane_segment的star_s，没有时，adjusted_start_s根据lane_segment的长度递增
     const double adjusted_start_s = std::max(
-        start_s - router_s + lane_segment.start_s, lane_segment.start_s);   //确定起点
+        start_s - router_s + lane_segment.start_s, lane_segment.start_s); //确定起点，假如需要用到前继车道，那么就从0开始，如果不要用到前继车道，那么从start_s - router_s + lane_segment.start_s开始
     const double adjusted_end_s =
-        std::min(end_s - router_s + lane_segment.start_s, lane_segment.end_s);  //确定终点，不够长的话就要用到后置Lane
+        std::min(end_s - router_s + lane_segment.start_s, lane_segment.end_s);  //确定终点，不够长的话就要用到后置Lane，如果够长，那么结束于end_s - router_s + lane_segment.start_s，如果不够长，那么结束于lane_segment.end_s
     if (adjusted_start_s < adjusted_end_s) {
       if (!truncated_segments->empty() &&
           truncated_segments->back().lane->id().id() ==
@@ -736,7 +737,7 @@ bool PncMap::ExtendSegments(const RouteSegments &segments, double start_s,  //se
     }
   }
   // Extend the trajectory towards the end of the trajectory. 进入这里说明当前车道不够长？
-  if (router_s < end_s && !truncated_segments->empty()) {
+  if (router_s < end_s && !truncated_segments->empty()) {   //router_s < end_s表示当前车道不够长
     auto &back = truncated_segments->back();
     if (back.lane->total_length() > back.end_s) { //代表什么意思？说明当前车道还没截取完，还有剩余？
       double origin_end_s = back.end_s;
@@ -748,7 +749,7 @@ bool PncMap::ExtendSegments(const RouteSegments &segments, double start_s,  //se
   if (router_s < end_s) {
     auto last_lane = GetRouteSuccessor(segments.back().lane);   //获取后继车道信息
     double last_s = 0.0;
-    while (router_s < end_s - kRouteEpsilon) {
+    while (router_s < end_s - kRouteEpsilon) {  //const double kRouteEpsilon = 1e-3;
       if (last_lane == nullptr) {
         break;
       }

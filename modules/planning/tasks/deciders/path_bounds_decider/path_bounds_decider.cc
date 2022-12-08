@@ -222,7 +222,7 @@ Status PathBoundsDecider::Process(    //上一个是path_lane_borrow_decider.cc�
 //    double l_min_last = std::get<1>(regular_path_bound[0]);
 //    double l_max_last = std::get<2>(regular_path_bound[0]);
     for (size_t i = 0; i < regular_path_bound.size(); ++i) {
-      /*//New add by cjx
+      /*//New add by cjx  尝试将障碍物的边缘进行平滑，测试发现车辆靠近障碍物时仍然会有求解失败的问题，所以注释掉
       auto l_min = std::get<1>(regular_path_bound[i]);
       auto l_max = std::get<2>(regular_path_bound[i]);
       if(i != 0){
@@ -373,7 +373,7 @@ Status PathBoundsDecider::GenerateRegularPathBound(   //该函数的调用被注
   }
 
   ADEBUG << "ObstaclePlan boundary with obstacles...";
-  for(auto const pb : *path_bound){
+  for(auto const pb : *path_bound){   //打印考虑了障碍物的可行驶边界
     //double road_left_width = 0.0;
     //double road_right_width = 0.0;
     //reference_line_info.reference_line().GetRoadWidth(std::get<0>(pb), &road_left_width, &road_right_width);
@@ -1434,7 +1434,7 @@ bool PathBoundsDecider::GetBoundaryFromStaticObstacles(
   // is allowed. If allowed, then true; otherwise, false.         //为true，表示允许绕过该障碍物
   std::unordered_map<std::string, bool> obs_id_to_sidepass_decision;
 
-  // Step through every path point.
+  // Step through every path point.  i 改为2可以避免部分求解失败的发生，有障碍物时，可行驶边界会由宽变窄，当车辆越靠近障碍物，宽的部分点数越少，当宽的部分只有一个点时，就容易发生求解失败，改成2就能保证宽的部分至少有2个点，但也不能完全避免求解失败。
   for (size_t i = 2; i < path_boundaries->size(); ++i) {  //传进来的path_boundaries是考虑了道路边界和车辆位置的path_boundary，将i改成0后，本文件第219行会报错
     double curr_s = std::get<0>((*path_boundaries)[i]);
     //ADEBUG << "i = " << i << " curr_s = " << curr_s << " obs_idx = " << obs_idx;
@@ -1530,7 +1530,8 @@ bool PathBoundsDecider::GetBoundaryFromStaticObstacles(
       }
       //ADEBUG << "path boundaries else s = " << std::get<0>((*path_boundaries)[i]) << " : min = " << std::get<1>((*path_boundaries)[i]) << " max = " << std::get<2>((*path_boundaries)[i]);
     }
-        //New add by cjx
+        //New add by cjx 由于考虑了障碍物的边界是从i=2即第3个点开始计算的，当车辆靠近障碍物时，第3个点（i=2）处的边界就会发生突变，这个突变的边界也有可能导致求解失败，
+        //所以将第3个点的边界平滑一下（取第2个点和第4个点的平均值），当然要在计算完第4个点（i=3）边界之后进行。
     if(3 == i){
       std::get<1>((*path_boundaries)[2]) =
           (std::get<1>((*path_boundaries)[1]) + std::get<1>((*path_boundaries)[3])) / 2.0;
@@ -1570,13 +1571,14 @@ std::vector<ObstacleEdge> PathBoundsDecider::SortObstaclesForSweepLine(
     // start_s; the other at end_s.
     const auto obstacle_sl = obstacle->PerceptionSLBoundary();  //返回SLBoundary类型，定义在
 
-    //New add by cjx
+    //New add by cjx  当障碍物在弯道上时（考虑s方向上的中点处的曲率大于阈值），为避免绕障时车辆与障碍物碰撞，将车辆l方向扩大一些。
+    //测试发现左转容易碰撞而右转不容易碰撞，因此l方向的扩大主要在车辆左转的时候的左边界。
     double l_expand = 0.0;
     double mid_s = (obstacle_sl.start_s() + obstacle_sl.end_s()) / 2.0;
     double mid_kappa = reference_line_info_->reference_line().GetNearestReferencePoint(mid_s).kappa();
-    if(mid_kappa > 0.05){
-      l_expand = std::min(10.0 * mid_kappa - 0.4, 1.2);
-    }else if(mid_kappa < -0.10){
+    if(mid_kappa > 0.05){   //表示车辆左转
+      l_expand = std::min(10.0 * mid_kappa - 0.4, 1.2); //根据曲率动态调整l
+    }else if(mid_kappa < -0.10){  //表示车辆右转
       l_expand = 0.2;
     }
     ADEBUG << "obs mid kappa = " << mid_kappa << " mid s = " << mid_s << " l_expand = " << l_expand;
@@ -1585,7 +1587,7 @@ std::vector<ObstacleEdge> PathBoundsDecider::SortObstaclesForSweepLine(
     sorted_obstacles.emplace_back(
         1, obstacle_sl.start_s() - FLAGS_obstacle_lon_start_buffer, //# --obstacle_lon_start_buffer=0.4，第一个参数1表示是obstacle的start s，obstacle_lon_start_buffer, 3.0
         obstacle_sl.start_l() - FLAGS_obstacle_lat_buffer,      //obstacle_lat_buffer, 0.4    加上buffer后，障碍物的l的范围扩大了
-        obstacle_sl.end_l() + FLAGS_obstacle_lat_buffer + l_expand, obstacle->Id());
+        obstacle_sl.end_l() + FLAGS_obstacle_lat_buffer + l_expand, obstacle->Id());  //end_l指障碍物的左边界
     sorted_obstacles.emplace_back(
         0, obstacle_sl.end_s() + FLAGS_obstacle_lon_end_buffer,   //# --obstacle_lon_end_buffer=0.4
         obstacle_sl.start_l() - FLAGS_obstacle_lat_buffer,

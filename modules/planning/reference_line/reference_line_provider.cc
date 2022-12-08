@@ -734,7 +734,7 @@ bool ReferenceLineProvider::ExtendReferenceLine(const VehicleState &state,  //�
   return Shrink(sl, reference_line, segments);
 }
 
-bool ReferenceLineProvider::Shrink(const common::SLPoint &sl,
+bool ReferenceLineProvider::Shrink(const common::SLPoint &sl,  //sl是车辆当前位置的sl
                                    ReferenceLine *reference_line,
                                    RouteSegments *segments) {
   static constexpr double kMaxHeadingDiff = M_PI * 5.0 / 6.0;   //150°
