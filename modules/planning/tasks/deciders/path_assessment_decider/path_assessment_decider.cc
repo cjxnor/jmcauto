@@ -72,7 +72,7 @@ Status PathAssessmentDecider::Process(  //前一个是PIECEWISE_JERK_PATH_OPTIMI
   for (const auto& curr_path_data : candidate_path_data) {  //candidate_path_data长度应该是1
     // RecordDebugInfo(curr_path_data, curr_path_data.path_label(),
     //                 reference_line_info);
-    if (curr_path_data.path_label().find("fallback") != std::string::npos) {  //candidate_path_data中的label应该是fallback
+    if (curr_path_data.path_label().find("fallback") != std::string::npos) {  //candidate_path_data中的label应该是fallback，path_label是在path_bounds_decider.cc中用set_label()设置的
       if (IsValidFallbackPath(*reference_line_info, curr_path_data)) {  //依据是离参考线太远或离道路太远
         valid_path_data.push_back(curr_path_data);
       }
@@ -359,14 +359,14 @@ bool PathAssessmentDecider::IsValidRegularPath(  //依据是离参考线太远�
     ADEBUG << path_data.path_label() << ": ADC is greatly off road.";
     return false;
   }
-  // Check if there is any collision.
+  // Check if there is any collision.   //判断轨迹是否与障碍物有碰撞
   if (IsCollidingWithStaticObstacles(reference_line_info, path_data)) {
     ADEBUG << path_data.path_label() << ": ADC has collision.";
     return false;
   }
 
   if (IsStopOnReverseNeighborLane(reference_line_info, path_data)) {
-    ADEBUG << path_data.path_label() << ": stop at reverse neighbor lane";
+    ADEBUG << path_data.path_label() << ": stop at reverse neighbor lane";  //path_label是在path_bounds_decider.cc中用set_label()设置的
     return false;
   }
 
@@ -549,9 +549,9 @@ bool PathAssessmentDecider::IsCollidingWithStaticObstacles(   //检测碰撞
   return false;
 }
 
-bool PathAssessmentDecider::IsStopOnReverseNeighborLane(
+bool PathAssessmentDecider::IsStopOnReverseNeighborLane(  //REF_END即参考线终点添加的stop point，可能会引起该函数返回true
     const ReferenceLineInfo& reference_line_info, const PathData& path_data) {
-  if (path_data.path_label().find("left") == std::string::npos &&
+  if (path_data.path_label().find("left") == std::string::npos &&   //path_label是在path_bounds_decider.cc中用set_label()设置的
       path_data.path_label().find("right") == std::string::npos) {
     return false;
   }
@@ -565,7 +565,7 @@ bool PathAssessmentDecider::IsStopOnReverseNeighborLane(
   double check_s = 0.0;
   static constexpr double kLookForwardBuffer =
       5.0;  // filter out sidepass stop fence
-  const double adc_end_s = reference_line_info.AdcSlBoundary().end_s();
+  const double adc_end_s = reference_line_info.AdcSlBoundary().end_s();   //车头的s
   for (const auto& stop_point_sl : all_stop_point_sl) {
     if (stop_point_sl.s() - adc_end_s < kLookForwardBuffer) {
       continue;
@@ -588,7 +588,7 @@ bool PathAssessmentDecider::IsStopOnReverseNeighborLane(
   common::SLPoint path_point_sl;
   for (const auto& frenet_path_point : path_data.frenet_frame_path()) {
     if (std::fabs(frenet_path_point.s() - check_s) < kSDelta) {
-      path_point_sl.set_s(frenet_path_point.s());
+      path_point_sl.set_s(frenet_path_point.s());   //找出轨迹中与stop点接近的path_point
       path_point_sl.set_l(frenet_path_point.l());
     }
   }

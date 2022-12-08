@@ -94,7 +94,7 @@ bool VehicleStateProvider::ConstructExceptLinearVelocity(
                                   orientation.qy(), orientation.qz()));
   }
 
-  if (FLAGS_enable_map_reference_unify) {
+  if (FLAGS_enable_map_reference_unify) {   //true
     if (!localization.pose().has_angular_velocity_vrf()) {
       AERROR << "localization.pose().has_angular_velocity_vrf() must be true "
                 "when FLAGS_enable_map_reference_unify is true.";
