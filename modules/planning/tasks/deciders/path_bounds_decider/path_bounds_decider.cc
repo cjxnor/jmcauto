@@ -216,7 +216,21 @@ Status PathBoundsDecider::Process(
     CHECK_GE(adc_frenet_l_, std::get<1>(regular_path_bound[0]));
     // Update the path boundary into the reference_line_info.
     std::vector<std::pair<double, double>> regular_path_bound_pair;
+//    double l_min_last = std::get<1>(regular_path_bound[0]);
+//    double l_max_last = std::get<2>(regular_path_bound[0]);
     for (size_t i = 0; i < regular_path_bound.size(); ++i) {
+      /*//New add by cjx
+      auto l_min = std::get<1>(regular_path_bound[i]);
+      auto l_max = std::get<2>(regular_path_bound[i]);
+      if(i != 0){
+        l_min = 0.7 * l_min + 0.3 * l_min_last;
+        l_max = 0.7 * l_max + 0.3 * l_max_last;
+
+        l_min_last = l_min;
+        l_max_last = l_max;
+      }
+    ADEBUG << "test lmin : " << std::setprecision(6) << l_min << " " << std::get<1>(regular_path_bound[i]) << " lmax : " << l_max << " " << std::get<2>(regular_path_bound[i]);
+    */
       regular_path_bound_pair.emplace_back(std::get<1>(regular_path_bound[i]),
                                            std::get<2>(regular_path_bound[i]));
     }
