@@ -739,8 +739,8 @@ bool ReferenceLineProvider::Shrink(const common::SLPoint &sl,  //sl是车辆当�
                                    RouteSegments *segments) {
   static constexpr double kMaxHeadingDiff = M_PI * 5.0 / 6.0;   //150°
   // shrink reference line，收缩参考线的操作就是删除查询距离1.5倍之后的ReferencePoint即可
-  double new_backward_distance = sl.s();  //参考线上车辆当前位置之前的长度
-  double new_forward_distance = reference_line->Length() - sl.s();  //参考线上车辆当前位置之后的长度
+  double new_backward_distance = sl.s();  //参考线上车辆当前位置之前的长度，10.0左右
+  double new_forward_distance = reference_line->Length() - sl.s();  //参考线上车辆当前位置之后的长度，70.0左右
   bool need_shrink = false;
   if (sl.s() > FLAGS_look_backward_distance * 1.5) {  //look_backward_distance = 10，定义在pnc_map.cc中
     ADEBUG << "reference line back side is " << sl.s()
@@ -749,12 +749,12 @@ bool ReferenceLineProvider::Shrink(const common::SLPoint &sl,  //sl是车辆当�
     new_backward_distance = FLAGS_look_backward_distance;
     need_shrink = true;
   }
-  // check heading
+  // check heading  为什么要限制参考线终点的heading不能太大？把heading限制去掉后，服务器仿真也没出问题
   const auto index = reference_line->GetNearestReferenceIndex(sl.s());  //返回size_t类型
-  const auto &ref_points = reference_line->reference_points();  //返回std::vector<ReferencePoint>& 类型
-  const double cur_heading = ref_points[index].heading();
+  const auto &ref_points = reference_line->reference_points();  //返回std::vector<ReferencePoint>& 类型，是大地坐标系下的点
+  const double cur_heading = ref_points[index].heading();  //当前车辆所在点的heading 
   auto last_index = index;
-  while (last_index < ref_points.size() &&    //确定要收缩的终点
+  while (last_index < ref_points.size() &&    //确定要收缩的终点，找到第一个航向与车辆当前航向大于150°的点，所以有时候参考线终点在弯道附近
          AngleDiff(cur_heading, ref_points[last_index].heading()) <
              kMaxHeadingDiff) {   //150°
     ++last_index;
@@ -763,8 +763,8 @@ bool ReferenceLineProvider::Shrink(const common::SLPoint &sl,  //sl是车辆当�
   if (last_index != ref_points.size() - 1) {
     need_shrink = true;
     common::SLPoint forward_sl;
-    reference_line->XYToSL(ref_points[last_index], &forward_sl);
-    new_forward_distance = forward_sl.s() - sl.s();
+    reference_line->XYToSL(ref_points[last_index], &forward_sl);  //将大地坐标系下的点转换到SL坐标系下
+    new_forward_distance = forward_sl.s() - sl.s();   //将参考线截取到第一个航向与车辆当前航向大于150°的点的位置处
   }
   if (need_shrink) {
     if (!reference_line->Segment(sl.s(), new_backward_distance,

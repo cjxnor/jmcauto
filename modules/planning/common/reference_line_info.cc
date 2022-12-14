@@ -247,7 +247,7 @@ bool ReferenceLineInfo::GetFirstOverlap(
 void ReferenceLineInfo::InitFirstOverlaps() {
   const auto& map_path = reference_line_.map_path();
   // clear_zone
-  hdmap::PathOverlap clear_area_overlap;
+  hdmap::PathOverlap clear_area_overlap;  //PathOverlap 定义在Path.h中，包括id, start_s, end_s信息
   if (GetFirstOverlap(map_path.clear_area_overlaps(), &clear_area_overlap)) {
     first_encounter_overlaps_.emplace_back(CLEAR_AREA, clear_area_overlap);   //std::vector<std::pair<OverlapType, hdmap::PathOverlap>>
   }
@@ -669,6 +669,7 @@ bool ReferenceLineInfo::ReachedDestination() const {
   return SDistanceToDestination() < kDestinationDeltaS;
 }
 
+//应该是返回车头到“DEST”的距离，没有“DEST”就返回无穷大
 double ReferenceLineInfo::SDistanceToDestination() const {  //在本文件第664行被调用，在path_lane_borrow_decider.cc/180行被调用
   double res = std::numeric_limits<double>::max();
   const auto* dest_ptr = path_decision_.Find(FLAGS_destination_obstacle_id);  //destination_obstacle_id, "DEST"
@@ -681,7 +682,7 @@ double ReferenceLineInfo::SDistanceToDestination() const {  //在本文件第664
   if (!reference_line_.IsOnLane(dest_ptr->PerceptionBoundingBox().center())) {
     return res;
   }
-  const double stop_s = dest_ptr->PerceptionSLBoundary().start_s() +
+  const double stop_s = dest_ptr->PerceptionSLBoundary().start_s() +  //"DEST"的起始s
                         dest_ptr->LongitudinalDecision().stop().distance_s();   //LongitudinalDecision().stop().distance_s()为0.0
   return stop_s - adc_sl_boundary_.end_s();   //adc_sl_boundary.end_s()的值稳定在14左右，车后的参考线长度加上车长约等于14？
 }

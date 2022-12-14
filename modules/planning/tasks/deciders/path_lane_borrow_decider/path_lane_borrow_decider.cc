@@ -52,7 +52,7 @@ Status PathLaneBorrowDecider::Process(  //上一个是path_reuse_decider.cc，�
   // Check if lane-borrowing is needed, if so, borrow lane.
   if (Decider::config_.path_lane_borrow_decider_config()
           .allow_lane_borrowing() &&  //lane_follow_config.pb/allow_lane_borrowing: true
-      IsNecessaryToBorrowLane(*frame, *reference_line_info)) {
+      IsNecessaryToBorrowLane(*frame, *reference_line_info)) {  //有障碍物时，有时IsNecessaryToBorrowLane()会返回true，导致path_bound_decider.cc会产生三个path bound
     reference_line_info->set_is_path_lane_borrow(true);
   }
   return Status::OK();
@@ -80,7 +80,7 @@ bool PathLaneBorrowDecider::IsNecessaryToBorrowLane(
     if (!HasSingleReferenceLine(frame)) {   //参考线数量是否是1
       return false;
     }
-    if (!IsWithinSidePassingSpeedADC(frame)) {
+    if (!IsWithinSidePassingSpeedADC(frame)) {  //判断速度是否小于阈值
       return false;
     }
 
@@ -88,7 +88,7 @@ bool PathLaneBorrowDecider::IsNecessaryToBorrowLane(
     if (!IsBlockingObstacleFarFromIntersection(reference_line_info)) {
       return false;
     }
-    if (!IsLongTermBlockingObstacle()) {  //返回IsLongTermBlockingObstacle()false
+    if (!IsLongTermBlockingObstacle()) {  //返回IsLongTermBlockingObstacle()false，有长期占据车道的障碍物时返回true
       return false;
     }
     if (!IsBlockingObstacleWithinDestination(reference_line_info)) {
@@ -143,7 +143,7 @@ bool PathLaneBorrowDecider::IsLongTermBlockingObstacle() {
   if (PlanningContext::Instance()
           ->planning_status()
           .path_decider()
-          .front_static_obstacle_cycle_counter() >=
+          .front_static_obstacle_cycle_counter() >=   //front_static_obstacle_cycle_counter在path_assessment_decider.cc/Process()170行被赋值
       FLAGS_long_term_blocking_obstacle_cycle_threshold) {  //long_term_blocking_obstacle_cycle_threshold:3
     ADEBUG << "The blocking obstacle is long-term existing.";
     return true;
@@ -153,6 +153,7 @@ bool PathLaneBorrowDecider::IsLongTermBlockingObstacle() {
   }
 }
 
+//判断障碍物是否比“DEST”离车更近，障碍物比“DEST”更远，返回false
 bool PathLaneBorrowDecider::IsBlockingObstacleWithinDestination(
     const ReferenceLineInfo& reference_line_info) {
   const auto& path_decider_status =
@@ -172,14 +173,14 @@ bool PathLaneBorrowDecider::IsBlockingObstacleWithinDestination(
   }
 
   double blocking_obstacle_s =
-      blocking_obstacle->PerceptionSLBoundary().start_s();
-  double adc_end_s = reference_line_info.AdcSlBoundary().end_s();
+      blocking_obstacle->PerceptionSLBoundary().start_s();  //障碍物的起始位置
+  double adc_end_s = reference_line_info.AdcSlBoundary().end_s();   //车头位置
   ADEBUG << "Blocking obstacle is at s = " << blocking_obstacle_s;
   ADEBUG << "ADC is at s = " << adc_end_s;
   ADEBUG << "Destination is at s = "
          << reference_line_info.SDistanceToDestination() + adc_end_s;
-  if (blocking_obstacle_s - adc_end_s >
-      reference_line_info.SDistanceToDestination()) {
+  if (blocking_obstacle_s - adc_end_s >   //障碍物到车头的距离
+      reference_line_info.SDistanceToDestination()) { //SDistanceToDestination()应该是返回车头到“DEST”的距离，没有“DEST”就返回无穷大
     return false;
   }
   return true;
@@ -189,8 +190,8 @@ bool PathLaneBorrowDecider::IsBlockingObstacleFarFromIntersection(
     const ReferenceLineInfo& reference_line_info) {
   const auto& path_decider_status =
       PlanningContext::Instance()->planning_status().path_decider();
-  const std::string blocking_obstacle_id =
-      path_decider_status.front_static_obstacle_id();
+  const std::string blocking_obstacle_id =  //blocking_obstacle_id最初是在path_bounds_decider.cc/GetBoundaryFromStaticObstacles()中被赋值，即使可行驶边界小于0的障碍物
+      path_decider_status.front_static_obstacle_id();   //阻塞道路的障碍物，在path_assessment_decider.cc中被赋值
   if (blocking_obstacle_id.empty()) {
     ADEBUG << "There is no blocking obstacle.";
     return true;

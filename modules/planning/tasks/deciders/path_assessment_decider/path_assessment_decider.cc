@@ -92,7 +92,7 @@ Status PathAssessmentDecider::Process(  //前一个是PIECEWISE_JERK_PATH_OPTIMI
   const Obstacle* blocking_obstacle_on_selflane = nullptr;
   for (size_t i = 0; i != valid_path_data.size(); ++i) {  //valid_path_data.size()应该是1
     auto& curr_path_data = valid_path_data[i];  //PathData类型
-    if (curr_path_data.path_label().find("fallback") != std::string::npos) {  //curr_path_data中的label应该是fallback，返回npos表示没找到
+    if (curr_path_data.path_label().find("fallback") != std::string::npos) {  //fallback标签的轨迹运行到if里就结束了，不会再运行if后的代码，返回npos表示没找到
       // remove empty path_data.
       if (!curr_path_data.Empty()) {
         if (cnt != i) {
@@ -168,13 +168,13 @@ Status PathAssessmentDecider::Process(  //前一个是PIECEWISE_JERK_PATH_OPTIMI
                                           ->mutable_planning_status()
                                           ->mutable_path_decider();
   if (reference_line_info->GetBlockingObstacle() != nullptr) {  //BolckingObstacle的设置在本文件第155行
-    int front_static_obstacle_cycle_counter =
+    int front_static_obstacle_cycle_counter =  //每一个周期判断是否有障碍物阻塞道路，有的话就+1，但是不判断是否是同一个障碍物
         mutable_path_decider_status->front_static_obstacle_cycle_counter();
     mutable_path_decider_status->set_front_static_obstacle_cycle_counter(
         std::max(front_static_obstacle_cycle_counter, 0));
     mutable_path_decider_status->set_front_static_obstacle_cycle_counter(
-        std::min(front_static_obstacle_cycle_counter + 1, 10));
-    mutable_path_decider_status->set_front_static_obstacle_id(
+        std::min(front_static_obstacle_cycle_counter + 1, 10));   //counter最大为10
+    mutable_path_decider_status->set_front_static_obstacle_id(  //在path_lane_borrow_decider.cc/IsNecessaryToBorrowLane()78行被用到
         reference_line_info->GetBlockingObstacle()->Id());
   } else {  //应该是进入下面，没有blocking obstacle
     int front_static_obstacle_cycle_counter =
@@ -404,7 +404,7 @@ void PathAssessmentDecider::SetPathInfo(  //设置PathData中的PathPointDecisio
   InitPathPointDecision(*path_data, &path_decision);  //为每个点初始化path_decision，有多少个path_data点，就有多少个path_decision
 
   // 1. Label caution types, differently for side-pass or lane-change.
-  if (reference_line_info.IsChangeLanePath()) {
+  if (reference_line_info.IsChangeLanePath()) {   //IsChangeLanePath()好像不会被设为true
     // If lane-change, then label the lane-changing part to
     // be out-on-forward lane.                  //true表示是lane change 
     SetPathPointType(reference_line_info, *path_data, true, &path_decision);  //设置path_decision中的PathPointType
@@ -416,7 +416,7 @@ void PathAssessmentDecider::SetPathInfo(  //设置PathData中的PathPointDecisio
     }
   }
 
-  // SetObstacleDistance(reference_line_info, *path_data, &path_decision);  //设置path_decision中与障碍物的距离被注释掉了
+  // SetObstacleDistance(reference_line_info, *path_data, &path_decision);  //设置path_decision中与障碍物的距离被注释掉了，所以path_decision中前两个元素被赋值了，第三个元素没有被赋值
   path_data->SetPathPointDecisionGuide(std::move(path_decision));   //在st_obstacles_processor.cc/MapObstaclesToSTBoundaries()/95行中被用到
 }
 
@@ -549,7 +549,7 @@ bool PathAssessmentDecider::IsCollidingWithStaticObstacles(   //检测碰撞
   return false;
 }
 
-bool PathAssessmentDecider::IsStopOnReverseNeighborLane(  //REF_END即参考线终点添加的stop point，可能会引起该函数返回true
+bool PathAssessmentDecider::IsStopOnReverseNeighborLane(  //REF_END即参考线终点添加的stop point可能在弯道附近，见ReferenceLineProvider::Shrink()，可能会引起该函数返回true
     const ReferenceLineInfo& reference_line_info, const PathData& path_data) {
   if (path_data.path_label().find("left") == std::string::npos &&   //path_label是在path_bounds_decider.cc中用set_label()设置的
       path_data.path_label().find("right") == std::string::npos) {
@@ -640,7 +640,7 @@ void PathAssessmentDecider::InitPathPointDecision(
 void PathAssessmentDecider::SetPathPointType(
     const ReferenceLineInfo& reference_line_info, const PathData& path_data,
     const bool is_lane_change_path,
-    std::vector<PathPointDecision>* const path_point_decision) {
+    std::vector<PathPointDecision>* const path_point_decision) {  //根据车辆是否离开本车道，设置PathData::PathPointType为IN_LANE或OUT_ON_FORWARD_LANE或OUT_ON_FORWARD_LANE
   // Sanity checks.
   CHECK_NOTNULL(path_point_decision);
 

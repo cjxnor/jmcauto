@@ -1442,7 +1442,7 @@ bool PathBoundsDecider::GetBoundaryFromStaticObstacles(
     if (obs_idx < sorted_obstacles.size() &&    //在运行if内的代码之前，会先运行else中的代码
         std::get<1>(sorted_obstacles[obs_idx]) < curr_s) {  //get<1>返回s，get<1>... < curr_s表示遍历的s点已经经过了障碍物，else则表示障碍物还在s的前方
       while (obs_idx < sorted_obstacles.size() &&
-             std::get<1>(sorted_obstacles[obs_idx]) < curr_s) {
+             std::get<1>(sorted_obstacles[obs_idx]) < curr_s) {  //while应该是处理所有小于curr_s的障碍物边
         const auto& curr_obstacle = sorted_obstacles[obs_idx];
         const double curr_obstacle_s = std::get<1>(curr_obstacle);
         const double curr_obstacle_l_min = std::get<2>(curr_obstacle);
@@ -1818,7 +1818,7 @@ std::vector<std::vector<bool>> PathBoundsDecider::DecidePassDirections(
 
 double PathBoundsDecider::GetBufferBetweenADCCenterAndEdge() {
   double adc_half_width =
-      VehicleConfigHelper::GetConfig().vehicle_param().width() / 2.0;   //width: 1.930
+      VehicleConfigHelper::GetConfig().vehicle_param().width() / 2.0;   //width: 1.930  1.930/2 = 0.965
   // TODO(all): currently it's a fixed number. But it can take into account many
   // factors such as: ADC length, possible turning angle, speed, etc.
   static constexpr double kAdcEdgeBuffer = 0.0;
@@ -1827,7 +1827,7 @@ double PathBoundsDecider::GetBufferBetweenADCCenterAndEdge() {
 }
 
 bool PathBoundsDecider::UpdatePathBoundaryWithBuffer(   //false:表示某个idx处，右边界大于等于左边界，正常是左边界大于右边界
-    size_t idx, double left_bound, double right_bound,
+    size_t idx, double left_bound, double right_bound,  //返回false并不会影响到调用该函数的UpdatePathBoundaryAndCenterLineWithBuffer()函数
     PathBound* const path_boundaries) {   //PathBound : vector<tuple<s, lmin, lmax>>
   // Update the right bound (l_min):
   double new_l_min =      //right_bound一般是负的，加上车的半宽后，表示bound减去车辆半宽后还剩多少宽度
@@ -1852,7 +1852,7 @@ bool PathBoundsDecider::UpdatePathBoundaryWithBuffer(   //false:表示某个idx�
 bool PathBoundsDecider::UpdatePathBoundaryAndCenterLineWithBuffer(
     size_t idx, double left_bound, double right_bound,
     PathBound* const path_boundaries, double* const center_line) {  //从PULL_OVER传过来的path_boundaries是道路的边界，不考虑车辆的位置
-  UpdatePathBoundaryWithBuffer(idx, left_bound, right_bound,    //更新boundary
+  UpdatePathBoundaryWithBuffer(idx, left_bound, right_bound,    //更新boundary，UpdatePathBoundaryWithBuffer()返回false，本函数仍然返回true
                                path_boundaries);
   *center_line = (std::get<1>((*path_boundaries)[idx]) +    //center_line是车辆通过时候的l的位置？
                   std::get<2>((*path_boundaries)[idx])) /
