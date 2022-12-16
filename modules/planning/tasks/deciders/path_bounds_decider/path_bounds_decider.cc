@@ -184,7 +184,7 @@ Status PathBoundsDecider::Process(    //上一个是path_lane_borrow_decider.cc�
 
   // Generate regular path boundaries.
   std::vector<LaneBorrowInfo> lane_borrow_info_list;  //enum class LaneBorrowInfo : LEFT_BORROW，NO_BORROW，RIGHT_BORROW
-  lane_borrow_info_list.push_back(LaneBorrowInfo::LEFT_BORROW);
+  lane_borrow_info_list.push_back(LaneBorrowInfo::LEFT_BORROW); //将LEFT_BORROW改成NO_BORROW后，遇到阻塞通向车道和对向车道的两个障碍物后，会出现四条path_bound，分别是:fallback,regular_self,regular_left_reverse,regular_right_forward
 
   if (reference_line_info->is_path_lane_borrow()) {  //该参数在path_lane_borrow_decider.cc中被赋值
     const auto& path_decider_status =

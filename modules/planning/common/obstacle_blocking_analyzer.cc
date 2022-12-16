@@ -35,12 +35,12 @@ using jmc_auto::hdmap::HDMapUtil;
 constexpr double kAdcDistanceThreshold = 35.0;  // unit: m
 constexpr double kObstaclesDistanceThreshold = 15.0;
 
-bool IsNonmovableObstacle(const ReferenceLineInfo& reference_line_info,
-                          const Obstacle& obstacle) {
+bool IsNonmovableObstacle(const ReferenceLineInfo& reference_line_info, //在path_lane_borrow_decider.cc/IsSidePassableObstacle()262行被调用
+                          const Obstacle& obstacle) {  //传入的Obstacle是阻塞道路的障碍物
   // Obstacle is far away.
   const SLBoundary& adc_sl_boundary = reference_line_info.AdcSlBoundary();
   if (obstacle.PerceptionSLBoundary().start_s() >
-      adc_sl_boundary.end_s() + kAdcDistanceThreshold) {
+      adc_sl_boundary.end_s() + kAdcDistanceThreshold) {  //障碍物距离车头超过35米
     ADEBUG << " - It is too far ahead and we are not so sure of its status.";
     return false;
   }
@@ -60,16 +60,16 @@ bool IsNonmovableObstacle(const ReferenceLineInfo& reference_line_info,
     if (other_obstacle->IsVirtual()) {
       continue;
     }
-    if (other_obstacle->PerceptionSLBoundary().start_l() >
+    if (other_obstacle->PerceptionSLBoundary().start_l() >  //表示阻塞道路的障碍物的左侧的障碍物
             obstacle.PerceptionSLBoundary().end_l() ||
-        other_obstacle->PerceptionSLBoundary().end_l() <
+        other_obstacle->PerceptionSLBoundary().end_l() <  //表示阻塞道路的障碍物的右侧的障碍物
             obstacle.PerceptionSLBoundary().start_l()) {
       // not blocking the backside vehicle
       continue;
     }
-    double delta_s = other_obstacle->PerceptionSLBoundary().start_s() -
+    double delta_s = other_obstacle->PerceptionSLBoundary().start_s() - //表示其他障碍物与阻塞道路障碍物的距离
                      obstacle.PerceptionSLBoundary().end_s();
-    if (delta_s < 0.0 || delta_s > kObstaclesDistanceThreshold) {
+    if (delta_s < 0.0 || delta_s > kObstaclesDistanceThreshold) {   //double kObstaclesDistanceThreshold = 15.0
       continue;
     }
 
@@ -135,31 +135,31 @@ bool IsBlockingObstacleToSidePass(const Frame& frame, const Obstacle* obstacle,
     return false;
   }
 
-  // Obstacle is blocked by others too.
+  // Obstacle is blocked by others too.  应该是判断阻塞道路的障碍物前面是否还有障碍物
   if (enable_obstacle_blocked_check &&
-      !IsParkedVehicle(reference_line, obstacle)) {
-    for (const auto* other_obstacle : path_decision.obstacles().Items()) {
+      !IsParkedVehicle(reference_line, obstacle)) {   //返回true表示障碍物是停在路边的汽车
+    for (const auto* other_obstacle : path_decision.obstacles().Items()) {  //遍历其他障碍物
       if (other_obstacle->Id() == obstacle->Id()) {
         continue;
       }
       if (other_obstacle->IsVirtual()) {
         continue;
       }
-      if (other_obstacle->PerceptionSLBoundary().start_l() >
+      if (other_obstacle->PerceptionSLBoundary().start_l() >  //阻塞道路障碍物左侧的其他障碍物
               obstacle->PerceptionSLBoundary().end_l() ||
-          other_obstacle->PerceptionSLBoundary().end_l() <
+          other_obstacle->PerceptionSLBoundary().end_l() <  //阻塞道路障碍物右侧的其他障碍物
               obstacle->PerceptionSLBoundary().start_l()) {
         // not blocking the backside vehicle
         continue;
       }
-      double delta_s = other_obstacle->PerceptionSLBoundary().start_s() -
+      double delta_s = other_obstacle->PerceptionSLBoundary().start_s() -   //其他障碍物到当前阻塞道路障碍物的距离
                        obstacle->PerceptionSLBoundary().end_s();
-      if (delta_s < 0.0 || delta_s > kAdcDistanceThreshold) {
+      if (delta_s < 0.0 || delta_s > kAdcDistanceThreshold) {   //double kAdcDistanceThreshold = 35.0
         continue;
       }
 
       // TODO(All): Fix the segmentation bug for large vehicles, otherwise
-      // the follow line will be problematic.
+      // the follow line will be problematic.   problematic : 有问题的
       ADEBUG << " - It is blocked by others, too.";
       return false;
     }
@@ -198,22 +198,22 @@ bool IsBlockingDrivingPathObstacle(const ReferenceLine& reference_line,
   return true;
 }
 
-bool IsParkedVehicle(const ReferenceLine& reference_line,
+bool IsParkedVehicle(const ReferenceLine& reference_line,   //返回true表示障碍物是停在路边的汽车
                      const Obstacle* obstacle) {
-  if (!FLAGS_enable_scenario_side_pass_multiple_parked_obstacles) {
+  if (!FLAGS_enable_scenario_side_pass_multiple_parked_obstacles) { //(enable_scenario_side_pass_multiple_parked_obstacles, true
     return false;
   }
   double road_left_width = 0.0;
   double road_right_width = 0.0;
   double max_road_right_width = 0.0;
-  reference_line.GetRoadWidth(obstacle->PerceptionSLBoundary().start_s(),
+  reference_line.GetRoadWidth(obstacle->PerceptionSLBoundary().start_s(),   //障碍物起始位置处的道路宽度
                               &road_left_width, &road_right_width);
   max_road_right_width = road_right_width;
-  reference_line.GetRoadWidth(obstacle->PerceptionSLBoundary().end_s(),
+  reference_line.GetRoadWidth(obstacle->PerceptionSLBoundary().end_s(),   //障碍物结束位置处的道路宽度
                               &road_left_width, &road_right_width);
   max_road_right_width = std::max(max_road_right_width, road_right_width);
-  bool is_at_road_edge = std::abs(obstacle->PerceptionSLBoundary().start_l()) >
-                         max_road_right_width - 0.1;
+  bool is_at_road_edge = std::abs(obstacle->PerceptionSLBoundary().start_l()) > //障碍物的右侧边界
+                         max_road_right_width - 0.1;  //表示障碍物停在道路边缘
 
   std::vector<std::shared_ptr<const hdmap::LaneInfo>> lanes;
   auto obstacle_box = obstacle->PerceptionBoundingBox();
@@ -224,7 +224,7 @@ bool IsParkedVehicle(const ReferenceLine& reference_line,
   bool is_on_parking_lane = false;
   if (lanes.size() == 1 &&
       lanes.front()->lane().type() == jmc_auto::hdmap::Lane::PARKING) {
-    is_on_parking_lane = true;
+    is_on_parking_lane = true;    //表示障碍物停在可以停车的道路上？
   }
 
   bool is_parked = is_on_parking_lane || is_at_road_edge;

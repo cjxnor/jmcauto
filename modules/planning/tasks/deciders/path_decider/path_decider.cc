@@ -87,7 +87,7 @@ bool PathDecider::MakeStaticObstacleDecision(
     AERROR << "Path is empty.";
     return false;
   }
-  const double half_width =
+  const double half_width =   //0.965
       common::VehicleConfigHelper::GetConfig().vehicle_param().width() / 2.0;   //width: 1.930
   const double lateral_radius = half_width + FLAGS_lateral_ignore_buffer;   //lateral_ignore_buffer, 3.0
 
@@ -95,7 +95,7 @@ bool PathDecider::MakeStaticObstacleDecision(
   int count = 0;
   for (const auto *obstacle : path_decision->obstacles().Items()) {  //path_decision->obstacles().Items()返回std::vector<const Obstacle*>类型
     const std::string &obstacle_id = obstacle->Id();
-    const std::string obstacle_type_name =
+    const std::string obstacle_type_name =  //UNKNOWN,PEDESTRIAN,BICYCLE,VEHICLE...
         PerceptionObstacle_Type_Name(obstacle->Perception().type());  //perception/proto/perception_obstacle.proto/type
     ADEBUG << "obstacle_id[<< " << obstacle_id << "] type["   //终点有障碍物 obstale_id:DEST  type:UNKNOWN_UNMOVABLE
            << obstacle_type_name << "]";

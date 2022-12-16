@@ -91,7 +91,7 @@ bool PathLaneBorrowDecider::IsNecessaryToBorrowLane(
     if (!IsLongTermBlockingObstacle()) {  //返回IsLongTermBlockingObstacle()false，有长期占据车道的障碍物时返回true
       return false;
     }
-    if (!IsBlockingObstacleWithinDestination(reference_line_info)) {
+    if (!IsBlockingObstacleWithinDestination(reference_line_info)) {  //阻塞道路的障碍物比“DEST”离车更近，返回true
       return false;
     }
     if (!IsSidePassableObstacle(reference_line_info)) {
@@ -106,7 +106,7 @@ bool PathLaneBorrowDecider::IsNecessaryToBorrowLane(
       // first time init decided_side_pass_direction
       bool left_borrowable;
       bool right_borrowable;
-      CheckLaneBorrow(reference_line_info, &left_borrowable, &right_borrowable);  //有没有left_borrowable和right_borrowable都为true的情况，都为true似乎在后面的task中会做更详细的判断
+      CheckLaneBorrow(reference_line_info, &left_borrowable, &right_borrowable);  //有left_borrowable和right_borrowable都为true的情况，都为true在path_bounds_decider.cc/GenerateRegularPathBound()中将会生成left和right两个bound
       if (!left_borrowable && !right_borrowable) {
         mutable_path_decider_status->set_is_in_path_lane_borrow_scenario(false);
         return false;
@@ -153,7 +153,7 @@ bool PathLaneBorrowDecider::IsLongTermBlockingObstacle() {
   }
 }
 
-//判断障碍物是否比“DEST”离车更近，障碍物比“DEST”更远，返回false
+//判断阻塞道路的障碍物是否比“DEST”离车更近（返回true），障碍物比“DEST”更远，返回false
 bool PathLaneBorrowDecider::IsBlockingObstacleWithinDestination(
     const ReferenceLineInfo& reference_line_info) {
   const auto& path_decider_status =
@@ -262,7 +262,7 @@ bool PathLaneBorrowDecider::IsSidePassableObstacle(
   return IsNonmovableObstacle(reference_line_info, *blocking_obstacle);
 }
 
-void PathLaneBorrowDecider::CheckLaneBorrow(  //根据道路边界类型（黄实线、白实线）来判断是否能借道
+void PathLaneBorrowDecider::CheckLaneBorrow(  //根据道路边界类型（黄实线、白实线等）来判断是否能借道
     const ReferenceLineInfo& reference_line_info,
     bool* left_neighbor_lane_borrowable, bool* right_neighbor_lane_borrowable) {
   const ReferenceLine& reference_line = reference_line_info.reference_line();
@@ -271,10 +271,10 @@ void PathLaneBorrowDecider::CheckLaneBorrow(  //根据道路边界类型（黄�
   *right_neighbor_lane_borrowable = true;
 
   static constexpr double kLookforwardDistance = 100.0;
-  double check_s = reference_line_info.AdcSlBoundary().end_s();
+  double check_s = reference_line_info.AdcSlBoundary().end_s();   //车头处的s
   const double lookforward_distance =
-      std::min(check_s + kLookforwardDistance, reference_line.Length());
-  while (check_s < lookforward_distance) {
+      std::min(check_s + kLookforwardDistance, reference_line.Length());  //车头向前100米，或参考线的长度
+  while (check_s < lookforward_distance) {  //间隔2m采样
     auto ref_point = reference_line.GetNearestReferencePoint(check_s);
     if (ref_point.lane_waypoints().empty()) {
       *left_neighbor_lane_borrowable = false;
@@ -283,7 +283,7 @@ void PathLaneBorrowDecider::CheckLaneBorrow(  //根据道路边界类型（黄�
     }
 
     const auto waypoint = ref_point.lane_waypoints().front();
-    hdmap::LaneBoundaryType::Type lane_boundary_type =  //LaneBoundaryType定义在/map/proto/map_lane.proto中，包括道路边界的类型
+    hdmap::LaneBoundaryType::Type lane_boundary_type =  //LaneBoundaryType定义在/map/proto/map_lane.proto中，包括道路边界的类型，DOTTED_YELLOW、DOTTED_WHITE、SOLID_YELLOW...
         hdmap::LaneBoundaryType::UNKNOWN;
 
     if (*left_neighbor_lane_borrowable) {       //会不会出现left_neighbor_lane_borrowable和right_neighbor_lane_borrowable都为true的情况
