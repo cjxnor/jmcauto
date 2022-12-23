@@ -190,7 +190,7 @@ Status PathBoundsDecider::Process(    //上一个是path_lane_borrow_decider.cc�
     const auto& path_decider_status =
         PlanningContext::Instance()->planning_status().path_decider();
     for (const auto& lane_borrow_direction :
-         path_decider_status.decided_side_pass_direction()) { //decided_side_pass_direction在path_lane_borrow_decider.cc中被赋值
+         path_decider_status.decided_side_pass_direction()) { //decided_side_pass_direction在path_lane_borrow_decider.cc/path_assessment_decider.cc中都有被赋值
       if (lane_borrow_direction == PathDeciderStatus::LEFT_BORROW) {
         lane_borrow_info_list.push_back(LaneBorrowInfo::LEFT_BORROW);
       } else if (lane_borrow_direction == PathDeciderStatus::RIGHT_BORROW) {

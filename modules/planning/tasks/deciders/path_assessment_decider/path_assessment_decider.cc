@@ -192,7 +192,7 @@ Status PathAssessmentDecider::Process(  //前一个是PIECEWISE_JERK_PATH_OPTIMI
     //                 .path_point_decision_guide()
     //                 .front()) == PathData::PathPointType::IN_LANE)
     int able_to_use_self_lane_counter =
-        mutable_path_decider_status->able_to_use_self_lane_counter();
+        mutable_path_decider_status->able_to_use_self_lane_counter();  //able_to_use_self_lane_counter在path_lane_borrow_decider.cc中被用到
 
     if (able_to_use_self_lane_counter < 0) {
       able_to_use_self_lane_counter = 0;
@@ -210,7 +210,7 @@ Status PathAssessmentDecider::Process(  //前一个是PIECEWISE_JERK_PATH_OPTIMI
     const auto& path_decider_status =
         PlanningContext::Instance()->planning_status().path_decider();
     for (const auto& lane_borrow_direction :
-         path_decider_status.decided_side_pass_direction()) {
+         path_decider_status.decided_side_pass_direction()) {   //在path_lane_borrow_decider.cc及本文件被赋值，在path_bounds_decider.cc中被使用
       if (lane_borrow_direction == PathDeciderStatus::LEFT_BORROW &&
           reference_line_info->path_data().path_label().find("left") !=
               std::string::npos) {
