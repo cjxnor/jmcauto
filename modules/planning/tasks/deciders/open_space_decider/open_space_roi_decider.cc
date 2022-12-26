@@ -1854,7 +1854,7 @@ bool OpenSpaceRoiDecider::GetParkingSpot(Frame *const frame,
         if(statu != 0){
           ADEBUG << "Summon Find Nearest Lane Failed";
         }
-      }else{
+      }else{  //PARKING:1, PARKING_NOID:2, SUMMON:3, PARKING_TO_PARKING:5
         for (auto& ref_line_info : *frame->mutable_reference_line_info()){  //返回std::list<ReferenceLineInfo>*
           Vec2d vehicle_point(vehicle_state_.x(), vehicle_state_.y());
           for (const auto& segment : ref_line_info.Lanes()) {   //返回hdmap::RouteSegments lanes_;
@@ -1881,7 +1881,7 @@ bool OpenSpaceRoiDecider::GetParkingSpot(Frame *const frame,
   //   auto junction_id = HDMapUtil::BaseMap().GetJunctionById(nearest_lane->junctions()[0]->id());
 
   // }
-  frame->mutable_open_space_info()->set_target_parking_lane(nearest_lane);
+  frame->mutable_open_space_info()->set_target_parking_lane(nearest_lane);  //在本文件第1832行被用到
 //  ADEBUG << "START LANE ID:" << nearest_lane->lane().id().id();
 
   // Find parking spot by getting nearestlane
