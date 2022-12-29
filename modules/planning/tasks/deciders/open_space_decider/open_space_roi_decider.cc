@@ -192,11 +192,11 @@ void OpenSpaceRoiDecider::CheckParkingType(Frame *const frame, const std::array<
     double parking_heading = (vertices[0] - vertices[1]).Angle();
     double heading_diff = std::abs(common::math::NormalizeAngle(lane_heading - parking_heading));
     ADEBUG << "lane head:" << lane_heading << " parking head:" << parking_heading << " diff:" << heading_diff;
-    if(heading_diff < 0.2){
+    if(heading_diff < 0.2){   //0.2 * 57.3 = 11.46
       ADEBUG << "HORIZONTAL";
       parking_type_ = HORIZONTAL;
       frame->set_parking_type(planning::Parking_Type::HORIZONTAL);
-    }else if(heading_diff > 1.2){
+    }else if(heading_diff > 1.2){   //1.2 * 57.3 = 68.76
       parking_type_ = VERTICAL;
       frame->set_parking_type(planning::Parking_Type::VERTICAL);
     }else{
@@ -577,7 +577,7 @@ void OpenSpaceRoiDecider::SetParkingSpotEndPose(  //设置车辆在终点时的�
   const bool parking_inwards =
       config_.open_space_roi_decider_config().parking_inwards();  //parking_inwards: false，inwards是指头朝车位里停车？
   const double top_to_down_distance = left_top.y() - left_down.y();
-  if (parking_spot_heading > common::math::kMathEpsilon) {  //1e-10，方向朝下的车位？
+  if (parking_spot_heading > common::math::kMathEpsilon) {  //1e-10，方向朝下的车位？ (left_down - left_top).Angle()
     if (parking_inwards) {
       end_y = left_down.y() - (vehicle_params_.front_edge_to_center() +   //得到的应该是车辆后轴中心进入车位的距离
                            parking_depth_buffer);
@@ -1112,7 +1112,7 @@ void OpenSpaceRoiDecider::AddBoundaryKeyPoint(
   // If the delta angle between the previous curb segment and the next curb
   // segment is large (near a curb corner), then add current curb_lane_point
   // as a key point.
-  if (!frame->borrow_parking() || std::abs(current_curb_point_delta_theta) >
+  if (!frame->borrow_parking() || std::abs(current_curb_point_delta_theta) >  //borrow_parking()在destination.cc中被赋true，即借临近车位泊入时
       config_.open_space_roi_decider_config()   //borrow_parking为false时会进入
           .curb_heading_tangent_change_upper_limit()) { //curb_heading_tangent_change_upper_limit: 0.15
     double point_vec_cos =
@@ -1568,7 +1568,7 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
   xy_boundary->assign(ROI_xy_boundary.begin(), ROI_xy_boundary.end());  //把ROI_xy_boundary的内容分配给xy_boundary，xy_boundary的原内容会被替代
 
   Vec2d vehicle_xy = Vec2d(vehicle_state_.x(), vehicle_state_.y());
-  vehicle_xy -= origin_point;
+  vehicle_xy -= origin_point; //将车辆坐标转换到相对坐标系下
   vehicle_xy.SelfRotate(-origin_heading);
   ADEBUG << "ROI: " << ROI_xy_boundary[0] << " " << ROI_xy_boundary[1] << " " << ROI_xy_boundary[2] << " " << ROI_xy_boundary[3] << " vehicle x: " << vehicle_xy.x() << " y: " << vehicle_xy.y();
   if (vehicle_xy.x() < ROI_xy_boundary[0] ||
@@ -2247,7 +2247,7 @@ bool OpenSpaceRoiDecider::LoadObstacleInVertices(   //初始化了表示障碍�
   //返回Eigen::MatrixXi obstacles_edges_num_;
   //the dimension needed for A and b matrix dimension in H representation
   auto *obstacles_edges_num_vec =
-      mutable_open_space_info->mutable_obstacles_edges_num();
+      mutable_open_space_info->mutable_obstacles_edges_num();   //返回 Eigen::MatrixXi类型
 
   // load vertices for parking boundary (not need to repeat the first
   // vertice to get close hull)
@@ -2299,7 +2299,7 @@ bool OpenSpaceRoiDecider::LoadObstacleInVertices(   //初始化了表示障碍�
       // original_box.RotateFromCenter(-1.0 * origin_heading);
       std::vector<Vec2d> vertices_ccw = original_box.GetAllCorners(); //从右上点逆时针到右下点
       std::vector<Vec2d> vertices_cw;
-      while (!vertices_ccw.empty()) {
+      while (!vertices_ccw.empty()) {   //将逆时针的点保存为顺时针的点，并把坐标系变换到了相对坐标系下
         auto current_corner_pt = vertices_ccw.back();
         current_corner_pt.SelfRotate(-1.0 * origin_heading);  //旋转
         vertices_cw.push_back(current_corner_pt);   //从右下点顺时针到右上点
@@ -2308,7 +2308,7 @@ bool OpenSpaceRoiDecider::LoadObstacleInVertices(   //初始化了表示障碍�
       // As the perception obstacle is a closed convex set, the first vertice
       // is repeated at the end of the vector to help transform all four edges
       // to inequality constraint
-      vertices_cw.push_back(vertices_cw.front()); //形成闭环
+      vertices_cw.push_back(vertices_cw.front()); //形成闭环，front()应该是box的右下点
       obstacles_vertices_vec->push_back(vertices_cw);
     }
 
@@ -2316,14 +2316,14 @@ bool OpenSpaceRoiDecider::LoadObstacleInVertices(   //初始化了表示障碍�
     Eigen::MatrixXi perception_obstacles_edges_num =
         4 * Eigen::MatrixXi::Ones(perception_obstacles_num, 1); //4表示有4个顶点？
 
-    obstacles_edges_num_vec->resize(
+    obstacles_edges_num_vec->resize(    //obstacles_edges_num_vec在本文件的LoadObstacleInHyperPlanes()中被用到
         parking_boundaries_obstacles_edges_num.rows() +
             perception_obstacles_edges_num.rows(),  //重新调整矩阵大小，把障碍物的数量加上去
         1);
     *(obstacles_edges_num_vec) << parking_boundaries_obstacles_edges_num, //MatrixXi的逗号表达式赋值方式
         perception_obstacles_edges_num;
 
-  } else {
+  } else {  //enable_perception_obstacles: false
     obstacles_edges_num_vec->resize(
         parking_boundaries_obstacles_edges_num.rows(), 1);
     *(obstacles_edges_num_vec) << parking_boundaries_obstacles_edges_num;
@@ -2387,10 +2387,10 @@ bool OpenSpaceRoiDecider::LoadObstacleInHyperPlanes(Frame *const frame) {
           frame->open_space_info().obstacles_edges_num().sum(), 2); //在LoadObstacleInVertices()/obstacles_edges_num_vec赋值，sum()返回该矩阵所有元素的和
   *(frame->mutable_open_space_info()->mutable_obstacles_b()) =  //Eigen::MatrixXd obstacles_b_;
       Eigen::MatrixXd::Zero(
-          frame->open_space_info().obstacles_edges_num().sum(), 1);
+          frame->open_space_info().obstacles_edges_num().sum(), 1); //obstacles_edges_num()包括roi_parking_boundary的数量和障碍物edge（一个障碍物应该是四条边）的数量
   // vertices using H-representation
   if (!GetHyperPlanes(  //hyper plane : 超平面
-          frame->open_space_info().obstacles_num(),     //在2119行被设置，表示roi障碍物和环视障碍物数量之和
+          frame->open_space_info().obstacles_num(),     //在LoadObstacleInVertices()/2332行被设置，表示roi障碍物和环视障碍物数量之和
           frame->open_space_info().obstacles_edges_num(),   //在2036行被调用，表示每个roi障碍物顶点数量和每个环视障碍物顶点数量，n1*1矩阵
           frame->open_space_info().obstacles_vertices_vec(),  //在2031行被调用，表示障碍物的坐标（相对坐标系下），std::vector<std::vector<Vec2d>>类型
           frame->mutable_open_space_info()->mutable_obstacles_A(),  //n2*2矩阵

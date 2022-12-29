@@ -181,7 +181,7 @@ bool PathDecider::MakeStaticObstacleDecision(
     const auto frenet_point = frenet_path.GetNearestPoint(sl_boundary); //返回的是路径上的点，路径path_data与障碍物在l方向上的距离最小的点，有碰撞则返回障碍物s_start处的点
     const double curr_l = frenet_point.l();
     ADEBUG << "ObstaclePlan path nearest curr_l = " << curr_l << " obs_end_l = " << sl_boundary.end_l() << " diff = " << curr_l - sl_boundary.end_l();
-    double min_nudge_l =
+    double min_nudge_l =  //0.965 + 0.15 = 1.115
         half_width +    //车辆半宽 0.965
         config_.path_decider_config().static_obstacle_buffer() / 2.0;   //static_obstacle_buffer: 0.3   表示绕障时，车辆边缘与障碍物边缘最小距离是0.3/2
     //end_l  <-----L direction---- start_l

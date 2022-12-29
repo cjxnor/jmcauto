@@ -672,7 +672,7 @@ bool ReferenceLine::GetSLBoundary(const common::math::Box2d& box,   //在Referen
   box.GetAllCorners(&corners);  //box的四个角点坐标
 
   // The order must be counter-clockwise
-  std::vector<SLPoint> sl_corners;
+  std::vector<SLPoint> sl_corners;  //SLPoint定义在/modules/common/proto/pnc_point.proto中
   for (const auto& point : corners) { //四个角点的顺序是怎样的？
     SLPoint sl_point;
     if (!XYToSL(point, &sl_point)) {

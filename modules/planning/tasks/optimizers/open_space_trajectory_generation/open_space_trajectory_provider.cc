@@ -479,7 +479,7 @@ bool OpenSpaceTrajectoryProvider::IsVehicleNearDestination(   //根据距离偏�
     */
     if(short_summon_distance_to_vehicle < config_.open_space_trajectory_provider_config()
                   .open_space_trajectory_optimizer_config()
-                  .planner_open_space_config()
+                  .planner_open_space_config()  //is_near_destination_threshold: 0.3
                   .is_near_destination_threshold() && vehicle_state.linear_velocity() < 0.01 && is_trajectory_truncated_)
     
     {
@@ -508,7 +508,7 @@ ADEBUG << "end_pose_to_world_frame.(x): " << std::setprecision(9) << end_pose_to
 ADEBUG << "end_pose_to_world_frame.(y): " << std::setprecision(9) << end_pose_to_world_frame.y();
 ADEBUG << "distance_to_vehicle: " << distance_to_vehicle;
 
-  double theta_to_vehicle = std::abs(common::math::AngleDiff(
+  double theta_to_vehicle = std::abs(common::math::AngleDiff( //车辆heading和终点航向的差值
       vehicle_state.heading(), end_theta_to_world_frame));
   ADEBUG << "theta_to_vehicle" << theta_to_vehicle << "end_theta_to_world_frame"
          << end_theta_to_world_frame << "rotate_angle" << rotate_angle;
@@ -521,7 +521,7 @@ ADEBUG << "distance_to_vehicle: " << distance_to_vehicle;
          << config_.open_space_trajectory_provider_config()
                 .open_space_trajectory_optimizer_config()
                 .planner_open_space_config()
-                .is_near_destination_theta_threshold();   //0.1吗？
+                .is_near_destination_theta_threshold();   //is_near_destination_theta_threshold: 0.052
   
   //NEW ADD 增加下面这个if  第一段泊车时不需要判断终点
   //if(frame_->second_parking()){
@@ -543,7 +543,7 @@ ADEBUG << "distance_to_vehicle: " << distance_to_vehicle;
                              .planner_open_space_config()
                              .is_near_destination_theta_threshold() && vehicle_state.linear_velocity() < 0.01) {
     ADEBUG << "vehicle reach end_pose";
-    frame_->mutable_open_space_info()->set_destination_reached(true);
+    frame_->mutable_open_space_info()->set_destination_reached(true);   //destination_reached好像没有被用到
  //   frame_->set_parking_callback(false);
     frame_->set_second_parking(true);
 

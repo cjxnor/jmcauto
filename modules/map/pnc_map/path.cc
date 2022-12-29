@@ -794,7 +794,7 @@ bool Path::GetProjection(const Vec2d& point, double* accumulate_s,    //accumula
       min_distance == nullptr) {
     return false;
   }
-  if (use_path_approximation_) {
+  if (use_path_approximation_) {  //服务器仿真显示，use_path_approximation_都是0
     return approximation_.GetProjection(*this, point, accumulate_s, lateral,  //PathApproximation approximation_;
                                         min_distance);
   }
