@@ -187,7 +187,7 @@ Status PathAssessmentDecider::Process(  //前一个是PIECEWISE_JERK_PATH_OPTIMI
 
   // Update self-lane usage info.     path_label()返回std::string类型，string::find()，只要string中包含"self"字符，就返回第一次出现的index
   if (reference_line_info->path_data().path_label().find("self") !=  //path_label在piecewise_jerk_path_optimizer.cc中被赋值，path_label和path_bounds的label一致，目前的label应该是"fallback"，没有"self"
-      std::string::npos) {
+      std::string::npos) {  //这里获得的path_data()是经过筛选的最优的path_data，在本文件中Process()/155行被赋值
     // && std::get<1>(reference_line_info->path_data()
     //                 .path_point_decision_guide()
     //                 .front()) == PathData::PathPointType::IN_LANE)
@@ -272,9 +272,9 @@ bool ComparePathData(const PathData& lhs, const PathData& rhs,    //用于比较
   if (lhs_on_selflane || rhs_on_selflane) {
     if (std::fabs(lhs_path_length - rhs_path_length) >
         kSelfPathLengthComparisonTolerance) {
-      return lhs_path_length > rhs_path_length;
+      return lhs_path_length > rhs_path_length;   //有self时，优先选择长的path（比另一条长超过15米）
     } else {
-      return lhs_on_selflane;
+      return lhs_on_selflane;   //有self时，长度差不多，优先选择self
     }
   } else {  //都不在self-lane，优先选择长的
     if (std::fabs(lhs_path_length - rhs_path_length) >
@@ -292,28 +292,28 @@ bool ComparePathData(const PathData& lhs, const PathData& rhs,    //用于比较
   if (std::abs(lhs_on_reverse - rhs_on_reverse) > 6) {
     return lhs_on_reverse < rhs_on_reverse;   //选择on_reverse数值小的
   }
-  // For two lane-borrow directions, based on ADC's position,
+  // For two lane-borrow directions, based on ADC's position,   
   // select the more convenient one.
   if ((lhs.path_label().find("left") != std::string::npos &&
-       rhs.path_label().find("right") != std::string::npos) ||    //表示两条path是相反方向（向左/向右）绕行的？
+       rhs.path_label().find("right") != std::string::npos) ||    //表示两条path是相反方向（向左/向右）绕行的
       (lhs.path_label().find("right") != std::string::npos &&
        rhs.path_label().find("left") != std::string::npos)) {
     if (blocking_obstacle) {
       // select left/right path based on blocking_obstacle's position
       const double obstacle_l =
-          (blocking_obstacle->PerceptionSLBoundary().start_l() +
+          (blocking_obstacle->PerceptionSLBoundary().start_l() +  //表示阻塞道路的障碍物中心处的l
            blocking_obstacle->PerceptionSLBoundary().end_l()) /
           2;
       ADEBUG << "obstacle[" << blocking_obstacle->Id() << "] l[" << obstacle_l
              << "]";
       return (obstacle_l > 0.0    //l>0表示障碍物在路左侧
-                  ? (lhs.path_label().find("right") != std::string::npos)
+                  ? (lhs.path_label().find("right") != std::string::npos) //障碍物在道路左侧则选择向右绕的路
                   : (lhs.path_label().find("left") != std::string::npos));
-    } else {
+    } else {  //表示没有阻塞道路的障碍物
       // select left/right path based on ADC's position
-      double adc_l = lhs.frenet_frame_path().front().l();
-      if (adc_l < -1.0) {   //adc_l < -1.0表示车辆在路的左侧
-        return lhs.path_label().find("right") != std::string::npos;
+      double adc_l = lhs.frenet_frame_path().front().l();   //表示车辆起始位置的l
+      if (adc_l < -1.0) {   //adc_l < -1.0表示车辆在路的右侧
+        return lhs.path_label().find("right") != std::string::npos;   //车辆在路的右侧则选择右绕的路
       } else if (adc_l > 1.0) {
         return lhs.path_label().find("left") != std::string::npos;
       }

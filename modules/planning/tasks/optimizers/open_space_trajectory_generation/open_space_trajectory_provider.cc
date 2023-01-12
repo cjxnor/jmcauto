@@ -116,7 +116,7 @@ Status OpenSpaceTrajectoryProvider::Process() { //上一个task是open space roi
 //    current_gear = false;
 //  }
   //判断是否是泊出模式
-  bool current_mode = (frame_->local_view().pad_msg->appmode() == 4);
+  bool current_mode = (frame_->local_view().pad_msg->appmode() == 4); //SUMMON_INPARKING = 4;
   // Use complete raw trajectory from last frame for stitching purpose
   std::vector<TrajectoryPoint> stitching_trajectory;
   if (!IsVehicleStopDueToFallBack(  //fallback_flag在open_space_fallback_decider.cc(trajectory_provider.cc trajectory_partition.cc)中被设置，

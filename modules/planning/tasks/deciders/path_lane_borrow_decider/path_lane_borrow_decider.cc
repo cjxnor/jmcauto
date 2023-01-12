@@ -48,7 +48,7 @@ Status PathLaneBorrowDecider::Process(  //上一个是path_reuse_decider.cc，�
   }
 
   // By default, don't borrow any lane.
-  reference_line_info->set_is_path_lane_borrow(false);
+  reference_line_info->set_is_path_lane_borrow(false);  //在path_bounds_decider.cc/Process()/189行被使用
   // Check if lane-borrowing is needed, if so, borrow lane.
   if (Decider::config_.path_lane_borrow_decider_config()
           .allow_lane_borrowing() &&  //lane_follow_config.pb/allow_lane_borrowing: true
