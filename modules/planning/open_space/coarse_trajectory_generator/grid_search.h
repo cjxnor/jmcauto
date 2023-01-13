@@ -140,7 +140,7 @@ class GridSearch {
       obstacles_linesegments_vec_;
 
   struct cmp {
-    bool operator()(const std::pair<std::string, double>& left,
+    bool operator()(const std::pair<std::string, double>& left,   //string是Node的Index，double是Node的cost
                     const std::pair<std::string, double>& right) const {
       return left.second >= right.second;
     }

@@ -215,7 +215,7 @@ class LineSegment2d {
  private:
   Vec2d start_;
   Vec2d end_;
-  Vec2d unit_direction_;
+  Vec2d unit_direction_;  
   double heading_ = 0.0;
   double length_ = 0.0;
 };

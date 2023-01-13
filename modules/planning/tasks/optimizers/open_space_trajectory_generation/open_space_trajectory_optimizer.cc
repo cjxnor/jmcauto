@@ -161,7 +161,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(  //在open_space_trajectory_provider.
 //    ADEBUG << "new traj computing";
 //    current_partition_.first = previous_frame->current_partitioned().first;
 //  }
-
+  //每一个周期循环optimized_trajectory_是复用的？
   if(!optimized_trajectory_.empty() && !previous_frame->open_space_info().fallback_flag() && !previous_frame->check_end()){
     //is_first_ = true;
     return Status::OK();  //下面的程序也只会被执行一次，其他调用周期基本在这里返回了
@@ -181,7 +181,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(  //在open_space_trajectory_provider.
 //  }
 
   //check_end在open_space_trajectory_provider.cc中赋值为false;
-  //check_end在open_space_trajectory_partition.cc/CheckReachTrajectoryEnd()中赋值为true;
+  //check_end在open_space_trajectory_partition.cc/CheckReachTrajectoryEnd()中赋值为true; 表示是否需要切换到下一条轨迹
   if(previous_frame->check_end() && !is_first_){  //is_first??  is_first_初始值是true，partition_trajectories_应该是在该if()外初始化了
 //  if(previous_frame->open_space_info().fallback_flag() && !is_first_){
      int current_indix = 0;
@@ -369,7 +369,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(  //在open_space_trajectory_provider.
     warm_start_->SetNeedChangeEndNode(false);
   }
 
-  if (warm_start_->Plan(init_x, init_y, init_phi, end_pose[0], end_pose[1],
+  if (warm_start_->Plan(init_x, init_y, init_phi, end_pose[0], end_pose[1], //init_x, init_y, init_phi在相对坐标系下
                         end_pose[2], XYbounds, obstacles_vertices_vec, mode,
                         &result)) {
 //    start_node_collision_ = false;

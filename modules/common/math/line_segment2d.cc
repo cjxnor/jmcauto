@@ -47,8 +47,8 @@ LineSegment2d::LineSegment2d(const Vec2d &start, const Vec2d &end)
   const double dy = end_.y() - start_.y();
   length_ = hypot(dx, dy);  //返回平方开根号
   unit_direction_ =   //计算此LineSegment的单位方向矢量
-      (length_ <= kMathEpsilon ? Vec2d(0, 0)
-                               : Vec2d(dx / length_, dy / length_));
+      (length_ <= kMathEpsilon ? Vec2d(0, 0)  //kMathEpsilon = 1e-10;
+                               : Vec2d(dx / length_, dy / length_));  //由起点和终点构成的单位向量
   heading_ = unit_direction_.Angle();
 }
 
@@ -62,20 +62,20 @@ double LineSegment2d::length() const { return length_; }
 
 double LineSegment2d::length_sqr() const { return length_ * length_; }
 
-double LineSegment2d::DistanceTo(const Vec2d &point) const {
-  if (length_ <= kMathEpsilon) {
+double LineSegment2d::DistanceTo(const Vec2d &point) const {  //ponit点在start点左侧/右侧/中间，返回point到start/end/投影的距离
+  if (length_ <= kMathEpsilon) {  //kMathEpsilon = 1e-10;
     return point.DistanceTo(start_);
   }
-  const double x0 = point.x() - start_.x();
+  const double x0 = point.x() - start_.x();   //start_是linesegment的起始点
   const double y0 = point.y() - start_.y();
-  const double proj = x0 * unit_direction_.x() + y0 * unit_direction_.y();
-  if (proj <= 0.0) {
-    return hypot(x0, y0);
+  const double proj = x0 * unit_direction_.x() + y0 * unit_direction_.y();  //以(start_.x,start_.y)为原点，计算(x0,y0)投影到linesegment上的长度
+  if (proj <= 0.0) {  //说明ponit点在start点左侧，则计算point到start的距离
+    return hypot(x0, y0);   //起始返回的是point到start的距离
   }
-  if (proj >= length_) {
+  if (proj >= length_) {  //说明point点在end右侧，则计算point到end的距离
     return point.DistanceTo(end_);
   }
-  return std::abs(x0 * unit_direction_.y() - y0 * unit_direction_.x());
+  return std::abs(x0 * unit_direction_.y() - y0 * unit_direction_.x()); //说明point点介于start和end之间，则计算point点到linesegment上投影的距离，这里是叉乘
 }
 
 double LineSegment2d::DistanceTo(const Vec2d &point,

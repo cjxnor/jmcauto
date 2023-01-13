@@ -27,8 +27,8 @@ namespace planning {
 
 GridSearch::GridSearch(const PlannerOpenSpaceConfig& open_space_conf) {
   xy_grid_resolution_ =
-      open_space_conf.warm_start_config().grid_a_star_xy_resolution();  //0.3？
-  node_radius_ = open_space_conf.warm_start_config().node_radius();
+      open_space_conf.warm_start_config().grid_a_star_xy_resolution();  //0.3
+  node_radius_ = open_space_conf.warm_start_config().node_radius();   //node_radius: 0.5
 }
 
 double GridSearch::EuclidDistance(const double x1, const double y1,
@@ -37,9 +37,9 @@ double GridSearch::EuclidDistance(const double x1, const double y1,
 }
 
 bool GridSearch::CheckConstraints(std::shared_ptr<Node2d> node) {
-  const double node_grid_x = node->GetGridX();
+  const double node_grid_x = node->GetGridX();  //gridX是(current_node的x-xmin)/xresolution
   const double node_grid_y = node->GetGridY();
-  if (node_grid_x > max_grid_x_ || node_grid_x < 0 ||
+  if (node_grid_x > max_grid_x_ || node_grid_x < 0 || //max_grid_x_是(maxx-minx)/xresolution
       node_grid_y > max_grid_y_ || node_grid_y < 0) {
     return false;
   }
@@ -49,8 +49,8 @@ bool GridSearch::CheckConstraints(std::shared_ptr<Node2d> node) {
   for (const auto& obstacle_linesegments : obstacles_linesegments_vec_) {
     for (const common::math::LineSegment2d& linesegment :
          obstacle_linesegments) {
-      if (linesegment.DistanceTo({node->GetGridX(), node->GetGridY()}) <
-          node_radius_) {
+      if (linesegment.DistanceTo({node->GetGridX(), node->GetGridY()}) <  //这里node的坐标是相对于xmin,ymin的坐标
+          // node_radius_) {   //node_radius: 0.5  0.5的含义？
         return false;
       }
     }
@@ -58,17 +58,17 @@ bool GridSearch::CheckConstraints(std::shared_ptr<Node2d> node) {
   return true;
 }
 
-std::vector<std::shared_ptr<Node2d>> GridSearch::GenerateNextNodes(
-    std::shared_ptr<Node2d> current_node) {
-  double current_node_x = current_node->GetGridX();
+std::vector<std::shared_ptr<Node2d>> GridSearch::GenerateNextNodes(   //计算当前Node周围的8个Node，并计算其PathCost
+    std::shared_ptr<Node2d> current_node) {   //动态规划方法的第一个node是终点
+  double current_node_x = current_node->GetGridX();   //gridX是(current_node的x-xmin)/xresolution
   double current_node_y = current_node->GetGridY();
-  double current_node_path_cost = current_node->GetPathCost();
+  double current_node_path_cost = current_node->GetPathCost();  //初始点的cost是0.0，返回SetPathCost()设置的值
   
   double step_size = 1;
   double diagonal_distance = std::sqrt(2.0) * step_size;
   std::vector<std::shared_ptr<Node2d>> next_nodes;
   std::shared_ptr<Node2d> up =
-      std::make_shared<Node2d>(current_node_x, current_node_y + step_size, XYbounds_);
+      std::make_shared<Node2d>(current_node_x, current_node_y + step_size, XYbounds_);  //当前Node上面的Node
   up->SetPathCost(current_node_path_cost + step_size);
   std::shared_ptr<Node2d> up_right = std::make_shared<Node2d>(
       current_node_x + step_size, current_node_y + step_size, XYbounds_);
@@ -195,42 +195,42 @@ bool GridSearch::GenerateAStarPath(
 
 //动态规划方法
 bool GridSearch::GenerateDpMap(   //在hybrid_a_star.cc/Plan()中被调用
-    const double ex, const double ey, const std::vector<double>& XYbounds,
+    const double ex, const double ey, const std::vector<double>& XYbounds,  //ex, ey是终点的坐标
     const std::vector<std::vector<common::math::LineSegment2d>>&
         obstacles_linesegments_vec) {
-  std::priority_queue<std::pair<std::string, double>,
-                      std::vector<std::pair<std::string, double>>, cmp>
-      open_pq;
+  std::priority_queue<std::pair<std::string, double>,   //第一个参数表示队列中元素类型，可以是基本数据类型、pair或自定义类型
+                      std::vector<std::pair<std::string, double>>, cmp>   //第二个参数表示队列的容器类型，默认是vector，可以是deque，不可为list，
+      open_pq;  //对于第三个参数，STL中提供了less（表示大的先出），greater（表示小的先出），根据cmp的定义，open_pq是cost小的先出
   std::unordered_map<std::string, std::shared_ptr<Node2d>> open_set;
   dp_map_ = decltype(dp_map_)();  //std::unordered_map<std::string, std::shared_ptr<Node2d>> dp_map_;
   XYbounds_ = XYbounds;   //在open_space_roi_decider.cc/GetParkingBoundary()中被赋值，表示{xmin,xmax,ymin,ymax}
-  // XYbounds with xmin, xmax, ymin, ymax   xy_grid_resolution_=0.3？
+  // XYbounds with xmin, xmax, ymin, ymax   xy_grid_resolution_=0.3
   max_grid_y_ = std::round((XYbounds_[3] - XYbounds_[2]) / xy_grid_resolution_);  //std::round表示四舍五入
   max_grid_x_ = std::round((XYbounds_[1] - XYbounds_[0]) / xy_grid_resolution_);
   std::shared_ptr<Node2d> end_node =  //Node2d定义在grid_search.h文件中
       std::make_shared<Node2d>(ex, ey, xy_grid_resolution_, XYbounds_);
   obstacles_linesegments_vec_ = obstacles_linesegments_vec;
-  open_set.emplace(end_node->GetIndex(), end_node); //GetIndex()返回一个字符串，从xmin,ymin开始的index组成的字符串
+  open_set.emplace(end_node->GetIndex(), end_node); //GetIndex()返回一个字符串，从xmin,ymin开始，按照分辨率计算的index组成的字符串
   open_pq.emplace(end_node->GetIndex(), end_node->GetCost());
 
   // Grid a star begins
   size_t explored_node_num = 0;
   while (!open_pq.empty()) {
-    const std::string current_id = open_pq.top().first;
+    const std::string current_id = open_pq.top().first;   //获取队列中cost最小的元素的Index
     open_pq.pop();
-    std::shared_ptr<Node2d> current_node = open_set[current_id];
+    std::shared_ptr<Node2d> current_node = open_set[current_id];  //使用open_set获取Node
     //graph和cost信息保存在了dp_map_中
     dp_map_.emplace(current_node->GetIndex(), current_node);  //std::unordered_map<std::string, std::shared_ptr<Node2d>> dp_map_;
     std::vector<std::shared_ptr<Node2d>> next_nodes =
         std::move(GenerateNextNodes(current_node));
     for (auto& next_node : next_nodes) {
-      if (!CheckConstraints(next_node)) {
+      if (!CheckConstraints(next_node)) { //next_node与边界或障碍物有碰撞则返回false
         continue;
       }
-      if (dp_map_.find(next_node->GetIndex()) != dp_map_.end()) {
+      if (dp_map_.find(next_node->GetIndex()) != dp_map_.end()) { 
         continue;
       }
-      if (open_set.find(next_node->GetIndex()) == open_set.end()) {
+      if (open_set.find(next_node->GetIndex()) == open_set.end()) { //open_set中没有该node，就添加进去
         ++explored_node_num;
         next_node->SetPreNode(current_node);
         open_set.emplace(next_node->GetIndex(), next_node);

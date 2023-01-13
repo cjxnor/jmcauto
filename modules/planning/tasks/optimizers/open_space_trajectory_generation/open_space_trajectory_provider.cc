@@ -159,7 +159,7 @@ Status OpenSpaceTrajectoryProvider::Process() { //上一个task是open space roi
     // double parking_depth = std::abs(frame_->local_view().pad_msg->parking_space_info().point_left_up().y() - frame_->local_view().pad_msg->parking_space_info().point_left_down().y());
 
 
-  if (FLAGS_enable_open_space_planner_thread) { //enable_open_space_planner_thread : gflag:false, planning_conf:true
+  if (FLAGS_enable_open_space_planner_thread) { //enable_open_space_planner_thread : gflag:false, planning_conf:true被注释掉了
     ADEBUG << "Open space plan in multi-threads mode";
 
     //在OpenSpaceTrajectoryProvider::Stop()/Restart()中会设为true
@@ -314,7 +314,7 @@ Status OpenSpaceTrajectoryProvider::Process() { //上一个task是open space roi
     // Generate Trajectory;
     double time_latency;
     //cjx New add
-    if((frame_->borrow_parking() == false) && 
+    if((frame_->borrow_parking() == false) &&   //不是借车位泊入的情况
         ((frame_->local_view().pad_msg->appmode() == planning::PARKING) || (frame_->local_view().pad_msg->appmode() == planning::PARKING_NOID))){
         open_space_trajectory_optimizer_->set_need_change_end_node(frame_->parking_type() == planning::Parking_Type::VERTICAL);
     }else{
@@ -537,17 +537,17 @@ ADEBUG << "distance_to_vehicle: " << distance_to_vehicle;
    if (distance_to_vehicle < config_.open_space_trajectory_provider_config()
                                 .open_space_trajectory_optimizer_config()
                                 .planner_open_space_config()
-                                .is_near_destination_threshold() &&
+                                .is_near_destination_threshold() &&   //is_near_destination_threshold: 0.3
       theta_to_vehicle < config_.open_space_trajectory_provider_config()
                              .open_space_trajectory_optimizer_config()
                              .planner_open_space_config()
-                             .is_near_destination_theta_threshold() && vehicle_state.linear_velocity() < 0.01) {
+                             .is_near_destination_theta_threshold() && vehicle_state.linear_velocity() < 0.01) {  //is_near_destination_theta_threshold: 0.052
     ADEBUG << "vehicle reach end_pose";
     frame_->mutable_open_space_info()->set_destination_reached(true);   //destination_reached好像没有被用到
  //   frame_->set_parking_callback(false);
-    frame_->set_second_parking(true);
+    frame_->set_second_parking(true);   //second_parking在open_space_fallback_decider.cc中被用到
 
-    if(frame_->destination_replan()){
+    if(frame_->destination_replan()){   //重新规划标志
       frame_->set_destination_replan(false);
     }
     return true;

@@ -118,8 +118,8 @@ bool HybridAStar::ValidityCheck(std::shared_ptr<Node3d> node) {
     return true;
   }
 
-  size_t node_step_size = node->GetStepSize();
-  const auto& traversed_x = node->GetXs();  //返回std::vector<double>&
+  size_t node_step_size = node->GetStepSize();  //等于Node3d构造函数初始化时traversed_x的size大小，当Node是起始点或者终止点时就是1
+  const auto& traversed_x = node->GetXs();  //等于Node3d构造函数初始化时的traversed_x，当Node是起始点或者终止点时就只有一个点
   const auto& traversed_y = node->GetYs();
   const auto& traversed_phi = node->GetPhis();
 
@@ -132,8 +132,8 @@ bool HybridAStar::ValidityCheck(std::shared_ptr<Node3d> node) {
     check_start_index = 1;  //node_step_size > 1时，第0个点在上一个node被检测了？
   }
 
-  for (size_t i = check_start_index; i < node_step_size; ++i) {
-    if (traversed_x[i] > XYbounds_[1] || traversed_x[i] < XYbounds_[0] ||
+  for (size_t i = check_start_index; i < node_step_size; ++i) { //start_node和end_node只执行一次循环
+    if (traversed_x[i] > XYbounds_[1] || traversed_x[i] < XYbounds_[0] || // XYbounds in xmin, xmax, ymin, ymax
         traversed_y[i] > XYbounds_[3] || traversed_y[i] < XYbounds_[2]) {
       return false;
     }
@@ -143,7 +143,7 @@ bool HybridAStar::ValidityCheck(std::shared_ptr<Node3d> node) {
     //ADEBUG << std::setprecision(9) << "ego collision: bounding_box point1 { " << bounding_box.GetAllCorners()[1].x() << "," << bounding_box.GetAllCorners()[1].y() << " }";
     //ADEBUG << std::setprecision(9) << "ego collision: bounding_box point2 { " << bounding_box.GetAllCorners()[2].x() << "," << bounding_box.GetAllCorners()[2].y() << " }";
     //ADEBUG << std::setprecision(9) << "ego collision: bounding_box point3 { " << bounding_box.GetAllCorners()[3].x() << "," << bounding_box.GetAllCorners()[3].y() << " }";
-    for (const auto& obstacle_linesegments : obstacles_linesegments_vec_) {
+    for (const auto& obstacle_linesegments : obstacles_linesegments_vec_) {   //std::vector<std::vector<common::math::LineSegment2d>>
       for (const common::math::LineSegment2d& linesegment :
            obstacle_linesegments) {
         if (bounding_box.HasOverlap(linesegment)) {
@@ -820,7 +820,7 @@ bool HybridAStar::Plan(   //在open_space_trajectory_optimizer.cc/Plan()中被�
   }
 
 //  start_node_collision_ = false;
-  if (!ValidityCheck(start_node_)) {
+  if (!ValidityCheck(start_node_)) {  //碰撞检测
 //    start_node_collision_ = true;`
     ADEBUG << "start_node in collision with obstacles";
     return false;
@@ -836,8 +836,8 @@ bool HybridAStar::Plan(   //在open_space_trajectory_optimizer.cc/Plan()中被�
                                                   obstacles_linesegments_vec_);
   ADEBUG << "map time " << Clock::NowInSeconds() - map_time;
   // load open set, pq
-  open_set_.emplace(start_node_->GetIndex(), start_node_);
-  open_pq_.emplace(start_node_->GetIndex(), start_node_->GetCost());
+  open_set_.emplace(start_node_->GetIndex(), start_node_);  //这里从start开始，DPMap从end开始，set用于查找
+  open_pq_.emplace(start_node_->GetIndex(), start_node_->GetCost());  //初始cost为0，pq用于获得cost最小的node
 
   // Hybrid A* begins
   size_t explored_node_num = 0;
@@ -846,7 +846,7 @@ bool HybridAStar::Plan(   //在open_space_trajectory_optimizer.cc/Plan()中被�
   double rs_time = 0.0;
   while (!open_pq_.empty()) {
     // take out the lowest cost neighboring node
-    const std::string current_id = open_pq_.top().first;
+    const std::string current_id = open_pq_.top().first;  //选出代价最小的node
     open_pq_.pop();
     std::shared_ptr<Node3d> current_node = open_set_[current_id];
     // check if an analystic curve could be connected from current
@@ -876,7 +876,7 @@ bool HybridAStar::Plan(   //在open_space_trajectory_optimizer.cc/Plan()中被�
  //     continue;
   //  }
 
-    for (size_t i = 0; i < next_node_num_; ++i) {   //next_node_num_ = 20
+    for (size_t i = 0; i < next_node_num_; ++i) {   //next_node_num_ = 20，配置文件中设置
       //一个grid内的最后一个路径点角node，该grid内可以由多个路径点
       //该node的next_node一定在相邻的其他grid内
       std::shared_ptr<Node3d> next_node = Next_node_generator(current_node, i, gear);

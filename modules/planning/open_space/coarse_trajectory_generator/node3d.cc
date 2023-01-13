@@ -62,7 +62,7 @@ Node3d::Node3d(double x, double y, double phi,
 }
 
 //1个grid包换1个Node3d，1个Node3d包含了以(x_,y_,phi_)为终点，同在1个grid内、一串路径点的集合
-Node3d::Node3d(const std::vector<double>& traversed_x,
+Node3d::Node3d(const std::vector<double>& traversed_x,  //在hybrid_a_star.cc/Plan()823行等被调用，传入的x,y,phi都只有一个点
                const std::vector<double>& traversed_y,
                const std::vector<double>& traversed_phi,
                const std::vector<double>& XYbounds,
@@ -78,20 +78,20 @@ Node3d::Node3d(const std::vector<double>& traversed_x,
 
   // XYbounds in xmin, xmax, ymin, ymax
   x_grid_ = static_cast<int>(
-      (x_ - XYbounds[0]) /
-      open_space_conf.warm_start_config().xy_grid_resolution());
+      (x_ - XYbounds[0]) /  //XYbounds[0]是xmin
+      open_space_conf.warm_start_config().xy_grid_resolution());  //xy_grid_resolution: 0.3
   y_grid_ = static_cast<int>(
-      (y_ - XYbounds[2]) /
+      (y_ - XYbounds[2]) /  //XYbounds[2]是ymin
       open_space_conf.warm_start_config().xy_grid_resolution());
   phi_grid_ = static_cast<int>(
       (phi_ - (-M_PI)) /
-      open_space_conf.warm_start_config().phi_grid_resolution());
+      open_space_conf.warm_start_config().phi_grid_resolution());   //phi_grid_resolution: 0.1
 
   traversed_x_ = traversed_x;
   traversed_y_ = traversed_y;
   traversed_phi_ = traversed_phi;
 
-  index_ = ComputeStringIndex(x_grid_, y_grid_, phi_grid_);
+  index_ = ComputeStringIndex(x_grid_, y_grid_, phi_grid_);     //用x_grid,y_grid_phi_grid拼接出来的一个字符串来代表一个Node
   step_size_ = traversed_x.size();
 }
 
