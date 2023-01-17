@@ -176,7 +176,7 @@ std::shared_ptr<Node3d> HybridAStar::Next_node_generator(
     std::shared_ptr<Node3d> current_node, size_t next_node_index, const bool gear) {
   double steering = 0.0;
   double traveled_distance = 0.0;
-  if (next_node_index < static_cast<double>(next_node_num_) / 2) {  //next_node_num_ : 20，取一半前进的，一半后退的
+  if (next_node_index < static_cast<double>(next_node_num_) / 2) {  //next_node_num_ : 20，取一半前进的（0-9），一半后退的（10-19）
 //    if(gear){
 //      return nullptr;
 //    }
@@ -184,17 +184,17 @@ std::shared_ptr<Node3d> HybridAStar::Next_node_generator(
         -max_steer_angle_ +
         (2 * max_steer_angle_ / (static_cast<double>(next_node_num_) / 2 - 1)) *
             static_cast<double>(next_node_index);
-    traveled_distance = step_size_;   //step_size: 0.25
-  } else {
+    traveled_distance = step_size_;   //step_size: 0.25   前进
+  } else {  //10-19倒退的
 //    if(!gear){
 //      return nullptr;
 //    }
-    size_t index = next_node_index - next_node_num_ / 2;
+    size_t index = next_node_index - next_node_num_ / 2;    //转化为0-9
     steering =
         -max_steer_angle_ +
         (2 * max_steer_angle_ / (static_cast<double>(next_node_num_) / 2 - 1)) *
             static_cast<double>(index);
-    traveled_distance = -step_size_;
+    traveled_distance = -step_size_;    //倒退
   }
   // take above motion primitive to generate a curve driving the car to a
   // different grid
@@ -240,16 +240,16 @@ std::shared_ptr<Node3d> HybridAStar::Next_node_generator(
 //分别计算路径代价和启发代价，就是A*中的G和H。这里计算启发代价的方法很巧妙，用了DP，请参看 grid_a_star_heuristic_generator_->GenerateDpMap() 处的注释。
 void HybridAStar::CalculateNodeCost(std::shared_ptr<Node3d> current_node,
                                     std::shared_ptr<Node3d> next_node) {
-  next_node->SetTrajCost(current_node->GetTrajCost() +  //第一个node的TrajCost是0.0
+  next_node->SetTrajCost(current_node->GetTrajCost() +  //第一个node的TrajCost是0.0   TrajCost是当前点到下一个点的cost
                          TrajCost(current_node, next_node));  //节点搜索的代价值
   // evaluate heuristic cost
   double optimal_path_cost = 0.0;
   optimal_path_cost += HoloObstacleHeuristic(next_node);  //栅格搜索的代价值
-  next_node->SetHeuCost(optimal_path_cost);
+  next_node->SetHeuCost(optimal_path_cost);   //HeuCost是下一个点到终点的Cost
 }
 
 double HybridAStar::TrajCost(std::shared_ptr<Node3d> current_node,
-                             std::shared_ptr<Node3d> next_node) {
+                             std::shared_ptr<Node3d> next_node) { //包括前进、后退、切换、方向盘转动、方向盘变化率惩罚
   // evaluate cost on the trajectory and add current cost
   double piecewise_cost = 0.0;
   if (next_node->GetDirec()) {  //direction : true for moving forward and false for moving backward
@@ -257,10 +257,10 @@ double HybridAStar::TrajCost(std::shared_ptr<Node3d> current_node,
                       step_size_ * traj_forward_penalty_; //step_size: 0.25   //traj_forward_penalty: 1.0
   } else {
     piecewise_cost += static_cast<double>(next_node->GetStepSize() - 1) *
-                      step_size_ * traj_back_penalty_;
+                      step_size_ * traj_back_penalty_;    //traj_back_penalty: 1.0
   }
   if (current_node->GetDirec() != next_node->GetDirec()) {  //两个node方向不同
-    piecewise_cost += traj_gear_switch_penalty_;
+    piecewise_cost += traj_gear_switch_penalty_;    //traj_gear_switch_penalty: 10.0
   }
   piecewise_cost += traj_steer_penalty_ * std::abs(next_node->GetSteer());  //方向盘转动
   piecewise_cost += traj_steer_change_penalty_ *    //方向盘转动变化
@@ -269,7 +269,7 @@ double HybridAStar::TrajCost(std::shared_ptr<Node3d> current_node,
 }
 
 double HybridAStar::HoloObstacleHeuristic(std::shared_ptr<Node3d> next_node) {
-  return grid_a_star_heuristic_generator_->CheckDpMap(next_node->GetX(),
+  return grid_a_star_heuristic_generator_->CheckDpMap(next_node->GetX(),  //DP的Heu是该点到终点的cost
                                                       next_node->GetY());
 }
 
@@ -895,7 +895,7 @@ bool HybridAStar::Plan(   //在open_space_trajectory_optimizer.cc/Plan()中被�
       if (open_set_.find(next_node->GetIndex()) == open_set_.end()) {
         explored_node_num++;
         const double start_time = Clock::NowInSeconds();
-        CalculateNodeCost(current_node, next_node);   //计算next_node节点的代价，包括两部分
+        CalculateNodeCost(current_node, next_node);   //计算next_node节点的代价，包括curr到next的代价和next到终点的代价
         const double end_time = Clock::NowInSeconds();
         heuristic_time += end_time - start_time;
         open_set_.emplace(next_node->GetIndex(), next_node);
@@ -907,7 +907,7 @@ bool HybridAStar::Plan(   //在open_space_trajectory_optimizer.cc/Plan()中被�
     ADEBUG << "Hybrid A searching return null ptr(open_set ran out)";
     return false;
   }
-  if (!GetResult(result)) {
+  if (!GetResult(result)) {   //HybridAStartResult* result
     ADEBUG << "GetResult failed";
     return false;
   }

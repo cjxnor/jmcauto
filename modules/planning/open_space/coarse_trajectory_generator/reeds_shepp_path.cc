@@ -58,7 +58,7 @@ bool ReedShepp::ShortestRSP(const std::shared_ptr<Node3d> start_node,
                             const std::shared_ptr<Node3d> end_node,
                             std::shared_ptr<ReedSheppPath> optimal_path, const bool current_gear) {
   std::vector<ReedSheppPath> all_possible_paths;
-  if (!GenerateRSPs(start_node, end_node, &all_possible_paths)) {
+  if (!GenerateRSPs(start_node, end_node, &all_possible_paths)) { //得到的ReedSheppPath还是归一化后的Path，即半径为1，起始点坐标是0,0,0
     ADEBUG << "Fail to generate different combination of Reed Shepp "
               "paths";
     return false;
@@ -100,7 +100,7 @@ bool ReedShepp::ShortestRSP(const std::shared_ptr<Node3d> start_node,
     }
   }
 
-  if (!GenerateLocalConfigurations(start_node, end_node,  //插值生成曲线的x,y,phi
+  if (!GenerateLocalConfigurations(start_node, end_node,  //插值生成曲线的x,y,phi，同时反归一化得到实际的x,y,phi和length
                                    &(all_possible_paths[optimal_path_index]))) {
     ADEBUG << "Fail to generate local configurations(x, y, phi) in SetRSP";
     return false;
@@ -166,7 +166,7 @@ bool ReedShepp::GenerateRSP(const std::shared_ptr<Node3d> start_node,
   double c = std::cos(start_node->GetPhi());
   double s = std::sin(start_node->GetPhi());
   // normalize the initial point to (0,0,0)
-  double x = (c * dx + s * dy) * max_kappa_;  //将起点归一化到(0,0,0)后的终点x坐标
+  double x = (c * dx + s * dy) * max_kappa_;  //将起点归一化到(0,0,0)后的终点x坐标，反归一化在GenerateLocalConfigurations()中进行
   double y = (-s * dx + c * dy) * max_kappa_; //将起点归一化到(0,0,0)后的终点y坐标
 //  if (!SCS(x, y, dphi, all_possible_paths)) {
 //    ADEBUG << "Fail at SCS";
@@ -717,8 +717,8 @@ void ReedShepp::LSL(const double x, const double y, const double phi,
                     RSPParam* param) {
   std::pair<double, double> polar =
       common::math::Cartesian2Polar(x - std::sin(phi), y - 1.0 + std::cos(phi));
-  double u = polar.first;
-  double t = polar.second;
+  double u = polar.first;   //极坐标的first是r
+  double t = polar.second;  //极坐标的second是theta
   double v = 0.0;
   if (t >= 0.0) {
     v = common::math::NormalizeAngle(phi - t);
@@ -921,7 +921,7 @@ void ReedShepp::LRSLR(const double x, const double y, const double phi,
   }
 }
 
-bool ReedShepp::SetRSP(const int size, const double* lengths, const char* types,  //lengths是各段曲线的长度，size是有几段曲线
+bool ReedShepp::SetRSP(const int size, const double* lengths, const char* types,  //lengths是各段曲线的长度，size是有几段曲线，types是RS曲线的类型
                        std::vector<ReedSheppPath>* all_possible_paths) {
   ReedSheppPath path;
   std::vector<double> length_vec(lengths, lengths + size);  //把lengths矩阵赋值给vector
@@ -942,11 +942,11 @@ bool ReedShepp::SetRSP(const int size, const double* lengths, const char* types,
 }
 
 // TODO(Jinyun) : reformulate GenerateLocalConfigurations.
-bool ReedShepp::GenerateLocalConfigurations(  //插值生成曲线的x,y,phi
+bool ReedShepp::GenerateLocalConfigurations(  //插值生成曲线的x,y,phi，同时反归一化得到实际的x,y,phi和length
     const std::shared_ptr<Node3d> start_node,
     const std::shared_ptr<Node3d> end_node, ReedSheppPath* shortest_path) {
   double step_scaled =
-      planner_open_space_config_.warm_start_config().step_size() * max_kappa_;  //step_size: 0.25
+      planner_open_space_config_.warm_start_config().step_size() * max_kappa_;  //step_size: 0.25，max_kappa_ = 0.2024
 
 //NEW ADD
   /*ADEBUG << "RS CHOICE IS:";
@@ -956,17 +956,17 @@ bool ReedShepp::GenerateLocalConfigurations(  //插值生成曲线的x,y,phi
 
   size_t point_num = static_cast<size_t>(
       std::floor(shortest_path->total_length / step_scaled +
-                 static_cast<double>(shortest_path->segs_lengths.size()) + 4));
+                 static_cast<double>(shortest_path->segs_lengths.size()) + 4)); //segs_lengths.size()表示的是RS曲线的段数
   std::vector<double> px(point_num, 0.0);
   std::vector<double> py(point_num, 0.0);
   std::vector<double> pphi(point_num, 0.0);
-  std::vector<bool> pgear(point_num, true);
+  std::vector<bool> pgear(point_num, true); //true表示向前，false表示倒车
   int index = 1;
   double d = 0.0;
   double pd = 0.0;
   double ll = 0.0;
 
-  if (shortest_path->segs_lengths.at(0) > 0.0) {
+  if (shortest_path->segs_lengths.at(0) > 0.0) {  //第一段大于0表示是向前行驶
     pgear.at(0) = true;
     d = step_scaled;
   } else {
@@ -1011,7 +1011,7 @@ bool ReedShepp::GenerateLocalConfigurations(  //插值生成曲线的x,y,phi
     pgear.pop_back();
   }
   for (size_t i = 0; i < px.size(); ++i) {
-    shortest_path->x.push_back(std::cos(-start_node->GetPhi()) * px.at(i) +
+    shortest_path->x.push_back(std::cos(-start_node->GetPhi()) * px.at(i) +   //反归一化
                                std::sin(-start_node->GetPhi()) * py.at(i) +
                                start_node->GetX());
     shortest_path->y.push_back(-std::sin(-start_node->GetPhi()) * px.at(i) +
@@ -1025,7 +1025,7 @@ bool ReedShepp::GenerateLocalConfigurations(  //插值生成曲线的x,y,phi
     shortest_path->segs_lengths.at(i) =
         shortest_path->segs_lengths.at(i) / max_kappa_;
   }
-  shortest_path->total_length = shortest_path->total_length / max_kappa_;
+  shortest_path->total_length = shortest_path->total_length / max_kappa_;   //之前的RS曲线的长度是归一化后的长度，除以kappa得到实际的长度
   return true;
 }
 

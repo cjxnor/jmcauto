@@ -248,7 +248,7 @@ bool GridSearch::GenerateDpMap(   //在hybrid_a_star.cc/Plan()中被调用
 }
 
 double GridSearch::CheckDpMap(const double sx, const double sy) {
-  std::string index = Node2d::CalcIndex(sx, sy, xy_grid_resolution_, XYbounds_);
+  std::string index = Node2d::CalcIndex(sx, sy, xy_grid_resolution_, XYbounds_);  //xy_grid_resolution_:0.3
   if (dp_map_.find(index) != dp_map_.end()) {
     return dp_map_[index]->GetCost() * xy_grid_resolution_;
   } else {
