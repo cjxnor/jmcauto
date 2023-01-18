@@ -44,7 +44,7 @@ HybridAStar::HybridAStar(const PlannerOpenSpaceConfig& open_space_conf) {
   step_size_ = planner_open_space_config_.warm_start_config().step_size();  //step_size: 0.25
   xy_grid_resolution_ =
       planner_open_space_config_.warm_start_config().xy_grid_resolution();  //xy_grid_resolution: 0.3
-  delta_t_ = planner_open_space_config_.delta_t();  //delta_t : 0.5？
+  delta_t_ = planner_open_space_config_.delta_t();  //经服务器测试delta_t = 0.5
   traj_forward_penalty_ =
       planner_open_space_config_.warm_start_config().traj_forward_penalty();  //traj_forward_penalty: 1.0
   traj_back_penalty_ =
@@ -288,14 +288,14 @@ bool HybridAStar::GetResult(HybridAStartResult* result) {
       AERROR << "result size check failed";
       return false;
     }
-    if (x.size() != y.size() || x.size() != phi.size()) {
+    if (x.size() != y.size() || x.size() != phi.size()) {   //服务器测试发现，第一个node的size是22，其他后续node的size是3
       AERROR << "states sizes are not equal";
       return false;
     }
     std::reverse(x.begin(), x.end());
     std::reverse(y.begin(), y.end());
     std::reverse(phi.begin(), phi.end());
-    x.pop_back();
+    x.pop_back();   //删除了原来的第一个元素
     y.pop_back();
     phi.pop_back();
     hybrid_a_x.insert(hybrid_a_x.end(), x.begin(), x.end());
@@ -306,7 +306,7 @@ bool HybridAStar::GetResult(HybridAStartResult* result) {
   hybrid_a_x.push_back(current_node->GetX());   //GetX()返回的是一串点的最后一个点的X
   hybrid_a_y.push_back(current_node->GetY());
   hybrid_a_phi.push_back(current_node->GetPhi());
-  std::reverse(hybrid_a_x.begin(), hybrid_a_x.end());
+  std::reverse(hybrid_a_x.begin(), hybrid_a_x.end()); //将从终点开始的点转为从起点开始
   std::reverse(hybrid_a_y.begin(), hybrid_a_y.end());
   std::reverse(hybrid_a_phi.begin(), hybrid_a_phi.end());
 
@@ -322,16 +322,16 @@ bool HybridAStar::GetResult(HybridAStartResult* result) {
     ADEBUG << "change end node trajectory stitching.. last x:" << last_x << " last y:" << last_y << " last phi:" << last_phi;
     
     size_t points_count = 0;
-    double remain_distance = FLAGS_vertical_type_change_end_node_distance;
-    if((traveled_distance > last_point_dis) && (last_point_dis > 1e-4)){
-      double last_point_append_dis = traveled_distance - last_point_dis;
-      remain_distance = FLAGS_vertical_type_change_end_node_distance - last_point_append_dis;
+    double remain_distance = FLAGS_vertical_type_change_end_node_distance;  //需要补全的轨迹长度
+    if((traveled_distance > last_point_dis) && (last_point_dis > 1e-4)){  //表示原始轨迹的最后一个点到倒数第二个点的距离小于0.25大于0，说明要补一段使长度等于0.25，同时删掉原始轨迹的最后一个点
+      double last_point_append_dis = traveled_distance - last_point_dis;  //需要补的轨迹的长度
+      remain_distance = FLAGS_vertical_type_change_end_node_distance - last_point_append_dis; //补了一段轨迹，计算还需要补的轨迹长度
       
-      const double next_x = last_x - last_point_append_dis * std::cos(last_phi);
+      const double next_x = last_x - last_point_append_dis * std::cos(last_phi);  //根据补的轨迹长度计算x,y
       const double next_y = last_y - last_point_append_dis * std::sin(last_phi);
 
       //pop back
-      hybrid_a_x.pop_back();
+      hybrid_a_x.pop_back();  //删掉中间点
       hybrid_a_y.pop_back();
       hybrid_a_phi.pop_back();
 
@@ -345,7 +345,7 @@ bool HybridAStar::GetResult(HybridAStartResult* result) {
       ++points_count;
     }
 
-    size_t traj_nums = remain_distance / traveled_distance;
+    size_t traj_nums = remain_distance / traveled_distance;   //剩余需要补的点数
     for(size_t i = 0; i < traj_nums; ++i){
       const double next_x = last_x - traveled_distance * std::cos(last_phi);
       const double next_y = last_y - traveled_distance * std::sin(last_phi);
@@ -358,9 +358,9 @@ bool HybridAStar::GetResult(HybridAStartResult* result) {
 
       ++points_count;
     }
-    remain_distance -= traveled_distance * traj_nums;
+    remain_distance -= traveled_distance * traj_nums;   //最后还剩的轨迹长度
 
-    if(remain_distance > 1e-4){
+    if(remain_distance > 1e-4){   //如果长度大于0，那么继续补上
       hybrid_a_x.push_back(last_x - remain_distance * std::cos(last_phi));
       hybrid_a_y.push_back(last_y - remain_distance * std::sin(last_phi));
       hybrid_a_phi.push_back(last_phi);
@@ -374,7 +374,7 @@ bool HybridAStar::GetResult(HybridAStartResult* result) {
   (*result).y = hybrid_a_y;
   (*result).phi = hybrid_a_phi;
 
-  if (!GetTemporalProfile(result)) {
+  if (!GetTemporalProfile(result)) {  //得到的result没有分段，包含x,y,phi,v,a,steer等信息
     AERROR << "GetSpeedProfile from Hybrid Astar path fails";
     return false;
   }
@@ -412,9 +412,9 @@ bool HybridAStar::GenerateSpeedAcceleration(HybridAStartResult* result) {
   // initial and end speed are set to be zeros
   result->v.push_back(0.0);
   for (size_t i = 1; i + 1 < x_size; ++i) {
-    double discrete_v = (((result->x[i + 1] - result->x[i]) / delta_t_) *   //delta_t_ : 0.5？
+    double discrete_v = (((result->x[i + 1] - result->x[i]) / delta_t_) *   //delta_t_ : 0.5
                              std::cos(result->phi[i]) +
-                         ((result->x[i] - result->x[i - 1]) / delta_t_) *
+                         ((result->x[i] - result->x[i - 1]) / delta_t_) *   //用i-1,i,i+1三个点算两个速度值并取平均
                              std::cos(result->phi[i])) /
                             2.0 +
                         (((result->y[i + 1] - result->y[i]) / delta_t_) *
@@ -462,12 +462,12 @@ bool HybridAStar::GenerateSpeedAcceleration(HybridAStartResult* result) {
       discrete_steer = std::atan(-discrete_steer);
     }
     result->steer.push_back(discrete_steer);
-    ADEBUG << "I: " << i << " STEER: " << discrete_steer;   //discrete_steer是什么？
+    ADEBUG << "I: " << i << " STEER: " << discrete_steer;   //discrete_steer计算的是前轮转角
   }
   return true;
 }
 
-//在该函数调用前，result只赋值了x, y, phi
+//在该函数调用前，result只赋值了x, y, phi，还有accumulated_s，
 //求动态信息的第一种方式：QP优化，与参考线平滑是一个道理。
 bool HybridAStar::GenerateSCurveSpeedAcceleration(HybridAStartResult* result) { //result是分段后的每一段，计算v,a,steer
   // sanity check   合理性检验
@@ -486,7 +486,7 @@ bool HybridAStar::GenerateSCurveSpeedAcceleration(HybridAStartResult* result) { 
   double init_heading = result->phi.front();
   const Vec2d init_tracking_vector(result->x[1] - result->x[0],
                                    result->y[1] - result->y[0]);
-  const double gear =
+  const double gear =   //1表示前进，0表示倒车
       std::abs(common::math::NormalizeAngle(
           init_heading - init_tracking_vector.Angle())) < M_PI_2;
 
@@ -523,7 +523,7 @@ bool HybridAStar::GenerateSCurveSpeedAcceleration(HybridAStartResult* result) { 
 
   // TODO(Jinyun): explore better time horizon heuristic
   const double path_length = result->accumulated_s.back();  //最后一个点的accumulated_s，即该分段的长度
-  const double total_t = std::max(gear ? 1.5 *    //这应该是估算总时间？
+  const double total_t = std::max(gear ? 1.5 *    //这应该是估算总时间？  gear为1表示前进，0表示倒车
                                              (max_forward_v * max_forward_v +   //怎么算出来的？
                                               path_length * max_forward_acc) /
                                              (max_forward_acc * max_forward_v)
@@ -536,22 +536,22 @@ bool HybridAStar::GenerateSCurveSpeedAcceleration(HybridAStartResult* result) { 
   const size_t num_of_knots = static_cast<size_t>(total_t / delta_t) + 1;
 
   PiecewiseJerkSpeedProblem piecewise_jerk_problem(
-      num_of_knots, delta_t, {0.0, std::abs(init_v), std::abs(init_a)});
+      num_of_knots, delta_t, {0.0, std::abs(init_v), std::abs(init_a)});  //{路径，速度，加速度}
 
   // set end constraints
   std::vector<std::pair<double, double>> x_bounds(num_of_knots,   //构建num_of_knots个相同的元素
-                                                  {0.0, path_length});
+                                                  {0.0, path_length});  //路径约束
 
   const double max_v = gear ? max_forward_v : max_reverse_v;
   const double max_acc = gear ? max_forward_acc : max_reverse_acc;
 
   const auto upper_dx = std::fmax(max_v, std::abs(init_v));
-  std::vector<std::pair<double, double>> dx_bounds(num_of_knots,
-                                                   {0.0, upper_dx});
-  std::vector<std::pair<double, double>> ddx_bounds(num_of_knots,
+  std::vector<std::pair<double, double>> dx_bounds(num_of_knots,  //速度约束
+                                                   {0.0, upper_dx});  //倒车速度不带负号
+  std::vector<std::pair<double, double>> ddx_bounds(num_of_knots,   //加速度约束
                                                     {-max_acc, max_acc});
 
-  x_bounds[num_of_knots - 1] = std::make_pair(path_length, path_length);  //这应该是最后一个点的限制条件
+  x_bounds[num_of_knots - 1] = std::make_pair(path_length, path_length);  //最后一个点的约束条件
   dx_bounds[num_of_knots - 1] = std::make_pair(0.0, 0.0);
   ddx_bounds[num_of_knots - 1] = std::make_pair(0.0, 0.0);
 
@@ -572,16 +572,16 @@ bool HybridAStar::GenerateSCurveSpeedAcceleration(HybridAStartResult* result) { 
   }
 
   // extract output
-  const std::vector<double>& s = piecewise_jerk_problem.opt_x();
-  const std::vector<double>& ds = piecewise_jerk_problem.opt_dx();
-  const std::vector<double>& dds = piecewise_jerk_problem.opt_ddx();
+  const std::vector<double>& s = piecewise_jerk_problem.opt_x();  //s
+  const std::vector<double>& ds = piecewise_jerk_problem.opt_dx();  //v
+  const std::vector<double>& dds = piecewise_jerk_problem.opt_ddx();  //a
 
   // assign speed point by gear
   speed_data.AppendSpeedPoint(s[0], 0.0, ds[0], dds[0], 0.0);   //分别是s, time, v, a, da
   const double kEpislon = 1.0e-6;
   const double sEpislon = 1.0e-6;
   for (size_t i = 1; i < num_of_knots; ++i) {
-    if (s[i - 1] - s[i] > kEpislon) {
+    if (s[i - 1] - s[i] > kEpislon) {   //表示轨迹递减了
       ADEBUG << "unexpected decreasing s in speed smoothing at time "
              << static_cast<double>(i) * delta_t << "with total time "
              << total_t;
@@ -612,7 +612,7 @@ bool HybridAStar::GenerateSCurveSpeedAcceleration(HybridAStartResult* result) { 
   // TODO(Jinyun): move to confs
   const double kDenseTimeResoltuion = 0.1;//NEW ADD 0.5
   const double time_horizon =
-      speed_data.TotalTime() + kDenseTimeResoltuion * 1.0e-6;
+      speed_data.TotalTime() + kDenseTimeResoltuion * 1.0e-6; //TotalTime = back().t() - front().t()
   if (path_data.empty()) {
     AERROR << "path data is empty";
     return false;
@@ -620,7 +620,7 @@ bool HybridAStar::GenerateSCurveSpeedAcceleration(HybridAStartResult* result) { 
   for (double cur_rel_time = 0.0; cur_rel_time < time_horizon;
        cur_rel_time += kDenseTimeResoltuion) {
     common::SpeedPoint speed_point;
-    if (!speed_data.EvaluateByTime(cur_rel_time, &speed_point)) {   //根据给定的cur_rel_time，插值确定SpeedPoint
+    if (!speed_data.EvaluateByTime(cur_rel_time, &speed_point)) {   //根据给定的cur_rel_time，插值确定SpeedPoint，同样是0.1s一个点，上面平滑时也是0.1s一个点
       AERROR << "Fail to get speed point with relative time " << cur_rel_time;
       return false;
     }
@@ -652,12 +652,12 @@ bool HybridAStar::GenerateSCurveSpeedAcceleration(HybridAStartResult* result) { 
 
   // load steering from phi
   for (size_t i = 0; i + 1 < path_points_size; ++i) {
-    double discrete_steer =   //转向角吗？
+    double discrete_steer =   //这里计算的应该是曲率
         (combined_result.phi[i + 1] - combined_result.phi[i]) *
         vehicle_param_.wheel_base() /
         (combined_result.accumulated_s[i + 1] -
          combined_result.accumulated_s[i]);
-    discrete_steer =
+    discrete_steer =    //应该是前轮转角
         gear ? std::atan(discrete_steer) : std::atan(-discrete_steer);
     combined_result.steer.push_back(discrete_steer);
     ADEBUG << "i: " << i << " STEER:" << discrete_steer;
@@ -667,7 +667,7 @@ bool HybridAStar::GenerateSCurveSpeedAcceleration(HybridAStartResult* result) { 
   return true;
 }
 
-//TrajectoryPartition()将Hybrid A*计算的轨迹结果，按照行驶的正反方向切换，分割为数段，并完善轨迹的静态、动态信息。
+//TrajectoryPartition()将Hybrid A*计算的轨迹结果，按照行驶的正反方向切换，分割为数段，并为每段添加轨迹的v,a,steer等信息。
 bool HybridAStar::TrajectoryPartition(
     const HybridAStartResult& result,
     std::vector<HybridAStartResult>* partitioned_result) {
@@ -720,12 +720,12 @@ bool HybridAStar::TrajectoryPartition(
     //2种不同的方式获取轨迹动态信息，v,a,steer。区别: 前者用数值优化的方法，
     //后者用相邻点静态信息
     if (FLAGS_use_s_curve_speed_smooth) {   //use_s_curve_speed_smooth : true
-      if (!GenerateSCurveSpeedAcceleration(&result)) {
+      if (!GenerateSCurveSpeedAcceleration(&result)) {  //使用QP进行速度平滑
         AERROR << "GenerateSCurveSpeedAcceleration fail";
         return false;
       }
     } else {
-      if (!GenerateSpeedAcceleration(&result)) {
+      if (!GenerateSpeedAcceleration(&result)) {    //当前代码用的是这个
         AERROR << "GenerateSpeedAcceleration fail";
         return false;
       }
@@ -740,12 +740,12 @@ bool HybridAStar::TrajectoryPartition(
 
 bool HybridAStar::GetTemporalProfile(HybridAStartResult* result) {
   std::vector<HybridAStartResult> partitioned_results;
-  if (!TrajectoryPartition(*result, &partitioned_results)) {
+  if (!TrajectoryPartition(*result, &partitioned_results)) {  //轨迹分段，并为每段添加轨迹的v,a,steer等信息
     AERROR << "TrajectoryPartition fail";
     return false;
   }
   HybridAStartResult stitched_result;
-  for (const auto& result : partitioned_results) {
+  for (const auto& result : partitioned_results) {  //将分段后的轨迹拼接起来
     std::copy(result.x.begin(), result.x.end() - 1,
               std::back_inserter(stitched_result.x));
     std::copy(result.y.begin(), result.y.end() - 1,

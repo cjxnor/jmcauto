@@ -46,7 +46,7 @@ namespace planning {
  */
 
 class PiecewiseJerkSpeedProblem : public PiecewiseJerkProblem {
- public:
+ public:   //泊车场景的速度规划（hybrid_a_star.cc/GenerateSCurveSpeedAcceleration()）用到了，行车场景速度规划也是用这个？
   PiecewiseJerkSpeedProblem(const size_t num_of_knots, const double delta_s,
                             const std::array<double, 3>& x_init);
 

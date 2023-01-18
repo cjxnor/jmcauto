@@ -400,7 +400,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(  //在open_space_trajectory_provider.
 
   if (FLAGS_enable_parallel_trajectory_smoothing) {   //enable_parallel_trajectory_smoothing : true
     partition_trajectories_.clear();  //std::vector<HybridAStartResult> partition_trajectories_;
-    if (!warm_start_->TrajectoryPartition(result, &partition_trajectories_)) {  //将得到的轨迹进行分段
+    if (!warm_start_->TrajectoryPartition(result, &partition_trajectories_)) {  //将得到的轨迹进行分段，又执行了一遍，之前在hybrid_a_star.cc/Plan()/GetResult()/GetTemporalProfile()/TrajectoryPartition()已经执行一遍了
       return Status(ErrorCode::PLANNING_ERROR, "Hybrid Astar partition failed");
     }
 
@@ -469,7 +469,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(  //在open_space_trajectory_provider.
    // ADEBUG << "current_indix:" << current_indix;
     size = 1;
     //NEW ADD  由于求解太慢,因此每次最多求解两段轨迹
-    if(is_first_){
+    if(is_first_){  //is_first_默认值是true
 //       size = 1;
        is_first_ = false;      
        is_destination_replan_ = false;
@@ -478,7 +478,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(  //在open_space_trajectory_provider.
 //      size = 2;
 //    }
 
-    std::vector<Eigen::MatrixXd> xWS_vec;
+    std::vector<Eigen::MatrixXd> xWS_vec;   //MatrixXd的d表示double类型，
     std::vector<Eigen::MatrixXd> uWS_vec;
     std::vector<Eigen::MatrixXd> state_result_ds_vec;
     std::vector<Eigen::MatrixXd> control_result_ds_vec;
@@ -512,13 +512,13 @@ Status OpenSpaceTrajectoryOptimizer::Plan(  //在open_space_trajectory_provider.
               << xWS_vec[i].col(xWS_vec[i].cols() - 1).transpose();     //xWS_vec[i].cols()-1是最后一列
       }
 
-      Eigen::MatrixXd last_time_u(2, 1);
+      Eigen::MatrixXd last_time_u(2, 1);  //2行1列
       double init_v = 0.0;
       // Stitching point control and velocity is set for first piece of
       // trajectories. In the next ones, control and velocity are assumed to be
       // zero as the next trajectories always start from vehicle static state
       if (i == 0) {
-        const double init_steer = trajectory_stitching_point.steer();
+        const double init_steer = trajectory_stitching_point.steer(); //应该是当前车辆的前轮转角
         const double init_a = trajectory_stitching_point.a();
         last_time_u << init_steer, init_a;  //使用<<赋值，根据矩阵的大小，从左到右，从上到下赋值
         init_v = trajectory_stitching_point.v();
@@ -533,7 +533,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(  //在open_space_trajectory_provider.
 //     if(true){
         if (!GenerateDecoupledTraj(
                 //xWS_vec[i]是第i段的[x,y,phi,v]
-                xWS_vec[i], last_time_u(1, 0), init_v, obstacles_vertices_vec,  //last_time_u(1,0)是steer？
+                xWS_vec[i], last_time_u(1, 0), init_v, obstacles_vertices_vec,  //last_time_u(1,0)是a
                 &state_result_ds_vec[i], &control_result_ds_vec[i],
                 &time_result_ds_vec[i])) {
           ADEBUG << "Smoother fail at " << i << "th trajectory";
@@ -1054,7 +1054,7 @@ void OpenSpaceTrajectoryOptimizer::LoadHybridAstarResultInEigen(  //将result中
     HybridAStartResult* result, Eigen::MatrixXd* xWS, Eigen::MatrixXd* uWS) {   //xWS包含x,y,phi,v  uWS包含steer,a
   // load Warm Start result(horizon is timestep number minus one)
   size_t horizon = result->x.size() - 1;
-  xWS->resize(4, horizon + 1);
+  xWS->resize(4, horizon + 1);  //4行，horizon+1列？
   uWS->resize(2, horizon);
   //Eigen::Map的作用是将Eigen::Matrix映射到C++语言的数据结构，Eigen::Unaligned应该是设置C++数据结构的对齐方式
   Eigen::VectorXd x = Eigen::Map<Eigen::VectorXd, Eigen::Unaligned>(  //Unaligned : Data pointer has no specific alignment，有Aligned8、Aligned16等类型
@@ -1277,7 +1277,7 @@ void OpenSpaceTrajectoryOptimizer::CombineTrajectories(
   *dual_n_result_ds = std::move(dual_n_result_ds_);
 }
 
-bool OpenSpaceTrajectoryOptimizer::GenerateDecoupledTraj(   //平滑轨迹点
+bool OpenSpaceTrajectoryOptimizer::GenerateDecoupledTraj(   //轨迹平滑，速度平滑在hybrid.cc/TrajectoryPartition()中
     const Eigen::MatrixXd& xWS, const double init_a, const double init_v,
     const std::vector<std::vector<Vec2d>>& obstacles_vertices_vec,
     Eigen::MatrixXd* state_result_dc, Eigen::MatrixXd* control_result_dc,

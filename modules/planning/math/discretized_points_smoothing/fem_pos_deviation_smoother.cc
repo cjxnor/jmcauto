@@ -35,15 +35,15 @@ FemPosDeviationSmoother::FemPosDeviationSmoother(
     const FemPosDeviationSmootherConfig& config)
     : config_(config) {}
 //文献：Optimal Vehicle Path Planning Using Quadratic Optimization for Baidu Apollo Open Platform
-bool FemPosDeviationSmoother::Solve(
+bool FemPosDeviationSmoother::Solve(  //参考线平滑和泊车场景轨迹平滑都调用了
     const std::vector<std::pair<double, double>>& raw_point2d,
     const std::vector<double>& bounds, std::vector<double>* opt_x,
     std::vector<double>* opt_y) {
-  if (config_.apply_curvature_constraint()) { //apply_curvature_constraint: false
-    if (config_.use_sqp()) {  //配置文件中好像没有这一项，经测试是false
+  if (config_.apply_curvature_constraint()) { //参考线平滑apply_curvature_constraint: false，泊车场景轨迹平滑是true
+    if (config_.use_sqp()) {  //配置文件中好像没有这一项，经测试参考线平滑和泊车场景轨迹平滑都是false
       return SqpWithOsqp(raw_point2d, bounds, opt_x, opt_y);  //考虑曲率约束，将曲率约束线性化，使用线性求解器求解，SQP（sequential quadratic programming序列二次规划）
     } else {
-      return NlpWithIpopt(raw_point2d, bounds, opt_x, opt_y); //考虑曲率约束，由于曲率约束是非线性，这个是非线性求解器，NLP（Nonlinear programming）
+      return NlpWithIpopt(raw_point2d, bounds, opt_x, opt_y); //考虑曲率约束，由于曲率约束是非线性，这个是非线性求解器，NLP（Nonlinear programming），泊车场景轨迹平滑用的是这个
     }
   } else {
     return QpWithOsqp(raw_point2d, bounds, opt_x, opt_y);   //参考线平滑使用这个，不考虑曲率约束，至于为什么没用上面两种方法，在文献第三页末尾写了

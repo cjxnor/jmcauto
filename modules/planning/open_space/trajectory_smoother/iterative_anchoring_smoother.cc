@@ -53,7 +53,7 @@ IterativeAnchoringSmoother::IterativeAnchoringSmoother(
   planner_open_space_config_ = planner_open_space_config;
 }
 
-bool IterativeAnchoringSmoother::Smooth(  //在open_space_trajectory_optimizer.cc/GenerateDecoupledTraj()中被调用
+bool IterativeAnchoringSmoother::Smooth(  //在open_space_trajectory_optimizer.cc/GenerateDecoupledTraj()中被调用，用于轨迹点的平滑
     const Eigen::MatrixXd& xWS, const double init_a, const double init_v,   //xWS包含x,y,phi,v
     const std::vector<std::vector<Vec2d>>& obstacles_vertices_vec,
     DiscretizedTrajectory* discretized_trajectory) {
@@ -65,7 +65,7 @@ bool IterativeAnchoringSmoother::Smooth(  //在open_space_trajectory_optimizer.c
   const auto start_timestamp = std::chrono::system_clock::now();
 
   // Set gear of the trajectory
-  gear_ = CheckGear(xWS);   //判断是前进还是后退
+  gear_ = CheckGear(xWS);   //判断是前进还是后退，1表示前进，0表示倒车
 
   // Set obstacle in form of linesegments
   std::vector<std::vector<LineSegment2d>> obstacles_linesegments_vec;
@@ -135,7 +135,7 @@ bool IterativeAnchoringSmoother::Smooth(  //在open_space_trajectory_optimizer.c
   }
 
   // Generate feasible bounds for each path point
-  std::vector<double> bounds;
+  std::vector<double> bounds;   //path中每个点的约束条件
   if (!GenerateInitialBounds(interpolated_warm_start_path, &bounds)) {  //interpolated_warm_start_path包含x,y,heading,s,kappa,dkappa等信息
     AERROR << "Generate initial bounds failed, path point to close to obstacle";
     return false;
@@ -147,9 +147,9 @@ bool IterativeAnchoringSmoother::Smooth(  //在open_space_trajectory_optimizer.c
   if (!CheckCollisionAvoidance(interpolated_warm_start_path,  //interpolated_warm_start_path包含x,y,heading,s,kappa,dkappa等信息
                                &input_colliding_point_index_)) {  //std::vector<size_t> input_colliding_point_index_;
     AERROR << "Interpolated input path points colliding with obstacle";
-    // if (!ReAnchoring(colliding_point_index, &interpolated_warm_start_path)) {
+    // if (!ReAnchoring(colliding_point_index, &interpolated_warm_start_path)) {  //随机移动来重新锚点
     //   AERROR << "Fail to reanchor colliding input path points";
-    //   return false;
+    //   return false;    //Apollo7.0源码中就注释了
     // }
   }
 
@@ -158,7 +158,7 @@ bool IterativeAnchoringSmoother::Smooth(  //在open_space_trajectory_optimizer.c
   auto last_point_phi = interpolated_warm_start_path.back().theta();
   for(auto it = interpolated_warm_start_path.rbegin(); it != interpolated_warm_start_path.rend(); ++it){
     if(std::fabs(it->theta() - last_point_phi) < 1e-4){
-      ++enforce_rear_straight_count_;
+      ++enforce_rear_straight_count_;   //用来统计path末尾有多少个点航向基本是一致的
     }else{
       break;
     }
@@ -246,7 +246,7 @@ void IterativeAnchoringSmoother::AdjustStartEndHeading(   //作用？
   initial_vec.SelfRotate(gear_ ? initial_heading
                                : NormalizeAngle(initial_heading + M_PI));
   initial_vec += first_point;
-  point2d->at(1) = std::make_pair(initial_vec.x(), initial_vec.y());
+  point2d->at(1) = std::make_pair(initial_vec.x(), initial_vec.y());  //修改了第二个点的x,y坐标
 
   const size_t path_size = point2d->size();
   const double second_last_to_last_dx =
@@ -264,8 +264,8 @@ void IterativeAnchoringSmoother::AdjustStartEndHeading(   //作用？
   point2d->at(path_size - 2) = std::make_pair(end_vec.x(), end_vec.y());
 }
 
-bool IterativeAnchoringSmoother::ReAnchoring(
-    const std::vector<size_t>& colliding_point_index,
+bool IterativeAnchoringSmoother::ReAnchoring(   //轨迹点与障碍物有碰撞后重新锚点，被注释掉了，通过正态分布来随机移动点
+    const std::vector<size_t>& colliding_point_index,   //碰撞点index
     DiscretizedPath* path_points) {
   CHECK_NOTNULL(path_points);
   if (colliding_point_index.empty()) {
@@ -284,7 +284,7 @@ bool IterativeAnchoringSmoother::ReAnchoring(
     }
     if (index == 1 || index == path_points->size() - 2) {
       AERROR << "second to last point or second point pos reanchored. Heading "
-                "discontinuity might "
+                "discontinuity might "    //heading discontiunity??
                 "happen";
     }
   }
@@ -292,16 +292,16 @@ bool IterativeAnchoringSmoother::ReAnchoring(
   // TODO(Jinyun): move to confs
   const size_t reanchoring_trails_num = static_cast<size_t>(
       planner_open_space_config_.iterative_anchoring_smoother_config()
-          .reanchoring_trails_num());
+          .reanchoring_trails_num());   //reanchoring_trails_num: 50
   const double reanchoring_pos_stddev =
       planner_open_space_config_.iterative_anchoring_smoother_config()
-          .reanchoring_pos_stddev();
+          .reanchoring_pos_stddev();  //reanchoring_pos_stddev: 0.25
   const double reanchoring_length_stddev =
       planner_open_space_config_.iterative_anchoring_smoother_config()
-          .reanchoring_length_stddev();
+          .reanchoring_length_stddev();   //reanchoring_length_stddev: 1.0
   std::random_device rd;
   std::default_random_engine gen = std::default_random_engine(rd());
-  std::normal_distribution<> pos_dis{0, reanchoring_pos_stddev};
+  std::normal_distribution<> pos_dis{0, reanchoring_pos_stddev};    //高斯（正态）分布
   std::normal_distribution<> length_dis{0, reanchoring_length_stddev};
 
   for (const auto index : colliding_point_index) {
@@ -309,7 +309,7 @@ bool IterativeAnchoringSmoother::ReAnchoring(
     for (size_t i = 0; i < reanchoring_trails_num; ++i) {
       // Get ego box for collision check on collision point index
       bool is_colliding = false;
-      for (size_t j = index - 1; j < index + 2; ++j) {
+      for (size_t j = index - 1; j < index + 2; ++j) {    //在碰撞点附近循环，用于确认碰撞的发生
         const double heading =
             gear_ ? path_points->at(j).theta()
                   : NormalizeAngle(path_points->at(j).theta() + M_PI);
@@ -335,14 +335,14 @@ bool IterativeAnchoringSmoother::ReAnchoring(
       }
 
       if (is_colliding) {
-        // Adjust the point by randomly move around the original points
-        if (index == 1) {
+        // Adjust the point by randomly move around the original points   通过随机移动原始点来重新锚点
+        if (index == 1) {   //第二个点，第286行说了，重新锚点可能会破坏heading的连续性
           const double adjust_theta = path_points->at(index - 1).theta();
           const double delta_s = std::abs(path_points->at(index).s() -
                                           path_points->at(index - 1).s());
           double rand_dev = common::math::Clamp(length_dis(gen), 0.8, -0.8);
           double adjusted_delta_s = delta_s * (1.0 + rand_dev);
-          path_points->at(index).set_x(path_points->at(index - 1).x() +
+          path_points->at(index).set_x(path_points->at(index - 1).x() +   //path_points在原始点的方向上移动，adjust_theta并没有变化
                                        adjusted_delta_s *
                                            std::cos(adjust_theta));
           path_points->at(index).set_y(path_points->at(index - 1).y() +
@@ -363,7 +363,7 @@ bool IterativeAnchoringSmoother::ReAnchoring(
                                            std::sin(adjust_theta));
         } else {
           double rand_dev_x =
-              common::math::Clamp(pos_dis(gen), 2.0 * reanchoring_pos_stddev,
+              common::math::Clamp(pos_dis(gen), 2.0 * reanchoring_pos_stddev, //随机移动x,y的坐标
                                   -2.0 * reanchoring_pos_stddev);
           double rand_dev_y =
               common::math::Clamp(pos_dis(gen), 2.0 * reanchoring_pos_stddev,
@@ -400,7 +400,7 @@ bool IterativeAnchoringSmoother::GenerateInitialBounds(
 
   const bool estimate_bound =
       planner_open_space_config_.iterative_anchoring_smoother_config()
-          .estimate_bound();    //false
+          .estimate_bound();    //false   假如实现有障碍物泊车功能时，需要把estimate_bound改成true吗？
   const double default_bound =
       planner_open_space_config_.iterative_anchoring_smoother_config()
           .default_bound();   //default_bound: 2.0
@@ -516,7 +516,7 @@ bool IterativeAnchoringSmoother::CheckCollisionAvoidance(
       continue;
     }
 
-    const double heading = gear_
+    const double heading = gear_  //1表示前进，0表示倒车
                                ? path_points[i].theta()
                                : NormalizeAngle(path_points[i].theta() + M_PI);
     Box2d ego_box(  //对每一个path_point建立一个Box
@@ -557,7 +557,7 @@ void IterativeAnchoringSmoother::AdjustPathBounds(
           .collision_decrease_ratio();
 
   for (const auto index : colliding_point_index) {
-    bounds->at(index) *= collision_decrease_ratio;
+    bounds->at(index) *= collision_decrease_ratio;    //有碰撞点的bounds设为0
   }
 
   // Anchor the end points to enforce the initial end end heading continuity and
@@ -571,7 +571,7 @@ void IterativeAnchoringSmoother::AdjustPathBounds(
   }
 
   //cjx Newadd enforce rear straight
-  if(enforce_rear_straight_count_ > 6){
+  if(enforce_rear_straight_count_ > 6){   //用于保证垂直车位泊车的最后一小段是直线
     ADEBUG << "change end node : " << enforce_rear_straight_count_ * 0.8 << " points will be enforced.";
     for(size_t i = 1; i < enforce_rear_straight_count_ * 0.8; ++i){
       bounds->at(bounds->size() - i) = 0.0;
@@ -580,7 +580,7 @@ void IterativeAnchoringSmoother::AdjustPathBounds(
   }
 }
 
-bool IterativeAnchoringSmoother::SetPathProfile(
+bool IterativeAnchoringSmoother::SetPathProfile(  //根据x,y坐标计算heading,accumulated_s,kappa,dkappa
     const std::vector<std::pair<double, double>>& point2d,
     DiscretizedPath* raw_path_points) {
   CHECK_NOTNULL(raw_path_points);
@@ -614,13 +614,13 @@ bool IterativeAnchoringSmoother::SetPathProfile(
   return true;
 }
 
-bool IterativeAnchoringSmoother::CheckGear(const Eigen::MatrixXd& xWS) {  //判断车辆是前进还是后退
+bool IterativeAnchoringSmoother::CheckGear(const Eigen::MatrixXd& xWS) {  //判断车辆是前进还是后退，xWS包含x,y,phi,v
   CHECK_GT(xWS.size(), 1);
   double init_heading_angle = xWS(2, 0);  //phi
   const Vec2d init_tracking_vector(xWS(0, 1) - xWS(0, 0),   //x
                                    xWS(1, 1) - xWS(1, 0));  //y
   double init_tracking_angle = init_tracking_vector.Angle();
-  return std::abs(NormalizeAngle(init_tracking_angle - init_heading_angle)) <
+  return std::abs(NormalizeAngle(init_tracking_angle - init_heading_angle)) <   //1表示前进，0表示倒车
          M_PI_2;
 }
 

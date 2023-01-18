@@ -161,7 +161,7 @@ bool DiscretePointsReferenceLineSmoother::FemPosSmooth(
     const std::vector<double>& bounds,
     std::vector<std::pair<double, double>>* ptr_smoothed_point2d) {
   const auto& fem_pos_config =
-      config_.discrete_points().fem_pos_deviation_smoothing();
+      config_.discrete_points().fem_pos_deviation_smoothing();  //config文件好像是/planning/conf/discrete_points_smoother_config.pb.txt
 
   FemPosDeviationSmoother smoother(fem_pos_config);
 
