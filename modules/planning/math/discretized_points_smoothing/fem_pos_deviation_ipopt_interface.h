@@ -118,7 +118,7 @@ class FemPosDeviationIpoptInterface : public Ipopt::TNLP {
                          double obj_value, const Ipopt::IpoptData* ip_data,
                          Ipopt::IpoptCalculatedQuantities* ip_cq) override;
 
-  //***************    start ADOL-C part ***********************************
+  //***************    start ADOL-C part ***********************************  //ADOL-C是自动微分库
 
   /** Template to return the objective value */
   template <class T>

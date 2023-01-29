@@ -27,6 +27,8 @@ namespace jmc_auto {
 namespace planning {
 
 //参考CSDN  https://blog.csdn.net/weixin_44201317/article/details/105547643
+//参考： https://blog.csdn.net/nudt_zrs/article/details/123239598
+//参考： https://blog.csdn.net/mpt0816/article/details/127638557
 FemPosDeviationIpoptInterface::FemPosDeviationIpoptInterface(
     std::vector<std::pair<double, double>> points, std::vector<double> bounds) {
   CHECK_GT(points.size(), 1);
@@ -42,9 +44,10 @@ void FemPosDeviationIpoptInterface::get_optimization_results(
   *ptr_y = opt_y_;
 }
 
-bool FemPosDeviationIpoptInterface::get_nlp_info(int& n, int& m, int& nnz_jac_g,
-                                                 int& nnz_h_lag,
-                                                 IndexStyleEnum& index_style) {
+//ipopt使用这个函数来确定数组的内存分配，这里如果发生问题，会引起内存泄漏等问题，很难去debug
+bool FemPosDeviationIpoptInterface::get_nlp_info(int& n, int& m, int& nnz_jac_g,  //n：优化变量x的数目，m：约束条件g(x)的数目，nnz_jac_g：雅可比矩阵非零元素的数目
+                                                 int& nnz_h_lag,  //hhz_h_lag：hessian矩阵非零元素的数目
+                                                 IndexStyleEnum& index_style) { //稀疏矩阵的索引使用c语言风格（从0开始），还是使用Fortran语言风格（从1开始）
   CHECK_GT(num_of_points_, 3);
   // Number of variables
   // Variables include 2D points and curvature constraints slack variable

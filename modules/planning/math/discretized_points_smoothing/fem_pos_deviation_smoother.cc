@@ -35,7 +35,7 @@ FemPosDeviationSmoother::FemPosDeviationSmoother(
     const FemPosDeviationSmootherConfig& config)
     : config_(config) {}
 //文献：Optimal Vehicle Path Planning Using Quadratic Optimization for Baidu Apollo Open Platform
-bool FemPosDeviationSmoother::Solve(  //参考线平滑和泊车场景轨迹平滑都调用了
+bool FemPosDeviationSmoother::Solve(  //参考线平滑和泊车场景轨迹平滑都调用了，泊车场景轨迹平滑在iterative_anchoring_smoother.cc/SmoothPath()/467行被调用
     const std::vector<std::pair<double, double>>& raw_point2d,
     const std::vector<double>& bounds, std::vector<double>* opt_x,
     std::vector<double>* opt_y) {
@@ -145,12 +145,12 @@ bool FemPosDeviationSmoother::NlpWithIpopt(
   FemPosDeviationIpoptInterface* smoother =
       new FemPosDeviationIpoptInterface(raw_point2d, bounds);
 
-  smoother->set_weight_fem_pos_deviation(config_.weight_fem_pos_deviation());
-  smoother->set_weight_path_length(config_.weight_path_length());
-  smoother->set_weight_ref_deviation(config_.weight_ref_deviation());
+  smoother->set_weight_fem_pos_deviation(config_.weight_fem_pos_deviation());   //weight_fem_pos_deviation: 1e8
+  smoother->set_weight_path_length(config_.weight_path_length());   //weight_path_length: 0.0
+  smoother->set_weight_ref_deviation(config_.weight_ref_deviation());   //weight_ref_deviation: 1e5
   smoother->set_weight_curvature_constraint_slack_var(
-      config_.weight_curvature_constraint_slack_var());
-  smoother->set_curvature_constraint(config_.curvature_constraint());
+      config_.weight_curvature_constraint_slack_var());   //weight_curvature_constraint_slack_var: 1e8
+  smoother->set_curvature_constraint(config_.curvature_constraint()); //curvature_constraint: 0.18
 
   Ipopt::SmartPtr<Ipopt::TNLP> problem = smoother;
 

@@ -184,7 +184,7 @@ bool IterativeAnchoringSmoother::Smooth(  //在open_space_trajectory_optimizer.c
 
   // Smooth speed to have smoothed v and a
   SpeedData smoothed_speeds;  //SpeedData定义在modules/planning/common/speed/speed_data/h中
-  if (!SmoothSpeed(init_a, init_v, smoothed_path_points.Length(),
+  if (!SmoothSpeed(init_a, init_v, smoothed_path_points.Length(),   //init_a,init_v是车辆当前的a和v
                    &smoothed_speeds)) {
     return false;
   }
@@ -460,7 +460,7 @@ bool IterativeAnchoringSmoother::SmoothPath(
       return true;
     }
 
-    AdjustPathBounds(colliding_point_index, &flexible_bounds);
+    AdjustPathBounds(colliding_point_index, &flexible_bounds);  //设置起始点和终止点的bound，即约束
 
     std::vector<double> opt_x;
     std::vector<double> opt_y;
@@ -629,23 +629,23 @@ bool IterativeAnchoringSmoother::SmoothSpeed(const double init_a,
                                              const double path_length,
                                              SpeedData* smoothed_speeds) {
   const double max_forward_v =
-      planner_open_space_config_.iterative_anchoring_smoother_config()
-          .max_forward_v();
+      planner_open_space_config_.iterative_anchoring_smoother_config()  //配置文件应该是/planning/conf/planning_config.pb.txt
+          .max_forward_v();   //max_forward_v: 0.5
   const double max_reverse_v =
       planner_open_space_config_.iterative_anchoring_smoother_config()
-          .max_reverse_v();
+          .max_reverse_v();   //max_reverse_v: 0.5
   const double max_forward_acc =
       planner_open_space_config_.iterative_anchoring_smoother_config()
-          .max_forward_acc();
+          .max_forward_acc();   //max_forward_acc: 1
   const double max_reverse_acc =    //max_reverse_acc: 1.0
       planner_open_space_config_.iterative_anchoring_smoother_config()
           .max_reverse_acc();
   const double max_acc_jerk =
       planner_open_space_config_.iterative_anchoring_smoother_config()
-          .max_acc_jerk();
+          .max_acc_jerk();    //max_acc_jerk: 0.5
   const double delta_t =    //delta_t: 0.2
       planner_open_space_config_.iterative_anchoring_smoother_config()
-          .delta_t();
+          .delta_t();   //delta_t: 0.2
 
   const double total_t = 2 * path_length / max_reverse_acc * 10;
   ADEBUG << "total_t is : " << total_t;
@@ -656,7 +656,7 @@ bool IterativeAnchoringSmoother::SmoothSpeed(const double init_a,
 
   auto s_curve_config =
       planner_open_space_config_.iterative_anchoring_smoother_config()
-          .s_curve_config();
+          .s_curve_config();  //配置文件应该是/planning/conf/planning_conf.pb.txt/iterative_anchoring_smoother_config/s_curve_config
 
   // set end constraints
   std::vector<std::pair<double, double>> x_bounds(num_of_knots,
@@ -671,14 +671,14 @@ bool IterativeAnchoringSmoother::SmoothSpeed(const double init_a,
   std::vector<std::pair<double, double>> ddx_bounds(num_of_knots,
                                                     {-max_acc, max_acc});
 
-  x_bounds[num_of_knots - 1] = std::make_pair(path_length, path_length);
-  dx_bounds[num_of_knots - 1] = std::make_pair(0.0, 0.0);
-  ddx_bounds[num_of_knots - 1] = std::make_pair(0.0, 0.0);
+  x_bounds[num_of_knots - 1] = std::make_pair(path_length, path_length);  //s最后一个点的约束
+  dx_bounds[num_of_knots - 1] = std::make_pair(0.0, 0.0);     //v最后一个点的约束
+  ddx_bounds[num_of_knots - 1] = std::make_pair(0.0, 0.0);    //a最后一个点的坐标
 
   std::vector<double> x_ref(num_of_knots, path_length);
-  piecewise_jerk_problem.set_x_ref(s_curve_config.ref_s_weight(), x_ref);
-  piecewise_jerk_problem.set_weight_ddx(s_curve_config.acc_weight());
-  piecewise_jerk_problem.set_weight_dddx(s_curve_config.jerk_weight());
+  piecewise_jerk_problem.set_x_ref(s_curve_config.ref_s_weight(), x_ref);   //ref_s_weight: 10.0
+  piecewise_jerk_problem.set_weight_ddx(s_curve_config.acc_weight());   //acc_weight: 1.0
+  piecewise_jerk_problem.set_weight_dddx(s_curve_config.jerk_weight());   //jerk_weight: 1.0
   piecewise_jerk_problem.set_x_bounds(std::move(x_bounds));
   piecewise_jerk_problem.set_dx_bounds(std::move(dx_bounds));
   piecewise_jerk_problem.set_ddx_bounds(std::move(ddx_bounds));
@@ -696,7 +696,7 @@ bool IterativeAnchoringSmoother::SmoothSpeed(const double init_a,
   const std::vector<double>& dds = piecewise_jerk_problem.opt_ddx();
 
   // Assign speed point by gear
-  smoothed_speeds->AppendSpeedPoint(s[0], 0.0, ds[0], dds[0], 0.0);
+  smoothed_speeds->AppendSpeedPoint(s[0], 0.0, ds[0], dds[0], 0.0);   //分别是s,t,v,a,da
   const double kEpislon = 1.0e-4;
   const double sEpislon = 1.0e-1;
   for (size_t i = 1; i < num_of_knots; ++i) {
