@@ -189,7 +189,7 @@ bool IterativeAnchoringSmoother::Smooth(  //在open_space_trajectory_optimizer.c
     return false;
   }
 
-  // TODO(Jinyun): Evaluate performance
+  // TODO(Jinyun): Evaluate performance   //Apollo源码中也注释了
   // SpeedData smoothed_speeds;
   // if (!GenerateStopProfileFromPolynomial(
   //         init_a, init_v, smoothed_path_points.Length(), &smoothed_speeds)) {
@@ -208,7 +208,7 @@ bool IterativeAnchoringSmoother::Smooth(  //在open_space_trajectory_optimizer.c
     return false;
   }
 
-  AdjustPathAndSpeedByGear(discretized_trajectory);
+  AdjustPathAndSpeedByGear(discretized_trajectory);   //修改倒车的轨迹
 
   const auto end_timestamp = std::chrono::system_clock::now();
   std::chrono::duration<double> diff = end_timestamp - start_timestamp;
@@ -460,7 +460,7 @@ bool IterativeAnchoringSmoother::SmoothPath(
       return true;
     }
 
-    AdjustPathBounds(colliding_point_index, &flexible_bounds);  //设置起始点和终止点的bound，即约束
+    AdjustPathBounds(colliding_point_index, &flexible_bounds);  //设置起始点和终止点的bound，即约束，针对有碰撞的点即colliding_point_index重新设置约束
 
     std::vector<double> opt_x;
     std::vector<double> opt_y;
@@ -487,7 +487,7 @@ bool IterativeAnchoringSmoother::SmoothPath(
       return false;
     }
 
-    is_collision_free =
+    is_collision_free =   //返回true表示无碰撞，false表示有碰撞
         CheckCollisionAvoidance(*smoothed_path_points, &colliding_point_index);
 
     ADEBUG << "loop iteration number is " << counter;   //根据日志打印看出，一般counter=0
@@ -496,7 +496,7 @@ bool IterativeAnchoringSmoother::SmoothPath(
   return true;
 }
 
-bool IterativeAnchoringSmoother::CheckCollisionAvoidance(
+bool IterativeAnchoringSmoother::CheckCollisionAvoidance(   //返回true表示无碰撞，false表示有碰撞
     const DiscretizedPath& path_points, //path_points包含x,y,heading,s,kappa,dkappa等信息
     std::vector<size_t>* colliding_point_index) {
   CHECK_NOTNULL(colliding_point_index);
@@ -659,7 +659,7 @@ bool IterativeAnchoringSmoother::SmoothSpeed(const double init_a,
           .s_curve_config();  //配置文件应该是/planning/conf/planning_conf.pb.txt/iterative_anchoring_smoother_config/s_curve_config
 
   // set end constraints
-  std::vector<std::pair<double, double>> x_bounds(num_of_knots,
+  std::vector<std::pair<double, double>> x_bounds(num_of_knots,   //x应该是s,dx是v，ddx是a
                                                   {0.0, path_length});
 
   const double max_v = gear_ ? max_forward_v : max_reverse_v;
@@ -718,7 +718,7 @@ bool IterativeAnchoringSmoother::SmoothSpeed(const double init_a,
 }
 
 bool IterativeAnchoringSmoother::CombinePathAndSpeed(
-    const DiscretizedPath& path_points, const SpeedData& speed_points,
+    const DiscretizedPath& path_points, const SpeedData& speed_points,  //输入平滑后的轨迹点和速度点
     DiscretizedTrajectory* discretized_trajectory) {
   CHECK_NOTNULL(discretized_trajectory);
   discretized_trajectory->clear();
@@ -758,12 +758,12 @@ bool IterativeAnchoringSmoother::CombinePathAndSpeed(
   return true;
 }
 
-void IterativeAnchoringSmoother::AdjustPathAndSpeedByGear(
-    DiscretizedTrajectory* discretized_trajectory) {
-  if (gear_) {
+void IterativeAnchoringSmoother::AdjustPathAndSpeedByGear(  //只对倒车的轨迹进行修改
+    DiscretizedTrajectory* discretized_trajectory) {  //discretized_trajectory是轨迹和速度合并后的轨迹
+  if (gear_) {  //1表示前进，0表示倒车
     return;
   }
-  std::for_each(
+  std::for_each(  //for_each表示对区间内的元素进行修改，只对倒车的轨迹进行修改
       discretized_trajectory->begin(), discretized_trajectory->end(),
       [](TrajectoryPoint& trajectory_point) {
         trajectory_point.mutable_path_point()->set_theta(

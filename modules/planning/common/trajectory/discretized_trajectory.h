@@ -68,13 +68,13 @@ class DiscretizedTrajectory : public std::vector<common::TrajectoryPoint> {   //
   virtual void AppendTrajectoryPoint(
       const common::TrajectoryPoint& trajectory_point);
 
-  void PrependTrajectoryPoints(
+  void PrependTrajectoryPoints(  //1.在open_space_trajectory_provider.cc/LoadResult()/720行被调用
       const std::vector<common::TrajectoryPoint>& trajectory_points) {
     if (!empty() && trajectory_points.size() > 1) {
       ACHECK(trajectory_points.back().relative_time() <
              front().relative_time());
     }
-    insert(begin(), trajectory_points.begin(), trajectory_points.end());
+    insert(begin(), trajectory_points.begin(), trajectory_points.end());  //在begin()前插入
   }
 
   const common::TrajectoryPoint& TrajectoryPointAt(const size_t index) const;

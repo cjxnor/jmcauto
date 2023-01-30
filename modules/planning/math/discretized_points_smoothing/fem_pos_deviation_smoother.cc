@@ -158,7 +158,7 @@ bool FemPosDeviationSmoother::NlpWithIpopt(
   Ipopt::SmartPtr<Ipopt::IpoptApplication> app = IpoptApplicationFactory();
 
   app->Options()->SetIntegerValue("print_level",
-                                  static_cast<int>(config_.print_level()));
+                                  static_cast<int>(config_.print_level()));   //ipopt_print_level: 0
   app->Options()->SetIntegerValue(
       "max_iter", static_cast<int>(config_.max_num_of_iterations()));
   app->Options()->SetIntegerValue(

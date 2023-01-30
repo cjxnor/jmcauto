@@ -81,7 +81,7 @@ bool FemPosDeviationIpoptInterface::get_nlp_info(int& n, int& m, int& nnz_jac_g,
   return true;
 }
 
-//设置约束的上下界
+//确定优化变量x的边界和约束函数g(x)的边界
 bool FemPosDeviationIpoptInterface::get_bounds_info(int n, double* x_l,
                                                     double* x_u, int m,
                                                     double* g_l, double* g_u) {
@@ -148,6 +148,7 @@ bool FemPosDeviationIpoptInterface::get_bounds_info(int n, double* x_l,
   return true;
 }
 
+//确定迭代优化的起点
 bool FemPosDeviationIpoptInterface::get_starting_point(int n, bool init_x,
                                                        double* x, bool init_z,
                                                        double* z_L, double* z_U,
@@ -167,6 +168,7 @@ bool FemPosDeviationIpoptInterface::get_starting_point(int n, bool init_x,
   return true;
 }
 
+//确定优化目标函数
 bool FemPosDeviationIpoptInterface::eval_f(int n, const double* x, bool new_x,
                                            double& obj_value) {
   CHECK_EQ(static_cast<size_t>(n), num_of_variables_);
@@ -175,6 +177,7 @@ bool FemPosDeviationIpoptInterface::eval_f(int n, const double* x, bool new_x,
   return true;
 }
 
+//确定优化目标函数的梯度
 bool FemPosDeviationIpoptInterface::eval_grad_f(int n, const double* x,
                                                 bool new_x, double* grad_f) {
   CHECK_EQ(static_cast<size_t>(n), num_of_variables_);
@@ -183,6 +186,7 @@ bool FemPosDeviationIpoptInterface::eval_grad_f(int n, const double* x,
   return true;
 }
 
+//确定约束函数g(x)
 bool FemPosDeviationIpoptInterface::eval_g(int n, const double* x, bool new_x,
                                            int m, double* g) {
   CHECK_EQ(static_cast<size_t>(n), num_of_variables_);
@@ -192,6 +196,7 @@ bool FemPosDeviationIpoptInterface::eval_g(int n, const double* x, bool new_x,
   return true;
 }
 
+//确定约束函数g(x)雅克比矩阵非零元素的值，以及其在稀疏矩阵中的行索引值和列索引值。雅可比矩阵中第i行第j列的值是gi(x)对xj的导数
 bool FemPosDeviationIpoptInterface::eval_jac_g(int n, const double* x,
                                                bool new_x, int m, int nele_jac,
                                                int* iRow, int* jCol,
@@ -216,6 +221,7 @@ bool FemPosDeviationIpoptInterface::eval_jac_g(int n, const double* x,
   return true;
 }
 
+//使用这个函数来确定拉格朗日函数hessian矩阵的非零元素的值，以及其在稀疏矩阵中的行索引值和列索引值
 bool FemPosDeviationIpoptInterface::eval_h(int n, const double* x, bool new_x,
                                            double obj_factor, int m,
                                            const double* lambda,
@@ -247,6 +253,7 @@ bool FemPosDeviationIpoptInterface::eval_h(int n, const double* x, bool new_x,
   return true;
 }
 
+//使用这个函数来得到最优化问题的求解结果
 void FemPosDeviationIpoptInterface::finalize_solution(
     Ipopt::SolverReturn status, int n, const double* x, const double* z_L,
     const double* z_U, int m, const double* g, const double* lambda,

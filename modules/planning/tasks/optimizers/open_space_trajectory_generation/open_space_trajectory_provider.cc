@@ -689,9 +689,9 @@ void OpenSpaceTrajectoryProvider::LoadResult(
 
   //std::unique_ptr<OpenSpaceTrajectoryOptimizer> open_space_trajectory_optimizer_
   //这里得到的DiscretizedTrajectory 中的TrajectoryPoint是大地坐标系下的点，从相对坐标系转到大地坐标系的操作在OpenSpaceTrajectoryOptimizer::PathPointDeNormalizing()中进行
-  open_space_trajectory_optimizer_->GetOptimizedTrajectory(   //返回DiscretizedTrajectory optimized_trajectory_;
+  open_space_trajectory_optimizer_->GetOptimizedTrajectory(   //返回DiscretizedTrajectory optimized_trajectory_;  即轨迹平滑和速度平滑后的轨迹
       optimizer_trajectory_ptr);
-  open_space_trajectory_optimizer_->GetStitchingTrajectory(   //返回std::vector<common::TrajectoryPoint> stitching_trajectory_;
+  open_space_trajectory_optimizer_->GetStitchingTrajectory(   //返回std::vector<common::TrajectoryPoint> stitching_trajectory_;  即从上一帧轨迹中截取的到当前车辆位置的一段轨迹
       stitching_trajectory_ptr);
   // Stitch two trajectories and load back to trajectory_data from frame
   size_t optimizer_trajectory_size = optimizer_trajectory_ptr->size();
@@ -712,13 +712,13 @@ void OpenSpaceTrajectoryProvider::LoadResult(
   // Last point in stitching trajectory is already in optimized trajectory, so
   // it is deleted
   frame_->mutable_open_space_info()
-      ->mutable_stitching_trajectory_data()
+      ->mutable_stitching_trajectory_data()   //stitching_trajectory_data在本函数694行被赋值，保存的是从上一帧轨迹中截取的到当前车辆位置的一段轨迹
       ->pop_back();
 
   //trajectory_data = frame_->mutable_open_space_info()->mutable_stitched_trajectory_result();
   //
-  trajectory_data->PrependTrajectoryPoints(
-      frame_->open_space_info().stitching_trajectory_data());   //作用???
+  trajectory_data->PrependTrajectoryPoints( //在trajectory_data的最前面插入stitching_trajectory
+      frame_->open_space_info().stitching_trajectory_data());   //泊车场景下stitching_trajectory_data.size()在服务器上测试为0，实际应该不为0
   frame_->mutable_open_space_info()->set_open_space_provider_success(true);
   //frame_->set_is_last(open_space_trajectory_optimizer_->is_last());
   if(open_space_trajectory_optimizer_->current_partition().second){

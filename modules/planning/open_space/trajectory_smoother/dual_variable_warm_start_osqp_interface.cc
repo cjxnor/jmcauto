@@ -211,7 +211,7 @@ bool DualVariableWarmStartOSQPInterface::optimize() {
   // horizon_l
   for (int i = 0; i < horizon_ + 1; ++i) {
     for (int j = 0; j < obstacles_edges_sum_; ++j) {
-      l_warm_up_(j, i) = work->solution->x[variable_index];
+      l_warm_up_(j, i) = work->solution->x[variable_index]; //lagrange constraint l?
       ++variable_index;
     }
   }
@@ -219,7 +219,7 @@ bool DualVariableWarmStartOSQPInterface::optimize() {
   // 2. lagrange constraint n, [0, 4*obstacles_num-1] * [0, horizon_]
   for (int i = 0; i < horizon_ + 1; ++i) {
     for (int j = 0; j < 4 * obstacles_num_; ++j) {
-      n_warm_up_(j, i) = work->solution->x[variable_index];
+      n_warm_up_(j, i) = work->solution->x[variable_index]; //lagrange constraint n?
       ++variable_index;
     }
   }

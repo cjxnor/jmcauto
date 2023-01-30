@@ -534,8 +534,8 @@ Status OpenSpaceTrajectoryOptimizer::Plan(  //在open_space_trajectory_provider.
         if (!GenerateDecoupledTraj(
                 //xWS_vec[i]是第i段的[x,y,phi,v]
                 xWS_vec[i], last_time_u(1, 0), init_v, obstacles_vertices_vec,  //last_time_u(1,0)是a
-                &state_result_ds_vec[i], &control_result_ds_vec[i],
-                &time_result_ds_vec[i])) {
+                &state_result_ds_vec[i], &control_result_ds_vec[i], //state_result包括x,y,theta,v，control_result包括前轮转角（?）和a
+                &time_result_ds_vec[i])) {  //time_result是时间间隔
           ADEBUG << "Smoother fail at " << i << "th trajectory";
           ADEBUG << i << "th trajectory size is " << xWS_vec[i].cols();
           return Status(
@@ -558,7 +558,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(  //在open_space_trajectory_provider.
                 std::chrono::system_clock::now().time_since_epoch())
                 .count();
         if (!GenerateDistanceApproachTraj(
-                xWS_vec[i], uWS_vec[i], XYbounds, obstacles_edges_num,
+                xWS_vec[i], uWS_vec[i], XYbounds, obstacles_edges_num,  //xWS_vec包含x,y,phi,v  uWS_vec包含steer,a
                 obstacles_A, obstacles_b, obstacles_vertices_vec, last_time_u,
                 init_v, &state_result_ds_vec[i], &control_result_ds_vec[i],
                 &time_result_ds_vec[i], &l_warm_up_vec[i], &n_warm_up_vec[i],
@@ -977,7 +977,7 @@ void OpenSpaceTrajectoryOptimizer::UseWarmStartAsResult(
 }
 
 bool OpenSpaceTrajectoryOptimizer::GenerateDistanceApproachTraj(
-    const Eigen::MatrixXd& xWS, const Eigen::MatrixXd& uWS,
+    const Eigen::MatrixXd& xWS, const Eigen::MatrixXd& uWS,   //xWS包含x,y,phi,v  uWS包含steer,a
     const std::vector<double>& XYbounds,
     const Eigen::MatrixXi& obstacles_edges_num,
     const Eigen::MatrixXd& obstacles_A, const Eigen::MatrixXd& obstacles_b,
@@ -988,10 +988,10 @@ bool OpenSpaceTrajectoryOptimizer::GenerateDistanceApproachTraj(
     Eigen::MatrixXd* n_warm_up, Eigen::MatrixXd* dual_l_result_ds,
     Eigen::MatrixXd* dual_n_result_ds) {
   size_t horizon = xWS.cols() - 1;
-  Eigen::MatrixXd x0(4, 1);
-  x0 << xWS(0, 0), xWS(1, 0), xWS(2, 0), init_v;
+  Eigen::MatrixXd x0(4, 1);   //起点
+  x0 << xWS(0, 0), xWS(1, 0), xWS(2, 0), init_v;  //分别是x,y,phi,init_v
 
-  Eigen::MatrixXd xF(4, 1);
+  Eigen::MatrixXd xF(4, 1); //终点
   xF << xWS(0, horizon), xWS(1, horizon), xWS(2, horizon), xWS(3, horizon);
 
   // load vehicle configuration
@@ -1017,7 +1017,7 @@ bool OpenSpaceTrajectoryOptimizer::GenerateDistanceApproachTraj(
   if (FLAGS_use_dual_variable_warm_start) {   //use_dual_variable_warm_start : true
     if (dual_variable_warm_start_->Solve(   //std::unique_ptr<DualVariableWarmStartProblem> dual_variable_warm_start_;
             horizon, ts, ego, obstacles_num, obstacles_edges_num, obstacles_A,
-            obstacles_b, xWS, l_warm_up, n_warm_up, &s_warm_up)) {
+            obstacles_b, xWS, l_warm_up, n_warm_up, &s_warm_up)) {  //l和n是lagrangian的参数?，s_warm_up没有被赋值
       ADEBUG << "Dual variable problem solved successfully!";
     } else {
       ADEBUG << "Dual variable problem failed to solve";
@@ -1296,8 +1296,8 @@ bool OpenSpaceTrajectoryOptimizer::GenerateDecoupledTraj(   //轨迹平滑，速
 // TODO(Jinyun): tmp interface, will refactor
 void OpenSpaceTrajectoryOptimizer::LoadResult(
     const DiscretizedTrajectory& discretized_trajectory,
-    Eigen::MatrixXd* state_result_dc, Eigen::MatrixXd* control_result_dc,
-    Eigen::MatrixXd* time_result_dc) {
+    Eigen::MatrixXd* state_result_dc, Eigen::MatrixXd* control_result_dc, //state_result_dc包括x,y,theta,v，control_result_dc包括前轮转角（?）和a
+    Eigen::MatrixXd* time_result_dc) {  //time_result_dc是时间间隔
   const size_t points_size = discretized_trajectory.size();
   CHECK_GT(points_size, 1);
   *state_result_dc = Eigen::MatrixXd::Zero(4, points_size);
@@ -1320,7 +1320,7 @@ void OpenSpaceTrajectoryOptimizer::LoadResult(
                                 .wheel_base();
   for (size_t i = 0; i + 1 < points_size; ++i) {
     control_result(0, i) =
-        std::atan(discretized_trajectory[i].path_point().kappa() * wheel_base);
+        std::atan(discretized_trajectory[i].path_point().kappa() * wheel_base);   //算的是前轮转角？
     control_result(1, i) = discretized_trajectory[i].a();
     time_result(0, i) = discretized_trajectory[i + 1].relative_time() -
                         discretized_trajectory[i].relative_time();

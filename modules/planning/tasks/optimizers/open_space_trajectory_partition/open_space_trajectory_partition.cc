@@ -102,7 +102,7 @@ Status OpenSpaceTrajectoryPartition::Process() {  //上一个是 open_space_traj
   PartitionTrajectory(*interpolated_trajectory_result_ptr,
                       partitioned_trajectories);    //几段泊车，partitioned_trajectories有几个元素
  
-  ADEBUG << "partition nums:" << partitioned_trajectories->size();  //partitioned_trajectories size()一直是1？
+  ADEBUG << "partition nums:" << partitioned_trajectories->size();  //partitioned_trajectories size()一直是1，因为车上是分段优化输出的，所以是1
 
   const auto& open_space_status =
       PlanningContext::Instance()->planning_status().open_space();
@@ -117,8 +117,8 @@ Status OpenSpaceTrajectoryPartition::Process() {  //上一个是 open_space_traj
         open_space_info_ptr->mutable_chosen_partitioned_trajectory();
     auto* mutable_trajectory =      //返回DiscretizedTrajectory类型
         open_space_info_ptr->mutable_stitched_trajectory_result();
-    AdjustRelativeTimeAndS(open_space_info.partitioned_trajectories(), 0, 0,
-                           mutable_trajectory, chosen_partitioned_trajectory);
+    AdjustRelativeTimeAndS(open_space_info.partitioned_trajectories(), 0, 0,  //partitioned_trajectories在103行被赋值，即分段后的轨迹
+                           mutable_trajectory, chosen_partitioned_trajectory);  //mutable_trajectory是上一个task的输出，即分段前的轨迹
     ADEBUG << "partition early return";
     return Status::OK();
   }
@@ -776,10 +776,10 @@ void OpenSpaceTrajectoryPartition::GenerateGearShiftTrajectory(
 }
 
 void OpenSpaceTrajectoryPartition::AdjustRelativeTimeAndS(
-    const std::vector<TrajGearPair>& partitioned_trajectories,
+    const std::vector<TrajGearPair>& partitioned_trajectories,  //输入的是分段后的轨迹
     const size_t current_trajectory_index,
     const size_t closest_trajectory_point_index,
-    DiscretizedTrajectory* unpartitioned_trajectory_result,
+    DiscretizedTrajectory* unpartitioned_trajectory_result, //输入的是上一个task的输出，即分段前的轨迹
     TrajGearPair* current_partitioned_trajectory) {
   const size_t partitioned_trajectories_size = partitioned_trajectories.size();
   CHECK_GT(partitioned_trajectories_size, current_trajectory_index);
@@ -788,7 +788,7 @@ void OpenSpaceTrajectoryPartition::AdjustRelativeTimeAndS(
   // point
   *(current_partitioned_trajectory) =
       partitioned_trajectories.at(current_trajectory_index);
-  auto trajectory = &(current_partitioned_trajectory->first);
+  auto trajectory = &(current_partitioned_trajectory->first);   //first是DiscretizedTrajectory类型
   double time_shift =
       trajectory->at(closest_trajectory_point_index).relative_time();
   double s_shift =

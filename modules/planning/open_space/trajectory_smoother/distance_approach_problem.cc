@@ -30,7 +30,7 @@ DistanceApproachProblem::DistanceApproachProblem(
   planner_open_space_config_ = planner_open_space_config;
 }
 
-bool DistanceApproachProblem::Solve(
+bool DistanceApproachProblem::Solve(    //在open_space_trajectory_optimizer.cc/GenerateDistanceApproachTraj()/1033行被调用
     const Eigen::MatrixXd& x0, const Eigen::MatrixXd& xF,
     const Eigen::MatrixXd& last_time_u, const size_t horizon, const double ts,
     const Eigen::MatrixXd& ego, const Eigen::MatrixXd& xWS,

@@ -34,7 +34,7 @@ DualVariableWarmStartProblem::DualVariableWarmStartProblem(
   planner_open_space_config_ = planner_open_space_config;
 }
 
-bool DualVariableWarmStartProblem::Solve(
+bool DualVariableWarmStartProblem::Solve(   //在open_space_trajectory_optimizer.cc/GenerateDistanceApproachTraj()/1018行被调用
     const size_t horizon, const double ts, const Eigen::MatrixXd& ego,
     size_t obstacles_num, const Eigen::MatrixXi& obstacles_edges_num,
     const Eigen::MatrixXd& obstacles_A, const Eigen::MatrixXd& obstacles_b,
@@ -44,7 +44,7 @@ bool DualVariableWarmStartProblem::Solve(
   auto t_start = ros::Time::now().toSec();
   bool solver_flag = false;
 
-  if (planner_open_space_config_.dual_variable_warm_start_config()
+  if (planner_open_space_config_.dual_variable_warm_start_config()  //应该是qp_format: OSQP
           .qp_format() == OSQP) {
     DualVariableWarmStartOSQPInterface ptop =
         DualVariableWarmStartOSQPInterface(
@@ -53,7 +53,7 @@ bool DualVariableWarmStartProblem::Solve(
 
     if (ptop.optimize()) {
       ADEBUG << "dual warm up done.";
-      ptop.get_optimization_results(l_warm_up, n_warm_up);
+      ptop.get_optimization_results(l_warm_up, n_warm_up);  //l和n是lagrangian的参数？
 
       //auto t_end = cyber::Time::Now().ToSecond();
       auto t_end = ros::Time::now().toSec();
