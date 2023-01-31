@@ -721,7 +721,7 @@ void OpenSpaceTrajectoryProvider::LoadResult(
       frame_->open_space_info().stitching_trajectory_data());   //泊车场景下stitching_trajectory_data.size()在服务器上测试为0，实际应该不为0
   frame_->mutable_open_space_info()->set_open_space_provider_success(true);
   //frame_->set_is_last(open_space_trajectory_optimizer_->is_last());
-  if(open_space_trajectory_optimizer_->current_partition().second){
+  if(open_space_trajectory_optimizer_->current_partition().second){   //first表示是第几段轨迹，second表示是否走完？
     frame_->set_current_partitioned(open_space_trajectory_optimizer_->current_partition().first, open_space_trajectory_optimizer_->current_partition().second);
   }
   if(open_space_trajectory_optimizer_->destination_replan()){

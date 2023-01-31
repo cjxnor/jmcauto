@@ -88,7 +88,7 @@ std::pair<int, bool> Frame::current_partitioned() const {
 }
 
 void Frame::set_current_partitioned(int nums, bool type){ 
-     current_partitioned_ = std::make_pair(nums, type);
+     current_partitioned_ = std::make_pair(nums, type); //first表示是第几段轨迹，second表示是否走完？
 }
 
 //callback rerouting

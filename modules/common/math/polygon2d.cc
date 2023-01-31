@@ -343,7 +343,7 @@ bool Polygon2d::ComputeOverlap(const Polygon2d &other_polygon,
   return ComputeConvexHull(points, overlap_polygon);
 }
 
-double Polygon2d::ComputeIoU(const Polygon2d &other_polygon) const {
+double Polygon2d::ComputeIoU(const Polygon2d &other_polygon) const {  //计算两个Polygon重叠比例
   Polygon2d overlap_polygon;
   if (!ComputeOverlap(other_polygon, &overlap_polygon)) {
     return 0.0;

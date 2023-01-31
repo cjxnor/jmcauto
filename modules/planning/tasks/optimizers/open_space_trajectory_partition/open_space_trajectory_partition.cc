@@ -124,13 +124,13 @@ Status OpenSpaceTrajectoryPartition::Process() {  //上一个是 open_space_traj
   }
 
   // Choose the one to follow based on the closest partitioned trajectory
-  size_t trajectories_size = partitioned_trajectories->size();
+  size_t trajectories_size = partitioned_trajectories->size();  //分段后轨迹的段数
   size_t current_trajectory_index = 0;
   size_t current_trajectory_point_index = 0;
   bool flag_change_to_next = false;
 
   // Vehicle related information used to choose closest point
-  UpdateVehicleInfo();
+  UpdateVehicleInfo();  //更新车辆参数
 
   std::priority_queue<std::pair<std::pair<size_t, size_t>, double>,
                       std::vector<std::pair<std::pair<size_t, size_t>, double>>,
@@ -138,8 +138,8 @@ Status OpenSpaceTrajectoryPartition::Process() {  //上一个是 open_space_traj
       closest_point_on_trajs;
 
   std::vector<std::string> trajectories_encodings;
-  for (size_t i = 0; i < trajectories_size; ++i) {
-    const auto& trajectory = partitioned_trajectories->at(i).first;
+  for (size_t i = 0; i < trajectories_size; ++i) {  //trajectories_size是分段后轨迹的段数
+    const auto& trajectory = partitioned_trajectories->at(i).first; //trajectory是分段后的第i段的DiscretizedTrajectory
     std::string trajectory_encoding;
     if (!EncodeTrajectory(trajectory, &trajectory_encoding)) {  //将起始点、航向、终止点信息拼接成一个字符串
       return Status(ErrorCode::PLANNING_ERROR,
@@ -155,26 +155,27 @@ Status OpenSpaceTrajectoryPartition::Process() {  //上一个是 open_space_traj
 //  }else if(frame_->current_partitioned().first > 0){
 //    current_partitioned_ = frame_->current_partitioned().first - 1;
 //  }else{
-    current_partitioned_ = partitioned_trajectories->size() - 1;  //int current_partitioned_ = 0; 为什么是现在的？
+    current_partitioned_ = partitioned_trajectories->size() - 1;  //取最后一段轨迹的index
 //  }
  // for (size_t i = 0; i < trajectories_size; ++i) {
 {
-    const auto& gear = partitioned_trajectories->at(current_partitioned_).second;
-    const auto& trajectory = partitioned_trajectories->at(current_partitioned_).first;  //trajectory是DiscretizedTrajectory类型
+    const auto& gear = partitioned_trajectories->at(current_partitioned_).second; //最后一段轨迹的gear
+    const auto& trajectory = partitioned_trajectories->at(current_partitioned_).first;  //最后一段轨迹的DiscretizedTrajectory类型
     size_t trajectory_size = trajectory.size(); //trajectory有多少个点
     CHECK_GT(trajectory_size, 0);
 
+    //判断车辆是否走完一段轨迹，返回false表示未到达轨迹终点，true表示到达轨迹终点
     flag_change_to_next = CheckReachTrajectoryEnd(  //trajectories_size一直是1，current_parititioned_一直是0
         trajectory, gear, trajectories_size, current_partitioned_, &current_trajectory_index,
-        &current_trajectory_point_index);
-    if (flag_change_to_next &&
+        &current_trajectory_point_index); //当到达轨迹终点时，current_trajectory_index++，current_trajectory_point_index=0
+    if (flag_change_to_next &&  //true表示到达轨迹终点
         !CheckTrajTraversed(trajectories_encodings[current_trajectory_index])) {  //判断当前轨迹是否在历史轨迹中，意味着当前轨迹已走完
       UpdateTrajHistory(trajectories_encodings[current_trajectory_index]);  //更新历史轨迹
       //break;
     }
 
 //    ADEBUG << "current_partitioned_:" << current_partitioned_;
-  if (!flag_change_to_next){  //CheckReachTrajectoryEnd()返回false情况
+  if (!flag_change_to_next){  //CheckReachTrajectoryEnd()返回false情况，false表示未到达轨迹终点
 
     // Choose the closest point to track
     std::priority_queue<std::pair<size_t, double>,  //优先队列<class T, class Container = vector<T>, class Compare>
@@ -209,10 +210,10 @@ Status OpenSpaceTrajectoryPartition::Process() {  //上一个是 open_space_traj
                         shift_distance_ * std::sin(path_point_theta)};
         path_point_box.Shift(shift_vec);
         double iou_ratio =
-            Polygon2d(ego_box_).ComputeIoU(Polygon2d(path_point_box));  //ego_box_是车辆Box
+            Polygon2d(ego_box_).ComputeIoU(Polygon2d(path_point_box));  //ego_box_是车辆Box，计算两个Polygon的重叠比例
         //NEW ADD
 //        if(iou_ratio > 0.5){  
-          closest_point.emplace(j, iou_ratio);
+          closest_point.emplace(j, iou_ratio);  //closet_point优先队列用来寻找离车辆最近的点
 //        }
       }
     }
@@ -225,7 +226,7 @@ Status OpenSpaceTrajectoryPartition::Process() {  //上一个是 open_space_traj
     }
   }
 }
-  if (!flag_change_to_next) {
+  if (!flag_change_to_next) {   //false表示未到达轨迹终点
     bool use_fail_safe_search = false;
     if (closest_point_on_trajs.empty()) {
       use_fail_safe_search = true;
@@ -273,14 +274,14 @@ Status OpenSpaceTrajectoryPartition::Process() {  //上一个是 open_space_traj
   ADEBUG << "chosen_partitioned_trajectory [" << trajectory->size() << "]";
 
 //NEW ADD   check_end在本文件的CheckReachTrajectoryEnd()中被设置
- if(frame_->check_end() && previous_frame->current_partitioned().second){
+ if(frame_->check_end() && previous_frame->current_partitioned().second){ //current_partitioned的first表示是第几段轨迹，second表示是否走完？
 // if(frame_->second_parking() && previous_frame->current_partitioned().second){
     frame_->set_current_partitioned(previous_frame->current_partitioned().first + 1, false);
  }
  ADEBUG << "dest replan: current_part_num: " << frame_->current_partitioned().first << " traj bool: " << frame_->current_partitioned().second;
 
 
-  if (FLAGS_use_gear_shift_trajectory) {
+  if (FLAGS_use_gear_shift_trajectory) {  //use_gear_shift_trajectory=false
     if (InsertGearShiftTrajectory(flag_change_to_next, current_trajectory_index,
                                   open_space_info.partitioned_trajectories(),
                                   chosen_partitioned_trajectory) &&
@@ -362,7 +363,7 @@ void OpenSpaceTrajectoryPartition::UpdateVehicleInfo() {
           : ego_theta_;
 }
 
-bool OpenSpaceTrajectoryPartition::EncodeTrajectory(  //将起始点、航向、终止点信息拼接成一个字符串
+bool OpenSpaceTrajectoryPartition::EncodeTrajectory(  //将起始点x,y、航向、终止点x,y信息拼接成一个字符串
     const DiscretizedTrajectory& trajectory, std::string* const encoding) {
   if (trajectory.empty()) {
     AERROR << "Fail to encode trajectory because it is empty";
@@ -406,7 +407,7 @@ bool OpenSpaceTrajectoryPartition::CheckTrajTraversed(
   }
   for (int i = 0; i < index_history_size - 1; i++) {
     const auto& index_history =
-        open_space_status.partitioned_trajectories_index_history(i);
+        open_space_status.partitioned_trajectories_index_history(i);  //partitioned_trajectories_index_history在本文件UpdateTrajHistory()中被赋值
     if (index_history == trajectory_encoding_to_check) {
       return true;
     }
@@ -537,7 +538,7 @@ void OpenSpaceTrajectoryPartition::LoadTrajectoryPoint(
   point->set_a(trajectory_point.a());
 }
 
-bool OpenSpaceTrajectoryPartition::CheckReachTrajectoryEnd(
+bool OpenSpaceTrajectoryPartition::CheckReachTrajectoryEnd( //判断车辆是否走完一段轨迹，返回false表示未到达轨迹终点，true表示到达轨迹终点
     const DiscretizedTrajectory& trajectory,
     const canbus::Chassis::GearPosition& gear, const size_t trajectories_size,
     const size_t trajectories_index, size_t* current_trajectory_index,
@@ -552,8 +553,8 @@ bool OpenSpaceTrajectoryPartition::CheckReachTrajectoryEnd(
                               ego_y_ - path_end_point_y);   //ego_y_是车辆的中心点的y坐标
   const double path_end_point_theta = path_end_point.theta();
   const double included_angle =
-      NormalizeAngle(path_end_point_theta - tracking_vector.Angle());
-  const double distance_to_trajs_end =
+      NormalizeAngle(path_end_point_theta - tracking_vector.Angle());   //将弧度角归一化到-PI~PI范围内
+  const double distance_to_trajs_end =  //当前车辆到轨迹终点的距离
       std::sqrt((path_end_point_x - ego_x_) * (path_end_point_x - ego_x_) +
                 (path_end_point_y - ego_y_) * (path_end_point_y - ego_y_));
   const double lateral_offset =
@@ -587,11 +588,11 @@ ADEBUG << "end_theta:" << path_end_point_theta << " traj_direction" << traj_end_
    //    Polygon2d(ego_box_).ComputeIoU(Polygon2d(path_end_point_box));
 
     //if (end_point_iou_ratio > vehicle_box_iou_threshold_to_midpoint_) {
-      if (trajectories_index + 1 >= trajectories_size) {
+      if (trajectories_index + 1 >= trajectories_size) {  //判断是否是最后一段轨迹
         *current_trajectory_index = trajectories_size - 1;
         *current_trajectory_point_index = trajectory_size - 1;
       } else {
-        *current_trajectory_index = trajectories_index + 1;
+        *current_trajectory_index = trajectories_index + 1; //表示前一段轨迹到达了终点，移动到下一条轨迹的起始点
         *current_trajectory_point_index = 0;
       }
       ADEBUG << "dest replan: Reach the end of a trajectory, switching to next one";
@@ -715,7 +716,7 @@ bool OpenSpaceTrajectoryPartition::UseFailSafeSearch(
 }
 
 bool OpenSpaceTrajectoryPartition::InsertGearShiftTrajectory(
-    const bool flag_change_to_next, const size_t current_trajectory_index,
+    const bool flag_change_to_next, const size_t current_trajectory_index,  //flag_change_to_next为false表示未到达轨迹终点
     const std::vector<TrajGearPair>& partitioned_trajectories,
     TrajGearPair* gear_switch_idle_time_trajectory) {
   const auto* last_frame = FrameHistory::Instance()->Latest();
@@ -794,7 +795,7 @@ void OpenSpaceTrajectoryPartition::AdjustRelativeTimeAndS(
   double s_shift =
       trajectory->at(closest_trajectory_point_index).path_point().s();
   const size_t trajectory_size = trajectory->size();
-  for (size_t i = 0; i < trajectory_size; ++i) {
+  for (size_t i = 0; i < trajectory_size; ++i) {  //从closest_trajectory_point_index开始，重新定义relative_time和s
     TrajectoryPoint* trajectory_point = &(trajectory->at(i));
     trajectory_point->set_relative_time(trajectory_point->relative_time() -
                                         time_shift);
@@ -805,7 +806,7 @@ void OpenSpaceTrajectoryPartition::AdjustRelativeTimeAndS(
   // Reassign relative t and s on stitched_trajectory_result for accurate next
   // frame stitching
   const size_t interpolated_pieces_num =
-      open_space_trajectory_partition_config_.interpolated_pieces_num();
+      open_space_trajectory_partition_config_.interpolated_pieces_num();  //interpolated_pieces_num: 10 
   const size_t unpartitioned_trajectory_size =
       unpartitioned_trajectory_result->size();
   size_t index_estimate = 0;

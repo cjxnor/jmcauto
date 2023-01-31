@@ -62,12 +62,12 @@ Status OpenSpaceFallbackDecider::Process(Frame* frame) {    //上一个是 open_
   size_t first_collision_index = 0;
   size_t fallback_start_index = 0;
 
-  BuildPredictedEnvironment(frame->obstacles(), predicted_bounding_rectangles);
+  BuildPredictedEnvironment(frame->obstacles(), predicted_bounding_rectangles); //生成未来一段时间内，障碍物的box组成的vector
   ADEBUG << "Numbers of obstsacles are: " << frame->obstacles().size();
   ADEBUG << "Numbers of predicted bounding rectangles are: "
          << predicted_bounding_rectangles[0].size()
          << " and : " << predicted_bounding_rectangles.size();
-  if (!IsCollisionFreeTrajectory(
+  if (!IsCollisionFreeTrajectory(   //返回false表示轨迹与障碍物有碰撞
           frame->open_space_info().chosen_partitioned_trajectory(), //chosen_partitioned_trajectory应该是在open_space_trajectory_partition,cc中赋值的
           predicted_bounding_rectangles, &fallback_start_index,
           &first_collision_index)) {
@@ -286,7 +286,7 @@ Status OpenSpaceFallbackDecider::Process(Frame* frame) {    //上一个是 open_
 
 void OpenSpaceFallbackDecider::BuildPredictedEnvironment(
     const std::vector<const Obstacle*>& obstacles,
-    std::vector<std::vector<common::math::Box2d>>&
+    std::vector<std::vector<common::math::Box2d>>&  //生成未来open_space_prediction_time_period时间内，障碍物的box组成的vector
         predicted_bounding_rectangles) {
   predicted_bounding_rectangles.clear();
   double relative_time = 0.0;
@@ -300,12 +300,12 @@ void OpenSpaceFallbackDecider::BuildPredictedEnvironment(
         predicted_env.push_back(std::move(box));
       }
     }
-    predicted_bounding_rectangles.emplace_back(std::move(predicted_env));
+    predicted_bounding_rectangles.emplace_back(std::move(predicted_env));   //由于open_space_prediction_time_period是0.1，所以predicted_env中只有一个box
     relative_time += FLAGS_trajectory_time_resolution;    //trajectory_time_resolution : 0.1
   }
 }
 
-bool OpenSpaceFallbackDecider::IsCollisionFreeTrajectory(
+bool OpenSpaceFallbackDecider::IsCollisionFreeTrajectory(   //返回false表示轨迹与障碍物有碰撞
     const TrajGearPair& trajectory_gear_pair,
     const std::vector<std::vector<common::math::Box2d>>&
         predicted_bounding_rectangles,
@@ -315,7 +315,7 @@ bool OpenSpaceFallbackDecider::IsCollisionFreeTrajectory(
       common::VehicleConfigHelper::instance()->GetConfig();
   double ego_length = vehicle_config.vehicle_param().length();
   double ego_width = vehicle_config.vehicle_param().width();
-  auto trajectory_pb = trajectory_gear_pair.first;
+  auto trajectory_pb = trajectory_gear_pair.first;  //返回DiscretizedTrajectory类型
   const size_t point_size = trajectory_pb.NumOfPoints();
 
   *current_index = trajectory_pb.QueryLowerBoundPoint(0.0);
@@ -341,9 +341,9 @@ bool OpenSpaceFallbackDecider::IsCollisionFreeTrajectory(
           // remove points in previous trajectory
           if (std::abs(trajectory_point.relative_time() -
                        static_cast<double>(j) *
-                           FLAGS_trajectory_time_resolution) <
+                           FLAGS_trajectory_time_resolution) <  //trajectory_time_resolution, 0.1
                   config_.open_space_fallback_decider_config()
-                      .open_space_fallback_collision_time_buffer() &&
+                      .open_space_fallback_collision_time_buffer() &&   //open_space_fallback_collision_time_buffer: 0.1
               trajectory_point.relative_time() > 0.0) {
             ADEBUG << "first_collision_index: [" << i << "]";
             *first_collision_index = i;

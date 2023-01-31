@@ -122,12 +122,12 @@ Obstacle::Obstacle(const std::string& id,   //创建动态障碍物
   }
 }
 
-common::TrajectoryPoint Obstacle::GetPointAtTime(
+common::TrajectoryPoint Obstacle::GetPointAtTime(   //在泊车场景open_space_fallback_decider.cc/BuildPredictedEnvironment()中被调用
     const double relative_time) const {
-  const auto& points = trajectory_.trajectory_point();
-  if (points.size() < 2) {
+  const auto& points = trajectory_.trajectory_point();  //应该是预测给出的预测轨迹
+  if (points.size() < 2) {  //若轨迹点数小于2，则直接返回感知给出的障碍物
     common::TrajectoryPoint point;
-    point.mutable_path_point()->set_x(perception_obstacle_.position().x());
+    point.mutable_path_point()->set_x(perception_obstacle_.position().x());   //perception_obstacle_是感知给出的障碍物
     point.mutable_path_point()->set_y(perception_obstacle_.position().y());
     point.mutable_path_point()->set_z(perception_obstacle_.position().z());
     point.mutable_path_point()->set_theta(perception_obstacle_.theta());
@@ -144,7 +144,7 @@ common::TrajectoryPoint Obstacle::GetPointAtTime(
       return p.relative_time() < time;
     };
 
-    auto it_lower =
+    auto it_lower =   //lower_bound返回第一个大于等于relative_time的迭代器
         std::lower_bound(points.begin(), points.end(), relative_time, comp);
 
     if (it_lower == points.begin()) {
@@ -152,7 +152,7 @@ common::TrajectoryPoint Obstacle::GetPointAtTime(
     } else if (it_lower == points.end()) {
       return *points.rbegin();
     }
-    return common::math::InterpolateUsingLinearApproximation(
+    return common::math::InterpolateUsingLinearApproximation( //根据relative_time插值生成一个TrajectoryPoint
         *(it_lower - 1), *it_lower, relative_time);
   }
 }

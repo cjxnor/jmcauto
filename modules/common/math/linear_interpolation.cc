@@ -94,7 +94,7 @@ TrajectoryPoint InterpolateUsingLinearApproximation(const TrajectoryPoint &tp0,
   double t1 = tp1.relative_time();
 
   TrajectoryPoint tp;
-  tp.set_v(lerp(tp0.v(), t0, tp1.v(), t1, t));
+  tp.set_v(lerp(tp0.v(), t0, tp1.v(), t1, t));  //lerp线性插值，根据tp0和tp1的v计算v
   tp.set_a(lerp(tp0.a(), t0, tp1.a(), t1, t));
   tp.set_steer(lerp(tp0.steer(), t0, tp1.steer(), t1, t));
   tp.set_relative_time(t);

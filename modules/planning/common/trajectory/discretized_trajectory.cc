@@ -74,7 +74,7 @@ size_t DiscretizedTrajectory::QueryLowerBoundPoint(const double relative_time,  
                          const double relative_time) {
     return tp.relative_time() + epsilon < relative_time;
   };
-  auto it_lower = std::lower_bound(begin(), end(), relative_time, func);
+  auto it_lower = std::lower_bound(begin(), end(), relative_time, func);  //lower_bound找出区间内第一个大于等于relative_time的迭代器
   return std::distance(begin(), it_lower);
 }
 
