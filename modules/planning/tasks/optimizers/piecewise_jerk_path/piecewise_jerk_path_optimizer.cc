@@ -147,11 +147,11 @@ common::Status PiecewiseJerkPathOptimizer::Process(   //前一个是PATH_BOUNDS_
       auto frenet_frame_path =          //返回 FrenetFramePath 类型 class FrenetFramePath : public std::vector<common::FrenetFramePoint>
           ToPiecewiseJerkPath(opt_l, opt_dl, opt_ddl, path_boundary.delta_s(),  //将s从0开始的点变为从start_s开始，并将间隔为0.5的点变为间隔为1.0的点
                               path_boundary.start_s()); //日志中path_data.cc/194行有打印点的信息，打印由path_data.SetFrenetPath()触发
-
+      //在服务器上测试，这里的frenet_frame_path的长度与参考线的长度近似，68米左右
       // TODO(all): double-check this;
       // final_path_data might carry info from upper stream
       PathData path_data = *final_path_data;  //final_path_data保存在ReferenceLineInfo/mutable_path_data()中
-      path_data.SetReferenceLine(&reference_line);
+      path_data.SetReferenceLine(&reference_line);  //求解失败就不会设置reference_line
       path_data.SetFrenetPath(std::move(frenet_frame_path));  //该函数内执行了由frenet坐标系转换到笛卡尔坐标系操作，虽然没有直接设置discretizedPath，但是该函数内也执行了discretizedPath的赋值操作
       if (FLAGS_use_front_axe_center_in_path_planning) {  //use_front_axe_center_in_path_planning : false
         auto discretized_path = DiscretizedPath(

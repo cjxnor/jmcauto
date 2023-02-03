@@ -207,7 +207,7 @@ Status LaneFollowStage::PlanOnReferenceLine(
 
   // check path and speed results for path or speed fallback
   reference_line_info->set_trajectory_type(ADCTrajectory::NORMAL);
-  if (!ret.ok()) {
+  if (!ret.ok()) {  //有一个task失败就会进入
     PlanFallbackTrajectory(planning_start_point, frame, reference_line_info);
   }
 
@@ -273,11 +273,11 @@ Status LaneFollowStage::PlanOnReferenceLine(
   return Status::OK();
 }
 
-void LaneFollowStage::PlanFallbackTrajectory(
+void LaneFollowStage::PlanFallbackTrajectory(   //有一个task失败就会进入
     const TrajectoryPoint& planning_start_point, Frame* frame,
     ReferenceLineInfo* reference_line_info) {
   // path and speed fall back
-  if (reference_line_info->path_data().Empty()) {
+  if (reference_line_info->path_data().Empty()) {   //Empty是指discretized_path_.empty() && frenet_path_.empty();
     AERROR << "Path fallback due to algorithm failure";
     GenerateFallbackPathProfile(reference_line_info,
                                 reference_line_info->mutable_path_data());
@@ -333,11 +333,11 @@ void LaneFollowStage::GenerateFallbackPathProfile(
     double adc_traversed_y = adc_point_y;
 
     const double max_s = 100.0;
-    for (double s = 0; s < max_s; s += unit_s) {
+    for (double s = 0; s < max_s; s += unit_s) {  //unit_s = 1.0;
       path_points.push_back(PointFactory::ToPathPoint(
-          adc_traversed_x, adc_traversed_y, 0.0, s, adc_point_heading,
+          adc_traversed_x, adc_traversed_y, 0.0, s, adc_point_heading,  //x,y,z,s,theta,kappa,dkappa
           adc_point_kappa, adc_point_dkappa));
-      adc_traversed_x += unit_s * std::cos(adc_point_heading);
+      adc_traversed_x += unit_s * std::cos(adc_point_heading);  //以车辆当前heading，创建一系列点
       adc_traversed_y += unit_s * std::sin(adc_point_heading);
     }
     path_data->SetDiscretizedPath(DiscretizedPath(std::move(path_points)));
@@ -347,7 +347,7 @@ void LaneFollowStage::GenerateFallbackPathProfile(
   // Generate a fallback path along the reference line direction
   const auto adc_s = adc_point_s_l.s();
   const auto& adc_ref_point =
-      reference_line.GetReferencePoint(adc_point_x, adc_point_y);
+      reference_line.GetReferencePoint(adc_point_x, adc_point_y);  //adc_point_x应该是当前车辆的位置
   const double dx = adc_point_x - adc_ref_point.x();
   const double dy = adc_point_y - adc_ref_point.y();
 

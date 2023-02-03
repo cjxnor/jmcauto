@@ -27,7 +27,7 @@ namespace planning {
 
 using jmc_auto::common::Status;
 
-Task::Task(const TaskConfig& config) : config_(config) {
+Task::Task(const TaskConfig& config) : config_(config) {  //Task类被Decider类，PathOptimizer类，SpeedOptimizer类等继承
   name_ = TaskConfig::TaskType_Name(config_.task_type());
 }
 

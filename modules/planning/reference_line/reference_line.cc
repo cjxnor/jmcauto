@@ -663,7 +663,7 @@ bool ReferenceLine::GetApproximateSLBoundary(
 }
 
 bool ReferenceLine::GetSLBoundary(const common::math::Box2d& box,   //在ReferenceLineInfo::Init()中被调用，在path_assesssment_decider.cc/SetPathPointType()中被调用
-                                  SLBoundary* const sl_boundary) const {
+                                  SLBoundary* const sl_boundary) const {  //SLBoundary是计算的Box最大的s和l，当Box与参考线不平行时，最大的s和l会比Box的长宽更大
   double start_s(std::numeric_limits<double>::max());
   double end_s(std::numeric_limits<double>::lowest());
   double start_l(std::numeric_limits<double>::max());

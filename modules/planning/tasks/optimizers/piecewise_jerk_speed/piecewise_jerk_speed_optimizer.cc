@@ -49,7 +49,7 @@ PiecewiseJerkSpeedOptimizer::PiecewiseJerkSpeedOptimizer(
 
 Status PiecewiseJerkSpeedOptimizer::Process(const PathData& path_data,  //最后一个task，上一个task是speed_bounds_decider.cc
                                             const TrajectoryPoint& init_point,
-                                            SpeedData* const speed_data) {
+                                            SpeedData* const speed_data) {  //这个task结束后返回到哪里？
   if (reference_line_info_->ReachedDestination()) {
     return Status::OK();
   }
@@ -184,10 +184,10 @@ Status PiecewiseJerkSpeedOptimizer::Process(const PathData& path_data,  //最后
     if (ds[i] <= 0.0) {
       break;
     }
-    speed_data->AppendSpeedPoint(s[i], delta_t * i, ds[i], dds[i],
+    speed_data->AppendSpeedPoint(s[i], delta_t * i, ds[i], dds[i],  //delta_t = 0.1
                                  (dds[i] - dds[i - 1]) / delta_t);
   }
-  SpeedProfileGenerator::FillEnoughSpeedPoints(speed_data);
+  SpeedProfileGenerator::FillEnoughSpeedPoints(speed_data);   //将不够3s的轨迹增加到3s
   RecordDebugInfo(*speed_data, st_graph_data.mutable_st_graph_debug());
   return Status::OK();
 }

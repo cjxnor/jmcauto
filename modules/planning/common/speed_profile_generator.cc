@@ -105,12 +105,12 @@ SpeedData SpeedProfileGenerator::GenerateFallbackSpeed(
   return speed_data;
 }
 
-void SpeedProfileGenerator::FillEnoughSpeedPoints(SpeedData* const speed_data) {
+void SpeedProfileGenerator::FillEnoughSpeedPoints(SpeedData* const speed_data) {  //将不够3s的轨迹增加到3s
   const SpeedPoint& last_point = speed_data->back();
-  if (last_point.t() >= FLAGS_fallback_total_time) {
+  if (last_point.t() >= FLAGS_fallback_total_time) {  //fallback_total_time, 3.0
     return;
   }
-  for (double t = last_point.t() + FLAGS_fallback_time_unit;
+  for (double t = last_point.t() + FLAGS_fallback_time_unit;  //fallback_time_unit, 0.1
        t < FLAGS_fallback_total_time; t += FLAGS_fallback_time_unit) {
     speed_data->AppendSpeedPoint(last_point.s(), t, 0.0, 0.0, 0.0);
   }
