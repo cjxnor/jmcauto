@@ -905,7 +905,7 @@ perception::TrafficLight Frame::GetSignal(
 //   pad_msg_driving_action_ = DrivingAction::NONE;
 // }
 
-const ReferenceLineInfo *Frame::FindDriveReferenceLineInfo() {
+const ReferenceLineInfo *Frame::FindDriveReferenceLineInfo() {  //返回一条代价最小可行驶的ref info
   double min_cost = std::numeric_limits<double>::infinity();
   drive_reference_line_info_ = nullptr;
   for (const auto &reference_line_info : reference_line_info_) {

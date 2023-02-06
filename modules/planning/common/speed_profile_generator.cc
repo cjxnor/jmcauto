@@ -34,8 +34,8 @@ namespace planning {
 
 using jmc_auto::common::SpeedPoint;
 
-SpeedData SpeedProfileGenerator::GenerateFallbackSpeed(
-    const double stop_distance) {
+SpeedData SpeedProfileGenerator::GenerateFallbackSpeed( //在lane_follow_stage.cc中被调用
+    const double stop_distance) {   //.h中默认参数stop_distance = 0.0
   AERROR << "Fallback using piecewise jerk speed!";
   const double init_v = EgoInfo::Instance()->start_point().v();
   const double init_a = EgoInfo::Instance()->start_point().a();
@@ -55,8 +55,8 @@ SpeedData SpeedProfileGenerator::GenerateFallbackSpeed(
   std::array<double, 3> init_s = {0.0, init_v, init_a};
 
   // TODO(all): dt is too small;
-  double delta_t = FLAGS_fallback_time_unit;
-  double total_time = FLAGS_fallback_total_time;
+  double delta_t = FLAGS_fallback_time_unit;  //fallback_time_unit, 0.1
+  double total_time = FLAGS_fallback_total_time;  //fallback_total_time, 3.0
   const size_t num_of_knots = static_cast<size_t>(total_time / delta_t) + 1;
 
   PiecewiseJerkSpeedProblem piecewise_jerk_problem(num_of_knots, delta_t,

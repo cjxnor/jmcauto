@@ -243,12 +243,13 @@ bool PathData::XYToSL(const DiscretizedPath &discretized_path,
   return true;
 }
 
-bool PathData::LeftTrimWithRefS(const common::FrenetFramePoint &frenet_point) {
+//在lane_follow_stage.cc/RetrieveLastFramePathProfile()/383行被调用
+bool PathData::LeftTrimWithRefS(const common::FrenetFramePoint &frenet_point) { //frenet_point是Planning起始点
   ACHECK(reference_line_);
   std::vector<common::FrenetFramePoint> frenet_frame_points;
   frenet_frame_points.emplace_back(frenet_point);
 
-  for (const common::FrenetFramePoint fp : frenet_path_) {
+  for (const common::FrenetFramePoint fp : frenet_path_) {  //frenet_path_是SL坐标系下的path
     if (std::fabs(fp.s() - frenet_point.s()) < 1e-6) {
       continue;
     }

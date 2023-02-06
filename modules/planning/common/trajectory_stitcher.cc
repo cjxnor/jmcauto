@@ -63,7 +63,7 @@ TrajectoryStitcher::ComputeReinitStitchingTrajectory(   //返回当前车辆的�
   // TODO(Jinyun/Yu): adjust kEpsilon if corrected IMU acceleration provided
   //if (std::abs(vehicle_state.linear_velocity()) < kEpsilon_v &&
   //    std::abs(vehicle_state.linear_acceleration()) < kEpsilon_a) {
-    reinit_point = ComputeTrajectoryPointFromVehicleState(vehicle_state);
+    reinit_point = ComputeTrajectoryPointFromVehicleState(vehicle_state); //返回一个车辆当前位置状态信息的点
  // } else {
  //   VehicleState predicted_vehicle_state;
  //   predicted_vehicle_state =

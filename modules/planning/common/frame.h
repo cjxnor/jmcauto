@@ -141,12 +141,12 @@ class Frame {
     return current_frame_planned_trajectory_;
   }
 
-  void set_current_frame_planned_path(
+  void set_current_frame_planned_path(  //保存上一帧中末尾到当前帧Planning起始点的点，在on_lane_planning.cc/847行被调用
       DiscretizedPath current_frame_planned_path) {
     current_frame_planned_path_ = std::move(current_frame_planned_path);
   }
 
-  const DiscretizedPath &current_frame_planned_path() const {
+  const DiscretizedPath &current_frame_planned_path() const {   //在lane_follow_stage.cc/RetrieveLastFramePathProfile()/376行被调用
     return current_frame_planned_path_;
   }
 

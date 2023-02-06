@@ -527,7 +527,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
   need_referenceline = frame_->is_parking_destination();
 
   ////start_timestamp是当前时间，stitching_trajectory是从历史轨迹中截取的一段轨迹
-  status = Plan(start_timestamp, stitching_trajectory, ptr_trajectory_pb);
+  status = Plan(start_timestamp, stitching_trajectory, ptr_trajectory_pb);  //start_timestamp是当前时间
 
 
      if(vehicle_state.driving_mode() !=
@@ -605,7 +605,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
   if (frame_->open_space_info().is_on_open_space_trajectory()) {  //在stage_parking.cc/Process()中设为true，应该是进入泊车场景后就设为了true
     FillPlanningPb(start_timestamp, ptr_trajectory_pb);   //FillPlanningPb()在planning_base.cc中定义，对trajectory_pb内的header进行了赋值操作
     ADEBUG << "Planning pb:" << ptr_trajectory_pb->header().DebugString();
-    frame_->set_current_frame_planned_trajectory(*ptr_trajectory_pb);
+    frame_->set_current_frame_planned_trajectory(*ptr_trajectory_pb);   //将当前帧优化输出的轨迹保存在frame_中
   } else {
     auto* ref_line_task =
         ptr_trajectory_pb->mutable_latency_stats()->add_task_stats();
@@ -617,7 +617,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
     FillPlanningPb(start_timestamp, ptr_trajectory_pb);
     ADEBUG << "Planning pb:" << ptr_trajectory_pb->header().DebugString();
 
-    frame_->set_current_frame_planned_trajectory(*ptr_trajectory_pb);
+    frame_->set_current_frame_planned_trajectory(*ptr_trajectory_pb); //将当前帧优化输出的轨迹保存在frame_中
     if (FLAGS_enable_planning_smoother) {
       planning_smoother_.Smooth(FrameHistory::Instance(), frame_.get(),
                                 ptr_trajectory_pb);
@@ -839,7 +839,7 @@ Status OnLanePlanning::Plan(    //本文件第525行被调用
     // frames
     DiscretizedPath current_frame_planned_path;
     for (const auto& trajectory_point : stitching_trajectory) {
-      current_frame_planned_path.push_back(trajectory_point.path_point());
+      current_frame_planned_path.push_back(trajectory_point.path_point());  //保存上一帧中末尾到当前帧Planning起始点的点
     }
     const auto& best_ref_path = best_ref_info->path_data().discretized_path();
     std::copy(best_ref_path.begin() + 1, best_ref_path.end(),

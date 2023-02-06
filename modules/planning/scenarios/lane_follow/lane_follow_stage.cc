@@ -281,11 +281,11 @@ void LaneFollowStage::PlanFallbackTrajectory(   //有一个task失败就会进�
     AERROR << "Path fallback due to algorithm failure";
     GenerateFallbackPathProfile(reference_line_info,
                                 reference_line_info->mutable_path_data());
-    reference_line_info->AddCost(kPathOptimizationFallbackCost);
+    reference_line_info->AddCost(kPathOptimizationFallbackCost);  //constexpr double kPathOptimizationFallbackCost = 2e4;
     reference_line_info->set_trajectory_type(ADCTrajectory::PATH_FALLBACK);
   }
 
-  if (reference_line_info->trajectory_type() != ADCTrajectory::PATH_FALLBACK) {
+  if (reference_line_info->trajectory_type() != ADCTrajectory::PATH_FALLBACK) { //PATH_FALLBACK在第285行被设置
     if (!RetrieveLastFramePathProfile(
             reference_line_info, frame,
             reference_line_info->mutable_path_data())) {
