@@ -732,7 +732,7 @@ Status OnLanePlanning::Plan(    //本文件第525行被调用
     frame_->mutable_open_space_info()->sync_debug_instance();
   }
 
-  //stitching_trajectory.back()作为planning start point
+  //stitching_trajectory.back()作为planning start point，规划起点，不是车辆当前位置
   auto status = planner_->Plan(stitching_trajectory.back(), frame_.get(), //PublicRoadPlanner()::Plan()，传入的是planning_start_point
                                ptr_trajectory_pb);
   //1.planner_->Plan()是执行每个Planner的主题算法逻辑

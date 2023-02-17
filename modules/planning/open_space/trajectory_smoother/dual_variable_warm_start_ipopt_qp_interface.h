@@ -42,7 +42,7 @@
 namespace jmc_auto {
 namespace planning {
 
-class DualVariableWarmStartIPOPTQPInterface : public Ipopt::TNLP {
+class DualVariableWarmStartIPOPTQPInterface : public Ipopt::TNLP {  //在dual_variable_warm_start_problem.cc中被用到
  public:
   explicit DualVariableWarmStartIPOPTQPInterface(
       size_t horizon, double ts, const Eigen::MatrixXd& ego,

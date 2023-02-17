@@ -54,7 +54,7 @@
 namespace jmc_auto {
 namespace planning {
 
-class DistanceApproachIPOPTFixedDualInterface
+class DistanceApproachIPOPTFixedDualInterface   //在distance_approach_problem.cc中被用到
     : public DistanceApproachInterface {
  public:
   explicit DistanceApproachIPOPTFixedDualInterface(

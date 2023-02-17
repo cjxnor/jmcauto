@@ -147,7 +147,7 @@ std::vector<TrajectoryPoint> TrajectoryStitcher::ComputeStitchingTrajectory(  //
   const double veh_rel_time =
       current_timestamp - prev_trajectory->header_time();
 
-  size_t time_matched_index =     //获取时间匹配点的index
+  size_t time_matched_index =     //从上一帧轨迹中获取时间匹配点（匹配当前时刻的点）的index
       prev_trajectory->QueryLowerBoundPoint(veh_rel_time);  //获取prev_trajectory中的TrajectoryPoint中的relative_time比veh_rel_time小的最大的iter与begin()的距离
 
   if (time_matched_index == 0 &&
@@ -219,7 +219,7 @@ std::vector<TrajectoryPoint> TrajectoryStitcher::ComputeStitchingTrajectory(  //
 //NEW ADD
   auto position_matched_point = prev_trajectory->TrajectoryPointAt(   //获取车辆当前位置匹配的TrajectoryPoint点
       static_cast<uint32_t>(position_matched_index)); //距离车辆当前点最近的TrajectoryPoint
-  double forward_rel_time = position_matched_point.relative_time() + 0.05;  //0.05是规划周期？
+  double forward_rel_time = position_matched_point.relative_time() + 0.05;  //0.05是规划周期
 
   size_t forward_time_index =
       prev_trajectory->QueryLowerBoundPoint(forward_rel_time);  //PublishableTrajectory* prev_trajectory
@@ -248,7 +248,7 @@ std::vector<TrajectoryPoint> TrajectoryStitcher::ComputeStitchingTrajectory(  //
                          current_timestamp);    //这样计算后，stitching_trajectory.back().relative_time()应该是0？
     tp.mutable_path_point()->set_s(tp.path_point().s() - zero_s);   //确定新起点后修正s，修正后stitching_trajectory.back().path_point().s()应该是0？
   }
-  return stitching_trajectory;
+  return stitching_trajectory;  //stitching_trajectory.back()就是规划的起点，是上一帧轨迹中离车最近的点，再向后50ms的点
 }
 
 std::pair<double, double> TrajectoryStitcher::ComputePositionProjection(

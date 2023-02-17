@@ -54,7 +54,7 @@
 namespace jmc_auto {
 namespace planning {
 
-class DistanceApproachIPOPTInterface : public DistanceApproachInterface {
+class DistanceApproachIPOPTInterface : public DistanceApproachInterface {   //在distance_approach_problem.cc中被用到
  public:
   explicit DistanceApproachIPOPTInterface(
       const size_t horizon, const double ts, const Eigen::MatrixXd& ego,

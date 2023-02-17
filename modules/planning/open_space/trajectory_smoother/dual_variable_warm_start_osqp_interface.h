@@ -33,7 +33,7 @@
 namespace jmc_auto {
 namespace planning {
 
-class DualVariableWarmStartOSQPInterface {
+class DualVariableWarmStartOSQPInterface {  //在dual_variable_warm_start_problem.cc中被用到
  public:
   DualVariableWarmStartOSQPInterface(
       size_t horizon, double ts, const Eigen::MatrixXd& ego,

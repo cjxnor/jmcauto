@@ -49,7 +49,7 @@
 namespace jmc_auto {
 namespace planning {
 
-class DistanceApproachInterface : public Ipopt::TNLP {
+class DistanceApproachInterface : public Ipopt::TNLP {  //在distance_approach_problem.cc中被用到
  public:
   virtual ~DistanceApproachInterface() = default;
 
