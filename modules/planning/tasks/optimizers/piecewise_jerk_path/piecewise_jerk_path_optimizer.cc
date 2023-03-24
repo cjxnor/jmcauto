@@ -269,7 +269,7 @@ bool PiecewiseJerkPathOptimizer::OptimizePath(
   const double max_yaw_rate = //0.2194
       veh_param.max_steer_angle_rate() / veh_param.steer_ratio() / 2.0; //max_steer_angle_rate:6.98   steer_ratio: 15.9
   const double jerk_bound = EstimateJerkBoundary(std::fmax(init_state[1], 1.0), //init_state[1]为dl/ds
-                                                 axis_distance, max_yaw_rate);  //这个变量没用到
+                                                 axis_distance, max_yaw_rate);  //这个变量没用到  这个函数在github上被问到过，https://github.com/ApolloAuto/apollo/issues/13124
   //NEW ADD
   piecewise_jerk_problem.set_dddx_bound(8);
 

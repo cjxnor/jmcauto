@@ -42,7 +42,7 @@ QpSplineReferenceLineSmoother::QpSplineReferenceLineSmoother(
     : ReferenceLineSmoother(config) {
   if (FLAGS_use_osqp_optimizer_for_reference_line) {  //true
     spline_solver_.reset(
-        new OsqpSpline2dSolver(t_knots_, config.qp_spline().spline_order()));
+        new OsqpSpline2dSolver(t_knots_, config.qp_spline().spline_order()));   //spline_order: 5
   } else {
     spline_solver_.reset(new ActiveSetSpline2dSolver(
         t_knots_, config.qp_spline().spline_order()));
@@ -143,7 +143,7 @@ bool QpSplineReferenceLineSmoother::Sampling() {
   const double length = anchor_points_.back().path_point.s() -
                         anchor_points_.front().path_point.s();
   uint32_t num_spline =
-      std::max(1u, static_cast<uint32_t>( //anchor point是对原始Path进行采样，采样间隔为5m一个，knots采样也类似，采样间隔为25m
+      std::max(1u, static_cast<uint32_t>( //anchor point是对原始Path进行采样，采样间隔为5m一个，knots采样也类似，采样间隔为25m，1u表示无符号数1
                        length / config_.qp_spline().max_spline_length() + 0.5));//max_spline_length : 25.0
   for (std::uint32_t i = 0; i <= num_spline; ++i) {
     t_knots_.push_back(i * 1.0);    //std::vector<double> t_knots_;最后得到的knots节点有num_spline + 1个，所以就要拟合num_spline个段，每个段有x和y两个多项式函数
@@ -228,7 +228,7 @@ bool QpSplineReferenceLineSmoother::AddKernel() {
 
 bool QpSplineReferenceLineSmoother::Solve() { return spline_solver_->Solve(); }
 
-void QpSplineReferenceLineSmoother::SetAnchorPoints(
+void QpSplineReferenceLineSmoother::SetAnchorPoints(  //在reference_line_provider.cc/SmoothReferenceLine()/973行被调用
     const std::vector<AnchorPoint>& anchor_points) {
   CHECK_GE(anchor_points.size(), 2);
   anchor_points_ = anchor_points;
