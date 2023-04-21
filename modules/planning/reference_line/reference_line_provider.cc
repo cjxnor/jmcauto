@@ -80,6 +80,8 @@ ReferenceLineProvider::ReferenceLineProvider(   //在on_lane_planning.cc/113行�
       << "Failed to load smoother config file "
       << FLAGS_smoother_config_filename;
   if (smoother_config_.has_qp_spline()) {
+    //应该是采用样条曲线描述参考线，然后进行优化，参考论文：optimal trajectory generation for autonomous vehicles under centripetal acceleration constraints...
+    //这篇论文里的参考线用螺旋曲线描述。
     smoother_.reset(new QpSplineReferenceLineSmoother(smoother_config_));
   // } else if (smoother_config_.has_spiral()) {
   //   smoother_.reset(new SpiralReferenceLineSmoother(smoother_config_));
