@@ -719,7 +719,7 @@ bool HybridAStar::TrajectoryPartition(
   for (auto& result : *partitioned_result) {  //partitioned_result有几个元素说明分了泊车几段
     //2种不同的方式获取轨迹动态信息，v,a,steer。区别: 前者用数值优化的方法，
     //后者用相邻点静态信息
-    if (FLAGS_use_s_curve_speed_smooth) {   //use_s_curve_speed_smooth : true
+    if (FLAGS_use_s_curve_speed_smooth) {   //--nouse_s_curve_speed_smooth
       if (!GenerateSCurveSpeedAcceleration(&result)) {  //使用QP进行速度平滑
         AERROR << "GenerateSCurveSpeedAcceleration fail";
         return false;
