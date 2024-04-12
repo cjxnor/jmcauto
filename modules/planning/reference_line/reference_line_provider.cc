@@ -619,7 +619,7 @@ bool ReferenceLineProvider::CreateReferenceLine(
         iter = segments->erase(iter);
       } else {
         common::SLPoint sl;
-        if (!reference_lines->back().XYToSL(vehicle_state, &sl)) {
+        if (!reference_lines->back().XYToSL(vehicle_state, &sl)) {  //将车辆位置投影到参考线上
           AWARN << "Failed to project point: {" << vehicle_state.x() << ","
                 << vehicle_state.y() << "} to stitched reference line";
         }
@@ -737,7 +737,7 @@ bool ReferenceLineProvider::ExtendReferenceLine(const VehicleState &state,  //�
 }
 
 bool ReferenceLineProvider::Shrink(const common::SLPoint &sl,  //sl是车辆当前位置的sl
-                                   ReferenceLine *reference_line,
+                                   ReferenceLine *reference_line,  //收缩参考线，车后部分不至于太长，车前部分航向不至于太大
                                    RouteSegments *segments) {
   static constexpr double kMaxHeadingDiff = M_PI * 5.0 / 6.0;   //150°
   // shrink reference line，收缩参考线的操作就是删除查询距离1.5倍之后的ReferencePoint即可
@@ -945,7 +945,7 @@ bool ReferenceLineProvider::SmoothPrefixedReferenceLine(
     point.path_point.set_y(prefix_ref_point.y());
     point.path_point.set_z(0.0);
     point.path_point.set_theta(prefix_ref_point.heading());
-    point.longitudinal_bound = 1e-6;
+    point.longitudinal_bound = 1e-6;  //这应该是把历史参考线的点的约束设的很小，就可以只平滑拼接的点
     point.lateral_bound = 1e-6;
     point.enforced = true;
     break;
