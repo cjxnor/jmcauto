@@ -30,7 +30,7 @@ using jmc_auto::common::ErrorCode;
 using jmc_auto::common::Status;
 using jmc_auto::common::math::Vec2d;
 
-OpenSpaceTrajectoryOptimizer::OpenSpaceTrajectoryOptimizer(
+OpenSpaceTrajectoryOptimizer::OpenSpaceTrajectoryOptimizer( // 在modules\planning\tasks\optimizers\open_space_trajectory_generation\open_space_trajectory_provider.cc中被调用
     const OpenSpaceTrajectoryOptimizerConfig& config)
     : config_(config) {
   // Load config

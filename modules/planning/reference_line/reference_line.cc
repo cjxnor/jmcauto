@@ -76,7 +76,7 @@ bool ReferenceLine::Stitch(const ReferenceLine& other) {
   }
   auto first_point = reference_points_.front();
   common::SLPoint first_sl;
-  if (!other.XYToSL(first_point, &first_sl)) {
+  if (!other.XYToSL(first_point, &first_sl)) {  // 当前参考线第一个点投影到待拼接参考线上的SL
     AWARN << "Failed to project the first point to the other reference line.";
     return false;
   }
@@ -84,7 +84,7 @@ bool ReferenceLine::Stitch(const ReferenceLine& other) {
 
   auto last_point = reference_points_.back();
   common::SLPoint last_sl;
-  if (!other.XYToSL(last_point, &last_sl)) {
+  if (!other.XYToSL(last_point, &last_sl)) {  // 当前参考线最后一个点投影到待拼接参考线上的SL
     AWARN << "Failed to project the last point to the other reference line.";
     return false;
   }

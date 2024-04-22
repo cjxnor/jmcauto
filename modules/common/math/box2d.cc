@@ -132,7 +132,7 @@ std::vector<Vec2d> Box2d::GetAllCorners() const {
 }
 
 bool Box2d::IsPointIn(const Vec2d &point) const {
-  const double x0 = point.x() - center_.x();
+  const double x0 = point.x() - center_.x();  // 应该是将点和Box进行旋转
   const double y0 = point.y() - center_.y();
   const double dx = std::abs(x0 * cos_heading_ + y0 * sin_heading_);
   const double dy = std::abs(-x0 * sin_heading_ + y0 * cos_heading_);
@@ -166,8 +166,8 @@ double Box2d::DistanceTo(const Vec2d &point) const {
   return hypot(dx, dy);
 }
 
-bool Box2d::HasOverlap(const LineSegment2d &line_segment) const {
-  if (line_segment.length() <= kMathEpsilon) {
+bool Box2d::HasOverlap(const LineSegment2d &line_segment) const { // 在modules\planning\open_space\coarse_trajectory_generator\hybrid_a_star.cc中被调用
+  if (line_segment.length() <= kMathEpsilon) {  // constexpr double kMathEpsilon = 1e-10;
     return IsPointIn(line_segment.start());
   }
   if (std::fmax(line_segment.start().x(), line_segment.end().x()) < min_x() ||
@@ -179,6 +179,7 @@ bool Box2d::HasOverlap(const LineSegment2d &line_segment) const {
   return DistanceTo(line_segment) <= kMathEpsilon;
 }
 
+// 参考：https://blog.csdn.net/zghforever/article/details/110237199
 double Box2d::DistanceTo(const LineSegment2d &line_segment) const {
   if (line_segment.length() <= kMathEpsilon) {
     return DistanceTo(line_segment.start());
@@ -277,7 +278,7 @@ double Box2d::DistanceTo(const Box2d &box) const {
   return Polygon2d(box).DistanceTo(*this);
 }
 
-bool Box2d::HasOverlap(const Box2d &box) const {
+bool Box2d::HasOverlap(const Box2d &box) const {  // 这是SAT（分离轴）算法吗？
   if (box.max_x() < min_x() || box.min_x() > max_x() || box.max_y() < min_y() ||
       box.min_y() > max_y()) {
     return false;

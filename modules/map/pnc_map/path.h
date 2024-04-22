@@ -78,7 +78,7 @@ LaneWaypoint RightNeighborWaypoint(const LaneWaypoint& waypoint);
 
 struct LaneSegment {    //描述的是起于start_s终于end_s的一个段，没有点的信息，MapPathPoint代表点的信息，所以Path是综合点的信息和起止信息？
   LaneSegment() = default;
-  LaneSegment(LaneInfoConstPtr lane, const double start_s, const double end_s)
+  LaneSegment(LaneInfoConstPtr lane, const double start_s, const double end_s)  // LaneInfo定义在modules\map\hdmap\hdmap_common.h
       : lane(CHECK_NOTNULL(lane)), start_s(start_s), end_s(end_s) {}
   LaneInfoConstPtr lane = nullptr;
   double start_s = 0.0;
