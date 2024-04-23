@@ -167,7 +167,7 @@ bool ReedShepp::GenerateRSP(const std::shared_ptr<Node3d> start_node,
   double s = std::sin(start_node->GetPhi());
   // normalize the initial point to (0,0,0)
   double x = (c * dx + s * dy) * max_kappa_;  //将起点归一化到(0,0,0)后的终点x坐标，反归一化在GenerateLocalConfigurations()中进行
-  double y = (-s * dx + c * dy) * max_kappa_; //将起点归一化到(0,0,0)后的终点y坐标
+  double y = (-s * dx + c * dy) * max_kappa_; //将起点归一化到(0,0,0)后的终点y坐标，max_kappa_是车辆最大曲率
 //  if (!SCS(x, y, dphi, all_possible_paths)) {
 //    ADEBUG << "Fail at SCS";
 //  }

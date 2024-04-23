@@ -562,7 +562,7 @@ void IterativeAnchoringSmoother::AdjustPathBounds(
 
   // Anchor the end points to enforce the initial end end heading continuity and
   // zero kappa
-  bounds->at(0) = 0.0;
+  bounds->at(0) = 0.0;  // 由于泊车轨迹是分段优化的，所以每段轨迹的起点和终点位置都固定了
   bounds->at(1) = 0.0;
   bounds->at(bounds->size() - 1) = 0.0;
   bounds->at(bounds->size() - 2) = 0.0;

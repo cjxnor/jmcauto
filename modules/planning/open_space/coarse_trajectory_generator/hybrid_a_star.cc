@@ -244,7 +244,7 @@ void HybridAStar::CalculateNodeCost(std::shared_ptr<Node3d> current_node,
                          TrajCost(current_node, next_node));  //节点搜索的代价值
   // evaluate heuristic cost
   double optimal_path_cost = 0.0;
-  optimal_path_cost += HoloObstacleHeuristic(next_node);  //栅格搜索的代价值
+  optimal_path_cost += HoloObstacleHeuristic(next_node);  //栅格搜索的代价值，启发代价是在grid_search.cc/GenerateDpMap中用A*算法计算的
   next_node->SetHeuCost(optimal_path_cost);   //HeuCost是下一个点到终点的Cost
 }
 
@@ -738,7 +738,7 @@ bool HybridAStar::TrajectoryPartition(
   return true;
 }
 
-bool HybridAStar::GetTemporalProfile(HybridAStartResult* result) {
+bool HybridAStar::GetTemporalProfile(HybridAStartResult* result) {  // result包含x, y, phi信息
   std::vector<HybridAStartResult> partitioned_results;
   if (!TrajectoryPartition(*result, &partitioned_results)) {  //轨迹分段，并为每段添加轨迹的v,a,steer等信息
     AERROR << "TrajectoryPartition fail";

@@ -58,7 +58,7 @@ bool GridSearch::CheckConstraints(std::shared_ptr<Node2d> node) {
   return true;
 }
 
-std::vector<std::shared_ptr<Node2d>> GridSearch::GenerateNextNodes(   //计算当前Node周围的8个Node，并计算其PathCost
+std::vector<std::shared_ptr<Node2d>> GridSearch::GenerateNextNodes(   //计算当前Node周围的8个Node，并计算其PathCost，PathCost就是与起点的距离
     std::shared_ptr<Node2d> current_node) {   //动态规划方法的第一个node是终点
   double current_node_x = current_node->GetGridX();   //gridX是(current_node的x-xmin)/xresolution
   double current_node_y = current_node->GetGridY();
@@ -196,7 +196,7 @@ bool GridSearch::GenerateAStarPath(
 //动态规划方法
 bool GridSearch::GenerateDpMap(   //在hybrid_a_star.cc/Plan()中被调用
     const double ex, const double ey, const std::vector<double>& XYbounds,  //ex, ey是终点的坐标
-    const std::vector<std::vector<common::math::LineSegment2d>>&
+    const std::vector<std::vector<common::math::LineSegment2d>>&  // 该函数用于计算每个node到终点的Path_Cost（与终点的距离），应该是保存在dp_map_中
         obstacles_linesegments_vec) {
   std::priority_queue<std::pair<std::string, double>,   //第一个参数表示队列中元素类型，可以是基本数据类型、pair或自定义类型
                       std::vector<std::pair<std::string, double>>, cmp>   //第二个参数表示队列的容器类型，默认是vector，可以是deque，不可为list，
@@ -222,12 +222,12 @@ bool GridSearch::GenerateDpMap(   //在hybrid_a_star.cc/Plan()中被调用
     //graph和cost信息保存在了dp_map_中
     dp_map_.emplace(current_node->GetIndex(), current_node);  //std::unordered_map<std::string, std::shared_ptr<Node2d>> dp_map_;
     std::vector<std::shared_ptr<Node2d>> next_nodes =
-        std::move(GenerateNextNodes(current_node));
+        std::move(GenerateNextNodes(current_node)); // current_node上下左右的8个node，并计算了node的path_cost（path_cost就是node之间的距离）
     for (auto& next_node : next_nodes) {
       if (!CheckConstraints(next_node)) { //next_node与边界或障碍物有碰撞则返回false
         continue;
       }
-      if (dp_map_.find(next_node->GetIndex()) != dp_map_.end()) { 
+      if (dp_map_.find(next_node->GetIndex()) != dp_map_.end()) { // 表示这个node探索过
         continue;
       }
       if (open_set.find(next_node->GetIndex()) == open_set.end()) { //open_set中没有该node，就添加进去
