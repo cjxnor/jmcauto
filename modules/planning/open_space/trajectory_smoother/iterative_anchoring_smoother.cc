@@ -103,9 +103,9 @@ bool IterativeAnchoringSmoother::Smooth(  //在open_space_trajectory_optimizer.c
           .interpolated_delta_s();    //interpolated_delta_s: 0.1
   std::vector<std::pair<double, double>> interpolated_warm_start_point2ds;
   double path_length = warm_start_path.Length();    //DiscretizedPath的长度
-  double delta_s = path_length / std::ceil(path_length / interpolated_delta_s);
+  double delta_s = path_length / std::ceil(path_length / interpolated_delta_s); //delta_s大概是0.1m
   path_length += delta_s * 1.0e-6;
-  for (double s = 0; s < path_length; s += delta_s) {
+  for (double s = 0; s < path_length; s += delta_s) { //这里可以得知路径规划点的数量，即后续优化问题的规模
     const auto point2d = warm_start_path.Evaluate(s);   //modules/planning/common/path/discretized_path.cc/Evaluate()，线性插值返回PathPoint类型
     interpolated_warm_start_point2ds.emplace_back(point2d.x(), point2d.y());  //插值得到的x,y坐标
   }
@@ -433,7 +433,7 @@ bool IterativeAnchoringSmoother::GenerateInitialBounds(
 }
 
 bool IterativeAnchoringSmoother::SmoothPath(
-    const DiscretizedPath& raw_path_points, const std::vector<double>& bounds,
+    const DiscretizedPath& raw_path_points, const std::vector<double>& bounds,  //了解一下路径平滑的规模，即raw_path_points的数量，在本文件106行计算
     DiscretizedPath* smoothed_path_points) {
   std::vector<std::pair<double, double>> raw_point2d;
   std::vector<double> flexible_bounds;
@@ -624,7 +624,7 @@ bool IterativeAnchoringSmoother::CheckGear(const Eigen::MatrixXd& xWS) {  //判�
          M_PI_2;
 }
 
-bool IterativeAnchoringSmoother::SmoothSpeed(const double init_a,
+bool IterativeAnchoringSmoother::SmoothSpeed(const double init_a, //关注一下速度规划的规模，点的数量在本文件652行计算
                                              const double init_v,
                                              const double path_length,
                                              SpeedData* smoothed_speeds) {
@@ -643,13 +643,13 @@ bool IterativeAnchoringSmoother::SmoothSpeed(const double init_a,
   const double max_acc_jerk =
       planner_open_space_config_.iterative_anchoring_smoother_config()
           .max_acc_jerk();    //max_acc_jerk: 0.5
-  const double delta_t =    //delta_t: 0.2
+  const double delta_t =    //delta_t: 0.2  PJSO论文中delta_t是0.05s
       planner_open_space_config_.iterative_anchoring_smoother_config()
           .delta_t();   //delta_t: 0.2
 
   const double total_t = 2 * path_length / max_reverse_acc * 10;
   ADEBUG << "total_t is : " << total_t;
-  const size_t num_of_knots = static_cast<size_t>(total_t / delta_t) + 1;
+  const size_t num_of_knots = static_cast<size_t>(total_t / delta_t) + 1; //这里计算优化问题的点的数量
 
   PiecewiseJerkSpeedProblem piecewise_jerk_problem(
       num_of_knots, delta_t, {0.0, std::abs(init_v), std::abs(init_a)});
