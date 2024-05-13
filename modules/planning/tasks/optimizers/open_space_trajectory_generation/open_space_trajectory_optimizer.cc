@@ -371,7 +371,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(  //在open_space_trajectory_provider.
 
   if (warm_start_->Plan(init_x, init_y, init_phi, end_pose[0], end_pose[1], //init_x, init_y, init_phi在相对坐标系下
                         end_pose[2], XYbounds, obstacles_vertices_vec, mode,
-                        &result)) {
+                        &result)) {   //hybrid A*输出的路径在档位切换时曲率有突变
 //    start_node_collision_ = false;
     ADEBUG << "State warm start problem solved successfully!";
     

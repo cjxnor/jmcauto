@@ -85,8 +85,8 @@ bool FemPosDeviationSmoother::QpWithOsqp( //参考线平滑算法
 }
 
 bool FemPosDeviationSmoother::SqpWithOsqp(
-    const std::vector<std::pair<double, double>>& raw_point2d,
-    const std::vector<double>& bounds, std::vector<double>* opt_x,
+    const std::vector<std::pair<double, double>>& raw_point2d,  //只优化x, y坐标
+    const std::vector<double>& bounds, std::vector<double>* opt_x,  //bounds是针对优化变量x,y的活动限制
     std::vector<double>* opt_y) {
   if (opt_x == nullptr || opt_y == nullptr) {
     AERROR << "opt_x or opt_y is nullptr";

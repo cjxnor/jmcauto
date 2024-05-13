@@ -64,7 +64,7 @@ std::vector<std::shared_ptr<Node2d>> GridSearch::GenerateNextNodes(   //计算�
   double current_node_y = current_node->GetGridY();
   double current_node_path_cost = current_node->GetPathCost();  //初始点的cost是0.0，返回SetPathCost()设置的值
   
-  double step_size = 1;
+  double step_size = 1;   //这里的cost是归一化的，实际的cost还要乘以每个格子的大小，见本文件250行 CheckDpMap()
   double diagonal_distance = std::sqrt(2.0) * step_size;
   std::vector<std::shared_ptr<Node2d>> next_nodes;
   std::shared_ptr<Node2d> up =
@@ -250,7 +250,7 @@ bool GridSearch::GenerateDpMap(   //在hybrid_a_star.cc/Plan()中被调用
 double GridSearch::CheckDpMap(const double sx, const double sy) {
   std::string index = Node2d::CalcIndex(sx, sy, xy_grid_resolution_, XYbounds_);  //xy_grid_resolution_:0.3
   if (dp_map_.find(index) != dp_map_.end()) {
-    return dp_map_[index]->GetCost() * xy_grid_resolution_;
+    return dp_map_[index]->GetCost() * xy_grid_resolution_; //dp_map_中的cost是归一化的，所以最终的代价要乘以系数，见本文件61行 GenerateNextNodes()
   } else {
     return std::numeric_limits<double>::infinity();
   }

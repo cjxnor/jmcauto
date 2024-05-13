@@ -124,6 +124,8 @@ bool IterativeAnchoringSmoother::Smooth(  //在open_space_trajectory_optimizer.c
   }
 
   // Adjust heading to ensure heading continuity  坐标变换？
+  //调整原始路径的第二个点和倒数第二个点，使得第一个点和第二个点的heading与起始点的heading相同，倒数第二个点类似
+  //参考：https://zhuanlan.zhihu.com/p/560552297
   //AdjustStartEndHeading(xWS, &interpolated_warm_start_point2ds);  //interpolated_warm_start_point2ds包含的是插值后的x,y信息
 
   // Reset path profile by discrete point heading and curvature estimation
@@ -561,7 +563,7 @@ void IterativeAnchoringSmoother::AdjustPathBounds(
   }
 
   // Anchor the end points to enforce the initial end end heading continuity and
-  // zero kappa
+  // zero kappa   zero kappa是怎么保证的？？只能保证初始位置处的kappa吧
   bounds->at(0) = 0.0;  // 由于泊车轨迹是分段优化的，所以每段轨迹的起点和终点位置都固定了
   bounds->at(1) = 0.0;
   bounds->at(bounds->size() - 1) = 0.0;

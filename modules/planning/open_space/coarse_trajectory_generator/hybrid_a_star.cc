@@ -399,7 +399,7 @@ bool HybridAStar::GetResult(HybridAStartResult* result) {
   return true;
 }
 
-//求动态信息的第二种方式：根据前后相邻点的静态信息朴素地计算速度、加速度等动态信息。
+//求动态信息的第二种方式：根据前后相邻点的静态信息朴素地计算速度、加速度等动态信息。增加了v, a, steer信息
 bool HybridAStar::GenerateSpeedAcceleration(HybridAStartResult* result) {
   // Sanity Check
   if (result->x.size() < 2 || result->y.size() < 2 || result->phi.size() < 2) {
@@ -459,7 +459,7 @@ bool HybridAStar::GenerateSpeedAcceleration(HybridAStartResult* result) {
     if (result->v[i] > 0.0) {
       discrete_steer = std::atan(discrete_steer);
     } else {
-      discrete_steer = std::atan(-discrete_steer);
+      discrete_steer = std::atan(-discrete_steer);  //当v = 0时，steer计算加了负号？第一个点和最后一个点v=0，不知道会不会有问题
     }
     result->steer.push_back(discrete_steer);
     ADEBUG << "I: " << i << " STEER: " << discrete_steer;   //discrete_steer计算的是前轮转角
