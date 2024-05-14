@@ -29,7 +29,7 @@
 namespace jmc_auto {
 namespace planning {
 
-bool FemPosDeviationSqpOsqpInterface::Solve() {
+bool FemPosDeviationSqpOsqpInterface::Solve() {//modules\planning\math\discretized_points_smoothing\fem_pos_deviation_smoother.cc
   // Sanity Check
   if (ref_points_.empty()) {
     AERROR << "reference points empty, solver early terminates";
@@ -52,15 +52,15 @@ bool FemPosDeviationSqpOsqpInterface::Solve() {
   }
 
   // Calculate optimization states definitions
-  num_of_points_ = static_cast<int>(ref_points_.size());
+  num_of_points_ = static_cast<int>(ref_points_.size());  //ref_points_是pair类型
   num_of_pos_variables_ = num_of_points_ * 2;
-  num_of_slack_variables_ = num_of_points_ - 2;
+  num_of_slack_variables_ = num_of_points_ - 2; //松弛变量少两个，大概是因为需要3个点计算一个曲率值
   num_of_variables_ = num_of_pos_variables_ + num_of_slack_variables_;
 
   num_of_variable_constraints_ = num_of_variables_;
-  num_of_curvature_constraints_ = num_of_points_ - 2;
+  num_of_curvature_constraints_ = num_of_points_ - 2; //曲率约束少两个，大概是因为需要3个点计算一个曲率值
   num_of_constraints_ =
-      num_of_variable_constraints_ + num_of_curvature_constraints_;
+      num_of_variable_constraints_ + num_of_curvature_constraints_; //包括优化变量的个数 + 松弛变量的个数 + 曲率约束的个数
 
   // Set primal warm start
   std::vector<c_float> primal_warm_start;
@@ -70,11 +70,11 @@ bool FemPosDeviationSqpOsqpInterface::Solve() {
   std::vector<c_float> P_data;
   std::vector<c_int> P_indices;
   std::vector<c_int> P_indptr;
-  CalculateKernel(&P_data, &P_indices, &P_indptr);
+  CalculateKernel(&P_data, &P_indices, &P_indptr);  //优化问题的二次项
 
   // Calculate offset
   std::vector<c_float> q;
-  CalculateOffset(&q);
+  CalculateOffset(&q);  //优化问题的一次项，包括松弛变量
 
   // Calculate affine constraints
   std::vector<c_float> A_data;
@@ -225,16 +225,16 @@ void FemPosDeviationSqpOsqpInterface::CalculateKernel(
     std::vector<c_int>* P_indptr) {
   CHECK_GT(num_of_points_, 2);
 
-  // Three quadratic penalties are involved:
-  // 1. Penalty x on distance between middle point and point by finite element
+  // Three quadratic penalties are involved:  代价与参考线平滑类似
+  // 1. Penalty x on distance between middle point and point by finite element  平滑代价
   // estimate;
-  // 2. Penalty y on path length;
-  // 3. Penalty z on difference between points and reference points
+  // 2. Penalty y on path length;   均匀分布代价
+  // 3. Penalty z on difference between points and reference points   与参考点的代价
 
   // General formulation of P matrix is as below(with 6 points as an example):
   // I is a two by two identity matrix, X, Y, Z represents x * I, y * I, z * I
   // 0 is a two by two zero matrix
-  // |X+Y+Z, -2X-Y,   X,       0,       0,       0,       ...|
+  // |X+Y+Z, -2X-Y,   X,       0,       0,       0,       ...|            矩阵的推导参考我的OneNote-Apollo里面的文章
   // |0,     5X+2Y+Z, -4X-Y,   X,       0,       0,       ...|
   // |0,     0,       6X+2Y+Z, -4X-Y,   X,       0,       ...|
   // |0,     0,       0,       6X+2Y+Z, -4X-Y,   X        ...|
@@ -244,13 +244,13 @@ void FemPosDeviationSqpOsqpInterface::CalculateKernel(
   // |0,     0,       0,       0,       0,       0,       0, 0,       ...|
   // |0,     0,       0,       0,       0,       0,       0, 0, 0,       ...|
   // |0,     0,       0,       0,       0,       0,       0, 0, 0, 0,       ...|
-  // Only upper triangle needs to be filled
-  std::vector<std::vector<std::pair<c_int, c_float>>> columns;
-  columns.resize(num_of_variables_);
+  // Only upper triangle needs to be filled     只填充了一半，可能与0.4版本的osqp有关系？
+  std::vector<std::vector<std::pair<c_int, c_float>>> columns;  //用于保存优化问题 (1/2) * x' * P * x 的P矩阵
+  columns.resize(num_of_variables_);  //num_of_variables_包括优化变量的数量（点的数量*2） + 松弛变量数量
   int col_num = 0;
 
-  for (int col = 0; col < 2; ++col) {
-    columns[col].emplace_back(col, weight_fem_pos_deviation_ +
+  for (int col = 0; col < 2; ++col) { //columns保存的是矩阵列的信息
+    columns[col].emplace_back(col, weight_fem_pos_deviation_ +    //X+Y+Z
                                        weight_path_length_ +
                                        weight_ref_deviation_);
     ++col_num;
@@ -258,14 +258,14 @@ void FemPosDeviationSqpOsqpInterface::CalculateKernel(
 
   for (int col = 2; col < 4; ++col) {
     columns[col].emplace_back(
-        col - 2, -2.0 * weight_fem_pos_deviation_ - weight_path_length_);
-    columns[col].emplace_back(col, 5.0 * weight_fem_pos_deviation_ +
+        col - 2, -2.0 * weight_fem_pos_deviation_ - weight_path_length_);   //-2X-Y
+    columns[col].emplace_back(col, 5.0 * weight_fem_pos_deviation_ +    //5X+2Y+Z
                                        2.0 * weight_path_length_ +
                                        weight_ref_deviation_);
     ++col_num;
   }
 
-  int second_point_from_last_index = num_of_points_ - 2;
+  int second_point_from_last_index = num_of_points_ - 2;  //num_of_points_是待优化点的数量
   for (int point_index = 2; point_index < second_point_from_last_index;
        ++point_index) {
     int col_index = point_index * 2;
@@ -309,7 +309,7 @@ void FemPosDeviationSqpOsqpInterface::CalculateKernel(
   CHECK_EQ(col_num, num_of_pos_variables_);
 
   int ind_p = 0;
-  for (int i = 0; i < num_of_variables_; ++i) {
+  for (int i = 0; i < num_of_variables_; ++i) { //num_of_variables_包括优化变量的数量（点的数量*2） + 松弛变量数量
     P_indptr->push_back(ind_p);
     for (const auto& row_data_pair : columns[i]) {
       // Rescale by 2.0 as the quadratic term in osqp default qp problem setup
@@ -324,12 +324,12 @@ void FemPosDeviationSqpOsqpInterface::CalculateKernel(
 
 void FemPosDeviationSqpOsqpInterface::CalculateOffset(std::vector<c_float>* q) {
   q->resize(num_of_variables_);
-  for (int i = 0; i < num_of_points_; ++i) {
+  for (int i = 0; i < num_of_points_; ++i) {  //num_of_points_是待优化点的数量
     const auto& ref_point_xy = ref_points_[i];
     (*q)[2 * i] = -2.0 * weight_ref_deviation_ * ref_point_xy.first;
     (*q)[2 * i + 1] = -2.0 * weight_ref_deviation_ * ref_point_xy.second;
   }
-  for (int i = 0; i < num_of_slack_variables_; ++i) {
+  for (int i = 0; i < num_of_slack_variables_; ++i) { //松弛变量
     (*q)[num_of_pos_variables_ + i] = weight_curvature_constraint_slack_var_;
   }
 }
@@ -377,7 +377,7 @@ void FemPosDeviationSqpOsqpInterface::CalculateAffineConstraint(
   }
 
   std::vector<std::vector<std::pair<c_int, c_float>>> columns;
-  columns.resize(num_of_variables_);
+  columns.resize(num_of_variables_);  //num_of_variables_包括优化变量的数量（点的数量*2） + 松弛变量数量
 
   for (int i = 0; i < num_of_variables_; ++i) {
     columns[i].emplace_back(i, 1.0);
@@ -422,26 +422,26 @@ void FemPosDeviationSqpOsqpInterface::CalculateAffineConstraint(
   }
   A_indptr->push_back(ind_a);
 
-  lower_bounds->resize(num_of_constraints_);
+  lower_bounds->resize(num_of_constraints_);  //num_of_constraints_ 包括优化变量的个数 + 松弛变量的个数 + 曲率约束的个数
   upper_bounds->resize(num_of_constraints_);
 
   for (int i = 0; i < num_of_points_; ++i) {
     const auto& ref_point_xy = ref_points_[i];
-    (*upper_bounds)[i * 2] = ref_point_xy.first + bounds_around_refs_[i];
+    (*upper_bounds)[i * 2] = ref_point_xy.first + bounds_around_refs_[i]; //每个优化变量即点坐标的上限
     (*upper_bounds)[i * 2 + 1] = ref_point_xy.second + bounds_around_refs_[i];
     (*lower_bounds)[i * 2] = ref_point_xy.first - bounds_around_refs_[i];
     (*lower_bounds)[i * 2 + 1] = ref_point_xy.second - bounds_around_refs_[i];
   }
 
   for (int i = 0; i < num_of_slack_variables_; ++i) {
-    (*upper_bounds)[num_of_pos_variables_ + i] = 1e20;
+    (*upper_bounds)[num_of_pos_variables_ + i] = 1e20;  //松弛变量的上下限
     (*lower_bounds)[num_of_pos_variables_ + i] = 0.0;
   }
 
   double interval_sqr = average_interval_length_ * average_interval_length_;
   double curvature_constraint_sqr = (interval_sqr * curvature_constraint_) *
                                     (interval_sqr * curvature_constraint_);
-  for (int i = 0; i < num_of_curvature_constraints_; ++i) {
+  for (int i = 0; i < num_of_curvature_constraints_; ++i) {   //设置曲率上下限约束
     (*upper_bounds)[num_of_variable_constraints_ + i] =
         (curvature_constraint_sqr - lin_cache[i][6]) * scale_factor;
     (*lower_bounds)[num_of_variable_constraints_ + i] = -1e20;
