@@ -51,19 +51,21 @@ bool FemPosDeviationSqpOsqpInterface::Solve() {//modules\planning\math\discretiz
     return false;
   }
 
+  // 优化问题：min (1/2)*xT*P*x + qT*x   s.t. l ≤ A*x ≤ u    参考：https://osqp.org/docs/release-0.6.3/solver/index.html
   // Calculate optimization states definitions
   num_of_points_ = static_cast<int>(ref_points_.size());  //ref_points_是pair类型
   num_of_pos_variables_ = num_of_points_ * 2;
   num_of_slack_variables_ = num_of_points_ - 2; //松弛变量少两个，大概是因为需要3个点计算一个曲率值
-  num_of_variables_ = num_of_pos_variables_ + num_of_slack_variables_;
+  num_of_variables_ = num_of_pos_variables_ + num_of_slack_variables_;  //优化变量包括：点（x, y坐标）和松弛变量
 
+  //  约束条件包括：优化变量的约束 和 曲率约束
   num_of_variable_constraints_ = num_of_variables_;
   num_of_curvature_constraints_ = num_of_points_ - 2; //曲率约束少两个，大概是因为需要3个点计算一个曲率值
   num_of_constraints_ =
       num_of_variable_constraints_ + num_of_curvature_constraints_; //包括优化变量的个数 + 松弛变量的个数 + 曲率约束的个数
 
-  // Set primal warm start
-  std::vector<c_float> primal_warm_start;
+  // Set primal warm start  参考：https://osqp.org/docs/release-0.6.3/interfaces/C.html#c-cpp-data-types
+  std::vector<c_float> primal_warm_start; //c_float: can be a float or a double if the compiler flag DFLOAT is set or not.
   SetPrimalWarmStart(ref_points_, &primal_warm_start);
 
   // Calculate kernel
@@ -97,22 +99,22 @@ bool FemPosDeviationSqpOsqpInterface::Solve() {//modules\planning\math\discretiz
   data->l = lower_bounds.data();
   data->u = upper_bounds.data();
 
-  // Define osqp solver settings
+  // Define osqp solver settings  参考：https://osqp.org/docs/release-0.6.3/interfaces/solver_settings.html#solver-settings
   OSQPSettings* settings =
       reinterpret_cast<OSQPSettings*>(c_malloc(sizeof(OSQPSettings)));
   osqp_set_default_settings(settings);
   settings->max_iter = max_iter_;
-  settings->time_limit = time_limit_;
-  settings->verbose = verbose_;
-  settings->scaled_termination = scaled_termination_;
+  settings->time_limit = time_limit_;   //Run time limit in seconds
+  settings->verbose = verbose_;     //Print output  True/False
+  settings->scaled_termination = scaled_termination_;   //Scaled termination conditions   True/False
   settings->warm_start = warm_start_;
-  settings->polish = true;
-  settings->eps_abs = 1e-5;
-  settings->eps_rel = 1e-5;
-  settings->eps_prim_inf = 1e-5;
-  settings->eps_dual_inf = 1e-5;
+  settings->polish = true;    //Perform polishing
+  settings->eps_abs = 1e-5;   //Absolute tolerance
+  settings->eps_rel = 1e-5;   //Relative tolerance
+  settings->eps_prim_inf = 1e-5;  //Primal infeasibility tolerance
+  settings->eps_dual_inf = 1e-5;  //Dual infeasibility tolerance
 
-  // Define osqp workspace
+  // Define osqp workspace  osqp API参考：https://osqp.org/docs/release-0.6.3/interfaces/C.html#c-cpp-data-types
   OSQPWorkspace* work = osqp_setup(data, settings);
 
   // Initial solution
@@ -128,7 +130,7 @@ bool FemPosDeviationSqpOsqpInterface::Solve() {//modules\planning\math\discretiz
     return false;
   }
 
-  // Sequential solution
+  // Sequential solution  SQP运行流程参考：https://blog.csdn.net/mpt0816/article/details/127664861
 
   int pen_itr = 0;
   double ctol = 0.0;
@@ -144,8 +146,8 @@ bool FemPosDeviationSqpOsqpInterface::Solve() {//modules\planning\math\discretiz
       CalculateOffset(&q);
       CalculateAffineConstraint(opt_xy_, &A_data, &A_indices, &A_indptr,
                                 &lower_bounds, &upper_bounds);
-      osqp_update_lin_cost(work, q.data());
-      osqp_update_A(work, A_data.data(), OSQP_NULL, A_data.size());
+      osqp_update_lin_cost(work, q.data()); //Update linear cost in the problem 参考：https://osqp.org/docs/release-0.6.3/interfaces/C.html#c-cpp-data-types
+      osqp_update_A(work, A_data.data(), OSQP_NULL, A_data.size()); //vector::data()  Returns pointer to the underlying array serving as element storage.
       osqp_update_bounds(work, lower_bounds.data(), upper_bounds.data());
 
       bool iterative_solve_res = OptimizeWithOsqp(primal_warm_start, &work);
@@ -187,11 +189,11 @@ bool FemPosDeviationSqpOsqpInterface::Solve() {//modules\planning\math\discretiz
       return false;
     }
 
-    ctol = CalculateConstraintViolation(opt_xy_);
+    ctol = CalculateConstraintViolation(opt_xy_); //opt_xy_是优化后的点
 
     ADEBUG << "ctol is " << ctol << ", at pen itr " << pen_itr;
 
-    if (ctol < sqp_ctol_) {
+    if (ctol < sqp_ctol_) {   //默认值 double sqp_ctol_ = 1e-2;
       ADEBUG << "constraint satisfied at pen itr num " << pen_itr;
       ADEBUG << "constraint voilation value drops to " << ctol
              << ", under max_ctol " << sqp_ctol_;
@@ -204,7 +206,7 @@ bool FemPosDeviationSqpOsqpInterface::Solve() {//modules\planning\math\discretiz
       return true;
     }
 
-    weight_curvature_constraint_slack_var_ *= 10;
+    weight_curvature_constraint_slack_var_ *= 10;   //松弛变量的权重增大
     ++pen_itr;
   }
 
@@ -340,12 +342,12 @@ FemPosDeviationSqpOsqpInterface::CalculateLinearizedFemPosParams(
   CHECK_GT(index, 0);
   CHECK_LT(index, points.size() - 1);
 
-  double x_f = points[index - 1].first;
-  double x_m = points[index].first;
-  double x_l = points[index + 1].first;
-  double y_f = points[index - 1].second;
-  double y_m = points[index].second;
-  double y_l = points[index + 1].second;
+  double x_f = points[index - 1].first;   //前一个点的x
+  double x_m = points[index].first;       //当前点的x
+  double x_l = points[index + 1].first;   //后一个点的x
+  double y_f = points[index - 1].second;  //前一个点的y
+  double y_m = points[index].second;      //当前点的y
+  double y_l = points[index + 1].second;  //后一个点的y
 
   double linear_term_x_f = 2.0 * x_f - 4.0 * x_m + 2.0 * x_l;
   double linear_term_x_m = 8.0 * x_m - 4.0 * x_f - 4.0 * x_l;
@@ -364,7 +366,9 @@ FemPosDeviationSqpOsqpInterface::CalculateLinearizedFemPosParams(
           linear_term_x_l, linear_term_y_l, linear_approx};
 }
 
-void FemPosDeviationSqpOsqpInterface::CalculateAffineConstraint(
+//曲率约束参考我的OneNote Apollo开发者社区-参考线平滑算法公开课，由于曲率约束是二次的，所以可能需要线性化
+//曲率线性化参考：https://zhuanlan.zhihu.com/p/592727213
+void FemPosDeviationSqpOsqpInterface::CalculateAffineConstraint(  //约束条件包括点坐标（x, y）约束，松弛变量约束和曲率约束
     const std::vector<std::pair<double, double>>& points,
     std::vector<c_float>* A_data, std::vector<c_int>* A_indices,
     std::vector<c_int>* A_indptr, std::vector<c_float>* lower_bounds,
@@ -482,7 +486,7 @@ void FemPosDeviationSqpOsqpInterface::SetPrimalWarmStart(
 
 bool FemPosDeviationSqpOsqpInterface::OptimizeWithOsqp(
     const std::vector<c_float>& primal_warm_start, OSQPWorkspace** work) {
-  osqp_warm_start_x(*work, primal_warm_start.data());
+  osqp_warm_start_x(*work, primal_warm_start.data()); //Warm start primal variable 参考：https://osqp.org/docs/release-0.6.3/interfaces/C.html#c-cpp-data-types
 
   // Solve Problem
   osqp_solve(*work);
@@ -515,13 +519,13 @@ bool FemPosDeviationSqpOsqpInterface::OptimizeWithOsqp(
   return true;
 }
 
-double FemPosDeviationSqpOsqpInterface::CalculateConstraintViolation(
-    const std::vector<std::pair<double, double>>& points) {
+double FemPosDeviationSqpOsqpInterface::CalculateConstraintViolation( //曲率校验，参考我的OneNote Apollo开发者社区-参考线平滑算法公开课
+    const std::vector<std::pair<double, double>>& points) { //points是优化后的点
   CHECK_GT(points.size(), 2);
 
   double total_length = 0.0;
   auto pre_point = points.front();
-  for (int i = 1; i < num_of_points_; ++i) {
+  for (int i = 1; i < num_of_points_; ++i) {  //计算优化后路径长度
     const auto& cur_point = points[i];
     total_length += std::sqrt((pre_point.first - cur_point.first) *
                                   (pre_point.first - cur_point.first) +
@@ -529,23 +533,24 @@ double FemPosDeviationSqpOsqpInterface::CalculateConstraintViolation(
                                   (pre_point.second - cur_point.second));
     pre_point = cur_point;
   }
-  double average_interval_length = total_length / (num_of_points_ - 1);
+  //曲率校验的公式在参考线平滑算法公开课里有
+  double average_interval_length = total_length / (num_of_points_ - 1); //点与点之间的平均距离
   double interval_sqr = average_interval_length * average_interval_length;
   double curvature_constraint_sqr = (interval_sqr * curvature_constraint_) *
                                     (interval_sqr * curvature_constraint_);
 
   double max_cviolation = std::numeric_limits<double>::min();
   for (size_t i = 1; i < points.size() - 1; ++i) {
-    double x_f = points[i - 1].first;
-    double x_m = points[i].first;
-    double x_l = points[i + 1].first;
+    double x_f = points[i - 1].first; //前一个点
+    double x_m = points[i].first;     //当前点
+    double x_l = points[i + 1].first; //后一个点
     double y_f = points[i - 1].second;
     double y_m = points[i].second;
     double y_l = points[i + 1].second;
     double cviolation = curvature_constraint_sqr -
                         (-2.0 * x_m + x_f + x_l) * (-2.0 * x_m + x_f + x_l) +
                         (-2.0 * y_m + y_f + y_l) * (-2.0 * y_m + y_f + y_l);
-    max_cviolation = max_cviolation < cviolation ? cviolation : max_cviolation;
+    max_cviolation = max_cviolation < cviolation ? cviolation : max_cviolation; //找出最大的violation
   }
   return max_cviolation;
 }
