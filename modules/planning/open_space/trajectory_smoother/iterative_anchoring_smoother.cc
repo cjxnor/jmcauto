@@ -653,7 +653,7 @@ bool IterativeAnchoringSmoother::SmoothSpeed(const double init_a, //关注一下
   ADEBUG << "total_t is : " << total_t;
   const size_t num_of_knots = static_cast<size_t>(total_t / delta_t) + 1; //这里计算优化问题的点的数量
 
-  PiecewiseJerkSpeedProblem piecewise_jerk_problem(
+  PiecewiseJerkSpeedProblem piecewise_jerk_problem( //speed优化的规模和delta_t，s体现在680行 x_ref中
       num_of_knots, delta_t, {0.0, std::abs(init_v), std::abs(init_a)});
 
   auto s_curve_config =
@@ -677,7 +677,8 @@ bool IterativeAnchoringSmoother::SmoothSpeed(const double init_a, //关注一下
   dx_bounds[num_of_knots - 1] = std::make_pair(0.0, 0.0);     //v最后一个点的约束
   ddx_bounds[num_of_knots - 1] = std::make_pair(0.0, 0.0);    //a最后一个点的坐标
 
-  std::vector<double> x_ref(num_of_knots, path_length);
+  //speed优化似乎没设置参考速度（s'_ref），也没设置end_state(set_end_state_ref()，包括s,s',s'')，s完全靠x_ref来逼近终点，假如ref_s_weight很小时，走到终点可能耗时长（猜测）。
+  std::vector<double> x_ref(num_of_knots, path_length);   //x_ref 是路径的长度
   piecewise_jerk_problem.set_x_ref(s_curve_config.ref_s_weight(), x_ref);   //ref_s_weight: 10.0
   piecewise_jerk_problem.set_weight_ddx(s_curve_config.acc_weight());   //acc_weight: 1.0
   piecewise_jerk_problem.set_weight_dddx(s_curve_config.jerk_weight());   //jerk_weight: 1.0
@@ -698,7 +699,7 @@ bool IterativeAnchoringSmoother::SmoothSpeed(const double init_a, //关注一下
   const std::vector<double>& dds = piecewise_jerk_problem.opt_ddx();
 
   // Assign speed point by gear
-  smoothed_speeds->AppendSpeedPoint(s[0], 0.0, ds[0], dds[0], 0.0);   //分别是s,t,v,a,da
+  smoothed_speeds->AppendSpeedPoint(s[0], 0.0, ds[0], dds[0], 0.0);   //分别是s,t,v,a,da，添加第一个点
   const double kEpislon = 1.0e-4;
   const double sEpislon = 1.0e-1;
   for (size_t i = 1; i < num_of_knots; ++i) {

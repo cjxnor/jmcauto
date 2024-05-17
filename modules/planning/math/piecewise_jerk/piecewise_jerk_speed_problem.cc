@@ -43,42 +43,43 @@ void PiecewiseJerkSpeedProblem::set_penalty_dx(std::vector<double> penalty_dx) {
   penalty_dx_ = std::move(penalty_dx);
 }
 
+//参考：https://zhuanlan.zhihu.com/p/599034658
 void PiecewiseJerkSpeedProblem::CalculateKernel(std::vector<c_float>* P_data,
                                                 std::vector<c_int>* P_indices,
                                                 std::vector<c_int>* P_indptr) {
-  const int n = static_cast<int>(num_of_knots_);
-  const int kNumParam = 3 * n;
+  const int n = static_cast<int>(num_of_knots_);  //优化点数，在modules\planning\open_space\trajectory_smoother\iterative_anchoring_smoother.cc /657行初始化
+  const int kNumParam = 3 * n;  //s, s', s''
   const int kNumValue = 4 * n - 1;
   std::vector<std::vector<std::pair<c_int, c_float>>> columns;
   columns.resize(kNumParam);
   int value_index = 0;
 
-  // x(i)^2 * w_x_ref
+  // x(i)^2 * w_x_ref   x_ref代价，x_ref是路径的长度
   for (int i = 0; i < n - 1; ++i) {
     columns[i].emplace_back(
         i, weight_x_ref_ / (scale_factor_[0] * scale_factor_[0]));
     ++value_index;
   }
-  // x(n-1)^2 * (w_x_ref + w_end_x)
+  // x(n-1)^2 * (w_x_ref + w_end_x)   终点s代价
   columns[n - 1].emplace_back(n - 1, (weight_x_ref_ + weight_end_state_[0]) /
                                          (scale_factor_[0] * scale_factor_[0]));
   ++value_index;
 
-  // x(i)'^2 * (w_dx_ref + penalty_dx)
+  // x(i)'^2 * (w_dx_ref + penalty_dx)    dx_ref代价，dx代价
   for (int i = 0; i < n - 1; ++i) {
     columns[n + i].emplace_back(n + i,
                                 (weight_dx_ref_ + penalty_dx_[i]) /
                                     (scale_factor_[1] * scale_factor_[1]));
     ++value_index;
   }
-  // x(n-1)'^2 * (w_dx_ref + penalty_dx + w_end_dx)
+  // x(n-1)'^2 * (w_dx_ref + penalty_dx + w_end_dx)   终点s'代价
   columns[2 * n - 1].emplace_back(
       2 * n - 1, (weight_dx_ref_ + penalty_dx_[n - 1] + weight_end_state_[1]) /
                      (scale_factor_[1] * scale_factor_[1]));
   ++value_index;
 
   auto delta_s_square = delta_s_ * delta_s_;
-  // x(i)''^2 * (w_ddx + 2 * w_dddx / delta_s^2)
+  // x(i)''^2 * (w_ddx + 2 * w_dddx / delta_s^2)    s''代价，s'''代价
   columns[2 * n].emplace_back(2 * n,
                               (weight_ddx_ + weight_dddx_ / delta_s_square) /
                                   (scale_factor_[2] * scale_factor_[2]));
@@ -93,7 +94,7 @@ void PiecewiseJerkSpeedProblem::CalculateKernel(std::vector<c_float>* P_data,
 
   columns[3 * n - 1].emplace_back(
       3 * n - 1,
-      (weight_ddx_ + weight_dddx_ / delta_s_square + weight_end_state_[2]) /
+      (weight_ddx_ + weight_dddx_ / delta_s_square + weight_end_state_[2]) /    //终点s''代价
           (scale_factor_[2] * scale_factor_[2]));
   ++value_index;
 
@@ -126,14 +127,14 @@ void PiecewiseJerkSpeedProblem::CalculateOffset(std::vector<c_float>* q) {
   q->resize(kNumParam);
   for (int i = 0; i < n; ++i) {
     if (has_x_ref_) {
-      q->at(i) += -2.0 * weight_x_ref_ * x_ref_[i] / scale_factor_[0];
+      q->at(i) += -2.0 * weight_x_ref_ * x_ref_[i] / scale_factor_[0];  //x_ref_是路径的长度，在modules\planning\open_space\trajectory_smoother\iterative_anchoring_smoother.cc /680行被赋值
     }
     if (has_dx_ref_) {
       q->at(n + i) += -2.0 * weight_dx_ref_ * dx_ref_ / scale_factor_[1];
     }
   }
 
-  if (has_end_state_ref_) {
+  if (has_end_state_ref_) { //好像是false
     q->at(n - 1) +=
         -2.0 * weight_end_state_[0] * end_state_ref_[0] / scale_factor_[0];
     q->at(2 * n - 1) +=
