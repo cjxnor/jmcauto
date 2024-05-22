@@ -261,7 +261,7 @@ bool PncMap::IsNewRouting(const routing::RoutingResponse &prev,
 //更新路由信息，只在reference_line_provider.cc/CreateReferenceLine()/595行被调用，有新routing时调用
 //更新了route_indices_，all_lane_ids_，range_start_，range_end_，routing_waypoint_index_等信息，车辆位置adc_route_index_好像不是在这里更新
 bool PncMap::UpdateRoutingResponse(const routing::RoutingResponse &routing) {   //RoutingResponse定义在/routing/proto/routing.proto中
-  range_lane_ids_.clear();
+  range_lane_ids_.clear();  //range_lane_ids_应该是车辆当前位置到终点的id集合
   route_indices_.clear();//RoutingResponse中所有LaneSegment及其对应的road,passage,segment编号，在没有再次routing前，它的值不会变化
   all_lane_ids_.clear();//RoutingResponse中所有Lane的id
   for (int road_index = 0; road_index < routing.road_size(); ++road_index) {//road--passage--segment
@@ -291,7 +291,7 @@ bool PncMap::UpdateRoutingResponse(const routing::RoutingResponse &routing) {   
     ADEBUG << "next_routing_waypoint_index : " << next_routing_waypoint_index_;
   UpdateRoutingRange(adc_route_index_);//更新还未走过的Lane id，更新range_start_和range_end_，adc_route_index_在UpdateVehicleState()中更新
 
-  routing_waypoint_index_.clear();//routing_waypoint_index_用于保存RequestRequest的waypoint信息（lane, s），std::vector<WaypointIndex>类型
+  routing_waypoint_index_.clear();//routing_waypoint_index_用于保存RequestRequest的waypoint信息（lane, s），以及对应在route_indices_中的index
   int i = 0;
   const auto &request_waypoints = routing.routing_request().waypoint();//取出RequestRequest中的waypoint，返回vector<LaneWaypoint>
   if (request_waypoints.empty()) {
@@ -374,10 +374,10 @@ int PncMap::NextWaypointIndex(int index) const {
 //根据adc_waypoint_的车道id和累积距离前向或后向的查询route_indices_
 int PncMap::GetWaypointIndex(const LaneWaypoint &waypoint) const {
   ADEBUG << "GetWaypointIndex : ";              //adc_route_index_应该是车辆当前所在位置在route_indices_中的序号
-  int forward_index = SearchForwardWaypointIndex(adc_route_index_, waypoint);//从adc_route_index_开始向前搜索，判断waypoint在route_indices_中序号，并返回
+  int forward_index = SearchForwardWaypointIndex(adc_route_index_, waypoint);//从adc_route_index_开始向前搜索，并返回waypoint在route_indices_中序号
   ADEBUG << "forward_index = " << forward_index;
   if (forward_index >= static_cast<int>(route_indices_.size())) {
-    return SearchBackwardWaypointIndex(adc_route_index_, waypoint);
+    return SearchBackwardWaypointIndex(adc_route_index_, waypoint); //向后搜索
   } else {
     if (forward_index == adc_route_index_ ||
         forward_index == adc_route_index_ + 1) {
@@ -411,7 +411,7 @@ bool PncMap::PassageToSegments(routing::Passage passage,
   }
   return !segments->empty();
 }
-//返回的是road中passage的索引，包括当前passage的索引
+//需要变道的情况，返回的是road中当前的passage的索引，和变道的passage的索引
 std::vector<int> PncMap::GetNeighborPassages(const routing::RoadSegment &road,  //查询车辆当前位置下，附近的passage
                                              int start_passage) const {
   CHECK_GE(start_passage, 0);
@@ -439,9 +439,9 @@ std::vector<int> PncMap::GetNeighborPassages(const routing::RoadSegment &road,  
            << "] before change lane";
     return result;
   }
-  std::unordered_set<std::string> neighbor_lanes;   //车辆在左转或者右转车道上
-  if (source_passage.change_lane_type() == routing::LEFT) {
-    for (const auto &segment : source_segments) {
+  std::unordered_set<std::string> neighbor_lanes;   //车辆在左转或者右转车道上（应该不是在左转或右转，而是需要变道）
+  if (source_passage.change_lane_type() == routing::LEFT) { //LEFT可能是属于需要左变道的情况，change_lane_type在modules\routing\core\result_generator.cc赋值
+    for (const auto &segment : source_segments) { //segment 是 LaneSegment类型
       for (const auto &left_id :
            segment.lane->lane().left_neighbor_forward_lane_id()) {
         neighbor_lanes.insert(left_id.id());
@@ -503,7 +503,7 @@ bool PncMap::GetRouteSegments(const VehicleState &vehicle_state,
   const auto &road = routing_.road(road_index);   //返回RoadSegment类型
   // raw filter to find all neighboring passages
   auto drive_passages = GetNeighborPassages(road, passage_index);//查询车辆相邻可驶入的passage，返回std::vector<int>类型，int是passage在road中的索引
-  for (const int index : drive_passages) {  //返回的drive_passages包括当前passage
+  for (const int index : drive_passages) {  //返回的drive_passages包括当前passage，要变道的话会有多个元素
     const auto &passage = road.passage(index);  //获取该road的对应的passage
     RouteSegments segments;   //定义在route_segments.h中，class RouteSegments : public std::vector<LaneSegment>
     if (!PassageToSegments(passage, &segments)) { //将routing::Passage类型转为hdmap::RouteSegments类型
@@ -512,7 +512,7 @@ bool PncMap::GetRouteSegments(const VehicleState &vehicle_state,
     }
     PointENU nearest_point =
         MakePointENU(adc_state_.x(), adc_state_.y(), adc_state_.z());   //adc_state_即车辆的位置
-    if (index == passage_index) {
+    if (index == passage_index) { //即当前passage，而不是要变道的passage
       nearest_point = adc_waypoint_.lane->GetSmoothPoint(adc_waypoint_.s);
     }
     common::SLPoint sl;
@@ -522,7 +522,7 @@ bool PncMap::GetRouteSegments(const VehicleState &vehicle_state,
              << nearest_point.ShortDebugString();
       continue;
     }
-    if (index != passage_index) { //neighbor passage, 检查passage是否可驶入
+    if (index != passage_index) { //变道的passage, 检查passage是否可驶入
       if (!segments.CanDriveFrom(adc_waypoint_)) {
         ADEBUG << "You cannot drive from current waypoint to passage: "
                << index;
@@ -546,7 +546,7 @@ bool PncMap::GetRouteSegments(const VehicleState &vehicle_state,
     std::string route_segment_id =
         std::to_string(road_index) + "_" + std::to_string(index);
     route_segments->back().SetId(route_segment_id);
-    route_segments->back().SetStopForDestination(stop_for_destination_);
+    route_segments->back().SetStopForDestination(stop_for_destination_);  //保存到达终点标志
     if (index == passage_index) {
       route_segments->back().SetIsOnSegment(true);
       route_segments->back().SetPreviousAction(routing::FORWARD);
@@ -559,6 +559,7 @@ bool PncMap::GetRouteSegments(const VehicleState &vehicle_state,
   return !route_segments->empty();
 }
 
+//从车辆将要经过的lane中，找出距离车辆最近的点，并封装成LaneWaypoint
 bool PncMap::GetNearestPointFromRouting(const VehicleState &state,
                                         LaneWaypoint *waypoint) const {
   const double kMaxDistance = 10.0;  // meters.
@@ -567,7 +568,7 @@ bool PncMap::GetNearestPointFromRouting(const VehicleState &state,
   std::vector<LaneInfoConstPtr> lanes;
   auto point = common::util::MakePointENU(state.x(), state.y(), state.z());//当前车辆所在点
   const int status = hdmap_->GetLanesWithHeading(
-      point, kMaxDistance, state.heading(), M_PI / 2.0 + kHeadingBuffer, &lanes);
+      point, kMaxDistance, state.heading(), M_PI / 2.0 + kHeadingBuffer, &lanes); //大约是90+18°
   if (status < 0) {
     AERROR << "failed to get lane from point " << point.ShortDebugString();
     return false;

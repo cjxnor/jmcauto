@@ -515,7 +515,7 @@ void Planning::CheckParkingSpace(){
 }
 
 
-//检查是否需要再routing
+//根据标志位检查是否需要再routing
 void Planning::CheckRerouting() {
   // if(!local_view_.parkingspace){
   //   if(!common::util::IsProtoEqual(local_view_.parkingspace, parkingspace_)){
@@ -532,7 +532,7 @@ void Planning::CheckRerouting() {
    if (!rerouting->need_rerouting()) {  //need_rerouting在frame.cc/Padrouting(),Rerouting(),FindParkingRerouting()中被设置
      return;
    }
-   AdapterManager::FillRoutingRequestHeader(Name(), rerouting->mutable_routing_request());
+   AdapterManager::FillRoutingRequestHeader(Name(), rerouting->mutable_routing_request());  //Name() : "planning"
    rerouting->set_need_rerouting(false);    //在frame.cc中被赋值为true
    parking_to_parking_status_ = true;   //false为泊出阶段   true为泊入阶段
    AdapterManager::PublishRoutingRequest(rerouting->routing_request()); //DV中也有PublishRoutingRequest()
