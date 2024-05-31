@@ -51,7 +51,7 @@ namespace jmc_auto {
 namespace planning {
 
 jmc_auto::common::util::Factory<
-    TaskConfig::TaskType, Task, Task* (*)(const TaskConfig& config),
+    TaskConfig::TaskType, Task, Task* (*)(const TaskConfig& config),//TaskConfig定义在modules\planning\proto\planning_config.proto
     std::unordered_map<TaskConfig::TaskType,
                        Task* (*)(const TaskConfig& config), std::hash<int>>>
     TaskFactory::task_factory_;

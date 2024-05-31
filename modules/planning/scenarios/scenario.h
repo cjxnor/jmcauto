@@ -38,7 +38,7 @@ namespace scenario {
 
 struct ScenarioContext {};
 
-class Scenario {
+class Scenario { //基类，子类有lane_follow_scenario，valet_parking_scenario等
  public:
   enum ScenarioStatus {
     STATUS_UNKNOWN = 0,

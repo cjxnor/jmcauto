@@ -49,7 +49,7 @@ namespace scenario {
 using jmc_auto::hdmap::HDMapUtil;
 using jmc_auto::hdmap::PathOverlap;
 
-bool ScenarioManager::Init() {
+bool ScenarioManager::Init() {  //modules\planning\planner\public_road\public_road_planner.cc 调用
   RegisterScenarios();
   default_scenario_type_ = ScenarioConfig::LANE_FOLLOW;
   current_scenario_ = CreateScenario(default_scenario_type_);//返回LaneFollowScenario，或ValetParkingScenario

@@ -237,7 +237,7 @@ std::vector<TrajectoryPoint> TrajectoryStitcher::ComputeStitchingTrajectory(  //
       prev_trajectory->begin() + forward_time_index + 1);
   ADEBUG << "stitching_trajectory size: " << stitching_trajectory.size();
 
-  const double zero_s = stitching_trajectory.back().path_point().s();   //最后一个点是车辆当前位置对应的点
+  const double zero_s = stitching_trajectory.back().path_point().s();//最后一个点是车辆当前位置在上一帧轨迹上的投影点再加0.05s（规划周期）的点
   for (auto& tp : stitching_trajectory) {
     if (!tp.has_path_point()) {
       *replan_reason = "replan for previous trajectory missed path point";

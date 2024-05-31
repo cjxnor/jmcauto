@@ -38,7 +38,7 @@ class TaskFactory {
 
  private:
   static jmc_auto::common::util::Factory<
-      TaskConfig::TaskType, Task, Task *(*)(const TaskConfig &config),
+      TaskConfig::TaskType, Task, Task *(*)(const TaskConfig &config),//TaskConfig定义在modules\planning\proto\planning_config.proto
       std::unordered_map<TaskConfig::TaskType,
                          Task *(*)(const TaskConfig &config), std::hash<int>>>
       task_factory_;

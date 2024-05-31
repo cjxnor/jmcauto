@@ -366,6 +366,7 @@ void OnLanePlanning::RunOnce(const LocalView& local_view,
           FLAGS_trajectory_stitching_preserved_length, true,  //trajectory_stitching_preserved_length = 20，replan_by_offset:true
           last_publishable_trajectory_.get(), &replan_reason);  //std::unique_ptr<PublishableTrajectory>类型
 
+  //stitching_trajectory.back()是车辆当前位置在上一帧轨迹上的投影点再加0.05s（规划周期）的点
   EgoInfo::Instance()->Update(stitching_trajectory.back(), vehicle_state);//创建当前车辆Box2d
   const uint32_t frame_num = static_cast<uint32_t>(seq_num_++); //seq_num_初始值为0,应该是planning每执行一次seq_num加一
   status = InitFrame(frame_num, stitching_trajectory.back(), vehicle_state);  //初始化frame，为frame_赋值

@@ -422,7 +422,7 @@ std::vector<int> PncMap::GetNeighborPassages(const routing::RoadSegment &road,  
   if (source_passage.change_lane_type() == routing::FORWARD) {  //直行道，无法变道，id:987/986（直道），1007/991/1016（弯道）等有对向车道的Lane的change_lane_type是Forward
     return result;
   }
-          //can_exit是在Routing模块中设置的？
+  //can_exit是在Routing模块中设置的，根据日志，需要变道的场景最后一个passage是true，前面的passage都是false
   if (source_passage.can_exit()) {  // no need to change lane 当前passage已准备退出，id:987/986（直道），1007/991/1016（弯道）等有对向车道的Lane的can_exit是true
     return result;
   }
