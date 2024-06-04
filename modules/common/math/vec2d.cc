@@ -61,7 +61,7 @@ double Vec2d::InnerProd(const Vec2d &other) const { //向量a,向量b相互之�
   return x_ * other.x() + y_ * other.y();
 }
 
-void Vec2d::SelfRotate(const double angle) {
+void Vec2d::SelfRotate(const double angle) {  //二维向量旋转，参考：https://blog.csdn.net/whocarea/article/details/85706464
   double tmp_x = x_;
   x_ = x_ * cos(angle) - y_ * sin(angle);
   y_ = tmp_x * sin(angle) + y_ * cos(angle);

@@ -52,7 +52,7 @@ using ObsTEdge = std::tuple<int, double, double, double, std::string>;
 void STObstaclesProcessor::Init(const double planning_distance,
                                 const double planning_time,   //8.0
                                 const PathData& path_data,
-                                PathDecision* const path_decision) {
+                                PathDecision* const path_decision) {  //顶层指针，指针指向不能改变
   planning_time_ = planning_time;
   planning_distance_ = planning_distance;
   path_data_ = path_data;
@@ -126,10 +126,10 @@ Status STObstaclesProcessor::MapObstaclesToSTBoundaries(  //在STBoundsDecider::
     }
 
     // Draw the obstacle's st-boundary.
-    std::vector<STPoint> lower_points;  //lower_points是ST图中下面的点，表示车头刚开始与障碍物碰撞
-    std::vector<STPoint> upper_points;  //upper_points是ST图中上面的点，表示车尾刚要离开障碍物，不再发生碰撞
-    bool is_caution_obstacle = false;   //静态障碍物为true，或者发生碰撞的障碍物在借道/换道过程中？
-    double obs_caution_end_t = 0.0;
+    std::vector<STPoint> lower_points;  //lower_points是ST图中平行四边形下边的点，表示车头刚开始与障碍物碰撞
+    std::vector<STPoint> upper_points;  //upper_points是ST图中平行四边形上边的点，表示车尾刚要离开障碍物，不再发生碰撞
+    bool is_caution_obstacle = false;   //静态障碍物为true，或者与障碍物碰撞时在low road right segment
+    double obs_caution_end_t = 0.0; //caution结束的时间
     if (!ComputeObstacleSTBoundary(*obs_ptr, &lower_points, &upper_points,  //终点障碍物情况下ComputeObstacleSTBoundary()返回false
                                    &is_caution_obstacle, &obs_caution_end_t)) {   //对于静态障碍物，lower_points和upper_points分别包含起始和终止的两个点，对于动态障碍物，是一连串的点
       // Obstacle doesn't appear on ST-Graph.
@@ -138,7 +138,7 @@ Status STObstaclesProcessor::MapObstaclesToSTBoundaries(  //在STBoundsDecider::
     auto boundary =   //返回STBoundary类型
         STBoundary::CreateInstanceAccurate(lower_points, upper_points); //对上下边界点不做删减，保留原始数据
     boundary.set_id(obs_ptr->Id());   //表示是这个id的障碍物生成的ST图
-    if (is_caution_obstacle) {    //静态障碍物为true，或者发生碰撞的障碍物在借道/换道过程中？
+    if (is_caution_obstacle) {    //静态障碍物为true，或者与障碍物碰撞时在low road right segment
       boundary.set_obstacle_road_right_ending_t(obs_caution_end_t);
     }
     // Update the trimmed obstacle into alternative st-bound storage
@@ -169,7 +169,7 @@ Status STObstaclesProcessor::MapObstaclesToSTBoundaries(  //在STBoundsDecider::
     // Process all other obstacles than Keep-Clear zone.
     if (obs_ptr->Trajectory().trajectory_point().empty()) {
       // Obstacle is static.    静态障碍物
-      if (std::get<0>(closest_stop_obstacle) == "NULL" ||
+      if (std::get<0>(closest_stop_obstacle) == "NULL" || //找出最近的静态障碍物
           std::get<1>(closest_stop_obstacle).bottom_left_point().s() >  //说明当前boundary的bottom_left_point的s小于closest_stop_obstacle对应的s，即当前障碍物更靠近车辆
               boundary.bottom_left_point().s()) {   //bottom_left_point应该是车头第一次与障碍物接触时的s，每个障碍物都执行一次，得到距离车辆最近的障碍物
         // If this static obstacle is closer for ADC to stop, record it.
@@ -185,20 +185,20 @@ Status STObstaclesProcessor::MapObstaclesToSTBoundaries(  //在STBoundsDecider::
         // TODO(jiacheng): don't ignore if ADC is in dangerous segments.
         continue;
       }
-      obs_id_to_st_boundary_[obs_ptr->Id()] = boundary;
+      obs_id_to_st_boundary_[obs_ptr->Id()] = boundary; //保存动态障碍物id对应的ST图
       obs_ptr->set_path_st_boundary(boundary);
       non_ignore_obstacles.insert(obs_ptr->Id());   //不能被忽略的动态障碍物，即在车辆的起始点的前方的障碍物
       ADEBUG << "Adding " << obs_ptr->Id() << " into the ST-graph.";
     }
   }
   // For static obstacles, only retain the closest one (also considers
-  // Keep-Clear zone here).
+  // Keep-Clear zone here).     假如有KC zone比closest_stop_obstacle更靠近车辆，那么将closest_stop_obstacle更新为该KC zone
   // Note: We only need to check the overlapping between the closest obstacle
   //       and all the Keep-Clear zones. Because if there is another obstacle
   //       overlapping with a Keep-Clear zone, which results in an even closer
   //       stop fence, then that very Keep-Clear zone must also overlap with  这里静态障碍物的STBoundary在ST图中设置为[0,planning_time_]，应该是不能被超越的，在ComputeObstacleSTBoundary()中被设置
   //       the closest obstacle. (Proof omitted here)
-  if (std::get<0>(closest_stop_obstacle) != "NULL") {   //closest_stop_obstacle是距离车辆最近的障碍物，针对静态障碍物
+  if (std::get<0>(closest_stop_obstacle) != "NULL") {   //closest_stop_obstacle是距离车辆最近的静态障碍物
     std::string closest_stop_obs_id;
     STBoundary closest_stop_obs_boundary;
     Obstacle* closest_stop_obs_ptr;
@@ -510,7 +510,7 @@ bool STObstaclesProcessor::ComputeObstacleSTBoundary(   //对每一个障碍物�
       ADEBUG << obs_box.DebugString();
       std::pair<double, double> overlapping_s;
       if (GetOverlappingS(adc_path_points, obs_box, kADCSafetyLBuffer,
-                          &overlapping_s)) {
+                          &overlapping_s)) {  //有碰撞进入if
         ADEBUG << "Obstacle instance is overlapping with ADC path.";
         lower_points->emplace_back(overlapping_s.first,       //对障碍物的每个轨迹点执行，一个轨迹点确定了一对lower_points和upper_points，一串轨迹点就确定了ST图上的一块障碍物区域
                                    obs_traj_pt.relative_time());
@@ -518,7 +518,7 @@ bool STObstaclesProcessor::ComputeObstacleSTBoundary(   //对每一个障碍物�
                                    obs_traj_pt.relative_time());
         if (is_obs_first_traj_pt) {
           if (IsSWithinADCLowRoadRightSegment(overlapping_s.first) ||   //表示碰撞的位置在借道/换道过程中？
-              IsSWithinADCLowRoadRightSegment(overlapping_s.second)) {
+              IsSWithinADCLowRoadRightSegment(overlapping_s.second)) {  //判断与障碍物碰撞的位置是否在low road right segment
             *is_caution_obstacle = true;
           }
         }
@@ -542,16 +542,17 @@ bool STObstaclesProcessor::ComputeObstacleSTBoundary(   //对每一个障碍物�
   return (!lower_points->empty() && !upper_points->empty());  //lower_points和upper_points应该都是空
 }
 
+//该函数静态/动态障碍物都调用
 bool STObstaclesProcessor::GetOverlappingS(   //对每一个障碍物进行  返回true表示车辆与该障碍物有碰撞，返回false表示车辆与该障碍物无碰撞
-    const std::vector<PathPoint>& adc_path_points,
+    const std::vector<PathPoint>& adc_path_points,  //adc_path_points就是路径规划的路径点
     const Box2d& obstacle_instance, const double adc_l_buffer,  //adc_l_buffer : 0.1
     std::pair<double, double>* const overlapping_s) {   //overlapping_s用于保存车头首次与障碍物有碰撞时的s，和车位最后一次与障碍物有碰撞时的s
-  // Locate the possible range to search in details.
-  int pt_before_idx = GetSBoundingPathPointIndex(   //导致车头与障碍物碰撞的点在path_point中的索引
+  // Locate the possible range to search in details.  粗略的搜索可能存在碰撞的区域
+  int pt_before_idx = GetSBoundingPathPointIndex(   //车辆在障碍物后方，不与障碍物发生碰撞的点在path_point中的索引
       adc_path_points, obstacle_instance, vehicle_param_.front_edge_to_center(),  //front_edge_to_center: 3.886
       true, 0, static_cast<int>(adc_path_points.size()) - 2);   //true表示车头到后轴中心
   ADEBUG << "The index before is " << pt_before_idx;
-  int pt_after_idx = GetSBoundingPathPointIndex(    //导致车尾与障碍物碰撞的点在path_point中的索引
+  int pt_after_idx = GetSBoundingPathPointIndex(    //车辆在障碍物前方，不与障碍物发生碰撞的点在path_point中的索引
       adc_path_points, obstacle_instance, vehicle_param_.back_edge_to_center(),
       false, 0, static_cast<int>(adc_path_points.size()) - 2);
   ADEBUG << "The index after is " << pt_after_idx;
@@ -573,7 +574,7 @@ bool STObstaclesProcessor::GetOverlappingS(   //对每一个障碍物进行  返
   }
 
   // Detailed searching.
-  bool has_overlapping = false;
+  bool has_overlapping = false; //pt_before_idx ~ pt_after_idx之间就是可能发生碰撞的区域
   for (int i = pt_before_idx; i <= pt_after_idx; ++i) {   //先找出可能有碰撞的区域，再从前向后逐点分析是否有碰撞，找到第一个有碰撞的点就结束
     ADEBUG << "At ADC path index = " << i << " :";
     //new add     //考虑动态障碍物时，下面注释部分需要打开
@@ -600,13 +601,13 @@ bool STObstaclesProcessor::GetOverlappingS(   //对每一个障碍物进行  返
   return true;
 }
 
-//假如障碍物与路径有多次碰撞怎么处理？
+//假如障碍物与路径有多次碰撞怎么处理？    粗略的搜索出障碍物在车前、车后的路径点索引
 int STObstaclesProcessor::GetSBoundingPathPointIndex(   //不断迭代，找出车头/车尾与障碍物碰撞的点在path_point中的索引
     const std::vector<PathPoint>& adc_path_points,
     const Box2d& obstacle_instance, const double s_thresh, const bool is_before,  //s_thresh:车头或车位到后轴中心的距离   is_before:true
     const int start_idx, const int end_idx) {   //start_idx:0，end_idx : size() - 2，从自车轨迹的第一个点（start_idx）开始，到倒数第二点（end_idx）结束
   if (start_idx == end_idx) {
-    if (IsPathPointAwayFromObstacle(adc_path_points[start_idx],
+    if (IsPathPointAwayFromObstacle(adc_path_points[start_idx], //根据障碍物角点在车辆前进方向上与车辆的距离来判断
                                     adc_path_points[start_idx + 1],
                                     obstacle_instance, s_thresh, is_before)) {
       return start_idx;
@@ -650,12 +651,12 @@ bool STObstaclesProcessor::IsPathPointAwayFromObstacle(   //返回false：车辆
   Vec2d path_pt(path_point.x(), path_point.y());
   Vec2d dir_pt(direction_point.x(), direction_point.y());
   LineSegment2d path_dir_lineseg(path_pt, dir_pt);
-  LineSegment2d normal_line_seg(path_pt, path_dir_lineseg.rotate(M_PI_2));  //lineSegment2d旋转后返回一个Vec2d，这是与path_dir垂直的linesegment?
+  LineSegment2d normal_line_seg(path_pt, path_dir_lineseg.rotate(M_PI_2));  //返回与path_dir_lineseg垂直的linesegment
 
   auto corner_points = obs_box.GetAllCorners();
   for (const auto& corner_pt : corner_points) {
     Vec2d normal_line_ft_pt;
-    normal_line_seg.GetPerpendicularFoot(corner_pt, &normal_line_ft_pt);  //障碍物的一个角点在轨迹方向上到车辆后轴中心的距离最短的点
+    normal_line_seg.GetPerpendicularFoot(corner_pt, &normal_line_ft_pt);  //障碍物的一个角点在轨迹垂直方向上投影点
     Vec2d path_dir_unit_vec = path_dir_lineseg.unit_direction();
     Vec2d perpendicular_vec = corner_pt - normal_line_ft_pt;    //障碍物的一个角点在轨迹方向上到车辆后轴中心最近距离的向量
     double corner_pt_s_dist = path_dir_unit_vec.InnerProd(perpendicular_vec);   //应该是障碍物的一个角点在轨迹方向上到车辆后轴中心的最近距离
@@ -679,8 +680,8 @@ bool STObstaclesProcessor::IsADCOverlappingWithObstacle(
                              (vehicle_param_.left_edge_to_center() -
                               vehicle_param_.right_edge_to_center()) *
                                  0.5);
-  ego_center_map_frame.SelfRotate(adc_path_point.theta());
-  ego_center_map_frame.set_x(ego_center_map_frame.x() + adc_path_point.x());
+  ego_center_map_frame.SelfRotate(adc_path_point.theta());  //向量旋转
+  ego_center_map_frame.set_x(ego_center_map_frame.x() + adc_path_point.x());  //将后轴中心点转换到车辆中心
   ego_center_map_frame.set_y(ego_center_map_frame.y() + adc_path_point.y());
 
   // Compute the ADC bounding box.

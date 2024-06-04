@@ -36,6 +36,7 @@ void STDrivingLimits::Init(const double max_acc, const double max_dec,  //在st_
   lower_s0_ = 0.0;
 }
 
+//计算车辆从lower_s0_,lower_v0_开始，以max_dec，max_acc，能走过的s的上下限
 std::pair<double, double> STDrivingLimits::GetVehicleDynamicsLimits(  //返回s_lower,s_upper
     const double t) const {   //t是0~8.0中的某个时间
   std::pair<double, double> dynamic_limits; //保存s_lower,s_upper
@@ -44,21 +45,21 @@ std::pair<double, double> STDrivingLimits::GetVehicleDynamicsLimits(  //返回s_
   ADEBUG << "T: " << t << " lower-v: " << lower_v0_;
   if (t - lower_t0_ < dec_time) {
     dynamic_limits.first =    //s的下限？ t比dec_time小时，s的下限是以最大减速度运动的s？
-        lower_s0_ + (lower_v0_ - max_dec_ * (t - lower_t0_) + lower_v0_) *
+        lower_s0_ + (lower_v0_ - max_dec_ * (t - lower_t0_) + lower_v0_) *  //(2*v0 - a*t)*0.5*t，即：v0*t - 0.5*a*t^2，就是以max_dec，从v0开始，经过(t-t0)时间，走过的距离
                         (t - lower_t0_) * 0.5;
   } else {
-    dynamic_limits.first = lower_s0_ + (lower_v0_ * dec_time) * 0.5;  //t比dec_time大时，s的下限是以恒定减速度运行t时间的s？
+    dynamic_limits.first = lower_s0_ + (lower_v0_ * dec_time) * 0.5;  //(v0*t - 0.5*a*t^2)将t=v0/a带入后结果，即从v0以max_dec减速到0走过的距离
   }
 
   // Process upper bound: (constant acceleration)
   ADEBUG << "max-v: " << max_v_ <<" upper-v: " << upper_v0_;  //max_v_ : 7.5
   double acc_time = (max_v_ - upper_v0_) / max_acc_;  //max_acc = 2.5，表示从当前速度，以最大加速度，加速到最大速度，需要多长时间
   if (t - upper_t0_ < acc_time) {
-    dynamic_limits.second =   //表示s的上限？
+    dynamic_limits.second =   //表示以max_acc加速(t-t0)后走过的距离
         upper_s0_ + (upper_v0_ + max_acc_ * (t - upper_t0_) + upper_v0_) *
                         (t - upper_t0_) * 0.5;
   } else {
-    dynamic_limits.second = upper_s0_ + (upper_v0_ + max_v_) * acc_time * 0.5 +
+    dynamic_limits.second = upper_s0_ + (upper_v0_ + max_v_) * acc_time * 0.5 + //表示以max_acc加速到max_v，经过实际t后走过的距离
                             (t - upper_t0_ - acc_time) * max_v_;
   }
 

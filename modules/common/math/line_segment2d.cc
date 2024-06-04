@@ -54,7 +54,7 @@ LineSegment2d::LineSegment2d(const Vec2d &start, const Vec2d &end)
 
 Vec2d LineSegment2d::rotate(const double angle) {
   Vec2d diff_vec = end_ - start_;
-  diff_vec.SelfRotate(angle);
+  diff_vec.SelfRotate(angle); //二维向量旋转
   return start_ + diff_vec;
 }
 

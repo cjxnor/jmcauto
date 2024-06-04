@@ -210,7 +210,7 @@ Status STBoundsDecider::GenerateFallbackSTBound(STBound* const st_bound,
   return Status::OK();
 }
 
-Status STBoundsDecider::GenerateRegularSTBound(STBound* const st_bound,
+Status STBoundsDecider::GenerateRegularSTBound(STBound* const st_bound, //顶层指针，指针指向不可变
                                                STBound* const vt_bound) {
   // Initialize st-boundary.
   for (double curr_t = 0.0; curr_t <= st_bounds_config_.total_time();  //total_time: 8.0
