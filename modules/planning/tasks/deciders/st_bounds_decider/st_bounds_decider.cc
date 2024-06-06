@@ -224,7 +224,7 @@ Status STBoundsDecider::GenerateRegularSTBound(STBound* const st_bound, //顶层
   // Sweep-line to get detailed ST-boundary.
   for (size_t i = 0; i < st_bound->size(); ++i) {
     double t, s_lower, s_upper, lower_obs_v, upper_obs_v;
-    std::tie(t, s_lower, s_upper) = st_bound->at(i);
+    std::tie(t, s_lower, s_upper) = st_bound->at(i);  //tie 返回的是lvalue references
     std::tie(t, lower_obs_v, upper_obs_v) = vt_bound->at(i);
     ADEBUG << "Processing st-boundary at t = " << t;
 

@@ -138,8 +138,8 @@ Stage::StageStatus LaneFollowStage::Process(  //在scenario.cc/Process()中被�
         ADEBUG << "reference line is lane change ref.";
         ADEBUG << "FLAGS_enable_smarter_lane_change: "
                << FLAGS_enable_smarter_lane_change;
-        if (reference_line_info.Cost() < kStraightForwardLineCost &&
-            (LaneChangeDecider::IsClearToChangeLane(&reference_line_info) ||
+        if (reference_line_info.Cost() < kStraightForwardLineCost &&  //kStraightForwardLineCost = 10.0，refline的cost在本文件通过AddCost赋值
+            (LaneChangeDecider::IsClearToChangeLane(&reference_line_info) ||  //计算障碍物的安全距离，判断是否能变道
              FLAGS_enable_smarter_lane_change)) {
           // If the path and speed optimization succeed on target lane while
           // under smart lane-change or IsClearToChangeLane under older version
@@ -170,7 +170,7 @@ Stage::StageStatus LaneFollowStage::Process(  //在scenario.cc/Process()中被�
 Status LaneFollowStage::PlanOnReferenceLine(
     const TrajectoryPoint& planning_start_point, Frame* frame,
     ReferenceLineInfo* reference_line_info) {
-  if (!reference_line_info->IsChangeLanePath()) {
+  if (!reference_line_info->IsChangeLanePath()) { //车辆在当前referenceline上，那么该referenceline就不是变道的refline，返回false
     reference_line_info->AddCost(kStraightForwardLineCost);
   }
   ADEBUG << "planning start point:" << planning_start_point.DebugString();
@@ -207,7 +207,7 @@ Status LaneFollowStage::PlanOnReferenceLine(
 
   // check path and speed results for path or speed fallback
   reference_line_info->set_trajectory_type(ADCTrajectory::NORMAL);
-  if (!ret.ok()) {  //有一个task失败就会进入
+  if (!ret.ok()) {  //有一个task失败，上面的循环就break了，就会进入这里
     PlanFallbackTrajectory(planning_start_point, frame, reference_line_info);
   }
 
@@ -306,7 +306,7 @@ void LaneFollowStage::PlanFallbackTrajectory(   //有一个task失败就会进�
       SpeedProfileGenerator::GenerateFallbackSpeed();
 
   if (reference_line_info->trajectory_type() != ADCTrajectory::PATH_FALLBACK) {
-    reference_line_info->AddCost(kSpeedOptimizationFallbackCost);
+    reference_line_info->AddCost(kSpeedOptimizationFallbackCost); //kSpeedOptimizationFallbackCost = 2e4;
     reference_line_info->set_trajectory_type(ADCTrajectory::SPEED_FALLBACK);
   }
 }

@@ -202,9 +202,9 @@ class STObstaclesProcessor {
   PathDecision* path_decision_;
 
   // A vector of sorted obstacle's t-edges:
-  //  (is_starting_t, t, s_min, s_max, obs_id).   //用来表示ST图上的左右两条边
+  //  (is_starting_t, t, s_min, s_max, obs_id).  //is_starting_t:true表示是ST平行四边形的左边，t,s_min,s_max就是左边的参数
   std::vector<std::tuple<int, double, double, double, std::string>>
-      obs_t_edges_;
+      obs_t_edges_; //保存obs_id_to_st_boundary_中障碍物的ST图的左边（left edge）和右边（right edge）
   int obs_t_edges_idx_;
 
   std::unordered_map<std::string, STBoundary> obs_id_to_st_boundary_;  //obs_id_to_st_boundary_保存了所有的不能忽略的动态障碍物及其ST图

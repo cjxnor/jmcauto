@@ -108,7 +108,7 @@ const LaneWaypoint &RouteSegments::RouteEndWaypoint() const {
 
 bool RouteSegments::IsOnSegment() const { return is_on_segment_; }
 
-void RouteSegments::SetIsOnSegment(bool on_segment) {
+void RouteSegments::SetIsOnSegment(bool on_segment) { //在pnc_map.cc中被调用
   is_on_segment_ = on_segment;
 }
 

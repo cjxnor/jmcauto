@@ -36,7 +36,7 @@ LaneChangeDecider::LaneChangeDecider(const TaskConfig& config)
   ACHECK(config_.has_lane_change_decider_config());   //配置文件应该是：modules/planning/conf/planning_config.pb.txt
 }
 
-// added a dummy parameter to enable this task in ExecuteTaskOnReferenceLine
+// added a dummy parameter to enable this task in ExecuteTaskOnReferenceLine  后续decider,optimizer是对每条referenceline都运行一遍，参考lane_follow_stage.cc
 Status LaneChangeDecider::Process(  //应该是在LaneFollowStage::PlanOnReferenceLine()中被调用，下一个task是path_reuse_decider
     Frame* frame, ReferenceLineInfo* const current_reference_line_info) {   //这个task似乎没做什么处理，直接返回Status::OK()了，这里传入的current_reference_line_info是list<ReferenceLineInfo>里的每一条参考线
   // Sanity checks.
@@ -203,8 +203,8 @@ void LaneChangeDecider::UpdateStatus(double timestamp,
 }
 
 void LaneChangeDecider::PrioritizeChangeLane(
-    const bool is_prioritize_change_lane,  //is_prioritize_change_lane为true，表示将第一条IsChangeLanePath为true的参考线放到参考线列表的最前面，
-                                           //is_prioritize_change_lane为false，表示将第一条IsChangeLanePath为false的参考线放到参考线列表的最前面。
+    const bool is_prioritize_change_lane,  //is_prioritize_change_lane为true，变道参考线放到前面，
+                                           //is_prioritize_change_lane为false，变道参考线放到后面
     std::list<ReferenceLineInfo>* reference_line_info) const {
   if (reference_line_info->empty()) {
     AERROR << "Reference line info empty";
@@ -223,7 +223,7 @@ void LaneChangeDecider::PrioritizeChangeLane(
     /* is_prioritize_change_lane == true: prioritize change_lane_reference_line
        is_prioritize_change_lane == false: prioritize
        non_change_lane_reference_line */
-    if ((is_prioritize_change_lane && iter->IsChangeLanePath()) ||
+    if ((is_prioritize_change_lane && iter->IsChangeLanePath()) ||  //车辆不在segment上时，IsChangeLanePath()返回true
         (!is_prioritize_change_lane && !iter->IsChangeLanePath())) {
       ADEBUG << "is_prioritize_change_lane: " << is_prioritize_change_lane;
       ADEBUG << "iter->IsChangeLanePath(): " << iter->IsChangeLanePath();
@@ -266,7 +266,8 @@ std::string LaneChangeDecider::GetCurrentPathId(
   return "";
 }
 
-bool LaneChangeDecider::IsClearToChangeLane(
+//计算障碍物的安全距离，判断是否能变道
+bool LaneChangeDecider::IsClearToChangeLane(  //在modules\planning\scenarios\lane_follow\lane_follow_stage.cc也被调用
     ReferenceLineInfo* reference_line_info) {
   double ego_start_s = reference_line_info->AdcSlBoundary().start_s();
   double ego_end_s = reference_line_info->AdcSlBoundary().end_s();
@@ -304,7 +305,7 @@ bool LaneChangeDecider::IsClearToChangeLane(
 
     //当车辆在当前参考线上，才会执行下面的代码
     // Raw estimation on whether same direction with ADC or not based on  粗略估计障碍物的运动方向是否和车辆相同
-    // prediction trajectory
+    // prediction trajectory  根据车辆的运动方向与障碍物的运动方向小于90°，来判断两者是否是同方向
     bool same_direction = true;
     if (obstacle->HasTrajectory()) {
       double obstacle_moving_direction =
@@ -332,9 +333,9 @@ bool LaneChangeDecider::IsClearToChangeLane(
     double kForwardSafeDistance = 0.0;
     double kBackwardSafeDistance = 0.0;
     if (same_direction) {   //障碍物与车辆运动方向相同
-      kForwardSafeDistance =
+      kForwardSafeDistance =    //应该是计算自车前方障碍物的安全距离
           std::fmax(kForwardMinSafeDistanceOnSameDirection,
-                    (ego_v - obstacle->speed()) * kSafeTimeOnSameDirection);
+                    (ego_v - obstacle->speed()) * kSafeTimeOnSameDirection);  //自车速度快是正值，自车速度慢是负值
       kBackwardSafeDistance =
           std::fmax(kBackwardMinSafeDistanceOnSameDirection,
                     (obstacle->speed() - ego_v) * kSafeTimeOnSameDirection);

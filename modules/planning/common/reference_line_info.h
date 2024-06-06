@@ -89,7 +89,7 @@ class ReferenceLineInfo {       //ReferenceLine主要是静态数据（路径点
   const DiscretizedTrajectory& trajectory() const;
 
   double Cost() const { return cost_; }
-  void AddCost(double cost) { cost_ += cost; }
+  void AddCost(double cost) { cost_ += cost; }  //主要在modules\planning\scenarios\lane_follow\lane_follow_stage.cc被调用
   void SetCost(double cost) { cost_ = cost; }
   double PriorityCost() const { return priority_cost_; }
   void SetPriorityCost(double cost) { priority_cost_ = cost; }

@@ -569,7 +569,7 @@ void ReferenceLineInfo::SetDrivable(bool drivable) { is_drivable_ = drivable; }
 
 bool ReferenceLineInfo::IsDrivable() const { return is_drivable_; }
 
-bool ReferenceLineInfo::IsChangeLanePath() const {
+bool ReferenceLineInfo::IsChangeLanePath() const {  //车辆不在的segment返回true
   return !Lanes().IsOnSegment();
 }
 

@@ -294,9 +294,9 @@ void ReferenceLineProvider::PrioritzeChangeLane(
   CHECK_NOTNULL(route_segments);
   auto iter = route_segments->begin();
   while (iter != route_segments->end()) {
-    if (!iter->IsOnSegment()) {
+    if (!iter->IsOnSegment()) { //应该是车辆当前所在的segment返回true，SetIsOnSegment()在pnc_map.cc/551行被赋值
       route_segments->splice(route_segments->begin(), *route_segments, iter); //list.splice()，将route_segments的iter处的元素插入到route_segments->begin()之前
-      break;
+      break;  //处理完后车辆所在的route_segment在后面
     }
     ++iter;
   }

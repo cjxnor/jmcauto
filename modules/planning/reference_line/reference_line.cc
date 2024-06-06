@@ -552,7 +552,7 @@ double ReferenceLine::GetDrivingWidth(const SLBoundary& sl_boundary) const {  //
 }
 
 bool ReferenceLine::IsOnLane(const common::math::Vec2d& vec2d_point) const {
-  common::SLPoint sl_point;
+  common::SLPoint sl_point; //定义在modules\common\proto\pnc_point.proto中
   if (!XYToSL(vec2d_point, &sl_point)) {
     return false;
   }
