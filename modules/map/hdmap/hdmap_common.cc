@@ -139,7 +139,7 @@ void LaneInfo::Init() {   //用地图中的数据初始化Lane
   headings_.clear();
 
   double s = 0;
-  for (size_t i = 0; i + 1 < points_.size(); ++i) {
+  for (size_t i = 0; i + 1 < points_.size(); ++i) { //遍历从0到n-1个点
     segments_.emplace_back(points_[i], points_[i + 1]); //std::vector<jmc_auto::common::math::LineSegment2d> segments_;
     accumulated_s_.push_back(s);
     unit_directions_.push_back(segments_.back().unit_direction());
@@ -394,10 +394,10 @@ double LaneInfo::DistanceTo(const Vec2d &point, Vec2d *map_point,
   RETURN_VAL_IF_NULL(s_offset, 0.0);
   RETURN_VAL_IF_NULL(s_offset_index, 0.0);
 
-  const auto segment_box = lane_segment_kdtree_->GetNearestObject(point);
+  const auto segment_box = lane_segment_kdtree_->GetNearestObject(point); //返回ObjectWithAABox指针类型
   RETURN_VAL_IF_NULL(segment_box, 0.0);
-  int index = segment_box->id();
-  double distance = segments_[index].DistanceTo(point, map_point);
+  int index = segment_box->id();  //segment_box中的内容参考530行segment_box_list_的赋值，id是lane中segments数量的index
+  double distance = segments_[index].DistanceTo(point, map_point);  //jmc_auto::common::math::LineSegment2d的DistanceTo()
   *s_offset_index = index;
   *s_offset =
       accumulated_s_[index] + segments_[index].start().DistanceTo(*map_point);
@@ -525,8 +525,8 @@ void LaneInfo::CreateKDTree() {
   params.max_leaf_size = 16;
 
   segment_box_list_.clear();
-  for (size_t id = 0; id < segments_.size(); ++id) {
-    const auto &segment = segments_[id];
+  for (size_t id = 0; id < segments_.size(); ++id) {  //segments_在本文件Init()中赋值
+    const auto &segment = segments_[id];  //segments_保存的是lane central_curve 中的点构成的线段
     segment_box_list_.emplace_back(
         jmc_auto::common::math::AABox2d(segment.start(), segment.end()), this,
         &segment, id);

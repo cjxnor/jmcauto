@@ -44,7 +44,7 @@ Status LaneChangeDecider::Process(  //应该是在LaneFollowStage::PlanOnReferen
 
   const auto& lane_change_decider_config = config_.lane_change_decider_config();
 
-  std::list<ReferenceLineInfo>* reference_line_info =
+  std::list<ReferenceLineInfo>* reference_line_info = //通过调整reference_line_info中参考线的顺序来控制变道
       frame->mutable_reference_line_info();
   if (reference_line_info->empty()) {
     const std::string msg = "Reference lines empty.";
@@ -53,7 +53,7 @@ Status LaneChangeDecider::Process(  //应该是在LaneFollowStage::PlanOnReferen
   }
 
   if (lane_change_decider_config.reckless_change_lane()) {  //reckless_change_lane: false
-    PrioritizeChangeLane(true, reference_line_info);
+    PrioritizeChangeLane(true, reference_line_info);  //为true时，将需要变道的参考线放前面
     return Status::OK();
   }
 
@@ -71,7 +71,7 @@ Status LaneChangeDecider::Process(  //应该是在LaneFollowStage::PlanOnReferen
   if (!prev_status->has_status()) {   //prev_status/status是表示change lane状态的变量，第一帧has_status()为false，之后都为true
     UpdateStatus(now, ChangeLaneStatus::CHANGE_LANE_FINISHED,
                  GetCurrentPathId(*reference_line_info));
-    prev_status->set_last_succeed_timestamp(now);
+    prev_status->set_last_succeed_timestamp(now); //设置变道完成时间
     return Status::OK();
   }
 
@@ -91,7 +91,7 @@ Status LaneChangeDecider::Process(  //应该是在LaneFollowStage::PlanOnReferen
     }
     return Status::OK();
   } else {  // has change lane in reference lines.
-    auto current_path_id = GetCurrentPathId(*reference_line_info);
+    auto current_path_id = GetCurrentPathId(*reference_line_info);  //找出不是变道参考线的id
     if (current_path_id.empty()) {
       const std::string msg = "The vehicle is not on any reference line";
       AERROR << msg;
@@ -99,10 +99,10 @@ Status LaneChangeDecider::Process(  //应该是在LaneFollowStage::PlanOnReferen
     }
     if (prev_status->status() == ChangeLaneStatus::IN_CHANGE_LANE) {
       if (prev_status->path_id() == current_path_id) {
-        PrioritizeChangeLane(true, reference_line_info);
+        PrioritizeChangeLane(true, reference_line_info);  //将自车所在参考线放后面
       } else {
         // RemoveChangeLane(reference_line_info);
-        PrioritizeChangeLane(false, reference_line_info);
+        PrioritizeChangeLane(false, reference_line_info); //将自车所在参考线放前面
         ADEBUG << "removed change lane.";
         UpdateStatus(now, ChangeLaneStatus::CHANGE_LANE_FINISHED,
                      current_path_id);
@@ -179,9 +179,9 @@ void LaneChangeDecider::UpdatePreparationDistance(
   ADEBUG << "Change lane point s: " << point_sl.s();
   // If the remaining lane-change preparation distance is too small,
   // refresh the preparation distance
-  if (adc_sl_info.first[0] + FLAGS_min_lane_change_prepare_length >
+  if (adc_sl_info.first[0] + FLAGS_min_lane_change_prepare_length > //min_lane_change_prepare_length, 10.0
       point_sl.s()) {
-    lane_change_status->set_exist_lane_change_start_position(false);
+    lane_change_status->set_exist_lane_change_start_position(false);  //在path_bounds_decider.cc中也有调用
     ADEBUG << "Refresh the lane-change preparation distance";
   }
 }
@@ -202,9 +202,10 @@ void LaneChangeDecider::UpdateStatus(double timestamp,
   lane_change_status->set_status(status_code);
 }
 
-void LaneChangeDecider::PrioritizeChangeLane(
-    const bool is_prioritize_change_lane,  //is_prioritize_change_lane为true，变道参考线放到前面，
-                                           //is_prioritize_change_lane为false，变道参考线放到后面
+//将参考线排好序，在lane_follow_stage.cc中会处理
+void LaneChangeDecider::PrioritizeChangeLane(   //车辆不在哪条参考线上，那条参考线就是变道参考线
+    const bool is_prioritize_change_lane,  //is_prioritize_change_lane为true，变道参考线放到前面，（自车所在参考线放后面）
+                                           //is_prioritize_change_lane为false，变道参考线放到后面 （自车所在参考线放前面）
     std::list<ReferenceLineInfo>* reference_line_info) const {
   if (reference_line_info->empty()) {
     AERROR << "Reference line info empty";
@@ -256,7 +257,7 @@ void LaneChangeDecider::RemoveChangeLane(
   }
 }
 
-std::string LaneChangeDecider::GetCurrentPathId(
+std::string LaneChangeDecider::GetCurrentPathId(  //找出不是变道参考线的id
     const std::list<ReferenceLineInfo>& reference_line_info) const {
   for (const auto& info : reference_line_info) {
     if (!info.IsChangeLanePath()) {
@@ -268,14 +269,14 @@ std::string LaneChangeDecider::GetCurrentPathId(
 
 //计算障碍物的安全距离，判断是否能变道
 bool LaneChangeDecider::IsClearToChangeLane(  //在modules\planning\scenarios\lane_follow\lane_follow_stage.cc也被调用
-    ReferenceLineInfo* reference_line_info) {
+    ReferenceLineInfo* reference_line_info) { //本函数调用时传入的是需要变道的参考线
   double ego_start_s = reference_line_info->AdcSlBoundary().start_s();
   double ego_end_s = reference_line_info->AdcSlBoundary().end_s();
   double ego_v =
       std::abs(reference_line_info->vehicle_state().linear_velocity());
 
   for (const auto* obstacle :
-       reference_line_info->path_decision()->obstacles().Items()) {
+       reference_line_info->path_decision()->obstacles().Items()) { //遍历每一个障碍物
     if (obstacle->IsVirtual() || obstacle->IsStatic()) {    //排除虚拟障碍物和静态障碍物
       ADEBUG << "skip one virtual or static obstacle";
       continue;
@@ -303,7 +304,6 @@ bool LaneChangeDecider::IsClearToChangeLane(  //在modules\planning\scenarios\la
       }
     }
 
-    //当车辆在当前参考线上，才会执行下面的代码
     // Raw estimation on whether same direction with ADC or not based on  粗略估计障碍物的运动方向是否和车辆相同
     // prediction trajectory  根据车辆的运动方向与障碍物的运动方向小于90°，来判断两者是否是同方向
     bool same_direction = true;
@@ -339,7 +339,7 @@ bool LaneChangeDecider::IsClearToChangeLane(  //在modules\planning\scenarios\la
       kBackwardSafeDistance =
           std::fmax(kBackwardMinSafeDistanceOnSameDirection,
                     (obstacle->speed() - ego_v) * kSafeTimeOnSameDirection);
-    } else {
+    } else {  //障碍物与车辆运动方向相反
       kForwardSafeDistance =
           std::fmax(kForwardMinSafeDistanceOnOppositeDirection,
                     (ego_v + obstacle->speed()) * kSafeTimeOnOppositeDirection);

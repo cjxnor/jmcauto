@@ -113,7 +113,7 @@ class HDMapImpl;
 
 using LaneSegmentBox =
     ObjectWithAABox<LaneInfo, jmc_auto::common::math::LineSegment2d>;
-using LaneSegmentKDTree = jmc_auto::common::math::AABoxKDTree2d<LaneSegmentBox>;
+using LaneSegmentKDTree = jmc_auto::common::math::AABoxKDTree2d<LaneSegmentBox>;  //LaneSegmentBox是AABoxKDTree2d的template模板参数
 
 using OverlapInfoConstPtr = std::shared_ptr<const OverlapInfo>;
 using LaneInfoConstPtr = std::shared_ptr<const LaneInfo>;

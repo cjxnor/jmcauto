@@ -125,8 +125,8 @@ Stage::StageStatus LaneFollowStage::Process(  //在scenario.cc/Process()中被�
     ADEBUG << "No: [" << count << "] Reference Line.";
     ADEBUG << "IsChangeLanePath: " << reference_line_info.IsChangeLanePath();
 
-    if (has_drivable_reference_line) {  //初始值为false
-      reference_line_info.SetDrivable(false);
+    if (has_drivable_reference_line) {  //初始值为false，在本文件赋值
+      reference_line_info.SetDrivable(false); //运行完第一条has_drivable_reference_line是true的参考线后，第二条参考线就不会运行了
       break;
     }
 
@@ -138,7 +138,7 @@ Stage::StageStatus LaneFollowStage::Process(  //在scenario.cc/Process()中被�
         ADEBUG << "reference line is lane change ref.";
         ADEBUG << "FLAGS_enable_smarter_lane_change: "
                << FLAGS_enable_smarter_lane_change;
-        if (reference_line_info.Cost() < kStraightForwardLineCost &&  //kStraightForwardLineCost = 10.0，refline的cost在本文件通过AddCost赋值
+        if (reference_line_info.Cost() < kStraightForwardLineCost &&  //kStraightForwardLineCost = 10.0，refline的cost在本文件通过AddCost赋值，cost初始值是0.0
             (LaneChangeDecider::IsClearToChangeLane(&reference_line_info) ||  //计算障碍物的安全距离，判断是否能变道
              FLAGS_enable_smarter_lane_change)) {
           // If the path and speed optimization succeed on target lane while
@@ -171,7 +171,7 @@ Status LaneFollowStage::PlanOnReferenceLine(
     const TrajectoryPoint& planning_start_point, Frame* frame,
     ReferenceLineInfo* reference_line_info) {
   if (!reference_line_info->IsChangeLanePath()) { //车辆在当前referenceline上，那么该referenceline就不是变道的refline，返回false
-    reference_line_info->AddCost(kStraightForwardLineCost);
+    reference_line_info->AddCost(kStraightForwardLineCost); //kStraightForwardLineCost = 10.0;
   }
   ADEBUG << "planning start point:" << planning_start_point.DebugString();
   ADEBUG << "Current reference_line_info is IsChangeLanePath: "
