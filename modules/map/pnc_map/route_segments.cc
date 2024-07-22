@@ -40,7 +40,7 @@ void RouteSegments::SetCanExit(bool can_exit) { can_exit_ = can_exit; }
 
 bool RouteSegments::CanExit() const { return can_exit_; }
 
-bool RouteSegments::StopForDestination() const { return stop_for_destination_; }
+bool RouteSegments::StopForDestination() const { return stop_for_destination_; }  //在pnc_map.cc中被设置
 
 void RouteSegments::SetStopForDestination(bool stop_for_destination) {
   stop_for_destination_ = stop_for_destination;
@@ -126,6 +126,7 @@ LaneWaypoint RouteSegments::FirstWaypoint() const {
   return LaneWaypoint(front().lane, front().start_s, 0.0);//RouteSegments继承自vector<LaneSegment>，front()应该是vector的front(),返回第一个LaneSegment的lane、start_s
 }
 
+//LaneWaypoint定义在path.h中
 LaneWaypoint RouteSegments::LastWaypoint() const {  //返回最后一个LaneSegment的lane, s, l
   return LaneWaypoint(back().lane, back().end_s, 0.0);  //LaneWaypoint的构造函数(lane,start_s,end_s)，这样赋值会有问题吗？
 }

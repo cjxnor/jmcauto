@@ -289,7 +289,7 @@ bool ReferenceLineProvider::GetReferenceLines(
   return true;
 }
 
-void ReferenceLineProvider::PrioritzeChangeLane(
+void ReferenceLineProvider::PrioritzeChangeLane(  //把要变道的RouteSegments放在最前面，变道优先
     std::list<hdmap::RouteSegments> *route_segments) {
   CHECK_NOTNULL(route_segments);
   auto iter = route_segments->begin();

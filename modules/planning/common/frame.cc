@@ -553,7 +553,7 @@ bool Frame::CreateReferenceLineInfo(  //在721行被调用
   auto ref_line_iter = reference_lines.begin();
   auto segments_iter = segments.begin();
   while (ref_line_iter != reference_lines.end()) {
-    if (segments_iter->StopForDestination()) {
+    if (segments_iter->StopForDestination()) {  //在pnc_map.cc中被设置
       is_near_destination_ = true;
     }
     reference_line_info_.emplace_back(vehicle_state_, planning_start_point_,

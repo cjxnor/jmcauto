@@ -117,7 +117,7 @@ LaneSegment PncMap::ToLaneSegment(const routing::LaneSegment &segment) const {
 //计算next_routing_waypoint_index_，即下一个waypoint在routing_waypoint_index_中的索引
 void PncMap::UpdateNextRoutingWaypointIndex(int cur_index) {  //cur_index是当前车辆位置在route_indices_中的序号
   if (cur_index < 0) {
-    next_routing_waypoint_index_ = 0;
+    next_routing_waypoint_index_ = 0; //next_routing_waypoint_index_的默认值是0
     return;
   }
   if (cur_index >= static_cast<int>(route_indices_.size())) {
@@ -239,7 +239,7 @@ bool PncMap::UpdateVehicleState(const VehicleState &vehicle_state) {  //每周�
   if (next_routing_waypoint_index_ == routing_waypoint_index_.size() - 1 ||
       (!stop_for_destination_ &&
        last_index == routing_waypoint_index_.back().index)) {
-    stop_for_destination_ = true;   //到达目的地标志
+    stop_for_destination_ = true;   //到达目的地标志，在frame.cc/CreateReferenceLineInfo()中被使用
     ADEBUG << "next_routing_waypoint_index : " << next_routing_waypoint_index_;
   }
   return true;
@@ -377,7 +377,7 @@ int PncMap::GetWaypointIndex(const LaneWaypoint &waypoint) const {
   int forward_index = SearchForwardWaypointIndex(adc_route_index_, waypoint);//从adc_route_index_开始向前搜索，并返回waypoint在route_indices_中序号
   ADEBUG << "forward_index = " << forward_index;
   if (forward_index >= static_cast<int>(route_indices_.size())) {
-    return SearchBackwardWaypointIndex(adc_route_index_, waypoint); //向后搜索
+    return SearchBackwardWaypointIndex(adc_route_index_, waypoint); //从adc_route_index_开始向后搜索，并返回waypoint在route_indices_中index
   } else {
     if (forward_index == adc_route_index_ ||
         forward_index == adc_route_index_ + 1) {
@@ -456,7 +456,7 @@ std::vector<int> PncMap::GetNeighborPassages(const routing::RoadSegment &road,  
     }
   }
 
-  for (int i = 0; i < road.passage_size(); ++i) {
+  for (int i = 0; i < road.passage_size(); ++i) {   //为什么要在同一个road里？
     if (i == start_passage) {
       continue;
     }
@@ -546,7 +546,7 @@ bool PncMap::GetRouteSegments(const VehicleState &vehicle_state,
     std::string route_segment_id =
         std::to_string(road_index) + "_" + std::to_string(index);
     route_segments->back().SetId(route_segment_id);
-    route_segments->back().SetStopForDestination(stop_for_destination_);  //保存到达终点标志
+    route_segments->back().SetStopForDestination(stop_for_destination_);  //保存到达终点标志，在frame.cc/CreateReferenceLineInfo()中被使用
     if (index == passage_index) {
       route_segments->back().SetIsOnSegment(true);
       route_segments->back().SetPreviousAction(routing::FORWARD);
