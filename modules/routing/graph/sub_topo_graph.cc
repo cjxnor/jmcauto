@@ -65,7 +65,7 @@ void MergeBlockRange(const TopoNode* topo_node,
   }
 }
 
-void GetSortedValidRange(const TopoNode* topo_node,
+void GetSortedValidRange(const TopoNode* topo_node,   //假如src_node : [start_s, start_s]
                          const std::vector<NodeSRange>& origin_range,
                          std::vector<NodeSRange>* valid_range) {
   std::vector<NodeSRange> block_range;
@@ -78,10 +78,10 @@ void GetSortedValidRange(const TopoNode* topo_node,
     all_value.push_back(range.StartS());
     all_value.push_back(range.EndS());
   }
-  all_value.push_back(end_s);
+  all_value.push_back(end_s);   //对于src_node : [0, start_s, start_s, length]
   for (size_t i = 0; i < all_value.size(); i += 2) {
     NodeSRange new_range(all_value[i], all_value[i + 1]);
-    valid_range->push_back(std::move(new_range));
+    valid_range->push_back(std::move(new_range)); //[0, start_s], [start_s, length]
   }
 }
 

@@ -689,9 +689,9 @@ bool ReferenceLineProvider::ExtendReferenceLine(const VehicleState &state,  //�
   }
   //接下来的情况就是历史参考线遗留长度不够
   double future_start_s =
-      std::max(sl_point.s(), prev_segment_length -
+      std::max(sl_point.s(), prev_segment_length -  //segment的长度减去一个拼接重叠的长度
                                  FLAGS_reference_line_stitch_overlap_distance); //reference_line_stitch_overlap_distance = 10
-  double future_end_s =
+  double future_end_s =   //end_s是segment的长度加一个需要扩张的长度
       prev_segment_length + FLAGS_look_forward_extend_distance; //look_forward_extend_distance = 20
   RouteSegments shifted_segments;
   std::unique_lock<std::mutex> lock(pnc_map_mutex_);

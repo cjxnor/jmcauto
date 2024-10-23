@@ -145,7 +145,7 @@ void PncMap::UpdateNextRoutingWaypointIndex(int cur_index) {  //cur_index是当�
              cur_index) {
     ++next_routing_waypoint_index_;
   }
-  while (next_routing_waypoint_index_ < routing_waypoint_index_.size() &&
+  while (next_routing_waypoint_index_ < routing_waypoint_index_.size() && //
          cur_index ==
              routing_waypoint_index_[next_routing_waypoint_index_].index &&
          adc_waypoint_.s >=
@@ -380,7 +380,7 @@ int PncMap::GetWaypointIndex(const LaneWaypoint &waypoint) const {
     return SearchBackwardWaypointIndex(adc_route_index_, waypoint); //从adc_route_index_开始向后搜索，并返回waypoint在route_indices_中index
   } else {
     if (forward_index == adc_route_index_ ||
-        forward_index == adc_route_index_ + 1) {
+        forward_index == adc_route_index_ + 1) {  //adc_route_index_初始值-1
       return forward_index;
     }
     auto backward_index =
@@ -456,7 +456,7 @@ std::vector<int> PncMap::GetNeighborPassages(const routing::RoadSegment &road,  
     }
   }
 
-  for (int i = 0; i < road.passage_size(); ++i) {   //为什么要在同一个road里？
+  for (int i = 0; i < road.passage_size(); ++i) {   //为什么要在同一个road里？source_segments的left或right可能添加不是一个road的lane
     if (i == start_passage) {
       continue;
     }

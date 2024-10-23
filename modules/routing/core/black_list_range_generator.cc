@@ -30,7 +30,7 @@ double MoveSForward(double s, double upper_bound) {
     AERROR << "Illegal s: " << s << ", upper bound: " << upper_bound;
     return s;
   }
-  if (s + S_GAP_FOR_BLACK < upper_bound) {
+  if (s + S_GAP_FOR_BLACK < upper_bound) {  //double S_GAP_FOR_BLACK = 0.01;
     return (s + S_GAP_FOR_BLACK);
   } else {
     return ((s + upper_bound) / 2.0);
@@ -42,7 +42,7 @@ double MoveSBackward(double s, double lower_bound) {
     AERROR << "Illegal s: " << s << ", lower bound: " << lower_bound;
     return s;
   }
-  if (s - S_GAP_FOR_BLACK > lower_bound) {
+  if (s - S_GAP_FOR_BLACK > lower_bound) {  //double S_GAP_FOR_BLACK = 0.01;
     return (s - S_GAP_FOR_BLACK);
   } else {
     return ((s + lower_bound) / 2.0);
@@ -50,8 +50,8 @@ double MoveSBackward(double s, double lower_bound) {
 }
 
 void GetOutParallelLane(const TopoNode* node,
-                        std::unordered_set<const TopoNode*>* const node_set) {
-  for (const auto* edge : node->OutToLeftOrRightEdge()) {
+                        std::unordered_set<const TopoNode*>* const node_set) {  //递归的找出与node平行的node，即可以通过左/右变道到达的node
+  for (const auto* edge : node->OutToLeftOrRightEdge()) { //node的OutToLeftOrRightEdge()表示node的可以左/右变道的edge
     const auto* to_node = edge->ToNode();
     if (node_set->count(to_node) == 0) {
       node_set->emplace(to_node);
@@ -141,8 +141,8 @@ void BlackListRangeGenerator::AddBlackMapFromTerminal(
   }
 
   double start_cut_s = MoveSBackward(start_s, 0.0);
-  range_manager->Add(src_node, start_cut_s, start_cut_s);
-  AddBlackMapFromOutParallel(src_node, start_cut_s / start_length,
+  range_manager->Add(src_node, start_cut_s, start_cut_s); //添加一个range
+  AddBlackMapFromOutParallel(src_node, start_cut_s / start_length,  //与src_node平行的node，根据比例都添加一个range
                              range_manager);
 
   double end_cut_s = MoveSForward(end_s, end_length);
