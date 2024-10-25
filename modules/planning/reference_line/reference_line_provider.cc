@@ -690,7 +690,7 @@ bool ReferenceLineProvider::ExtendReferenceLine(const VehicleState &state,  //�
   //接下来的情况就是历史参考线遗留长度不够
   double future_start_s =
       std::max(sl_point.s(), prev_segment_length -  //segment的长度减去一个拼接重叠的长度
-                                 FLAGS_reference_line_stitch_overlap_distance); //reference_line_stitch_overlap_distance = 10
+                                 FLAGS_reference_line_stitch_overlap_distance); // 10，应该是新旧参考线需要重叠的长度
   double future_end_s =   //end_s是segment的长度加一个需要扩张的长度
       prev_segment_length + FLAGS_look_forward_extend_distance; //look_forward_extend_distance = 20
   RouteSegments shifted_segments;
@@ -921,8 +921,8 @@ bool ReferenceLineProvider::SmoothRouteSegment(const RouteSegments &segments,
   return SmoothReferenceLine(ReferenceLine(path), reference_line);//根据原始reference line生成平滑后的reference line
 }
 
-bool ReferenceLineProvider::SmoothPrefixedReferenceLine(
-    const ReferenceLine &prefix_ref, const ReferenceLine &raw_ref,
+bool ReferenceLineProvider::SmoothPrefixedReferenceLine(  //将历史参考线的点固定住，只平滑拼接的点
+    const ReferenceLine &prefix_ref, const ReferenceLine &raw_ref,  //prefix_ref:旧的平滑了的参考线，raw_ref:新的未平滑，与旧参考线有一定重叠
     ReferenceLine *reference_line) {
   if (!FLAGS_enable_smooth_reference_line) {
     *reference_line = raw_ref;
