@@ -59,7 +59,7 @@ Status OpenSpaceRoiDecider::Process(Frame *frame) {   //下一个 OPEN_SPACE_TRA
   }
 
   vehicle_state_ = frame->vehicle_state();
-  obstacles_by_frame_ = frame->GetObstacleList(); //返回ThreadSafeIndexedObstacles类型，在frame.cc中被赋值
+  obstacles_by_frame_ = frame->GetObstacleList(); //obstacles_包含虚拟障碍物，和预测模块添加的障碍物，在frame.cc中被赋值
   //START ADD
 //  start_collision_ = frame->parking_start_collision();
 
@@ -109,7 +109,7 @@ Status OpenSpaceRoiDecider::Process(Frame *frame) {   //下一个 OPEN_SPACE_TRA
     
     SetParkingSpotEndPose(frame, spot_vertices);  //设置车辆在终点时的位置信息，分情况讨论：PARKING, SUMMON_INPARKING等,包括x,y,heading,speed
 
-    if (!GetParkingBoundary(frame, spot_vertices, nearby_path, &roi_boundary)) {  //std::vector<std::vector<common::math::Vec2d>> roi_boundary;
+    if (!GetParkingBoundary(frame, spot_vertices, nearby_path, &roi_boundary)) {  //根据道路及车位边界构建boundary
       const std::string msg = "Fail to get parking boundary from map";
       AERROR << msg;
       return Status(ErrorCode::PLANNING_ERROR, msg);
@@ -166,7 +166,7 @@ Status OpenSpaceRoiDecider::Process(Frame *frame) {   //下一个 OPEN_SPACE_TRA
     return Status(ErrorCode::PLANNING_ERROR, msg);
   }
 
-  if (!FormulateBoundaryConstraints(roi_boundary, frame)) {
+  if (!FormulateBoundaryConstraints(roi_boundary, frame)) { //加入障碍物边界
     const std::string msg = "Fail to formulate boundary constraints";
     AERROR << msg;
     return Status(ErrorCode::PLANNING_ERROR, msg);
@@ -508,7 +508,7 @@ void OpenSpaceRoiDecider::SetParkingSpotEndPose(  //设置车辆在终点时的�
 
   // End pose is set in normalized boundary
   left_top -= origin_point;               //相对于左上点的相对坐标，应该是把左上点移到了原点，右上点移到了x轴正方向，左下点移到了y轴负方向
-  left_top.SelfRotate(-origin_heading);
+  left_top.SelfRotate(-origin_heading); //绕origin_heading反方向旋转
   ADEBUG << "SetParkingSpotEndPose : left top after rotate : {x = " left_top.x() << ", y = " << left_top.y() << "}";
   left_down -= origin_point;
   left_down.SelfRotate(-origin_heading);
@@ -2218,7 +2218,7 @@ bool OpenSpaceRoiDecider::FuseLineSegments(   //作用？？，将本来只包�
 }
 
 bool OpenSpaceRoiDecider::FormulateBoundaryConstraints(
-    const std::vector<std::vector<common::math::Vec2d>> &roi_parking_boundary,
+    const std::vector<std::vector<common::math::Vec2d>> &roi_parking_boundary,  //输入的是根据道路及车位边界构建好的boundary
     Frame *const frame) {
   // Gather vertice needed by warm start and distance approach    osqp 的 warm start?
   if (!LoadObstacleInVertices(roi_parking_boundary, frame)) {
