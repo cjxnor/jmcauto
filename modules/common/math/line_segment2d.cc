@@ -100,6 +100,7 @@ double LineSegment2d::DistanceTo(const Vec2d &point,
   return std::abs(x0 * unit_direction_.y() - y0 * unit_direction_.x());
 }
 
+//点到线段的距离，点超过start或end，则计算点到start或end的距离
 double LineSegment2d::DistanceSquareTo(const Vec2d &point) const {
   if (length_ <= kMathEpsilon) {
     return point.DistanceSquareTo(start_);

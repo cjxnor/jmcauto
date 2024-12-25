@@ -55,7 +55,7 @@ TrajectoryPoint TrajectoryStitcher::ComputeTrajectoryPointFromVehicleState(
 }
 
 std::vector<TrajectoryPoint>
-TrajectoryStitcher::ComputeReinitStitchingTrajectory(   //返回当前车辆的状态作为TrajectorPoint
+TrajectoryStitcher::ComputeReinitStitchingTrajectory(   //根据车辆状态返回当前车辆的状态或一段时间后的车辆状态
     const double planning_cycle_time, const VehicleState& vehicle_state) {
   TrajectoryPoint reinit_point;
   static constexpr double kEpsilon_v = 0.1;
@@ -122,7 +122,7 @@ std::vector<TrajectoryPoint> TrajectoryStitcher::ComputeStitchingTrajectory(  //
     std::string* replan_reason) {
   if (!FLAGS_enable_trajectory_stitcher) {  //true
     *replan_reason = "stitch is disabled by gflag.";
-    return ComputeReinitStitchingTrajectory(planning_cycle_time, vehicle_state);  //返回对应当前车辆位置的一个TrajectoryPoint
+    return ComputeReinitStitchingTrajectory(planning_cycle_time, vehicle_state);  //根据车辆状态返回当前车辆的状态或一段时间后的车辆状态
   }
   if (!prev_trajectory) {
     *replan_reason = "replan for no previous trajectory.";

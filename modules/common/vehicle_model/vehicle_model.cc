@@ -27,11 +27,11 @@ void VehicleModel::RearCenteredKinematicBicycleModel(
     const VehicleModelConfig& vehicle_model_config,
     const double predicted_time_horizon, const VehicleState& cur_vehicle_state,
     VehicleState* predicted_vehicle_state) {
-  // Kinematic bicycle model centered at rear axis center by Euler forward
+  // Kinematic bicycle model centered at rear axis center by Euler forward  前向欧拉法
   // discretization
   // Assume constant control command and constant z axis position
   CHECK_GT(predicted_time_horizon, 0.0);
-  double dt = vehicle_model_config.rc_kinematic_bicycle_model().dt();
+  double dt = vehicle_model_config.rc_kinematic_bicycle_model().dt(); //预测步长
   double cur_x = cur_vehicle_state.x();
   double cur_y = cur_vehicle_state.y();
   double cur_z = cur_vehicle_state.z();

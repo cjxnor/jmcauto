@@ -98,7 +98,7 @@ Obstacle::Obstacle(const std::string& id,   //创建静态障碍物
 
 Obstacle::Obstacle(const std::string& id,   //创建动态障碍物
                    const PerceptionObstacle& perception_obstacle,
-                   const prediction::Trajectory& trajectory,
+                   const prediction::Trajectory& trajectory,  //动态障碍物的轨迹
                    const ObstaclePriority::Priority& obstacle_priority,
                    const bool is_static)
     : Obstacle(id, perception_obstacle, obstacle_priority, is_static) {
