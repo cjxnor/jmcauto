@@ -114,7 +114,7 @@ Status OpenSpaceTrajectoryPartition::Process() {  //上一个是 open_space_traj
     open_space_status->set_position_init(true);
     frame_->set_second_parking(false);
     auto* chosen_partitioned_trajectory =   //返回TrajGearPair chosen_partitioned_trajectory_;类型
-        open_space_info_ptr->mutable_chosen_partitioned_trajectory();
+        open_space_info_ptr->mutable_chosen_partitioned_trajectory();//chosen_partitioned_trajectory()保存了泊车场景最终的输出数据，在modules\planning\scenarios\stage.cc中赋值
     auto* mutable_trajectory =      //返回DiscretizedTrajectory类型
         open_space_info_ptr->mutable_stitched_trajectory_result();
     AdjustRelativeTimeAndS(open_space_info.partitioned_trajectories(), 0, 0,  //partitioned_trajectories在103行被赋值，即分段后的轨迹
@@ -138,7 +138,7 @@ Status OpenSpaceTrajectoryPartition::Process() {  //上一个是 open_space_traj
       closest_point_on_trajs;
 
   std::vector<std::string> trajectories_encodings;
-  for (size_t i = 0; i < trajectories_size; ++i) {  //trajectories_size是分段后轨迹的段数
+  for (size_t i = 0; i < trajectories_size; ++i) {  //遍历每一段轨迹
     const auto& trajectory = partitioned_trajectories->at(i).first; //trajectory是分段后的第i段的DiscretizedTrajectory
     std::string trajectory_encoding;
     if (!EncodeTrajectory(trajectory, &trajectory_encoding)) {  //将起始点、航向、终止点信息拼接成一个字符串
@@ -298,7 +298,7 @@ Status OpenSpaceTrajectoryPartition::Process() {  //上一个是 open_space_traj
   AdjustRelativeTimeAndS(open_space_info.partitioned_trajectories(),
                          current_trajectory_index,
                          current_trajectory_point_index, mutable_trajectory,
-                         chosen_partitioned_trajectory);  //chosen_partitioned_trajectory应该是这个task的最终输出值
+                         chosen_partitioned_trajectory);  //chosen_partitioned_trajectory是泊车场景的最终输出值
 //NEW ADD
  // frame_->set_current_partitioned(current_trajectory_index);
  // if(frame_->second_parking()){
@@ -460,7 +460,7 @@ void OpenSpaceTrajectoryPartition::PartitionTrajectory(
   const Vec2d init_tracking_vector(
       second_path_point.x() - first_path_point.x(),
       second_path_point.y() - first_path_point.y());
-  double tracking_angle = init_tracking_vector.Angle();
+  double tracking_angle = init_tracking_vector.Angle(); //第一个点指向第二个点的向量
   *gear =
       std::abs(common::math::NormalizeAngle(tracking_angle - heading_angle)) <
               (M_PI_2)
@@ -488,14 +488,14 @@ void OpenSpaceTrajectoryPartition::PartitionTrajectory(
             ? canbus::Chassis::GEAR_DRIVE
             : canbus::Chassis::GEAR_REVERSE;
 
-    if (cur_gear != *gear) {
+    if (cur_gear != *gear) {  //轨迹方向变了，partitioned_trajectories需要增加一个元素
       LoadTrajectoryPoint(trajectory_point, *gear, &last_pos_vec, &distance_s,
                           trajectory);
 
       partitioned_trajectories->emplace_back();
       current_trajectory_gear = &(partitioned_trajectories->back());
       current_trajectory_gear->second = cur_gear;
-      distance_s = 0.0;
+      distance_s = 0.0; //每段轨迹s清零
     }
 
     trajectory = &(current_trajectory_gear->first);
@@ -510,10 +510,10 @@ void OpenSpaceTrajectoryPartition::PartitionTrajectory(
                       trajectory);
 }
 
-void OpenSpaceTrajectoryPartition::LoadTrajectoryPoint(
+void OpenSpaceTrajectoryPartition::LoadTrajectoryPoint(  //为current_trajectory增加一个轨迹点trajectory_point
     const TrajectoryPoint& trajectory_point,
-    const canbus::Chassis::GearPosition& gear, Vec2d* last_pos_vec,
-    double* distance_s, DiscretizedTrajectory* current_trajectory) {
+    const canbus::Chassis::GearPosition& gear, Vec2d* last_pos_vec,//last_pos_vec用于计算s
+    double* distance_s, DiscretizedTrajectory* current_trajectory) {//前进distance_s加，后退distance_s减，没段轨迹s会清零
   current_trajectory->emplace_back();
   TrajectoryPoint* point = &(current_trajectory->back());
   point->set_relative_time(trajectory_point.relative_time());

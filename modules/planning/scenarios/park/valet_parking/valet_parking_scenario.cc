@@ -71,7 +71,7 @@ void ValetParkingScenario::RegisterStages() {
       });
 }
 
-std::unique_ptr<Stage> ValetParkingScenario::CreateStage(
+std::unique_ptr<Stage> ValetParkingScenario::CreateStage( //应该是在modules\planning\scenarios\scenario.cc中被调用
     const ScenarioConfig::StageConfig& stage_config) {
   if (s_stage_factory_.Empty()) {   //s_stage_factory_ 是 Factory类型
     RegisterStages();

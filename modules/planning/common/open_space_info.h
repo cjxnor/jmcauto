@@ -259,7 +259,7 @@ class OpenSpaceInfo {
   }
 
   std::pair<PublishableTrajectory, canbus::Chassis::GearPosition>
-      *mutable_publishable_trajectory_data() {
+      *mutable_publishable_trajectory_data() {  //在modules\planning\scenarios\stage.cc中被调用，保存泊车场景的最终输出数据
     return &publishable_trajectory_data_;
   }
 

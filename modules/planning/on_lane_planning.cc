@@ -750,10 +750,10 @@ Status OnLanePlanning::Plan(    //本文件第525行被调用
 
     //publishable_trajectory_data()是泊车场景的最终输出数据，在planning/scenarios/stage.cc中完成组装
     const auto& publishable_trajectory =  //PublishableTrajectory类型
-        frame_->open_space_info().publishable_trajectory_data().first;
+        frame_->open_space_info().publishable_trajectory_data().first;  //first是PublishableTrajectory，second是挡位
     const auto& publishable_trajectory_gear =
         frame_->open_space_info().publishable_trajectory_data().second;
-    publishable_trajectory.PopulateTrajectoryProtobuf(ptr_trajectory_pb); //把PublishableTrajectory类型转到ADCTrajectory类型
+    publishable_trajectory.PopulateTrajectoryProtobuf(ptr_trajectory_pb); //用publishable_trajectory给ptr_trajectory_pb赋值
     ptr_trajectory_pb->set_gear(publishable_trajectory_gear);
 
     // TODO(QiL): refine engage advice in open space trajectory optimizer.
@@ -917,7 +917,7 @@ Status OnLanePlanning::Plan(    //本文件第525行被调用
 
     ADEBUG << "current_time_stamp: " << current_time_stamp;
 
-    last_publishable_trajectory_->PrependTrajectoryPoints(
+    last_publishable_trajectory_->PrependTrajectoryPoints(  //将stitching_trajectory的元素插入到last_publishable_trajectory_ begin()前
         std::vector<TrajectoryPoint>(stitching_trajectory.begin(),
                                      stitching_trajectory.end() - 1));
 

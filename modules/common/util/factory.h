@@ -55,7 +55,7 @@ namespace util {
  * IdentifierType to ProductCreator, by default std::unordered_map
  */
 template <typename IdentifierType, class AbstractProduct,
-          class ProductCreator = AbstractProduct *(*)(),
+          class ProductCreator = AbstractProduct *(*)(),  //返回AbstractProduct*类型的函数
           class MapContainer = std::map<IdentifierType, ProductCreator>>
 class Factory {
  public:
@@ -96,8 +96,8 @@ class Factory {
     auto id_iter = producers_.find(id);
     if (id_iter != producers_.end()) {
       return std::unique_ptr<AbstractProduct>(
-          (id_iter->second)(std::forward<Args>(args)...));
-    }
+          (id_iter->second)(std::forward<Args>(args)...));  //id_iter->second是ProductCreator，ProductCreator是返回值类型是AbstractProduct*的函数
+    }                                                       //即用args...参数调用ProductCreator
     return nullptr;
   }
 

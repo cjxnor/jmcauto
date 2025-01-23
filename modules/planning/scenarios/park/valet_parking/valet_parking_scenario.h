@@ -44,8 +44,8 @@ struct ValetParkingContext {
 
 class ValetParkingScenario : public Scenario {
  public:
-  ValetParkingScenario(const ScenarioConfig& config,
-                       const ScenarioContext* context)
+  ValetParkingScenario(const ScenarioConfig& config,    //在modules\planning\scenarios\scenario_manager.cc中被调用
+                       const ScenarioContext* context)  //config是modules\planning\conf\scenario\valet_parking_config.pb.txt
       : Scenario(config, context) {}
 
   void Init() override;

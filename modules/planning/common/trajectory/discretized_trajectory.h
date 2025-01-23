@@ -74,7 +74,7 @@ class DiscretizedTrajectory : public std::vector<common::TrajectoryPoint> {   //
       ACHECK(trajectory_points.back().relative_time() <
              front().relative_time());
     }
-    insert(begin(), trajectory_points.begin(), trajectory_points.end());  //在begin()前插入
+    insert(begin(), trajectory_points.begin(), trajectory_points.end());  //在begin()前插入trajectory_points的元素
   }
 
   const common::TrajectoryPoint& TrajectoryPointAt(const size_t index) const;

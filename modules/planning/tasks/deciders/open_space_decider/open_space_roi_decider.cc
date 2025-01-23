@@ -1388,7 +1388,7 @@ bool OpenSpaceRoiDecider::GetParkingBoundary(
         right_lane_boundary.begin() + point_right_to_right_top_connor_index;  //最终找到了path中包含left_top_s和right_top_s的部分
 
     std::copy(right_lane_boundary.begin(), point_left_to_left_top_connor_itr,   //复制right_lane_boundary.begin()到还没到left_top的那部分元素
-              std::back_inserter(boundary_points));
+              std::back_inserter(boundary_points)); //类似于对boundary_points执行push_back操作
 
     std::vector<Vec2d> parking_spot_boundary{left_top, left_down, right_down,   //车位的boundary
                                              right_top};

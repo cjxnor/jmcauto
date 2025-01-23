@@ -100,7 +100,7 @@ class ScenarioManager final {
 //       const Frame& frame, const ScenarioConfig::ScenarioType& scenario_type);
 
  private:
-  std::unordered_map<ScenarioConfig::ScenarioType, ScenarioConfig,
+  std::unordered_map<ScenarioConfig::ScenarioType, ScenarioConfig,  //ScenarioType定义在modules\planning\proto\planning_config.proto中
                      std::hash<int>>
       config_map_;
   std::unique_ptr<Scenario> current_scenario_;

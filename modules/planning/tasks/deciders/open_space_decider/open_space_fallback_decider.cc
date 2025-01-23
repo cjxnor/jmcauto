@@ -67,7 +67,7 @@ Status OpenSpaceFallbackDecider::Process(Frame* frame) {    //上一个是 open_
   ADEBUG << "Numbers of predicted bounding rectangles are: "
          << predicted_bounding_rectangles[0].size()
          << " and : " << predicted_bounding_rectangles.size();
-  if (!IsCollisionFreeTrajectory(   //返回false表示轨迹与障碍物有碰撞
+  if (!IsCollisionFreeTrajectory(   //返回false表示轨迹与障碍物有碰撞，chosen_partitioned_trajectory()保存了泊车场景最终的输出数据，在modules\planning\scenarios\stage.cc中赋值
           frame->open_space_info().chosen_partitioned_trajectory(), //chosen_partitioned_trajectory应该是在open_space_trajectory_partition,cc中赋值的
           predicted_bounding_rectangles, &fallback_start_index,
           &first_collision_index)) {

@@ -156,7 +156,7 @@ bool Stage::ExecuteTaskOnOpenSpace(Frame* frame) {  //stage_parking.cc/Process()
     auto publishable_traj_and_gear =
         std::make_pair(std::move(publishable_trajectory), gear);
 
-//泊车场景最终输出数据，在OnLanePlanning::Plan()中用到
+//mutable_publishable_trajectory_data()保存泊车场景最终输出数据，在OnLanePlanning::Plan()中用到
     *(frame->mutable_open_space_info()->mutable_publishable_trajectory_data()) =
         std::move(publishable_traj_and_gear);
 //  }
