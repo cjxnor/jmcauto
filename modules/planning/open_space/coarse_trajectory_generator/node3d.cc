@@ -35,7 +35,7 @@ Node3d::Node3d(double x, double y, double phi) {
 
 Node3d::Node3d(double x, double y, double phi,
                const std::vector<double>& XYbounds,
-               const PlannerOpenSpaceConfig& open_space_conf) {
+               const PlannerOpenSpaceConfig& open_space_conf) { //modules\planning\conf\planning_config.pb.txt
   CHECK_EQ(XYbounds.size(), 4)
       << "XYbounds size is not 4, but" << XYbounds.size();
 
@@ -45,7 +45,7 @@ Node3d::Node3d(double x, double y, double phi,
 
   x_grid_ = static_cast<int>(       //int x_grid_ = 0;
       (x_ - XYbounds[0]) /
-      open_space_conf.warm_start_config().xy_grid_resolution());    //网格的大小 0.3?
+      open_space_conf.warm_start_config().xy_grid_resolution());    //网格的大小 0.3
   y_grid_ = static_cast<int>(
       (y_ - XYbounds[2]) /
       open_space_conf.warm_start_config().xy_grid_resolution());

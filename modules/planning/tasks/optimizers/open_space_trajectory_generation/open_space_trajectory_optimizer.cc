@@ -185,7 +185,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(  //在open_space_trajectory_provider.
   if(previous_frame->check_end() && !is_first_){  //is_first??  is_first_初始值是true，partition_trajectories_应该是在该if()外初始化了
 //  if(previous_frame->open_space_info().fallback_flag() && !is_first_){
      int current_indix = 0;
-     current_indix = previous_frame->current_partitioned().first;   //current_partitioned()返回std::pair<int, bool>,current_partitioned()在OpenSpaceTrajectoryPartition::Process()中加1了
+     current_indix = previous_frame->current_partitioned().first;   //current_partitioned().first表示是第几段轨迹
      current_partition_.second = false;
      if(current_indix  > partition_trajectories_.size() - 1){   //std::vector<HybridAStartResult> partition_trajectories_;
        current_indix = partition_trajectories_.size() - 1;
@@ -349,7 +349,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(  //在open_space_trajectory_provider.
   double init_x = trajectory_stitching_point.path_point().x();    //应该是当前车辆位置对应的TrajectoryPoint
   double init_y = trajectory_stitching_point.path_point().y();
   double init_phi = trajectory_stitching_point.path_point().theta();
-  ADEBUG << "origin x: " << std::setprecision(9) << translate_origin.x(); //origin应该是车位的左上点？
+  ADEBUG << "origin x: " << std::setprecision(9) << translate_origin.x(); //open_space_info.origin_point()，车位的左上点
   ADEBUG << "origin y: " << std::setprecision(9) << translate_origin.y();
   ADEBUG << "init_x: " << std::setprecision(9) << init_x;
   ADEBUG << "init_y: " << std::setprecision(9) << init_y;
@@ -1278,7 +1278,7 @@ void OpenSpaceTrajectoryOptimizer::CombineTrajectories(
 }
 
 bool OpenSpaceTrajectoryOptimizer::GenerateDecoupledTraj(   //轨迹平滑，速度平滑在hybrid.cc/TrajectoryPartition()中
-    const Eigen::MatrixXd& xWS, const double init_a, const double init_v,
+    const Eigen::MatrixXd& xWS, const double init_a, const double init_v, //xWS_vec包含x,y,phi,v
     const std::vector<std::vector<Vec2d>>& obstacles_vertices_vec,
     Eigen::MatrixXd* state_result_dc, Eigen::MatrixXd* control_result_dc,
     Eigen::MatrixXd* time_result_dc) {

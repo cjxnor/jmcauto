@@ -726,7 +726,7 @@ bool IterativeAnchoringSmoother::CombinePathAndSpeed(
   CHECK_NOTNULL(discretized_trajectory);
   discretized_trajectory->clear();
   // TODO(Jinyun): move to confs
-  const double kDenseTimeResolution = 0.1;
+  const double kDenseTimeResolution = 0.1;  //0.1s一个点
   const double time_horizon =
       speed_points.TotalTime() + kDenseTimeResolution * 1.0e-6;
   if (path_points.empty()) {
@@ -771,7 +771,7 @@ void IterativeAnchoringSmoother::AdjustPathAndSpeedByGear(  //只对倒车的轨
       [](TrajectoryPoint& trajectory_point) {
         trajectory_point.mutable_path_point()->set_theta(
             NormalizeAngle(trajectory_point.path_point().theta() + M_PI));
-        trajectory_point.mutable_path_point()->set_s(
+        trajectory_point.mutable_path_point()->set_s( //倒车轨迹s改成负的
             -1.0 * trajectory_point.path_point().s());
         trajectory_point.mutable_path_point()->set_kappa(
             -1.0 * trajectory_point.path_point().kappa());

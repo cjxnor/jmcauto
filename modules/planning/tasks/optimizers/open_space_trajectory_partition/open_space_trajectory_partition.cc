@@ -294,7 +294,7 @@ Status OpenSpaceTrajectoryPartition::Process() {  //上一个是 open_space_traj
   }
 
   auto* mutable_trajectory =
-      open_space_info_ptr->mutable_stitched_trajectory_result();
+      open_space_info_ptr->mutable_stitched_trajectory_result();  //这是上一个task的输出数据
   AdjustRelativeTimeAndS(open_space_info.partitioned_trajectories(),
                          current_trajectory_index,
                          current_trajectory_point_index, mutable_trajectory,

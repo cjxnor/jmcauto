@@ -55,7 +55,7 @@ void ValetParkingScenario::Init() {
   CHECK_NOTNULL(hdmap_);
 }
 
-void ValetParkingScenario::RegisterStages() {
+void ValetParkingScenario::RegisterStages() { //这是stage的注册，task的注册在modules\planning\tasks\task_factory.cc中
   if (!s_stage_factory_.Empty()) {
     s_stage_factory_.Clear();
   }
