@@ -534,7 +534,7 @@ Status OpenSpaceTrajectoryOptimizer::Plan(  //在open_space_trajectory_provider.
         if (!GenerateDecoupledTraj(
                 //xWS_vec[i]是第i段的[x,y,phi,v]
                 xWS_vec[i], last_time_u(1, 0), init_v, obstacles_vertices_vec,  //last_time_u(1,0)是a
-                &state_result_ds_vec[i], &control_result_ds_vec[i], //state_result包括x,y,theta,v，control_result包括前轮转角（?）和a
+                &state_result_ds_vec[i], &control_result_ds_vec[i], //state_result是平滑后的数据，包括x,y,theta,v，control_result包括前轮转角和a
                 &time_result_ds_vec[i])) {  //time_result是时间间隔
           ADEBUG << "Smoother fail at " << i << "th trajectory";
           ADEBUG << i << "th trajectory size is " << xWS_vec[i].cols();
@@ -704,14 +704,14 @@ Status OpenSpaceTrajectoryOptimizer::Plan(  //在open_space_trajectory_provider.
 
 
   // rescale the states to the world frame
-  size_t state_size = state_result_ds.cols();
+  size_t state_size = state_result_ds.cols(); //列表示平滑后的点数，0-3行分别是x,y,theta,v
   for (size_t i = 0; i < state_size; ++i) {
     PathPointDeNormalizing(rotate_angle, translate_origin,    //从相对坐标系转到大地坐标系
                            &(state_result_ds(0, i)), &(state_result_ds(1, i)),
                            &(state_result_ds(2, i)));
   }
 
-  LoadTrajectory(state_result_ds, control_result_ds, time_result_ds); //将MatrixXd数据赋值给DiscretizedTrajectory optimized_trajectory_;
+  LoadTrajectory(state_result_ds, control_result_ds, time_result_ds); //将MatrixXd数据赋值给optimized_trajectory_;
 
   const auto end_timestamp = std::chrono::system_clock::now();
   std::chrono::duration<double> diff = end_timestamp - start_timestamp;
@@ -912,14 +912,14 @@ void OpenSpaceTrajectoryOptimizer::PathPointDeNormalizing(    //从相对坐标�
   *phi = common::math::NormalizeAngle(*phi + rotate_angle);
 }
 
-void OpenSpaceTrajectoryOptimizer::LoadTrajectory(
+void OpenSpaceTrajectoryOptimizer::LoadTrajectory(//将MatrixXd数据赋值给optimized_trajectory_;
     const Eigen::MatrixXd& state_result, const Eigen::MatrixXd& control_result,
     const Eigen::MatrixXd& time_result) {
   optimized_trajectory_.clear();    //DiscretizedTrajectory optimized_trajectory_;
 
   // Optimizer doesn't take end condition control state into consideration for
   // now
-  size_t states_size = state_result.cols();
+  size_t states_size = state_result.cols(); //cols表示点数
   size_t times_size = time_result.cols();
   size_t controls_size = control_result.cols();
   CHECK_EQ(states_size, times_size + 1);
@@ -1078,15 +1078,15 @@ void OpenSpaceTrajectoryOptimizer::LoadHybridAstarResultInEigen(  //将result中
 }
 
 void OpenSpaceTrajectoryOptimizer::CombineTrajectories(
-    const std::vector<Eigen::MatrixXd>& xWS_vec,
-    const std::vector<Eigen::MatrixXd>& uWS_vec,
-    const std::vector<Eigen::MatrixXd>& state_result_ds_vec,
-    const std::vector<Eigen::MatrixXd>& control_result_ds_vec,
-    const std::vector<Eigen::MatrixXd>& time_result_ds_vec,
-    const std::vector<Eigen::MatrixXd>& l_warm_up_vec,
-    const std::vector<Eigen::MatrixXd>& n_warm_up_vec,
-    const std::vector<Eigen::MatrixXd>& dual_l_result_ds_vec,
-    const std::vector<Eigen::MatrixXd>& dual_n_result_ds_vec,
+    const std::vector<Eigen::MatrixXd>& xWS_vec,//xWS_vec中元素的0-3行分别是x,y,phi,v
+    const std::vector<Eigen::MatrixXd>& uWS_vec,//uWS_vec中元素的0-1行分别是steer,a
+    const std::vector<Eigen::MatrixXd>& state_result_ds_vec,//state_result是平滑后的数据，包括x,y,theta,v，
+    const std::vector<Eigen::MatrixXd>& control_result_ds_vec,//control_result是平滑后的数据，包括前轮转角和a
+    const std::vector<Eigen::MatrixXd>& time_result_ds_vec,//time_result_ds_vec是平滑后轨迹点的时间间隔
+    const std::vector<Eigen::MatrixXd>& l_warm_up_vec,//用DistanceApproachTraj方法才有值，不然为空
+    const std::vector<Eigen::MatrixXd>& n_warm_up_vec,//用DistanceApproachTraj方法才有值，不然为空
+    const std::vector<Eigen::MatrixXd>& dual_l_result_ds_vec,//用DistanceApproachTraj方法才有值，不然为空
+    const std::vector<Eigen::MatrixXd>& dual_n_result_ds_vec,//用DistanceApproachTraj方法才有值，不然为空
     Eigen::MatrixXd* xWS, Eigen::MatrixXd* uWS,
     Eigen::MatrixXd* state_result_ds, Eigen::MatrixXd* control_result_ds,
     Eigen::MatrixXd* time_result_ds, Eigen::MatrixXd* l_warm_up,
@@ -1095,11 +1095,11 @@ void OpenSpaceTrajectoryOptimizer::CombineTrajectories(
   // Repeated midway state point are not added
   size_t warm_start_state_size = 0;
   for (const auto& warm_start_state : xWS_vec) {
-    warm_start_state_size += warm_start_state.cols();
+    warm_start_state_size += warm_start_state.cols(); //cols表示有多少个数据
   }
-  warm_start_state_size -= xWS_vec.size() - 1;
+  warm_start_state_size -= xWS_vec.size() - 1;  //轨迹有几段，就可能有几个重复的点，删除它，即第一段的最后一个点和第二段轨迹的第一个点重复
 
-  size_t warm_start_control_size = 0;
+  size_t warm_start_control_size = 0; //warm_start_control_size为什么不用删重复点
   for (const auto& warm_start_control : uWS_vec) {
     warm_start_control_size += warm_start_control.cols();
   }
@@ -1142,7 +1142,7 @@ void OpenSpaceTrajectoryOptimizer::CombineTrajectories(
   }
 
   Eigen::MatrixXd xWS_ =
-      Eigen::MatrixXd::Zero(xWS_vec[0].rows(), warm_start_state_size);
+      Eigen::MatrixXd::Zero(xWS_vec[0].rows(), warm_start_state_size);  //行是4（x,y,phi,v），列是点数
   Eigen::MatrixXd uWS_ =
       Eigen::MatrixXd::Zero(uWS_vec[0].rows(), warm_start_control_size);
   Eigen::MatrixXd state_result_ds_ =
@@ -1160,7 +1160,7 @@ void OpenSpaceTrajectoryOptimizer::CombineTrajectories(
   Eigen::MatrixXd dual_n_result_ds_ =
       Eigen::MatrixXd::Zero(dual_n_result_ds_vec[0].rows(), n_smoothed_size);
 
-  size_t traj_size = xWS_vec.size();
+  size_t traj_size = xWS_vec.size();  //轨迹的段数
 
   uint64_t counter = 0;
   for (size_t i = 0; i < traj_size; ++i) {
@@ -1288,7 +1288,7 @@ bool OpenSpaceTrajectoryOptimizer::GenerateDecoupledTraj(   //轨迹平滑，速
     return false;
   }
 
-  LoadResult(smoothed_trajectory, state_result_dc, control_result_dc,
+  LoadResult(smoothed_trajectory, state_result_dc, control_result_dc, //用smoothed_trajectory给其他三个量赋值
              time_result_dc);
   return true;
 }
@@ -1296,7 +1296,7 @@ bool OpenSpaceTrajectoryOptimizer::GenerateDecoupledTraj(   //轨迹平滑，速
 // TODO(Jinyun): tmp interface, will refactor
 void OpenSpaceTrajectoryOptimizer::LoadResult(
     const DiscretizedTrajectory& discretized_trajectory,
-    Eigen::MatrixXd* state_result_dc, Eigen::MatrixXd* control_result_dc, //state_result_dc包括x,y,theta,v，control_result_dc包括前轮转角（?）和a
+    Eigen::MatrixXd* state_result_dc, Eigen::MatrixXd* control_result_dc, //state_result_dc包括x,y,theta,v，按行放，control_result_dc包括前轮转角和a
     Eigen::MatrixXd* time_result_dc) {  //time_result_dc是时间间隔
   const size_t points_size = discretized_trajectory.size();
   CHECK_GT(points_size, 1);
@@ -1320,7 +1320,7 @@ void OpenSpaceTrajectoryOptimizer::LoadResult(
                                 .wheel_base();
   for (size_t i = 0; i + 1 < points_size; ++i) {
     control_result(0, i) =
-        std::atan(discretized_trajectory[i].path_point().kappa() * wheel_base);   //算的是前轮转角？
+        std::atan(discretized_trajectory[i].path_point().kappa() * wheel_base);   //前轮转角
     control_result(1, i) = discretized_trajectory[i].a();
     time_result(0, i) = discretized_trajectory[i + 1].relative_time() -
                         discretized_trajectory[i].relative_time();

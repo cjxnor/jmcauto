@@ -87,7 +87,7 @@ Status OpenSpaceTrajectoryPartition::Process() {  //上一个是 open_space_traj
 
   //返回DiscretizedTrajectory & 类型
   const auto& stitched_trajectory_result =
-      open_space_info.stitched_trajectory_result(); //这是上一个task的输出数据
+      open_space_info.stitched_trajectory_result(); //这是上一个task的输出数据，输出的是一段轨迹
 
   //返回DiscretizedTrajectory * 类型
   auto* interpolated_trajectory_result_ptr =

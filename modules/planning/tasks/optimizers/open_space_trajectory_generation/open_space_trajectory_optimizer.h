@@ -177,7 +177,7 @@ class OpenSpaceTrajectoryOptimizer {
   std::unique_ptr<IterativeAnchoringSmoother> iterative_anchoring_smoother_;
 
   std::vector<common::TrajectoryPoint> stitching_trajectory_;
-  DiscretizedTrajectory optimized_trajectory_;
+  DiscretizedTrajectory optimized_trajectory_;  //该task的最终输出数据
 
   bool is_first_ = true;
   bool is_last_ = false;

@@ -210,7 +210,7 @@ bool IterativeAnchoringSmoother::Smooth(  //在open_space_trajectory_optimizer.c
     return false;
   }
 
-  AdjustPathAndSpeedByGear(discretized_trajectory);   //修改倒车的轨迹
+  AdjustPathAndSpeedByGear(discretized_trajectory);   //修改倒车轨迹的theta,s,kappa,v,a
 
   const auto end_timestamp = std::chrono::system_clock::now();
   std::chrono::duration<double> diff = end_timestamp - start_timestamp;
@@ -761,7 +761,7 @@ bool IterativeAnchoringSmoother::CombinePathAndSpeed(
   return true;
 }
 
-void IterativeAnchoringSmoother::AdjustPathAndSpeedByGear(  //只对倒车的轨迹进行修改
+void IterativeAnchoringSmoother::AdjustPathAndSpeedByGear(  //修改倒车轨迹的theta,s,kappa,v,a
     DiscretizedTrajectory* discretized_trajectory) {  //discretized_trajectory是轨迹和速度合并后的轨迹
   if (gear_) {  //1表示前进，0表示倒车
     return;

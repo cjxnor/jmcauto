@@ -689,7 +689,7 @@ void OpenSpaceTrajectoryProvider::LoadResult(
 
   //std::unique_ptr<OpenSpaceTrajectoryOptimizer> open_space_trajectory_optimizer_
   //这里得到的DiscretizedTrajectory 中的TrajectoryPoint是大地坐标系下的点，从相对坐标系转到大地坐标系的操作在OpenSpaceTrajectoryOptimizer::PathPointDeNormalizing()中进行
-  open_space_trajectory_optimizer_->GetOptimizedTrajectory(   //返回DiscretizedTrajectory optimized_trajectory_;  即轨迹平滑和速度平滑后的轨迹
+  open_space_trajectory_optimizer_->GetOptimizedTrajectory(   //轨迹平滑和速度平滑后的轨迹，返回的是open_space_trajectory_optimizer的最终输出
       optimizer_trajectory_ptr);
   open_space_trajectory_optimizer_->GetStitchingTrajectory(   //返回std::vector<common::TrajectoryPoint> stitching_trajectory_;  即从上一帧轨迹中截取的到当前车辆位置的一段轨迹
       stitching_trajectory_ptr);
@@ -699,7 +699,7 @@ void OpenSpaceTrajectoryProvider::LoadResult(
       stitching_trajectory_ptr->back().relative_time();
   double stitching_point_relative_s =
       stitching_trajectory_ptr->back().path_point().s();
-  for (size_t i = 0; i < optimizer_trajectory_size; ++i) {
+  for (size_t i = 0; i < optimizer_trajectory_size; ++i) {  //修改relative_time和s
     optimizer_trajectory_ptr->at(i).set_relative_time(
         optimizer_trajectory_ptr->at(i).relative_time() +
         stitching_point_relative_time);
