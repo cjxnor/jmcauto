@@ -799,7 +799,7 @@ void OpenSpaceTrajectoryPartition::AdjustRelativeTimeAndS(
     TrajectoryPoint* trajectory_point = &(trajectory->at(i));
     trajectory_point->set_relative_time(trajectory_point->relative_time() -
                                         time_shift);
-    trajectory_point->mutable_path_point()->set_s(
+    trajectory_point->mutable_path_point()->set_s(  //最近点的relative_time和s设为0
         trajectory_point->path_point().s() - s_shift);
   }
 

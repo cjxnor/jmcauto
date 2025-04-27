@@ -50,7 +50,7 @@ bool GridSearch::CheckConstraints(std::shared_ptr<Node2d> node) {
     for (const common::math::LineSegment2d& linesegment :
          obstacle_linesegments) {
       if (linesegment.DistanceTo({node->GetGridX(), node->GetGridY()}) <  //这里node的坐标是相对于xmin,ymin的坐标
-          // node_radius_) {   //node_radius: 0.5  0.5的含义？
+          node_radius_) {   //node_radius: 0.5  0.5的含义？
         return false;
       }
     }

@@ -84,24 +84,24 @@ Status OpenSpaceFallbackDecider::Process(Frame* frame) {    //上一个是 open_
         fallback_trajectory_pair_candidate.first[first_collision_index];
 
     // Fallback starts from current location but with vehicle velocity
-    auto fallback_start_point =
+    auto fallback_start_point = // 这里是relative_time为0的点
         fallback_trajectory_pair_candidate.first[fallback_start_index];
     const auto& vehicle_state =
         jmc_auto::common::VehicleStateProvider::instance()->vehicle_state();
-    fallback_start_point.set_v(vehicle_state.linear_velocity());
+    fallback_start_point.set_v(vehicle_state.linear_velocity());  //将relative_time = 0的点速度设为车辆当前速度
 
     *(frame_->mutable_open_space_info()->mutable_future_collision_point()) =
         future_collision_point;
 
     // min stop distance: (max_acc)
-    double min_stop_distance =
+    double min_stop_distance =  //从v减速到0，减速度为2，走过的距离
         0.5 * fallback_start_point.v() * fallback_start_point.v() / 4.0;
 
     // TODO(QiL): move 1.0 to configs
-    double stop_distance =
+    double stop_distance =  //计算到碰撞前车辆还能走多远
         fallback_trajectory_pair_candidate.second == canbus::Chassis::GEAR_DRIVE
             ? std::max(future_collision_point.path_point().s() -
-                           fallback_start_point.path_point().s() - 1.0,
+                           fallback_start_point.path_point().s() - 1.0, //应该是保持1m安全距离
                        0.0)
             : std::min(future_collision_point.path_point().s() -
                            fallback_start_point.path_point().s() + 1.0,
@@ -119,7 +119,7 @@ Status OpenSpaceFallbackDecider::Process(Frame* frame) {    //上一个是 open_
         canbus::Chassis::GEAR_REVERSE) {
       stop_deceleration =
           std::min(fallback_start_point.v() * fallback_start_point.v() /
-                       (2.0 * (stop_distance + 1e-6)),
+                       (2.0 * (stop_distance + 1e-6)),  //计算车辆走过stop_distance并减速到0，需要多大的减速度
                    vehicle_max_acc);
       stop_distance = std::min(-1 * min_stop_distance, stop_distance);
     } else {

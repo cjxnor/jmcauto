@@ -2185,10 +2185,10 @@ bool OpenSpaceRoiDecider::CheckDistanceToParkingSpot(
 bool OpenSpaceRoiDecider::FuseLineSegments(   //作用？？，将本来只包含两个点的段，扩展成能包含多个点的段
     std::vector<std::vector<common::math::Vec2d>> *line_segments_vec) {
   static constexpr double kEpsilon = 1.0e-8;
-  auto cur_segment = line_segments_vec->begin();  //返回迭代器
-  while (cur_segment != line_segments_vec->end() - 1) {
-    auto next_segment = cur_segment + 1;
-    auto cur_last_point = cur_segment->back();    //前一个段的第二个Vec2d
+  auto cur_segment = line_segments_vec->begin();  //返回第一个线段
+  while (cur_segment != line_segments_vec->end() - 1) { //遍历每个线段
+    auto next_segment = cur_segment + 1;    //下一个线段
+    auto cur_last_point = cur_segment->back();    //当前线段最后一个点
     auto next_first_point = next_segment->front();  //后一个段的第一个Vec2d
     // Check if they are the same points
     if (cur_last_point.DistanceTo(next_first_point) > kEpsilon) {
@@ -2204,7 +2204,7 @@ bool OpenSpaceRoiDecider::FuseLineSegments(   //作用？？，将本来只包�
     auto next_second_point = next_segment->at(1);   //下一个段的第二个点
     //公共起点cur_sencond_to_last_point，三个点分别是：当前段的倒数第二个点、当前段的最后一个点、下一个段的第二个点
     if (CrossProd(cur_second_to_last_point, cur_last_point, next_second_point) <  //判断下一个段的第二个点是否在第一个段的右边？
-        0.0) {
+        0.0) {  //crossprod(0,1,2) 小于0说明：(0->1)向量顺时针旋转到(0->2)向量
       cur_segment->push_back(next_second_point);    //本来cur_segment中应该只有两个点，这里又在后面追加了一个点
       next_segment->erase(next_segment->begin(), next_segment->begin() + 2);  //删除两个点
       if (next_segment->empty()) {

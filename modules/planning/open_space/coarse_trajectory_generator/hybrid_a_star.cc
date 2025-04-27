@@ -202,7 +202,7 @@ std::shared_ptr<Node3d> HybridAStar::Next_node_generator(
   std::vector<double> intermediate_x;
   std::vector<double> intermediate_y;
   std::vector<double> intermediate_phi;
-  double last_x = current_node->GetX();
+  double last_x = current_node->GetX();   //node中一串点的最后一个点的x
   double last_y = current_node->GetY();
   double last_phi = current_node->GetPhi();
   intermediate_x.push_back(last_x);
