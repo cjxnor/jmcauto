@@ -79,16 +79,25 @@ Box2d::Box2d(const LineSegment2d &axis, const double width)
   InitCorners();
 }
 
+//                         ^ Y
+//                         |
+// P2(-l/2, w/2) ._________|__________. P1(l/2, w/2)
+//               |         |          |
+//               |         |          |
+//            ---|---------|----------|-----> X
+// P3(-l/2, -w/2)|         |          |
+//               |.________|_________.| P0(l/2, -w/2)
+//                         |
 void Box2d::InitCorners() {
   const double dx1 = cos_heading_ * half_length_;
   const double dy1 = sin_heading_ * half_length_;
   const double dx2 = sin_heading_ * half_width_;
   const double dy2 = -cos_heading_ * half_width_;
   corners_.clear();
-  corners_.emplace_back(center_.x() + dx1 + dx2, center_.y() + dy1 + dy2);  //四个角点的顺序是怎样的？右上逆时针到右下？右上->左上->左下->右下
-  corners_.emplace_back(center_.x() + dx1 - dx2, center_.y() + dy1 - dy2);
-  corners_.emplace_back(center_.x() - dx1 - dx2, center_.y() - dy1 - dy2);
-  corners_.emplace_back(center_.x() - dx1 + dx2, center_.y() - dy1 + dy2);
+  corners_.emplace_back(center_.x() + dx1 + dx2, center_.y() + dy1 + dy2);  //P0
+  corners_.emplace_back(center_.x() + dx1 - dx2, center_.y() + dy1 - dy2);  //P1
+  corners_.emplace_back(center_.x() - dx1 - dx2, center_.y() - dy1 - dy2);  //P2
+  corners_.emplace_back(center_.x() - dx1 + dx2, center_.y() - dy1 + dy2);  //P3
 
   for (auto &corner : corners_) {
     max_x_ = std::fmax(corner.x(), max_x_);

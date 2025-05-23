@@ -101,7 +101,7 @@ jmc_auto::common::math::Polygon2d ConvertToPolygon2d(const Polygon &polygon) {
   }
   RemoveDuplicates(&points);
   while (points.size() >= 2 && points[0].DistanceTo(points.back()) <=
-                                   jmc_auto::common::math::kMathEpsilon) {
+                                   jmc_auto::common::math::kMathEpsilon) {  //constexpr double kMathEpsilon = 1e-10;
     points.pop_back();
   }
   return jmc_auto::common::math::Polygon2d(points);
